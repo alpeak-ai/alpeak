@@ -1,6 +1,6 @@
 """A change keeps every movement a workout had (change.balanced_patterns.v1).
 
-Pinned contract, with the `balanced_workouts` switch on:
+Pinned contract:
 - A change that leaves a workout still to do with two lifts for one main movement and none
   for another it had (a pulldown swapped for a second row) is refused, and the athlete's
   words say why without numbers.
@@ -30,13 +30,6 @@ def catalog():
     return get_catalog()
 
 
-@pytest.fixture
-def switch(monkeypatch):
-    def set_to(mode: str) -> None:
-        monkeypatch.setenv("FEATURE_BALANCED_WORKOUTS", mode)
-    return set_to
-
-
 def _session_with_both_pulls(catalog):
     plan = planner.generate_plan(UserModel(days_per_week=3, goals=["general_fitness"],
                                            equipment=GEAR), catalog, weeks=4,
@@ -54,8 +47,7 @@ def _other_row(catalog, session, row_id: str) -> str:
                 if e.id not in used and e.id != row_id and e.mechanic == "compound")
 
 
-def test_a_pulldown_swapped_for_a_second_row_is_refused(catalog, switch):
-    switch("on")
+def test_a_pulldown_swapped_for_a_second_row_is_refused(catalog):
     plan, s, pulldown, row = _session_with_both_pulls(catalog)
     diff = PlanDiff(ops=[DiffOp(op=DiffOpType.swap_exercise, session_id=s.id,
                                 prescription_id=pulldown.id,
@@ -68,8 +60,7 @@ def test_a_pulldown_swapped_for_a_second_row_is_refused(catalog, switch):
     assert "two exercises for one movement" in words and not any(c.isdigit() for c in words)
 
 
-def test_a_swap_within_the_movement_or_an_added_lift_passes(catalog, switch):
-    switch("on")
+def test_a_swap_within_the_movement_or_an_added_lift_passes(catalog):
     plan, s, pulldown, row = _session_with_both_pulls(catalog)
     other_pulldown = next(e.id for e in catalog.by_pattern(MovementPattern.vertical_pull, GEAR)
                           if e.id != pulldown.exercise_id)
@@ -83,13 +74,3 @@ def test_a_swap_within_the_movement_or_an_added_lift_passes(catalog, switch):
     after = adaptation.apply_diff(plan, added, catalog)
     assert len(after.all_sessions()) == len(plan.all_sessions())
     assert not safety.pattern_gaps(plan, after, catalog)
-
-
-def test_switch_off_keeps_the_old_checks(catalog, switch):
-    switch("off")
-    plan, s, pulldown, row = _session_with_both_pulls(catalog)
-    diff = PlanDiff(ops=[DiffOp(op=DiffOpType.swap_exercise, session_id=s.id,
-                                prescription_id=pulldown.id,
-                                new_exercise_id=_other_row(catalog, s, row.exercise_id))])
-    result = adaptation.validate_and_apply(plan, diff, catalog)
-    assert not [i for i in result.new_issues or [] if i.kind == "pattern_gap"]

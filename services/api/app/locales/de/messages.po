@@ -3813,30 +3813,6 @@ msgid "Workouts in their calendar through a private link, and the coach working 
 msgstr "Workouts im eigenen Kalender über einen privaten Link, und der Coach plant um den Handykalender herum."
 
 #: app/features.py
-msgid "Climb to the top"
-msgstr "Bis zum Gipfel"
-
-#: app/features.py
-msgid "The plan's mountain climbs to the last workout: the dot moves up with each workout done, the flag shows how many are left, and the first week, halfway, the last stretch and the top get a real well done on the workout summary."
-msgstr "Der Berg im Training führt zum letzten Workout: Der Punkt steigt mit jedem erledigten Workout, die Fahne zeigt, wie viele noch fehlen, und erste Woche, Halbzeit, Endspurt und Gipfel bekommen in der Workout-Zusammenfassung ein echtes Lob."
-
-#: app/features.py
-msgid "Workouts follow sleep and recovery"
-msgstr "Workouts folgen Schlaf und Erholung"
-
-#: app/features.py
-msgid "A short night or low recovery in their health data makes today's workout lighter on its own, the check-in fills in their sleep, and the first sync sets starting weights from their history (Today says so)."
-msgstr "Eine kurze Nacht oder niedrige Erholung in den Gesundheitsdaten macht das heutige Workout von selbst leichter, der Check-in füllt den Schlaf aus, und die erste Synchronisierung setzt Startgewichte aus dem Verlauf („Heute“ sagt es)."
-
-#: app/features.py
-msgid "Balanced workouts"
-msgstr "Ausgewogene Workouts"
-
-#: app/features.py
-msgid "Changes Alpeak makes itself never leave a workout with two exercises for one movement and none for another (two rows, no pulldown). What the member asks for still goes in, with a heads-up."
-msgstr "Änderungen, die Alpeak selbst macht, lassen nie ein Workout mit zwei Übungen für eine Bewegung und keiner für eine andere zurück (zweimal Rudern, kein Latziehen). Was ein Mitglied verlangt, kommt trotzdem rein, mit Hinweis."
-
-#: app/features.py
 msgid "Sick and busy stretches"
 msgstr "Krank oder viel los"
 

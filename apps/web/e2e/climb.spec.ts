@@ -1,6 +1,5 @@
-/** The plan's mountain: with the climb switch on, the flag at the top opens how many
- *  workouts are left to the hardest week, and takes you to that week. Off, it's a picture. */
-import type { APIRequestContext } from '@playwright/test'
+/** The plan's mountain: the flag at the top opens how many workouts are left to the
+ *  hardest week, and takes you to that week. */
 import { API_URL } from './env'
 import { expect, onboard, startWorkout, tab, test } from './fixtures'
 
@@ -11,16 +10,8 @@ type PlanShape = { id: string; blocks: { weeks: { index: number; sessions: Day[]
 // leaves out.
 const planWeeks = (plan: PlanShape) => plan.blocks.flatMap((b) => b.weeks).filter((w) => w.index > 0)
 
-async function climb(request: APIRequestContext, mode: 'on' | 'off' | null) {
-  const r = await request.put(`${API_URL}/debug/features/climb`, { data: { mode } })
-  expect(r.ok()).toBeTruthy()
-}
-
-test.afterEach(async ({ page }) => { await climb(page.request, null) })
-
 test('the flag at the end of the programme shows the workouts left and opens the last week', async ({ page }) => {
   await onboard(page)
-  await climb(page.request, 'on')
   await page.reload()
   await tab(page, 'Plan').click()
   await page.getByTestId('ridge-flag').click()
@@ -34,18 +25,8 @@ test('the flag at the end of the programme shows the workouts left and opens the
   await expect(page.locator('.week-card .week-head').last()).toHaveAttribute('aria-expanded', 'true')
 })
 
-test('with the switch off, the flag is only a picture', async ({ page }) => {
-  await onboard(page)
-  await climb(page.request, 'off')
-  await page.reload()
-  await tab(page, 'Plan').click()
-  await expect(page.getByTestId('ridge')).toBeVisible()
-  await expect(page.getByTestId('ridge-flag')).toHaveCount(0)
-})
-
 test('the last workout of the programme is celebrated, and the flag says so after', async ({ page }) => {
   await onboard(page)
-  await climb(page.request, 'on')
   const plans = (await (await page.request.get(`${API_URL}/plans`)).json()) as PlanShape[]
   const plan = plans[plans.length - 1]
   const days = planWeeks(plan).flatMap((w) => w.sessions).sort((a, b) => a.date.localeCompare(b.date))
@@ -77,7 +58,6 @@ test('the last workout of the programme is celebrated, and the flag says so afte
 
 test('each week has a marker on the climb that shows how that week went', async ({ page }) => {
   await onboard(page)
-  await climb(page.request, 'on')
   const plans = (await (await page.request.get(`${API_URL}/plans`)).json()) as PlanShape[]
   const plan = plans[plans.length - 1]
   const first = planWeeks(plan)[0].sessions
@@ -93,43 +73,4 @@ test('each week has a marker on the climb that shows how that week went', async 
   await expect(sheet).toContainText(/of the way up/)
   await sheet.getByRole('button', { name: 'See the week' }).click()
   await expect(sheet).toHaveCount(0)
-})
-
-/** Every shape the Plan screen's mountain takes, from the moment it's on screen. */
-async function watchRidge(page: import('@playwright/test').Page) {
-  await page.addInitScript(() => {
-    const seen: string[] = []
-    ;(window as unknown as { ridgeShapes: string[] }).ridgeShapes = seen
-    new MutationObserver(() => {
-      const r = document.querySelector('[data-testid="ridge"]')
-      const shape = r ? r.getAttribute('class') ?? '' : ''
-      if (r && seen[seen.length - 1] !== shape) seen.push(shape)
-    }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] })
-  })
-}
-const ridgeShapes = (page: import('@playwright/test').Page) =>
-  page.evaluate(() => (window as unknown as { ridgeShapes: string[] }).ridgeShapes)
-
-test('the climb is drawn once in its own shape when the Plan screen opens', async ({ page }) => {
-  await onboard(page)
-  await climb(page.request, 'on')
-  await watchRidge(page)
-  // Back in the app: the switches are read once (Today), then Plan opens straight on the climb.
-  const read = page.waitForResponse('**/me/features')
-  await page.goto('/')
-  await read
-  await tab(page, 'Plan').click()
-  await expect(page.getByTestId('ridge-flag')).toBeVisible()
-  expect(await ridgeShapes(page)).toEqual(['ridge climb'])
-
-  // First time on this device, with a slow server: nothing is drawn until the switch is
-  // known, then the climb, never a flat ridge first.
-  await page.evaluate(() => localStorage.removeItem('alpeak.features'))
-  await page.route('**/me/features', async (route) => {
-    await new Promise((r) => setTimeout(r, 800))
-    await route.continue()
-  })
-  await page.goto('/plan')
-  await expect(page.getByTestId('ridge-flag')).toBeVisible()
-  expect(await ridgeShapes(page)).toEqual(['ridge climb'])
 })

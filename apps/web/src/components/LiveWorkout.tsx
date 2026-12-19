@@ -22,7 +22,6 @@ import { DoneInsteadSheet } from './DoneInsteadSheet'
 import { TakenSheet } from './TakenSheet'
 import { asDone, useAfterInstead, useAfterTaste, type Instead } from '../lib/doneInstead'
 import { LikeAsk } from './LikeAsk'
-import { useFeature } from '../lib/features'
 import { climbMoment } from '../lib/climb'
 import { ClimbMomentCard } from './ClimbMoment'
 import { useWakeLock } from '../lib/wakeLock'
@@ -281,11 +280,10 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
   const [firsts, setFirsts] = useState<string[]>([])
   /** The summary's line on the days people usually give up (server's, true numbers). */
   const [milestone, setMilestone] = useState<string | null>(null)
-  const climb = useFeature('climb')
   // Read from the plan as it was before this save (it reloads with this session done).
   const before = useRef<Plan | null>(null)
   if (!before.current && plan && !summary) before.current = plan
-  const moment = climb && before.current ? climbMoment(before.current, session.id) : null
+  const moment = before.current ? climbMoment(before.current, session.id) : null
   const [busy, setBusy] = useState(false)
   const [howTo, setHowTo] = useState<Prescription | null>(null)
   /** The whole workout, open over the live screen: what's done, where they are, what's left. */

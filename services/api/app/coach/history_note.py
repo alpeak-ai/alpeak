@@ -16,15 +16,13 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING
 
-from app import clock, features
+from app import clock
 from app.coach import start_loads
 
 if TYPE_CHECKING:
     from app.data.repository import Repository
 
 logger = logging.getLogger(__name__)
-
-FEATURE = "recovery_data"
 
 
 def after_history(repo: Repository, user_id: str, message: str | None) -> int:
@@ -34,8 +32,6 @@ def after_history(repo: Repository, user_id: str, message: str | None) -> int:
     from app.coach.feed import mentions_history_announcement, strength_session_count
 
     if not message or not mentions_history_announcement(message):
-        return 0
-    if not features.is_on(FEATURE, user_id, repo):
         return 0
     user = repo.get_user_model(user_id)
     if user.history_note is not None:

@@ -3813,30 +3813,6 @@ msgid "Workouts in their calendar through a private link, and the coach working 
 msgstr "Allenamenti nel calendario tramite un link privato, e il coach che si adatta al calendario del telefono."
 
 #: app/features.py
-msgid "Climb to the top"
-msgstr "Arriva in cima"
-
-#: app/features.py
-msgid "The plan's mountain climbs to the last workout: the dot moves up with each workout done, the flag shows how many are left, and the first week, halfway, the last stretch and the top get a real well done on the workout summary."
-msgstr "La montagna del programma sale fino all’ultimo allenamento: il punto sale a ogni allenamento fatto, la bandiera mostra quanti ne mancano, e la prima settimana, la metà, l’ultimo tratto e la cima ricevono un vero complimento nel riepilogo dell’allenamento."
-
-#: app/features.py
-msgid "Workouts follow sleep and recovery"
-msgstr "Allenamenti che seguono sonno e recupero"
-
-#: app/features.py
-msgid "A short night or low recovery in their health data makes today's workout lighter on its own, the check-in fills in their sleep, and the first sync sets starting weights from their history (Today says so)."
-msgstr "Se i dati sulla salute mostrano che ha dormito poco o recuperato male, l’allenamento di oggi si alleggerisce da solo, il check-in compila il sonno, e la prima sincronizzazione sceglie i pesi di partenza dallo storico (Oggi lo dice)."
-
-#: app/features.py
-msgid "Balanced workouts"
-msgstr "Allenamenti equilibrati"
-
-#: app/features.py
-msgid "Changes Alpeak makes itself never leave a workout with two exercises for one movement and none for another (two rows, no pulldown). What the member asks for still goes in, with a heads-up."
-msgstr "Le modifiche che Alpeak fa da solo non lasciano mai un allenamento con due esercizi per un movimento e nessuno per un altro (due rematori, nessuna lat machine). Quello che la persona chiede viene comunque inserito, con un avviso."
-
-#: app/features.py
 msgid "Sick and busy stretches"
 msgstr "Malattia o periodi impegnativi"
 

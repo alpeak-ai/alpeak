@@ -101,12 +101,9 @@ class SyncedSleepOut(BaseModel):
 def synced_sleep(user_id: str = Depends(get_user_id)) -> SyncedSleepOut:
     """Last night's sleep as synced (phone health app, Garmin), so the check-in doesn't ask
     for what the data already shows."""
-    from app import features
     from app.coach import recovery_ease
 
     c = get_container()
-    if not features.is_on(recovery_ease.FEATURE, user_id, c.repo):
-        return SyncedSleepOut()
     hours = recovery_ease.last_night_hours(c, user_id, clock.today())
     if hours is None:
         return SyncedSleepOut()
@@ -122,13 +119,8 @@ class HistoryNoteOut(BaseModel):
 
 @router.get("/me/history-note", response_model=HistoryNoteOut)
 def history_note(user_id: str = Depends(get_user_id)) -> HistoryNoteOut:
-    from app import features
-    from app.coach import history_note as note
-
-    repo = get_container().repo
-    user = repo.get_user_model(user_id)
-    if user.history_note is None or user.history_note_seen \
-            or not features.is_on(note.FEATURE, user_id, repo):
+    user = get_container().repo.get_user_model(user_id)
+    if user.history_note is None or user.history_note_seen:
         return HistoryNoteOut()
     return HistoryNoteOut(sessions=int(user.history_note.get("sessions") or 0),
                           workouts_changed=int(user.history_note.get("workouts_changed") or 0))

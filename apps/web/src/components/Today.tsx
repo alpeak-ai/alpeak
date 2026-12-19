@@ -2,10 +2,9 @@ import { i18n, intlLocale } from '../i18n'
 import { PushAsk } from './PushAsk'
 import { CalendarAsk } from './CalendarAsk'
 import { WhatsNew } from './WhatsNew'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
 import { deleteEvent, fitEvent, getHistoryNote, setSessionStatus, getSyncedSleep, markHistoryNoteSeen, saveReadiness, undoChange } from '../api'
-import { useFeature } from '../lib/features'
 import { trialNudge } from '../lib/membership'
 import { useMembership } from './Membership'
 import { syncQueue } from '../offlineQueue'
@@ -19,10 +18,9 @@ import {
   afterWorkout, allSessions, addDays, currentWeek, findSession, focusLabel, fmtDay, isMobility, isOpen, isoDay, mobilitySessions,
   actualScheme, lastActual, lastLoadFor, missedToPickUp, nextSession, fmtWork, relDay, scheme, steadyTime, todaySession, weekCounts, weekStart,
 } from '../lib/plan'
-import { numericValue } from '../lib/traits'
 import { muscleName } from '../lib/muscles'
 import { errMsg } from '../lib/sessionOps'
-import { creditLine, syncFailureReason } from '../lib/integrations'
+import { syncFailureReason } from '../lib/integrations'
 import { LogSheet, SessionMenu, alreadyDone, WorkoutSheet, canDoToday, needsWeight, useMoveWorkout } from './SessionSheets'
 import { LiveWorkout, savedWorkout } from './LiveWorkout'
 import { KnownWeightsSheet } from './KnownWeights'
@@ -64,7 +62,7 @@ function SetupCard({ onOpen }: { onOpen: () => void }) {
 }
 
 export function Today() {
-  const { plan, planLoaded, profile, setTab, setCoachDraft, setCoachStarter, integrations } = useStore()
+  const { plan, planLoaded, setTab, setCoachDraft, setCoachStarter } = useStore()
   const today = isoDay()
   const [logFor, setLogFor] = useState<Session | null>(null)
   const [liveFor, setLiveFor] = useState<Session | null>(null)
@@ -80,11 +78,8 @@ export function Today() {
   const calendarSettledCb = useCallback(() => setCalendarSettled(true), [])
   // Sleep and recovery data ease the workout on their own and say so on its card: the raw
   // baseline numbers leave Today (they stay in Progress and Profile).
-  const recoveryData = useFeature('recovery_data')
   const life = useLifeActions()
 
-  const traits = profile?.traits ?? []
-  const byKey = useMemo(() => new Map(traits.filter((t) => t.status !== 'rejected').map((t) => [t.key, t])), [traits])
 
   const goCoach = (text?: string) => {
     if (text) setCoachDraft(text)
@@ -119,9 +114,6 @@ export function Today() {
   const ts = todaySession(plan, today)
   const next = nextSession(plan, today)
   const pickUp = missedToPickUp(plan, today)
-
-  const hrv = numericValue(byKey.get('hrv_baseline_ms'))
-  const rhr = numericValue(byKey.get('rhr_baseline_bpm'))
 
   // Imported workouts the plan didn't count as one of its own: a mark on their day.
   const outside = activities.filter((a) => !a.session_id || !sessions.some((s) => s.id === a.session_id))
@@ -198,13 +190,6 @@ export function Today() {
       <WeekCard sessions={sessions} stretches={stretches} events={plan.events ?? []} today={today} onDay={openDay} active={new Set(outside.map((a) => a.day))}>
         <ProgressLink version={plan.version} thisWeek={weekCounts(sessions, weekStart(today))}>
           {cw && <VolumeCard weekIndex={cw.week.index} upcoming={cw.week.sessions.length > 0 && weekStart(cw.week.sessions.map((s) => s.date).sort()[0]) > weekStart(today)} />}
-          {!recoveryData && (hrv != null || rhr != null) && (
-            <div className="stats">
-              {hrv != null && <Stat label={t`HRV`} value={`${Math.round(hrv)}`} unit="ms" hint={t`7-day baseline`} />}
-              {rhr != null && <Stat label={t`Resting HR`} value={`${Math.round(rhr)}`} unit={t`bpm`} hint={t`7-day baseline`} />}
-            </div>
-          )}
-          {!recoveryData && (hrv != null || rhr != null) && creditLine(integrations) && <p className="hint credit">{creditLine(integrations)}</p>}
         </ProgressLink>
       </WeekCard>
 
@@ -627,16 +612,6 @@ function VolumeCard({ weekIndex, upcoming = false }: { weekIndex: number; upcomi
         ))}
       </div>
     </>
-  )
-}
-
-function Stat({ label, value, unit, hint }: { label: string; value: string; unit?: string; hint?: string }) {
-  return (
-    <div className="stat">
-      <span className="stat-label">{label}</span>
-      <span className="stat-value num">{value}{unit && <small> {unit}</small>}</span>
-      {hint && <span className="stat-hint">{hint}</span>}
-    </div>
   )
 }
 

@@ -699,10 +699,6 @@ msgstr "30 giorni"
 msgid "7 days"
 msgstr "7 giorni"
 
-#: src/components/Today.tsx
-msgid "7-day baseline"
-msgstr "Media su 7 giorni"
-
 #: src/lib/weights.ts
 msgid "a {n} kg dumbbell"
 msgstr "un manubrio da {n} kg"
@@ -1273,7 +1269,6 @@ msgid "Bouldering, football, a long ride…"
 msgstr "Boulder, calcio, un giro lungo in bici…"
 
 #: src/components/ProfileCards.tsx
-#: src/components/Today.tsx
 #: src/lib/traits.ts
 msgid "bpm"
 msgstr "bpm"
@@ -1597,10 +1592,6 @@ msgstr "Collega un’app per la salute"
 #: src/components/Tour.tsx
 msgid "Connect a health app, manage your data, and come back to this tour any time."
 msgstr "Collega un’app per la salute, gestisci i tuoi dati e riapri questo tour quando vuoi."
-
-#: src/components/Integrations.tsx
-msgid "Connect where your workouts and recovery come from. The coach uses all of them."
-msgstr "Collega le fonti dei tuoi allenamenti e del recupero. Il coach le usa tutte."
 
 #: src/components/Integrations.tsx
 msgid "Connected"
@@ -2759,10 +2750,6 @@ msgstr "Come va l’allenamento?"
 #: src/components/Coach.tsx
 msgid "How's your week going?"
 msgstr "Come va la settimana?"
-
-#: src/components/Today.tsx
-msgid "HRV"
-msgstr "HRV"
 
 #: src/components/ProfileCards.tsx
 #: src/lib/traits.ts
@@ -4585,7 +4572,6 @@ msgid "Rest up. Your workouts are on hold until you feel better. With a fever or
 msgstr "Riposati. I tuoi allenamenti sono in pausa finché non stai meglio. Con febbre o tosse forte, riposa finché non passa."
 
 #: src/components/ProfileCards.tsx
-#: src/components/Today.tsx
 #: src/lib/traits.ts
 msgid "Resting HR"
 msgstr "Battito a riposo"

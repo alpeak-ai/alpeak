@@ -305,7 +305,7 @@ export async function getTodayReadiness(): Promise<Record<string, unknown> | nul
 }
 
 /** Last night's sleep from the person's health data, for the check-in's Sleep row
- *  (empty when the `recovery_data` switch is off, nothing synced, or an older server). */
+ *  (empty when nothing synced, or on an older server). */
 export async function getSyncedSleep(): Promise<{ sleep_hours: number | null; sleep_stars: number | null }> {
   const none = { sleep_hours: null, sleep_stars: null }
   try {

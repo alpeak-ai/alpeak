@@ -57,24 +57,6 @@ FEATURES: tuple[Feature, ...] = (
         default="off",
     ),
     Feature(
-        "climb",
-        i18n.N_("Climb to the top"),
-        i18n.N_("The plan's mountain climbs to the last workout: the dot moves up with each workout done, the flag shows how many are left, and the first week, halfway, the last stretch and the top get a real well done on the workout summary."),
-        default="admins",
-    ),
-    Feature(
-        "recovery_data",
-        i18n.N_("Workouts follow sleep and recovery"),
-        i18n.N_("A short night or low recovery in their health data makes today's workout lighter on its own, the check-in fills in their sleep, and the first sync sets starting weights from their history (Today says so)."),
-        default="admins",
-    ),
-    Feature(
-        "balanced_workouts",
-        i18n.N_("Balanced workouts"),
-        i18n.N_("Changes Alpeak makes itself never leave a workout with two exercises for one movement and none for another (two rows, no pulldown). What the member asks for still goes in, with a heads-up."),
-        default="admins",
-    ),
-    Feature(
         "life_stretches",
         i18n.N_("Sick and busy stretches"),
         i18n.N_("“I'm sick” keeps everything quiet until they're better, then eases them back in. “Busy for a few weeks” drops to a couple of short workouts a week until they go back to full training."),

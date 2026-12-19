@@ -38,10 +38,9 @@ def _swap(session, pulldown, row) -> dict:
                      "swap_to": row.name}]}
 
 
-def test_an_exercise_the_athlete_names_goes_in_with_a_heads_up(scenario, monkeypatch):
+def test_an_exercise_the_athlete_names_goes_in_with_a_heads_up(scenario):
     from app.coach import tools
 
-    monkeypatch.setenv("FEATURE_BALANCED_WORKOUTS", "on")
     s: Scenario = scenario("steady_intermediate")
     _tomorrow_and_later(s)
     session, pulldown, row = _pulldown_and_new_row(s)
@@ -53,10 +52,9 @@ def test_an_exercise_the_athlete_names_goes_in_with_a_heads_up(scenario, monkeyp
     assert "heads-up" in out["note"]
 
 
-def test_the_coachs_own_pick_follows_the_rule(scenario, monkeypatch):
+def test_the_coachs_own_pick_follows_the_rule(scenario):
     from app.coach import tools
 
-    monkeypatch.setenv("FEATURE_BALANCED_WORKOUTS", "on")
     s: Scenario = scenario("steady_intermediate")
     _tomorrow_and_later(s)
     session, pulldown, row = _pulldown_and_new_row(s)

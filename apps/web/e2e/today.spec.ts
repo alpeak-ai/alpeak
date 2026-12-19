@@ -140,9 +140,11 @@ test('a day they can\'t train never keeps a workout: it is fitted at once, said 
   // fix it ("This workout is still on it."). The app handles it; the user hears the result.
   const plans = await (await request.get(`${API_URL}/plans`)).json()
   const plan = plans[plans.length - 1]
-  const day = sessionDates(plan)[0]
-  // The plan's first workout day on this week's strip (the clock), then marked off without
-  // fitting the week, as an older card could leave it.
+  // A workout day from Monday to Thursday: a plan built on a Saturday starts that day, and a
+  // week's last workout day can't move inside its week, so the strip shows the next week.
+  const day = sessionDates(plan).find((d) => [1, 2, 3, 4].includes(new Date(`${d}T12:00:00Z`).getUTCDay()))!
+  // That workout day on this week's strip (the clock), then marked off without fitting the
+  // week, as an older card could leave it.
   await page.clock.setFixedTime(new Date(`${day}T08:00:00+01:00`))
   await request.post(`${API_URL}/plans/${plan.id}/events`, { data: { activity: 'travel', date: day, unavailable: true } })
   await page.reload()

@@ -153,7 +153,7 @@ function statusText(m: Membership): string {
     const until = day(m.trial_ends_on)
     return t`Free trial until ${until}. Nothing is charged when it ends.`
   }
-  return t`Your free trial has ended. Your plan, logging and sync stay.`
+  return t`Your free trial has ended. Your plan and logging stay.`
 }
 
 /** Just paid: thanks, what they bought, and what to do with it. */

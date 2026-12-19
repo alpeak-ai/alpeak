@@ -6294,8 +6294,8 @@ msgid "Your free trial ends tomorrow"
 msgstr "Ton essai gratuit se termine demain"
 
 #: src/components/Membership.tsx
-msgid "Your free trial has ended. Your plan, logging and sync stay."
-msgstr "Ton essai gratuit est terminé. Ton entraînement, tes séances notées et la synchronisation restent."
+msgid "Your free trial has ended. Your plan and logging stay."
+msgstr "Ton essai gratuit est terminé. Ton entraînement et tes séances notées restent."
 
 #: src/components/GiftPage.tsx
 msgid "Your gift is paid. We've emailed you a copy of the code, and it goes to them on the day you picked."

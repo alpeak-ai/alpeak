@@ -244,8 +244,8 @@ msgid "December"
 msgstr "dicembre"
 
 #: app/coach/allowance.py
-msgid "Your coach is part of a membership. Your plan, workout logging and sync keep working."
-msgstr "Il coach fa parte dell’abbonamento. Programma, registrazione degli allenamenti e sincronizzazione continuano a funzionare."
+msgid "Your coach is part of a membership. Your plan and workout logging keep working."
+msgstr "Il coach fa parte dell’abbonamento. Programma e registrazione degli allenamenti continuano a funzionare."
 
 #: app/coach/allowance.py
 msgid "You've used most of this month's coaching. It renews on {resets}."

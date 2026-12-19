@@ -9,7 +9,7 @@ module turns that meter into a monthly allowance:
   applies, see app.coach.budget); an admin gives it, and an admin's own membership
   starts on it. Every other account starts on a trial of
   `TRIAL_DAYS`, then falls to Free unless it is on Coach. Trial and Coach get a monthly
-  allowance in USD; Free gets none: plan, logging and sync work without the model.
+  allowance in USD; Free gets none: plan and logging work without the model.
 * **Soft landing**: background work (profile learning, knowledge synthesis, summaries)
   stops at `ALLOWANCE_BACKGROUND_SHARE` of the allowance, so what is left goes to the
   athlete's own chat. At 100% every model call for that user is refused.
@@ -356,8 +356,8 @@ class AllowanceStatus:
         """What the athlete reads when the coach is paused or nearly so. No dollars."""
         resets = _day(self.resets_on)
         if self.state == "not_included":
-            return i18n._("Your coach is part of a membership. Your plan, workout logging "
-                          "and sync keep working.")
+            return i18n._("Your coach is part of a membership. Your plan and workout "
+                          "logging keep working.")
         if self.state == "reached":
             return i18n._(_USED_UP, resets=resets)
         if self.state == "low":

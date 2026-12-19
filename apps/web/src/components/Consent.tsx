@@ -33,12 +33,14 @@ export function ConsentGate({ children }: { children: ReactNode }) {
   const asked = signInEnabled() || testMemberId() !== null
   const [gate, setGate] = useState<Gate>(asked ? 'loading' : 'ok')
   const [version, setVersion] = useState('')
+  const [changes, setChanges] = useState<string[] | null>(null)
   const [check, setCheck] = useState(0)
   useEffect(() => {
     if (!asked) return
     getConsent()
       .then(async (c) => {
         setVersion(c.version)
+        setChanges(changesSince(c.agreed_version))
         if (!c.required) { clearPendingAgreement(); sendCameFrom(); setGate('ok'); return }
         // Agreed on the "Save your plan" sheet before signing in: record it, no second ask.
         if (readPendingAgreement() === c.version) {
@@ -61,7 +63,7 @@ export function ConsentGate({ children }: { children: ReactNode }) {
   if (gate === 'blocked') return <BlockedScreen />
   if (gate === 'waiting') return <WaitingScreen onCheck={() => setCheck((n) => n + 1)} />
   if (gate === 'unverified') return <UnverifiedScreen />
-  if (gate === 'ask') return <ConsentScreen version={version} onDone={() => { sendCameFrom(true); setGate('ok') }} />
+  if (gate === 'ask') return <ConsentScreen version={version} changes={changes} onDone={() => { sendCameFrom(true); setGate('ok') }} />
   return <>{children}</>
 }
 
@@ -128,14 +130,50 @@ function BlockedScreen() {
   )
 }
 
-function ConsentScreen({ version, onDone }: { version: string; onDone: () => void }) {
+/** What each new version of the privacy notice changed, newest last. Every change since
+ *  CHANGES_LISTED_SINCE is here, so someone who agreed to that version or a later one is
+ *  shown only what changed; anyone else reads the whole thing. A new version people must
+ *  agree to again (app/coach/consent.py CURRENT_VERSION) adds its line here. */
+const NOTICE_CHANGES: { version: string; text: () => string }[] = [
+  { version: '2026-12-19.1', text: () => t`If something goes wrong in the app, we save a short error report on our servers to fix it: what went wrong, when and on which screen. Never your workouts, messages or health data. These reports are deleted after 30 days.` },
+]
+const CHANGES_LISTED_SINCE = '2026-12-09.1'
+
+export function changesSince(agreed: string | null | undefined): string[] | null {
+  if (!agreed || agreed < CHANGES_LISTED_SINCE) return null
+  const list = NOTICE_CHANGES.filter((c) => c.version > agreed).map((c) => c.text())
+  return list.length ? list : null
+}
+
+function ConsentScreen({ version, changes, onDone }: { version: string; changes: string[] | null; onDone: () => void }) {
   const [agreed, setAgreed] = useState(false)
   const [adult, setAdult] = useState(false)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   const [notice, setNotice] = useState(false)
+  async function save() {
+    setBusy(true)
+    setFailed(false)
+    try {
+      await giveConsent(version)
+      onDone()
+    } catch {
+      setFailed(true)
+      setBusy(false)
+    }
+  }
   return (
     <main className="signin-screen">
+      {changes ? (
+        <div className="signin-card consent-card" data-testid="consent-changes">
+          <h1><Trans>What's new in our privacy notice</Trans></h1>
+          {changes.map((c) => <p key={c}>{c}</p>)}
+          <button className="link-btn" onClick={() => setNotice(true)}><Trans>Read the privacy notice</Trans></button>
+          <button className="btn primary block" disabled={busy} onClick={() => void save()}>{busy ? t`Saving…` : t`Agree and continue`}</button>
+          <button className="btn secondary block" disabled={busy} onClick={() => { void signOut() }}><Trans>Not now</Trans></button>
+          {failed && <p className="signin-error"><Trans>Couldn't save that. Check your connection and try again.</Trans></p>}
+        </div>
+      ) : (
       <div className="signin-card consent-card">
         <h1><Trans>Before we start</Trans></h1>
         <p><Trans>Your coach works from your workouts, health data like heart rate and sleep, and what you tell it. That's sensitive, so we ask first.</Trans></p>
@@ -153,20 +191,11 @@ function ConsentScreen({ version, onDone }: { version: string; onDone: () => voi
           <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
           <span><Trans>I'm 18 or older.</Trans></span>
         </label>
-        <button className="btn primary block" disabled={!agreed || !adult || busy} onClick={async () => {
-          setBusy(true)
-          setFailed(false)
-          try {
-            await giveConsent(version)
-            onDone()
-          } catch {
-            setFailed(true)
-            setBusy(false)
-          }
-        }}>{busy ? t`Saving…` : t`Continue`}</button>
+        <button className="btn primary block" disabled={!agreed || !adult || busy} onClick={() => void save()}>{busy ? t`Saving…` : t`Continue`}</button>
         <button className="btn secondary block" disabled={busy} onClick={() => { void signOut() }}><Trans>Not now</Trans></button>
         {failed && <p className="signin-error"><Trans>Couldn't save that. Check your connection and try again.</Trans></p>}
       </div>
+      )}
       {notice && <PrivacyNotice onClose={() => setNotice(false)} />}
     </main>
   )
@@ -183,6 +212,7 @@ export function PrivacyNotice({ onClose }: { onClose: () => void }) {
         <p><Trans>You agree to this when you start. You can withdraw it any time in Settings → Your data: the app then stops using your data, AI included, until you agree again.</Trans></p>
         <h3><Trans>What the app keeps</Trans></h3>
         <p><Trans>Only what it needs to coach you: your goals, profile and training plan, the workouts you log or import, health data from apps you connect (like heart rate and sleep), readiness check-ins, your chat with the coach, and the email you sign in with. If you pay, also which membership you have, never your card details. If you tell us what you think of Alpeak, we keep your answer with your account.</Trans></p>
+        <p><Trans>If something goes wrong in the app, we save a short error report on our servers to fix it: what went wrong, when and on which screen. Never your workouts, messages or health data. These reports are deleted after 30 days.</Trans></p>
         <h3><Trans>What it's for</Trans></h3>
         <p><Trans>Building your plan, adjusting it as you train and answering your questions. To see what to improve, we also count how often each part of the app is used, as daily totals that don't say who did what. Your data is never sold or used for ads.</Trans></p>
         <p><Trans>If you joined through a link with a short code in it, like an ad or a post, we keep that code to see which links bring people, only as totals.</Trans></p>
@@ -208,7 +238,7 @@ export function PrivacyNotice({ onClose }: { onClose: () => void }) {
 export const PRIVACY = {
   // The version people agree to: the same as app/coach/consent.py CURRENT_VERSION and
   // public/privacypolicy.html (tests/test_consent_version.py keeps them in step).
-  version: '2026-12-09.1',
+  version: '2026-12-19.1',
   controller: 'Thibault Jeandet',
   contact: 'info@alpeak.ai',
 }

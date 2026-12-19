@@ -87,6 +87,9 @@ class ConsentOut(BaseModel):
     required: bool  # True = ask before anything else
     version: str  # the current privacy notice
     accepted_at: str | None = None
+    # The version they last agreed to, when it isn't the current one: the app then shows
+    # only what changed since (None: never agreed, or took their OK back).
+    agreed_version: str | None = None
 
 
 class ConsentIn(BaseModel):
@@ -102,6 +105,8 @@ def _consent_out(user_id: str) -> ConsentOut:
     return ConsentOut(
         required=not ok, version=consent.CURRENT_VERSION,
         accepted_at=c.accepted_at.isoformat() if ok and c else None,
+        agreed_version=(c.version if c and not ok and c.version != consent.WITHDRAWN
+                        else None),
     )
 
 

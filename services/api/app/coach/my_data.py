@@ -33,7 +33,7 @@ import threading
 import time
 from typing import Any
 
-from app import i18n
+from app import i18n, problems
 from app.coach import consent
 from app.coach.feed import MAIN_CONVERSATION_ID
 from app.data.observation import ObservationQuery
@@ -180,8 +180,8 @@ def export_user_data(c, user_id: str) -> dict[str, Any]:
                       if (cf := repo.get_came_from(user_id)) else None),
         "emails_sent": (sm.model_dump(mode="json")["mails"]
                         if (sm := repo.get_sent_mails(user_id)) else []),
-        "problems": (pr.model_dump(mode="json")["items"]
-                     if (pr := repo.get_problems(user_id)) else []),
+        "problems": [p.model_dump(mode="json")
+                     for p in problems.recent(repo.get_problems(user_id))],
     }
 
 

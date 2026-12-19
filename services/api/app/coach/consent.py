@@ -37,7 +37,10 @@ from app.models.user import MIN_AGE
 # 2026-12-08.1: Garmin (official program): it sends workouts, sleep and heart rate once
 # connected on its own consent page.
 # 2026-12-09.1: notifications in the phone app, delivered by Apple or Google.
-CURRENT_VERSION = "2026-12-09.1"
+# 2026-12-19.1: technical notes when something goes wrong (never what you wrote), deleted
+# after 30 days. Someone who agreed to an earlier version sees only what changed
+# (apps/web/src/components/Consent.tsx NOTICE_CHANGES).
+CURRENT_VERSION = "2026-12-19.1"
 WITHDRAWN = "withdrawn"
 
 # Reachable before consenting (exact paths, or prefixes ending in "/").

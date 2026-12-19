@@ -40,7 +40,7 @@ from datetime import datetime, timedelta
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from app import clock, mail, roles, versions
+from app import clock, mail, problems, roles, versions
 from app.auth import require_admin
 from app.coach import access, allowance, app_use, came_from, red_flags, test_member, use_clock
 from app.config import get_settings
@@ -192,7 +192,7 @@ def _members(c, me: str | None = None) -> list[MemberOut]:
             is_you=acct.user_id == me,
             emails=[SentMailOut(kind=e.kind, at=e.at, sent=e.sent) for e in
                     mail.history(user, c.repo.get_sent_mails(acct.user_id))],
-            problems=list(reversed(p.items)) if (p := c.repo.get_problems(acct.user_id)) else [],
+            problems=list(reversed(problems.recent(c.repo.get_problems(acct.user_id)))),
         )
     return list(seen.values())
 

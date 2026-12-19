@@ -23,6 +23,9 @@ import pytest
 
 # A server without APP_ENV is production (app.config); the suite is a test run.
 os.environ.setdefault("APP_ENV", "test")
+# The suite never touches the server's default SQLite file (./data/coach.db): parallel
+# workers sharing it lock each other out ("database is locked").
+os.environ.setdefault("DATABASE_URL", "memory://")
 
 
 class _SwallowedExceptions(logging.Handler):
@@ -59,6 +62,17 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
     if drop:
         config.hook.pytest_deselected(items=drop)
         items[:] = keep
+
+
+@pytest.fixture(autouse=True)
+def _environment_restored() -> Iterator[None]:
+    """Every test ends with the environment it started with. A test that set or deleted a
+    variable (e.g. DATABASE_URL) and cleaned up by deleting it left the next tests on
+    another worker's database file."""
+    saved = dict(os.environ)
+    yield
+    os.environ.clear()
+    os.environ.update(saved)
 
 
 @pytest.fixture(autouse=True)

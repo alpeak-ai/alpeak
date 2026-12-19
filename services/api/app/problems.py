@@ -2,7 +2,7 @@
 
 Every ERROR log line written while the app works for someone (a failed request, a
 `logger.exception` in their sync, a crash in their phone app, app.routers.health) is
-noted on their account: when, the line's first line (cleaned like every log line,
+noted on their account for 30 days: when, the line's first line (cleaned like every log line,
 app.observability) and the request id to search the logs and the error tracker with.
 Never anything they wrote. Admin shows it on the member beside their emails, the export
 holds it, and it is deleted with the account.
@@ -16,8 +16,9 @@ from __future__ import annotations
 import logging
 import threading
 from collections import deque
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
+from app import clock
 from app.models import Problem, Problems
 from app.observability import clean_text, current_request_id
 from app.tenancy import _current_user
@@ -26,6 +27,8 @@ logger = logging.getLogger("alpeak.problems")
 
 # Per account, newest kept: enough to see what keeps going wrong, small enough to never matter.
 KEPT = 50
+# The privacy notice says technical notes are deleted after 30 days.
+MAX_AGE = timedelta(days=30)
 TICK_SECONDS = 5.0
 _MAX_WHAT = 160
 
@@ -44,7 +47,7 @@ class ProblemHandler(logging.Handler):
             return
         what = clean_text(record.getMessage().split("\n", 1)[0], _MAX_WHAT)
         rid = getattr(record, "request_id", None) or current_request_id()
-        _queue.append((user_id, Problem(at=datetime.now(UTC), what=what, request_id=rid)))
+        _queue.append((user_id, Problem(at=clock.now(), what=what, request_id=rid)))
 
 
 def flush(repo) -> None:
@@ -64,10 +67,17 @@ def flush(repo) -> None:
                 last = kept.items[-1] if kept.items else None
                 if not (p.request_id and last and last.request_id == p.request_id):
                     kept.items.append(p)
-            kept.items = kept.items[-KEPT:]
+            kept.items = recent(kept)[-KEPT:]
             repo.save_problems(kept)
         except Exception:  # a warning, never an error: an error would queue itself
             logger.warning("problems for an account could not be saved", exc_info=True)
+
+
+def recent(problems: Problems | None, now: datetime | None = None) -> list[Problem]:
+    """The notes from the last 30 days, oldest first."""
+    cutoff = (now or clock.now()) - MAX_AGE
+    return [p for p in (problems.items if problems else [])
+            if (p.at if p.at.tzinfo else p.at.replace(tzinfo=UTC)) > cutoff]
 
 
 _installed: tuple[ProblemHandler, threading.Event] | None = None

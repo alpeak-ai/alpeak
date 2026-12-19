@@ -12,7 +12,7 @@ from datetime import UTC, datetime
 import pytest
 from fastapi.testclient import TestClient
 
-from app import problems
+from app import clock, problems
 from app.data.repository import InMemoryRepository
 from app.models import Account
 from app.tenancy import _current_user
@@ -77,10 +77,24 @@ def test_one_note_per_request_newest_kept_and_none_after_deletion():
         assert repo.get_problems("sam") is None
         account = repo.get_account("iss|sam")
         assert account is not None
-        repo.save_account(account.model_copy(update={"deleted_at": datetime.now(UTC)}))
+        repo.save_account(account.model_copy(update={"deleted_at": clock.now()}))
         log.error("late error for a deleted account")
         problems.flush(repo)
         assert repo.get_problems("sam") is None
     finally:
         _current_user.reset(token)
         log.removeHandler(handler)
+
+
+def test_notes_older_than_30_days_are_dropped():
+    """The privacy notice says technical notes are deleted after 30 days."""
+    from datetime import timedelta
+
+    from app.models import Problem, Problems
+
+    now = datetime(2026, 12, 19, tzinfo=UTC)
+    kept = Problems(user_id="sam", items=[
+        Problem(at=now - timedelta(days=31), what="old"),
+        Problem(at=now - timedelta(days=29), what="recent"),
+    ])
+    assert [p.what for p in problems.recent(kept, now)] == ["recent"]

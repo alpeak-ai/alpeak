@@ -908,6 +908,10 @@ msgstr "Nachmittags"
 msgid "Age"
 msgstr "Alter"
 
+#: src/components/Consent.tsx
+msgid "Agree and continue"
+msgstr "Zustimmen und weiter"
+
 #: src/components/Forecast.tsx
 msgid "Ahead"
 msgstr "Über der Prognose"
@@ -2833,6 +2837,10 @@ msgstr "Ich bin krank"
 #: src/components/Welcome.tsx
 msgid "I'm your coach. Tell me a little about you and I'll build training around your week, then adjust it as you go."
 msgstr "Ich bin dein Coach. Erzähl mir ein bisschen von dir, dann plane ich dein Training rund um deine Woche und passe es laufend an."
+
+#: src/components/Consent.tsx
+msgid "If something goes wrong in the app, we save a short error report on our servers to fix it: what went wrong, when and on which screen. Never your workouts, messages or health data. These reports are deleted after 30 days."
+msgstr "Wenn in der App etwas schiefgeht, speichern wir einen kurzen Fehlerbericht auf unseren Servern, um es zu beheben: was nicht geklappt hat, wann und auf welchem Bildschirm. Nie deine Workouts, Nachrichten oder Gesundheitsdaten. Diese Berichte werden nach 30 Tagen gelöscht."
 
 #: src/components/Consent.tsx
 msgid "If you joined through a link with a short code in it, like an ad or a post, we keep that code to see which links bring people, only as totals."
@@ -6186,6 +6194,10 @@ msgstr "Was du mit dem Training erreichen willst"
 #: src/components/EventCards.tsx
 msgid "What you'll have there"
 msgstr "Was du dort hast"
+
+#: src/components/Consent.tsx
+msgid "What's new in our privacy notice"
+msgstr "Das ist neu in unserer Datenschutzerklärung"
 
 #: src/components/SetupFlow.tsx
 msgid "When can you train?"

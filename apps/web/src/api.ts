@@ -659,7 +659,8 @@ export async function answerNovelty(
   return json<{ plan: Plan; message: string; disliked?: string | null }>(res)
 }
 
-export type ConsentStatus = { required: boolean; version: string; accepted_at: string | null }
+/** agreed_version: the earlier notice they agreed to, when the current one is new to them. */
+export type ConsentStatus = { required: boolean; version: string; accepted_at: string | null; agreed_version?: string | null }
 
 /** GET /me/consent: has this member agreed to the current privacy notice? */
 export async function getConsent(): Promise<ConsentStatus> {

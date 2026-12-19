@@ -30,6 +30,7 @@ from .knowledge import (
 )
 from .membership import (
     AllowanceConfig,
+    AppClient,
     Consent,
     FeatureSwitches,
     JoinConfig,
@@ -128,6 +129,7 @@ __all__ = [
     "Actual",
     "AdminAction",
     "AllowanceConfig",
+    "AppClient",
     "Base",
     "BillingEvent",
     "Block",

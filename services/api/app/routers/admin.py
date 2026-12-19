@@ -23,6 +23,8 @@ tier, role and spend. Admins only (`require_admin`, app.roles).
 * GET /admin/feedback — what people answered to "How do you like Alpeak?" (app.coach.feedback),
   newest first, with who said it.
 * GET /admin/use — how the app is used, as totals only (app.coach.app_use).
+* GET /admin/versions — what runs where: the server's release and the newest one, the
+  newest phone build and the App Store's version, and the apps people run (app.versions).
 * GET/POST /admin/test-accounts, DELETE /admin/test-accounts/{email} — throwaway test
   accounts (store reviewers, testers): an address that signs in with a fixed code, no
   email, on the free trial (app.coach.throwaway). DELETE also deletes the account if it signed in.
@@ -38,9 +40,10 @@ from datetime import UTC, datetime, timedelta
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from app import mail, roles
+from app import mail, roles, versions
 from app.auth import require_admin
 from app.coach import access, allowance, app_use, came_from, red_flags, test_member, use_clock
+from app.config import get_settings
 from app.container import get_container
 from app.entitlements import Entitlement as E
 from app.entitlements import free
@@ -561,3 +564,49 @@ def delete_test_account(email: str, admin: str = Depends(require_admin)) -> dict
     allowance.CEILING.clear()
     record(c, admin, "test_account_deleted")
     return {"status": "deleted"}
+
+
+class AppGroupOut(BaseModel):
+    platform: str  # web / ios / android
+    app_version: str | None  # the store app's own version (phone app only)
+    bundle_version: str  # the screens it runs
+    people: int
+    last_seen: datetime
+    state: str  # current / updating / store / blocked / unknown (app.versions.app_state)
+
+
+class VersionsOut(BaseModel):
+    server: str  # the release this server runs
+    latest_release: str | None  # the newest release on GitHub (None: not read)
+    latest_release_at: datetime | None
+    phone_build: str | None  # the newest app-v tag: sent to TestFlight + Play internal testing
+    app_store: str | None  # the version live on the App Store (None: none, or not read)
+    live_update: str | None  # the screens the phone apps are offered as a live update
+    oldest_app: str | None  # older store apps must update from the store
+    looked_up: bool  # False: this server doesn't read GitHub / the stores (tests, previews)
+    apps: list[AppGroupOut]
+    active_days: int
+
+
+@router.get("/admin/versions", response_model=VersionsOut)
+def versions_overview(_: str = Depends(require_admin)) -> VersionsOut:
+    from app.version import app_version
+
+    s = get_settings()
+    server = app_version()
+    facts = versions.outside_facts(s.public_url) if s.is_production else {}
+    release = facts.get("release") or {}
+    manifest = facts.get("live_update")
+    return VersionsOut(
+        server=server,
+        latest_release=release.get("version"),
+        latest_release_at=release.get("at"),
+        phone_build=facts.get("phone_build"),
+        app_store=facts.get("app_store"),
+        live_update=(manifest or {}).get("version"),
+        oldest_app=(manifest or {}).get("oldestApp") or None,
+        looked_up=s.is_production,
+        apps=[AppGroupOut(**g) for g in versions.app_groups(
+            get_container().repo.list_app_clients(), server, manifest)],
+        active_days=versions.ACTIVE_DAYS,
+    )

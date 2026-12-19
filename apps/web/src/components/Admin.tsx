@@ -14,6 +14,7 @@ import { CoachStatusSheet, DevSheet, TestPaymentSheet, useCoachBadge, useHealthD
 import { AdminFeedbackCard, AdminUseCard } from './AdminInsights'
 import { AdminTestAccountsCard } from './AdminTestAccounts'
 import { AdminWelcomeNoteCard } from './AdminWelcomeNote'
+import { AdminVersionsCard, useAdminVersions, versionsSummary } from './AdminVersions'
 import { adminScreens } from '../hosted'
 
 /** The server's own tools, which used to sit in Settings: an admin's Settings looks
@@ -55,6 +56,23 @@ function ServerRows() {
       {sheet === 'dev' && <DevSheet onClose={() => setSheet(null)} />}
     </>
   )
+}
+
+/** The overview's Versions row: the live version, or what needs a look. */
+function VersionsRow({ onOpen }: { onOpen: () => void }) {
+  const v = useAdminVersions()
+  const summary = v && v !== 'failed' ? versionsSummary(v) : null
+  return (
+    <button className="setting" onClick={onOpen} data-testid="admin-row-versions">
+      <span className="grow"><Trans>Versions</Trans></span>
+      {summary && <span className={`badge num ${summary[0]}`}>{summary[1]}</span>}
+      <Icon name="chevron" size={16} />
+    </button>
+  )
+}
+
+function VersionsScreen() {
+  return <AdminVersionsCard versions={useAdminVersions()} />
 }
 
 /** Garmin's developer portal asks for two addresses: where people come back after
@@ -805,6 +823,9 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
   if (route.screen === 'use') {
     return <div className="screen admin-page">{subHeader(t`How it's used`)}<AdminUseCard /></div>
   }
+  if (route.screen === 'versions') {
+    return <div className="screen admin-page" data-testid="admin-versions">{subHeader(t`Versions`)}<VersionsScreen /></div>
+  }
   if (route.screen === 'feedback') {
     return <div className="screen admin-page">{subHeader(t`Feedback`)}<AdminFeedbackCard /></div>
   }
@@ -899,6 +920,7 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
       </AdminGroup>
 
       <AdminGroup title={t`Server`}>
+        <VersionsRow onOpen={() => go('versions')} />
         {adminScreens.map((s) => row('hosted', s.title(), undefined, `admin-row-${s.id}`, s.id))}
         <ServerRows />
         {garmin?.configured && row('garmin', t`Garmin addresses`)}
@@ -917,8 +939,8 @@ function AdminGroup({ title, children }: { title: string; children: ReactNode })
 }
 
 // 'hosted': one of the hosted service's screens (src/hosted), its id in the route.
-type AdminScreen = 'home' | 'waiting' | 'members' | 'member' | 'tests' | 'join' | 'welcome' | 'use' | 'feedback' | 'spending' | 'garmin' | 'hosted'
-const SCREENS: AdminScreen[] = ['waiting', 'members', 'member', 'tests', 'join', 'welcome', 'use', 'feedback', 'spending', 'garmin']
+type AdminScreen = 'home' | 'waiting' | 'members' | 'member' | 'tests' | 'join' | 'welcome' | 'use' | 'feedback' | 'spending' | 'garmin' | 'versions' | 'hosted'
+const SCREENS: AdminScreen[] = ['waiting', 'members', 'member', 'tests', 'join', 'welcome', 'use', 'feedback', 'spending', 'garmin', 'versions']
 const BASE = '/settings/admin'
 
 /** /settings/admin/<screen>[/<id>]: each Admin screen has its own address, so the phone's

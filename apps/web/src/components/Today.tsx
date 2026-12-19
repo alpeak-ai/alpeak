@@ -7,6 +7,9 @@ import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
 import { deleteEvent, fitEvent, getHistoryNote, setSessionStatus, getSyncedSleep, markHistoryNoteSeen, saveReadiness, undoChange } from '../api'
 import { useFeature } from '../lib/features'
 import { syncQueue } from '../offlineQueue'
+import { Browser } from '@capacitor/browser'
+import { onStoreUpdate } from '../liveUpdate'
+import { isNative, nativePlatform } from '../native'
 import { useStore } from '../store'
 import type { Activity, AdaptPreview, Plan, PlannedEvent, Session } from '../types'
 import { ActivitySheet, activityMeta, activityTitle, countedFrom, usePlanActivities, viaLine } from './Activities'
@@ -849,6 +852,8 @@ function Attention() {
   // On Free nothing syncs (a membership feature): no sync to fix.
   const failedSyncs = integrations?.membership_needed ? [] : (integrations?.providers ?? []).filter((p) => p.state === 'needs_attention')
   const allow = chatStatus?.allowance
+  const [storeUrl, setStoreUrl] = useState<string | null>(null)
+  useEffect(() => (isNative ? onStoreUpdate(setStoreUrl) : undefined), [])
   const items: ReactElement[] = []
 
   if (pendingLogs > 0) {
@@ -885,6 +890,16 @@ function Attention() {
         <span className="grow">{allow.message}</span>
         <Icon name="chevron" />
       </button>,
+    )
+  }
+  // A newer store app (other native parts): this one keeps working, the store has the update.
+  if (storeUrl) {
+    items.push(
+      <div className="need" key="store-update" data-testid="store-update">
+        <Icon name="sync" />
+        <span className="grow"><span className="need-title">{nativePlatform === 'ios' ? t`A new version of Alpeak is on the App Store` : t`A new version of Alpeak is on Google Play`}</span></span>
+        <button className="btn small" onClick={() => { void Browser.open({ url: storeUrl }) }}><Trans>Update</Trans></button>
+      </div>,
     )
   }
   if (items.length === 0) return null

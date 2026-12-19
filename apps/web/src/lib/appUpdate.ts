@@ -25,6 +25,9 @@ export type Decision =
   | { kind: 'none' }
   | { kind: 'store'; url: string | null }
   | { kind: 'install'; url: string }
+  /** A newer release needs a newer store app (other native parts): this one keeps working,
+   *  and the store has the update. */
+  | { kind: 'store-newer'; url: string }
 
 /** What to do with the server's latest bundle. The app follows the server's release
  *  exactly (also back down after a rollback), so its screens always match the API.
@@ -36,6 +39,10 @@ export function decide(m: Manifest, o: { running: string; appVersion: string; sh
     return { kind: 'store', url: url || null }
   }
   if (m.version === o.running) return { kind: 'none' }
-  if (!o.shell || m.shell !== o.shell) return { kind: 'none' }
+  if (!o.shell) return { kind: 'none' }
+  if (m.shell !== o.shell) {
+    const url = o.platform === 'ios' ? m.stores?.ios : o.platform === 'android' ? m.stores?.android : undefined
+    return url && compareVersions(m.version, o.running) > 0 ? { kind: 'store-newer', url } : { kind: 'none' }
+  }
   return { kind: 'install', url: new URL(`app-updates/${m.zip}`, o.base).href }
 }

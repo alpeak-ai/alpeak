@@ -706,6 +706,14 @@ msgstr "Ein, zwei Sätze zum Warum, in einfachen Worten."
 msgid "A little about you"
 msgstr "Ein bisschen über dich"
 
+#: src/components/Today.tsx
+msgid "A new version of Alpeak is on Google Play"
+msgstr "Eine neue Version von Alpeak ist bei Google Play"
+
+#: src/components/Today.tsx
+msgid "A new version of Alpeak is on the App Store"
+msgstr "Eine neue Version von Alpeak ist im App Store"
+
 #: src/components/AdminInsights.tsx
 msgid "A workout in their first week"
 msgstr "Ein Workout in der ersten Woche"
@@ -5585,6 +5593,7 @@ msgstr "Bis du dein Konto löschst, was jederzeit geht. Chatnachrichten, die äl
 msgid "Up next"
 msgstr "Als Nächstes"
 
+#: src/components/Today.tsx
 #: src/components/UpdateRequired.tsx
 msgid "Update"
 msgstr "Aktualisieren"

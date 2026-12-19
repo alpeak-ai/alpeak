@@ -109,3 +109,35 @@ def test_members_send_it_and_the_admin_sees_totals(client, issuer):
     assert client.delete("/me", headers=ann).status_code == 200
     rows = client.get("/admin/use", headers=_owner(issuer)).json()["came_from"]
     assert [r["platform"] for r in rows if r["ref"] == "ig-a"] == ["web"]
+
+
+def test_store_reviewers_and_test_sign_ins_are_not_members(issuer):
+    """An Admin test account (a store's reviewer, ourselves on a phone) and a
+    REVIEW_LOGIN_EMAIL address use the app like anyone, but they aren't members: no
+    usage total and no "where members come from" row counts them."""
+    from app.container import get_container
+
+    env = {"PUBLIC_URL": "https://app.alpeak.test",
+           "REVIEW_LOGIN_EMAIL": "appreview@alpeak.test", "REVIEW_LOGIN_CODE": "123456"}
+    for client in signed_in_client(issuer, extra_env=env):
+        owner = _owner(issuer)
+        issuer.email = "owner@example.com"
+        client.get("/auth/me", headers=owner)
+        made = client.post("/admin/test-accounts", json={"label": "Google review"},
+                           headers=owner).json()
+        before = client.get("/admin/use", headers=owner).json()["members"]
+
+        for sub, email, platform in (("google", made["email"], "android"),
+                                     ("apple", "AppReview@alpeak.test", "ios"),
+                                     ("ann", "ann@example.com", "web")):
+            issuer.email = email
+            h = _member(client, issuer, sub)
+            assert client.post("/me/came-from", json={"platform": platform},
+                               headers=h).status_code == 204
+
+        use = client.get("/admin/use", headers=owner).json()
+        assert use["members"] == before + 1
+        assert [(r["ref"], r["platform"], r["joined"]) for r in use["came_from"]] == [
+            (None, "web", 1)]
+        repo = get_container().repo
+        assert len(repo.list_came_from()) == 3  # still kept: it's only left out of totals

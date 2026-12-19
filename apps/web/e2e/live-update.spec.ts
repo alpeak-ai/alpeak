@@ -29,7 +29,12 @@ test('after a rollback on the server, the app follows it back down', () => {
 })
 
 test('a bundle built for other native parts waits for the store update', () => {
-  expect(decide({ ...latest, shell: 'shell-b' }, phone)).toEqual({ kind: 'none' })
+  // Not installed: the store has the newer app, so the app points there.
+  expect(decide({ ...latest, shell: 'shell-b' }, phone)).toEqual({ kind: 'store-newer', url: 'https://play.example/alpeak' })
+  // No store page for this platform yet, or this app is already ahead (a store build
+  // installed before the server's deploy): nothing to say.
+  expect(decide({ ...latest, shell: 'shell-b' }, { ...phone, platform: 'ios' })).toEqual({ kind: 'none' })
+  expect(decide({ ...latest, shell: 'shell-b', version: '1.69.0' }, phone)).toEqual({ kind: 'none' })
   // Not known yet (running a downloaded bundle on a phone that never recorded it): wait.
   expect(decide(latest, { ...phone, shell: null })).toEqual({ kind: 'none' })
 })

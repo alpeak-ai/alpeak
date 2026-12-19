@@ -45,7 +45,7 @@ export function ConsentGate({ children }: { children: ReactNode }) {
           try {
             await giveConsent(c.version)
             clearPendingAgreement()
-            sendCameFrom()
+            sendCameFrom(true)
             setGate('ok')
             return
           } catch (e) {
@@ -61,7 +61,7 @@ export function ConsentGate({ children }: { children: ReactNode }) {
   if (gate === 'blocked') return <BlockedScreen />
   if (gate === 'waiting') return <WaitingScreen onCheck={() => setCheck((n) => n + 1)} />
   if (gate === 'unverified') return <UnverifiedScreen />
-  if (gate === 'ask') return <ConsentScreen version={version} onDone={() => { sendCameFrom(); setGate('ok') }} />
+  if (gate === 'ask') return <ConsentScreen version={version} onDone={() => { sendCameFrom(true); setGate('ok') }} />
   return <>{children}</>
 }
 

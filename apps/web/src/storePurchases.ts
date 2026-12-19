@@ -105,10 +105,43 @@ async function introFor(pkg: PurchasesPackage): Promise<StoreOption['intro']> {
   return { price: intro.priceString, months: intro.cycles }
 }
 
+// What the store sells, read once per account and kept: asking the store takes a few
+// seconds, so it's read when the app opens (lib/membership) and the sheet opens with it.
+let options: { userId: string; ready: Promise<StoreOption[] | null>; value?: StoreOption[] | null } | null = null
+
+/** What the store sells `userId`, read once and kept; null when this server sells
+ *  nothing in the app here. Throws when the store can't be reached (not kept then). */
+export function loadStoreOptions(userId: string): Promise<StoreOption[] | null> {
+  if (options?.userId === userId) return options.ready
+  const entry: NonNullable<typeof options> = {
+    userId,
+    ready: (async () => (await readyToSell(userId)) ? await storeOptions() : null)(),
+  }
+  entry.ready.then((v) => { entry.value = v }, () => { if (options === entry) options = null })
+  options = entry
+  return entry.ready
+}
+
+/** Start reading them now (the app opening), for the Membership sheet later. */
+export function prefetchStoreOptions(userId: string): void {
+  loadStoreOptions(userId).catch(() => {})
+}
+
+/** Already read for `userId`: the sheet shows them at once. undefined while not read. */
+export function keptStoreOptions(userId: string): StoreOption[] | null | undefined {
+  return options?.userId === userId ? options.value : undefined
+}
+
+/** Forget them after a purchase or a restore: the first-months price may be gone. */
+export function forgetStoreOptions(): void {
+  options = null
+}
+
 /** Buys `option`. False when the person closed the store's sheet. */
 export async function buyInStore(option: StoreOption): Promise<boolean> {
   try {
     await Purchases.purchasePackage({ aPackage: option.pkg })
+    forgetStoreOptions()
     return true
   } catch (e) {
     if ((e as { userCancelled?: boolean | null }).userCancelled) return false
@@ -120,6 +153,7 @@ export async function buyInStore(option: StoreOption): Promise<boolean> {
  *  when the store has nothing current for this store account (nothing to restore). */
 export async function restoreStorePurchases(): Promise<boolean> {
   const { customerInfo: c } = await Purchases.restorePurchases()
+  forgetStoreOptions()
   return c.activeSubscriptions.length > 0 || Object.keys(c.entitlements.active).length > 0
     || c.nonSubscriptionTransactions.length > 0
 }
@@ -136,6 +170,7 @@ export async function openStoreSubscriptions(): Promise<void> {
 
 /** Signing out: purchases made after this belong to whoever signs in next. */
 export async function forgetStoreUser(): Promise<void> {
+  forgetStoreOptions()
   if (configuredFor === null) return
   configuredFor = null
   try {

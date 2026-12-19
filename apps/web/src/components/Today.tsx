@@ -6,6 +6,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
 import { deleteEvent, fitEvent, getHistoryNote, setSessionStatus, getSyncedSleep, markHistoryNoteSeen, saveReadiness, undoChange } from '../api'
 import { useFeature } from '../lib/features'
+import { trialNudge } from '../lib/membership'
+import { useMembership } from './Membership'
 import { syncQueue } from '../offlineQueue'
 import { Browser } from '@capacitor/browser'
 import { onStoreUpdate } from '../liveUpdate'
@@ -852,6 +854,8 @@ function Attention() {
   // On Free nothing syncs (a membership feature): no sync to fix.
   const failedSyncs = integrations?.membership_needed ? [] : (integrations?.providers ?? []).filter((p) => p.state === 'needs_attention')
   const allow = chatStatus?.allowance
+  // Read when the app opened: Today doesn't ask again right after.
+  const [membership] = useMembership(60_000)
   const [storeUrl, setStoreUrl] = useState<string | null>(null)
   useEffect(() => (isNative ? onStoreUpdate(setStoreUrl) : undefined), [])
   const items: ReactElement[] = []
@@ -890,6 +894,25 @@ function Attention() {
         <span className="grow">{allow.message}</span>
         <Icon name="chevron" />
       </button>,
+    )
+  }
+  // The free trial's last days and just after it: when, and the way to a membership.
+  const nudge = trialNudge(membership, isoDay())
+  if (nudge) {
+    const day = new Date(nudge.on + 'T12:00:00').toLocaleDateString(intlLocale(), { day: 'numeric', month: 'long' })
+    const ending = nudge.on === isoDay() ? t`Your free trial ends today`
+      : nudge.on === addDays(isoDay(), 1) ? t`Your free trial ends tomorrow` : t`Your free trial ends on ${day}`
+    items.push(
+      <div className="need stack" key="trial" data-testid="trial-nudge">
+        <Icon name={nudge.kind === 'ending' ? 'clock' : 'info'} />
+        <span className="grow">
+          <span className="need-title">{nudge.kind === 'ending' ? ending : t`Your free trial ended on ${day}`}</span>
+          <span className="need-sub wrap">{nudge.kind === 'ending'
+            ? t`Nothing is charged. After that, your plan and logging stay free, and a membership keeps your training adapting to you.`
+            : t`Your plan and logging stay. With a membership, your training keeps adapting to you.`}</span>
+        </span>
+        <button className="btn small" onClick={() => openSettings('membership')}><Trans>See options</Trans></button>
+      </div>,
     )
   }
   // A newer store app (other native parts): this one keeps working, the store has the update.

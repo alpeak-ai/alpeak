@@ -2249,8 +2249,8 @@ msgid "Free trial"
 msgstr "Free trial"
 
 #: src/components/Membership.tsx
-msgid "Free trial until {until}. No card needed until then."
-msgstr "Free trial until {until}. No card needed until then."
+msgid "Free trial until {until}. Nothing is charged when it ends."
+msgstr "Free trial until {until}. Nothing is charged when it ends."
 
 #: src/components/AdminWelcomeNote.tsx
 msgid "French"
@@ -3176,6 +3176,7 @@ msgid "Live workouts started"
 msgstr "Live workouts started"
 
 #: src/components/GuestSetup.tsx
+#: src/components/Membership.tsx
 msgid "Loading"
 msgstr "Loading"
 
@@ -3825,6 +3826,10 @@ msgstr "Noted: {e} felt easy. Your next workouts take that into account."
 #: src/components/LiveWorkout.tsx
 msgid "Noted: {h} felt hard. Your next workouts take that into account."
 msgstr "Noted: {h} felt hard. Your next workouts take that into account."
+
+#: src/components/Today.tsx
+msgid "Nothing is charged. After that, your plan and logging stay free, and a membership keeps your training adapting to you."
+msgstr "Nothing is charged. After that, your plan and logging stay free, and a membership keeps your training adapting to you."
 
 #: src/components/Today.tsx
 msgid "Nothing scheduled"
@@ -4651,6 +4656,7 @@ msgid "See my first workout"
 msgstr "See my first workout"
 
 #: src/components/Integrations.tsx
+#: src/components/Today.tsx
 msgid "See options"
 msgstr "See options"
 
@@ -5672,6 +5678,14 @@ msgstr "Trial · ends {ends}"
 msgid "Trial allowance"
 msgstr "Trial allowance"
 
+#: src/components/Membership.tsx
+msgid "Trial ended"
+msgstr "Trial ended"
+
+#: src/components/Membership.tsx
+msgid "Trial ends {ends}"
+msgstr "Trial ends {ends}"
+
 #: src/components/Admin.tsx
 msgid "Trial length"
 msgstr "Trial length"
@@ -6476,9 +6490,25 @@ msgstr "Your first workout: today"
 msgid "Your first workout: tomorrow"
 msgstr "Your first workout: tomorrow"
 
+#: src/components/Today.tsx
+msgid "Your free trial ended on {day}"
+msgstr "Your free trial ended on {day}"
+
+#: src/components/Today.tsx
+msgid "Your free trial ends on {day}"
+msgstr "Your free trial ends on {day}"
+
+#: src/components/Today.tsx
+msgid "Your free trial ends today"
+msgstr "Your free trial ends today"
+
+#: src/components/Today.tsx
+msgid "Your free trial ends tomorrow"
+msgstr "Your free trial ends tomorrow"
+
 #: src/components/Membership.tsx
-msgid "Your free trial has ended. Your plan, logging and sync stay. Chatting with your coach and weekly adjustments need a membership."
-msgstr "Your free trial has ended. Your plan, logging and sync stay. Chatting with your coach and weekly adjustments need a membership."
+msgid "Your free trial has ended. Your plan and logging stay."
+msgstr "Your free trial has ended. Your plan and logging stay."
 
 #: src/components/GiftPage.tsx
 msgid "Your gift is paid. We've emailed you a copy of the code, and it goes to them on the day you picked."
@@ -6552,6 +6582,14 @@ msgstr "Your pick"
 #: src/components/Tour.tsx
 msgid "Your plan"
 msgstr "Your plan"
+
+#: src/components/Membership.tsx
+msgid "Your plan and logging stay free. A membership adapts your training to how you're doing, builds your next plan when one ends, and you get every new feature."
+msgstr "Your plan and logging stay free. A membership adapts your training to how you're doing, builds your next plan when one ends, and you get every new feature."
+
+#: src/components/Today.tsx
+msgid "Your plan and logging stay. With a membership, your training keeps adapting to you."
+msgstr "Your plan and logging stay. With a membership, your training keeps adapting to you."
 
 #: src/components/ProfileCards.tsx
 msgid "Your plan and your coach use these. Remove one that's no longer true."

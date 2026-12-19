@@ -1048,6 +1048,8 @@ export interface Membership {
   payments: boolean
   tier: 'included' | 'owner' | 'trial' | 'coach' | 'free' | string
   trial_ends_on: string | null
+  /** On Free after a trial: the day it ended. Older servers don't send it. */
+  trial_ended_on?: string | null
   subscription: { state: 'active' | 'past_due' | 'paused' | 'cancelled' | string; current_period_end: string | null } | null
   pass_ends_on: string | null
   prices: Partial<Record<'monthly' | 'months_3' | 'months_6' | 'months_12', { amount_minor: number; currency: string }>>

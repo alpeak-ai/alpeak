@@ -270,6 +270,8 @@ class PlanOut(BaseModel):
     payments: bool  # False: this server takes no payments (self-hosted, or not set up)
     tier: str  # included | trial | coach | free (what applies now)
     trial_ends_on: str | None = None
+    # On Free after a trial: the day it ended (the app says so for a few days).
+    trial_ended_on: str | None = None
     subscription: SubscriptionOut | None = None
     pass_ends_on: str | None = None
     # A subscription bought in the phone app that pays now (next to any website one).
@@ -300,6 +302,17 @@ def _offer(repo, user_id: str, now) -> OfferOut | None:
                                            months=o.months, join_by=o.join_by.isoformat())
 
 
+def _trial_ended_on(repo, user_id: str, tier, now) -> str | None:
+    """The day a trial ended, for someone on Free because of it."""
+    from app.models.membership import Tier
+
+    m = repo.get_membership(user_id)
+    if tier is not Tier.free or m is None or m.tier is not Tier.trial or m.trial_ends_at is None:
+        return None
+    ends = m.trial_ends_at if m.trial_ends_at.tzinfo else m.trial_ends_at.replace(tzinfo=now.tzinfo)
+    return ends.date().isoformat() if ends <= now else None
+
+
 @router.get("/me/plan", response_model=PlanOut)
 def my_plan(user_id: str = Depends(get_user_id)) -> PlanOut:
     from datetime import UTC, datetime
@@ -317,6 +330,7 @@ def my_plan(user_id: str = Depends(get_user_id)) -> PlanOut:
     return PlanOut(
         payments=billing.enabled(c.settings), tier=st.tier.value,
         trial_ends_on=st.trial_ends_on.isoformat() if st.trial_ends_on else None,
+        trial_ended_on=_trial_ended_on(c.repo, user_id, st.tier, now),
         subscription=None if sub is None else SubscriptionOut(
             state=sub.state.value,
             current_period_end=(sub.current_period_end.isoformat()

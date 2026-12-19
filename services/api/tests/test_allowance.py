@@ -120,7 +120,7 @@ def test_free_members_hear_chat_is_not_included(app_client):
     repo.save_membership(Membership(user_id=BOB, tier=Tier.free))
     res = app_client.post("/chat", json={"message": "hi"}, headers=AS_BOB)
     assert res.status_code == 429 and res.json()["detail"]["reason"] == "not_included"
-    assert "Free plan" in res.json()["detail"]["message"]
+    assert "part of a membership" in res.json()["detail"]["message"]
     st = app_client.get("/chat/status", headers=AS_BOB).json()
     assert st["reason"] == "not_included" and st["allowance"]["tier"] == "free"
 

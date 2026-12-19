@@ -23,9 +23,12 @@ from app import billing, clock, i18n
 from app.auth import get_user_id
 from app.billing import gifts
 from app.container import get_container
+from app.entitlements import Entitlement as E
+from app.entitlements import free
 
 logger = logging.getLogger("alpeak.gifts")
-router = APIRouter()
+# Free unless a route says otherwise (app.entitlements).
+router = APIRouter(dependencies=[free(E.account)])
 _ = i18n._
 
 PER_CLIENT = 10  # checkouts started per client address an hour

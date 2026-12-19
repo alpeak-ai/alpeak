@@ -705,6 +705,14 @@ msgstr "Une ligne ou deux d’explication, en mots simples."
 msgid "A little about you"
 msgstr "Un peu sur toi"
 
+#: src/components/Today.tsx
+msgid "A new version of Alpeak is on Google Play"
+msgstr "Une nouvelle version d’Alpeak est sur Google Play"
+
+#: src/components/Today.tsx
+msgid "A new version of Alpeak is on the App Store"
+msgstr "Une nouvelle version d’Alpeak est sur l’App Store"
+
 #: src/components/AdminInsights.tsx
 msgid "A workout in their first week"
 msgstr "Une séance la première semaine"
@@ -2170,8 +2178,8 @@ msgid "Free trial"
 msgstr "Essai gratuit"
 
 #: src/components/Membership.tsx
-msgid "Free trial until {until}. No card needed until then."
-msgstr "Essai gratuit jusqu’au {until}. Aucune carte nécessaire d’ici là."
+msgid "Free trial until {until}. Nothing is charged when it ends."
+msgstr "Essai gratuit jusqu’au {until}. Rien n’est prélevé à la fin."
 
 #: src/components/AdminWelcomeNote.tsx
 msgid "French"
@@ -3069,6 +3077,7 @@ msgid "Live workouts started"
 msgstr "Séances en direct lancées"
 
 #: src/components/GuestSetup.tsx
+#: src/components/Membership.tsx
 msgid "Loading"
 msgstr "Chargement"
 
@@ -3209,7 +3218,7 @@ msgstr "Membres <0>au total</0>"
 
 #: src/components/Membership.tsx
 msgid "Membership"
-msgstr "Formule"
+msgstr "Abonnement"
 
 #: src/components/Coach.tsx
 msgid "Message"
@@ -3700,6 +3709,10 @@ msgid "Noted: {h} felt hard. Your next workouts take that into account."
 msgstr "C’est noté : {h} trop dur. Tes prochaines séances en tiennent compte."
 
 #: src/components/Today.tsx
+msgid "Nothing is charged. After that, your plan and logging stay free, and a membership keeps your training adapting to you."
+msgstr "Rien n’est prélevé. Ensuite, ton entraînement et tes séances notées restent gratuits, et avec un abonnement, il continue de s’adapter à toi."
+
+#: src/components/Today.tsx
 msgid "Nothing scheduled"
 msgstr "Rien de prévu"
 
@@ -3959,6 +3972,7 @@ msgid "Pause account"
 msgstr "Mettre le compte en pause"
 
 #: src/components/Admin.tsx
+#: src/components/Integrations.tsx
 #: src/components/Membership.tsx
 msgid "Paused"
 msgstr "En pause"
@@ -4489,6 +4503,11 @@ msgstr "Voir chaque séance"
 #: src/components/Coach.tsx
 msgid "See my first workout"
 msgstr "Voir ma première séance"
+
+#: src/components/Integrations.tsx
+#: src/components/Today.tsx
+msgid "See options"
+msgstr "Voir les offres"
 
 #: src/components/SummitSheet.tsx
 msgid "See the last week"
@@ -5091,6 +5110,10 @@ msgid "Syncing stops. Workouts and history already imported stay."
 msgstr "La synchronisation s’arrête. Les séances et l’historique déjà importés restent."
 
 #: src/components/Integrations.tsx
+msgid "Syncing with Garmin and health apps is part of a membership. Your plan and logging stay free."
+msgstr "La synchronisation avec Garmin et les applications santé fait partie de l’abonnement. Ton entraînement et tes séances notées restent gratuits."
+
+#: src/components/Integrations.tsx
 msgid "Syncing…"
 msgstr "Synchronisation…"
 
@@ -5486,6 +5509,14 @@ msgstr "Essai · se termine le {ends}"
 msgid "Trial allowance"
 msgstr "Budget d’essai"
 
+#: src/components/Membership.tsx
+msgid "Trial ended"
+msgstr "Essai terminé"
+
+#: src/components/Membership.tsx
+msgid "Trial ends {ends}"
+msgstr "Fin de l’essai le {ends}"
+
 #: src/components/Admin.tsx
 msgid "Trial length"
 msgstr "Durée de l’essai"
@@ -5575,6 +5606,7 @@ msgstr "Jusqu’à ce que tu supprimes ton compte, ce que tu peux faire à tout 
 msgid "Up next"
 msgstr "À suivre"
 
+#: src/components/Today.tsx
 #: src/components/UpdateRequired.tsx
 msgid "Update"
 msgstr "Mettre à jour"
@@ -6260,9 +6292,25 @@ msgstr "Ta première séance : aujourd’hui"
 msgid "Your first workout: tomorrow"
 msgstr "Ta première séance : demain"
 
+#: src/components/Today.tsx
+msgid "Your free trial ended on {day}"
+msgstr "Ton essai gratuit s’est terminé le {day}"
+
+#: src/components/Today.tsx
+msgid "Your free trial ends on {day}"
+msgstr "Ton essai gratuit se termine le {day}"
+
+#: src/components/Today.tsx
+msgid "Your free trial ends today"
+msgstr "Ton essai gratuit se termine aujourd’hui"
+
+#: src/components/Today.tsx
+msgid "Your free trial ends tomorrow"
+msgstr "Ton essai gratuit se termine demain"
+
 #: src/components/Membership.tsx
-msgid "Your free trial has ended. Your plan, logging and sync stay. Chatting with your coach and weekly adjustments need a membership."
-msgstr "Ton essai gratuit est terminé. Ton entraînement, l’enregistrement et la synchronisation restent. Discuter avec ton coach et les ajustements hebdomadaires nécessitent un abonnement."
+msgid "Your free trial has ended. Your plan and logging stay."
+msgstr "Ton essai gratuit est terminé. Ton entraînement et tes séances notées restent."
 
 #: src/components/GiftPage.tsx
 msgid "Your gift is paid. We've emailed you a copy of the code, and it goes to them on the day you picked."
@@ -6336,6 +6384,14 @@ msgstr "Ton choix"
 #: src/components/Tour.tsx
 msgid "Your plan"
 msgstr "Ton entraînement"
+
+#: src/components/Membership.tsx
+msgid "Your plan and logging stay free. A membership adapts your training to how you're doing, builds your next plan when one ends, and you get every new feature."
+msgstr "Ton entraînement et tes séances notées restent gratuits. Avec un abonnement, ton entraînement s’adapte à ta forme, ton prochain cycle se prépare quand le précédent se termine, et tu profites de chaque nouveauté."
+
+#: src/components/Today.tsx
+msgid "Your plan and logging stay. With a membership, your training keeps adapting to you."
+msgstr "Ton entraînement et tes séances notées restent. Avec un abonnement, il continue de s’adapter à toi."
 
 #: src/components/ProfileCards.tsx
 msgid "Your plan and your coach use these. Remove one that's no longer true."

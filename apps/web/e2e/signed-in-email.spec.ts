@@ -38,14 +38,18 @@ async function signedInAs(page: Page, email: string): Promise<void> {
 test('settings shows the email they are signed in with, in Account', async ({ page }) => {
   await onboard(page)
   await signedInAs(page, 'sam.rivera@example.test')
+  const cameFrom = page.waitForRequest((r) => r.url().endsWith('/me/came-from') && r.method() === 'POST')
   await page.goto('/settings')
   // A signed-in member agrees to the privacy notice once (this stand-in session is new).
   await page.getByRole('checkbox').first().check()
   await page.getByRole('checkbox').nth(1).check()
   await page.getByRole('button', { name: 'Continue' }).click()
+  // Signed in before any setup and agreed just now: still counted as joining on the website.
+  expect((await cameFrom).postDataJSON()).toEqual({ ref: null, platform: 'web' })
   await tab(page, 'Settings').click()
   const account = page.locator('.settings-group').filter({ has: page.getByRole('heading', { name: 'Account', level: 2 }) })
   // First in Account, a line to read (not a button), and Sign out stays as it was.
   await expect(account.locator('.setting').first()).toHaveText(/^Signed in assam\.rivera@example\.test$/)
   await expect(account.getByRole('button')).toHaveText([/^Your data/, /^Start over/, 'Sign out'])
 })
+

@@ -103,6 +103,20 @@ def is_throwaway(repo: Repository, email: str | None) -> bool:
     return any(a.email == email for a in _all(repo).accounts)
 
 
+def is_review_account(repo: Repository, user_id: str, settings: Settings | None = None) -> bool:
+    """Does this person sign in with a test address (Admin > Test accounts, or a
+    REVIEW_LOGIN_EMAIL address)? Those are store reviewers, testers and ourselves on a
+    phone, never members, so usage totals leave them out (app.coach.app_use.counted)."""
+    if settings is None:
+        from app.config import get_settings
+
+        settings = get_settings()
+    review = {a.strip().lower() for a in settings.review_login_email.split(",") if a.strip()}
+    made = {a.email for a in _all(repo).accounts}
+    return any((a.email or "").strip().lower() in review | made
+               for a in repo.accounts_for_user(user_id))
+
+
 def code_for(repo: Repository, settings: Settings, email: str) -> str:
     """The fixed code of a test account, or "" (not one, or unreadable)."""
     email = email.strip().lower()

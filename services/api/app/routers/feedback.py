@@ -19,10 +19,13 @@ from app import i18n
 from app.auth import get_user_id
 from app.coach import app_use, feedback
 from app.container import get_container
+from app.entitlements import Entitlement as E
+from app.entitlements import free
 from app.models import FeedbackWhere
 from app.version import app_version
 
-router = APIRouter()
+# Free unless a route says otherwise (app.entitlements).
+router = APIRouter(dependencies=[free(E.account)])
 
 
 class PromptOut(BaseModel):

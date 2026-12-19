@@ -29,6 +29,8 @@ from app.coach import onboarding, plan_service
 from app.coach.onboarding import Question, Recap
 from app.data.exercise_db import get_catalog
 from app.data.repository import InMemoryRepository
+from app.entitlements import Entitlement as E
+from app.entitlements import free
 from app.models import UserModel
 from app.models.plan import Session
 from app.models.profile import PlanningInputs
@@ -36,7 +38,8 @@ from app.routers.waitlist import client_address
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter()
+# Free unless a route says otherwise (app.entitlements).
+router = APIRouter(dependencies=[free(E.account)])
 
 _GUEST = "setup-preview"
 # Far above the real form (12 questions, a few picks each): a bigger body is refused.

@@ -32,10 +32,11 @@ import logging
 import time
 from datetime import date, datetime, timedelta
 
-from app import clock, i18n_content, roles
+from app import clock, entitlements, i18n_content, roles
 from app.coach import allowance, pull_sync
 from app.coach.feed import MAIN_CONVERSATION_ID, analysis_done_message, post_assistant_message
 from app.container import Container
+from app.entitlements import Entitlement as E
 from app.i18n import _, ngettext, use
 from app.integrations.registry import Provider, integrations_of
 from app.models import SINGLE_USER_ID, Feature, SchedulerState
@@ -185,8 +186,11 @@ class BackgroundScheduler:
         from app.coach import recovery_ease
 
         day = today or clock.today()
-        self._for_each_user(lambda uid: recovery_ease.ease_from_data(self.container, uid, today=day),
-                            user_id)
+        c = self.container
+        self._for_each_user(
+            lambda uid: recovery_ease.ease_from_data(c, uid, today=day)
+            if entitlements.has(c.repo, uid, c.settings, E.adapting) else None,
+            user_id)
 
     def _run_check_ins(self, user_id: str | None = None, *, today: date | None = None) -> None:
         day = today or clock.today()
@@ -216,7 +220,10 @@ class BackgroundScheduler:
         # Ten days away: one email from the coach, the next workout is ready
         # (app/coach/comeback_mail.py).
         comeback_mail.send_if_due(c.settings, c.repo, user, plans[-1])
-        built = next_plan.maybe_build(c.repo, c.catalog, user, plans[-1], today)
+        # Free (app.entitlements): no next programme, no moves, no check-ins; their plan
+        # stays as it is.
+        built = next_plan.maybe_build(c.repo, c.catalog, user, plans[-1], today) if (
+            entitlements.has(c.repo, user_id, c.settings, E.new_programme)) else None
         if built is not None:
             with i18n.use(user.locale):
                 text = push_news.next_plan(built, bool(next_plan.feedback(plans[-1])))
@@ -224,6 +231,8 @@ class BackgroundScheduler:
             return
         # A workout missed yesterday is moved first (app/coach/missed_week.py); its message
         # is the coach's word for the day, so no check-in comes on top of it.
+        if not entitlements.has(c.repo, user_id, c.settings, E.adapting):
+            return
         moved = missed_week.rearrange(c.repo, c.catalog, user, plans[-1], today)
         if moved is not None:
             with i18n.use(user.locale):
@@ -295,6 +304,11 @@ class BackgroundScheduler:
             return True
         return False
 
+    def _syncs(self, user_id: str) -> bool:
+        """Sync with Garmin and health apps is part of a membership (app.entitlements)."""
+        c = self.container
+        return entitlements.has(c.repo, user_id, c.settings, E.sync)
+
     def _run_daily_pull(self, user_id: str | None = None) -> None:
         self._for_each_user(self._daily_pull_for, user_id)
 
@@ -309,7 +323,7 @@ class BackgroundScheduler:
         Skipped for someone who hasn't used the app for a month (app.coach.use_clock):
         syncing stops while they're away and picks up when they come back."""
         c = self.container
-        if self._away(user_id):
+        if self._away(user_id) or not self._syncs(user_id):
             return
         # Only connections left on "Sync automatically"; the others wait for a tap on Sync.
         sources = integrations_of(c).auto_sources(user_id)
@@ -501,7 +515,7 @@ class BackgroundScheduler:
         provider can still receive workouts. Blocking — run via `asyncio.to_thread`.
         Skipped like the daily pull while the person is away a month."""
         c = self.container
-        if self._away(user_id):
+        if self._away(user_id) or not self._syncs(user_id):
             return
         target = integrations_of(c).auto_target(user_id)
         if target is None:

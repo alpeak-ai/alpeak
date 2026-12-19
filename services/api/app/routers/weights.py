@@ -20,9 +20,12 @@ from app.auth import get_user_id, plan_not_on_hold
 from app.coach import start_loads
 from app.coach.profile import ProfileService
 from app.container import get_container
+from app.entitlements import Entitlement as E
+from app.entitlements import free
 from app.models import ProfileTrait, TraitSource, TraitStatus
 
-router = APIRouter()
+# Free unless a route says otherwise (app.entitlements).
+router = APIRouter(dependencies=[free(E.your_plan)])
 
 
 class KnownWeightIn(BaseModel):

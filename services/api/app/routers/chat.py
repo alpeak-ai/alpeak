@@ -38,6 +38,8 @@ from app.coach.schemas import (
 )
 from app.coach.turn_limits import TurnRefusedError
 from app.container import get_container
+from app.entitlements import Entitlement as E
+from app.entitlements import free, member
 from app.llm.gateway import (
     AllowanceReachedError,
     LLMNotConfiguredError,
@@ -49,7 +51,8 @@ from app.tenancy import SEPARATOR, conversation_key, public_conversation_id
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter()
+# Free unless a route says otherwise (app.entitlements).
+router = APIRouter(dependencies=[free(E.your_plan)])
 
 
 @router.get("/chat/messages", response_model=list[ChatMessage])
@@ -202,7 +205,7 @@ def onboarding_tour(user_id: str = Depends(get_user_id)) -> OnboardingStateOut:
     return _state_out(c, user_id, c.orchestrator.finish_tour(user_id))
 
 
-@router.post("/onboarding/restart", response_model=OnboardingStateOut)
+@router.post("/onboarding/restart", dependencies=[member(E.new_programme)], response_model=OnboardingStateOut)
 def onboarding_restart(user_id: str = Depends(get_user_id)) -> OnboardingStateOut:
     """Settings → Reset plan: removes the plan and the onboarding answers and asks
     the questions again; logged workouts, measured history, connections and the chat
@@ -222,7 +225,7 @@ def chat_progress(user_id: str = Depends(get_user_id)) -> ChatProgressOut:
                            writing_week=week_jobs.busy(user_id))
 
 
-@router.post("/chat", response_model=ChatResponse)
+@router.post("/chat", dependencies=[member(E.coach)], response_model=ChatResponse)
 def chat(
     req: ChatRequest,
     response: Response,

@@ -244,8 +244,8 @@ msgid "December"
 msgstr "dicembre"
 
 #: app/coach/allowance.py
-msgid "Chatting with your coach isn't part of the Free plan. Your plan, workout logging and sync keep working."
-msgstr "La chat con il coach non è inclusa nell’abbonamento gratuito. Programma, allenamenti segnati e sincronizzazione continuano a funzionare."
+msgid "Your coach is part of a membership. Your plan and workout logging keep working."
+msgstr "Il coach fa parte dell’abbonamento. Programma e registrazione degli allenamenti continuano a funzionare."
 
 #: app/coach/allowance.py
 msgid "You've used most of this month's coaching. It renews on {resets}."
@@ -3779,6 +3779,10 @@ msgstr "Il tuo coach ha adattato la settimana al tuo calendario."
 #: app/coach/week_writer.py
 msgid "Fitted around your days."
 msgstr "Adattato ai tuoi giorni."
+
+#: app/entitlements.py
+msgid "This is part of a membership. Your plan and logging stay free."
+msgstr "Fa parte dell’abbonamento. Il tuo programma e gli allenamenti segnati restano gratis."
 
 #: app/features.py
 msgid "Apple Health and Health Connect"

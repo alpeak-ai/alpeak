@@ -325,3 +325,20 @@ def test_the_app_shows_and_deletes_a_store_subscription(app_client, issuer):
     assert [s["provider"] for s in export["store_subscriptions"]] == ["app_store"]
     assert app_client.delete("/me", headers=h).status_code == 200
     assert repo.list_store_subscriptions(uid) == []
+
+
+def test_my_plan_says_when_the_trial_ended(app_client, issuer):
+    from app.container import get_container
+
+    uid, h = _member(app_client, issuer, "fay")
+    assert app_client.get("/me/plan", headers=h).json()["trial_ended_on"] is None
+    repo = get_container().repo
+    ended = clock.now() - timedelta(days=2)
+    repo.save_membership(repo.get_membership(uid).model_copy(update={"trial_ends_at": ended}))
+    plan = app_client.get("/me/plan", headers=h).json()
+    assert plan["tier"] == "free" and plan["trial_ends_on"] is None
+    assert plan["trial_ended_on"] == ended.date().isoformat()
+    # Paying again: no longer on Free, so nothing about the trial.
+    billing.apply(repo, _sub("e1", SubscriptionState.active, uid=uid,
+                             period_end=clock.now() + timedelta(days=30)), clock.now())
+    assert app_client.get("/me/plan", headers=h).json()["trial_ended_on"] is None

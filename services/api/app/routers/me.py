@@ -31,12 +31,15 @@ import json
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field
 
-from app import clock, i18n
+from app import clock, entitlements, i18n
 from app.auth import get_user_id
 from app.coach import came_from, consent, my_data
 from app.container import get_container
+from app.entitlements import Entitlement as E
+from app.entitlements import free
 
-router = APIRouter()
+# Free unless a route says otherwise (app.entitlements).
+router = APIRouter(dependencies=[free(E.account)])
 
 
 @router.get("/me/export")
@@ -267,6 +270,8 @@ class PlanOut(BaseModel):
     payments: bool  # False: this server takes no payments (self-hosted, or not set up)
     tier: str  # included | trial | coach | free (what applies now)
     trial_ends_on: str | None = None
+    # On Free after a trial: the day it ended (the app says so for a few days).
+    trial_ended_on: str | None = None
     subscription: SubscriptionOut | None = None
     pass_ends_on: str | None = None
     # A subscription bought in the phone app that pays now (next to any website one).
@@ -284,6 +289,9 @@ class PlanOut(BaseModel):
     # GET /billing/manage can open the provider's page for the website subscription
     # (False for none, or one bought through a provider this server no longer has).
     can_manage: bool = False
+    # What they may use now (app.entitlements): free ones always, membership ones on a
+    # trial, paying or Included.
+    entitlements: list[str] = []
 
 
 def _offer(repo, user_id: str, now) -> OfferOut | None:
@@ -292,6 +300,17 @@ def _offer(repo, user_id: str, now) -> OfferOut | None:
     o = new_year.offer_for(repo, user_id, now)
     return None if o is None else OfferOut(amount_off_minor=o.amount_off_minor,
                                            months=o.months, join_by=o.join_by.isoformat())
+
+
+def _trial_ended_on(repo, user_id: str, tier, now) -> str | None:
+    """The day a trial ended, for someone on Free because of it."""
+    from app.models.membership import Tier
+
+    m = repo.get_membership(user_id)
+    if tier is not Tier.free or m is None or m.tier is not Tier.trial or m.trial_ends_at is None:
+        return None
+    ends = m.trial_ends_at if m.trial_ends_at.tzinfo else m.trial_ends_at.replace(tzinfo=now.tzinfo)
+    return ends.date().isoformat() if ends <= now else None
 
 
 @router.get("/me/plan", response_model=PlanOut)
@@ -311,6 +330,7 @@ def my_plan(user_id: str = Depends(get_user_id)) -> PlanOut:
     return PlanOut(
         payments=billing.enabled(c.settings), tier=st.tier.value,
         trial_ends_on=st.trial_ends_on.isoformat() if st.trial_ends_on else None,
+        trial_ended_on=_trial_ended_on(c.repo, user_id, st.tier, now),
         subscription=None if sub is None else SubscriptionOut(
             state=sub.state.value,
             current_period_end=(sub.current_period_end.isoformat()
@@ -327,6 +347,7 @@ def my_plan(user_id: str = Depends(get_user_id)) -> PlanOut:
         offer=_offer(c.repo, user_id, billing.now()) if billing.enabled(c.settings) else None,
         can_manage=sub is not None and billing.enabled(c.settings)
         and billing.provider_for(c.settings, sub.provider) is not None,
+        entitlements=entitlements.granted(c.repo, user_id, c.settings),
         test_purchase=(sub is not None and sub.provider in billing.TEST_PROVIDERS) or any(
             p.provider in billing.TEST_PROVIDERS and p.ends_at.replace(tzinfo=p.ends_at.tzinfo or UTC) > now
             for p in c.repo.list_passes(user_id)),

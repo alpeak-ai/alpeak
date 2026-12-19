@@ -19,9 +19,12 @@ from app import clock, features
 from app.auth import get_user_id
 from app.coach import calendar_feed, calendar_read
 from app.container import get_container
+from app.entitlements import Entitlement as E
+from app.entitlements import free, member
 from app.models import CalendarBlock
 
-router = APIRouter()
+# Free unless a route says otherwise (app.entitlements).
+router = APIRouter(dependencies=[free(E.account)])
 
 
 class CalendarLinkOut(BaseModel):
@@ -72,7 +75,7 @@ class CalendarBlocksIn(BaseModel):
     blocks: list[CalendarBlock] = Field(default_factory=list, max_length=calendar_read.MAX_BLOCKS * 2)
 
 
-@router.put("/me/calendar/blocks", response_model=calendar_read.Reacted)
+@router.put("/me/calendar/blocks", dependencies=[member(E.adapting)], response_model=calendar_read.Reacted)
 def calendar_blocks(body: CalendarBlocksIn, user_id: str = Depends(get_user_id)
                     ) -> calendar_read.Reacted:
     c = get_container()

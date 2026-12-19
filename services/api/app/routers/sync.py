@@ -9,14 +9,17 @@ from app.coach.schemas import SyncJobOut
 from app.coach.sync_jobs import SyncAlreadyRunning
 from app.coach.sync_runner import NO_WORKOUT_TARGET, NOTHING_CONNECTED
 from app.container import get_container
+from app.entitlements import Entitlement as E
+from app.entitlements import free, member
 from app.integrations.registry import app_name, integrations_of
 
-router = APIRouter()
+# Reading how a sync went is free; starting one is part of a membership (app.entitlements).
+router = APIRouter(dependencies=[free(E.account)])
 
 logger = logging.getLogger("alpeak.sync")
 
 
-@router.post("/sync/jobs", response_model=SyncJobOut, status_code=202)
+@router.post("/sync/jobs", dependencies=[member(E.sync)], response_model=SyncJobOut, status_code=202)
 def start_sync_job(
     background: BackgroundTasks,
     response: Response,

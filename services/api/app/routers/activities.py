@@ -12,9 +12,12 @@ from app import clock
 from app.auth import get_user_id
 from app.coach import activity_feed
 from app.container import get_container
+from app.entitlements import Entitlement as E
+from app.entitlements import free
 from app.integrations.registry import integrations_of
 
-router = APIRouter()
+# Free unless a route says otherwise (app.entitlements).
+router = APIRouter(dependencies=[free(E.your_plan)])
 
 
 @router.get("/activities")

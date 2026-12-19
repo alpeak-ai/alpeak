@@ -9,13 +9,16 @@ from datetime import date
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 
-from app import clock
+from app import clock, entitlements
 from app.auth import get_user_id
 from app.container import get_container
+from app.entitlements import Entitlement as E
+from app.entitlements import free
 from app.models import Plan
 from app.models.readiness import ReadinessEntry
 
-router = APIRouter()
+# Free unless a route says otherwise (app.entitlements).
+router = APIRouter(dependencies=[free(E.your_plan)])
 
 NOTE_MAX_CHARS = 1000
 HISTORY_MAX_DAYS = 366
@@ -62,8 +65,10 @@ def save_readiness(
     )
     c = get_container()
     saved = c.repo.save_readiness(entry)
+    # Easing today's workout is Alpeak adapting: part of a membership (app.entitlements).
     eased = readiness_ease.ease_today(c.repo, c.catalog, c.repo.get_user_model(user_id), saved,
-                                      clock.today())
+                                      clock.today()) if entitlements.has(
+        c.repo, user_id, c.settings, E.adapting) else None
     return ReadinessOut(**saved.model_dump(), eased=None if eased is None else EasedOut(
         note=eased.note, plan=eased.plan, undo_version=eased.undo_version))
 

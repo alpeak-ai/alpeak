@@ -274,6 +274,12 @@ export function Settings() {
   const [paid] = useState(() => new URLSearchParams(window.location.search).get('paid') === '1')
   // The three-month reminder email links to /settings?data=1: open Your data to download.
   const [wantsData] = useState(() => new URLSearchParams(window.location.search).get('data') === '1')
+  // /settings/membership (Today's line about the trial ending): open Membership at once.
+  useEffect(() => {
+    if (section !== 'membership') return
+    setSheet('membership')
+    window.history.replaceState({ tab: 'settings' }, '', '/settings')
+  }, [section])
   useEffect(() => {
     if (!paid && !wantsData) return
     setSheet(paid ? 'membership' : 'data')
@@ -393,7 +399,7 @@ export function Settings() {
 
       <VersionLine server={health?.version ?? null} />
 
-      {sheet === 'integrations' && <IntegrationsSheet onClose={() => setSheet(null)} />}
+      {sheet === 'integrations' && <IntegrationsSheet onClose={() => setSheet(null)} onMembership={() => setSheet('membership')} />}
       {sheet === 'calendar' && calendar && (
         <CalendarSheet link={calendar} onChange={setCalendar} onClose={() => setSheet(null)} />
       )}

@@ -26,6 +26,8 @@ from pydantic import BaseModel
 from app import billing, i18n
 from app.auth import get_user_id
 from app.container import get_container
+from app.entitlements import Entitlement as E
+from app.entitlements import free
 from app.models import SubscriptionState
 
 if TYPE_CHECKING:
@@ -34,7 +36,8 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger("alpeak.billing")
 
-router = APIRouter()
+# Free unless a route says otherwise (app.entitlements).
+router = APIRouter(dependencies=[free(E.account)])
 
 _ = i18n._
 

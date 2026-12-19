@@ -23,9 +23,12 @@ from app.coach.schemas import AdaptPreviewOut, PlannedEventIn, PlannedEventOut
 from app.coach.turn_limits import TurnRefusedError
 from app.container import get_container
 from app.data.repository import PlanVersionConflict
+from app.entitlements import Entitlement as E
+from app.entitlements import free, member
 from app.models import Plan, PlannedEvent
 
-router = APIRouter()
+# Free unless a route says otherwise (app.entitlements).
+router = APIRouter(dependencies=[free(E.your_plan)])
 
 #: Said on the Plan screen when the week writer takes it (the result comes in the chat).
 ON_IT = i18n.N_("On it: your plan updates in a moment.")
@@ -63,7 +66,7 @@ def list_events(plan_id: str, user_id: str = Depends(get_user_id)) -> list[Plann
     return _plan(plan_id, user_id).events
 
 
-@router.post("/plans/{plan_id}/events", response_model=PlannedEventOut)
+@router.post("/plans/{plan_id}/events", dependencies=[member(E.adapting)], response_model=PlannedEventOut)
 def add_event(plan_id: str, req: PlannedEventIn, user_id: str = Depends(get_user_id),
     _hold: None = Depends(plan_not_on_hold)
               ) -> PlannedEventOut:
@@ -106,7 +109,7 @@ def add_event(plan_id: str, req: PlannedEventIn, user_id: str = Depends(get_user
                            preview=event_service.preview_out(rec.plan, rec.reschedule))
 
 
-@router.get("/plans/{plan_id}/events/{event_id}/options", response_model=AdaptPreviewOut)
+@router.get("/plans/{plan_id}/events/{event_id}/options", dependencies=[member(E.adapting)], response_model=AdaptPreviewOut)
 def event_options(plan_id: str, event_id: str, user_id: str = Depends(get_user_id)
                   ) -> AdaptPreviewOut:
     """The ways to fit the plan around an event already on it (recomputed now)."""
@@ -121,7 +124,7 @@ def event_options(plan_id: str, event_id: str, user_id: str = Depends(get_user_i
     return event_service.preview_out(plan, reschedule)
 
 
-@router.post("/plans/{plan_id}/events/{event_id}/fit", response_model=AdaptPreviewOut)
+@router.post("/plans/{plan_id}/events/{event_id}/fit", dependencies=[member(E.adapting)], response_model=AdaptPreviewOut)
 def event_fit(plan_id: str, event_id: str, user_id: str = Depends(get_user_id)
               ) -> AdaptPreviewOut:
     """Fit the plan around an event already on it and save the best way at once (Undo on
@@ -141,7 +144,7 @@ def event_fit(plan_id: str, event_id: str, user_id: str = Depends(get_user_id)
         raise HTTPException(409, {"reason": "version_conflict"}) from e
 
 
-@router.delete("/plans/{plan_id}/events/{event_id}", response_model=Plan)
+@router.delete("/plans/{plan_id}/events/{event_id}", dependencies=[free(E.your_edits)], response_model=Plan)
 def delete_event(plan_id: str, event_id: str, series: bool = False,
                  user_id: str = Depends(get_user_id)) -> Plan:
     """Take an event off the plan (`series=true`: every week of a weekly one, and the next

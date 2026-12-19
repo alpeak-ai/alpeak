@@ -99,7 +99,11 @@ class AutoSender:
 
     def _send(self, user_id: str, now: float) -> None:
         c = self.c
-        target = integrations_of(c).auto_target(user_id)
+        from app import entitlements
+
+        # Sending the programme to a workout app is part of a membership (app.entitlements).
+        target = integrations_of(c).auto_target(user_id) if entitlements.has(
+            c.repo, user_id, c.settings, entitlements.Entitlement.sync) else None
         if target is None:
             self._sent.pop(user_id, None)
             self._retry.pop(user_id, None)

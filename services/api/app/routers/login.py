@@ -21,9 +21,12 @@ from pydantic import BaseModel, Field
 
 from app import mail, own_login
 from app.config import get_settings
+from app.entitlements import Entitlement as E
+from app.entitlements import free
 from app.routers.waitlist import client_address, valid_email
 
-router = APIRouter()
+# Free unless a route says otherwise (app.entitlements).
+router = APIRouter(dependencies=[free(E.account)])
 
 STATUS = {"expired": 410, "failed": 502, "wrong_code": 400, "too_many": 429, "refused": 403,
           "unavailable": 503}

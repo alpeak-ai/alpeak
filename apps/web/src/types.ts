@@ -605,6 +605,8 @@ export interface Integrations {
   /** The connected provider the plan's workouts are sent to, if any. */
   workout_target: string | null
   any_connected: boolean
+  /** Syncing is part of a membership: on Free the list stays, nothing syncs. */
+  membership_needed?: boolean
 }
 
 export interface IngestResult {

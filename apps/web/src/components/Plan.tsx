@@ -17,6 +17,7 @@ import { LiveWorkout, savedWorkout } from './LiveWorkout'
 import { ActionSheet } from './ui/Sheet'
 import { Icon } from './ui/Icon'
 import { WhySheet } from './WhySheet'
+import { KeepSheet, LifeCard, useLifeActions } from './LifeCard'
 import { NoveltyCard } from './NoveltyCard'
 import { ActivityRow, ActivitySheet, countedFrom, usePlanActivities, viaLine } from './Activities'
 import { plural, t } from '@lingui/core/macro'
@@ -76,6 +77,7 @@ export function Plan() {
   const [planWhy, setPlanWhy] = useState(false)
   const [activityFor, setActivityFor] = useState<Activity | null>(null)
   const activities = usePlanActivities(plan)
+  const life = useLifeActions()
 
   if (!plan) {
     return (
@@ -213,6 +215,8 @@ export function Plan() {
 
       {offline && <div className="notice"><Trans>Offline. Showing the saved plan; logs are queued.</Trans></div>}
 
+      <LifeCard />
+
       <NoveltyCard plan={plan} />
 
       {adapt && (
@@ -295,7 +299,9 @@ export function Plan() {
                   <ActivityRow key={a.id} a={a} sessions={sessions} onOpen={() => setActivityFor(a)} />
                 ) : e ? (
                   <EventRow key={e.id} e={e} onOpen={() => setEventMenu(e)} />
-                ) : s && !(s.status === 'skipped' && s.date >= today && (plan.events ?? []).some((x) => x.unavailable && x.date <= s.date && (x.end_date ?? x.date) >= s.date)) && (
+                ) : s && !(s.status === 'skipped' && s.date >= today && ((plan.events ?? []).some((x) => x.unavailable && x.date <= s.date && (x.end_date ?? x.date) >= s.date)
+                  // A rest day while keeping what they've built, not a skipped workout.
+                  || !!plan.keep?.dropped?.includes(s.id))) && (
                   <SessionRow
                     key={s.id}
                     s={s}
@@ -322,11 +328,14 @@ export function Plan() {
           onClose={() => setPlanMenu(false)}
           actions={[
             { label: t`Away or busy`, keepOpen: true, onClick: () => { setPlanMenu(false); setFromMenu(true); setEventSheet(true) } },
+            ...(life.on && !life.keeping ? [{ label: t`Busy for a few weeks`, keepOpen: true, onClick: () => { setPlanMenu(false); life.openKeep() } }] : []),
+            ...(life.on && !life.sick ? [{ label: t`I'm sick`, onClick: () => void life.sayingSick() }] : []),
             { label: t`Review my progress`, onClick: review },
             ...(integrations?.any_connected && !integrations.membership_needed ? [{ label: t`Sync`, disabled: syncing, onClick: () => void startSync('sync', planId) }] : []),
           ]}
         />
       )}
+      {life.keepSheet && <KeepSheet onClose={life.closeKeep} />}
       {eventSheet && (
         <EventSheet
           busy={busy === 'event'}

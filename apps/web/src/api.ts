@@ -469,6 +469,34 @@ export async function tasteRework(planId: string): Promise<{ note: string; plan:
   return json(res)
 }
 
+/** What a sick or busy stretch did: the plan after it, one line, and Undo's version. */
+export interface LifeChange { plan: Plan; note: string; undo_version: number | null }
+
+/** "I'm sick" from today (services/api/app/routers/life.py). */
+export async function startSick(planId: string): Promise<LifeChange> {
+  return json(await apiFetch(`${API_URL}/plans/${planId}/sick`, { method: 'POST' }))
+}
+
+/** Better: the next workouts ease them back in, with Undo. */
+export async function sickBetter(planId: string): Promise<LifeChange> {
+  return json(await apiFetch(`${API_URL}/plans/${planId}/sick/better`, { method: 'POST' }))
+}
+
+/** Busy for a few weeks: a few short workouts a week keep what they've built. */
+export async function startKeep(planId: string): Promise<LifeChange> {
+  return json(await apiFetch(`${API_URL}/plans/${planId}/keep`, { method: 'POST' }))
+}
+
+/** How many workouts a week a busy stretch would keep. */
+export async function keepOffer(planId: string): Promise<{ per_week: number }> {
+  return json(await apiFetch(`${API_URL}/plans/${planId}/keep`))
+}
+
+/** Back to full training. */
+export async function endKeep(planId: string): Promise<LifeChange> {
+  return json(await apiFetch(`${API_URL}/plans/${planId}/keep`, { method: 'DELETE' }))
+}
+
 export async function getLearnings(): Promise<Learning[]> {
   return json<Learning[]>(await apiFetch(`${API_URL}/learnings`))
 }

@@ -462,6 +462,10 @@ msgstr "{n, plural, one {# Woche am Stück} other {# Wochen am Stück}}"
 msgid "{n, plural, one {A new best in the last 4 weeks: {lifts}.} other {# new bests in the last 4 weeks, on {lifts}.}}"
 msgstr "{n, plural, one {Neue Bestleistung in den letzten 4 Wochen: {lifts}.} other {# neue Bestleistungen in den letzten 4 Wochen, bei {lifts}.}}"
 
+#: src/components/LifeCard.tsx
+msgid "{n, plural, one {One short workout a week keeps your fitness.} other {# short workouts a week keep your fitness.}}"
+msgstr "{n, plural, one {Ein kurzes Workout pro Woche hält deine Fitness.} other {# kurze Workouts pro Woche halten deine Fitness.}}"
+
 #: src/components/setupCoach.ts
 msgid "{n} days a week: upper-body and lower-body days, so each gets a rest in between."
 msgstr "{n} Tage pro Woche: Oberkörper- und Unterkörpertage, damit jeder Teil dazwischen Pause hat."
@@ -550,6 +554,10 @@ msgstr "Stattdessen: {otherLabel}"
 #: src/components/Today.tsx
 msgid "{pendingLogs, plural, one {# workout waiting to sync} other {# workouts waiting to sync}}"
 msgstr "{pendingLogs, plural, one {# Workout wartet auf Synchronisierung} other {# Workouts warten auf Synchronisierung}}"
+
+#: src/components/LifeCard.tsx
+msgid "{perWeek, plural, one {One short workout a week, with the main exercises at the weights you use now, keeps the fitness and strength you've built.} other {# short workouts a week, with the main exercises at the weights you use now, keep the fitness and strength you've built.}}"
+msgstr "{perWeek, plural, one {Ein kurzes Workout pro Woche, mit den wichtigsten Übungen und dem Gewicht, das du gerade nutzt, hält die Fitness und Kraft, die du aufgebaut hast.} other {# kurze Workouts pro Woche, mit den wichtigsten Übungen und dem Gewicht, das du gerade nutzt, halten die Fitness und Kraft, die du aufgebaut hast.}}"
 
 #: src/components/Today.tsx
 msgid "{planned, plural, one {# workout} other {# workouts}}"
@@ -1146,6 +1154,10 @@ msgstr "Im Wechsel"
 msgid "back to back with {0}"
 msgstr "im Wechsel mit {0}"
 
+#: src/components/LifeCard.tsx
+msgid "Back to full training"
+msgstr "Zurück zum vollen Training"
+
 #: src/components/You.tsx
 msgid "Back to Profile"
 msgstr "Zurück zum Profil"
@@ -1306,6 +1318,14 @@ msgstr "Burpees"
 #: src/components/EventCards.tsx
 msgid "Busy"
 msgstr "Viel los"
+
+#: src/components/Plan.tsx
+msgid "Busy for a few weeks"
+msgstr "Ein paar volle Wochen"
+
+#: src/components/LifeCard.tsx
+msgid "Busy for a few weeks?"
+msgstr "Ein paar volle Wochen?"
 
 #: src/components/Membership.tsx
 msgid "Buy"
@@ -2362,6 +2382,10 @@ msgstr "Los geht’s"
 msgid "Get stronger"
 msgstr "Stärker werden"
 
+#: src/components/LifeCard.tsx
+msgid "Get well soon"
+msgstr "Gute Besserung"
+
 #: src/components/setupCoach.ts
 msgid "Getting back in shape: we start easier than you'd think and build up each week."
 msgstr "Wieder in Form kommen: Wir starten leichter, als du denkst, und legen jede Woche etwas drauf."
@@ -2804,9 +2828,19 @@ msgstr "Ich bin mindestens 18 und einverstanden, dass KI meine Trainings- und Ge
 msgid "I'm 18 or older."
 msgstr "Ich bin mindestens 18."
 
+#: src/components/LifeCard.tsx
+msgid "I'm feeling better"
+msgstr "Mir geht’s besser"
+
 #: src/components/Today.tsx
 msgid "I'm not away after all"
 msgstr "Ich bin doch nicht unterwegs"
+
+#: src/components/Plan.tsx
+#: src/components/SessionSheets.tsx
+#: src/components/Today.tsx
+msgid "I'm sick"
+msgstr "Ich bin krank"
 
 #: src/components/GuestSetup.tsx
 #: src/components/Welcome.tsx
@@ -3942,6 +3976,15 @@ msgctxt "calendar planning"
 msgid "Off in your phone's settings"
 msgstr "In den Handy-Einstellungen aus"
 
+#. placeholder {0}: fmtDay(plan.sick_since, { weekday: 'long' })
+#: src/components/LifeCard.tsx
+msgid "Off sick since {0}"
+msgstr "Krank seit {0}"
+
+#: src/components/LifeCard.tsx
+msgid "Off sick today"
+msgstr "Heute krank"
+
 #: src/components/Coach.tsx
 msgid "Offline. Coach unavailable."
 msgstr "Offline. Coach nicht verfügbar."
@@ -4536,6 +4579,10 @@ msgstr "Ruhetag"
 #: src/components/Today.tsx
 msgid "Rest day."
 msgstr "Ruhetag."
+
+#: src/components/LifeCard.tsx
+msgid "Rest up. Your workouts are on hold until you feel better. With a fever or a deep cough, rest until it's gone."
+msgstr "Ruh dich aus. Deine Workouts pausieren, bis es dir besser geht. Bei Fieber oder starkem Husten: Ruhe, bis es vorbei ist."
 
 #: src/components/ProfileCards.tsx
 #: src/components/Today.tsx
@@ -5668,6 +5715,10 @@ msgstr "Zu viele Versuche. Fordere einen neuen Code an."
 msgid "took {tk}"
 msgstr "hat {tk} gedauert"
 
+#: src/components/LifeCard.tsx
+msgid "Train less for now"
+msgstr "Erstmal weniger trainieren"
+
 #: src/components/You.tsx
 #: src/lib/traits.ts
 msgid "Training"
@@ -5689,6 +5740,10 @@ msgstr "Trainingstage"
 #: src/components/ProfileCards.tsx
 msgid "Training history"
 msgstr "Trainingsverlauf"
+
+#: src/components/LifeCard.tsx
+msgid "Training less for now"
+msgstr "Gerade weniger Training"
 
 #: src/components/GuestSetup.tsx
 #: src/components/SignIn.tsx
@@ -5785,6 +5840,7 @@ msgstr "Etwas anderes ausprobieren"
 #: src/components/Activities.tsx
 #: src/components/Coach.tsx
 #: src/components/EventCards.tsx
+#: src/components/LifeCard.tsx
 #: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
@@ -6636,6 +6692,10 @@ msgstr "Dein nächstes Workout und deine Woche auf einen Blick. Wenn du ein Work
 #: src/components/AdminWelcomeNote.tsx
 msgid "Your note in the welcome emails"
 msgstr "Deine Notiz in den Willkommens-E-Mails"
+
+#: src/components/LifeCard.tsx
+msgid "Your other workouts become rest days. Go back to full training whenever you like."
+msgstr "Deine anderen Workouts werden zu Ruhetagen. Zum vollen Training kannst du jederzeit zurück."
 
 #: src/components/ProfileCards.tsx
 msgid "Your pick"

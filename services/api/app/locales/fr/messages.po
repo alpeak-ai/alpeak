@@ -1698,6 +1698,26 @@ msgstr "Tu voulais savoir quand Alpeak ouvrirait. C’est ouvert : inscris-toi 
 msgid "Your spot at Alpeak is ready"
 msgstr "Ta place chez Alpeak est prête"
 
+#: app/coach/life_stretch.py
+msgid "One short workout a week from now on, with the main exercises at your usual weights. That keeps what you've built."
+msgid_plural "{n} short workouts a week from now on, with the main exercises at your usual weights. That keeps what you've built."
+msgstr[0] "À partir de maintenant, une séance courte par semaine, avec les exercices principaux et les poids que tu utilises d’habitude. De quoi garder ton niveau."
+msgstr[1] "À partir de maintenant, {n} séances courtes par semaine, avec les exercices principaux et les poids que tu utilises d’habitude. De quoi garder ton niveau."
+
+#: app/coach/life_stretch.py
+msgid "Back to full training: your workouts are back as they were."
+msgstr "Retour à l’entraînement complet : tes séances sont de nouveau comme avant."
+
+#: app/coach/life_stretch.py
+msgid "Welcome back! Your next workout is lighter to ease you back in."
+msgid_plural "Welcome back! Your next {n} workouts are lighter to ease you back in."
+msgstr[0] "Te revoilà ! Ta prochaine séance est plus légère, pour reprendre en douceur."
+msgstr[1] "Te revoilà ! Tes {n} prochaines séances sont plus légères, pour reprendre en douceur."
+
+#: app/coach/life_stretch.py
+msgid "Welcome back!"
+msgstr "Te revoilà !"
+
 #: app/coach/long_loop.py
 msgid "After a long break, we ease back in"
 msgstr "Après une longue pause, on reprend en douceur"
@@ -3888,6 +3908,14 @@ msgstr "Séances équilibrées"
 msgid "Changes Alpeak makes itself never leave a workout with two exercises for one movement and none for another (two rows, no pulldown). What the member asks for still goes in, with a heads-up."
 msgstr "Les changements qu’Alpeak fait de lui-même ne laissent jamais une séance avec deux exercices pour le même mouvement et plus aucun pour un autre (deux tirages horizontaux, aucun tirage vertical). Ce que la personne demande passe quand même, avec un petit mot."
 
+#: app/features.py
+msgid "Sick and busy stretches"
+msgstr "Malade ou débordé"
+
+#: app/features.py
+msgid "“I'm sick” keeps everything quiet until they're better, then eases them back in. “Busy for a few weeks” drops to a couple of short workouts a week until they go back to full training."
+msgstr "« Je suis malade » met tout en pause jusqu’à ce que la personne aille mieux, puis la fait reprendre en douceur. « Quelques semaines chargées » passe à deux séances courtes par semaine jusqu’au retour à l’entraînement complet."
+
 #: app/i18n.py
 msgctxt "list"
 msgid "{items} and {last}"
@@ -5181,6 +5209,36 @@ msgstr "Semaine de reprise : garde {in_reserve} répétitions en réserve, le t
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
+msgid "First workout back after being sick: one more rep in reserve on each exercise."
+msgstr "Première séance après avoir été malade : une répétition de plus en réserve sur chaque exercice."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "First workout back after being sick: one set fewer on each exercise, and one more rep in reserve."
+msgstr "Première séance après avoir été malade : une série de moins sur chaque exercice, et une répétition de plus en réserve."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "First workout back after being sick: one more rep in reserve on each exercise, and no hard intervals."
+msgstr "Première séance après avoir été malade : une répétition de plus en réserve sur chaque exercice, et pas de fractionné intense."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "First workout back after being sick: one set fewer on each exercise, one more rep in reserve, and no hard intervals."
+msgstr "Première séance après avoir été malade : une série de moins sur chaque exercice, une répétition de plus en réserve, et pas de fractionné intense."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Still easing back in after being sick: one more rep in reserve on each exercise."
+msgstr "Tu reprends encore en douceur après avoir été malade : une répétition de plus en réserve sur chaque exercice."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Still easing back in after being sick: one set fewer on each exercise, and one more rep in reserve."
+msgstr "Tu reprends encore en douceur après avoir été malade : une série de moins sur chaque exercice, et une répétition de plus en réserve."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
 msgid "You're {age_band}: for the first {easy_weeks} weeks you keep one more rep in reserve, picks stay joint-friendly (no jumps or expert-level exercises), and each workout ends with a few minutes of balance work. Warm up a few minutes longer than you think you need."
 msgstr "Tu as {age_band} : les {easy_weeks} premières semaines, tu gardes une répétition de plus en réserve, les exercices ménagent les articulations (pas de sauts ni d’exercices de niveau expert), et chaque séance se termine par un court travail d’équilibre. Échauffe-toi quelques minutes de plus que ce qui te semble nécessaire."
 
@@ -5248,6 +5306,11 @@ msgstr "Courir ou rouler en plus de la musculation ne coûte ni muscle ni force�
 msgctxt "rulebook"
 msgid "In a busy stretch, one heavy workout a week keeps your strength and muscle."
 msgstr "Dans une période chargée, une séance lourde par semaine garde ta force et ton muscle."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Keeping what you've built: the main exercises at your usual weights, {sets} sets each."
+msgstr "Pour garder ton niveau : les exercices principaux, avec les poids que tu utilises d’habitude, {sets} séries chacun."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"

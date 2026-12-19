@@ -123,6 +123,12 @@ FEATURES: tuple[Feature, ...] = (
         i18n.N_("Changes Alpeak makes itself never leave a workout with two exercises for one movement and none for another (two rows, no pulldown). What the member asks for still goes in, with a heads-up."),
         default="admins",
     ),
+    Feature(
+        "life_stretches",
+        i18n.N_("Sick and busy stretches"),
+        i18n.N_("“I'm sick” keeps everything quiet until they're better, then eases them back in. “Busy for a few weeks” drops to a couple of short workouts a week until they go back to full training."),
+        default="admins",
+    ),
 )
 
 

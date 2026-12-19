@@ -588,4 +588,7 @@ def _plan_summary(plan: Plan, today: date | None = None) -> str:
         out.append("Done in the last 7 days: " + ", ".join(
             f"{s.date.strftime('%a')} {s.date.isoformat()}" for s in sorted(recent, key=lambda s: s.date)
         ))
+    from app.coach import life_stretch
+
+    out.extend(life_stretch.summary_lines(plan))
     return "\n".join(out)

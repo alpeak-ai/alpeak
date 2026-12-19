@@ -4,8 +4,9 @@ import time
 from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, Response
+from pydantic import BaseModel, Field
 
-from app.auth import auth_mode, require_admin
+from app.auth import auth_mode, get_user_id, require_admin
 from app.config import Settings, debug_routes_on, get_settings
 from app.container import get_container
 from app.entitlements import Entitlement as E
@@ -105,3 +106,26 @@ def _llm_host(s: Settings) -> str:
     url = {"mistral": s.mistral_server_url,
            "openai_compatible": s.openai_compatible_base_url}.get(s.llm_provider, "")
     return urlsplit(url).hostname or ""
+
+
+_app_logger = logging.getLogger("alpeak.app")
+
+
+class AppErrorIn(BaseModel):
+    """A crash in the web or phone app (apps/web/src/crashReport.ts): what broke and
+    where, never what was on screen."""
+
+    message: str = Field(max_length=300)
+    stack: str = Field(default="", max_length=1500)
+    where: str = Field(default="", max_length=100)
+    platform: str = Field(default="web", max_length=10)
+    version: str = Field(default="", max_length=32)
+
+
+@router.post("/app-errors", status_code=204)
+def app_error(body: AppErrorIn, _: str = Depends(get_user_id)) -> None:
+    """Logged as an error like the server's own: it reaches the error tracker and the
+    alert email (app.error_tracking, app.alerts), cleaned like every log line. The text
+    is the message itself, so the tracker groups each crash on its own."""
+    _app_logger.error(f"app crashed on {body.where or '?'}: {body.message}\n{body.stack}".strip(),
+                      extra={"platform": body.platform, "app_version": body.version})

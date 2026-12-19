@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { I18nProvider, useLingui } from '@lingui/react'
 import { App } from './App'
 import { noteRef } from './cameFrom'
+import { reportCrashes } from './crashReport'
 import { ConsentGate } from './components/Consent'
 import { AuthGate } from './components/SignIn'
 import { GiftPage } from './components/GiftPage'
@@ -20,6 +21,7 @@ import '@fontsource-variable/bricolage-grotesque'
 import './styles.css'
 import './coach.css'
 
+reportCrashes()
 reloadOnStaleBuild()
 noteRef()
 applyWinterIcon()

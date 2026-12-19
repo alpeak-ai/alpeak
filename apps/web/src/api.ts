@@ -1191,6 +1191,18 @@ export function countUse(name: AppUse): void {
   }).catch(() => undefined)
 }
 
+/** A crash in the app: what broke and where, never what was on screen (crashReport.ts). */
+export type AppError = { message: string; stack: string; where: string; platform: string; version: string }
+
+/** POST /app-errors: fire and forget, so a report can never cause another. */
+export function reportAppError(error: AppError): void {
+  void apiFetch(`${API_URL}/app-errors`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(error),
+  }).catch(() => undefined)
+}
+
 export type AdminFeedback = {
   id: string
   created_at: string

@@ -4336,6 +4336,10 @@ msgstr "Preparazione…"
 msgid "Privacy notice"
 msgstr "Informativa sulla privacy"
 
+#: src/components/Admin.tsx
+msgid "Problems"
+msgstr "Problemi"
+
 #: src/App.tsx
 #: src/components/ProfileCards.tsx
 #: src/components/Tour.tsx
@@ -4891,6 +4895,7 @@ msgstr "spalle"
 
 #. placeholder {0}: emails.length
 #. placeholder {0}: items.length
+#. placeholder {0}: problems.length
 #: src/components/Admin.tsx
 #: src/components/AdminInsights.tsx
 msgid "Show all {0}"

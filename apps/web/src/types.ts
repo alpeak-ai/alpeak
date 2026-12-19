@@ -1000,6 +1000,15 @@ export interface AdminMember {
   is_you?: boolean // the admin looking (older servers leave it out)
   /** Every email the app sent them, newest first. Older servers leave it out. */
   emails?: SentEmail[]
+  /** What went wrong for them (errors in their requests, their sync, their phone app),
+   *  newest first, with the request id to search the logs with. Older servers leave it out. */
+  problems?: MemberProblem[]
+}
+
+export interface MemberProblem {
+  at: string
+  what: string
+  request_id: string | null
 }
 
 /** One email the app sent a member: what kind and when, never the words. */

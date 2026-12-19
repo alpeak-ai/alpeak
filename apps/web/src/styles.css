@@ -1289,6 +1289,8 @@ h1, h2, h3 { text-wrap: balance; }
 .admin-kv dd { margin: 0; font-weight: 600; }
 .admin-kv dd.danger { color: var(--danger); }
 .admin-kv dd.nowrap { white-space: nowrap; }
+.admin-problem { margin-bottom: 10px; overflow-wrap: anywhere; }
+.admin-problem > p:first-child { margin: 0; color: var(--danger); }
 .admin-use-table { width: 100%; border-collapse: collapse; font-size: 0.9688rem; margin-bottom: 8px; }
 .admin-use-table th { font-size: 0.875rem; font-weight: 600; color: var(--dim); text-align: right; padding: 4px 0 4px 12px; }
 .admin-use-table td { padding: 5px 0; border-top: 1px solid var(--line); }

@@ -18,6 +18,7 @@ from __future__ import annotations
 import re
 
 from app import i18n
+from app.models import effort
 
 # Mentions of the card's Apply button, or of a proposal, are only true with a card.
 # Each pattern reads English, French, German and Italian (the coach writes in the reader's language).
@@ -432,6 +433,25 @@ def athlete_reasons(reasons: list) -> list[str]:
 
 
 _ISO_DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
+
+
+# ---------------------------------------------------------------- effort jargon
+# Effort is "2–3 reps in reserve", never RIR/RPE or gym slang ("in the tank", "to failure").
+# The prompt says so, yet research text the coach reads and athletes' own questions ("do I
+# need to train to failure?") pull the slang back in (nightly evals 2026-12-18/19). Any
+# reply carrying it gets one more round to say it in the app's words.
+EFFORT_NUDGE = (
+    "[app] Your last message used effort jargon (RIR, RPE, 'in the tank', 'to failure' or "
+    "a translation of them), even if the athlete or the research used it. Write the same "
+    "answer again, saying effort as how many reps in reserve ('stop with 2–3 reps in "
+    "reserve')."
+    + TO_ATHLETE
+)
+
+
+def effort_jargon(reply: str) -> bool:
+    """Whether `reply` says effort in jargon, in any language the coach writes."""
+    return any(p.search(reply) for p in effort.JARGON.values())
 
 
 # ---------------------------------------------------------------- blank replies

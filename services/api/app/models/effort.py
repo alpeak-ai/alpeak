@@ -15,12 +15,26 @@ Pure functions over a prescription; the catalog is read lazily for the equipment
 from __future__ import annotations
 
 import math
+import re
 from typing import TYPE_CHECKING
 
 from app.i18n import _
 
 if TYPE_CHECKING:
     from app.models.plan import Prescription
+
+#: Effort jargon, per language: the abbreviations ("RIR", "RPE") and gym slang ("reps in
+#: the tank", "to failure"). Effort is said the way mainstream fitness apps spell it out:
+#: "2–3 reps in reserve", « 2–3 répétitions en réserve ». Read by the copy tests over every
+#: catalog and by the coach's reply check (reply_guard.effort_jargon).
+JARGON = {
+    "en": re.compile(r"\b(RIR|RPE|reps? (left )?in the tank|in the tank|"
+                     r"(short of|close to|to) failure)\b", re.IGNORECASE),
+    "fr": re.compile(r"(?<!\w)(RIR|RPE|de l[’']échec|jusqu[’']à l[’']échec)(?!\w)",
+                     re.IGNORECASE),
+    "de": re.compile(r"(?<!\w)(RIR|RPE|Muskelversagen)(?!\w)"),
+    "it": re.compile(r"(?<!\w)(RIR|RPE|di riserva|cedimento)(?!\w)", re.IGNORECASE),
+}
 
 #: Equipment that adds no load to choose: the athlete's own body.
 BODYWEIGHT = (None, "", "body only")

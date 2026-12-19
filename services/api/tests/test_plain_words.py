@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 
 from app.coach import explain, onboarding
+from app.models import effort
 
 JARGON = re.compile(
     r"\b(kit|block|blocks|deload|rung|rungs|preset|presets|trait|traits|RIR|RPE|1RM|e1RM|"
@@ -68,19 +69,7 @@ def test_no_approval_or_reassurance_lines_anywhere_the_athlete_reads():
     assert not found, found
 
 
-#: Effort jargon, per language: the abbreviations ("RIR", "RPE") and gym slang ("reps in
-#: the tank", "to failure"). Effort is said the way mainstream fitness apps spell it out:
-#: "2–3 reps in reserve", « 2–3 répétitions en réserve » (Thib, 2026-12-18: use the
-#: terminology common fitness apps use). Checked over every sentence the athlete can read,
-#: in every language: screens, coach texts, emails, rule-book Why lines.
-EFFORT_JARGON = {
-    "en": re.compile(r"\b(RIR|RPE|reps? (left )?in the tank|in the tank|"
-                     r"(short of|close to|to) failure)\b", re.IGNORECASE),
-    "fr": re.compile(r"(?<!\w)(RIR|RPE|de l[’']échec|jusqu[’']à l[’']échec)(?!\w)",
-                     re.IGNORECASE),
-    "de": re.compile(r"(?<!\w)(RIR|RPE|Muskelversagen)(?!\w)"),
-    "it": re.compile(r"(?<!\w)(RIR|RPE|di riserva|cedimento)(?!\w)", re.IGNORECASE),
-}
+EFFORT_JARGON = effort.JARGON
 _ROOT = Path(__file__).resolve().parents[3]
 _CATALOGS = {
     lang: [_ROOT / "services" / "api" / "app" / "locales" / lang / "messages.po",

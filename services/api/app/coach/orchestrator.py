@@ -1419,6 +1419,7 @@ class Orchestrator:
         explained: list[str] = []
         nudged = False
         blank_nudged = False
+        jargon_nudged = False
         reply = ""
         for round_no in range(MAX_TOOL_ROUNDS):
             # What the athlete sees under the typing dots (GET /chat/progress).
@@ -1475,6 +1476,12 @@ class Orchestrator:
                         turn_status.clear_draft(user_id)
                         continue
                     reply = i18n._(reply_guard.BLANK_REPLY)
+                if not jargon_nudged and reply_guard.effort_jargon(reply):
+                    logger.warning("chat reply says effort in jargon; nudging")
+                    jargon_nudged = True
+                    msgs.append({"role": "user", "content": reply_guard.EFFORT_NUDGE})
+                    turn_status.clear_draft(user_id)
+                    continue
                 # A change exists only as a card: a reply that claims one without it gets
                 # one more round to propose it, then is replaced (reply_guard).
                 step = reply_guard.next_step(

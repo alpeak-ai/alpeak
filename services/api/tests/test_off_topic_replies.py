@@ -37,7 +37,7 @@ def test_a_change_promised_for_now_still_claims_one():
 
 def test_every_nudge_says_the_answer_goes_to_the_athlete():
     for note in (reply_guard.NUDGE, reply_guard.ASKED_NUDGE, reply_guard.BLOCKED_NUDGE, reply_guard.APPLY_NUDGE,
-                 reply_guard.CHECKS_NUDGE, reply_guard.BLANK_NUDGE,
+                 reply_guard.CHECKS_NUDGE, reply_guard.BLANK_NUDGE, reply_guard.EFFORT_NUDGE,
                  reply_guard.left_out_nudge(["Thursday is unchanged."])):
         assert note.endswith(reply_guard.TO_ATHLETE)
 

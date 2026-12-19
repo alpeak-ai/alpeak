@@ -105,7 +105,7 @@ test('the free trial\'s last days say so on Today, which opens Membership', asyn
   await onboard(page)
   const nudge = page.getByTestId('trial-nudge')
   await expect(nudge).toContainText('Your free trial ends tomorrow')
-  await nudge.click()
+  await nudge.getByRole('button', { name: 'See options' }).click()
   await expect(page).toHaveURL(/\/settings$/)
   const sheet = page.getByRole('dialog', { name: 'Membership' })
   await expect(sheet.getByTestId('membership-status')).toContainText('Free trial until')
@@ -121,10 +121,10 @@ test('a trial with weeks left says nothing on Today', async ({ page }) => {
   await expect(page.getByTestId('trial-nudge')).toHaveCount(0)
 })
 
-test('just after the trial ended, Today says so and Settings says where to join', async ({ page }) => {
+test('just after the trial ended, Today says so and Settings says the trial ended', async ({ page }) => {
   await sellingServer(page, { tier: 'free', trial_ends_on: null, trial_ended_on: isoIn(-1) })
   await onboard(page)
-  await expect(page.getByTestId('trial-nudge')).toContainText('Your free trial has ended')
+  await expect(page.getByTestId('trial-nudge')).toContainText('Your free trial ended on')
   await tab(page, 'Settings').click()
-  await expect(page.getByRole('button', { name: /^Membership/ })).toContainText('Become a member')
+  await expect(page.getByRole('button', { name: /^Membership/ })).toContainText('Trial ended')
 })

@@ -835,10 +835,6 @@ msgstr "Adults, 18 and over. The coach plans training; it isn't medical advice. 
 msgid "Advanced"
 msgstr "Advanced"
 
-#: src/components/Today.tsx
-msgid "After that, chatting with your coach needs a membership."
-msgstr "After that, chatting with your coach needs a membership."
-
 #: src/components/SessionSheets.tsx
 msgid "After your workout"
 msgstr "After your workout"
@@ -1140,10 +1136,6 @@ msgstr "Barely trained"
 msgid "Based in part on data from {list}."
 msgstr "Based in part on data from {list}."
 
-#: src/components/Membership.tsx
-msgid "Become a member"
-msgstr "Become a member"
-
 #: src/components/Consent.tsx
 msgid "Before we start"
 msgstr "Before we start"
@@ -1350,10 +1342,6 @@ msgstr "Changes undone"
 #: src/lib/traits.ts
 msgid "Chat"
 msgstr "Chat"
-
-#: src/components/Today.tsx
-msgid "Chatting with your coach now needs a membership."
-msgstr "Chatting with your coach now needs a membership."
 
 #: src/components/Consent.tsx
 msgid "Check again"
@@ -2182,8 +2170,8 @@ msgid "Free trial"
 msgstr "Free trial"
 
 #: src/components/Membership.tsx
-msgid "Free trial until {until}. No card needed until then."
-msgstr "Free trial until {until}. No card needed until then."
+msgid "Free trial until {until}. Nothing is charged when it ends."
+msgstr "Free trial until {until}. Nothing is charged when it ends."
 
 #: src/components/AdminWelcomeNote.tsx
 msgid "French"
@@ -3713,6 +3701,10 @@ msgid "Noted: {h} felt hard. Your next workouts take that into account."
 msgstr "Noted: {h} felt hard. Your next workouts take that into account."
 
 #: src/components/Today.tsx
+msgid "Nothing is charged. Your workouts stay free, chatting with your coach needs a membership."
+msgstr "Nothing is charged. Your workouts stay free, chatting with your coach needs a membership."
+
+#: src/components/Today.tsx
 msgid "Nothing scheduled"
 msgstr "Nothing scheduled"
 
@@ -4502,6 +4494,10 @@ msgstr "See each workout"
 #: src/components/Coach.tsx
 msgid "See my first workout"
 msgstr "See my first workout"
+
+#: src/components/Today.tsx
+msgid "See options"
+msgstr "See options"
 
 #: src/components/SummitSheet.tsx
 msgid "See the last week"
@@ -5500,6 +5496,10 @@ msgid "Trial allowance"
 msgstr "Trial allowance"
 
 #: src/components/Membership.tsx
+msgid "Trial ended"
+msgstr "Trial ended"
+
+#: src/components/Membership.tsx
 msgid "Trial ends {ends}"
 msgstr "Trial ends {ends}"
 
@@ -6278,6 +6278,10 @@ msgid "Your first workout: tomorrow"
 msgstr "Your first workout: tomorrow"
 
 #: src/components/Today.tsx
+msgid "Your free trial ended on {day}"
+msgstr "Your free trial ended on {day}"
+
+#: src/components/Today.tsx
 msgid "Your free trial ends on {day}"
 msgstr "Your free trial ends on {day}"
 
@@ -6288,10 +6292,6 @@ msgstr "Your free trial ends today"
 #: src/components/Today.tsx
 msgid "Your free trial ends tomorrow"
 msgstr "Your free trial ends tomorrow"
-
-#: src/components/Today.tsx
-msgid "Your free trial has ended"
-msgstr "Your free trial has ended"
 
 #: src/components/Membership.tsx
 msgid "Your free trial has ended. Your plan, logging and sync stay. Chatting with your coach and weekly adjustments need a membership."
@@ -6433,6 +6433,10 @@ msgstr "Your workouts show {0}"
 #: src/components/CalendarLink.tsx
 msgid "Your workouts show up in your calendar, and follow when the coach moves them."
 msgstr "Your workouts show up in your calendar, and follow when the coach moves them."
+
+#: src/components/Today.tsx
+msgid "Your workouts stay free. Chatting with your coach needs a membership."
+msgstr "Your workouts stay free. Chatting with your coach needs a membership."
 
 #: src/components/Integrations.tsx
 msgid "Your workouts, sleep and heart rate from Garmin come in by themselves, so the coach plans around how you really train and recover."

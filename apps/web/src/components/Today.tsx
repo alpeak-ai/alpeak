@@ -897,14 +897,16 @@ function Attention() {
     const ending = nudge.on === isoDay() ? t`Your free trial ends today`
       : nudge.on === addDays(isoDay(), 1) ? t`Your free trial ends tomorrow` : t`Your free trial ends on ${day}`
     items.push(
-      <button className="need link-row" key="trial" data-testid="trial-nudge" onClick={() => openSettings('membership')}>
+      <div className="need stack" key="trial" data-testid="trial-nudge">
         <Icon name={nudge.kind === 'ending' ? 'clock' : 'info'} />
         <span className="grow">
-          <span className="need-title">{nudge.kind === 'ending' ? ending : t`Your free trial has ended`}</span>
-          <span className="need-sub">{nudge.kind === 'ending' ? t`After that, chatting with your coach needs a membership.` : t`Chatting with your coach now needs a membership.`}</span>
+          <span className="need-title">{nudge.kind === 'ending' ? ending : t`Your free trial ended on ${day}`}</span>
+          <span className="need-sub wrap">{nudge.kind === 'ending'
+            ? t`Nothing is charged. Your workouts stay free, chatting with your coach needs a membership.`
+            : t`Your workouts stay free. Chatting with your coach needs a membership.`}</span>
         </span>
-        <Icon name="chevron" />
-      </button>,
+        <button className="btn small" onClick={() => openSettings('membership')}><Trans>See options</Trans></button>
+      </div>,
     )
   }
   if (items.length === 0) return null

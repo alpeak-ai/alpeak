@@ -115,8 +115,7 @@ export function membershipBadge(m: Membership): [Conn, string] {
     return [trialNudge(m, isoDay()) ? 'warn' : 'ok', t`Trial ends ${ends}`]
   }
   if (m.tier === 'trial') return ['ok', t`Free trial`]
-  // Where memberships are sold, the row says it's where to get one.
-  if (m.payments) return ['warn', t`Become a member`]
+  if (m.payments && m.trial_ended_on) return ['warn', t`Trial ended`]
   return ['unknown', t`Free`]
 }
 
@@ -152,7 +151,7 @@ function statusText(m: Membership): string {
   if (m.tier === 'coach') return t`You're a member.`
   if (m.tier === 'trial' && m.trial_ends_on) {
     const until = day(m.trial_ends_on)
-    return t`Free trial until ${until}. No card needed until then.`
+    return t`Free trial until ${until}. Nothing is charged when it ends.`
   }
   return t`Your free trial has ended. Your plan, logging and sync stay. Chatting with your coach and weekly adjustments need a membership.`
 }

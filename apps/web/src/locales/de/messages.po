@@ -836,10 +836,6 @@ msgstr "Erwachsene ab 18. Der Coach plant dein Training; das ist keine medizinis
 msgid "Advanced"
 msgstr "Fortgeschritten"
 
-#: src/components/Today.tsx
-msgid "After that, chatting with your coach needs a membership."
-msgstr "Danach brauchst du für den Chat mit deinem Coach eine Mitgliedschaft."
-
 #: src/components/SessionSheets.tsx
 msgid "After your workout"
 msgstr "Nach deinem Workout"
@@ -1141,10 +1137,6 @@ msgstr "Kaum trainiert"
 msgid "Based in part on data from {list}."
 msgstr "Teilweise basierend auf Daten von {list}."
 
-#: src/components/Membership.tsx
-msgid "Become a member"
-msgstr "Mitglied werden"
-
 #: src/components/Consent.tsx
 msgid "Before we start"
 msgstr "Bevor wir anfangen"
@@ -1351,10 +1343,6 @@ msgstr "Rückgängig gemachte Änderungen"
 #: src/lib/traits.ts
 msgid "Chat"
 msgstr "Chat"
-
-#: src/components/Today.tsx
-msgid "Chatting with your coach now needs a membership."
-msgstr "Für den Chat mit deinem Coach brauchst du jetzt eine Mitgliedschaft."
 
 #: src/components/Consent.tsx
 msgid "Check again"
@@ -2183,8 +2171,8 @@ msgid "Free trial"
 msgstr "Kostenlos testen"
 
 #: src/components/Membership.tsx
-msgid "Free trial until {until}. No card needed until then."
-msgstr "Kostenlos testen bis {until}. Bis dahin keine Karte nötig."
+msgid "Free trial until {until}. Nothing is charged when it ends."
+msgstr "Kostenlos testen bis {until}. Danach wird nichts automatisch abgebucht."
 
 #: src/components/AdminWelcomeNote.tsx
 msgid "French"
@@ -3714,6 +3702,10 @@ msgid "Noted: {h} felt hard. Your next workouts take that into account."
 msgstr "Notiert: {h} war schwer. Deine nächsten Workouts berücksichtigen das."
 
 #: src/components/Today.tsx
+msgid "Nothing is charged. Your workouts stay free, chatting with your coach needs a membership."
+msgstr "Es wird nichts abgebucht. Deine Workouts bleiben kostenlos, für den Chat mit deinem Coach brauchst du dann eine Mitgliedschaft."
+
+#: src/components/Today.tsx
 msgid "Nothing scheduled"
 msgstr "Nichts geplant"
 
@@ -4503,6 +4495,10 @@ msgstr "Jedes Workout ansehen"
 #: src/components/Coach.tsx
 msgid "See my first workout"
 msgstr "Mein erstes Workout ansehen"
+
+#: src/components/Today.tsx
+msgid "See options"
+msgstr "Angebote ansehen"
 
 #: src/components/SummitSheet.tsx
 msgid "See the last week"
@@ -5501,6 +5497,10 @@ msgid "Trial allowance"
 msgstr "Budget in der Testphase"
 
 #: src/components/Membership.tsx
+msgid "Trial ended"
+msgstr "Testphase vorbei"
+
+#: src/components/Membership.tsx
 msgid "Trial ends {ends}"
 msgstr "Testphase endet am {ends}"
 
@@ -6279,6 +6279,10 @@ msgid "Your first workout: tomorrow"
 msgstr "Dein erstes Workout: morgen"
 
 #: src/components/Today.tsx
+msgid "Your free trial ended on {day}"
+msgstr "Deine kostenlose Testphase ist am {day} abgelaufen"
+
+#: src/components/Today.tsx
 msgid "Your free trial ends on {day}"
 msgstr "Deine kostenlose Testphase endet am {day}"
 
@@ -6289,10 +6293,6 @@ msgstr "Deine kostenlose Testphase endet heute"
 #: src/components/Today.tsx
 msgid "Your free trial ends tomorrow"
 msgstr "Deine kostenlose Testphase endet morgen"
-
-#: src/components/Today.tsx
-msgid "Your free trial has ended"
-msgstr "Deine kostenlose Testphase ist vorbei"
 
 #: src/components/Membership.tsx
 msgid "Your free trial has ended. Your plan, logging and sync stay. Chatting with your coach and weekly adjustments need a membership."
@@ -6434,6 +6434,10 @@ msgstr "Deine Workouts zeigen {0}"
 #: src/components/CalendarLink.tsx
 msgid "Your workouts show up in your calendar, and follow when the coach moves them."
 msgstr "Deine Workouts erscheinen in deinem Kalender und ziehen mit, wenn der Coach sie verschiebt."
+
+#: src/components/Today.tsx
+msgid "Your workouts stay free. Chatting with your coach needs a membership."
+msgstr "Deine Workouts bleiben kostenlos. Für den Chat mit deinem Coach brauchst du eine Mitgliedschaft."
 
 #: src/components/Integrations.tsx
 msgid "Your workouts, sleep and heart rate from Garmin come in by themselves, so the coach plans around how you really train and recover."

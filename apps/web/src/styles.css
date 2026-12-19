@@ -292,9 +292,15 @@ h1, h2, h3 { text-wrap: balance; }
   font-size: 1rem;
 }
 .need:first-child { border-top: 0; padding-top: 0; }
+.need:last-child { padding-bottom: 0; }
 .need > svg { color: var(--muted); flex: none; }
 .need-title { display: block; font-weight: 550; }
 .need-sub { display: block; font-size: 0.9062rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.need-sub.wrap { white-space: normal; }
+/* Text, then its button on a line of its own under it (long text on a phone). */
+.need.stack { flex-wrap: wrap; row-gap: 10px; }
+.need.stack > .grow { flex: 1 1 calc(100% - 44px); }
+.need.stack > .btn { margin-left: 34px; }
 
 
 /* ---------- Buttons ---------- */

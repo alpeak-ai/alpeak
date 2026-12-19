@@ -16,6 +16,7 @@ from app.models import (
     Account,
     AdminAction,
     AllowanceConfig,
+    AppClient,
     BillingEvent,
     CameFrom,
     ChatMessage,
@@ -213,6 +214,14 @@ class Repository(Protocol):
 
     def save_last_use(self, use: LastUse) -> LastUse: ...
 
+    def get_app_client(self, user_id: str, platform: str) -> AppClient | None: ...
+
+    def save_app_client(self, client: AppClient) -> AppClient: ...
+
+    def list_app_clients(self) -> list[AppClient]:
+        """Everyone's apps, one per person and kind of device (app.app_clients)."""
+        ...
+
     def get_role(self, user_id: str) -> UserRole | None: ...
 
     def save_role(self, role: UserRole) -> UserRole: ...
@@ -352,6 +361,7 @@ class InMemoryRepository:
         self._accounts: dict[str, Account] = {}
         self._memberships: dict[str, Membership] = {}
         self._last_use: dict[str, LastUse] = {}
+        self._app_clients: dict[tuple[str, str], AppClient] = {}
         self._subscriptions: dict[str, Subscription] = {}
         self._store_subscriptions: dict[str, Subscription] = {}
         self._passes: dict[str, CoachPass] = {}
@@ -629,6 +639,16 @@ class InMemoryRepository:
         self._last_use[use.user_id] = use
         return use
 
+    def get_app_client(self, user_id: str, platform: str) -> AppClient | None:
+        return self._app_clients.get((user_id, platform))
+
+    def save_app_client(self, client: AppClient) -> AppClient:
+        self._app_clients[(client.user_id, client.platform)] = client
+        return client
+
+    def list_app_clients(self) -> list[AppClient]:
+        return list(self._app_clients.values())
+
     def get_subscription(self, user_id: str) -> Subscription | None:
         return self._subscriptions.get(user_id)
 
@@ -820,6 +840,7 @@ class InMemoryRepository:
         self._readiness = [r for r in self._readiness if r.user_id != user_id]
         if not keep_account:
             self._last_use.pop(user_id, None)
+            self._app_clients = {k: v for k, v in self._app_clients.items() if k[0] != user_id}
             self._feedback = [f for f in self._feedback if f.user_id != user_id]
             self._feedback_asks.pop(user_id, None)
             self._came_from.pop(user_id, None)

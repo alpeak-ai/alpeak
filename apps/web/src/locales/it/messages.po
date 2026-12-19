@@ -43,6 +43,11 @@ msgstr "{0, plural, one {# esercizio} other {# esercizi}}"
 msgid "{0, plural, one {# issue} other {# issues}}"
 msgstr "{0, plural, one {# problema} other {# problemi}}"
 
+#. placeholder {0}: a.people
+#: src/components/AdminVersions.tsx
+msgid "{0, plural, one {# person} other {# people}}"
+msgstr ""
+
 #. placeholder {0}: Math.round(n)
 #: src/components/Progress.tsx
 msgid "{0, plural, one {# rep} other {# reps}}"
@@ -105,6 +110,11 @@ msgstr "{0, plural, one {Regalo aggiunto: # mese di Alpeak} other {Regalo aggiun
 #: src/components/LiveWorkout.tsx
 msgid "{0, plural, one {new best} other {new bests}}"
 msgstr "{0, plural, one {nuovo record} other {nuovi record}}"
+
+#. placeholder {0}: Math.round(h / 24)
+#: src/components/AdminVersions.tsx
+msgid "{0, plural, one {Released # day ago} other {Released # days ago}}"
+msgstr ""
 
 #. placeholder {0}: r.synced
 #: src/store.tsx
@@ -222,6 +232,11 @@ msgstr "{0} min"
 msgid "{0} months"
 msgstr "{0} mesi"
 
+#. placeholder {0}: v.latest_release ?? ""
+#: src/components/AdminVersions.tsx
+msgid "{0} not live yet"
+msgstr ""
+
 #. placeholder {0}: step + 1
 #. placeholder {1}: TOUR_STEPS.length
 #: src/components/Tour.tsx
@@ -269,6 +284,16 @@ msgstr "{0}, con calma"
 msgid "{0}, change exercise"
 msgstr "{0}, cambia esercizio"
 
+#. placeholder {0}: v.latest_release
+#: src/components/AdminVersions.tsx
+msgid "{0}, live"
+msgstr ""
+
+#. placeholder {0}: v.latest_release
+#: src/components/AdminVersions.tsx
+msgid "{0}, not live yet"
+msgstr ""
+
 #. placeholder {0}: o.day.split(' ')[0]
 #. placeholder {1}: o.minutes
 #. placeholder {2}: o.window_minutes
@@ -293,6 +318,10 @@ msgstr "{a} dopo l’ultima serie"
 #: src/components/Today.tsx
 msgid "{answered} of {total} answered"
 msgstr "{answered} risposte su {total}"
+
+#: src/components/AdminVersions.tsx
+msgid "{blocked, plural, one {# person can't open the app until they update it from the store.} other {# people can't open the app until they update it from the store.}}"
+msgstr ""
 
 #: src/components/Integrations.tsx
 msgid "{d}d ago"
@@ -338,6 +367,10 @@ msgstr "Dettagli: {focus}"
 msgid "{gain, plural, one {+# rep} other {+# reps}}"
 msgstr "{gain, plural, one {+# ripetizione} other {+# ripetizioni}}"
 
+#: src/components/AdminVersions.tsx
+msgid "{h, plural, one {Released # hour ago} other {Released # hours ago}}"
+msgstr ""
+
 #: src/components/Integrations.tsx
 msgid "{h}h ago"
 msgstr "{h} h fa"
@@ -369,6 +402,10 @@ msgstr "{line} (pagamento di prova)"
 #: src/components/Today.tsx
 msgid "{loggedCount, plural, one {# exercise logged} other {# exercises logged}}"
 msgstr "{loggedCount, plural, one {# esercizio segnato} other {# esercizi segnati}}"
+
+#: src/components/AdminVersions.tsx
+msgid "{m, plural, one {Released # minute ago} other {Released # minutes ago}}"
+msgstr ""
 
 #: src/components/Integrations.tsx
 msgid "{m}m ago"
@@ -550,6 +587,10 @@ msgstr "{setCount} di {0}"
 #: src/components/SessionSheets.tsx
 msgid "{sets, plural, one {# set} other {# sets}}"
 msgstr "{sets, plural, one {# serie} other {# serie}}"
+
+#: src/components/AdminVersions.tsx
+msgid "{store, plural, one {# person waits for the store update to get the live version.} other {# people wait for the store update to get the live version.}}"
+msgstr ""
 
 #: src/components/WarmUp.tsx
 msgid "{time}, both sides"
@@ -1005,6 +1046,16 @@ msgstr "L’accesso con Apple non è andato a buon fine. Riprova, o usa la tua e
 msgid "Apply"
 msgstr "Applica"
 
+#. placeholder {0}: v.active_days
+#. placeholder {1}: v.server
+#: src/components/AdminVersions.tsx
+msgid "Apps used in the last {0} days, compared with {1}, live now."
+msgstr ""
+
+#: src/components/AdminVersions.tsx
+msgid "Apps wait for the store"
+msgstr ""
+
 #: src/components/Consent.tsx
 msgid "Apps you connect"
 msgstr "App che colleghi"
@@ -1280,9 +1331,21 @@ msgstr "Puoi aggiungere un allenamento {long}?"
 msgid "Can you add a workout today?"
 msgstr "Puoi aggiungere un allenamento oggi?"
 
+#: src/components/AdminVersions.tsx
+msgid "Can't check from here"
+msgstr ""
+
 #: src/components/HowToSheet.tsx
 msgid "Can't load this right now. Try again when you're online."
 msgstr "Impossibile caricare il contenuto. Riprova quando sei online."
+
+#: src/components/AdminVersions.tsx
+msgid "Can't open until updated"
+msgstr ""
+
+#: src/components/AdminVersions.tsx
+msgid "Can't open until updated: these apps only show a button to update from the store."
+msgstr ""
 
 #: src/components/GuestSetup.tsx
 msgid "Can't reach Alpeak"
@@ -1613,6 +1676,10 @@ msgstr "Impossibile caricare i dati admin: {error}"
 msgid "Couldn't load the evidence."
 msgstr "Impossibile caricare le fonti."
 
+#: src/components/AdminVersions.tsx
+msgid "Couldn't load the versions."
+msgstr ""
+
 #: src/components/GiftPage.tsx
 msgid "Couldn't load this page. Check your connection and try again."
 msgstr "Impossibile caricare la pagina. Controlla la connessione e riprova."
@@ -1890,6 +1957,10 @@ msgstr "Manubri"
 #: src/components/ProfileCards.tsx
 msgid "Dumbbells only"
 msgstr "Solo manubri"
+
+#: src/components/AdminVersions.tsx
+msgid "Each phone build goes to TestFlight and Play testing by itself. Releases that only change screens reach phones without the store."
+msgstr ""
 
 #: src/lib/plan.ts
 msgid "each side"
@@ -2812,10 +2883,18 @@ msgstr "App iPhone"
 msgid "Issues"
 msgstr "Problemi"
 
+#: src/components/AdminVersions.tsx
+msgid "It goes live by itself within a few minutes."
+msgstr ""
+
 #: src/components/SwapSheet.tsx
 #: src/lib/skips.ts
 msgid "It hurts"
 msgstr "Mi fa male"
+
+#: src/components/AdminVersions.tsx
+msgid "It should have gone live by now: the deploy failed. Coolify's deploy log says why."
+msgstr ""
 
 #: src/components/AdminWelcomeNote.tsx
 msgid "Italian"
@@ -2909,6 +2988,18 @@ msgstr "Lingue in traduzione"
 #: src/components/SessionSheets.tsx
 msgid "last {prev} kg"
 msgstr "l’ultima volta {prev} kg"
+
+#: src/components/AdminVersions.tsx
+msgid "last seen {day}"
+msgstr ""
+
+#: src/components/AdminVersions.tsx
+msgid "last seen today"
+msgstr ""
+
+#: src/components/AdminVersions.tsx
+msgid "last seen yesterday"
+msgstr ""
 
 #: src/components/ClimbMoment.tsx
 msgid "Last stretch!"
@@ -3072,6 +3163,14 @@ msgstr "Link copiato"
 #: src/components/CalendarLink.tsx
 msgid "Link copied: paste it in Google Calendar"
 msgstr "Link copiato: incollalo in Google Calendar"
+
+#: src/components/AdminVersions.tsx
+msgid "Live now"
+msgstr ""
+
+#: src/components/AdminVersions.tsx
+msgid "Live update, no store needed"
+msgstr ""
 
 #: src/components/AdminInsights.tsx
 msgid "Live workouts started"
@@ -3473,6 +3572,10 @@ msgstr "Alle prime armi: prima movimenti semplici, ognuno con la spiegazione di 
 msgid "New Year price. Then {monthly} a month, cancel any time."
 msgstr "Prezzo di inizio anno. Poi {monthly} al mese, disdici quando vuoi."
 
+#: src/components/AdminVersions.tsx
+msgid "Newest release"
+msgstr ""
+
 #: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
 #: src/components/Tour.tsx
@@ -3528,6 +3631,10 @@ msgstr "Prossimo esercizio: {0}, come si fa"
 #: src/lib/traits.ts
 msgid "No"
 msgstr "No"
+
+#: src/components/AdminVersions.tsx
+msgid "No app has said its version yet."
+msgstr ""
 
 #: src/components/Admin.tsx
 msgid "no cap"
@@ -3630,6 +3737,10 @@ msgstr "Nessuno"
 msgid "Nobody has used this account yet."
 msgstr "Nessuno ha ancora usato questo account."
 
+#: src/components/AdminVersions.tsx
+msgid "Nobody is stuck on an old version."
+msgstr ""
+
 #: src/components/Admin.tsx
 msgid "Nobody is waiting."
 msgstr "Nessuno in attesa."
@@ -3662,6 +3773,10 @@ msgstr "non fatto di recente"
 msgid "Not for me"
 msgstr "Non fa per me"
 
+#: src/components/AdminVersions.tsx
+msgid "Not known"
+msgstr ""
+
 #: src/components/ProfileCards.tsx
 msgid "Not known yet"
 msgstr "Ancora da scoprire"
@@ -3672,6 +3787,10 @@ msgstr "Ancora da scoprire"
 #: src/components/PushAsk.tsx
 msgid "Not now"
 msgstr "Non ora"
+
+#: src/components/AdminVersions.tsx
+msgid "Not on sale yet"
+msgstr ""
 
 #: src/components/Integrations.tsx
 msgid "Not on this server"
@@ -3798,6 +3917,10 @@ msgstr "Offline. Vedi il programma salvato; gli allenamenti segnati si sincroniz
 msgid "OK"
 msgstr "OK"
 
+#: src/components/AdminVersions.tsx
+msgid "Oldest app that still opens"
+msgstr ""
+
 #: src/components/CalendarLink.tsx
 #: src/components/SoundsRow.tsx
 #: src/components/You.tsx
@@ -3809,9 +3932,21 @@ msgctxt "calendar planning"
 msgid "On"
 msgstr "Attivo"
 
+#: src/components/AdminVersions.tsx
+msgid "On Google Play"
+msgstr ""
+
 #: src/components/Plan.tsx
 msgid "On it: your plan updates in a moment."
 msgstr "Ci penso io: il programma si aggiorna tra un attimo."
+
+#: src/components/AdminVersions.tsx
+msgid "On the App Store"
+msgstr ""
+
+#: src/components/AdminVersions.tsx
+msgid "On the live version"
+msgstr ""
 
 #: src/components/Forecast.tsx
 msgid "On track"
@@ -3849,6 +3984,10 @@ msgstr "Può entrare solo chi fai entrare tu"
 msgid "Only what it needs to coach you: your goals, profile and training plan, the workouts you log or import, health data from apps you connect (like heart rate and sleep), readiness check-ins, your chat with the coach, and the email you sign in with. If you pay, also which membership you have, never your card details. If you tell us what you think of Alpeak, we keep your answer with your account."
 msgstr "Solo quello che serve per allenarti: obiettivi, profilo e programma di allenamento, gli allenamenti che segni o importi, i dati sulla salute delle app che colleghi (come battito e sonno), i check-in su come stai, la chat con il coach e l’email con cui accedi. Se paghi, anche che abbonamento hai, mai i dati della carta. Se ci dici cosa pensi di Alpeak, teniamo la risposta con il tuo account."
 
+#: src/components/AdminVersions.tsx
+msgid "Open App Store Connect"
+msgstr ""
+
 #: src/components/Integrations.tsx
 msgid "Open Health Connect"
 msgstr "Apri Connessione Salute"
@@ -3856,6 +3995,10 @@ msgstr "Apri Connessione Salute"
 #: src/components/GiftPage.tsx
 msgid "Open my gift"
 msgstr "Apri il mio regalo"
+
+#: src/components/AdminVersions.tsx
+msgid "Open Play Console"
+msgstr ""
 
 #: src/components/Integrations.tsx
 msgid "Opening {target}…"
@@ -4009,6 +4152,10 @@ msgstr "Persone"
 #: src/components/Admin.tsx
 msgid "People I let in"
 msgstr "Persone che ho ammesso"
+
+#: src/components/AdminVersions.tsx
+msgid "Phone apps"
+msgstr ""
 
 #: src/components/ProfileCards.tsx
 msgid "Pick"
@@ -4227,6 +4374,10 @@ msgstr "Prontezza all’allenamento"
 #: src/components/Coach.tsx
 msgid "Reading your message"
 msgstr "Leggo il tuo messaggio"
+
+#: src/components/AdminVersions.tsx
+msgid "Ready in TestFlight and Play testing"
+msgstr ""
 
 #: src/components/ProfileCards.tsx
 #: src/lib/traits.ts
@@ -4594,6 +4745,10 @@ msgstr "Inviato, con problemi"
 #: src/components/Admin.tsx
 msgid "Server"
 msgstr "Server"
+
+#: src/components/AdminVersions.tsx
+msgid "Server and website"
+msgstr ""
 
 #. placeholder {0}: cur.set + 1
 #. placeholder {1}: rows.length
@@ -5007,6 +5162,11 @@ msgstr "Fermato dopo {elapsed}"
 msgid "Stopping…"
 msgstr "Interruzione…"
 
+#. placeholder {0}: a.app_version
+#: src/components/AdminVersions.tsx
+msgid "store app {0}"
+msgstr ""
+
 #: src/lib/traits.ts
 msgid "Strain"
 msgstr "Sforzo"
@@ -5347,6 +5507,10 @@ msgstr "L’abbonamento di questo account Google appartiene a un altro account A
 msgid "This removes your sign-in and anything we stored about you. You can sign up again any time."
 msgstr "Così togli il tuo accesso e tutto quello che abbiamo salvato su di te. Puoi iscriverti di nuovo quando vuoi."
 
+#: src/components/AdminVersions.tsx
+msgid "This server doesn't look up releases or the stores."
+msgstr ""
+
 #: src/components/SetupFlow.tsx
 msgid "This sets a safe pace for your first weeks."
 msgstr "Serve a fissare un ritmo sicuro per le prime settimane."
@@ -5376,6 +5540,11 @@ msgstr "{form, select, female {Stanca} other {Stanco}}"
 #: src/components/LiveWorkout.tsx
 msgid "To finish"
 msgstr "Per finire"
+
+#. placeholder {0}: v.phone_build
+#: src/components/AdminVersions.tsx
+msgid "To get {0} into the stores, send it to Apple for review and publish it on Google Play."
+msgstr ""
 
 #: src/components/Admin.tsx
 msgid "today"
@@ -5616,6 +5785,10 @@ msgstr "Aggiorna"
 msgid "Update Alpeak"
 msgstr "Aggiorna Alpeak"
 
+#: src/components/AdminVersions.tsx
+msgid "Updates when opened"
+msgstr ""
+
 #: src/lib/plan.ts
 msgid "Upper"
 msgstr "Parte alta"
@@ -5685,6 +5858,10 @@ msgstr "Valori"
 msgid "Version {running}"
 msgstr "Versione {running}"
 
+#: src/components/Admin.tsx
+msgid "Versions"
+msgstr ""
+
 #: src/components/WhySheet.tsx
 msgid "very low certainty"
 msgstr "certezza molto bassa"
@@ -5693,6 +5870,19 @@ msgstr "certezza molto bassa"
 #: src/components/Activities.tsx
 msgid "Via {0}"
 msgstr "Tramite {0}"
+
+#: src/components/AdminVersions.tsx
+msgid "Waiting for the store"
+msgstr ""
+
+#. placeholder {0}: v.phone_build
+#: src/components/AdminVersions.tsx
+msgid "Waiting for the store: these apps keep working as they are. They get the live version once {0} is in the stores."
+msgstr ""
+
+#: src/components/AdminVersions.tsx
+msgid "Waiting for the store: these apps keep working as they are. They get the live version once the next phone build is in the stores."
+msgstr ""
 
 #: src/components/Integrations.tsx
 msgid "Waiting for your watch to sync with Garmin Connect"
@@ -5740,6 +5930,10 @@ msgstr "Partiamo con calma e aumentiamo poco a poco."
 #: src/components/AdminInsights.tsx
 msgid "website"
 msgstr "sito"
+
+#: src/components/AdminVersions.tsx
+msgid "Website"
+msgstr ""
 
 #: src/components/Plan.tsx
 msgid "Week"
@@ -5857,6 +6051,10 @@ msgstr "Cosa voglio ottenere dall’allenamento: {0}"
 #: src/components/Consent.tsx
 msgid "What it's for"
 msgstr "A cosa serve"
+
+#: src/components/AdminVersions.tsx
+msgid "What people use"
+msgstr ""
 
 #: src/components/Consent.tsx
 msgid "What the app keeps"

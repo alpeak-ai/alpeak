@@ -1,1 +1,3 @@
 store-screenshots/out/
+# Compiled from messages.po at build time (vite.config.ts compileCatalogs).
+src/locales/*/messages.ts

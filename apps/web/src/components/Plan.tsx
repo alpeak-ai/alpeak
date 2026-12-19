@@ -313,7 +313,7 @@ export function Plan() {
           actions={[
             { label: t`Away or busy`, keepOpen: true, onClick: () => { setPlanMenu(false); setFromMenu(true); setEventSheet(true) } },
             { label: t`Review my progress`, onClick: review },
-            ...(integrations?.any_connected ? [{ label: t`Sync`, disabled: syncing, onClick: () => void startSync('sync', planId) }] : []),
+            ...(integrations?.any_connected && !integrations.membership_needed ? [{ label: t`Sync`, disabled: syncing, onClick: () => void startSync('sync', planId) }] : []),
           ]}
         />
       )}

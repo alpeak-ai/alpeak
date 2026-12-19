@@ -595,6 +595,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [messages, hasOlder])
 
   const startSync = useCallback(async (kind: 'sync' | 'push', planId?: string, sessionId?: string) => {
+    // Sync is part of a membership: on Free the phone's health store isn't read either.
+    if (integrationsRef.current?.membership_needed) return
     // In the app, the phone's health store is read first: the sync then matches what it
     // brought in. A failed read still syncs everything else.
     const store = kind === 'sync' ? phoneStore() : null

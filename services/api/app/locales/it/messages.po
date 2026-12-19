@@ -3781,8 +3781,8 @@ msgid "Fitted around your days."
 msgstr "Adattato ai tuoi giorni."
 
 #: app/entitlements.py
-msgid "This is part of a membership. Your plan, logging and sync stay free."
-msgstr "Fa parte dell’abbonamento. Il tuo programma, gli allenamenti segnati e la sincronizzazione restano gratis."
+msgid "This is part of a membership. Your plan and logging stay free."
+msgstr "Fa parte dell’abbonamento. Il tuo programma e gli allenamenti segnati restano gratis."
 
 #: app/features.py
 msgid "Apple Health and Health Connect"

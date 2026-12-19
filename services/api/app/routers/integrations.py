@@ -9,28 +9,31 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
-from app import i18n
+from app import entitlements, i18n
 from app.auth import get_user_id
 from app.coach.schemas import IntegrationOut, IntegrationsOut
 from app.container import get_container
 from app.entitlements import Entitlement as E
-from app.entitlements import free
+from app.entitlements import free, member
 from app.integrations.phone_health import HealthUploadIn, PhoneHealthProvider
 from app.integrations.registry import integrations_of
 
-# Free unless a route says otherwise (app.entitlements).
-router = APIRouter(dependencies=[free(E.sync)])
+# Seeing and disconnecting connections is free; syncing is part of a membership
+# (app.entitlements).
+router = APIRouter(dependencies=[free(E.account)])
 logger = logging.getLogger("alpeak.integrations")
 
 
 def _listing(user_id: str) -> IntegrationsOut:
-    reg = integrations_of(get_container())
+    c = get_container()
+    reg = integrations_of(c)
     providers = [IntegrationOut(**st.__dict__) for st in reg.statuses(user_id)]
     target = reg.workout_target(user_id)
     return IntegrationsOut(
         providers=providers,
         workout_target=target.name if target else None,
         any_connected=reg.any_connected(user_id),
+        membership_needed=not entitlements.has(c.repo, user_id, c.settings, E.sync),
     )
 
 
@@ -56,7 +59,7 @@ class AutoSyncIn(BaseModel):
     on: bool
 
 
-@router.put("/integrations/{provider_id}/auto-sync", response_model=IntegrationsOut)
+@router.put("/integrations/{provider_id}/auto-sync", dependencies=[member(E.sync)], response_model=IntegrationsOut)
 def set_auto_sync(provider_id: str, body: AutoSyncIn, user_id: str = Depends(get_user_id)) -> IntegrationsOut:
     """The athlete's switch: sync this connection on its own, or only when they tap Sync."""
     reg = integrations_of(get_container())
@@ -74,7 +77,7 @@ def _phone_store(provider_id: str, user_id: str) -> PhoneHealthProvider:
     return provider
 
 
-@router.post("/integrations/{provider_id}/connect", response_model=IntegrationsOut)
+@router.post("/integrations/{provider_id}/connect", dependencies=[member(E.sync)], response_model=IntegrationsOut)
 def connect_phone_store(provider_id: str, user_id: str = Depends(get_user_id)) -> IntegrationsOut:
     """The athlete allowed the phone app to read Apple Health / Health Connect."""
     _phone_store(provider_id, user_id).connect(user_id)
@@ -87,7 +90,7 @@ class HealthUploadOut(BaseModel):
     integrations: IntegrationsOut
 
 
-@router.post("/integrations/{provider_id}/upload", response_model=HealthUploadOut)
+@router.post("/integrations/{provider_id}/upload", dependencies=[member(E.sync)], response_model=HealthUploadOut)
 def upload_phone_store(
     provider_id: str, body: HealthUploadIn, user_id: str = Depends(get_user_id),
 ) -> HealthUploadOut:

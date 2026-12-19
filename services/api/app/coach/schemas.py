@@ -614,3 +614,6 @@ class IntegrationsOut(BaseModel):
     # The connected provider the plan's workouts go to, if any (its id).
     workout_target: str | None = None
     any_connected: bool = False
+    # Syncing is part of a membership (app.entitlements): on Free, connections stay listed
+    # (and can be disconnected) but nothing syncs.
+    membership_needed: bool = False

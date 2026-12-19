@@ -304,6 +304,11 @@ class BackgroundScheduler:
             return True
         return False
 
+    def _syncs(self, user_id: str) -> bool:
+        """Sync with Garmin and health apps is part of a membership (app.entitlements)."""
+        c = self.container
+        return entitlements.has(c.repo, user_id, c.settings, E.sync)
+
     def _run_daily_pull(self, user_id: str | None = None) -> None:
         self._for_each_user(self._daily_pull_for, user_id)
 
@@ -318,7 +323,7 @@ class BackgroundScheduler:
         Skipped for someone who hasn't used the app for a month (app.coach.use_clock):
         syncing stops while they're away and picks up when they come back."""
         c = self.container
-        if self._away(user_id):
+        if self._away(user_id) or not self._syncs(user_id):
             return
         # Only connections left on "Sync automatically"; the others wait for a tap on Sync.
         sources = integrations_of(c).auto_sources(user_id)
@@ -510,7 +515,7 @@ class BackgroundScheduler:
         provider can still receive workouts. Blocking — run via `asyncio.to_thread`.
         Skipped like the daily pull while the person is away a month."""
         c = self.container
-        if self._away(user_id):
+        if self._away(user_id) or not self._syncs(user_id):
             return
         target = integrations_of(c).auto_target(user_id)
         if target is None:

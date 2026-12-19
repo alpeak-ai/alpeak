@@ -39,6 +39,10 @@ MEMBER_ROUTES = {
     ("GET", "/plans/{plan_id}/events/{event_id}/options"): Entitlement.adapting,
     ("POST", "/plans/{plan_id}/events/{event_id}/fit"): Entitlement.adapting,
     ("PUT", "/me/calendar/blocks"): Entitlement.adapting,
+    ("POST", "/sync/jobs"): Entitlement.sync,
+    ("PUT", "/integrations/{provider_id}/auto-sync"): Entitlement.sync,
+    ("POST", "/integrations/{provider_id}/connect"): Entitlement.sync,
+    ("POST", "/integrations/{provider_id}/upload"): Entitlement.sync,
 }
 
 
@@ -109,3 +113,22 @@ def test_on_free_membership_routes_answer_402_and_free_ones_work(selling, issuer
     assert r.status_code == 402 and r.json()["detail"]["entitlement"] == "new_programme"
     assert selling.get("/me/settings", headers=h).status_code == 200
     assert selling.get("/plans", headers=h).status_code == 200
+    # Sync with Garmin and health apps is part of a membership; the list and disconnecting
+    # stay, and the list says why nothing syncs.
+    r = selling.post("/sync/jobs", headers=h)
+    assert r.status_code == 402 and r.json()["detail"]["entitlement"] == "sync"
+    r = selling.post("/integrations/health_connect/upload", json={}, headers=h)
+    assert r.status_code == 402
+    listing = selling.get("/integrations", headers=h)
+    assert listing.status_code == 200 and listing.json()["membership_needed"] is True
+
+
+def test_scheduled_sync_and_sending_stop_on_free(selling, issuer):
+    from app.container import get_container
+    from app.scheduler import BackgroundScheduler
+
+    uid, _h = _member(selling, issuer, "ida")
+    sched = BackgroundScheduler(get_container())
+    assert sched._syncs(uid)  # on the trial
+    _end_trial(uid)
+    assert not sched._syncs(uid)

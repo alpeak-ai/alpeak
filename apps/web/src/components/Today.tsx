@@ -6,6 +6,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
 import { deleteEvent, fitEvent, getHistoryNote, setSessionStatus, getSyncedSleep, markHistoryNoteSeen, saveReadiness, undoChange } from '../api'
 import { useFeature } from '../lib/features'
+import { trialNudge } from '../lib/membership'
+import { useMembership } from './Membership'
 import { syncQueue } from '../offlineQueue'
 import { useStore } from '../store'
 import type { Activity, AdaptPreview, Plan, PlannedEvent, Session } from '../types'
@@ -848,6 +850,8 @@ function Attention() {
   const [busy, setBusy] = useState(false)
   const failedSyncs = (integrations?.providers ?? []).filter((p) => p.state === 'needs_attention')
   const allow = chatStatus?.allowance
+  // Read when the app opened: Today doesn't ask again right after.
+  const [membership] = useMembership(60_000)
   const items: ReactElement[] = []
 
   if (pendingLogs > 0) {
@@ -882,6 +886,23 @@ function Attention() {
       <button className="need link-row" key="allowance" onClick={() => openSettings()}>
         <Icon name="alert" />
         <span className="grow">{allow.message}</span>
+        <Icon name="chevron" />
+      </button>,
+    )
+  }
+  // The free trial's last days and just after it: when, and the way to a membership.
+  const nudge = trialNudge(membership, isoDay())
+  if (nudge) {
+    const day = new Date(nudge.on + 'T12:00:00').toLocaleDateString(intlLocale(), { day: 'numeric', month: 'long' })
+    const ending = nudge.on === isoDay() ? t`Your free trial ends today`
+      : nudge.on === addDays(isoDay(), 1) ? t`Your free trial ends tomorrow` : t`Your free trial ends on ${day}`
+    items.push(
+      <button className="need link-row" key="trial" data-testid="trial-nudge" onClick={() => openSettings('membership')}>
+        <Icon name={nudge.kind === 'ending' ? 'clock' : 'info'} />
+        <span className="grow">
+          <span className="need-title">{nudge.kind === 'ending' ? ending : t`Your free trial has ended`}</span>
+          <span className="need-sub">{nudge.kind === 'ending' ? t`After that, chatting with your coach needs a membership.` : t`Chatting with your coach now needs a membership.`}</span>
+        </span>
         <Icon name="chevron" />
       </button>,
     )

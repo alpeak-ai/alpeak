@@ -82,3 +82,49 @@ test('membership is read when the app opens and kept, so Settings has it ready',
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('alpeak.membership') ?? 'null')?.membership?.tier))
     .toBeTruthy()
 })
+
+/** The browser tests' server sells nothing: answer /me/plan as a server that does. */
+async function sellingServer(page: import('@playwright/test').Page, patch: Record<string, unknown>) {
+  await page.route(`${API_URL}/me/plan`, async (route) => {
+    // A read still on its way when the test ends finds the page gone: nothing to answer.
+    const real = await route.fetch().then((r) => r.json()).catch(() => null)
+    if (!real) return
+    await route.fulfill({ json: { ...real, payments: true, prices: { monthly: { amount_minor: 900, currency: 'CHF' } }, ...patch } })
+      .catch(() => {})
+  })
+}
+
+function isoIn(days: number): string {
+  const d = new Date()
+  d.setDate(d.getDate() + days)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+test('the free trial\'s last days say so on Today, which opens Membership', async ({ page }) => {
+  await sellingServer(page, { tier: 'trial', trial_ends_on: isoIn(1) })
+  await onboard(page)
+  const nudge = page.getByTestId('trial-nudge')
+  await expect(nudge).toContainText('Your free trial ends tomorrow')
+  await nudge.click()
+  await expect(page).toHaveURL(/\/settings$/)
+  const sheet = page.getByRole('dialog', { name: 'Membership' })
+  await expect(sheet.getByTestId('membership-status')).toContainText('Free trial until')
+  await expect(sheet.getByRole('button', { name: 'Continue to payment' })).toBeVisible()
+  // The Settings row says when, so it's clear where to go before it ends.
+  await sheet.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(page.getByRole('button', { name: /^Membership/ })).toContainText('Trial ends')
+})
+
+test('a trial with weeks left says nothing on Today', async ({ page }) => {
+  await sellingServer(page, { tier: 'trial', trial_ends_on: isoIn(20) })
+  await onboard(page)
+  await expect(page.getByTestId('trial-nudge')).toHaveCount(0)
+})
+
+test('just after the trial ended, Today says so and Settings says where to join', async ({ page }) => {
+  await sellingServer(page, { tier: 'free', trial_ends_on: null, trial_ended_on: isoIn(-1) })
+  await onboard(page)
+  await expect(page.getByTestId('trial-nudge')).toContainText('Your free trial has ended')
+  await tab(page, 'Settings').click()
+  await expect(page.getByRole('button', { name: /^Membership/ })).toContainText('Become a member')
+})

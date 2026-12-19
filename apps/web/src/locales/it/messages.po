@@ -836,6 +836,10 @@ msgstr "Solo per maggiorenni. Il coach pianifica l’allenamento, non dà consig
 msgid "Advanced"
 msgstr "Avanzato"
 
+#: src/components/Today.tsx
+msgid "After that, chatting with your coach needs a membership."
+msgstr "Dopo, per chattare con il coach serve un abbonamento."
+
 #: src/components/SessionSheets.tsx
 msgid "After your workout"
 msgstr "Dopo l’allenamento"
@@ -1137,6 +1141,10 @@ msgstr "Quasi nessuna esperienza"
 msgid "Based in part on data from {list}."
 msgstr "Basato in parte su dati di {list}."
 
+#: src/components/Membership.tsx
+msgid "Become a member"
+msgstr "Abbonati"
+
 #: src/components/Consent.tsx
 msgid "Before we start"
 msgstr "Prima di iniziare"
@@ -1343,6 +1351,10 @@ msgstr "Modifiche annullate"
 #: src/lib/traits.ts
 msgid "Chat"
 msgstr "Chat"
+
+#: src/components/Today.tsx
+msgid "Chatting with your coach now needs a membership."
+msgstr "Ora per chattare con il coach serve un abbonamento."
 
 #: src/components/Consent.tsx
 msgid "Check again"
@@ -3070,6 +3082,7 @@ msgid "Live workouts started"
 msgstr "Allenamenti dal vivo avviati"
 
 #: src/components/GuestSetup.tsx
+#: src/components/Membership.tsx
 msgid "Loading"
 msgstr "Caricamento"
 
@@ -5487,6 +5500,10 @@ msgstr "Prova · finisce il {ends}"
 msgid "Trial allowance"
 msgstr "Quota della prova"
 
+#: src/components/Membership.tsx
+msgid "Trial ends {ends}"
+msgstr "La prova finisce il {ends}"
+
 #: src/components/Admin.tsx
 msgid "Trial length"
 msgstr "Durata della prova"
@@ -6260,6 +6277,22 @@ msgstr "Il tuo primo allenamento: oggi"
 #: src/components/Today.tsx
 msgid "Your first workout: tomorrow"
 msgstr "Il tuo primo allenamento: domani"
+
+#: src/components/Today.tsx
+msgid "Your free trial ends on {day}"
+msgstr "La tua prova gratuita finisce il {day}"
+
+#: src/components/Today.tsx
+msgid "Your free trial ends today"
+msgstr "La tua prova gratuita finisce oggi"
+
+#: src/components/Today.tsx
+msgid "Your free trial ends tomorrow"
+msgstr "La tua prova gratuita finisce domani"
+
+#: src/components/Today.tsx
+msgid "Your free trial has ended"
+msgstr "La tua prova gratuita è finita"
 
 #: src/components/Membership.tsx
 msgid "Your free trial has ended. Your plan, logging and sync stay. Chatting with your coach and weekly adjustments need a membership."

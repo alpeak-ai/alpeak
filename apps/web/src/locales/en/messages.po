@@ -835,6 +835,10 @@ msgstr "Adults, 18 and over. The coach plans training; it isn't medical advice. 
 msgid "Advanced"
 msgstr "Advanced"
 
+#: src/components/Today.tsx
+msgid "After that, chatting with your coach needs a membership."
+msgstr "After that, chatting with your coach needs a membership."
+
 #: src/components/SessionSheets.tsx
 msgid "After your workout"
 msgstr "After your workout"
@@ -1136,6 +1140,10 @@ msgstr "Barely trained"
 msgid "Based in part on data from {list}."
 msgstr "Based in part on data from {list}."
 
+#: src/components/Membership.tsx
+msgid "Become a member"
+msgstr "Become a member"
+
 #: src/components/Consent.tsx
 msgid "Before we start"
 msgstr "Before we start"
@@ -1342,6 +1350,10 @@ msgstr "Changes undone"
 #: src/lib/traits.ts
 msgid "Chat"
 msgstr "Chat"
+
+#: src/components/Today.tsx
+msgid "Chatting with your coach now needs a membership."
+msgstr "Chatting with your coach now needs a membership."
 
 #: src/components/Consent.tsx
 msgid "Check again"
@@ -3069,6 +3081,7 @@ msgid "Live workouts started"
 msgstr "Live workouts started"
 
 #: src/components/GuestSetup.tsx
+#: src/components/Membership.tsx
 msgid "Loading"
 msgstr "Loading"
 
@@ -5486,6 +5499,10 @@ msgstr "Trial · ends {ends}"
 msgid "Trial allowance"
 msgstr "Trial allowance"
 
+#: src/components/Membership.tsx
+msgid "Trial ends {ends}"
+msgstr "Trial ends {ends}"
+
 #: src/components/Admin.tsx
 msgid "Trial length"
 msgstr "Trial length"
@@ -6259,6 +6276,22 @@ msgstr "Your first workout: today"
 #: src/components/Today.tsx
 msgid "Your first workout: tomorrow"
 msgstr "Your first workout: tomorrow"
+
+#: src/components/Today.tsx
+msgid "Your free trial ends on {day}"
+msgstr "Your free trial ends on {day}"
+
+#: src/components/Today.tsx
+msgid "Your free trial ends today"
+msgstr "Your free trial ends today"
+
+#: src/components/Today.tsx
+msgid "Your free trial ends tomorrow"
+msgstr "Your free trial ends tomorrow"
+
+#: src/components/Today.tsx
+msgid "Your free trial has ended"
+msgstr "Your free trial has ended"
 
 #: src/components/Membership.tsx
 msgid "Your free trial has ended. Your plan, logging and sync stay. Chatting with your coach and weekly adjustments need a membership."

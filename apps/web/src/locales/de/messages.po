@@ -836,6 +836,10 @@ msgstr "Erwachsene ab 18. Der Coach plant dein Training; das ist keine medizinis
 msgid "Advanced"
 msgstr "Fortgeschritten"
 
+#: src/components/Today.tsx
+msgid "After that, chatting with your coach needs a membership."
+msgstr "Danach brauchst du für den Chat mit deinem Coach eine Mitgliedschaft."
+
 #: src/components/SessionSheets.tsx
 msgid "After your workout"
 msgstr "Nach deinem Workout"
@@ -1137,6 +1141,10 @@ msgstr "Kaum trainiert"
 msgid "Based in part on data from {list}."
 msgstr "Teilweise basierend auf Daten von {list}."
 
+#: src/components/Membership.tsx
+msgid "Become a member"
+msgstr "Mitglied werden"
+
 #: src/components/Consent.tsx
 msgid "Before we start"
 msgstr "Bevor wir anfangen"
@@ -1343,6 +1351,10 @@ msgstr "Rückgängig gemachte Änderungen"
 #: src/lib/traits.ts
 msgid "Chat"
 msgstr "Chat"
+
+#: src/components/Today.tsx
+msgid "Chatting with your coach now needs a membership."
+msgstr "Für den Chat mit deinem Coach brauchst du jetzt eine Mitgliedschaft."
 
 #: src/components/Consent.tsx
 msgid "Check again"
@@ -3070,6 +3082,7 @@ msgid "Live workouts started"
 msgstr "Gestartete Live-Workouts"
 
 #: src/components/GuestSetup.tsx
+#: src/components/Membership.tsx
 msgid "Loading"
 msgstr "Wird geladen"
 
@@ -5487,6 +5500,10 @@ msgstr "Testphase · endet {ends}"
 msgid "Trial allowance"
 msgstr "Budget in der Testphase"
 
+#: src/components/Membership.tsx
+msgid "Trial ends {ends}"
+msgstr "Testphase endet am {ends}"
+
 #: src/components/Admin.tsx
 msgid "Trial length"
 msgstr "Dauer der Testphase"
@@ -6260,6 +6277,22 @@ msgstr "Dein erstes Workout: heute"
 #: src/components/Today.tsx
 msgid "Your first workout: tomorrow"
 msgstr "Dein erstes Workout: morgen"
+
+#: src/components/Today.tsx
+msgid "Your free trial ends on {day}"
+msgstr "Deine kostenlose Testphase endet am {day}"
+
+#: src/components/Today.tsx
+msgid "Your free trial ends today"
+msgstr "Deine kostenlose Testphase endet heute"
+
+#: src/components/Today.tsx
+msgid "Your free trial ends tomorrow"
+msgstr "Deine kostenlose Testphase endet morgen"
+
+#: src/components/Today.tsx
+msgid "Your free trial has ended"
+msgstr "Deine kostenlose Testphase ist vorbei"
 
 #: src/components/Membership.tsx
 msgid "Your free trial has ended. Your plan, logging and sync stay. Chatting with your coach and weekly adjustments need a membership."

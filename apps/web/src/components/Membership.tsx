@@ -16,14 +16,14 @@ import { Trans } from '@lingui/react/macro'
 import { plural, t } from '@lingui/core/macro'
 
 import { getManageUrl, getMembership, redeemGift, startCheckout } from '../api'
-import { cachedMembership, fetchMembership } from '../lib/membership'
+import { cachedMembership, fetchMembership, trialNudge } from '../lib/membership'
 import { intlLocale } from '../i18n'
 import { errMsg } from '../lib/sessionOps'
 import { focusLabel, isoDay, nextSession, relDay, todaySession } from '../lib/plan'
 import { isNative } from '../native'
 import { useStore } from '../store'
 import {
-  buyInStore, openStoreSubscriptions, readyToSell, restoreStorePurchases, storeOptions,
+  buyInStore, keptStoreOptions, loadStoreOptions, openStoreSubscriptions, restoreStorePurchases,
   thisStore, type StoreOption,
 } from '../storePurchases'
 import type { Membership } from '../types'
@@ -41,14 +41,18 @@ const OFFERS: { kind: Kind; months: number }[] = [
 
 /** The person's membership: the last one read at once, then fresh from the server.
  *  null until first loaded (or when it can't be read). */
-export function useMembership(): [Membership | null, () => Promise<Membership | null>] {
+export function useMembership(maxAgeMs = 0): [Membership | null, () => Promise<Membership | null>] {
   const [m, setM] = useState<Membership | null>(cachedMembership)
   const reload = useCallback(async () => {
     const next = await fetchMembership()
     if (next) setM(next)
     return next
   }, [])
-  useEffect(() => { void reload() }, [reload])
+  useEffect(() => {
+    let stop = false
+    void fetchMembership(maxAgeMs).then((next) => { if (next && !stop) setM(next) })
+    return () => { stop = true }
+  }, [maxAgeMs])
   return [m, reload]
 }
 
@@ -105,8 +109,19 @@ export function membershipBadge(m: Membership): [Conn, string] {
   if (s?.state === 'paused') return ['warn', t`Paused`]
   if (included(m)) return ['ok', t`Included`]
   if (m.tier === 'coach') return ['ok', t`Member`]
+  if (m.tier === 'trial' && m.trial_ends_on) {
+    // When it ends, so this row says what to do before it does (amber in its last days).
+    const ends = shortDay(m.trial_ends_on)
+    return [trialNudge(m, isoDay()) ? 'warn' : 'ok', t`Trial ends ${ends}`]
+  }
   if (m.tier === 'trial') return ['ok', t`Free trial`]
+  // Where memberships are sold, the row says it's where to get one.
+  if (m.payments) return ['warn', t`Become a member`]
   return ['unknown', t`Free`]
+}
+
+function shortDay(iso: string): string {
+  return new Date(iso + 'T12:00:00').toLocaleDateString(intlLocale(), { day: 'numeric', month: 'short' })
 }
 
 /** One sentence: what the person has right now. */
@@ -216,15 +231,22 @@ export function MembershipSheet({ initial, paid, onClose }: {
   // Test payments (admins, the Stripe sandbox) are on the Admin page, not here.
   const canBuy = !isNative && !live && !included(m)
   // The phone app: the store's options, once RevenueCat has them (none = nothing sold here).
-  const [store, setStore] = useState<StoreOption[] | null>(null)
+  // Usually read already when the app opened (lib/membership), so they show at once.
+  const [store, setStore] = useState<StoreOption[] | null>(() =>
+    isNative && m.store_user_id ? (keptStoreOptions(m.store_user_id) ?? null) : null)
+  const [storeRead, setStoreRead] = useState(() =>
+    !isNative || !m.store_user_id || keptStoreOptions(m.store_user_id) !== undefined)
   useEffect(() => {
     if (!isNative || !m.store_user_id) return
     let stop = false
     void (async () => {
       try {
-        if (await readyToSell(m.store_user_id ?? '') && !stop) setStore(await storeOptions())
+        const got = await loadStoreOptions(m.store_user_id ?? '')
+        if (!stop) setStore(got ?? [])
       } catch {
         if (!stop) setStore([])
+      } finally {
+        if (!stop) setStoreRead(true)
       }
     })()
     return () => { stop = true }
@@ -382,6 +404,12 @@ export function MembershipSheet({ initial, paid, onClose }: {
             <Trans>Paying means you agree to the <a href="/terms.html" target="_blank" rel="noopener">terms</a>.</Trans>
           </p>
         </>
+      )}
+      {/* The store's options on their way (rarely seen: they're read when the app opens). */}
+      {isNative && !storeRead && !waiting && !live && !included(m) && (
+        <div className="membership-loading" data-testid="membership-loading" role="status" aria-label={t`Loading`}>
+          <span className="spinner" />
+        </div>
       )}
       {canBuyInStore && !waiting && store && (
         <>

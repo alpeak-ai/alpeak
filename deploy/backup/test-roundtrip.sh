@@ -41,14 +41,18 @@ run() {
 run "$db" once
 out=$(run "$db" restore-check 2>&1) || { echo "$out"; exit 1; }
 echo "$out" | grep -q "restore check ok: 1 tables, 321 rows" || { echo "$out"; echo "restore check lost rows"; exit 1; }
-run "$db" snapshots | grep -q /apidata || { echo "apidata missing from the snapshot"; exit 1; }
+# A listing is read whole before it is searched: `| grep -q` stops reading at the first
+# match, the command writing it then fails on a closed pipe, and pipefail calls that a miss.
+out=$(run "$db" snapshots)
+grep -q /apidata <<<"$out" || { echo "apidata missing from the snapshot"; exit 1; }
 # Other databases of the same server (BACKUP_EXTRA_DATABASES) get their own dump.
 docker exec "$db" psql -U coach -d coach -qc "create database extra"
 docker run --rm --network "$net" --cap-drop ALL --security-opt no-new-privileges:true \
   -e PGHOST="$db" -e PGPASSWORD=pw -e RESTIC_REPOSITORY=/repo -e RESTIC_PASSWORD=test \
   -e BACKUP_EXTRA_DATABASES=extra -v "$repo:/repo" -v "$data:/apidata:ro" "$tag" once >/dev/null
-docker run --rm --entrypoint restic -e RESTIC_REPOSITORY=/repo -e RESTIC_PASSWORD=test \
-  -v "$repo:/repo" "$tag" ls latest | grep -q '/extra.dump$' || { echo "extra database missing from the snapshot"; exit 1; }
+out=$(docker run --rm --entrypoint restic -e RESTIC_REPOSITORY=/repo -e RESTIC_PASSWORD=test \
+  -v "$repo:/repo" "$tag" ls latest)
+grep -q '/extra.dump$' <<<"$out" || { echo "extra database missing from the snapshot"; exit 1; }
 if run nohost once >/dev/null 2>&1; then
   echo "a backup with no database reported success"; exit 1
 fi

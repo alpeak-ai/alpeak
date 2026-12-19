@@ -74,9 +74,11 @@ _installed: tuple[ProblemHandler, threading.Event] | None = None
 
 
 def install(repo_of) -> None:
-    """Start noting problems; `repo_of()` gives the store at save time. Idempotent."""
+    """Start noting problems; `repo_of()` gives the store at save time. Idempotent: a new
+    install starts from an empty queue, so nothing queued for another app is saved here."""
     global _installed
     uninstall()
+    _queue.clear()
     handler = ProblemHandler()
     logging.getLogger().addHandler(handler)
     stop = threading.Event()

@@ -66,3 +66,17 @@ export function decide(m: Manifest, o: { running: string; appVersion: string; sh
   }
   return { kind: 'install', url: new URL(`app-updates/${m.zip}`, o.base).href }
 }
+
+/** A bundle as the updater lists it (CapacitorUpdater.list). */
+export type PhoneBundle = { id: string; version: string; status: string }
+
+/** What this phone already has of `version`: a bundle that downloaded fine is 'pending'
+ *  until it has run once, then 'success'; both can be switched to without another
+ *  download. 'failed' when it was tried and didn't start (the updater went back to the
+ *  previous bundle): it isn't tried again, so the app doesn't announce it forever. */
+export function onPhone(bundles: PhoneBundle[], version: string): { id: string } | 'failed' | null {
+  const mine = bundles.filter((b) => b.version === version)
+  const usable = mine.find((b) => b.status === 'pending' || b.status === 'success')
+  if (usable) return { id: usable.id }
+  return mine.some((b) => b.status === 'error') ? 'failed' : null
+}

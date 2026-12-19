@@ -22,7 +22,7 @@
  *  works (`oldestApp`) and older apps ask to be updated from the store (UpdateRequired). */
 import { App } from '@capacitor/app'
 import { CapacitorUpdater } from '@capgo/capacitor-updater'
-import { decide, readManifest } from './lib/appUpdate'
+import { decide, onPhone, readManifest } from './lib/appUpdate'
 import { isNative, nativePlatform } from './native'
 
 /** The shell the built-in bundle was built with, kept when it runs: a downloaded bundle
@@ -176,8 +176,8 @@ async function check(): Promise<void> {
     }
     if (d.kind !== 'install') return
     // Downloaded on an earlier check already? Then, right after opening, switch at once.
-    const { bundles } = await CapacitorUpdater.list()
-    const had = bundles.find((b) => b.version === m.version && b.status === 'success')
+    const had = onPhone((await CapacitorUpdater.list()).bundles, m.version)
+    if (had === 'failed') return
     if (had && Date.now() - openedAt < AT_OPEN_MS && await switchNow(had.id)) return
     const bundle = had ?? await CapacitorUpdater.download({ url: d.url, version: m.version, checksum: m.sha256 })
     await switchLater(bundle.id)

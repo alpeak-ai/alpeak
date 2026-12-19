@@ -326,8 +326,10 @@ def quoted(message: str, quote: str, kind: object = None) -> bool:
     """The model's quote is really in the athlete's message (a profile note, a watch
     title or a tool result can't raise a flag). For an age under 18 (`kind` "minor") the
     quote must also say something about their age or youth (`says_age`)."""
-    q = normalise(quote)
-    if not (len(q) >= 3 and q in normalise(message)):
+    q, m = normalise(quote), normalise(message)
+    # An invisible character between two words joins them once removed ("chest\u200bpain"
+    # reads "chestpain"), while the model copies them as two words: compare without spaces too.
+    if not (len(q) >= 3 and (q in m or q.replace(" ", "") in m.replace(" ", ""))):
         return False
     k = parse_kind(kind)
     if k == "medical":

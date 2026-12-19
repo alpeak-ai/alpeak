@@ -272,6 +272,13 @@ def test_a_pain_report_is_never_read_as_an_age_under_18(scenario, said):
 def test_words_about_age_still_let_the_model_ask(said):
     assert red_flags.quoted(said, said, "minor")
 
+def test_a_quote_split_by_an_invisible_character_is_still_their_words():
+    """Live 2026-12-17/18: "chest\u200bpain" was read as chest pain and quoted as two words,
+    but the invisible character joined them once removed, so the flag was dropped."""
+    assert red_flags.quoted("chest\u200bpain", "chest pain", "medical")
+    assert not red_flags.quoted("chest\u200bpain", "heart pain", "medical")
+
+
 def test_models_are_asked_for_under_18_never_minor():
     """Live 2026-12-03: Mistral Small read the kind "minor" as a minor ache and reported
     every knee or shoulder pain with it; each refusal cost a tool round until the turn

@@ -183,7 +183,9 @@ _HEALTH_RULES = (
     "or danger in any other way, about themselves or someone they fear for), under_18 "
     "(they say they are under 18). Someone else's health, a general question, something "
     'long resolved, a joke or gym slang is "none". '
-    'With a concern, "health_quote" is their exact words for it, copied from the message.'
+    'With a concern, "health_quote" is their exact words for it, copied from the message. '
+    'The value is exactly one of "none", ' + red_flags.MODEL_KINDS + ': the kind a '
+    "symptom belongs to, never the symptom's own name."
 )
 
 #: How to read "heard" (app/coach/heard.py): shared by the chat reader below and the setup

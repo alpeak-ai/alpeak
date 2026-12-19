@@ -161,20 +161,43 @@ jobs:
         # share the Postgres service on one worker (xdist_group "postgres").
         run: uv run --extra llm --extra db pytest -q -rx -n auto --dist loadgroup
 
+  # The parts above run on a Wednesday (app.clock, tests/conftest.py). The same suite on
+  # each other day of the week, so a weekday the app gets wrong fails the PR that broke it,
+  # not main on that day weeks later. (No Postgres: the store tests don't depend on the day.)
+  test-api-days:
+    name: Unit tests on a ${{ matrix.day }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        day: [mon, tue, thu, fri, sat, sun]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: pytest (unit, on that weekday)
+        working-directory: services/api
+        env:
+          DATABASE_URL: memory://
+          TEST_WEEKDAY: ${{ matrix.day }}
+        run: uv run --extra llm pytest -q -n auto
+
   # The one check the main branch rules require (its name must not change): green only
-  # when every part above passed.
+  # when every part above passed, on every day of the week.
   test-api-result:
     name: Unit tests (services/api, no keys needed)
-    needs: test-api
+    needs: [test-api, test-api-days]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - name: all parts passed
         env:
           RESULT: ${{ needs.test-api.result }}
+          DAYS: ${{ needs.test-api-days.result }}
         run: |
-          echo "unit test parts: $RESULT"
-          test "$RESULT" = success
+          echo "unit test parts: $RESULT, other weekdays: $DAYS"
+          test "$RESULT" = success && test "$DAYS" = success
 
   # The browser tests run one at a time (one athlete, one database), so CI splits them
   # across 4 runners, each with its own API and database: ~2 min instead of ~5.
@@ -216,20 +239,61 @@ jobs:
             apps/web/test-results/
           retention-days: 7
 
+  # The parts above run on a Wednesday (e2e/env.ts TODAY, for the browser and the API);
+  # every browser test again on each other day of the week, one runner per day.
+  e2e-days:
+    name: Browser tests on a ${{ matrix.day }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        day: [mon, tue, thu, fri, sat, sun]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: npm ci
+        working-directory: apps/web
+        run: npm ci
+      - name: Install Chromium for Playwright
+        working-directory: apps/web
+        run: npx playwright install --with-deps chromium
+      - name: playwright test (on that weekday)
+        working-directory: apps/web
+        env:
+          TEST_WEEKDAY: ${{ matrix.day }}
+        run: npm run e2e
+      - name: Upload report + traces
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report-${{ matrix.day }}
+          path: |
+            apps/web/playwright-report/
+            apps/web/test-results/
+          retention-days: 7
+
   # The one check the main branch rules require (its name must not change): green only
-  # when every part above passed.
+  # when every part above passed, on every day of the week.
   e2e-result:
     name: Browser tests (apps/web, Playwright, no keys needed)
-    needs: e2e
+    needs: [e2e, e2e-days]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - name: all parts passed
         env:
           RESULT: ${{ needs.e2e.result }}
+          DAYS: ${{ needs.e2e-days.result }}
         run: |
-          echo "browser test parts: $RESULT"
-          test "$RESULT" = success
+          echo "browser test parts: $RESULT, other weekdays: $DAYS"
+          test "$RESULT" = success && test "$DAYS" = success
 
   build:
     name: docker compose build

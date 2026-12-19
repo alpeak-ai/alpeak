@@ -8,12 +8,10 @@ applied — a diff that would introduce a coherence/safety issue is reported non
 
 from __future__ import annotations
 
-from datetime import date
-
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ValidationError
 
-from app import i18n
+from app import clock, i18n
 from app.auth import get_user_id
 from app.coach import (
     adaptation,
@@ -179,13 +177,13 @@ def adapt_preview(
             forecast_status=forecast.statuses_for(plan, c.repo, c.catalog),
         )
 
-    result = adaptation.validate_and_apply(plan, diff, c.catalog, today=date.today())
+    result = adaptation.validate_and_apply(plan, diff, c.catalog, today=clock.today())
     adjusted = ""
     if diff.ops and not result.applied and not result.conflict:
         # Refused as asked: the closest version that passes (app/coach/plan_fix.py).
         from app.coach import plan_fix
 
-        if fix := plan_fix.find(plan, diff, result, c.catalog, today=date.today()):
+        if fix := plan_fix.find(plan, diff, result, c.catalog, today=clock.today()):
             result, adjusted = fix.result, fix.words
     return _preview_out(plan_id, loop, result, plan.version, adjusted=adjusted)
 
@@ -235,7 +233,7 @@ def adapt_apply(
     try:
         result = plan_service.apply_diff_versioned(
             c.repo, c.catalog, plan_id, diff, expected_version=req.expected_version,
-            today=date.today(), accepted=req.accepted,
+            today=clock.today(), accepted=req.accepted,
         )
     except PlanNotFoundError as exc:
         raise HTTPException(404, "plan not found") from exc
@@ -308,7 +306,7 @@ def taste_rework_preview(plan_id: str, user_id: str = Depends(get_user_id)) -> T
 
     c = get_container()
     plan = _own_plan(plan_id, user_id)
-    return TasteReworkPreviewOut(changes=len(taste_rework.swaps(c.repo, c.catalog, plan, date.today())))
+    return TasteReworkPreviewOut(changes=len(taste_rework.swaps(c.repo, c.catalog, plan, clock.today())))
 
 
 @router.post("/plans/{plan_id}/taste-rework", response_model=TasteReworkOut)
@@ -319,7 +317,7 @@ def taste_rework_apply(plan_id: str, user_id: str = Depends(get_user_id)) -> Tas
 
     c = get_container()
     plan = _own_plan(plan_id, user_id)
-    done = taste_rework.rework(c.repo, c.catalog, plan, date.today())
+    done = taste_rework.rework(c.repo, c.catalog, plan, clock.today())
     if done is None:
         raise HTTPException(409, {
             "reason": "nothing_to_rework",

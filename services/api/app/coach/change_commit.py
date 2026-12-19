@@ -15,10 +15,10 @@ of no use. So there is none. What made Apply safe stays, in code:
 from __future__ import annotations
 
 import logging
-from datetime import UTC, date, datetime
 
 from pydantic import ValidationError
 
+from app import clock
 from app.coach import pending_proposal, plan_service
 from app.coach.schemas import AdaptPreviewOut
 from app.data.exercise_db import ExerciseCatalog
@@ -58,7 +58,7 @@ def commit(repo: Repository, catalog: ExerciseCatalog, user_id: str,
             result = plan_service.apply_diff_versioned(
                 repo, catalog, preview.plan_id, diff, expected_version=expected,
                 # As the card was checked: a past workout never logged trained nothing.
-                today=date.today(), accepted=preview.accepted)
+                today=clock.today(), accepted=preview.accepted)
         except PlanNotFoundError:
             return None
         if result.conflict:
@@ -102,7 +102,7 @@ def undo(repo: Repository, user_id: str, plan_id: str, version: int | None = Non
         raise UndoError("changed") from exc
     user.pending_proposal = {
         "plan_id": plan_id,
-        "undone_at": datetime.now(UTC).isoformat(),
+        "undone_at": clock.now().isoformat(),
         "changes": p.get("changes") or [],
     }
     repo.save_user_model(user)

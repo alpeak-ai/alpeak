@@ -23,11 +23,12 @@ upload (tests/sources.py).
 from __future__ import annotations
 
 import os
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
 
+from app import clock
 from app.coach.feed import (
     MAIN_CONVERSATION_ID,
     analysis_done_message,
@@ -81,7 +82,7 @@ def client():
 
 
 def _set_obs(repo, user_id, ext, days_ago, exercise="Back Squat", reps=5, weight=100.0, rpe=8.0):
-    day = date.today() - timedelta(days=days_ago)
+    day = clock.today() - timedelta(days=days_ago)
     return repo.add_observation(
         Observation(
             user_id=user_id,
@@ -453,7 +454,7 @@ class TestCoachFeed:
 
         from .sources import nights, upload, workout
 
-        old = date.today() - timedelta(days=60)
+        old = clock.today() - timedelta(days=60)
         upload(client, workouts=[workout(old, "old-1")], days=nights(3))
 
         BackgroundScheduler(get_container())._run_daily_pull()

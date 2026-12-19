@@ -9,7 +9,7 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
-from app import i18n
+from app import clock, i18n
 from app.auth import get_user_id
 from app.coach.schemas import IntegrationOut, IntegrationsOut
 from app.container import get_container
@@ -92,13 +92,12 @@ def upload_phone_store(
     sleep, HRV and resting heart rate. Idempotent; the app then starts the usual sync
     (`POST /sync/jobs`), which matches the workouts into the plan."""
     store = _phone_store(provider_id, user_id)
-    from datetime import date
 
     from app.coach.turn_limits import TurnRefusedError
 
     try:
         get_container().upload_rows.spend(
-            user_id, len(body.workouts) + len(body.days), date.today().isoformat())
+            user_id, len(body.workouts) + len(body.days), clock.today().isoformat())
     except TurnRefusedError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.detail(),
                             headers=exc.headers()) from exc

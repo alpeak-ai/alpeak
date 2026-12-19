@@ -26,9 +26,9 @@ import threading
 import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date
 from typing import TYPE_CHECKING, Any
 
+from app import clock
 from app.integrations.registry import integrations_of
 from app.tenancy import acting_as
 
@@ -124,7 +124,7 @@ class AutoSender:
             return
         plan = plans[-1]
         shape = hashlib.sha256(
-            (target.name + date.today().isoformat() + plan.model_dump_json()).encode()).hexdigest()
+            (target.name + clock.today().isoformat() + plan.model_dump_json()).encode()).hexdigest()
         if self._sent.get(user_id) == shape:
             return
         retry_at, failures = self._retry.get(user_id, (0.0, 0))

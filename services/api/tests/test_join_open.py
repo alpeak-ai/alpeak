@@ -20,11 +20,12 @@ from __future__ import annotations
 import re
 import time
 from collections.abc import Iterator
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 
 import pytest
 from fastapi.testclient import TestClient
 
+from app import clock
 from app.models import Access, JoinConfig, JoinMode, WaitlistEntry
 from tests.smtp_server import SmtpServer
 from tests.smtp_server import smtp_env as _env
@@ -114,7 +115,7 @@ def test_anyone_mode_stops_at_the_total_cap_and_upkeep_fills_freed_room(app_clie
     assert join["mail"] is True
 
     # Still full tomorrow: nobody let in.
-    tomorrow = datetime.now(UTC) + timedelta(days=1)
+    tomorrow = clock.now() + timedelta(days=1)
     assert access.daily_upkeep(get_container(), tomorrow) == (0, 0)
     # Someone leaves; the next upkeep lets the waiting person in and tells them.
     assert app_client.delete("/me", headers=_h(issuer, "a")).status_code == 200

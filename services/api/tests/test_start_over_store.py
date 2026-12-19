@@ -4,10 +4,9 @@ sent us, this month's spend), and another person's data is never touched."""
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
-
 import pytest
 
+from app import clock
 from app.data.observation import ObservationQuery
 from app.data.repository import InMemoryRepository
 from app.data.repository_sql import SqliteRepository
@@ -37,7 +36,7 @@ def _fill(repo, user_id: str) -> str:
     repo.append_message(ChatMessage(conversation_id=convo, role=ChatRole.user, content="I love rowing"))
     repo.save_summary(ConversationSummary(conversation_id=convo, summary="Loves rowing"))
     repo.add_feedback(Feedback(user_id=user_id, rating=5))
-    repo.save_last_use(LastUse(user_id=user_id, at=datetime.now(UTC)))
+    repo.save_last_use(LastUse(user_id=user_id, at=clock.now()))
     repo.record_usage(UsageEvent(user_id=user_id, feature=Feature.chat, model="m", cost_usd=0.5))
     return convo
 

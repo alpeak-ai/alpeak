@@ -54,7 +54,7 @@ from typing import Any
 
 import httpx
 
-from app import i18n
+from app import clock, i18n
 from app.billing import KINDS, OFFERS, BillingUpdate, Price, UpdateKind
 from app.billing.gifts import Order, order_from
 from app.config import Settings
@@ -366,7 +366,7 @@ class StripeProvider:
             return None
         return BillingUpdate(provider=self.name, event_id=event_id, kind=UpdateKind.refunded,
                              customer_id=customer, order_id=order,
-                             occurred_at=occurred or datetime.now(UTC))
+                             occurred_at=occurred or clock.now())
 
 
 def _whose(metadata: Any) -> tuple[str | None, str | None]:

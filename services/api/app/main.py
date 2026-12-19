@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -82,6 +83,14 @@ def create_app() -> FastAPI:
     init_error_tracking(s)
     alerts.install(s)
     dev = debug_routes_on(s.env)
+    # The browser tests choose the day (app.clock) so the browser and the API agree on it;
+    # only where the debug routes are on, never in production.
+    if dev and os.environ.get("ALPEAK_TODAY"):
+        from datetime import date
+
+        from app import clock
+
+        clock.set_today(date.fromisoformat(os.environ["ALPEAK_TODAY"]))
     app = FastAPI(
         title=s.app_name, version=app_version(), lifespan=lifespan,
         # The API's own map (/docs, /openapi.json) only where it's developed.

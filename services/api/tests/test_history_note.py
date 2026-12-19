@@ -4,9 +4,7 @@ feature switch `recovery_data`. No mocks: the real container, plan and profile."
 
 from __future__ import annotations
 
-from datetime import date
-
-from app import features
+from app import clock, features
 from app.coach import history_note, start_loads
 from app.container import get_container
 from app.models import ProfileTrait, TraitSource, TraitStatus
@@ -19,7 +17,7 @@ HISTORY = "I've been through your Garmin history: 24 strength sessions. Here's w
 
 def _history_lift(cont, plan) -> str:
     """An e1RM from the history for the plan's first main lift, as the profile keeps it."""
-    lift = start_loads.main_lifts(plan, date.today())[0]
+    lift = start_loads.main_lifts(plan, clock.today())[0]
     cont.repo.save_trait(ProfileTrait(
         user_id=U, key=f"e1rm:{start_loads.norm(lift.display_name)}", value=140.0,
         source=TraitSource.derived, confidence=0.9, status=TraitStatus.active))

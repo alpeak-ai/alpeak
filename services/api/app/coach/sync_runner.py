@@ -25,6 +25,7 @@ from collections import Counter
 from datetime import date, timedelta
 from typing import TYPE_CHECKING
 
+from app import clock
 from app.coach import allowance, red_flags
 from app.coach.chat_traits import clean_text
 from app.data.dedupe import unique_activities
@@ -110,7 +111,7 @@ def _run_sync(c: Container, job: SyncJob, *, user_id: str, plan_id: str | None, 
     from app.coach.profile_suggester import suggest_profile_updates
     from app.data.repository import PlanVersionConflict
 
-    end = date.today()
+    end = clock.today()
     first_start = end - timedelta(days=max(1, min(days, _MAX_WINDOW_DAYS)))
     plan = c.repo.get_plan(plan_id) if plan_id else None
     if plan is not None and plan.user_id != user_id:

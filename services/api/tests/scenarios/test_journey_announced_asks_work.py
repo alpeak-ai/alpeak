@@ -10,11 +10,9 @@ every other announcement must open a screen that exists.
 
 from __future__ import annotations
 
-from datetime import date
-
 import pytest
 
-from app import news
+from app import clock, news
 from app.coach import mobility, stretch_edit, tools
 from app.coach.orchestrator import _latest_plan
 from app.models import SINGLE_USER_ID
@@ -36,7 +34,7 @@ _ROUTES = {"/today", "/plan", "/coach", "/profile", "/settings"}
 def _to_do(s: Scenario):
     plan = _latest_plan(s.container.repo, SINGLE_USER_ID)
     assert plan is not None
-    return stretch_edit.workouts_to_do(plan, date.today())
+    return stretch_edit.workouts_to_do(plan, clock.today())
 
 
 def _stretch_ids(session) -> list[str]:

@@ -15,7 +15,7 @@ from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from functools import cache, lru_cache
 
-from app import features, i18n, rulebook
+from app import clock, features, i18n, rulebook
 from app.coach import capability, hard_efforts, mobility, novelty, plan_length, rest, safety
 from app.coach.plan_brief import FOCUS_PICKS, SEATED_NOTE, PlanBrief
 from app.data.exercise_db import ExerciseCatalog, fits
@@ -286,7 +286,7 @@ def plan_weeks(length: plan_length.Length, user: UserModel,
 
 def block_start_for(start: date | None, from_day: date | None) -> date:
     """The Monday a plan's first full week starts on (a lead-in week may come before)."""
-    return _next_monday(start or from_day or date.today())
+    return _next_monday(start or from_day or clock.today())
 
 
 _DELOAD = BOOK.rule("deload.last_week.v1")
@@ -2353,7 +2353,7 @@ def _event_schedules(
     goal = user.goals[0] if user.goals else None
     params = params_for(goal, minutes)
     kinds = day_kinds(days, user.split_choice)
-    monday = _next_monday(start or date.today())
+    monday = _next_monday(start or clock.today())
     # What each slot loads: the same probe the block is built from.
     loads: list[dict[str, int]] = []
     for slot in range(days):

@@ -4,6 +4,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 
+from app import clock
 from app.auth import get_user_id, plan_not_on_hold
 from app.coach import safety
 from app.coach.schemas import PlanReportOut
@@ -121,7 +122,6 @@ def answer_novelty(
     """The block-start card (DESIGN.md §10 novelty budget): keep a new exercise, or veto it
     (swapped back in every session still to do; remembered, three in a family is a revealed
     dislike)."""
-    from datetime import date
 
     from app.coach import novelty
     from app.data.repository import PlanVersionConflict
@@ -132,7 +132,7 @@ def answer_novelty(
         raise HTTPException(404, "plan not found")
     try:
         d = novelty.decide(c.repo, c.catalog, plan_id, exercise_id, keep=req.keep,
-                           today=date.today())
+                           today=clock.today())
     except novelty.NoveltyError as exc:
         raise HTTPException(422, str(exc)) from exc
     except PlanVersionConflict as exc:
@@ -244,7 +244,6 @@ def swap_exercise(plan_id: str, session_id: str, prescription_id: str, req: Swap
                   _hold: None = Depends(plan_not_on_hold)) -> SwapOut:
     """Swap one exercise: for every workout still to do and remembered as a dislike ("not
     for me"), or for this workout only (app.coach.exercise_swap.swap)."""
-    from datetime import date
 
     from app.coach import exercise_swap
 
@@ -252,7 +251,7 @@ def swap_exercise(plan_id: str, session_id: str, prescription_id: str, req: Swap
     plan = _owned(plan_id, user_id)
     try:
         out = exercise_swap.swap(c.repo, c.catalog, plan, session_id, prescription_id,
-                                 req.exercise_id, req.reason, today=date.today())
+                                 req.exercise_id, req.reason, today=clock.today())
     except LookupError as exc:
         raise HTTPException(404, "exercise not found") from exc
     except exercise_swap.SwapError as exc:

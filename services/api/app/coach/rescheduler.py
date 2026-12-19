@@ -32,7 +32,7 @@ from datetime import date, timedelta
 
 from pydantic import Field
 
-from app import i18n, i18n_content
+from app import clock, i18n, i18n_content
 from app.coach import ad_hoc, adaptation, events, safety
 from app.data.exercise_db import ExerciseCatalog
 from app.models import EventIntensity, Plan, PlannedEvent, Session, SessionStatus
@@ -468,7 +468,7 @@ def options(plan: Plan, event: PlannedEvent, catalog: ExerciseCatalog, *,
     """Up to `max_options` validated ways to fit the plan around `event` (already on the
     plan, or about to be), best first. A recurring event (a `series`) is planned on every
     week it touches; the options then apply the same change to each of those weeks."""
-    today = today or date.today()
+    today = today or clock.today()
     work = plan.model_copy(deep=True)
     if event.id not in {e.id for e in work.events}:
         events.add_events(work, [event])

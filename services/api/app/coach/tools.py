@@ -37,11 +37,11 @@ import re
 import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import UTC, date, datetime, timedelta
+from datetime import date, datetime, timedelta
 
 from pydantic import BaseModel, Field, ValidationError
 
-from app import i18n
+from app import clock, i18n
 from app.coach import (
     adaptation,
     athlete_state,
@@ -657,7 +657,7 @@ def _says_yes(text: str) -> bool:
 
 def open_questions(user, now: datetime | None = None) -> frozenset[str]:
     """What the coach asked the athlete to confirm on its last turn, still fresh."""
-    now = now or datetime.now(UTC)
+    now = now or clock.now()
     keys = set()
     for key, asked in (user.awaiting_confirmation or {}).items():
         try:
@@ -751,7 +751,7 @@ def _ask_first(ctx: ToolContext, key: str) -> None:
     """Remember that the athlete is being asked to confirm `key`. Only this, written by
     the server, makes their next "yes" count: the coach's own words can't."""
     user = ctx.repo.get_user_model(ctx.user_id)
-    user.awaiting_confirmation[key] = datetime.now(UTC).isoformat()
+    user.awaiting_confirmation[key] = clock.now().isoformat()
     ctx.repo.save_user_model(user)
 
 
@@ -907,7 +907,7 @@ def _tool_get_training_history(args: dict, ctx: ToolContext) -> dict:
 
     parsed = GetTrainingHistoryArgs.model_validate(args)
     return training_history_for(
-        ctx.repo, ctx.user_id, as_of=date.today(), weeks=parsed.weeks, exercise=parsed.exercise,
+        ctx.repo, ctx.user_id, as_of=clock.today(), weeks=parsed.weeks, exercise=parsed.exercise,
     )
 
 
@@ -926,7 +926,7 @@ def _tool_get_forecast(args: dict, ctx: ToolContext) -> dict:
     # The model reads the band for this week and the block's last week, not every week.
     lifts = []
     status = {s["exercise_id"]: s for s in out["status"]}
-    today = date.today()
+    today = clock.today()
     current = _current_week(plan, today)
     for f in out["forecasts"]:
         weeks = f["weeks"]
@@ -1157,7 +1157,7 @@ def _extra_without_a_day(args: dict, ctx: ToolContext) -> str | None:
             isinstance(op, dict) and op.get("action") == "add_session" for op in ops):
         return None
     words = f"{ctx.message} {ctx.athlete_words} {ctx.coach_words}"
-    if day_check.named_days(words, date.today()) or day_check.names_a_weekday(words):
+    if day_check.named_days(words, clock.today()) or day_check.names_a_weekday(words):
         return None
     ctx.extra_day_asked = True
     return ("not proposed: the athlete didn't say which day the extra workout goes on. "
@@ -1281,7 +1281,7 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
     diff.ops = _without_moves_in_place(diff.ops, base, notes)
     # Apply to a copy + full validator run — the single verdict (DESIGN §4). NOT persisted.
     # A past workout never logged was missed: it trained nothing (safety._recovery_issues).
-    result = adaptation.validate_and_apply(plan, diff, ctx.catalog, today=date.today())
+    result = adaptation.validate_and_apply(plan, diff, ctx.catalog, today=clock.today())
     # The athlete heard why their day doesn't fit and still wants it: their call, like
     # "Do it anyway" in the app (app/coach/session_move.py).
     insisted = (_anyway_move(plan, diff, result, ctx.catalog)
@@ -1289,13 +1289,13 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
                 else None)
     if insisted is not None:
         diff, result = insisted.diff, adaptation.validate_and_apply(
-            plan, insisted.diff, ctx.catalog, today=date.today(), accepted=insisted.accepted)
+            plan, insisted.diff, ctx.catalog, today=clock.today(), accepted=insisted.accepted)
     # Two lifts for one movement and none for another (change.balanced_patterns.v1) binds
     # the coach's own picks; an exercise the athlete asked for by name is their call: it
     # goes in, and the reply says what the workout lost.
     unbalanced = _asked_for_unbalanced(result, ctx) if diff.ops else []
     if unbalanced:
-        result = adaptation.validate_and_apply(plan, diff, ctx.catalog, today=date.today(),
+        result = adaptation.validate_and_apply(plan, diff, ctx.catalog, today=clock.today(),
                                                accepted=[*(insisted.accepted if insisted else []),
                                                          *unbalanced])
     # Refused as asked: the closest version that passes, never the checks' words
@@ -1304,7 +1304,7 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
     if diff.ops and not result.applied and not result.conflict:
         from app.coach import plan_fix
 
-        fix = plan_fix.find(plan, diff, result, ctx.catalog, today=date.today())
+        fix = plan_fix.find(plan, diff, result, ctx.catalog, today=clock.today())
         if fix is not None:
             refused_issues = list(result.new_issues or [])
             diff, result = fix.diff, fix.result
@@ -1313,7 +1313,7 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
         # A workout done before its week: the ones after it move up (app/coach/move_up.py).
         from app.coach import move_up
 
-        if (moved_up := move_up.extend(plan, diff, ctx.catalog, today=date.today())):
+        if (moved_up := move_up.extend(plan, diff, ctx.catalog, today=clock.today())):
             diff, result = moved_up.diff, moved_up.result
     from app.coach import session_length
 
@@ -1358,7 +1358,7 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
     from app.coach import card_summary
 
     out["summary"] = card_summary.lines(
-        out["ops"], lengths, card_summary.upcoming_workouts(plan, date.today()))
+        out["ops"], lengths, card_summary.upcoming_workouts(plan, clock.today()))
     if insisted is not None and result.applied:
         out["accepted"] = insisted.accepted
         out["note"] += (" The athlete chose this day after hearing why it doesn't fit, so "
@@ -1449,7 +1449,7 @@ def _anyway_move(plan: Plan, diff, refused, catalog):
         return None
     try:
         return session_move.plan_move(plan, diff.ops[0].session_id, diff.ops[0].new_date,
-                                      catalog, today=date.today(), anyway=True)
+                                      catalog, today=clock.today(), anyway=True)
     except (session_move.MoveRefused, LookupError):
         return None
 
@@ -1499,7 +1499,7 @@ def _edit_checks(ctx: ToolContext, diff, base: Plan, context: dict, user, inputs
 def _protected(user) -> list[str]:
     """Durable injuries + areas sore right now, limited to regions the screens know."""
     return athlete_state.protected_regions(
-        user, date.today(), known=set(adaptation._REGION_MUSCLES)
+        user, clock.today(), known=set(adaptation._REGION_MUSCLES)
     )
 
 
@@ -1792,7 +1792,7 @@ def _tool_log_session(args: dict, ctx: ToolContext) -> dict:
     if plan is None:
         return {"ok": False, "detail": "no active plan yet"}
     target = next((s for s in plan.all_sessions() if s.id == parsed.session_id), None)
-    if target is not None and _needs_confirmed_correction(target, date.today()):
+    if target is not None and _needs_confirmed_correction(target, clock.today()):
         # A workout older than yesterday, or one the watch recorded, is history that
         # start loads, forecasts and the profile are built on: logged only when the
         # athlete asked for it in this message (like correct_logged_workout).
@@ -1864,7 +1864,6 @@ def _record_profile_evidence(ctx: ToolContext, session, entries: dict[str, Actua
 
 def _tool_log_extra_workout(args: dict, ctx: ToolContext) -> dict:
     """A workout done outside the plan → a done ad hoc session with the reported sets."""
-    from datetime import date
 
     from app.coach import ad_hoc
 
@@ -1873,7 +1872,7 @@ def _tool_log_extra_workout(args: dict, ctx: ToolContext) -> dict:
     if plan is None:
         return {"ok": False, "detail": "no active plan yet"}
     try:
-        day, fixed = ad_hoc.resolve_op_day(parsed.day, parsed.date, date.today(), past=True)
+        day, fixed = ad_hoc.resolve_op_day(parsed.day, parsed.date, clock.today(), past=True)
     except ad_hoc.AdHocError as exc:
         return {"ok": False, "detail": str(exc)}
     built: dict = {}
@@ -1881,7 +1880,7 @@ def _tool_log_extra_workout(args: dict, ctx: ToolContext) -> dict:
     def _mut(p: Plan) -> None:
         session, actuals, unresolved = ad_hoc.logged_session(
             p, ctx.catalog, day, [e.model_dump() for e in parsed.exercises],
-            today=date.today(),
+            today=clock.today(),
         )
         when = session_log.performed_at_for(session)  # the day it happened, not now
         for presc in session.prescriptions:
@@ -1975,7 +1974,7 @@ def _tool_plan_event(args: dict, ctx: ToolContext) -> dict:
     plan = ctx.plan_provider()
     if plan is None:
         return {"ok": False, "detail": "no active plan yet"}
-    today = date.today()
+    today = clock.today()
     if _writer_on(ctx):
         copies: list = []
         if parsed.every_week and not parsed.unavailable and not parsed.away_equipment \
@@ -2127,21 +2126,21 @@ def _tool_cancel_event(args: dict, ctx: ToolContext) -> dict:
     day = None
     if parsed.day:
         try:
-            day = ad_hoc.resolve_day(parsed.day, date.today())
+            day = ad_hoc.resolve_day(parsed.day, clock.today())
         except ad_hoc.AdHocError as exc:
             return {"ok": False, "detail": str(exc)}
     hit = events.find_event(plan, activity=parsed.activity, day=day)
     if _writer_on(ctx) and (hit is None or not hit.series) and any(
             not e.series for e in plan.events):
-        return _write_weeks(ctx, plan, date.today())
+        return _write_weeks(ctx, plan, clock.today())
     if _writer_on(ctx) and hit is not None and hit.series:
         # A weekly sport (every week, or the one week named) comes off with the weeks
         # written again.
         gone = ({e.id for e in plan.events if e.series == hit.series} if parsed.every_week
                 else {hit.id})
-        return _write_weeks(ctx, plan, date.today(), hit.date, drop=gone)
+        return _write_weeks(ctx, plan, clock.today(), hit.date, drop=gone)
     if hit is None:
-        listed = "; ".join(events.describe(e) for e in events.upcoming(plan, date.today(), 60))
+        listed = "; ".join(events.describe(e) for e in events.upcoming(plan, clock.today(), 60))
         return {"ok": False, "detail": "no such planned event"
                 + (f" (planned: {listed})" if listed else " (none planned)")}
     plan, gone = event_service.remove(ctx.repo, plan.id, hit.id, series=parsed.every_week,
@@ -2164,7 +2163,7 @@ def _tool_correct_logged_workout(args: dict, ctx: ToolContext) -> dict:
     plan = ctx.plan_provider()
     if plan is None:
         return {"ok": False, "detail": "no active plan yet"}
-    today = date.today()
+    today = clock.today()
     hints = [h for h in (parsed.prescription_id, parsed.exercise) if h]
     try:
         session = log_correction.find_session(
@@ -2266,7 +2265,7 @@ def _tool_record_exercise_preference(args: dict, ctx: ToolContext) -> dict:
     out: dict = {"ok": True, **saved, "note": "saved to their profile; future plans use it"}
     plan = ctx.plan_provider()
     if plan is not None and saved["avoided"]:
-        upcoming = log_correction.upcoming_with(plan, saved["avoided"], date.today())
+        upcoming = log_correction.upcoming_with(plan, saved["avoided"], clock.today())
         if upcoming:
             out["upcoming_with_avoided"] = upcoming
             # Make the change: asking "want me to swap it?" in words left the athlete

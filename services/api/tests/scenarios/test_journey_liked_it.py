@@ -8,8 +8,7 @@ pick, with Undo. The coach reads both in the workout's log.
 
 from __future__ import annotations
 
-from datetime import date
-
+from app import clock
 from app.coach import athlete_state
 from app.models import SINGLE_USER_ID
 
@@ -19,7 +18,7 @@ from .harness import Scenario
 def _repeats(s: Scenario) -> tuple[dict, list[dict], str, str]:
     """A plan, its workouts in date order, and two exercises of the first workout that
     come back later (one to like, one to dislike)."""
-    s.history.activities = [a for a in s.history.activities if a.day < date.today()]
+    s.history.activities = [a for a in s.history.activities if a.day < clock.today()]
     s.declare_intake()
     plan = s.build_plan()
     sessions = sorted(s.sessions(plan), key=lambda x: x["date"])
@@ -63,7 +62,7 @@ def test_liked_kept_disliked_swapped_out_with_undo(scenario):
 
     out = _follow(s, plan["id"], first)
     assert out and out["note"] and out["undo_version"] == out["plan"]["version"]
-    ahead = [x for x in s.sessions(out["plan"]) if x["id"] != first["id"] and x["date"] >= str(date.today())
+    ahead = [x for x in s.sessions(out["plan"]) if x["id"] != first["id"] and x["date"] >= str(clock.today())
              and x["status"] in ("planned", "synced")]
     assert ahead and not any(p["exercise_id"] == disliked_id for x in ahead for p in x["prescriptions"])
     # The liked one stays where it was.

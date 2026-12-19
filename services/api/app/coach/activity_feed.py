@@ -22,6 +22,7 @@ from __future__ import annotations
 from datetime import date, timedelta
 from typing import TYPE_CHECKING, Any
 
+from app import clock
 from app.coach.athlete_state import sport_muscles
 from app.coach.chat_traits import clean_text
 from app.data.dedupe import without_duplicates
@@ -57,7 +58,7 @@ def _overlap(day: date, loaded: frozenset[str], plan: Plan | None,
     muscles it loaded."""
     if plan is None or not loaded:
         return None
-    today = date.today()
+    today = clock.today()
     for s in sorted(plan.all_sessions(), key=lambda s: s.date):
         if not max(day, today) <= s.date <= day + timedelta(days=1) or s.status != SessionStatus.planned:
             continue

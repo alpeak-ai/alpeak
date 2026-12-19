@@ -20,6 +20,7 @@ from itertools import pairwise
 
 import pytest
 
+from app import clock
 from app.coach.planner import BALANCE_FINISHER, generate_plan
 from app.data.exercise_db import get_catalog
 from app.models import ExperienceLevel, UserModel
@@ -183,7 +184,7 @@ def test_any_day_works_starts_today_on_a_first_plan(today, firsts):
 
 def test_the_plan_built_from_setup_starts_today_on_a_chosen_day_and_offers_today(scenario):
     s: Scenario = scenario("steady_intermediate")
-    today = date.today()
+    today = clock.today()
     days = sorted({today.weekday(), (today.weekday() + 2) % 7, (today.weekday() + 4) % 7})
     answers = {
         "goal": ("get_stronger",), "experience": ("some",), "age": ("60_69",),

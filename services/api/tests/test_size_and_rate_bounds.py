@@ -18,6 +18,7 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
+from app import clock
 from app.coach import events
 from app.coach.schemas import MAX_APPLY_OPS, AdaptApplyRequest, PlannedEventIn
 from app.coach.turn_limits import ReadLimiter, RowBudget, TurnRefusedError
@@ -53,7 +54,7 @@ def _event(day: date, name: str):
 
 def test_a_plan_holds_a_bounded_number_of_events(scenario_plan):
     plan = scenario_plan
-    today = date.today()
+    today = clock.today()
     ahead = [_event(today + timedelta(days=1 + i), f"sport {i}")
              for i in range(events.MAX_EVENTS_PER_PLAN)]
     events.add_events(plan, ahead)
@@ -65,7 +66,7 @@ def test_a_plan_holds_a_bounded_number_of_events(scenario_plan):
 
 def test_past_events_make_room(scenario_plan):
     plan = scenario_plan
-    today = date.today()
+    today = clock.today()
     past = [_event(today - timedelta(days=1 + i), f"old {i}") for i in range(events.MAX_EVENTS_PER_PLAN)]
     plan.events = past
     events.add_events(plan, [_event(today + timedelta(days=2), "new")])
@@ -76,7 +77,7 @@ def test_past_events_make_room(scenario_plan):
 def scenario_plan():
     from app.models import Plan
 
-    return Plan(user_id="u", title="t", goal="general_fitness", start_date=date.today(), weeks=[])
+    return Plan(user_id="u", title="t", goal="general_fitness", start_date=clock.today(), weeks=[])
 
 
 def test_health_uploads_have_a_daily_record_budget():

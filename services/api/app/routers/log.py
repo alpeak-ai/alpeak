@@ -8,12 +8,12 @@ update immediately.
 from __future__ import annotations
 
 import logging
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
-from app import i18n
+from app import clock, i18n
 from app.auth import get_user_id, plan_not_on_hold
 from app.coach import plan_service, progress, warm_up_skips
 from app.coach import session_log as log_service
@@ -170,7 +170,7 @@ def follow_done_instead(plan_id: str, session_id: str,
 
     c = get_container()
     plan = _load_owned_plan(c, plan_id, user_id)
-    out = done_instead.follow(c.repo, c.catalog, plan, session_id, date.today())
+    out = done_instead.follow(c.repo, c.catalog, plan, session_id, clock.today())
     if out is None:
         return None
     return FollowedOut(plan=out.plan, note=out.note, undo_version=out.undo_version)
@@ -187,7 +187,7 @@ def follow_taste(plan_id: str, session_id: str,
 
     c = get_container()
     plan = _load_owned_plan(c, plan_id, user_id)
-    out = exercise_taste.follow(c.repo, c.catalog, plan, session_id, date.today())
+    out = exercise_taste.follow(c.repo, c.catalog, plan, session_id, clock.today())
     if out is None:
         return None
     return TasteFollowedOut(plan=out.plan, note=out.note, undo_version=out.undo_version)
@@ -213,7 +213,7 @@ def _shorten_skipped_warm_ups(c, user_id: str, plan_id: str) -> None:
         plan = c.repo.get_plan(plan_id)
         if plan is not None:
             warm_up_skips.after_log(c.repo, c.catalog, c.repo.get_user_model(user_id), plan,
-                                    utcnow().date())
+                                    clock.today())
     except Exception:
         logger.exception("shortening skipped warm-ups failed for plan %s", plan_id)
 
@@ -306,14 +306,14 @@ def _move(c, plan_id: str, session_id: str, new_date, user_id: str, *, anyway: b
     """Put a workout on the day the athlete picked, the rest of the plan following
     (app/coach/session_move.py). Returns the stored plan, what else moved, and when other
     workouts moved, the plan version Undo puts back (app/coach/change_commit.py)."""
-    from datetime import date, timedelta
+    from datetime import timedelta
 
     from app.coach import session_move
 
     plan = c.repo.get_plan(plan_id)
     if plan is None:
         raise HTTPException(404, "plan not found")
-    today = date.today()
+    today = clock.today()
     if new_date == today - timedelta(days=1):
         today = new_date  # the athlete's today, west of the server's clock
     stretch = next((s for s in plan.mobility_sessions() if s.id == session_id), None)
@@ -451,7 +451,7 @@ def session_bests(
             for e in req.entries if e.prescription_id in names and e.duration_seconds is None}
     from app.coach import milestones
 
-    today = date.today()
+    today = clock.today()
     bests, firsts = progress.bests_and_firsts_for(c.repo, user_id, done, as_of=today)
     return BestsOut(bests=bests, firsts=firsts,
                     milestone=milestones.milestone_for(c.repo, user_id, today))

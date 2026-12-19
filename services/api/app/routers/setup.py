@@ -19,11 +19,12 @@ import logging
 import threading
 import time
 from collections import deque
-from datetime import date, timedelta
+from datetime import timedelta
 
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field, field_validator
 
+from app import clock
 from app.coach import onboarding, plan_service
 from app.coach.onboarding import Question, Recap
 from app.data.exercise_db import get_catalog
@@ -107,7 +108,7 @@ def reset_week_limit() -> None:
 def first_week(repo: InMemoryRepository, user: UserModel) -> list[Session]:
     """The workouts of the programme's first seven days, built the way the signed-in
     build does it (from today: plan_service.create_plan), in the throwaway store."""
-    plan = plan_service.create_plan(repo, get_catalog(), user, from_day=date.today())
+    plan = plan_service.create_plan(repo, get_catalog(), user, from_day=clock.today())
     sessions = sorted((s for b in plan.blocks for w in b.weeks for s in w.sessions),
                       key=lambda s: s.date)
     if not sessions:

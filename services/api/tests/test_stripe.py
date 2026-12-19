@@ -44,7 +44,7 @@ from urllib.parse import parse_qsl, urlsplit
 import pytest
 from fastapi.testclient import TestClient
 
-from app import billing
+from app import billing, clock
 from app.billing import new_year
 from app.billing.stripe import API_VERSION, StripeProvider, form
 from app.config import Settings
@@ -157,7 +157,7 @@ def _sign(raw: bytes, ts: int | None = None, secret: str = SECRET) -> str:
 
 def _event(event_id: str, event_type: str, obj: dict, occurred: datetime | None = None) -> dict:
     return {"id": event_id, "object": "event", "type": event_type, "api_version": API_VERSION,
-            "created": int((occurred or datetime.now(UTC)).timestamp()),
+            "created": int((occurred or clock.now()).timestamp()),
             "data": {"object": obj}}
 
 
@@ -227,7 +227,7 @@ def _end_trial(uid: str) -> None:
 
     repo = get_container().repo
     m = repo.get_membership(uid)
-    m.trial_ends_at = datetime.now(UTC) - timedelta(days=1)
+    m.trial_ends_at = clock.now() - timedelta(days=1)
     repo.save_membership(m)
 
 
@@ -332,7 +332,7 @@ def test_the_new_year_offer_is_for_people_who_joined_by_31_january(app_client, i
 def test_a_second_subscription_is_refused(app_client, issuer):
     uid, h = _member(app_client, issuer, "ben")
     assert _post(app_client, _event("evt_1", "customer.subscription.created", _subscription(
-        uid, "active", datetime.now(UTC) + timedelta(days=30)))).status_code == 200
+        uid, "active", clock.now() + timedelta(days=30)))).status_code == 200
     res = app_client.post("/billing/checkout", json={"kind": "monthly"}, headers=h)
     assert res.status_code == 409 and res.json()["detail"]["reason"] == "already_subscribed"
 
@@ -419,7 +419,7 @@ def test_a_subscription_from_checkout_to_unpaid_and_cancel(app_client, issuer):
 
     uid, h = _member(app_client, issuer, "fay")
     _end_trial(uid)
-    t0 = datetime.now(UTC).replace(microsecond=0)
+    t0 = clock.now().replace(microsecond=0)
     ends = t0 + timedelta(days=30)
     assert _post(app_client, _event("evt_10", "customer.subscription.created",
                                     _subscription(uid, "active", ends), t0)).json()["applied"]
@@ -490,7 +490,7 @@ def test_a_paid_offer_gives_its_months_and_a_second_one_follows(app_client, issu
     waiting = _offer_checkout(uid, "months_3", "pi_3", paid="unpaid")
     assert _post(app_client, _event("evt_31", "checkout.session.completed",
                                     waiting)).json()["applied"] is False
-    now = datetime.now(UTC)
+    now = clock.now()
     assert _post(app_client, _event("evt_32", "checkout.session.async_payment_succeeded",
                                     _offer_checkout(uid, "months_3", "pi_3"))).json()["applied"]
     plan = app_client.get("/me/plan", headers=h).json()
@@ -526,7 +526,7 @@ def test_a_refunded_offer_ends_now_and_the_next_one_moves_up(app_client, issuer)
 
     uid, h = _member(app_client, issuer, "jay")
     _end_trial(uid)
-    now = datetime.now(UTC)
+    now = clock.now()
     _post(app_client, _event("evt_50", "checkout.session.completed",
                              _offer_checkout(uid, "months_3", "pi_a")))
     _post(app_client, _event("evt_51", "checkout.session.completed",
@@ -558,7 +558,7 @@ def test_a_refunded_monthly_payment_ends_coach_and_cancels_at_stripe(app_client,
     uid, h = _member(app_client, issuer, "kay")
     _end_trial(uid)
     _post(app_client, _event("evt_60", "customer.subscription.created", _subscription(
-        uid, "active", datetime.now(UTC) + timedelta(days=30))))
+        uid, "active", clock.now() + timedelta(days=30))))
     assert _tier(app_client, h) == "coach"
     res = _post(app_client, _event("evt_61", "charge.refunded",
                                    _charge("pi_inv", "cus_1", refunded=True)))
@@ -569,8 +569,8 @@ def test_a_refunded_monthly_payment_ends_coach_and_cancels_at_stripe(app_client,
     assert _tier(app_client, h) == "free"
     # Stripe's own news of the cancel arrives after: still Free.
     _post(app_client, _event("evt_62", "customer.subscription.deleted",
-                             _subscription(uid, "canceled", datetime.now(UTC) + timedelta(days=30)),
-                             datetime.now(UTC) - timedelta(seconds=5)))
+                             _subscription(uid, "canceled", clock.now() + timedelta(days=30)),
+                             clock.now() - timedelta(seconds=5)))
     assert _tier(app_client, h) == "free"
 
 
@@ -579,7 +579,7 @@ def test_a_refund_stripe_cannot_cancel_yet_is_retried(app_client, issuer, stripe
 
     uid, _ = _member(app_client, issuer, "lou")
     _post(app_client, _event("evt_70", "customer.subscription.created",
-                             _subscription(uid, "active", datetime.now(UTC) + timedelta(days=30))))
+                             _subscription(uid, "active", clock.now() + timedelta(days=30))))
     stripe.fail = True
     event = _event("evt_71", "charge.refunded", _charge("pi_inv", "cus_1", refunded=True))
     assert _post(app_client, event).status_code == 502
@@ -621,7 +621,7 @@ def test_a_test_purchase_is_not_manageable_once_the_sandbox_is_gone(app_client, 
     _make_admin(uid)
     get_container().repo.save_subscription(Subscription(
         user_id=uid, provider="stripe_test", customer_id="cus_t", subscription_id="sub_t",
-        current_period_end=datetime.now(UTC) + timedelta(days=20)))
+        current_period_end=clock.now() + timedelta(days=20)))
     plan = app_client.get("/me/plan", headers=h).json()
     assert plan["test_purchase"] is True and plan["can_manage"] is False
     res = app_client.get("/billing/manage", headers=h)
@@ -725,7 +725,7 @@ def test_sandbox_events_are_test_purchases_and_modes_never_mix(issuer, stripe):
         uid, h = _member(client, issuer, "dee")
         _make_admin(uid)
         _end_trial(uid)
-        ends = datetime.now(UTC) + timedelta(days=30)
+        ends = clock.now() + timedelta(days=30)
         sandbox = {**_event("evt_t1", "customer.subscription.created",
                             _subscription(uid, "active", ends)), "livemode": False}
         # A sandbox event signed with the live secret, or a live one with the test
@@ -759,7 +759,7 @@ def test_a_sandbox_purchase_stored_before_test_payments_becomes_a_test_purchase(
         uid, _ = _member(client, issuer, "eve")
         _make_admin(uid)
         _end_trial(uid)
-        ends = datetime.now(UTC) + timedelta(days=30)
+        ends = clock.now() + timedelta(days=30)
         # Bought while the server ran on sandbox keys: stored as a live one.
         _post(client, _event("evt_s0", "customer.subscription.created",
                              _subscription(uid, "active", ends)))
@@ -780,7 +780,7 @@ def test_a_sandbox_purchase_counts_for_admins_only(issuer, stripe):
     for client in signed_in_client(issuer, join=JoinMode.anyone, extra_env=_test_env(stripe)):
         uid, h = _member(client, issuer, "eve")
         _end_trial(uid)
-        ends = datetime.now(UTC) + timedelta(days=30)
+        ends = clock.now() + timedelta(days=30)
         sub = {**_event("evt_n1", "customer.subscription.created",
                         _subscription(uid, "active", ends)), "livemode": False}
         offer = {**_event("evt_n2", "checkout.session.completed",

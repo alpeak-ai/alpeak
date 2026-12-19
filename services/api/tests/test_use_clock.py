@@ -14,11 +14,12 @@ scheduler and phone-health provider. Pinned:
 from __future__ import annotations
 
 from collections.abc import Iterator
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
 
+from app import clock
 from app.coach import use_clock
 from app.data.repository import InMemoryRepository
 from app.models import Account, JoinMode, LastUse, Membership, Tier
@@ -59,7 +60,7 @@ def _member(client: TestClient, issuer: Issuer, sub: str) -> tuple[str, dict[str
 
 
 def _upload_body() -> dict:
-    day = date.today() - timedelta(days=1)
+    day = clock.today() - timedelta(days=1)
     return {"workouts": [], "days": [{"day": day.isoformat(), "resting_hr": 55}]}
 
 
@@ -83,15 +84,15 @@ def test_a_visit_moves_the_clock_and_a_phone_upload_does_not(app_client, issuer)
     assert first is not None
 
     # The phone handing over health data on its own is not a visit.
-    repo.save_last_use(LastUse(user_id=uid, at=datetime.now(UTC) - timedelta(days=3)))
+    repo.save_last_use(LastUse(user_id=uid, at=clock.now() - timedelta(days=3)))
     assert app_client.post("/integrations/apple_health/upload", json=_upload_body(),
                            headers=h).status_code == 200
     app_client.post("/sync/jobs", headers=h)
-    assert datetime.now(UTC) - _aware(repo.get_last_use(uid).at) > timedelta(days=2)
+    assert clock.now() - _aware(repo.get_last_use(uid).at) > timedelta(days=2)
 
     # Opening the app is.
     assert app_client.get("/plans", headers=h).status_code == 200
-    assert datetime.now(UTC) - _aware(repo.get_last_use(uid).at) < timedelta(minutes=1)
+    assert clock.now() - _aware(repo.get_last_use(uid).at) < timedelta(minutes=1)
 
 
 def test_the_clock_is_written_at_most_once_an_hour():
@@ -145,7 +146,7 @@ def test_the_daily_sync_skips_someone_away_a_month(app_client, issuer):
     cont = get_container()
     repo = cont.repo
 
-    repo.save_last_use(LastUse(user_id=uid, at=datetime.now(UTC) - timedelta(days=31)))
+    repo.save_last_use(LastUse(user_id=uid, at=clock.now() - timedelta(days=31)))
     BackgroundScheduler(cont)._run_daily_pull(uid)
     assert cont.sync_jobs.latest(uid) is None
 

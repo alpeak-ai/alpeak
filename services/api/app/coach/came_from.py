@@ -15,6 +15,7 @@ import re
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
+from app import clock
 from app.data.repository import Repository
 from app.models import CameFrom
 
@@ -48,7 +49,7 @@ def record(repo: Repository, user_id: str, ref: str | None, platform: str,
     """Note where this person came from, once. True when it was recorded.
 
     Without accounts (a server with no sign-in) there is nobody new to count."""
-    now = now or datetime.now(UTC)
+    now = now or clock.now()
     if repo.get_came_from(user_id) is not None:
         return False
     joined = _joined_at(repo, user_id)
@@ -78,7 +79,7 @@ def totals(repo: Repository, now: datetime | None = None) -> list[SourceTotal]:
     from app import billing
     from app.coach import app_use
 
-    now = now or datetime.now(UTC)
+    now = now or clock.now()
     live = {a.user_id for a in repo.list_accounts() if a.deleted_at is None}
     rows: dict[tuple[str | None, str], list[int]] = {}
     for cf in repo.list_came_from():

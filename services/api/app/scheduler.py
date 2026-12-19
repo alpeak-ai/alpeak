@@ -30,9 +30,9 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
-from datetime import UTC, date, datetime, timedelta
+from datetime import date, datetime, timedelta
 
-from app import i18n_content, roles
+from app import clock, i18n_content, roles
 from app.coach import allowance, pull_sync
 from app.coach.feed import MAIN_CONVERSATION_ID, analysis_done_message, post_assistant_message
 from app.container import Container
@@ -101,7 +101,7 @@ class BackgroundScheduler:
     def _mark(self, **days: date) -> None:
         """Store the day a job ran (read fresh, so the other field is never rolled back)."""
         state = self._state().model_copy(update=days)
-        state.updated_at = datetime.now(UTC)
+        state.updated_at = clock.now()
         self.container.repo.save_scheduler_state(state)
 
     async def _loop(self) -> None:
@@ -126,7 +126,7 @@ class BackgroundScheduler:
         self._run_auto_send()
         if time.monotonic() >= self._next_full:
             self._next_full = time.monotonic() + _FULL_INTERVAL
-            self._run_due(datetime.now(UTC))
+            self._run_due(clock.now())
         return False
 
     def _run_due(self, now: datetime) -> None:
@@ -167,7 +167,7 @@ class BackgroundScheduler:
             self._run_evening(today=today)
 
     def _run_evening(self, user_id: str | None = None, *, today: date | None = None) -> None:
-        day = today or date.today()
+        day = today or clock.today()
         self._for_each_user(lambda uid: self._evening_for(uid, day), user_id)
 
     def _evening_for(self, user_id: str, today: date) -> None:
@@ -184,12 +184,12 @@ class BackgroundScheduler:
         (app/coach/recovery_ease.py, behind its feature switch)."""
         from app.coach import recovery_ease
 
-        day = today or date.today()
+        day = today or clock.today()
         self._for_each_user(lambda uid: recovery_ease.ease_from_data(self.container, uid, today=day),
                             user_id)
 
     def _run_check_ins(self, user_id: str | None = None, *, today: date | None = None) -> None:
-        day = today or date.today()
+        day = today or clock.today()
         self._for_each_user(lambda uid: self._check_in_for(uid, day), user_id)
 
     def _check_in_for(self, user_id: str, today: date) -> None:
@@ -344,7 +344,7 @@ class BackgroundScheduler:
         from app.coach.sync_runner import explain_sync_error, failure_text
 
         c = self.container
-        end = date.today()
+        end = clock.today()
         start = end - timedelta(days=3)
 
         # Ingest activities + recovery into the observation store — independent of plans,
@@ -568,7 +568,7 @@ class BackgroundScheduler:
         from app.billing import gifts
 
         try:
-            gifts.send_due(self.container.repo, self.container.settings, date.today())
+            gifts.send_due(self.container.repo, self.container.settings, clock.today())
         except Exception:
             logger.exception("sending gifts failed")
 
@@ -703,7 +703,6 @@ class BackgroundScheduler:
     def _forecast_upkeep(self, plan) -> None:
         """Forecasts (DESIGN.md §9): give a block built before forecasts existed its
         forecast, and once a block is over post its review (predicted vs lifted) once."""
-        from datetime import date
 
         from app.coach import forecast, plan_service
 
@@ -711,7 +710,7 @@ class BackgroundScheduler:
         if not plan.blocks:
             return
         block = plan.blocks[0]
-        if not block.forecasts and not forecast.block_finished(plan, date.today()):
+        if not block.forecasts and not forecast.block_finished(plan, clock.today()):
             made = forecast.forecasts_of(plan, c.repo, c.catalog)
             if made:
                 def _put(p, _made=made) -> None:

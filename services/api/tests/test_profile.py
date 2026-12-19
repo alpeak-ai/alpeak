@@ -5,10 +5,11 @@ Deterministic unit tests over real model objects; property tests pin numeric inv
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import timedelta
 
 import pytest
 
+from app import clock
 from app.coach.extractors import (
     ACWRExtractor,
     DetrainingExtractor,
@@ -76,7 +77,7 @@ def sample_observations() -> list[Observation]:
             source="test",
             external_id=f"squat_set_{i}",
             timestamp=now - timedelta(days=7 + i),
-            day=date.today() - timedelta(days=7 + i),
+            day=clock.today() - timedelta(days=7 + i),
             payload={
                 "type": "set",
                 "exercise_name": "Back Squat",
@@ -97,7 +98,7 @@ def sample_observations() -> list[Observation]:
             source="test",
             external_id=f"deadlift_set_{i}",
             timestamp=now - timedelta(days=5 + i),
-            day=date.today() - timedelta(days=5 + i),
+            day=clock.today() - timedelta(days=5 + i),
             payload={
                 "type": "set",
                 "exercise_name": "Deadlift",
@@ -118,7 +119,7 @@ def sample_observations() -> list[Observation]:
             source="test",
             external_id=f"hrv_{i}",
             timestamp=now - timedelta(days=i),
-            day=date.today() - timedelta(days=i),
+            day=clock.today() - timedelta(days=i),
             payload={
                 "metric": "hrv",
                 "value": 60 + i * 2,  # Varying HRV
@@ -135,7 +136,7 @@ def sample_observations() -> list[Observation]:
             source="test",
             external_id=f"rhr_{i}",
             timestamp=now - timedelta(days=i),
-            day=date.today() - timedelta(days=i),
+            day=clock.today() - timedelta(days=i),
             payload={
                 "metric": "resting_heart_rate",
                 "value": 60 - i * 0.5,  # Varying RHR
@@ -353,7 +354,7 @@ class TestE1RMExtractor:
             rpe=8.0,
             rir=None,
             timestamp=utcnow(),
-            day=date.today(),
+            day=clock.today(),
             source="test",
             external_id="test",
         )
@@ -368,7 +369,7 @@ class TestE1RMExtractor:
             rpe=8.0,
             rir=None,
             timestamp=utcnow(),
-            day=date.today(),
+            day=clock.today(),
             source="test",
             external_id="test",
         )
@@ -383,7 +384,7 @@ class TestE1RMExtractor:
             rpe=8.0,
             rir=None,
             timestamp=utcnow(),
-            day=date.today(),
+            day=clock.today(),
             source="test",
             external_id="test",
         )
@@ -398,7 +399,7 @@ class TestE1RMExtractor:
             rpe=None,
             rir=None,  # No RPE or RIR
             timestamp=utcnow(),
-            day=date.today(),
+            day=clock.today(),
             source="test",
             external_id="test",
         )
@@ -434,7 +435,7 @@ class TestLoadMetricsExtractor:
             reps=5,
             rpe=8.0,
             timestamp=utcnow(),
-            day=date.today(),
+            day=clock.today(),
             user_id=SINGLE_USER_ID,
             exercise_name="Test",
             weight_kg=100.0,
@@ -453,7 +454,7 @@ class TestLoadMetricsExtractor:
             rpe=None,
             rir=2,  # RIR 2 -> RPE ≈ 9
             timestamp=utcnow(),
-            day=date.today(),
+            day=clock.today(),
             user_id=SINGLE_USER_ID,
             exercise_name="Test",
             weight_kg=100.0,
@@ -472,7 +473,7 @@ class TestLoadMetricsExtractor:
             rpe=None,
             rir=None,
             timestamp=utcnow(),
-            day=date.today(),
+            day=clock.today(),
             user_id=SINGLE_USER_ID,
             exercise_name="Test",
             weight_kg=100.0,
@@ -484,8 +485,8 @@ class TestLoadMetricsExtractor:
     def test_session_load(self):
         """Test session load calculation."""
         sets = [
-            ExtractedSet(sets=1, reps=5, rpe=8.0, timestamp=utcnow(), day=date.today(), user_id=SINGLE_USER_ID, exercise_name="Test", weight_kg=100.0, rir=None, source="test", external_id="test1"),
-            ExtractedSet(sets=1, reps=5, rpe=8.0, timestamp=utcnow(), day=date.today(), user_id=SINGLE_USER_ID, exercise_name="Test", weight_kg=100.0, rir=None, source="test", external_id="test2"),
+            ExtractedSet(sets=1, reps=5, rpe=8.0, timestamp=utcnow(), day=clock.today(), user_id=SINGLE_USER_ID, exercise_name="Test", weight_kg=100.0, rir=None, source="test", external_id="test1"),
+            ExtractedSet(sets=1, reps=5, rpe=8.0, timestamp=utcnow(), day=clock.today(), user_id=SINGLE_USER_ID, exercise_name="Test", weight_kg=100.0, rir=None, source="test", external_id="test2"),
         ]
         # 8 + 8 = 16
         assert LoadMetricsExtractor.session_load(sets) == pytest.approx(16.0)

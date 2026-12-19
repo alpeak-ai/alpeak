@@ -18,6 +18,8 @@ from __future__ import annotations
 
 import re
 
+from app import clock
+
 from .harness import Scenario
 
 # Words the athlete never reads on the way from onboarding to the first workout.
@@ -52,9 +54,8 @@ def _new_athlete(s: Scenario) -> tuple[str, dict]:
 
 
 def _open(plan: dict) -> list[dict]:
-    from datetime import date
 
-    today = date.today().isoformat()
+    today = clock.today().isoformat()
     return sorted((x for b in plan["blocks"] for w in b["weeks"] for x in w["sessions"]
                    if x["status"] in ("planned", "synced") and x["date"] >= today),
                   key=lambda x: x["date"])

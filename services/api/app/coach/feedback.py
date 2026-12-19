@@ -20,6 +20,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
+from app import clock
 from app.data.repository import Repository
 from app.models import Feedback, FeedbackAsks, FeedbackWhere, SessionStatus
 from app.tenancy import runs_own_server
@@ -54,7 +55,7 @@ def should_ask(repo: Repository, user_id: str, now: datetime | None = None) -> b
 
     if not features.is_on("feedback_ask", user_id, repo):
         return False
-    now = now or datetime.now(UTC)
+    now = now or clock.now()
     joined = _joined(repo, user_id)
     if joined is None or now - joined < timedelta(days=MIN_DAYS):
         return False
@@ -73,7 +74,7 @@ def should_ask(repo: Repository, user_id: str, now: datetime | None = None) -> b
 
 def prompt(repo: Repository, user_id: str, now: datetime | None = None) -> bool:
     """A workout was just saved: ask now? A yes is recorded as shown."""
-    now = now or datetime.now(UTC)
+    now = now or clock.now()
     if not should_ask(repo, user_id, now):
         return False
     asks = repo.get_feedback_asks(user_id) or FeedbackAsks(user_id=user_id)
@@ -85,14 +86,14 @@ def prompt(repo: Repository, user_id: str, now: datetime | None = None) -> bool:
 
 def dismiss(repo: Repository, user_id: str, now: datetime | None = None) -> None:
     asks = repo.get_feedback_asks(user_id) or FeedbackAsks(user_id=user_id)
-    asks.dismissed_at = now or datetime.now(UTC)
+    asks.dismissed_at = now or clock.now()
     repo.save_feedback_asks(asks)
 
 
 def answer(repo: Repository, user_id: str, *, rating: int | None, text: str,
            where: FeedbackWhere, locale: str | None, app_version: str | None,
            now: datetime | None = None) -> Feedback:
-    now = now or datetime.now(UTC)
+    now = now or clock.now()
     fb = repo.add_feedback(Feedback(
         user_id=user_id, created_at=now, rating=rating, text=text.strip()[:MAX_TEXT],
         where=where, locale=locale, app_version=app_version,

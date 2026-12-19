@@ -8,6 +8,7 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
 
+from app import clock
 from app.auth import get_user_id
 from app.coach import activity_feed
 from app.container import get_container
@@ -22,7 +23,7 @@ def get_activities(
     user_id: str = Depends(get_user_id),
 ) -> dict[str, Any]:
     c = get_container()
-    end = end or date.today()
+    end = end or clock.today()
     start = start or end - timedelta(days=14)
     if start > end:
         raise HTTPException(422, "start is after end")

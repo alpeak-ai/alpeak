@@ -24,6 +24,8 @@ import os
 import pytest
 from pydantic import BaseModel
 
+from app import clock
+
 pytestmark = pytest.mark.llm
 
 from app.config import Settings
@@ -291,7 +293,7 @@ class TestLiveChatSpine:
         machines over barbells…" got "I've updated the proposal…" with no card. Either a
         card comes with the reply, or the reply doesn't claim a change; and the
         preference is kept as a declared trait."""
-        from datetime import date, timedelta
+        from datetime import timedelta
 
         from app.coach import reply_guard, tools
         from app.coach.orchestrator import _latest_plan
@@ -312,7 +314,7 @@ class TestLiveChatSpine:
             constraints_asked=True,
         )
         cont.repo.save_user_model(user)
-        today = date.today()
+        today = clock.today()
         cont.repo.save_plan(generate_plan(
             user, get_catalog(), weeks=4,
             start=today - timedelta(days=today.weekday()) + timedelta(weeks=2),
@@ -347,7 +349,7 @@ def _upper_lower_week(*, row_tomorrow: bool = False):
     one three days later (nothing between), or (`row_tomorrow`) the upper-body workout
     tomorrow with a chest-supported dumbbell row in it. Returns (container, plan,
     tomorrow's session id, the other session id)."""
-    from datetime import date, timedelta
+    from datetime import timedelta
 
     from app.coach import ad_hoc
     from app.coach.planner import generate_plan
@@ -365,7 +367,7 @@ def _upper_lower_week(*, row_tomorrow: bool = False):
         constraints_asked=True,
     )
     cont.repo.save_user_model(user)
-    today = date.today()
+    today = clock.today()
     plan = generate_plan(user, catalog, weeks=4, start=today - timedelta(days=today.weekday()))
     upcoming = sorted((s for s in plan.all_sessions()
                        if s.status == SessionStatus.planned and s.date >= today),
@@ -417,7 +419,7 @@ class TestLiveProfileSuggester:
     """
 
     def test_suggest_then_apply_with_real_llm(self):
-        from datetime import UTC, date, datetime
+        from datetime import UTC, datetime
 
         from app.coach.profile_suggester import ProfileSuggester
         from app.data.repository import InMemoryRepository
@@ -437,7 +439,7 @@ class TestLiveProfileSuggester:
             user_id=SINGLE_USER_ID, key="experience_level", value="advanced",
             source=TraitSource.declared, confidence=1.0, status=TraitStatus.active,
         ))
-        day = date.today()
+        day = clock.today()
         obs = [
             Observation(
                 user_id=SINGLE_USER_ID, kind=ObservationKind.activity,
@@ -471,7 +473,7 @@ class TestLivePeriodicSynthesis:
     under Feature.synthesis. Mechanics pinned, not prose."""
 
     def test_real_synthesis_run_is_queued_for_review(self, tmp_path):
-        from datetime import UTC, datetime, timedelta
+        from datetime import timedelta
 
         from app.data.repository import InMemoryRepository
         from app.knowledge.chat_context import BUNDLED_PACKS_DIR, ChatKnowledge
@@ -490,7 +492,7 @@ class TestLivePeriodicSynthesis:
         assert isinstance(synth, Synthesizer)
         gate = PersistentCurationGate(krepo, tmp_path / "curation.json")
 
-        now = datetime.now(UTC)
+        now = clock.now()
         for i in range(10):
             ts = now - timedelta(days=10 - i)
             repo.add_observation(Observation(
@@ -519,7 +521,7 @@ class TestLivePeriodicSynthesis:
         uses. With LLM_RECORD_DIR set (the live workflow sets it and uploads the folder),
         the raw reply is saved so a new shape can be copied into
         tests/fixtures/llm/synthesis and pinned keylessly."""
-        from datetime import UTC, datetime, timedelta
+        from datetime import timedelta
         from pathlib import Path
 
         from app.knowledge.chat_context import BUNDLED_PACKS_DIR
@@ -533,7 +535,7 @@ class TestLivePeriodicSynthesis:
         krepo = InMemoryKnowledgeRepository()
         krepo.load_packs_from_directory(BUNDLED_PACKS_DIR)
         synth = Synthesizer(_gateway(), KnowledgeRetriever(krepo), settings)
-        now = datetime.now(UTC)
+        now = clock.now()
         observations = [
             Observation(
                 user_id=SINGLE_USER_ID, kind=ObservationKind.health, source="garmin",

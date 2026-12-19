@@ -52,7 +52,7 @@ import unicodedata
 from dataclasses import dataclass
 from datetime import date
 
-from app import i18n
+from app import clock, i18n
 from app.i18n import N_
 from app.models.user import MIN_AGE
 
@@ -384,11 +384,11 @@ def record(user, kind: str, today: date | None = None) -> None:
     if kind not in KINDS and kind != AGE_CHECK:
         return
     # A new dict, never the old one changed in place: a copied model may share it.
-    user.safety_flags = {**user.safety_flags, kind: (today or date.today()).isoformat()}
+    user.safety_flags = {**user.safety_flags, kind: (today or clock.today()).isoformat()}
 
 
 def _active(user, today: date | None = None) -> dict[str, date]:
-    today = today or date.today()
+    today = today or clock.today()
     out: dict[str, date] = {}
     for kind, on in (getattr(user, "safety_flags", None) or {}).items():
         try:
@@ -456,7 +456,7 @@ def chips(user, today: date | None = None) -> tuple[str, ...]:
     """The statements this athlete can make about their hold now (the taps under a hold's
     reply). A minor hold has none: only an admin lifts it."""
     flags = getattr(user, "safety_flags", None) or {}
-    today = (today or date.today()).isoformat()
+    today = (today or clock.today()).isoformat()
     if "minor" in flags:
         return ()
     if AGE_CHECK in flags:

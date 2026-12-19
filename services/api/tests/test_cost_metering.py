@@ -11,11 +11,11 @@ closed local port, so no provider is reached.
 from __future__ import annotations
 
 from collections.abc import Iterator
-from datetime import UTC, datetime
 
 import pytest
 from fastapi.testclient import TestClient
 
+from app import clock
 from app.coach.turn_limits import TROUBLE_MESSAGE, TurnLimiter, TurnRefusedError
 from app.config import Settings
 from app.data.repository import InMemoryRepository
@@ -144,7 +144,7 @@ def test_a_member_does_not_see_token_counts(app_client):
         repo.append_message(ChatMessage(
             conversation_id=conversation_key(user, "main"), role=ChatRole.assistant,
             content="Nice session.", tokens_in=1234, tokens_out=56,
-            created_at=datetime.now(UTC)))
+            created_at=clock.now()))
     mine = app_client.get("/chat/messages", headers=AS_BOB).json()
     assert mine and all(m["tokens_in"] is None and m["tokens_out"] is None for m in mine)
     owners = app_client.get("/chat/messages", headers=OWNER).json()

@@ -17,11 +17,12 @@ Real app, real OIDC provider against a local issuer (tests/test_auth_oidc.py). P
 from __future__ import annotations
 
 from collections.abc import Iterator
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 
 import pytest
 from fastapi.testclient import TestClient
 
+from app import clock
 from app.models import JoinConfig, JoinMode
 from tests.test_auth_oidc import OWNER_SUB, Issuer, signed_in_client
 
@@ -155,12 +156,12 @@ def test_it_is_erased_after_a_day(client, issuer):
 
     owner = _h(issuer, OWNER_SUB)
     user_id, as_test = _start(client, owner)
-    later = datetime.now(UTC) + timedelta(hours=23)
+    later = clock.now() + timedelta(hours=23)
     assert test_member.find(_c().repo, user_id, later) is not None
     BackgroundScheduler(_c())._run_test_member_sweep(later)
     assert client.get("/auth/me", headers=as_test).status_code == 200
 
-    past = datetime.now(UTC) + test_member.LIFETIME + timedelta(minutes=1)
+    past = clock.now() + test_member.LIFETIME + timedelta(minutes=1)
     assert test_member.find(_c().repo, user_id, past) is None
     BackgroundScheduler(_c())._run_test_member_sweep(past)
     assert _ended(client.get("/auth/me", headers=as_test))
@@ -240,7 +241,7 @@ def test_a_preview_opens_as_a_new_member(monkeypatch):
         assert client.get("/auth/config").json()["new_member"] is True
         owner = {"Authorization": f"Bearer {TOK}"}
         user_id, as_test = _start(client, owner)
-        a_week = datetime.now(UTC) + timedelta(days=7)
+        a_week = clock.now() + timedelta(days=7)
         assert test_member.find(_c().repo, user_id, a_week) is not None
         assert client.get("/auth/me", headers=as_test).json()["owner"] is False
         assert client.get("/plans", headers=as_test).json()["detail"]["reason"] == "consent_required"

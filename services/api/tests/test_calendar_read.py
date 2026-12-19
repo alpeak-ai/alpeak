@@ -16,6 +16,7 @@ from datetime import date, datetime, time, timedelta
 import pytest
 from fastapi.testclient import TestClient
 
+from app import clock
 from app.models import SINGLE_USER_ID, ProfileTrait, SessionStatus, TraitSource, UserModel
 from app.models.user import ExperienceLevel
 
@@ -61,7 +62,7 @@ def _plan(locale: str | None = None, window: dict | None = None):
                      constraints_asked=True, locale=locale)
     cont.repo.save_user_model(user)
     # Start tomorrow so every workout is ahead and can move.
-    plan = generate_plan(user, cont.catalog, weeks=4, start=date.today() + timedelta(days=1))
+    plan = generate_plan(user, cont.catalog, weeks=4, start=clock.today() + timedelta(days=1))
     cont.repo.save_plan(plan)
     if window is not None:
         cont.repo.save_trait(ProfileTrait(
@@ -180,7 +181,7 @@ def test_only_three_weeks_kept_and_stopping_drops_them(client):
     from app.container import get_container
 
     _plan()
-    today = date.today()
+    today = clock.today()
     _put(client, [
         {"start": _at(today + timedelta(days=2), 9), "end": _at(today + timedelta(days=2), 10)},
         {"start": _at(today + timedelta(days=40), 9), "end": _at(today + timedelta(days=40), 10)},
@@ -197,7 +198,7 @@ def test_titles_are_refused_and_the_switch_off_answers_404(client):
     from app.container import get_container
 
     _plan()
-    day = date.today() + timedelta(days=2)
+    day = clock.today() + timedelta(days=2)
     blocks = [{"start": _at(day, 9), "end": _at(day, 10), "kind": "busy"}]
     titled = [{**blocks[0], "title": "Doctor"}]
     assert _put(client, titled).status_code == 422

@@ -8,8 +8,9 @@ are recomputed without it. Garmin-pulled data is not touched.
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import timedelta
 
+from app import clock
 from app.data.observation import ObservationQuery
 from app.models import SINGLE_USER_ID
 
@@ -43,7 +44,7 @@ def test_deleting_an_outside_workout_removes_it_and_its_profile_evidence(scenari
 
     out = s.coach_tool(
         "log_extra_workout",
-        {"date": (date.today() - timedelta(days=1)).isoformat(), "exercises": ODD_WORKOUT},
+        {"date": (clock.today() - timedelta(days=1)).isoformat(), "exercises": ODD_WORKOUT},
     )
     assert out["ok"], out
     sid = out["session_id"]

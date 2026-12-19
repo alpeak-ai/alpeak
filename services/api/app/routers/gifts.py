@@ -19,7 +19,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from app import billing, i18n
+from app import billing, clock, i18n
 from app.auth import get_user_id
 from app.billing import gifts
 from app.container import get_container
@@ -79,7 +79,7 @@ def gift_config() -> GiftConfigOut:
                                 amount_minor=p.amount_minor if p else None,
                                 currency=p.currency if p else None))
     return GiftConfigOut(on_sale=True, prices=out,
-                         latest_send_on=gifts.latest_send_day(date.today()).isoformat())
+                         latest_send_on=gifts.latest_send_day(clock.today()).isoformat())
 
 
 class GiftCheckoutIn(BaseModel):
@@ -107,7 +107,7 @@ def gift_checkout(body: GiftCheckoutIn, request: Request) -> GiftCheckoutOut:
     if not valid_email(email):
         raise HTTPException(status_code=422, detail={
             "reason": "bad_email", "message": _("Check the email address.")})
-    today = date.today()
+    today = clock.today()
     send_on = body.send_on or today
     if send_on < today or send_on > gifts.latest_send_day(today):
         raise HTTPException(status_code=422, detail={

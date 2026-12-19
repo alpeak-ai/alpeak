@@ -21,6 +21,7 @@ from datetime import date, timedelta
 
 import pytest
 
+from app import clock
 from app.coach import capability, onboarding
 from app.models.user import ExperienceLevel
 
@@ -63,7 +64,7 @@ def _build(s: Scenario, start_day: str) -> dict:
     s.declare_intake()
     if wd == 0:
         return s.build_plan(starts_in_weeks=1)
-    monday = date.today() - timedelta(days=date.today().weekday()) + timedelta(weeks=1)
+    monday = clock.today() - timedelta(days=clock.today().weekday()) + timedelta(weeks=1)
     return s.build_plan(starts_in_weeks=1, from_day=monday - timedelta(days=7 - wd))
 
 

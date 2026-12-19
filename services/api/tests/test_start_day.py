@@ -10,6 +10,7 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
+from app import clock
 from app.coach import comeback_mail, onboarding, plan_service, start_day
 from app.config import Settings
 from app.data.exercise_db import get_catalog
@@ -102,7 +103,7 @@ def test_no_comeback_email_before_the_first_workout(smtp):
 
 
 def test_setup_answers_carry_the_start_day_to_the_recap():
-    day = (date.today() + timedelta(days=10)).isoformat()
+    day = (clock.today() + timedelta(days=10)).isoformat()
     answers = {**ANSWERS, "start_on": [day]}
     recap = setup_preview(PreviewIn(answers=answers)).recap
     assert recap is not None

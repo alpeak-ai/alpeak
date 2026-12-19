@@ -24,7 +24,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
-from app import i18n
+from app import clock, i18n
 from app.data.repository import Repository
 from app.models import Account, NewsSent, NewsState, utcnow
 from app.models.account import Access
@@ -170,7 +170,7 @@ def _reaches(repo: Repository, a: Announcement, user_id: str, joined: datetime |
 
 def pending(repo: Repository, user_id: str, now: datetime | None = None) -> list[Announcement]:
     """What this member hasn't seen yet, newest first."""
-    now = now or datetime.now(UTC)
+    now = now or clock.now()
     st = state(repo)
     live = [(a, st.sent[a.id]) for a in ANNOUNCEMENTS
             if a.id in st.sent and st.sent[a.id].withdrawn_at is None
@@ -205,7 +205,7 @@ def send(repo: Repository, a: Announcement, *, push: bool, settings=None,
          now: datetime | None = None) -> tuple[NewsSent, int]:
     """Announce `a` to the members already here. Returns what was stored and how many
     phone notifications were queued. Sent once: a second call raises ValueError."""
-    now = now or datetime.now(UTC)
+    now = now or clock.now()
     st = state(repo)
     if a.id in st.sent:
         raise ValueError("already sent")
@@ -254,7 +254,7 @@ def withdraw(repo: Repository, news_id: str) -> NewsSent:
 def reach(repo: Repository, a: Announcement, sent: NewsSent | None,
           now: datetime | None = None) -> tuple[int, int]:
     """(members it reaches, of whom have seen it). Before it is sent: as if sent now."""
-    at = _aware(sent.at) if sent else (now or datetime.now(UTC))
+    at = _aware(sent.at) if sent else (now or clock.now())
     total = seen = 0
     for user_id, joined in _members(repo).items():
         if not _reaches(repo, a, user_id, joined, at):

@@ -22,7 +22,7 @@ import base64
 import zlib
 from datetime import UTC, date, datetime, timedelta
 
-from app import i18n
+from app import clock, i18n
 from app.coach import ad_hoc, rest
 from app.data.exercise_db import ExerciseCatalog
 from app.models import Plan, UserModel
@@ -38,7 +38,7 @@ def remember(user: UserModel, out: dict) -> None:
         "plan_id": out["plan_id"],
         "expected_version": out["expected_version"],
         "ops": out["ops"],
-        "created_at": datetime.now(UTC).isoformat(),
+        "created_at": clock.now().isoformat(),
     }
 
 
@@ -60,7 +60,7 @@ def applied(user: UserModel, plan_id: str, changes: list[str], *,
     (app/coach/change_commit.py)."""
     user.pending_proposal = {
         "plan_id": plan_id,
-        "applied_at": datetime.now(UTC).isoformat(),
+        "applied_at": clock.now().isoformat(),
         "changes": [c for c in changes if c][:8],
         **({"before": pack(before), "after_version": after_version}
            if before is not None and after_version is not None else {}),
@@ -94,7 +94,7 @@ def applied_note(user: UserModel, plan: Plan,
         at = datetime.fromisoformat(stamp)
     except (TypeError, ValueError):
         return None
-    if datetime.now(UTC) - at > TTL:
+    if clock.now() - at > TTL:
         return None
     if earlier_message_at is not None and _aware(earlier_message_at) > _aware(at):
         return None
@@ -119,7 +119,7 @@ def _live_ops(user: UserModel, plan: Plan) -> list[dict]:
         created = datetime.fromisoformat(p["created_at"])
     except (KeyError, TypeError, ValueError):
         return []
-    if datetime.now(UTC) - created > TTL:
+    if clock.now() - created > TTL:
         return []
     return list(p.get("ops") or [])
 
@@ -130,7 +130,7 @@ def reshapes(user: UserModel, plan: Plan, today: date | None = None) -> list[Dif
     "Add hammer curls" put a card on screen; "too long, drop something else" has to be
     worked out on the session *with* the curls, or the revised card silently loses them
     (it was proposed against the plan, which doesn't have them until Apply)."""
-    today = today or date.today()
+    today = today or clock.today()
     planned = {s.id: s for s in plan.all_sessions()
                if s.date >= today and s.status.value == "planned"}
     ops: list[DiffOp] = []
@@ -153,7 +153,7 @@ def extra_sessions(user: UserModel, plan: Plan, today: date | None = None) -> li
     made them vanish after a background sync, and the coach then had no ids for the
     sessions the athlete was asking about. A revision is proposed on the current version;
     the old card's Apply is still version-checked."""
-    today = today or date.today()
+    today = today or clock.today()
     ops: list[DiffOp] = []
     for raw in _live_ops(user, plan):
         if raw.get("op") != DiffOpType.add_session.value:

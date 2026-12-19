@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import TYPE_CHECKING
 
-from app import i18n
+from app import clock, i18n
 from app.models import (
     DiffOp,
     LoopType,
@@ -26,7 +26,6 @@ from app.models import (
     PlanDiff,
     PlanningInputs,
     ProfileTrait,
-    utcnow,
 )
 
 if TYPE_CHECKING:
@@ -172,7 +171,7 @@ class LongLoopEngine:
         Returns:
             True if detraining is detected
         """
-        now = as_of if as_of is not None else utcnow().date()
+        now = as_of if as_of is not None else clock.today()
         
         # Get the last session date
         last_session_date = self._get_last_session_date(plan)
@@ -222,7 +221,7 @@ class LongLoopEngine:
         Returns:
             Dictionary with trend analysis results
         """
-        now = as_of if as_of is not None else utcnow().date()
+        now = as_of if as_of is not None else clock.today()
         
         trends = {
             "e1rm_progression": self._analyze_e1rm_trend(profile, plan, historical_plans),
@@ -418,7 +417,7 @@ class LongLoopEngine:
         Returns:
             True if the long loop should run
         """
-        now = as_of if as_of is not None else utcnow().date()
+        now = as_of if as_of is not None else clock.today()
         
         if last_run is None:
             # Never run - should run now

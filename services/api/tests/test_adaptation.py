@@ -4,10 +4,11 @@ All numeric computation is deterministic (deterministic-core).
 Tests quote DESIGN.md sections and pin invariants (design-contract).
 """
 
-from datetime import UTC, date, datetime, timedelta
+from datetime import timedelta
 
 import pytest
 
+from app import clock
 from app.coach.adaptation import (
     apply_diff,
     propose_long_loop,
@@ -122,13 +123,13 @@ def simple_plan(catalog: ExerciseCatalog) -> Plan:
     
     session1 = Session(
         id="session_1",
-        date=date.today(),
+        date=clock.today(),
         prescriptions=[presc1],
         status=SessionStatus.planned,
     )
     session2 = Session(
         id="session_2",
-        date=date.today() + timedelta(days=2),
+        date=clock.today() + timedelta(days=2),
         prescriptions=[presc2],
         status=SessionStatus.planned,
     )
@@ -153,19 +154,19 @@ def plan_with_logs(catalog: ExerciseCatalog) -> Plan:
     
     session1 = Session(
         id="session_1",
-        date=date.today() - timedelta(days=7),
+        date=clock.today() - timedelta(days=7),
         prescriptions=[presc1],
         status=SessionStatus.done,
     )
     session2 = Session(
         id="session_2",
-        date=date.today() - timedelta(days=4),
+        date=clock.today() - timedelta(days=4),
         prescriptions=[presc1],
         status=SessionStatus.done,
     )
     session3 = Session(
         id="session_3",
-        date=date.today() + timedelta(days=1),
+        date=clock.today() + timedelta(days=1),
         prescriptions=[presc1],
         status=SessionStatus.planned,
     )
@@ -340,11 +341,11 @@ class TestMediumLoopEngine:
         assert engine.should_run(last_run=None) is True
         
         # Should run after cadence period
-        last_run = date.today() - timedelta(days=8)
+        last_run = clock.today() - timedelta(days=8)
         assert engine.should_run(last_run=last_run) is True
         
         # Should not run before cadence period
-        last_run = date.today() - timedelta(days=6)
+        last_run = clock.today() - timedelta(days=6)
         assert engine.should_run(last_run=last_run) is False
 
 
@@ -397,7 +398,7 @@ class TestLongLoopEngine:
         )
         old_session = Session(
             id="session_1",
-            date=date.today() - timedelta(days=21),  # 3 weeks ago
+            date=clock.today() - timedelta(days=21),  # 3 weeks ago
             prescriptions=[presc],
             status=SessionStatus.done,
         )
@@ -421,11 +422,11 @@ class TestLongLoopEngine:
         assert engine.should_run(last_run=None) is True
         
         # Should run after cadence period (30 days)
-        last_run = date.today() - timedelta(days=31)
+        last_run = clock.today() - timedelta(days=31)
         assert engine.should_run(last_run=last_run) is True
         
         # Should not run before cadence period
-        last_run = date.today() - timedelta(days=29)
+        last_run = clock.today() - timedelta(days=29)
         assert engine.should_run(last_run=last_run) is False
 
 
@@ -504,13 +505,13 @@ class TestEvidenceTrails:
 
     def test_plan_diff_has_timestamp(self):
         """PlanDiff should have timestamp field."""
-        before = datetime.now(UTC)
+        before = clock.now()
         diff = PlanDiff(
             ops=[],
             scope="session",
             rationale="Test",
         )
-        after = datetime.now(UTC)
+        after = clock.now()
         
         assert before <= diff.timestamp <= after
 

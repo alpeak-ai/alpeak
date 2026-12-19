@@ -29,7 +29,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from html import escape
 
-from app import mail
+from app import clock, mail
 from app.config import Settings
 from app.i18n import _, current, ngettext, use
 
@@ -136,7 +136,7 @@ OFFER_LAST_DAY = date(2027, 1, 31)
 def _season(lead: str, today: date | None, invite: bool = False) -> str:
     """The lead, with "pick the day you start" in December (setup asks for it), and the
     New Year offer while it runs."""
-    today = today or date.today()
+    today = today or clock.today()
     out = lead
     monday = new_year_monday(today)
     if monday is not None:
@@ -169,7 +169,7 @@ def welcome_content(free_days: int | None, today: date | None = None) -> Content
 
 def open_welcome_content(free_days: int | None, today: date | None = None) -> Content:
     """Open sign-ups: they got in on their own, straight away (no waiting, no spot)."""
-    today = today or date.today()
+    today = today or clock.today()
     lead = _("Your coach plans your training around your weeks, and changes it whenever "
              "life gets in the way.")
     if OFFER_FROM <= today <= OFFER_LAST_DAY:
@@ -338,7 +338,7 @@ def _free_days(repo, user_id: str, now: datetime) -> int | None:
 def welcome(settings: Settings, repo, user_id: str,
             now: datetime | None = None) -> tuple[str, str, str]:
     """(subject, text, html) for someone just let in, in their language."""
-    now = now or datetime.now(UTC)
+    now = now or clock.now()
     url = _app_url(settings)
     with use(repo.get_user_model(user_id).locale):
         c = with_note(welcome_content(_free_days(repo, user_id, now), now.date()), repo)
@@ -349,7 +349,7 @@ def welcome(settings: Settings, repo, user_id: str,
 def open_welcome(settings: Settings, repo, user_id: str,
                  now: datetime | None = None) -> tuple[str, str, str]:
     """(subject, text, html) for someone who just signed up and got straight in."""
-    now = now or datetime.now(UTC)
+    now = now or clock.now()
     url = _app_url(settings)
     with use(repo.get_user_model(user_id).locale):
         c = with_note(open_welcome_content(_free_days(repo, user_id, now), now.date()), repo)

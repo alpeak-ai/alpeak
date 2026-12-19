@@ -8,10 +8,10 @@ coach thread. The assertions are what the coach should *conclude* about this ath
 from __future__ import annotations
 
 from collections.abc import Callable
-from datetime import date
 
 import pytest
 
+from app import clock
 from app.coach.feed import is_analysis_message
 from app.data.observation import ObservationQuery
 from app.models import SINGLE_USER_ID
@@ -116,7 +116,7 @@ def test_daily_resync_does_not_repeat_the_analysis_message(scenario):
     assert len(_analysis_messages(s)) == 1
 
     last = max((a for a in s.history.activities if a.exercise_sets), key=lambda a: a.day)
-    today = date.today()
+    today = clock.today()
     s.add_watch_workout(last.model_copy(update={
         "external_id": "resync-new-workout", "day": today,
         "start": last.start.replace(year=today.year, month=today.month, day=today.day),
@@ -293,7 +293,7 @@ def test_history_without_sets_builds_a_clean_profile(scenario):
     assert all(t["value"] is not None for t in traits.values()), "unknown ⇒ absent, not null"
     assert not any(k.startswith("e1rm:") for k in traits), "no sets ⇒ no strength numbers"
     last = max(s.history.strength_days)
-    assert s.value("days_since_training") == (date.today() - last).days, (
+    assert s.value("days_since_training") == (clock.today() - last).days, (
         "the watch recorded the sessions, so the coach knows when they last trained"
     )
 

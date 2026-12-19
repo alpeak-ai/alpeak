@@ -16,6 +16,7 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from typing import Protocol
 
+from app import clock
 from app.models import (
     ActivitySummary,
     Actual,
@@ -148,7 +149,7 @@ class InMemoryObservationStore:
     ) -> SyncCursor:
         """Advance a sync cursor to a new value."""
         key = (user_id, source, stream)
-        now = datetime.now(UTC)
+        now = clock.now()
         if key in self._cursors:
             cursor = self._cursors[key]
             cursor.cursor_value = cursor_value
@@ -182,7 +183,7 @@ class InMemoryObservationStore:
                 return cursor_date - timedelta(days=_BACKFILL_WINDOW_DAYS)
             except (ValueError, TypeError):
                 pass
-        return date.today() - timedelta(days=_BACKFILL_WINDOW_DAYS)
+        return clock.today() - timedelta(days=_BACKFILL_WINDOW_DAYS)
 
 
 def make_observation_store(settings) -> ObservationStore:

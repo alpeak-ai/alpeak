@@ -23,6 +23,7 @@ from datetime import UTC, date, datetime, timedelta
 
 from starlette.types import ASGIApp, Receive, Scope, Send
 
+from app import clock
 from app.data.repository import Repository
 from app.models import SessionStatus
 
@@ -72,7 +73,7 @@ def counted(repo: Repository, user_id: str) -> bool:
 
 
 def today(now: datetime | None = None) -> str:
-    return (now or datetime.now(UTC)).astimezone(UTC).date().isoformat()
+    return (now or clock.now()).astimezone(UTC).date().isoformat()
 
 
 def count(repo: Repository, user_id: str, name: str, now: datetime | None = None) -> bool:
@@ -151,7 +152,7 @@ def _aware(dt: datetime) -> datetime:
 def numbers(repo: Repository, now: datetime | None = None) -> Numbers:
     from app.coach import use_clock
 
-    now = now or datetime.now(UTC)
+    now = now or clock.now()
     day = now.astimezone(UTC).date()
     joined: dict[str, datetime] = {}
     for a in repo.list_accounts():
@@ -192,7 +193,7 @@ def numbers(repo: Repository, now: datetime | None = None) -> Numbers:
 
 def totals(repo: Repository, now: datetime | None = None) -> list[tuple[str, int, int]]:
     """Each counted name with its last-7-days and last-30-days totals, busiest first."""
-    day = (now or datetime.now(UTC)).astimezone(UTC).date()
+    day = (now or clock.now()).astimezone(UTC).date()
     since7 = (day - timedelta(days=6)).isoformat()
     since30 = (day - timedelta(days=29)).isoformat()
     week: dict[str, int] = {}

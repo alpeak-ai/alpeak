@@ -31,6 +31,7 @@ from datetime import UTC, datetime, timedelta
 from fastapi import HTTPException, Request
 from starlette.status import HTTP_403_FORBIDDEN
 
+from app import clock
 from app.models import Access, Account, new_id, utcnow
 
 logger = logging.getLogger("alpeak.test_member")
@@ -81,7 +82,7 @@ def _live(repo, now: datetime) -> list[Account]:
 
 def find(repo, user_id: str, now: datetime | None = None) -> Account | None:
     """The live test member `user_id`, or None."""
-    now = now or datetime.now(UTC)
+    now = now or clock.now()
     return next((a for a in _live(repo, now) if a.user_id == user_id), None)
 
 
@@ -94,7 +95,7 @@ def start(c, now: datetime | None = None) -> Account:
     only the oldest beyond `MAX_LIVE` are erased."""
     from app.coach import access
 
-    now = now or datetime.now(UTC)
+    now = now or clock.now()
     others = [a for a in c.repo.list_accounts() if is_test_account(a) and a.deleted_at is None]
     for old in others[:max(0, len(others) - (MAX_LIVE - 1))]:
         end(c, old.user_id)
@@ -123,7 +124,7 @@ def end(c, user_id: str) -> bool:
 
 def sweep(c, now: datetime | None = None) -> int:
     """Erase test members past their lifetime. Returns how many."""
-    now = now or datetime.now(UTC)
+    now = now or clock.now()
     old = {a.user_id for a in c.repo.list_accounts()
            if is_test_account(a) and a.deleted_at is None and ends_at(a) <= now}
     for user_id in old:

@@ -10,6 +10,7 @@ from datetime import date, timedelta
 import pytest
 from fastapi.testclient import TestClient
 
+from app import clock
 from app.coach import capability, novelty, planner
 from app.data.exercise_db import get_catalog
 from app.models import Actual, Plan, PlanningInputs, SessionStatus, UserModel
@@ -231,7 +232,7 @@ def _two_blocks(container) -> tuple[Plan, Plan]:
     repo = container.repo
     user = _user()
     repo.save_user_model(user)
-    first = plan_service.create_plan(repo, CATALOG, user, start=date.today() - timedelta(weeks=6))
+    first = plan_service.create_plan(repo, CATALOG, user, start=clock.today() - timedelta(weeks=6))
     repo.save_plan(_log(first, flat={"barbell_back_squat"}))
     second = plan_service.create_plan(repo, CATALOG, user)
     return first, second

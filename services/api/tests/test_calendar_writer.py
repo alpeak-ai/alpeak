@@ -8,8 +8,9 @@ tests/test_week_writer_screens.py); the model itself is exercised by the live sc
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import timedelta
 
+from app import clock
 from app.coach import calendar_read, week_writer
 from app.coach.week_writer import ReviewOut, WriterDay, WriterOut, WriterWorkout
 from app.models import SINGLE_USER_ID, CalendarBlock
@@ -59,7 +60,7 @@ def _block(day, a, b, kind="busy"):
 
 
 def test_what_matters_is_only_what_can_change_training():
-    today = date.today()
+    today = clock.today()
     d = today + timedelta(days=2)
     blocks = [CalendarBlock.model_validate(x) for x in (
         _block(d, 9, 11),                                   # a morning meeting

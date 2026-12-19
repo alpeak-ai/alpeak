@@ -2,11 +2,11 @@
  *  meant for the plan), a strength workout on the plan workout it counted as, and the
  *  sync's details list what came in. Real upload, real sync, real matching. The plan's first
  *  workout is put where each test needs it, so they pass on every day of the week. */
-import { API_URL, TZ } from './env'
+import { API_URL, TZ, appNow } from './env'
 import type { Page } from '@playwright/test'
 import { expect, onboard, tab, test } from './fixtures'
 
-const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toLocaleDateString('en-CA', { timeZone: TZ })
+const day = (offset: number) => new Date(appNow().getTime() + offset * 86_400_000).toLocaleDateString('en-CA', { timeZone: TZ })
 const workout = (id: string, d: string, hour: number, minutes: number, sport: string) => ({
   id, sport, calories: 300,
   start: `${d}T${String(hour).padStart(2, '0')}:00:00+01:00`,

@@ -22,11 +22,12 @@ from __future__ import annotations
 
 import json
 from collections.abc import Iterator
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
 
+from app import clock
 from app.billing import revenuecat
 from app.config import Settings
 from app.models import JoinMode
@@ -67,7 +68,7 @@ def _event(etype: str, eid: str, uid: str, *, product: str = "alpeak_monthly",
            store: str = "APP_STORE", txn: str = "1000", original: str = "1000",
            expires: datetime | None = None, at: datetime | None = None,
            **extra: object) -> dict:
-    at = at or datetime.now(UTC)
+    at = at or clock.now()
     return {"api_version": "1.0", "event": {
         "type": etype, "id": eid, "app_user_id": uid, "original_app_user_id": uid,
         "aliases": [uid], "store": store, "environment": "SANDBOX", "product_id": product,
@@ -93,7 +94,7 @@ def _expire_trial(uid: str) -> None:
 
     repo = get_container().repo
     m = repo.get_membership(uid)
-    m.trial_ends_at = datetime.now(UTC) - timedelta(days=1)
+    m.trial_ends_at = clock.now() - timedelta(days=1)
     repo.save_membership(m)
 
 
@@ -102,7 +103,7 @@ def _expire_trial(uid: str) -> None:
 
 def test_off_without_a_secret_and_refused_without_the_right_authorization(app_client, issuer):
     uid, h = _member(app_client, issuer, "ann")
-    body = _event("INITIAL_PURCHASE", "e1", uid, expires=datetime.now(UTC) + timedelta(days=30))
+    body = _event("INITIAL_PURCHASE", "e1", uid, expires=clock.now() + timedelta(days=30))
     assert _post(app_client, body, auth=None).status_code == 401
     assert _post(app_client, body, auth="wrong").status_code == 401
     assert _plan(app_client, h)["store_subscription"] is None
@@ -122,7 +123,7 @@ def test_a_monthly_subscription_from_purchase_to_expiry(app_client, issuer):
     uid, h = _member(app_client, issuer, "bob")
     _expire_trial(uid)
     assert _plan(app_client, h)["tier"] == "free"
-    now = datetime.now(UTC)
+    now = clock.now()
     month = now + timedelta(days=30)
     assert _post(app_client, _event("INITIAL_PURCHASE", "e1", uid, expires=month)).json()["applied"]
     plan = _plan(app_client, h)
@@ -150,7 +151,7 @@ def test_a_monthly_subscription_from_purchase_to_expiry(app_client, issuer):
 def test_a_refunded_subscription_ends_now(app_client, issuer):
     uid, h = _member(app_client, issuer, "cy")
     _expire_trial(uid)
-    month = datetime.now(UTC) + timedelta(days=30)
+    month = clock.now() + timedelta(days=30)
     _post(app_client, _event("INITIAL_PURCHASE", "e1", uid, store="PLAY_STORE",
                              product="alpeak_monthly:monthly", txn="GPA.1", original="GPA.1",
                              expires=month))
@@ -165,7 +166,7 @@ def test_each_stores_subscription_is_its_own(app_client, issuer):
     from app.container import get_container
 
     uid, _h = _member(app_client, issuer, "dot")
-    month = datetime.now(UTC) + timedelta(days=30)
+    month = clock.now() + timedelta(days=30)
     _post(app_client, _event("INITIAL_PURCHASE", "a1", uid, expires=month))
     _post(app_client, _event("INITIAL_PURCHASE", "g1", uid, store="PLAY_STORE",
                              txn="GPA.2", original="GPA.2", expires=month))
@@ -202,7 +203,7 @@ def test_a_fixed_offer_gives_its_months_once_and_a_refund_takes_them_back(app_cl
     _post(app_client, _event("CANCELLATION", "e3", uid, product="alpeak_3_months", txn="2000",
                              original="2000", cancel_reason="CUSTOMER_SUPPORT"))
     first, second = get_container().repo.list_passes(uid)
-    assert first.ends_at <= datetime.now(UTC)
+    assert first.ends_at <= clock.now()
     assert abs((second.starts_at - first.ends_at).total_seconds()) < 5
     assert _plan(app_client, h)["tier"] == "coach"
     # A refund of the second leaves nothing.
@@ -239,7 +240,7 @@ def test_the_app_stores_remade_3_months_counts_as_the_3_months(app_client, issue
 def test_what_isnt_ours_changes_nothing(app_client, issuer, change):
     uid, h = _member(app_client, issuer, "fin")
     _expire_trial(uid)
-    body = _event("INITIAL_PURCHASE", "e1", uid, expires=datetime.now(UTC) + timedelta(days=30))
+    body = _event("INITIAL_PURCHASE", "e1", uid, expires=clock.now() + timedelta(days=30))
     body["event"].update(change)
     res = _post(app_client, body)
     assert res.status_code == 200 and res.json()["applied"] is False

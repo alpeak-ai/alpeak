@@ -8,6 +8,7 @@ from datetime import date, timedelta
 
 import pytest
 
+from app import clock
 from app.coach import ad_hoc, events
 from app.coach.orchestrator import _HOLD_CHIPS, _event_reply
 from app.coach.tools import ToolContext, execute_tool
@@ -48,7 +49,7 @@ def _ctx(c, plan, words: str) -> ToolContext:
 
 def _trip_days(plan):
     """A Saturday with workouts the week after it."""
-    open_days = sorted(s.date for s in plan.all_sessions() if s.date > date.today())
+    open_days = sorted(s.date for s in plan.all_sessions() if s.date > clock.today())
     start = open_days[0]
     while start.weekday() != 5:
         start += timedelta(days=1)

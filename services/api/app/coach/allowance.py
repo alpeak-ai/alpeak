@@ -38,7 +38,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 
-from app import i18n
+from app import clock, i18n
 from app.config import Settings
 from app.data.repository import Repository
 from app.llm.gateway import AllowanceReachedError
@@ -90,7 +90,7 @@ def membership_for(repo: Repository, user_id: str, settings: Settings,
     activation."""
     from app.coach import access
 
-    now = now or datetime.now(UTC)
+    now = now or clock.now()
     m = repo.get_membership(user_id)
     if m is None and not access.is_active(repo, user_id):
         return Membership(user_id=user_id, tier=Tier.free, updated_at=now)
@@ -179,7 +179,7 @@ class _CeilingCache:
         with self._lock:
             if self._key == key and time.monotonic() - self._at < _CEILING_TTL:
                 return self._total, self._trials
-        now = datetime.now(UTC)
+        now = clock.now()
         spend = {uid: v for uid, v in repo.month_spend_by_user(month).items()
                  if not is_included(repo, uid)}
         total = round(sum(spend.values()), 6)
@@ -269,7 +269,7 @@ def record_spend(repo: Repository, event: UsageEvent) -> None:
     storing the usage row)."""
     if is_included(repo, event.user_id):
         return
-    when = event.created_at or datetime.now(UTC)
+    when = event.created_at or clock.now()
     CEILING.add(repo, month_key(when), event.cost_usd,
                 trial=_on_trial(repo, event.user_id, when))
 
@@ -368,7 +368,7 @@ class AllowanceStatus:
 
 def status(repo: Repository, user_id: str, settings: Settings,
            now: datetime | None = None) -> AllowanceStatus:
-    now = now or datetime.now(UTC)
+    now = now or clock.now()
     month = month_key(now)
     m = membership_for(repo, user_id, settings, now)
     tier = paid_tier(repo, user_id, m, now)

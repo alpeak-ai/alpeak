@@ -22,8 +22,9 @@ what the server does with the reply is not.
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import timedelta
 
+from app import clock
 from app.coach import quick_replies, reply_guard, session_edit
 from app.coach.pending_proposal import extra_sessions
 from app.coach.profile import ProfileService
@@ -185,7 +186,7 @@ def test_the_proposal_on_screen_survives_a_background_write_to_the_plan(scenario
     s.connect_garmin()
     s.declare_intake()
     plan = s.build_plan(starts_in_weeks=2)
-    today = date.today()
+    today = clock.today()
     first = s.coach_tool("propose_plan_change", {"ops": [
         {"action": "add_session", "date": (today + timedelta(days=1)).isoformat()},
         {"action": "add_session", "date": (today + timedelta(days=3)).isoformat()},

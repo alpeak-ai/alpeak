@@ -35,6 +35,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from app import clock
 from app.data.dedupe import effective_observations
 from app.data.observation import ObservationQuery
 from app.models.knowledge import (
@@ -76,7 +77,7 @@ class PersistentCurationGate(CurationGate):
         # pack makes it citable at once — that approval *is* the human review.
         config = config or CurationConfig(auto_approve_confidence=float("inf"))
         super().__init__(
-            repository, config=config, get_now=get_now or (lambda: datetime.now(UTC))
+            repository, config=config, get_now=get_now or (lambda: clock.now())
         )
         self.path = Path(path) if path else None
         self._load()
@@ -222,7 +223,7 @@ def run_periodic_synthesis(
     from app.coach import allowance, budget
     from app.models import Feature
 
-    now = _aware(now or datetime.now(UTC))
+    now = _aware(now or clock.now())
     config: SynthesisConfig = getattr(synthesizer, "config", None) or SynthesisConfig()
     last = last_synthesis_run(repo, user_id)
     if not force and not synthesis_due(last, now, config):

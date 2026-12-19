@@ -22,7 +22,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import TYPE_CHECKING
 
-from app import features, i18n, i18n_content, rulebook
+from app import clock, features, i18n, i18n_content, rulebook
 from app.coach import athlete_state, pending_proposal, plan_service
 from app.coach.readiness_ease import todays_workout
 from app.data.repository import PlanVersionConflict
@@ -126,7 +126,7 @@ def ease_from_data(c: Container, user_id: str, *, today: date | None = None) -> 
     """Ease today's workout when last night's data says it's a rough day. Returns the line
     the workout card shows, or None when nothing changed (switch off, no data, a fine
     night, no workout today, or it was eased already)."""
-    today = today or date.today()
+    today = today or clock.today()
     if not features.is_on(FEATURE, user_id, c.repo):
         return None
     plans = c.repo.list_plans(user_id)

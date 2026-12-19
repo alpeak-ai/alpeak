@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 
+from app import clock
+
 from .harness import Scenario
 
 
@@ -27,7 +29,7 @@ def test_progress_shows_workouts_each_lifts_best_and_new_records(scenario):
     out = s.client.get("/progress").json()
     assert out["workouts"] == len({x["date"] for x in past[:4]})
     assert sum(w["workouts"] for w in out["weeks"]) == out["workouts"]
-    monday = date.today() - timedelta(days=date.today().weekday())
+    monday = clock.today() - timedelta(days=clock.today().weekday())
     assert out["weeks"][-1]["start"] == monday.isoformat()
 
     lifts = {x["exercise"]: x for x in out["lifts"]}

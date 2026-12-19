@@ -13,6 +13,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from fastapi.testclient import TestClient
 
+from app import clock
 from app.coach import app_use, feedback
 from app.coach.planner import generate_plan
 from app.data.exercise_db import get_catalog
@@ -53,7 +54,7 @@ def _user_id(repo, sub: str) -> str:
 def _trained(repo, user_id: str, done: int, *, joined_days_ago: int = 10,
              now: datetime | None = None) -> None:
     """`user_id` joined `joined_days_ago` and has done `done` workouts of a plan."""
-    now = now or datetime.now(UTC)
+    now = now or clock.now()
     for a in repo.accounts_for_user(user_id):
         a.created_at = now - timedelta(days=joined_days_ago)
         repo.save_account(a)

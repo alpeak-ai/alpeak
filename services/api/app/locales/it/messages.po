@@ -1698,6 +1698,26 @@ msgstr "Ci avevi chiesto di avvisarti all’apertura: ci siamo. Iscriviti con qu
 msgid "Your spot at Alpeak is ready"
 msgstr "Il tuo posto su Alpeak ti aspetta"
 
+#: app/coach/life_stretch.py
+msgid "One short workout a week from now on, with the main exercises at your usual weights. That keeps what you've built."
+msgid_plural "{n} short workouts a week from now on, with the main exercises at your usual weights. That keeps what you've built."
+msgstr[0] "Da ora un allenamento breve a settimana, con gli esercizi principali e i pesi che usi di solito. Così mantieni il tuo livello."
+msgstr[1] "Da ora {n} allenamenti brevi a settimana, con gli esercizi principali e i pesi che usi di solito. Così mantieni il tuo livello."
+
+#: app/coach/life_stretch.py
+msgid "Back to full training: your workouts are back as they were."
+msgstr "Di nuovo all’allenamento completo: i tuoi allenamenti tornano come prima."
+
+#: app/coach/life_stretch.py
+msgid "Welcome back! Your next workout is lighter to ease you back in."
+msgid_plural "Welcome back! Your next {n} workouts are lighter to ease you back in."
+msgstr[0] "Eccoti di nuovo! Il tuo prossimo allenamento è più leggero, per riprendere con calma."
+msgstr[1] "Eccoti di nuovo! I tuoi prossimi {n} allenamenti sono più leggeri, per riprendere con calma."
+
+#: app/coach/life_stretch.py
+msgid "Welcome back!"
+msgstr "Eccoti di nuovo!"
+
 #: app/coach/long_loop.py
 msgid "After a long break, we ease back in"
 msgstr "Dopo una lunga pausa, si riparte con calma"
@@ -3888,6 +3908,14 @@ msgstr "Allenamenti equilibrati"
 msgid "Changes Alpeak makes itself never leave a workout with two exercises for one movement and none for another (two rows, no pulldown). What the member asks for still goes in, with a heads-up."
 msgstr "Le modifiche che Alpeak fa da solo non lasciano mai un allenamento con due esercizi per un movimento e nessuno per un altro (due rematori, nessuna lat machine). Quello che la persona chiede viene comunque inserito, con un avviso."
 
+#: app/features.py
+msgid "Sick and busy stretches"
+msgstr "Malattia o periodi impegnativi"
+
+#: app/features.py
+msgid "“I'm sick” keeps everything quiet until they're better, then eases them back in. “Keep what I've built” drops to a couple of short workouts a week until they go back to full training."
+msgstr "“Non sto bene” mette tutto in pausa finché la persona non sta meglio, poi la fa riprendere con calma. “Mantieni il livello” passa a due allenamenti brevi a settimana finché non torna all’allenamento completo."
+
 #: app/i18n.py
 msgctxt "list"
 msgid "{items} and {last}"
@@ -5181,6 +5209,21 @@ msgstr "Settimana di ripresa: tieni {in_reserve} ripetizioni in riserva, mentre 
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
+msgid "First workout back after being sick: one set fewer on each exercise, and one more rep in reserve."
+msgstr "Primo allenamento dopo la malattia: una serie in meno per ogni esercizio, e una ripetizione in più in riserva."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "First workout back after being sick: one set fewer on each exercise, one more rep in reserve, and no hard intervals."
+msgstr "Primo allenamento dopo la malattia: una serie in meno per ogni esercizio, una ripetizione in più in riserva e niente intervalli intensi."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Still easing back in after being sick: one set fewer on each exercise, and one more rep in reserve."
+msgstr "Ancora una ripresa con calma dopo la malattia: una serie in meno per ogni esercizio, e una ripetizione in più in riserva."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
 msgid "You're {age_band}: for the first {easy_weeks} weeks you keep one more rep in reserve, picks stay joint-friendly (no jumps or expert-level exercises), and each workout ends with a few minutes of balance work. Warm up a few minutes longer than you think you need."
 msgstr "Per la tua età ({age_band}): nelle prime {easy_weeks} settimane tieni una ripetizione in più in riserva, gli esercizi scelti rispettano le articolazioni (niente salti né esercizi da esperti) e ogni allenamento finisce con un breve lavoro di equilibrio. Scaldati qualche minuto in più di quanto pensi che serva."
 
@@ -5248,6 +5291,11 @@ msgstr "Correre o pedalare oltre ai pesi non fa perdere muscoli né forza; tieni
 msgctxt "rulebook"
 msgid "In a busy stretch, one heavy workout a week keeps your strength and muscle."
 msgstr "Nei periodi di molti impegni, un allenamento pesante a settimana mantiene forza e muscoli."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Keeping what you've built: the main exercises at your usual weights, {sets} sets each."
+msgstr "Per mantenere il tuo livello: gli esercizi principali con i pesi che usi di solito, {sets} serie ciascuno."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"

@@ -84,6 +84,10 @@ def send_if_due(settings: Settings, repo: Repository, user: UserModel, plan: Pla
 
     if start_day.not_started(plan, now.date()):
         return False  # a start day ahead: there is nothing to come back to yet
+    from app.coach import life_stretch
+
+    if life_stretch.sick(plan) and life_stretch.on(repo, user.user_id):
+        return False  # sick: no nudge to train (app/coach/life_stretch.py)
     to = _email_of(repo, user.user_id)
     if to is None:
         return False

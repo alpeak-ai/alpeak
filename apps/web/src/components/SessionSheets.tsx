@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useState } from 'react'
 import { MoveWarning, setSessionStatus, undoChange } from '../api'
 import { useStore } from '../store'
+import { useLifeActions } from './LifeCard'
 import type { Prescription, Session } from '../types'
 import {
   actualRestBetweenSets, afterWorkout, exerciseBlocks, findSession, isMobility, fmtDay, fmtRest, fmtWork, focusLabel, isoDay, lastLoadFor,
@@ -410,6 +411,7 @@ export function SessionMenu({ session, onClose, onLog, onDetails }: { session: S
   const [busy, setBusy] = useState(false)
   const [date, setDate] = useState(session.date)
   const move = useMoveWorkout()
+  const life = useLifeActions()
   if (!plan) return null
   const planId = plan.id
 
@@ -526,6 +528,9 @@ export function SessionMenu({ session, onClose, onLog, onDetails }: { session: S
         ...(!offline ? [
           { label: t`Move to another day`, keepOpen: true, onClick: () => setMoving(true) },
         ] : []),
+        ...(session.date === isoDay() && !done && !offline && life.on && !life.sick
+          ? [{ label: t`I'm sick`, onClick: () => void life.sayingSick() }]
+          : []),
         ...(session.status !== 'skipped' && !done && !offline
           ? [{ label: t`Skip workout`, danger: true, onClick: () => {
               replacePlan(patchSession(plan, session.id, { status: 'skipped' }))

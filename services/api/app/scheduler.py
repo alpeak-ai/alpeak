@@ -204,6 +204,7 @@ class BackgroundScheduler:
             check_ins,
             comeback_mail,
             first_days_mail,
+            life_stretch,
             missed_week,
             next_plan,
             push_news,
@@ -225,6 +226,8 @@ class BackgroundScheduler:
         built = next_plan.maybe_build(c.repo, c.catalog, user, plans[-1], today) if (
             entitlements.has(c.repo, user_id, c.settings, E.new_programme)) else None
         if built is not None:
+            # The next plan starts in the stretch the last one ended in (app/coach/life_stretch.py).
+            life_stretch.carry(c.repo, c.catalog, plans[-1], built, today)
             with i18n.use(user.locale):
                 text = push_news.next_plan(built, bool(next_plan.feedback(plans[-1])))
             push.queue(c.settings, c.repo, user_id, push.WEEK, text, route="/plan")
@@ -233,6 +236,12 @@ class BackgroundScheduler:
         # is the coach's word for the day, so no check-in comes on top of it.
         if not entitlements.has(c.repo, user_id, c.settings, E.adapting):
             return
+        # Sick: nothing is moved or asked until they're better. A busy stretch: new
+        # workouts ahead follow it (app/coach/life_stretch.py).
+        if life_stretch.on(c.repo, user_id):
+            if life_stretch.sick(plans[-1]):
+                return
+            plans[-1] = life_stretch.keep_up(c.repo, c.catalog, plans[-1], today) or plans[-1]
         moved = missed_week.rearrange(c.repo, c.catalog, user, plans[-1], today)
         if moved is not None:
             with i18n.use(user.locale):

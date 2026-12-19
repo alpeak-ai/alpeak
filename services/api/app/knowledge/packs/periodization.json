@@ -581,6 +581,7 @@
         "rules": [
           "block.length.ramp.v1",
           "ramp.return.v1",
+          "ramp.after_sick.v1",
           "ramp.detraining.v1",
           "forecast.band.v1"
         ]
@@ -607,7 +608,8 @@
         "variable": "reduced training dose",
         "effect": "strength and size kept with about 1 session a week if load stays high",
         "rules": [
-          "maintenance.busy_weeks.v1"
+          "maintenance.busy_weeks.v1",
+          "maintenance.keep_built.v1"
         ]
       }
     },

@@ -31,6 +31,7 @@ import { Sheet } from './ui/Sheet'
 import { ChangeList, eventCovers, eventMeta, eventName, isDayRecord, openAwaySheet } from './EventCards'
 import { ProgressLink } from './Progress'
 import { MakeItYours } from './MakeItYours'
+import { LifeCard, isSick, useLifeActions } from './LifeCard'
 import { msg, plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 
@@ -80,6 +81,7 @@ export function Today() {
   // Sleep and recovery data ease the workout on their own and say so on its card: the raw
   // baseline numbers leave Today (they stay in Progress and Profile).
   const recoveryData = useFeature('recovery_data')
+  const life = useLifeActions()
 
   const traits = profile?.traits ?? []
   const byKey = useMemo(() => new Map(traits.filter((t) => t.status !== 'rejected').map((t) => [t.key, t])), [traits])
@@ -132,6 +134,7 @@ export function Today() {
     else setDayFor(d)
   }
 
+  const sickNow = life.on && isSick(plan)
   // Nothing logged or skipped yet: the plan is new and its first workout leads the screen.
   const started = sessions.some((s) => s.status === 'done' || s.status === 'skipped')
   const upNext = (
@@ -163,15 +166,17 @@ export function Today() {
       {/* What matters today, first: the workout, then how they feel (a rough day eases it). */}
       {fitted.card}
 
-      {upNext}
+      {/* Sick: getting better comes first, in place of the workout (app/coach/life_stretch.py). */}
+      {sickNow ? <LifeCard /> : upNext}
+      {!sickNow && <LifeCard />}
 
       <HistoryNote />
 
-      {stretchToday && (
+      {stretchToday && !sickNow && (
         <StretchCard session={stretchToday} onOpen={setDetailFor} onStart={setLiveFor} onMenu={setMenuFor} />
       )}
 
-      {!(ts && ts.status === 'done') && <Readiness onEased={setEased} />}
+      {!(ts && ts.status === 'done') && !sickNow && <Readiness onEased={setEased} />}
 
       {/* Once, with a plan: may the coach plan around their calendar? One ask at a time,
           so the notifications one waits for this card to go. */}
@@ -411,6 +416,7 @@ function DaySheet({ day, today, sessions: all, events, activities = [], onActivi
   onAway?: (day: string) => void
 }) {
   const { plan, replacePlan, reloadPlan, toast, watchWeek } = useStore()
+  const life = useLifeActions()
   const long = fmtDay(day, { weekday: 'long', day: 'numeric', month: 'long' })
   const past = day < today
   const isToday = day === today
@@ -522,6 +528,9 @@ function DaySheet({ day, today, sessions: all, events, activities = [], onActivi
         )}
         {!past && onAway && !record && (
           <button className="btn secondary block" onClick={() => onAway(day)}><Trans>Away or busy</Trans></button>
+        )}
+        {isToday && life.on && !life.sick && (
+          <button className="btn secondary block" onClick={() => { void life.sayingSick(); onClose() }}><Trans>I'm sick</Trans></button>
         )}
       </div>
     </Sheet>

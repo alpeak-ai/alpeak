@@ -730,6 +730,20 @@ class PlannedEvent(Base):
         return self.date <= day <= max(self.end_date or self.date, self.date)
 
 
+class KeepStretch(Base):
+    """A busy stretch where the plan keeps what they've built (app/coach/life_stretch.py):
+    a few short workouts a week until they go back to full training."""
+
+    since: date_
+    #: Workouts a week it keeps (maintenance.keep_built.v1).
+    per_week: int = 2
+    #: The workouts it shortened, as they were before (session id -> prescriptions), so
+    #: going back to full training puts them back.
+    originals: dict[str, list[Prescription]] = Field(default_factory=dict)
+    #: The workouts it made rest days (session ids): they come back with full training.
+    dropped: list[str] = Field(default_factory=list)
+
+
 class Plan(Base):
     """The source of truth. Versioned + diffable: chat edits and auto-adaptations are
     applied as diffs that bump `version`; the calendar and Garmin sync render from this."""
@@ -751,6 +765,12 @@ class Plan(Base):
     # Weekdays (0 = Monday) the athlete said they're tired on: a session on one has a set
     # fewer per lift, kept when sessions move (app/coach/lighter_day.py).
     lighter_weekdays: list[int] = Field(default_factory=list)
+    # "I'm sick" since this day (app/coach/life_stretch.py): nothing is moved or asked
+    # until they're better. None: not sick.
+    sick_since: date_ | None = None
+    # A busy stretch keeping what they've built (app/coach/life_stretch.py). None: full
+    # training.
+    keep: KeepStretch | None = None
 
     def all_sessions(self) -> list[Session]:
         """The workouts (not the mobility sessions: `mobility_sessions`)."""

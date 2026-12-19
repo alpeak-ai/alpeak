@@ -214,6 +214,16 @@ export interface Plan {
   /** Commitments ahead the plan works around (sports, days off). */
   events?: PlannedEvent[]
   version: number
+  /** "I'm sick" since this day; null when not sick. */
+  sick_since?: string | null
+  /** A busy stretch keeping what they've built: a few short workouts a week. */
+  keep?: KeepStretch | null
+}
+
+export interface KeepStretch {
+  since: string
+  per_week: number
+  dropped?: string[]
 }
 
 export type EventIntensity = 'easy' | 'moderate' | 'hard'

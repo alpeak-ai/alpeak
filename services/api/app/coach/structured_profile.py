@@ -14,6 +14,7 @@ from collections.abc import Iterable
 from datetime import date
 from typing import Any
 
+from app import clock
 from app.coach import athlete_state, capability
 from app.models import (
     ProfileTrait,
@@ -158,7 +159,7 @@ def project(
 ) -> StructuredProfile:
     """The structured profile for this athlete, from what is known so far."""
     traits = list(traits)
-    today = today or date.today()
+    today = today or clock.today()
     pick = _Picker(user, traits)
     sp = StructuredProfile()
 

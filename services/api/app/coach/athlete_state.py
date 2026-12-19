@@ -25,6 +25,7 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 from typing import Any
 
+from app import clock
 from app.coach import safety
 from app.coach.chat_traits import clean_text
 from app.data.dedupe import effective_observations
@@ -638,7 +639,7 @@ def build(
 ) -> AthleteState:
     """The athlete's state today, from the observation store, the readiness check-in, the
     user model (soreness) and the plan."""
-    today = today or date.today()
+    today = today or clock.today()
     start = today - timedelta(days=RECENT_DAYS)
     observations = effective_observations(repo, ObservationQuery(
         user_id=user.user_id, start_day=today - timedelta(days=35), end_day=today,

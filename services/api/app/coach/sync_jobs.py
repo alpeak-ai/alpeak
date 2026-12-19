@@ -18,10 +18,10 @@ from __future__ import annotations
 import threading
 import uuid
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import datetime
 from typing import Any, Literal
 
-from app import i18n
+from app import clock, i18n
 from app.i18n import N_, _
 
 StageStatus = Literal["pending", "running", "done", "warning", "error", "skipped"]
@@ -76,7 +76,7 @@ class SyncJob:
     # The workouts this sync brought in, newest first (name, day, minutes, source), so
     # its sheet can say what came in, not only how many.
     activities: list[dict[str, Any]] = field(default_factory=list)
-    started_at: datetime = field(default_factory=lambda: datetime.now(UTC))
+    started_at: datetime = field(default_factory=lambda: clock.now())
     finished_at: datetime | None = None
     # The language its stages and messages are written in: the request's when someone
     # taps Sync, the person's saved one for the scheduled pull.
@@ -169,7 +169,7 @@ class SyncJob:
                     s.status = "error"
             self.state = "failed"
             self.error = message
-            self.finished_at = datetime.now(UTC)
+            self.finished_at = clock.now()
 
     def complete(self, summary: str) -> None:
         with self._lock:
@@ -183,7 +183,7 @@ class SyncJob:
                 s.status in ("warning", "error") for s in self.stages
             )
             self.state = "partial" if has_warnings else "succeeded"
-            self.finished_at = datetime.now(UTC)
+            self.finished_at = clock.now()
 
     @property
     def running(self) -> bool:

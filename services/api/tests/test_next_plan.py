@@ -3,10 +3,11 @@ at its check-ins and what they did."""
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import timedelta
 
 import pytest
 
+from app import clock
 from app.coach import next_plan, plan_service
 from app.data.exercise_db import get_catalog
 from app.data.repository import InMemoryRepository
@@ -14,7 +15,7 @@ from app.models import CheckIn, SessionStatus, UserModel
 from app.tenancy import conversation_key
 
 GEAR = ["barbell", "dumbbell", "cable", "machine", "body only"]
-TODAY = date.today()
+TODAY = clock.today()
 
 
 @pytest.fixture(scope="module")

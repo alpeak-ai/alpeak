@@ -12,6 +12,7 @@ import asyncio
 import time
 from datetime import UTC, date, datetime, timedelta
 
+from app import clock
 from app.data.exercise_db import get_catalog
 from app.data.observation import ObservationQuery
 from app.models import (
@@ -73,7 +74,7 @@ class TestPullFold:
         from app.coach.pull_sync import apply_activities
 
         plan = self._plan()
-        far = date.today() + timedelta(days=365)
+        far = clock.today() + timedelta(days=365)
         report = apply_activities(plan, [self._activity(far, ext="999")])
         assert report.matched_sessions == 0
         assert report.unmatched_activities == 1
@@ -207,7 +208,7 @@ def test_sqlite_readiness_roundtrip_and_upsert(tmp_path):
     from app.models.readiness import ReadinessEntry
 
     repo = SqliteRepository(str(tmp_path / "t.db"))
-    today = date.today()
+    today = clock.today()
     e = repo.save_readiness(ReadinessEntry(user_id=SINGLE_USER_ID, day=today, sleep=4, energy=3))
     assert repo.get_readiness(SINGLE_USER_ID, today.isoformat()) == e
     repo.save_readiness(ReadinessEntry(user_id=SINGLE_USER_ID, day=today, sleep=5, note="better"))
@@ -239,7 +240,7 @@ def test_scheduler_first_pull_analyzes_and_builds_profile(client):  # noqa: F811
     from app.scheduler import BackgroundScheduler
 
     cont = get_container()
-    old = date.today() - timedelta(days=60)
+    old = clock.today() - timedelta(days=60)
     upload(client, workouts=[workout(old + timedelta(days=i * 2), f"old-{i}") for i in range(12)])
 
     BackgroundScheduler(cont)._run_daily_pull()
@@ -270,7 +271,7 @@ def test_scheduler_pull_never_blocks_the_event_loop(client, monkeypatch):  # noq
     monkeypatch.setattr(scheduler, "_PULL_HOUR", 0)
 
     cont = get_container()
-    upload(client, workouts=[workout(date.today() - timedelta(days=1), "w-1")])
+    upload(client, workouts=[workout(clock.today() - timedelta(days=1), "w-1")])
     started: list[float] = []
 
     class SlowStore(PhoneHealthProvider):

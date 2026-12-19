@@ -4,8 +4,9 @@ exercised by the live scenarios (tag life_days)."""
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import timedelta
 
+from app import clock
 from app.coach import days, week_writer
 from app.coach.week_writer import WriterDay, WriterOut, WriterWorkout
 from app.data.exercise_db import fits
@@ -14,7 +15,7 @@ from tests.test_planned_events import _api_plan, catalog, client  # noqa: F401  
 
 
 def _window(plan):
-    today = date.today()
+    today = clock.today()
     first = today - timedelta(days=today.weekday())
     last = first + timedelta(days=7 * week_writer.WEEKS - 1)
     return today, first, last, week_writer._pool(plan, first, last, today)
@@ -118,7 +119,7 @@ def test_the_switch_is_off_without_a_working_model(client):  # noqa: F811
 
 
 def test_a_sport_day_is_its_own_event_with_the_sports_muscles():
-    today = date.today()
+    today = clock.today()
     first = today - timedelta(days=today.weekday())
     last = first + timedelta(days=27)
     wed = first + timedelta(days=9)
@@ -159,7 +160,7 @@ def test_weeks_that_break_a_rule_are_never_saved(client):  # noqa: F811
 
 
 def test_a_stretch_is_every_day_from_its_first_to_its_last():
-    today = date.today()
+    today = clock.today()
     first = today - timedelta(days=today.weekday())
     last = first + timedelta(days=27)
     sat = first + timedelta(days=5)
@@ -174,7 +175,7 @@ def test_a_stretch_is_every_day_from_its_first_to_its_last():
 def test_a_day_named_inside_a_stretch_is_that_day_whatever_the_order():
     """A travel day off on a trip's first day: the day off holds, the trip keeps the rest,
     whether the answer lists the day before or after the trip."""
-    today = date.today()
+    today = clock.today()
     first = today - timedelta(days=today.weekday())
     last = first + timedelta(days=27)
     sat = first + timedelta(days=5)
@@ -193,7 +194,7 @@ def test_what_they_will_have_on_their_days_goes_to_the_writer_unasked():
     from app.coach.tools import _is_about_days
     from app.models import Plan
 
-    plan = Plan(user_id="u", title="p", start_date=date.today(), weeks=[])
+    plan = Plan(user_id="u", title="p", start_date=clock.today(), weeks=[])
     for said in ("Actually I can train on Friday, but only with resistance bands.",
                  "wait i have a pair of light dumbbells out there. can you redo it with those"):
         assert _is_about_days(said, plan, writer=True)

@@ -21,6 +21,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
+from app import clock
 from app.data.repository import Repository
 from app.models import LastUse
 from app.tenancy import runs_own_server
@@ -47,7 +48,7 @@ def touch(repo: Repository, user_id: str, path: str, now: datetime | None = None
     their first after a month or more away."""
     if not counts_as_use(path):
         return False
-    now = now or datetime.now(UTC)
+    now = now or clock.now()
     last = repo.get_last_use(user_id)
     if last is not None and now - _aware(last.at) < _WRITE_EVERY:
         return False
@@ -75,7 +76,7 @@ def is_idle(repo: Repository, user_id: str, now: datetime | None = None) -> bool
     last = last_used(repo, user_id)
     if last is None:
         return False
-    now = now or datetime.now(UTC)
+    now = now or clock.now()
     return now - last >= timedelta(days=IDLE_DAYS)
 
 

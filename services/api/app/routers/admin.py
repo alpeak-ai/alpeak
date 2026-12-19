@@ -23,6 +23,8 @@ tier, role and spend. Admins only (`require_admin`, app.roles).
 * GET /admin/feedback — what people answered to "How do you like Alpeak?" (app.coach.feedback),
   newest first, with who said it.
 * GET /admin/use — how the app is used, as totals only (app.coach.app_use).
+* GET /admin/versions — what runs where: the server's release and the newest one, the
+  newest phone build and the App Store's version, and the apps people run (app.versions).
 * GET/POST /admin/test-accounts, DELETE /admin/test-accounts/{email} — throwaway test
   accounts (store reviewers, testers): an address that signs in with a fixed code, no
   email, on the free trial (app.coach.throwaway). DELETE also deletes the account if it signed in.
@@ -33,14 +35,15 @@ tier, role and spend. Admins only (`require_admin`, app.roles).
 
 from __future__ import annotations
 
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from app import roles
+from app import clock, mail, roles, versions
 from app.auth import require_admin
 from app.coach import access, allowance, app_use, came_from, red_flags, test_member, use_clock
+from app.config import get_settings
 from app.container import get_container
 from app.entitlements import Entitlement as E
 from app.entitlements import free
@@ -50,6 +53,7 @@ from app.models import (
     AllowanceConfig,
     JoinConfig,
     JoinMode,
+    MailKind,
     Role,
     Tier,
     utcnow,
@@ -115,7 +119,7 @@ def put_allowance(body: AllowanceConfigIn,
 
 def _config_out(c) -> AllowanceConfigOut:
     cfg = allowance.config(c.repo, c.settings)
-    month = allowance.month_key(datetime.now(UTC))
+    month = allowance.month_key(clock.now())
     spend = c.repo.month_spend_by_user(month)
     return AllowanceConfigOut(
         **cfg.model_dump(include=set(AllowanceConfigIn.model_fields)),
@@ -123,6 +127,12 @@ def _config_out(c) -> AllowanceConfigOut:
         members_spent_usd=round(sum(v for u, v in spend.items()
                                   if not allowance.is_included(c.repo, u)), 6),
     )
+
+
+class SentMailOut(BaseModel):
+    kind: MailKind
+    at: datetime
+    sent: bool = True  # False: the mail server refused it
 
 
 class MemberOut(BaseModel):
@@ -145,6 +155,8 @@ class MemberOut(BaseModel):
     access: Access = Access.active  # waiting = signed in, not let in yet
     role: Role = Role.member
     is_you: bool = False  # the admin looking (Delete account is in their own Settings)
+    # Every email the app sent them, newest first (app.mail): kind and when, no words.
+    emails: list[SentMailOut] = []
 
 
 @router.get("/admin/members", response_model=list[MemberOut])
@@ -153,7 +165,7 @@ def members(admin: str = Depends(require_admin)) -> list[MemberOut]:
 
 
 def _members(c, me: str | None = None) -> list[MemberOut]:
-    now = datetime.now(UTC)
+    now = clock.now()
     spend = c.repo.month_spend_by_user(allowance.month_key(now))
     seen: dict[str, MemberOut] = {}
     for acct in c.repo.list_accounts():
@@ -161,6 +173,7 @@ def _members(c, me: str | None = None) -> list[MemberOut]:
                 or test_member.is_test_account(acct)):
             continue
         m = allowance.membership_for(c.repo, acct.user_id, c.settings, now)
+        user = c.repo.get_user_model(acct.user_id)
         st = allowance.status(c.repo, acct.user_id, c.settings, now)
         seen[acct.user_id] = MemberOut(
             user_id=acct.user_id, email=acct.email, display_name=acct.display_name,
@@ -170,11 +183,12 @@ def _members(c, me: str | None = None) -> list[MemberOut]:
             created_at=acct.created_at, last_seen_at=acct.last_seen_at,
             last_used_at=use_clock.last_used(c.repo, acct.user_id),
             blocked=acct.blocked_at is not None,
-            safety_flags=sorted(k for k in c.repo.get_user_model(acct.user_id).safety_flags
-                                if k in red_flags.HOLDS),
+            safety_flags=sorted(k for k in user.safety_flags if k in red_flags.HOLDS),
             access=Access.active if access.is_active(c.repo, acct.user_id) else Access.waiting,
             role=roles.role_of(acct.user_id, c.repo),
             is_you=acct.user_id == me,
+            emails=[SentMailOut(kind=e.kind, at=e.at, sent=e.sent) for e in
+                    mail.history(user, c.repo.get_sent_mails(acct.user_id))],
         )
     return list(seen.values())
 
@@ -306,7 +320,7 @@ def _join_out(c) -> JoinConfigOut:
                          max_members=cfg.max_members,
                          waiting=len(access.waiting_users(c.repo)),
                          members=access.member_count(c.repo),
-                         let_in_today=access.let_in_today(c.repo, datetime.now(UTC)),
+                         let_in_today=access.let_in_today(c.repo, clock.now()),
                          mail=mail.enabled(c.settings), gifts=cfg.gifts)
 
 
@@ -550,3 +564,49 @@ def delete_test_account(email: str, admin: str = Depends(require_admin)) -> dict
     allowance.CEILING.clear()
     record(c, admin, "test_account_deleted")
     return {"status": "deleted"}
+
+
+class AppGroupOut(BaseModel):
+    platform: str  # web / ios / android
+    app_version: str | None  # the store app's own version (phone app only)
+    bundle_version: str  # the screens it runs
+    people: int
+    last_seen: datetime
+    state: str  # current / updating / store / blocked / unknown (app.versions.app_state)
+
+
+class VersionsOut(BaseModel):
+    server: str  # the release this server runs
+    latest_release: str | None  # the newest release on GitHub (None: not read)
+    latest_release_at: datetime | None
+    phone_build: str | None  # the newest app-v tag: sent to TestFlight + Play internal testing
+    app_store: str | None  # the version live on the App Store (None: none, or not read)
+    live_update: str | None  # the screens the phone apps are offered as a live update
+    oldest_app: str | None  # older store apps must update from the store
+    looked_up: bool  # False: this server doesn't read GitHub / the stores (tests, previews)
+    apps: list[AppGroupOut]
+    active_days: int
+
+
+@router.get("/admin/versions", response_model=VersionsOut)
+def versions_overview(_: str = Depends(require_admin)) -> VersionsOut:
+    from app.version import app_version
+
+    s = get_settings()
+    server = app_version()
+    facts = versions.outside_facts(s.public_url) if s.is_production else {}
+    release = facts.get("release") or {}
+    manifest = facts.get("live_update")
+    return VersionsOut(
+        server=server,
+        latest_release=release.get("version"),
+        latest_release_at=release.get("at"),
+        phone_build=facts.get("phone_build"),
+        app_store=facts.get("app_store"),
+        live_update=(manifest or {}).get("version"),
+        oldest_app=(manifest or {}).get("oldestApp") or None,
+        looked_up=s.is_production,
+        apps=[AppGroupOut(**g) for g in versions.app_groups(
+            get_container().repo.list_app_clients(), server, manifest)],
+        active_days=versions.ACTIVE_DAYS,
+    )

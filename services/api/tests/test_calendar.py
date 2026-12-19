@@ -15,6 +15,7 @@ from datetime import date, datetime, timedelta
 
 import pytest
 
+from app import clock
 from app.models import (
     Actual,
     Block,
@@ -91,7 +92,7 @@ class TestCalendarDataTransformation:
 
     def test_calendar_identifies_today_session(self):
         """Calendar should correctly identify today's session."""
-        today = date.today()
+        today = clock.today()
 
         session_today = Session(
             id=new_id(),
@@ -129,7 +130,7 @@ class TestCalendarDataTransformation:
 
     def test_calendar_identifies_upcoming_sessions(self):
         """Calendar should correctly identify upcoming sessions."""
-        today = date.today()
+        today = clock.today()
 
         session_past = Session(
             id=new_id(),
@@ -179,7 +180,7 @@ class TestCalendarDataTransformation:
 
     def test_calendar_identifies_next_session(self):
         """Calendar should correctly identify the next session."""
-        today = date.today()
+        today = clock.today()
 
         session_past = Session(
             id=new_id(),
@@ -568,7 +569,7 @@ class TestCalendarEdgeCases:
 
     def test_plan_with_future_dates(self):
         """Calendar should handle sessions with future dates."""
-        today = date.today()
+        today = clock.today()
         future_date = today.replace(year=today.year + 1)
 
         session = Session(
@@ -591,7 +592,7 @@ class TestCalendarEdgeCases:
 
     def test_plan_with_past_dates(self):
         """Calendar should handle sessions with past dates."""
-        today = date.today()
+        today = clock.today()
         past_date = today.replace(year=today.year - 1)
 
         session = Session(

@@ -2,6 +2,7 @@ import { defineConfig, loadEnv } from 'vite'
 import babel from '@rolldown/plugin-babel'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { nativeShell } from './scripts/native-inputs.mjs'
@@ -23,6 +24,22 @@ function securityHeaders(apiUrl: string): Record<string, string> {
   }
   if (!headers['Content-Security-Policy']) throw new Error('nginx/security-headers.conf: no Content-Security-Policy found')
   return headers
+}
+
+/** The compiled text catalogs (src/locales/<lang>/messages.ts) are made from the .po files
+ *  at build time and never committed: two pull requests that change text would otherwise
+ *  always clash on them. Every build and the dev server compile them first (and again
+ *  when a .po file changes); `npm run typecheck` / `build` do too, before tsc. */
+function compileCatalogs() {
+  const compile = () => execFileSync(fileURLToPath(new URL('./node_modules/.bin/lingui', import.meta.url)),
+    ['compile', '--typescript'], { cwd: fileURLToPath(new URL('.', import.meta.url)), stdio: 'ignore' })
+  return {
+    name: 'compile-text-catalogs',
+    buildStart: compile,
+    configureServer(server: { watcher: { on: (event: string, cb: (file: string) => void) => void } }) {
+      server.watcher.on('change', (file) => { if (file.endsWith('.po')) compile() })
+    },
+  }
 }
 
 /** The store app has no server to send headers, so its page carries the policy itself:
@@ -66,6 +83,7 @@ export default defineConfig(({ mode }) => {
       __NATIVE_SHELL__: JSON.stringify(native ? nativeShell() : ''),
     },
     plugins: [
+      compileCatalogs(),
       // Lingui's macros (`t\`…\``, `<Trans>`) turn the English in the code into catalog
       // lookups (src/i18n).
       babel({ plugins: ['@lingui/babel-plugin-lingui-macro'] }),

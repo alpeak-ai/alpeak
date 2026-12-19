@@ -11,6 +11,8 @@ from datetime import date, datetime, timedelta
 import pytest
 from fastapi.testclient import TestClient
 
+from app import clock
+
 STORE = "health_connect"
 
 BASE_ENV = {
@@ -60,7 +62,7 @@ def night(day: date, *, hrv: float = 45.0, rhr: int = 52, sleep: float = 7.5) ->
 
 def nights(days: int, *, end: date | None = None) -> list[dict]:
     """A reading for each of the last `days` days up to `end` (today)."""
-    end = end or date.today()
+    end = end or clock.today()
     return [night(end - timedelta(days=i)) for i in range(days)]
 
 

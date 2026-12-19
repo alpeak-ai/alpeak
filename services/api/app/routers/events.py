@@ -16,7 +16,7 @@ from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from app import i18n
+from app import clock, i18n
 from app.auth import get_user_id, plan_not_on_hold
 from app.coach import away, change_commit, event_service, events, week_jobs, week_writer
 from app.coach.schemas import AdaptPreviewOut, PlannedEventIn, PlannedEventOut
@@ -73,7 +73,7 @@ def add_event(plan_id: str, req: PlannedEventIn, user_id: str = Depends(get_user
     """Save an event and return the ways to fit the plan around it."""
     c = get_container()
     plan = _plan(plan_id, user_id)
-    today = date.today()
+    today = clock.today()
     try:
         event = events.make_event(
             activity=req.activity, iso=req.date.isoformat(),

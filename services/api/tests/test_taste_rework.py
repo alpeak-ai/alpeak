@@ -5,11 +5,11 @@ workouts still to do toward what they like, leaves done ones alone, and Undo put
 from __future__ import annotations
 
 import os
-from datetime import date
 
 import pytest
 from fastapi.testclient import TestClient
 
+from app import clock
 from app.models import SINGLE_USER_ID
 
 BASE_ENV = {
@@ -64,13 +64,13 @@ def _plan(client):
     user.days_per_week = 3
     user.goals = ["strength"]
     c.repo.save_user_model(user)
-    return plan_service.create_plan(c.repo, c.catalog, user, start=date.today())
+    return plan_service.create_plan(c.repo, c.catalog, user, start=clock.today())
 
 
 def _upcoming_gear(plan) -> list[str]:
     c = _container()
     return [c.catalog.get(p.exercise_id).equipment for s in plan.all_sessions()
-            if s.date >= date.today() for p in s.prescriptions if c.catalog.get(p.exercise_id)]
+            if s.date >= clock.today() for p in s.prescriptions if c.catalog.get(p.exercise_id)]
 
 
 def test_saving_a_like_changes_nothing_until_the_athlete_chooses(client):
@@ -110,7 +110,7 @@ def test_a_disliked_exercise_leaves_every_workout_still_to_do(client):
     _declare(client, "avoided_exercises", [target.name])
     assert client.post(f"/plans/{plan.id}/taste-rework").status_code == 200
     after = c.repo.get_plan(plan.id)
-    left = [p.exercise_id for s in after.all_sessions() if s.date >= date.today()
+    left = [p.exercise_id for s in after.all_sessions() if s.date >= clock.today()
             for p in s.prescriptions]
     assert target.id not in left
 

@@ -11,12 +11,12 @@ comeback email waits (app/coach/comeback_mail.py).
 from __future__ import annotations
 
 import logging
-from datetime import UTC, date, datetime, timedelta
+from datetime import date, datetime, timedelta
 
-from app import i18n, i18n_content, mail
+from app import clock, i18n, i18n_content, mail
 from app.config import Settings
 from app.data.repository import Repository
-from app.models import Plan, Session, SessionStatus, UserModel
+from app.models import MailKind, Plan, Session, SessionStatus, UserModel
 
 logger = logging.getLogger(__name__)
 
@@ -27,7 +27,7 @@ MAX_DAYS_AHEAD = 60
 def parse(values: list[str], today: date | None = None) -> date | None:
     """The start day from the setup answer (an ISO date), or None for "as soon as my days
     allow", a day in the past or one too far ahead."""
-    today = today or date.today()
+    today = today or clock.today()
     if not values:
         return None
     try:
@@ -88,7 +88,7 @@ def send_eve_note(settings: Settings, repo: Repository, user: UserModel, plan: P
     from app.coach import red_flags
     from app.coach.feed import post_assistant_message
 
-    today = today or date.today()
+    today = today or clock.today()
     if not eve_note_due(user, plan, today) or red_flags.plan_pause(user) is not None:
         return False
     with i18n.use(user.locale):
@@ -96,7 +96,7 @@ def send_eve_note(settings: Settings, repo: Repository, user: UserModel, plan: P
         footer = i18n._("You're getting this email because you train with Alpeak. To stop "
                         "these emails, turn off Emails from your coach in Settings.")
     post_assistant_message(repo, line, user_id=user.user_id)
-    user.first_workout_note_at = now or datetime.now(UTC)
+    user.first_workout_note_at = now or clock.now()
     repo.save_user_model(user)
     if user.coach_emails and mail.enabled(settings):
         from app.coach.join_mail import _email_of
@@ -105,7 +105,7 @@ def send_eve_note(settings: Settings, repo: Repository, user: UserModel, plan: P
         if to is not None:
             body = "\n\n".join([line, settings.public_url.rstrip("/") + "/", footer])
             try:
-                mail.send(settings, to, subject, body)
+                mail.send(settings, to, subject, body, kind=MailKind.first_workout, repo=repo)
             except mail.MailError as exc:
                 logger.warning("the first-workout email could not be sent: %s", exc)
     return True

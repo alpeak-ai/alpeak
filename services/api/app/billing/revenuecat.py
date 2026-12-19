@@ -36,6 +36,7 @@ import logging
 from datetime import UTC, datetime
 from typing import Any
 
+from app import clock
 from app.billing import OFFERS, BillingUpdate, UpdateKind
 from app.config import Settings
 from app.models import SubscriptionState
@@ -138,7 +139,7 @@ def parse(body: dict[str, Any], now: datetime | None = None) -> BillingUpdate | 
     elif etype == "CANCELLATION":
         state = SubscriptionState.cancelled
         if event.get("cancel_reason") in _REFUND_REASONS:
-            period_end = occurred or now or datetime.now(UTC)
+            period_end = occurred or now or clock.now()
     elif etype == "EXPIRATION":
         state = SubscriptionState.cancelled
     else:

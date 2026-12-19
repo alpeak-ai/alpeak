@@ -2,11 +2,11 @@
  *  labels), so a restyled screen still passes and a renamed button fails loudly. */
 import { test as base, expect, type Locator, type Page } from '@playwright/test'
 
-import { API_URL } from './env'
+import { API_URL, DAY_SHIFT_MS, TODAY } from './env'
 
 /** Every test starts as a brand-new athlete: the account is wiped through the app's own
  *  endpoint (the same one Settings → Developer uses), not by touching the database. */
-export const test = base.extend<{ fresh: void; csp: { allowBlocked: () => void } }>({
+export const test = base.extend<{ sameDay: void; fresh: void; csp: { allowBlocked: () => void } }>({
   /** The web build is served with the production security headers (vite.config.ts reads
    *  nginx/security-headers.conf), so anything the Content-Security-Policy blocks fails the
    *  test that hit it instead of breaking the app in production. */
@@ -20,6 +20,15 @@ export const test = base.extend<{ fresh: void; csp: { allowBlocked: () => void }
       // A test that injects a script on purpose expects it to be blocked.
       await use({ allowBlocked: () => { allowed = true } })
       if (!allowed) expect(blocked, 'blocked by the Content-Security-Policy').toEqual([])
+    },
+    { auto: true },
+  ],
+  /** The browser's today is the API's (env.ts TODAY): same time of day, moved by whole days.
+   *  A test that needs another moment sets it itself (page.clock.setFixedTime). */
+  sameDay: [
+    async ({ page }, use) => {
+      if (DAY_SHIFT_MS) await page.clock.setSystemTime(new Date(Date.now() + DAY_SHIFT_MS))
+      await use()
     },
     { auto: true },
   ],
@@ -198,4 +207,18 @@ export async function startWorkout(page: Page): Promise<void> {
   await expect(warm.or(page.getByTestId('live-workout')).or(page.getByTestId('live-lighter'))).toBeVisible()
   if (await warm.isVisible()) await warm.getByRole('button', { name: 'Skip warm-up' }).click()
   await skipLighter(page)
+}
+
+/** The plan's first workout is today (TODAY), for a test that starts or shows today's
+ *  workout: a plan built on a Sunday starts on Monday, so on a Sunday it is moved here. */
+export async function workoutToday(page: Page): Promise<void> {
+  type Weeks = { weeks: { sessions: { id: string; date: string }[] }[] }
+  const plan = (await (await page.request.get(`${API_URL}/plans`)).json()).at(-1)
+  const sessions = plan.blocks.flatMap((b: Weeks) => b.weeks.flatMap((w) => w.sessions))
+    .sort((a: { date: string }, b: { date: string }) => a.date.localeCompare(b.date))
+  if (sessions[0].date === TODAY) return
+  const res = await page.request.post(`${API_URL}/plans/${plan.id}/sessions/${sessions[0].id}/move`,
+    { data: { new_date: TODAY, anyway: true } })
+  expect(res.ok(), `moving the first workout to today: ${res.status()}`).toBeTruthy()
+  await page.reload()
 }

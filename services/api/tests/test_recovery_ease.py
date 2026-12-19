@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from datetime import UTC, date, datetime, timedelta
 
-from app import features, i18n
+from app import clock, features, i18n
 from app.coach import change_commit, check_ins, readiness_ease, recovery_ease
 from app.container import get_container
 from app.models import Observation, ObservationKind, SessionStatus
@@ -37,7 +37,7 @@ def _health(cont, day: date, metric: str, value: float, source: str = "health_co
 def _workout_day(plan):
     """The next planned workout with lifts in it, and its day (the test's "today")."""
     s = next(s for s in sorted(plan.all_sessions(), key=lambda s: s.date)
-             if s.date >= date.today() and s.status == SessionStatus.planned and s.prescriptions)
+             if s.date >= clock.today() and s.status == SessionStatus.planned and s.prescriptions)
     return s, s.date
 
 
@@ -130,7 +130,7 @@ def test_low_recovery_without_sleep_reads_as_not_fully_recovered(client):  # noq
 def test_the_check_in_gets_last_nights_sleep_as_stars(client):  # noqa: F811
     cont = get_container()
     _on(cont)
-    _health(cont, date.today(), "sleep_hours", 6.5)
+    _health(cont, clock.today(), "sleep_hours", 6.5)
     assert client.get("/readiness/synced").json() == {"sleep_hours": 6.5, "sleep_stars": 3}
     assert [recovery_ease.sleep_stars(h) for h in (4.5, 5.0, 6.2, 7.5, 8.0, 9.5)] == [1, 2, 3, 4, 5, 5]
 
@@ -139,7 +139,7 @@ def test_the_low_recovery_check_in_waits_for_a_lasting_streak_when_on(client):  
     cont = get_container()
     plan = _plan(cont)
     user = cont.repo.get_user_model(U)
-    today = date.today()
+    today = clock.today()
     for back in range(3):  # three short nights in a row
         _health(cont, today - timedelta(days=back), "sleep_hours", 4.5)
     _on(cont, "off")

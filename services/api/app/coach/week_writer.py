@@ -31,7 +31,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from app import i18n
+from app import clock, i18n
 from app.coach import adaptation, away, days, events, reply_language, rescheduler, safety
 from app.data.exercise_db import ExerciseCatalog
 from app.data.repository import Repository
@@ -188,7 +188,7 @@ def write(repo: Repository, catalog: ExerciseCatalog, gateway, plan: Plan, said:
     Raises WriterGaveUp / LLMNotConfiguredError / PlanVersionConflict."""
     from app.coach import plan_service
 
-    today = today or date.today()
+    today = today or clock.today()
     add, drop = list(add or []), set(drop or ())
     gone = [e for e in plan.events if e.id in drop]
     if add or drop:
@@ -600,7 +600,7 @@ def _events(out: WriterOut, first: date, last: date, plan: Plan | None = None
             try:
                 ev = events.make_event(activity=x.label.strip() or "sport", iso=a.isoformat(),
                                        intensity=x.intensity, minutes=x.minutes,
-                                       today=min(a, date.today()))
+                                       today=min(a, clock.today()))
             except events.EventError:
                 continue
             out_events.append(ev.model_copy(update={"note": "written"}))

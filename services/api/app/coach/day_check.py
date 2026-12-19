@@ -19,6 +19,7 @@ import re
 import unicodedata
 from datetime import date
 
+from app import clock
 from app.coach import ad_hoc
 from app.models import DiffOpType, Plan, PlanDiff
 
@@ -129,7 +130,7 @@ def keep_to_named(message: str | None, diff: PlanDiff, plan: Plan, context: dict
     instead of refusing so the coach can't loop on it."""
     if not _checked(diff):
         return None
-    today = date.fromisoformat(context.get("today") or date.today().isoformat())
+    today = date.fromisoformat(context.get("today") or clock.today().isoformat())
     named, words = _scope(message, earlier, today)
     edited = _edited(diff, plan)
     if not named or not edited & named or _EVERY.search(_fold(words)):
@@ -152,7 +153,7 @@ def wrong_day(message: str | None, diff: PlanDiff, plan: Plan, context: dict,
     named (or also other days), else None."""
     if not _checked(diff):
         return None
-    today = date.fromisoformat(context.get("today") or date.today().isoformat())
+    today = date.fromisoformat(context.get("today") or clock.today().isoformat())
     named, _ = _scope(message, earlier, today)
     if not named:
         return None

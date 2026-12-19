@@ -9,11 +9,11 @@ iCalendar (CRLF, folded lines). No mocks: real API, real repository.
 from __future__ import annotations
 
 import os
-from datetime import date
 
 import pytest
 from fastapi.testclient import TestClient
 
+from app import clock
 from app.models import SINGLE_USER_ID, ProfileTrait, SessionStatus, TraitSource, UserModel
 from app.models.user import ExperienceLevel
 
@@ -59,7 +59,7 @@ def _plan(locale: str | None = None):
                      session_minutes=45, equipment=["barbell", "dumbbell"],
                      constraints_asked=True, locale=locale)
     cont.repo.save_user_model(user)
-    plan = generate_plan(user, cont.catalog, weeks=4, start=date.today())
+    plan = generate_plan(user, cont.catalog, weeks=4, start=clock.today())
     cont.repo.save_plan(plan)
     return cont, plan
 

@@ -15,6 +15,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
+from app import clock
 from app.models import Actual, Exercise, Plan, Prescription, Session, SessionStatus, utcnow
 
 
@@ -183,12 +184,11 @@ def correct_logged_exercise(
 
     The session is marked done. Only today's or a past session can be corrected. Raises
     LogError on an unknown session/slot, a future session, or nothing to change."""
-    from datetime import date
 
     session = find_session(plan, session_id)
     if session is None:
         raise LogError(f"session {session_id!r} not in plan {plan.id!r}")
-    if session.date > (today or date.today()) and session.status != SessionStatus.done:
+    if session.date > (today or clock.today()) and session.status != SessionStatus.done:
         raise LogError("that session is still ahead: change it with propose_plan_change")
     if done_instead is None and not actuals and not not_done:
         raise LogError("nothing to correct: give done_instead, numbers, or not_done")

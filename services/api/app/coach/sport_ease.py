@@ -16,7 +16,7 @@ import logging
 from datetime import date, timedelta
 from typing import TYPE_CHECKING
 
-from app import i18n, rulebook
+from app import clock, i18n, rulebook
 from app.coach import pending_proposal, plan_service
 from app.coach.athlete_state import sport_muscles
 from app.coach.chat_traits import clean_text
@@ -58,7 +58,7 @@ def ease_after(c: Container, user_id: str, activities: list[ActivitySummary], *,
                today: date | None = None) -> list[str]:
     """Ease the next workout after each new off-plan session that loaded its muscles.
     Returns the plain notes of what changed (empty when nothing did)."""
-    today = today or date.today()
+    today = today or clock.today()
     rule = rulebook.get().rule(RULE)
     min_minutes = float(rule.then["min_minutes"])
     long_minutes = float(rule.then["fewer_sets_from_minutes"])

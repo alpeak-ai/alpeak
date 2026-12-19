@@ -12,7 +12,7 @@ import logging
 from dataclasses import dataclass, field
 from datetime import date
 
-from app import i18n
+from app import clock, i18n
 from app.coach import away, days, events, plan_service, rescheduler
 from app.coach.schemas import AdaptPreviewOut, RescheduleOptionOut
 from app.data.exercise_db import ExerciseCatalog
@@ -51,7 +51,7 @@ def record(repo: Repository, catalog: ExerciseCatalog, plan_id: str, event: Plan
     PlanNotFoundError / PlanVersionConflict."""
     from app.models import LoopType, PlanDiff
 
-    today = today or date.today()
+    today = today or clock.today()
     added: list[PlannedEvent] = []
     replaced: list[str] = []
     kept: list[PlannedEvent] = []
@@ -112,7 +112,7 @@ def write_days(repo: Repository, catalog: ExerciseCatalog, gateway, turns, user_
     try:
         with turns.turn(user_id):
             w = week_writer.write(repo, catalog, gateway, plan, said,
-                                  today=today or date.today(), through=through, add=add,
+                                  today=today or clock.today(), through=through, add=add,
                                   drop=drop)
     except week_writer.WriterGaveUp as exc:
         logger.warning("week writer gave up, week left as it was: %s", exc)
@@ -199,7 +199,7 @@ def fit_now(repo: Repository, catalog: ExerciseCatalog, user_id: str, plan: Plan
     cleared its days)."""
     from app.coach import change_commit
 
-    today = today or date.today()
+    today = today or clock.today()
     plan, r = options(repo, catalog, plan, event, today=today)
     preview = preview_out(plan, r)
     if preview.ops:
@@ -235,7 +235,7 @@ def options(repo: Repository, catalog: ExerciseCatalog, plan: Plan, event: Plann
     fitted = days.fit(repo, catalog, plan, event, today=today)
     if fitted.originals:
         plan = _keep_originals(repo, plan.id, fitted.originals)
-    return plan, clear_days_off(plan, fitted.reschedule, catalog, today or date.today())
+    return plan, clear_days_off(plan, fitted.reschedule, catalog, today or clock.today())
 
 
 def _refresh_muscles(repo: Repository, plan_id: str) -> Plan:

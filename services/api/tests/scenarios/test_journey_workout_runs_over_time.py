@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from datetime import date
 
+from app import clock
 from app.coach import quick_replies, session_length
 from app.coach.schemas import AdaptPreviewOut
 from app.coach.tools import for_model
@@ -32,7 +33,7 @@ def _setup(s: Scenario, minutes: int | None = 30) -> tuple[dict, dict]:
     s.connect_garmin()
     s.declare_intake(session_minutes=minutes)
     plan = s.build_plan()
-    upcoming = [x for x in s.sessions(plan) if x["date"] >= date.today().isoformat()]
+    upcoming = [x for x in s.sessions(plan) if x["date"] >= clock.today().isoformat()]
     return plan, upcoming[0]
 
 

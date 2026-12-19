@@ -38,7 +38,7 @@ import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
-from app import i18n
+from app import clock, i18n
 from app.auth import require_admin
 from app.config import get_settings
 from app.container import get_container
@@ -169,7 +169,7 @@ def join(body: WaitlistIn, request: Request) -> WaitlistOut:
     with _join_lock:  # check and add together, so a parallel burst can't pass the cap
         entries = repo.list_waitlist()
         # Room first: at a cap everyone gets the same 503, so it can't tell who's listed.
-        if not _has_room(entries, datetime.now(UTC)):
+        if not _has_room(entries, clock.now()):
             logger.warning("waitlist: refusing sign-ups, the list is at its limit")
             raise HTTPException(status_code=503, detail=FULL)
         if any(e.email == email for e in entries):
@@ -280,7 +280,7 @@ def invite(body: WaitlistInviteIn, admin: str = Depends(require_admin)) -> Waitl
                 failed += 1
                 continue
             emailed += 1
-        entry.invited_at = datetime.now(UTC)
+        entry.invited_at = clock.now()
         c.repo.save_waitlist_entry(entry)
         invited += 1
     record(c, admin, "waitlist_invited", str(invited))
@@ -344,7 +344,7 @@ def forget_remote(email: str) -> bool:
 
 def prune_old(repo, now: datetime | None = None) -> int:
     """Drop sign-ups older than `MAX_AGE`. Returns how many went."""
-    now = now or datetime.now(UTC)
+    now = now or clock.now()
     old = [e for e in repo.list_waitlist() if now - _aware(e.created_at) > MAX_AGE]
     return sum(1 for e in old if repo.delete_waitlist_entry(e.email))
 

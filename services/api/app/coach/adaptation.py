@@ -29,7 +29,7 @@ from typing import TYPE_CHECKING, Any
 
 from pydantic import BaseModel, Field, field_validator
 
-from app import i18n, i18n_content
+from app import clock, i18n, i18n_content
 from app.coach import capability, change_log, red_flags, reply_language, rest, safety, session_edit
 from app.coach.long_loop import LongLoopEngine
 from app.coach.planner import is_expert_level
@@ -359,7 +359,7 @@ def target_sessions(
     planned = [s for s in plan.all_sessions() if s.status == SessionStatus.planned]
     if not planned:
         return []
-    today = on or utcnow().date()
+    today = on or clock.today()
 
     # Explicit weekday, e.g. "on wednesday" → the next planned session on that weekday.
     for word, wd in _WEEKDAYS.items():
@@ -403,7 +403,7 @@ def target_sessions(
 
 def _todays_session(plan: Plan, on=None) -> Session | None:
     """The next upcoming (or today's) planned session — the target of a short-loop edit."""
-    today = on or utcnow().date()
+    today = on or clock.today()
     upcoming = [
         s for s in plan.all_sessions()
         if s.status == SessionStatus.planned and s.date >= today
@@ -637,7 +637,7 @@ def short_loop_context(
     date, weekday and week index) and each prescription by id, annotated with the exercise
     metadata the model needs to reason about swaps and soreness. Returns None if there's
     nothing planned."""
-    today = on or utcnow().date()
+    today = on or clock.today()
     
     # If today is a rest day and the user wants to train, offer to move tomorrow's session
     # to today. This is handled implicitly by the LLM understanding the date.
@@ -753,7 +753,7 @@ def _resolve_short_loop(
     from app.coach import ad_hoc
 
     notes = notes if notes is not None else []
-    today = today or utcnow().date()
+    today = today or clock.today()
     # Every op builds on the ones before it within one proposal (two extra days in a week,
     # a swap then a new exercise on the same session).
     scratch = plan.model_copy(deep=True)
@@ -1365,7 +1365,7 @@ def propose_short_loop(
     system = (
         "You are an experienced strength coach adjusting a client's EXISTING training plan in "
         "response to an in-the-moment message. Today's date is "
-        + (__import__("datetime").date.today().isoformat())
+        + clock.today().isoformat()
         + ". You are given the upcoming plan as JSON: each "
         "session has an id, date, weekday and week number, and each prescription has an id, "
         "exercise name, movement pattern, muscles worked, and equipment. Resolve the user's "
@@ -1535,7 +1535,7 @@ def propose_medium_loop(
             )
             notes.append(i18n._("one set less on {exercise}", exercise=target_presc.display_name))
 
-    as_of = as_of or date.today()
+    as_of = as_of or clock.today()
     suppressed = hrv_readiness_z is not None and hrv_readiness_z <= RECOVERY_SUPPRESSED_Z
     if suppressed:
         dropped = [op for op in ops if (op.sets_delta or 0) > 0]

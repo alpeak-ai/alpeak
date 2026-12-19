@@ -18,11 +18,12 @@ Real app, real OIDC provider against a local issuer (tests/test_auth_oidc.py). P
 from __future__ import annotations
 
 from collections.abc import Iterator
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 
 import pytest
 from fastapi.testclient import TestClient
 
+from app import clock
 from app.models import Access, Account, JoinConfig, JoinMode, Plan, Tier
 from tests.test_auth_oidc import OWNER_SUB, Issuer, signed_in_client
 
@@ -139,7 +140,7 @@ def test_anyone_mode_lets_people_in_up_to_the_daily_cap(gated_app, issuer):
     assert _pending(gated_app.get("/plans", headers=_h(issuer, "a3")))
 
     # Tomorrow's upkeep lets the third in; the first two each started a trial at sign-in.
-    tomorrow = datetime.now(UTC) + timedelta(days=1)
+    tomorrow = clock.now() + timedelta(days=1)
     assert access.daily_upkeep(get_container(), tomorrow) == (1, 0)
     assert access.is_active(_repo(), third.user_id)
     assert all(_repo().get_membership(a.user_id).tier is Tier.trial  # type: ignore[union-attr]
@@ -151,9 +152,9 @@ def test_waiting_30_days_without_being_let_in_removes_the_account(gated_app, iss
     from app.container import get_container
 
     gated_app.get("/auth/me", headers=_h(issuer, "old"))
-    soon = datetime.now(UTC) + timedelta(days=10)
+    soon = clock.now() + timedelta(days=10)
     assert access.daily_upkeep(get_container(), soon) == (0, 0)
-    later = datetime.now(UTC) + timedelta(days=31)
+    later = clock.now() + timedelta(days=31)
     assert access.daily_upkeep(get_container(), later) == (0, 1)
     (gone,) = _repo().list_accounts()
     assert gone.deleted_at is not None and gone.email is None

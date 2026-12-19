@@ -4,7 +4,7 @@
  *  would hold them, so each line has time to show; nothing is answered in their place. */
 import { coachShowsUp, expect, fillSetupFlow, onboard, skipWelcome, test, type Page } from './fixtures'
 
-import { API_URL } from './env'
+import { API_URL, appNow } from './env'
 
 /** Let POST /chat through to the real API only after `ms`. */
 async function slowChat(page: Page, ms: number): Promise<void> {
@@ -106,7 +106,7 @@ test('what they were typing is still in the box after a reload', async ({ page }
  *  is back after a reload, Undo included). */
 async function changeInThread(page: Page, fr: boolean) {
   const plan = (await (await page.request.get(`${API_URL}/plans`)).json()).at(-1)
-  const at = new Date().toISOString()
+  const at = appNow().toISOString()
   await page.route(/\/chat\/messages/, (route) => route.fulfill({ json: [
     { id: 'u1', conversation_id: 'main', role: 'user', content: fr ? 'Samedi plus court' : 'Shorter Saturday', created_at: at, tokens_in: null, tokens_out: null },
     { id: 'a1', conversation_id: 'main', role: 'assistant', content: fr ? 'C’est fait.' : 'Done.', created_at: at, tokens_in: null, tokens_out: null,

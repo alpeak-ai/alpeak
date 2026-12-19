@@ -39,6 +39,7 @@ from datetime import UTC, datetime, timedelta
 from enum import Enum
 from typing import Protocol
 
+from app import clock
 from app.config import Settings
 from app.data.repository import Repository
 from app.models import BillingEvent, CoachPass, Subscription, SubscriptionState
@@ -104,7 +105,7 @@ def prices(settings: Settings, now: datetime | None = None) -> dict[str, Price]:
     p = provider(settings)
     if p is None:
         return {}
-    now = now or datetime.now(UTC)
+    now = now or clock.now()
     key = (p.name, settings.stripe_api_url, settings.stripe_price_monthly,
            settings.stripe_price_3_months, settings.stripe_price_6_months,
            settings.stripe_price_12_months)
@@ -247,7 +248,7 @@ def owner_of(repo: Repository, update: BillingUpdate) -> str | None:
 def apply(repo: Repository, update: BillingUpdate, now: datetime | None = None) -> bool:
     """Store what `update` says. False when it was already applied, or names nobody we
     know (logged; the provider's retry won't help, so it isn't an error to them)."""
-    now = now or datetime.now(UTC)
+    now = now or clock.now()
     if repo.get_billing_event(update.provider, update.event_id) is not None:
         return False
     user_id = owner_of(repo, update)
@@ -401,7 +402,7 @@ def store_subscription(repo: Repository, user_id: str, now: datetime) -> Subscri
 def pays(repo: Repository, user_id: str, now: datetime | None = None) -> bool:
     """Is `user_id` on Coach because they paid (subscription or fixed offer, on the
     website or in the phone app)?"""
-    now = now or datetime.now(UTC)
+    now = now or clock.now()
     return (subscription_pays(repo.get_subscription(user_id), now)
             or store_subscription(repo, user_id, now) is not None
             or pass_ends_at(repo, user_id, now) is not None)
@@ -437,7 +438,7 @@ def forget(repo: Repository, settings: Settings, user_id: str) -> None:
 
 
 def now() -> datetime:
-    return datetime.now(UTC)
+    return clock.now()
 
 
 def _aware(dt: datetime) -> datetime:

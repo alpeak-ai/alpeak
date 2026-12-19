@@ -9,10 +9,9 @@ athlete says what they want.
 
 from __future__ import annotations
 
-from datetime import date
-
 import pytest
 
+from app import clock
 from app.coach.tools import says_nothing_to_change
 
 from .harness import Scenario
@@ -39,7 +38,7 @@ def test_change_my_plan_gets_a_question_not_a_guessed_card(scenario):
     s: Scenario = scenario("upper_body_gym_goer")
     s.declare_intake()
     plan = s.build_plan()
-    today = date.today().isoformat()
+    today = clock.today().isoformat()
     session = next(x for x in s.sessions(plan) if x["date"] >= today)
     first = session["prescriptions"][0]
     op = {"action": "swap", "session_id": session["id"], "prescription_id": first["id"]}

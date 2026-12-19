@@ -7,10 +7,11 @@ model itself is exercised by the live scenarios (tag life_days)."""
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import timedelta
 
 import pytest
 
+from app import clock
 from app.coach import week_writer
 from app.coach.week_writer import WriterDay, WriterOut, WriterWorkout
 from app.models import PlannedEvent, SessionStatus
@@ -58,7 +59,7 @@ def _posted(user_id):
 
 
 def _pool(plan):
-    today = date.today()
+    today = clock.today()
     first = today - timedelta(days=today.weekday())
     last = first + timedelta(days=7 * week_writer.WEEKS - 1)
     return week_writer._pool(plan, first, last, today)
@@ -66,7 +67,7 @@ def _pool(plan):
 
 def _target(plan):
     """An open workout a few days ahead (not today: the day must be ahead)."""
-    today = date.today()
+    today = clock.today()
     return min((s for s in _pool(plan).values() if s.date > today), key=lambda s: s.date)
 
 
@@ -182,7 +183,7 @@ def test_days_saved_before_the_writer_become_notes(client, writer):  # noqa: F81
 
 
 def test_a_trip_further_ahead_makes_it_write_that_far():
-    plan_day = date.today()
+    plan_day = clock.today()
     first = plan_day - timedelta(days=plan_day.weekday())
     far = first + timedelta(days=7 * 6 + 2)
     e = PlannedEvent(date=far, end_date=far + timedelta(days=3), activity="Lyon",

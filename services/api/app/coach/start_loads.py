@@ -26,7 +26,7 @@ from contextvars import ContextVar
 from datetime import date
 from typing import Any
 
-from app import i18n
+from app import clock, i18n
 from app.i18n import N_
 from app.models import IntensityType, Plan, Prescription, SessionStatus, TraitSource
 from app.models.effort import is_bodyweight
@@ -197,7 +197,7 @@ def refresh_latest(repo, user_id: str, *, today: date | None = None,
     declared_at = {t.key[len(KNOWN_PREFIX):]: t.last_seen
                    for t in profile.get_all_traits(user_id)
                    if t.key.startswith(KNOWN_PREFIX) and t.source == TraitSource.declared}
-    day = today or date.today()
+    day = today or clock.today()
     # Nothing to change: no write, so the plan's version only moves when weights do.
     trial = plan.model_copy(deep=True)
     logged = plan_estimates(trial, declared_at)

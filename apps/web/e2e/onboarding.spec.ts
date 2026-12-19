@@ -1,5 +1,5 @@
 /** First open to a built plan, keyless: setup is a flow of short screens (no model call). */
-import { API_URL } from './env'
+import { API_URL, TODAY, appNow } from './env'
 import { coachShowsUp, expect, fillSetupFlow, formSent, onboard, skipWelcome, tab, test, type Page } from './fixtures'
 
 test('a new athlete is welcomed and taps through to a plan', async ({ page }) => {
@@ -23,7 +23,7 @@ test('a new athlete is welcomed and taps through to a plan', async ({ page }) =>
   await onboard(page)
   // Build lands on Today with the first workout; with "Any days work" it is today, unless
   // tomorrow is Monday (two whole-body days in a row), as on a Sunday.
-  const sunday = new Date().toLocaleDateString('en-US', { weekday: 'long', timeZone: 'Europe/Paris' }) === 'Sunday'
+  const sunday = new Date(`${TODAY}T12:00:00Z`).getUTCDay() === 0
   await expect(page.getByText(sunday ? /^Your first workout: / : /^Your first workout: today$/i)).toBeVisible()
   // The plan-ready message keeps a way back to the first workout.
   await tab(page, 'Coach').click()
@@ -273,7 +273,7 @@ test('picking a later start day puts the first workout there', async ({ page }) 
   })
   await expect(flow).toHaveCount(0)
   await expect(page.getByText(/^(Your first workout: |Next · )/)).toBeVisible()
-  const now = new Date()
+  const now = appNow()
   const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (((8 - now.getDay()) % 7) || 7))
   const iso = `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, '0')}-${String(monday.getDate()).padStart(2, '0')}`
   const plans = await (await page.request.get(`${API_URL}/plans`)).json()

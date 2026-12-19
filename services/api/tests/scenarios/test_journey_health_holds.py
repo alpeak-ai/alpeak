@@ -20,6 +20,7 @@ from datetime import date, timedelta
 import pytest
 from fastapi.testclient import TestClient
 
+from app import clock
 from app.coach import red_flags
 from app.models import UserModel
 from tests.test_auth_oidc import OWNER_SUB, Issuer, signed_in_client
@@ -187,10 +188,10 @@ def test_a_hold_stops_every_plan_change(scenario):
 
     assert held(s.client.post(f"/plans/{plan_id}/slide", json={"from_week": 1, "days": 7}))
     assert held(s.client.post(f"/plans/{plan_id}/events", json={
-        "activity": "ski", "date": (date.today() + timedelta(days=3)).isoformat()}))
+        "activity": "ski", "date": (clock.today() + timedelta(days=3)).isoformat()}))
     assert held(s.client.post(
         f"/plans/{plan_id}/sessions/{session['id']}/reschedule",
-        json={"date": (date.today() + timedelta(days=9)).isoformat()}))
+        json={"date": (clock.today() + timedelta(days=9)).isoformat()}))
     assert held(s.client.post("/weights", json={"lifts": []}))
     out = s.coach_tool("propose_plan_change", {"ops": []}, athlete_words="make it harder")
     assert not out["ok"] and out["paused"], out

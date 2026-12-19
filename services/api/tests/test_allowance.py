@@ -21,6 +21,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from fastapi.testclient import TestClient
 
+from app import clock
 from app.coach import allowance
 from app.config import Settings
 from app.data.repository import InMemoryRepository
@@ -51,7 +52,7 @@ def _fresh_ceiling() -> Iterator[None]:
 def _spend(repo, user_id: str, usd: float, when: datetime | None = None) -> None:
     repo.record_usage(UsageEvent(
         user_id=user_id, feature=Feature.chat, model="m", cost_usd=usd,
-        created_at=when or datetime.now(UTC),
+        created_at=when or clock.now(),
     ))
 
 
@@ -156,8 +157,8 @@ def test_a_paused_member_skips_profile_suggestions_quietly():
                     spend_guard=lambda u, f, c: allowance.reserve(repo, settings, u, f, c))
     _spend(repo, BOB, 1.4)
     obs = Observation(user_id=BOB, kind=ObservationKind.activity, source="garmin",
-                      external_id="a1", timestamp=datetime.now(UTC),
-                      day=datetime.now(UTC).date(), payload={})
+                      external_id="a1", timestamp=clock.now(),
+                      day=clock.today(), payload={})
     errors: list[str] = []
     with acting_as(BOB):
         assert suggest_profile_updates(settings=settings, gateway=gw, repo=repo, user_id=BOB,
@@ -221,7 +222,7 @@ def test_starting_over_keeps_the_months_spend(app_client, tmp_path):
     sql = SqliteRepository(str(tmp_path / "w.db"))
     _spend(sql, BOB, 1.6)
     sql.wipe_user_data(BOB)
-    assert sql.month_spend_by_user(allowance.month_key(datetime.now(UTC))) == {BOB: 1.6}
+    assert sql.month_spend_by_user(allowance.month_key(clock.now())) == {BOB: 1.6}
 
 
 # --- 7. the owner's settings ---------------------------------------------------------

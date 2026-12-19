@@ -31,7 +31,7 @@ import json
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field
 
-from app import entitlements, i18n
+from app import clock, entitlements, i18n
 from app.auth import get_user_id
 from app.coach import came_from, consent, my_data
 from app.container import get_container
@@ -315,14 +315,14 @@ def _trial_ended_on(repo, user_id: str, tier, now) -> str | None:
 
 @router.get("/me/plan", response_model=PlanOut)
 def my_plan(user_id: str = Depends(get_user_id)) -> PlanOut:
-    from datetime import UTC, datetime
+    from datetime import UTC
 
     from app import billing, roles
     from app.billing import revenuecat
     from app.coach import allowance
 
     c = get_container()
-    now = datetime.now(UTC)
+    now = clock.now()
     st = allowance.status(c.repo, user_id, c.settings, now)
     sub = c.repo.get_subscription(user_id)
     pass_end = billing.pass_ends_at(c.repo, user_id, now)

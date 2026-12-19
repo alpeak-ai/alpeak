@@ -14,8 +14,9 @@ runs the tools the coach calls, the validator and apply, all keyless.
 from __future__ import annotations
 
 import re
-from datetime import date, timedelta
+from datetime import timedelta
 
+from app import clock
 from app.coach.memory.store import _plan_summary
 from app.coach.orchestrator import _schedule_reply, _today_line
 from app.models import Plan
@@ -45,7 +46,7 @@ def _regular_weeks(plan: dict) -> list[dict]:
 def test_workout_done_outside_the_app_is_logged_before_the_plan(scenario):
     s: Scenario = scenario("steady_intermediate")
     plan = _plan_two_weeks_out(s)
-    yesterday = date.today() - timedelta(days=1)
+    yesterday = clock.today() - timedelta(days=1)
 
     out = s.coach_tool(
         "log_extra_workout", {"date": yesterday.isoformat(), "exercises": YESTERDAY_WORKOUT}
@@ -73,7 +74,7 @@ def test_workout_done_outside_the_app_is_logged_before_the_plan(scenario):
 def test_coach_adds_extra_sessions_this_week(scenario):
     s: Scenario = scenario("steady_intermediate")
     plan = _plan_two_weeks_out(s)
-    today = date.today()
+    today = clock.today()
     tomorrow, later = today + timedelta(days=1), today + timedelta(days=3)
     assert s.coach_tool(
         "log_extra_workout",
@@ -114,7 +115,7 @@ def test_coach_adds_extra_sessions_this_week(scenario):
 def test_coach_explains_instead_of_faking_a_change_it_cannot_make(scenario):
     s: Scenario = scenario("steady_intermediate")
     plan = _plan_two_weeks_out(s)
-    today = date.today()
+    today = clock.today()
     beyond = today + timedelta(weeks=8)
 
     preview = s.coach_tool("propose_plan_change", {"ops": [
@@ -132,7 +133,7 @@ def test_coach_explains_instead_of_faking_a_change_it_cannot_make(scenario):
 def test_extra_session_next_to_a_workout_spares_the_muscles_it_trained(scenario):
     s: Scenario = scenario("steady_intermediate")
     plan = _plan_two_weeks_out(s)
-    today = date.today()
+    today = clock.today()
     s.coach_tool("log_extra_workout", {"date": today.isoformat(), "exercises": YESTERDAY_WORKOUT})
 
     preview = s.coach_tool("propose_plan_change", {"ops": [
@@ -154,7 +155,7 @@ def test_coach_names_days_and_the_dates_come_out_right(scenario):
     the reply is written from the tool results so it matches the card."""
     s: Scenario = scenario("steady_intermediate")
     plan = _plan_two_weeks_out(s)
-    today = date.today()
+    today = clock.today()
     tomorrow, later = today + timedelta(days=1), today + timedelta(days=3)
 
     log = s.coach_tool("log_extra_workout", {"day": "yesterday", "exercises": YESTERDAY_WORKOUT})

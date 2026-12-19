@@ -23,7 +23,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from fastapi.testclient import TestClient
 
-from app import billing
+from app import billing, clock
 from app.billing import BillingUpdate, UpdateKind
 from app.coach import allowance
 from app.config import Settings
@@ -198,7 +198,7 @@ def test_my_plan_shows_trial_then_what_they_pay_for(app_client, issuer):
     assert plan["subscription"] is None and plan["pass_ends_on"] is None
 
     repo = get_container().repo
-    now = datetime.now(UTC)
+    now = clock.now()
     billing.apply(repo, _sub("e1", SubscriptionState.active, uid=uid,
                              period_end=now + timedelta(days=30)), now)
     plan = app_client.get("/me/plan", headers=h).json()
@@ -212,7 +212,7 @@ def test_deleting_the_account_drops_billing_rows_and_late_events(app_client, iss
 
     uid, h = _member(app_client, issuer, "eli")
     repo = get_container().repo
-    now = datetime.now(UTC)
+    now = clock.now()
     billing.apply(repo, _sub("e1", SubscriptionState.active, uid=uid), now)
     billing.apply(repo, BillingUpdate(provider=P, event_id="p1", user_id=uid,
                                       kind=UpdateKind.pass_bought, order_id="o1"), now)
@@ -315,7 +315,7 @@ def test_the_app_shows_and_deletes_a_store_subscription(app_client, issuer):
 
     uid, h = _member(app_client, issuer, "fay")
     repo = get_container().repo
-    now = datetime.now(UTC)
+    now = clock.now()
     billing.apply(repo, _store_sub("app_store", "a1", SubscriptionState.active, uid=uid,
                                    period_end=now + timedelta(days=30)), now)
     plan = app_client.get("/me/plan", headers=h).json()
@@ -333,12 +333,12 @@ def test_my_plan_says_when_the_trial_ended(app_client, issuer):
     uid, h = _member(app_client, issuer, "fay")
     assert app_client.get("/me/plan", headers=h).json()["trial_ended_on"] is None
     repo = get_container().repo
-    ended = datetime.now(UTC) - timedelta(days=2)
+    ended = clock.now() - timedelta(days=2)
     repo.save_membership(repo.get_membership(uid).model_copy(update={"trial_ends_at": ended}))
     plan = app_client.get("/me/plan", headers=h).json()
     assert plan["tier"] == "free" and plan["trial_ends_on"] is None
     assert plan["trial_ended_on"] == ended.date().isoformat()
     # Paying again: no longer on Free, so nothing about the trial.
     billing.apply(repo, _sub("e1", SubscriptionState.active, uid=uid,
-                             period_end=datetime.now(UTC) + timedelta(days=30)), datetime.now(UTC))
+                             period_end=clock.now() + timedelta(days=30)), clock.now())
     assert app_client.get("/me/plan", headers=h).json()["trial_ended_on"] is None

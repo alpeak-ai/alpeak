@@ -17,12 +17,12 @@ A server that sells no memberships (self-hosted) gives everyone everything.
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import datetime
 from enum import Enum
 
 from fastapi import Depends, HTTPException
 
-from app import i18n
+from app import clock, i18n
 from app.auth import get_user_id
 
 
@@ -69,7 +69,7 @@ def is_member(repo, user_id: str, settings, now: datetime | None = None) -> bool
 
     if not billing.enabled(settings):
         return True
-    now = now or datetime.now(UTC)
+    now = now or clock.now()
     m = allowance.membership_for(repo, user_id, settings, now)
     return allowance.paid_tier(repo, user_id, m, now) is not Tier.free
 

@@ -21,6 +21,7 @@ from collections.abc import Iterator
 import pytest
 from fastapi.testclient import TestClient
 
+from app import clock
 from app.data.repository import InMemoryRepository
 from app.data.repository_sql import SqliteRepository
 from app.models import WaitlistEntry
@@ -115,11 +116,11 @@ def test_one_ipv6_household_is_one_client(app_client):
 
 
 def _fill(n: int, *, old: bool) -> None:
-    from datetime import UTC, datetime, timedelta
+    from datetime import timedelta
 
     from app.container import get_container
 
-    at = datetime.now(UTC) - timedelta(days=2 if old else 0)
+    at = clock.now() - timedelta(days=2 if old else 0)
     repo = get_container().repo
     for i in range(n):
         repo.add_waitlist_entry(WaitlistEntry(email=f"f{i}@example.com", created_at=at))

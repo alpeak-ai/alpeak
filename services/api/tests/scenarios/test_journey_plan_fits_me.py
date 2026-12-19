@@ -7,9 +7,9 @@ they declared, what their data shows, and the safety validator.
 
 from __future__ import annotations
 
-from datetime import date
-
 import pytest
+
+from app import clock
 
 from .harness import Scenario
 from .personas import PERSONAS
@@ -72,7 +72,7 @@ def test_first_session_is_in_the_future(scenario, name):
     s: Scenario = scenario(name)
     plan = _plan_for(s)
     first = min(ses["date"] for ses in s.sessions(plan))
-    assert first >= date.today().isoformat()
+    assert first >= clock.today().isoformat()
 
 
 def test_knee_injury_keeps_quad_dominant_work_out_of_the_plan(scenario):

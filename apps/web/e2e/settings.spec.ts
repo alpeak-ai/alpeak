@@ -1,7 +1,7 @@
 /** Settings is a few short groups, each a small heading over its own rows, not one long
  *  list. A group with nothing to show on this server is not shown at all. */
 import { expect, onboard, tab, test } from './fixtures'
-import { API_URL } from './env'
+import { API_URL, appNow } from './env'
 
 test('settings rows sit in short groups, in order', async ({ page }) => {
   await onboard(page)
@@ -95,7 +95,7 @@ async function sellingServer(page: import('@playwright/test').Page, patch: Recor
 }
 
 function isoIn(days: number): string {
-  const d = new Date()
+  const d = appNow()
   d.setDate(d.getDate() + days)
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }

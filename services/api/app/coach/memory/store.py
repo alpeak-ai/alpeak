@@ -20,6 +20,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from typing import TYPE_CHECKING, Protocol
 
+from app import clock
 from app.config import Settings
 from app.data.repository import Repository
 from app.models import (
@@ -540,7 +541,7 @@ def _plan_summary(plan: Plan, today: date | None = None) -> str:
     the whole plan."""
     if not plan.blocks:
         return "Active plan has no blocks yet."
-    today = today or date.today()
+    today = today or clock.today()
     out = [f"Active plan: {plan.title} (v{plan.version})."]
     start = plan.start_date()
     regular = [w for b in plan.blocks for w in b.weeks if w.index > 0]

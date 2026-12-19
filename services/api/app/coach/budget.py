@@ -13,6 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
+from app import clock
 from app.config import Settings
 from app.data.repository import Repository
 from app.models.common import SINGLE_USER_ID
@@ -20,7 +21,7 @@ from app.models.common import SINGLE_USER_ID
 
 def month_key(now: datetime | None = None) -> str:
     """UTC calendar month ("2026-11") a usage event counts toward."""
-    now = now or datetime.now(UTC)
+    now = now or clock.now()
     return now.astimezone(UTC).strftime("%Y-%m")
 
 

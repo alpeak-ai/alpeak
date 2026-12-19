@@ -4,7 +4,7 @@ import { intlLocale } from '../i18n'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { deleteMember, getAdminMembers, getAllowance, getGarminSetup, getJoinSettings, getWaitlist, inviteFromWaitlist, letMemberIn, liftMemberHold, removeFromWaitlist, removeManyFromWaitlist, saveAllowance, saveJoinSettings, setMemberBlocked, setMemberRole, setMemberTier } from '../api'
 import { useStore } from '../store'
-import type { AdminAllowance, AdminJoin, AdminMember, AllowanceSettings, GarminSetup, JoinSettings, MemberTier, WaitlistEntry } from '../types'
+import type { AdminAllowance, AdminJoin, AdminMember, AllowanceSettings, GarminSetup, JoinSettings, MemberTier, SentEmail, WaitlistEntry } from '../types'
 import { errMsg } from '../lib/sessionOps'
 import { Icon } from './ui/Icon'
 import { PREVIEW, SHIPPED } from '../i18n'
@@ -14,6 +14,7 @@ import { CoachStatusSheet, DevSheet, TestPaymentSheet, useCoachBadge, useHealthD
 import { AdminFeedbackCard, AdminUseCard } from './AdminInsights'
 import { AdminTestAccountsCard } from './AdminTestAccounts'
 import { AdminWelcomeNoteCard } from './AdminWelcomeNote'
+import { AdminVersionsCard, useAdminVersions, versionsSummary } from './AdminVersions'
 import { adminScreens } from '../hosted'
 
 /** The server's own tools, which used to sit in Settings: an admin's Settings looks
@@ -55,6 +56,23 @@ function ServerRows() {
       {sheet === 'dev' && <DevSheet onClose={() => setSheet(null)} />}
     </>
   )
+}
+
+/** The overview's Versions row: the live version, or what needs a look. */
+function VersionsRow({ onOpen }: { onOpen: () => void }) {
+  const v = useAdminVersions()
+  const summary = v && v !== 'failed' ? versionsSummary(v) : null
+  return (
+    <button className="setting" onClick={onOpen} data-testid="admin-row-versions">
+      <span className="grow"><Trans>Versions</Trans></span>
+      {summary && <span className={`badge num ${summary[0]}`}>{summary[1]}</span>}
+      <Icon name="chevron" size={16} />
+    </button>
+  )
+}
+
+function VersionsScreen() {
+  return <AdminVersionsCard versions={useAdminVersions()} />
 }
 
 /** Garmin's developer portal asks for two addresses: where people come back after
@@ -139,6 +157,24 @@ function daysAgo(iso: string | null): string {
   if (days < 30) return t`${days} days ago`
   return new Date(iso).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'short', year: 'numeric' })
 }
+
+/** Which email it was, for the admin (app.models.MailKind on the server). */
+function emailName(kind: string): string {
+  switch (kind) {
+    case 'welcome': return t`Welcome`
+    case 'youre_in': return t`You're in`
+    case 'invite': return t`Invitation`
+    case 'sign_in_code': return t`Sign-in code`
+    case 'first_days': return t`First week check-in`
+    case 'first_workout': return t`First workout reminder`
+    case 'comeback': return t`Next workout ready`
+    case 'gift_receipt': return t`Gift receipt`
+    case 'gift': return t`Gift`
+    default: return t`Email`
+  }
+}
+
+const EMAILS_SHOWN = 10
 
 const shortDate = (iso: string) => new Date(iso).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'short' })
 
@@ -696,6 +732,8 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
           </div>
         </section>
 
+        {m.emails && <MemberEmails emails={m.emails} />}
+
         <section className="settings-group">
           <h2 className="settings-group-title"><Trans>Account</Trans></h2>
           <div className="card admin-card">
@@ -784,6 +822,9 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
   }
   if (route.screen === 'use') {
     return <div className="screen admin-page">{subHeader(t`How it's used`)}<AdminUseCard /></div>
+  }
+  if (route.screen === 'versions') {
+    return <div className="screen admin-page" data-testid="admin-versions">{subHeader(t`Versions`)}<VersionsScreen /></div>
   }
   if (route.screen === 'feedback') {
     return <div className="screen admin-page">{subHeader(t`Feedback`)}<AdminFeedbackCard /></div>
@@ -879,6 +920,7 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
       </AdminGroup>
 
       <AdminGroup title={t`Server`}>
+        <VersionsRow onOpen={() => go('versions')} />
         {adminScreens.map((s) => row('hosted', s.title(), undefined, `admin-row-${s.id}`, s.id))}
         <ServerRows />
         {garmin?.configured && row('garmin', t`Garmin addresses`)}
@@ -897,8 +939,8 @@ function AdminGroup({ title, children }: { title: string; children: ReactNode })
 }
 
 // 'hosted': one of the hosted service's screens (src/hosted), its id in the route.
-type AdminScreen = 'home' | 'waiting' | 'members' | 'member' | 'tests' | 'join' | 'welcome' | 'use' | 'feedback' | 'spending' | 'garmin' | 'hosted'
-const SCREENS: AdminScreen[] = ['waiting', 'members', 'member', 'tests', 'join', 'welcome', 'use', 'feedback', 'spending', 'garmin']
+type AdminScreen = 'home' | 'waiting' | 'members' | 'member' | 'tests' | 'join' | 'welcome' | 'use' | 'feedback' | 'spending' | 'garmin' | 'versions' | 'hosted'
+const SCREENS: AdminScreen[] = ['waiting', 'members', 'member', 'tests', 'join', 'welcome', 'use', 'feedback', 'spending', 'garmin', 'versions']
 const BASE = '/settings/admin'
 
 /** /settings/admin/<screen>[/<id>]: each Admin screen has its own address, so the phone's
@@ -942,4 +984,33 @@ function useAdminRoute() {
     window.scrollTo({ top: 0 })
   }, [])
   return { ...route, go, back }
+}
+
+/** The emails the app sent one member, newest first. */
+function MemberEmails({ emails }: { emails: SentEmail[] }) {
+  const [all, setAll] = useState(false)
+  const shown = all ? emails : emails.slice(0, EMAILS_SHOWN)
+  const when = (iso: string) => new Date(iso).toLocaleString(intlLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+  return (
+    <section className="settings-group" data-testid="admin-member-emails">
+      <h2 className="settings-group-title"><Trans>Emails</Trans></h2>
+      <div className="card admin-card">
+        {emails.length === 0 ? (
+          <p className="hint"><Trans>None sent yet.</Trans></p>
+        ) : (
+          <dl className="admin-kv">
+            {shown.map((e, i) => (
+              <div key={`${e.at}-${i}`}>
+                <dt>{emailName(e.kind)}</dt>
+                <dd className={e.sent ? 'nowrap' : 'nowrap danger'}>{e.sent ? t`Sent · ${when(e.at)}` : t`Failed · ${when(e.at)}`}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {!all && emails.length > EMAILS_SHOWN && (
+          <button className="link-btn" onClick={() => setAll(true)}><Trans>Show all {emails.length}</Trans></button>
+        )}
+      </div>
+    </section>
+  )
 }

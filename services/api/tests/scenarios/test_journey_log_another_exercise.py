@@ -9,8 +9,7 @@ the workouts still to do take it (with Undo) and it joins what they like.
 
 from __future__ import annotations
 
-from datetime import date
-
+from app import clock
 from app.coach import training_history
 from app.data.observation import ObservationQuery
 from app.models import SINGLE_USER_ID, SessionStatus
@@ -21,7 +20,7 @@ from .harness import Scenario
 def _plan_with_a_repeat(s: Scenario) -> tuple[dict, str, list[dict]]:
     """A plan and an exercise of its first workout that comes back in later ones; the
     workouts that have it, in date order."""
-    s.history.activities = [a for a in s.history.activities if a.day < date.today()]
+    s.history.activities = [a for a in s.history.activities if a.day < clock.today()]
     s.declare_intake()
     plan = s.build_plan()
     sessions = sorted(s.sessions(plan), key=lambda x: x["date"])
@@ -82,7 +81,7 @@ def test_log_another_exercise_then_the_plan_follows_the_second_time(scenario):
     assert logged["status"] == SessionStatus.done.value
     # The sets count under what was done.
     obs = s.container.repo.query_observations(ObservationQuery(user_id=SINGLE_USER_ID))
-    hist = training_history.training_history(obs, as_of=date.today(), weeks=2)
+    hist = training_history.training_history(obs, as_of=clock.today(), weeks=2)
     assert any(e["exercise"] == s.exercise(done["exercise_id"]).name for e in hist["exercises"])
 
     # Once is nothing to follow: the workouts ahead keep the planned exercise.

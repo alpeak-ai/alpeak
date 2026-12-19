@@ -15,6 +15,7 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
+from app import clock
 from app.data.observation import (
     InMemoryObservationStore,
     ObservationQuery,
@@ -392,7 +393,7 @@ class TestBoundedBackfill:
         # Should be approximately 12 months ago
         assert start is not None
         # Check it's roughly a year ago (allowing for some tolerance)
-        today = date.today()
+        today = clock.today()
         expected_start = today - timedelta(days=365)
         assert abs((start - expected_start).days) <= 1
 

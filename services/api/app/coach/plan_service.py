@@ -18,6 +18,7 @@ from __future__ import annotations
 from collections.abc import Callable, Collection
 from datetime import date
 
+from app import clock
 from app.coach import adaptation, change_log, safety
 from app.coach.adaptation import DiffResult
 from app.data.exercise_db import ExerciseCatalog
@@ -145,7 +146,7 @@ def create_plan(
     if weeks is None:
         length = plan_length.for_build(repo, catalog, user, previous=previous,
                                        block_start=planner.block_start_for(start, from_day),
-                                       today=start or from_day or date.today(),
+                                       today=start or from_day or clock.today(),
                                        said_worn_out=next_plan.worn_out(said))
     plan = planner.generate_plan(user, catalog, weeks=weeks, start=start, inputs=inputs,
                                  history=history, from_day=from_day,
@@ -161,7 +162,7 @@ def create_plan(
         plan.blocks[0].why.extend(said_why)
     # Planned events carry over (DESIGN.md §9): one-offs still ahead from the last plan,
     # and the weekly ones on every week of the new block.
-    today = start or date.today()
+    today = start or clock.today()
     if previous is not None:
         events.add_events(plan, [e.model_copy(deep=True) for e in previous.events
                                  if e.series is None and (e.end_date or e.date) >= today])

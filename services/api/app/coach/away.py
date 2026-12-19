@@ -26,7 +26,7 @@ import re
 import unicodedata
 from datetime import date
 
-from app import i18n, i18n_content
+from app import clock, i18n, i18n_content
 from app.coach import novelty, planner, safety
 from app.data.exercise_db import ExerciseCatalog, fits
 from app.data.repository import Repository
@@ -278,7 +278,7 @@ def options(repo: Repository, catalog: ExerciseCatalog, plan: Plan, event: Plann
     from app.coach.rescheduler import Option, OptionScore, Reschedule, changed_workouts
     from app.models import PlanDiff
 
-    today = today or date.today()
+    today = today or clock.today()
     equipment = list(event.equipment or [BODY_ONLY])
     user = repo.get_user_model(plan.user_id)
     others = [p for p in repo.list_plans(plan.user_id) if p.id != plan.id]
@@ -338,7 +338,7 @@ def restore_ops(plan: Plan, event: PlannedEvent, *, today: date | None = None
                 ) -> list[DiffOp]:
     """Put back the workouts the away stretch changed, where they still have the away
     exercises and are still to do."""
-    today = today or date.today()
+    today = today or clock.today()
     ops: list[DiffOp] = []
     by_id = {s.id: s for s in plan.all_sessions()}
     for sid, original in event.originals.items():

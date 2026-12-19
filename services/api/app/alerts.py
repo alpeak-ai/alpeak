@@ -41,6 +41,7 @@ from email.utils import parseaddr
 from app import mail
 from app.config import Settings
 from app.error_tracking import clean_text, serves_accounts
+from app.models import MailKind
 
 logger = logging.getLogger("alpeak.alerts")
 
@@ -135,7 +136,7 @@ class AlertMailer:
                 g.request_ids.clear()
             self._sent_at = now
         try:
-            mail.send(self.settings, self.to, subject, body)
+            mail.send(self.settings, self.to, subject, body, kind=MailKind.alert)
         except mail.MailError as exc:
             # A warning, not an error: an error here would queue another alert.
             logger.warning("alert email not sent: %s", exc)

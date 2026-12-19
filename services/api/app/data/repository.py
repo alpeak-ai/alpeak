@@ -8,14 +8,16 @@ pgvector implementation lands next behind the *same* interface — see DESIGN.md
 from __future__ import annotations
 
 import logging
-from datetime import UTC, datetime
+from datetime import UTC
 from typing import Protocol
 
+from app import clock
 from app.data.observation import ObservationQuery
 from app.models import (
     Account,
     AdminAction,
     AllowanceConfig,
+    AppClient,
     BillingEvent,
     CameFrom,
     ChatMessage,
@@ -35,6 +37,7 @@ from app.models import (
     Plan,
     ProfileTrait,
     SchedulerState,
+    SentMails,
     Subscription,
     SyncCursor,
     ThrowawayAccounts,
@@ -213,6 +216,14 @@ class Repository(Protocol):
 
     def save_last_use(self, use: LastUse) -> LastUse: ...
 
+    def get_app_client(self, user_id: str, platform: str) -> AppClient | None: ...
+
+    def save_app_client(self, client: AppClient) -> AppClient: ...
+
+    def list_app_clients(self) -> list[AppClient]:
+        """Everyone's apps, one per person and kind of device (app.app_clients)."""
+        ...
+
     def get_role(self, user_id: str) -> UserRole | None: ...
 
     def save_role(self, role: UserRole) -> UserRole: ...
@@ -288,6 +299,10 @@ class Repository(Protocol):
 
     def save_feedback_asks(self, asks: FeedbackAsks) -> FeedbackAsks: ...
 
+    def get_sent_mails(self, user_id: str) -> SentMails | None: ...
+
+    def save_sent_mails(self, mails: SentMails) -> SentMails: ...
+
     def get_came_from(self, user_id: str) -> CameFrom | None: ...
 
     def save_came_from(self, came_from: CameFrom) -> CameFrom: ...
@@ -352,6 +367,7 @@ class InMemoryRepository:
         self._accounts: dict[str, Account] = {}
         self._memberships: dict[str, Membership] = {}
         self._last_use: dict[str, LastUse] = {}
+        self._app_clients: dict[tuple[str, str], AppClient] = {}
         self._subscriptions: dict[str, Subscription] = {}
         self._store_subscriptions: dict[str, Subscription] = {}
         self._passes: dict[str, CoachPass] = {}
@@ -369,6 +385,7 @@ class InMemoryRepository:
         self._feedback: list[Feedback] = []
         self._feedback_asks: dict[str, FeedbackAsks] = {}
         self._came_from: dict[str, CameFrom] = {}
+        self._sent_mails: dict[str, SentMails] = {}
         self._use_counts: dict[tuple[str, str], int] = {}
         self._admin_actions: list[AdminAction] = []
 
@@ -581,7 +598,7 @@ class InMemoryRepository:
     ) -> SyncCursor:
         """Advance a sync cursor to a new value."""
         key = (user_id, source, stream)
-        now = datetime.now(UTC)
+        now = clock.now()
         if key in self._sync_cursors:
             cursor = self._sync_cursors[key]
             cursor.cursor_value = cursor_value
@@ -628,6 +645,16 @@ class InMemoryRepository:
     def save_last_use(self, use: LastUse) -> LastUse:
         self._last_use[use.user_id] = use
         return use
+
+    def get_app_client(self, user_id: str, platform: str) -> AppClient | None:
+        return self._app_clients.get((user_id, platform))
+
+    def save_app_client(self, client: AppClient) -> AppClient:
+        self._app_clients[(client.user_id, client.platform)] = client
+        return client
+
+    def list_app_clients(self) -> list[AppClient]:
+        return list(self._app_clients.values())
 
     def get_subscription(self, user_id: str) -> Subscription | None:
         return self._subscriptions.get(user_id)
@@ -777,6 +804,13 @@ class InMemoryRepository:
         self._feedback_asks[asks.user_id] = asks
         return asks
 
+    def get_sent_mails(self, user_id: str) -> SentMails | None:
+        return self._sent_mails.get(user_id)
+
+    def save_sent_mails(self, mails: SentMails) -> SentMails:
+        self._sent_mails[mails.user_id] = mails
+        return mails
+
     def get_came_from(self, user_id: str) -> CameFrom | None:
         return self._came_from.get(user_id)
 
@@ -820,9 +854,11 @@ class InMemoryRepository:
         self._readiness = [r for r in self._readiness if r.user_id != user_id]
         if not keep_account:
             self._last_use.pop(user_id, None)
+            self._app_clients = {k: v for k, v in self._app_clients.items() if k[0] != user_id}
             self._feedback = [f for f in self._feedback if f.user_id != user_id]
             self._feedback_asks.pop(user_id, None)
             self._came_from.pop(user_id, None)
+            self._sent_mails.pop(user_id, None)
         # Usage rows stay: they are this month's spend against the allowance, and starting
         # over must not reset it.
         plan_ids_to_remove = [p.id for p in self._plans.values() if p.user_id == user_id]

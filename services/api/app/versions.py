@@ -1,0 +1,174 @@
+"""Admin > Versions: what runs where, in one place.
+
+* the server: the release it runs, and the newest release (a newer one is not live yet);
+* the phone apps: the newest phone build (a release that changed the phone app's native
+  parts is tagged `app-vX.Y.Z`, which sends it to TestFlight and Play internal testing)
+  and the version on the App Store;
+* the apps people really run (app.app_clients), grouped by version, each with what
+  happens to it: up to date, gets the update when it next opens, waits for the store
+  update (the live update doesn't fit its native parts), or must update from the store
+  (older than `oldestApp`).
+
+The outside facts come from public addresses, no key needed: GitHub's API for the
+alpeak repo (releases, tags), Apple's public lookup for the App Store version, and the
+server's own `/app-updates/latest.json` (the live update the phones read). Each is kept
+for a few minutes (`_KEEP`) and is simply missing when it can't be read. Only production
+reads them: tests and previews have no releases of their own.
+"""
+
+from __future__ import annotations
+
+import logging
+import time
+from collections.abc import Callable, Iterable
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime, timedelta
+from typing import Any
+
+import httpx
+
+from app import clock
+from app.models import AppClient
+
+logger = logging.getLogger(__name__)
+
+REPO = "alpeak-ai/alpeak"
+BUNDLE_ID = "ai.alpeak.app"
+APP_STORE_COUNTRY = "ch"
+ACTIVE_DAYS = 30  # apps seen within this many days are counted
+_KEEP = 300.0
+_cache: dict[str, tuple[float, Any]] = {}
+
+
+def version_key(v: str) -> tuple[int, ...]:
+    """"1.70.0" > "1.9.3": compared number by number."""
+    out: list[int] = []
+    for part in v.split("."):
+        try:
+            out.append(int(part))
+        except ValueError:
+            out.append(0)
+    return tuple(out)
+
+
+def newer(a: str, b: str) -> bool:
+    return version_key(a) > version_key(b)
+
+
+# --- Outside facts --------------------------------------------------------------------------
+
+def _get_json(url: str) -> Any:
+    with httpx.Client(timeout=5.0, follow_redirects=True,
+                      headers={"User-Agent": "alpeak-server", "Accept": "application/json"}) as http:
+        r = http.get(url)
+        r.raise_for_status()
+        return r.json()
+
+
+def _kept(key: str, read: Callable[[], Any]) -> Any:
+    hit = _cache.get(key)
+    if hit and time.monotonic() - hit[0] < _KEEP:
+        return hit[1]
+    try:
+        value = read()
+    except (httpx.HTTPError, ValueError, KeyError, TypeError, IndexError) as exc:
+        logger.warning("versions: can't read %s (%s)", key, exc)
+        value = None
+    _cache[key] = (time.monotonic(), value)
+    return value
+
+
+def latest_release() -> dict[str, str] | None:
+    def read() -> dict[str, str]:
+        r = _get_json(f"https://api.github.com/repos/{REPO}/releases/latest")
+        return {"version": str(r["tag_name"]).removeprefix("v"), "at": str(r["published_at"])}
+    return _kept("release", read)
+
+
+def latest_phone_build() -> str | None:
+    def read() -> str | None:
+        refs = _get_json(f"https://api.github.com/repos/{REPO}/git/matching-refs/tags/app-v")
+        return newest(str(r["ref"]).rsplit("/app-v", 1)[-1] for r in refs)
+    return _kept("phone-build", read)
+
+
+def app_store_version() -> str | None:
+    def read() -> str | None:
+        r = _get_json(f"https://itunes.apple.com/lookup?bundleId={BUNDLE_ID}&country={APP_STORE_COUNTRY}")
+        results = r.get("results") or []
+        return str(results[0]["version"]) if results else None
+    return _kept("app-store", read)
+
+
+def live_update(public_url: str) -> dict[str, Any] | None:
+    if not public_url.strip():
+        return None
+    url = public_url.rstrip("/") + "/app-updates/latest.json"
+    return _kept(f"live-update:{url}", lambda: _get_json(url))
+
+
+def newest(versions: Iterable[str]) -> str | None:
+    vs = [v for v in versions if v and v[0].isdigit()]
+    return max(vs, key=version_key) if vs else None
+
+
+def outside_facts(public_url: str) -> dict[str, Any]:
+    """The four public facts, read side by side (each at most 5 s)."""
+    jobs: dict[str, Callable[[], Any]] = {
+        "release": latest_release, "phone_build": latest_phone_build,
+        "app_store": app_store_version, "live_update": lambda: live_update(public_url),
+    }
+    with ThreadPoolExecutor(max_workers=len(jobs)) as pool:
+        futures = {k: pool.submit(f) for k, f in jobs.items()}
+        return {k: f.result() for k, f in futures.items()}
+
+
+# --- What happens to each app ----------------------------------------------------------------
+
+def app_state(c: AppClient, server: str, manifest: dict[str, Any] | None) -> str:
+    """`current`: runs the server's release. `updating`: gets it the next time it opens
+    (the website reloads; a phone takes the live update). `store`: keeps working on the
+    screens it has, and needs the store update for the newer ones (its native parts don't
+    fit the live update). `blocked`: older than the oldest store app the server still
+    serves: it shows "Update Alpeak". `unknown`: no live update to compare with."""
+    if c.platform == "web":
+        return "current" if c.bundle_version == server else "updating"
+    oldest = (manifest or {}).get("oldestApp") or ""
+    if oldest and c.app_version and newer(oldest, c.app_version):
+        return "blocked"
+    if c.bundle_version == server:
+        return "current"
+    if not manifest or manifest.get("version") != server:
+        return "unknown"
+    if c.shell and manifest.get("shell") and c.shell != manifest["shell"]:
+        return "store"
+    return "updating"
+
+
+def app_groups(clients: Iterable[AppClient], server: str, manifest: dict[str, Any] | None,
+               now: datetime | None = None) -> list[dict[str, Any]]:
+    """Apps seen in the last `ACTIVE_DAYS`, one row per platform + store version + screens,
+    with how many people and what happens to them. Problems first, then newest."""
+    now = now or clock.now()
+    since = now - timedelta(days=ACTIVE_DAYS)
+    groups: dict[tuple[str, str | None, str], dict[str, Any]] = {}
+    for c in clients:
+        seen = c.seen_at if c.seen_at.tzinfo else c.seen_at.replace(tzinfo=UTC)
+        if seen < since:
+            continue
+        key = (c.platform, c.app_version, c.bundle_version)
+        g = groups.setdefault(key, {
+            "platform": c.platform, "app_version": c.app_version,
+            "bundle_version": c.bundle_version, "people": 0, "last_seen": seen,
+            "state": app_state(c, server, manifest)})
+        g["people"] += 1
+        g["last_seen"] = max(g["last_seen"], seen)
+        # A group mixing native parts (shouldn't happen for one store version): the worst wins.
+        state = app_state(c, server, manifest)
+        if _RANK[state] < _RANK[g["state"]]:
+            g["state"] = state
+    return sorted(groups.values(), key=lambda g: (
+        _RANK[g["state"]], g["platform"], tuple(-n for n in version_key(g["bundle_version"]))))
+
+
+_RANK = {"blocked": 0, "store": 1, "unknown": 2, "updating": 3, "current": 4}

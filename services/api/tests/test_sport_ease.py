@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from datetime import UTC, date, datetime, timedelta
 
+from app import clock
 from app.coach import change_commit, pull_sync, sport_ease
 from app.coach.athlete_state import sport_muscles
 from app.container import get_container
@@ -23,7 +24,7 @@ RULE = sport_ease.RULE
 
 def _legs_ahead(cont, plan):
     for s in plan.all_sessions():
-        if s.date > date.today() and s.status == SessionStatus.planned:
+        if s.date > clock.today() and s.status == SessionStatus.planned:
             muscles = {m for p in s.prescriptions if (ex := cont.catalog.get(p.exercise_id))
                        for m in ex.primary_muscles or []}
             if "quadriceps" in muscles:
@@ -106,7 +107,7 @@ def test_a_long_run_also_takes_a_set_and_short_or_old_ones_change_nothing(client
 def test_workouts_a_provider_sends_count_straight_away(client):  # noqa: F811
     cont = get_container()
     plan = _plan(cont)
-    session = next(s for s in plan.all_sessions() if s.date < date.today())
+    session = next(s for s in plan.all_sessions() if s.date < clock.today())
     lift = ActivitySummary(provider="garmin", external_id="g-lift", kind=ActivityKind.strength,
                            start=datetime(session.date.year, session.date.month, session.date.day, 18, tzinfo=UTC),
                            day=session.date, name="Strength", duration_seconds=3000)
@@ -122,7 +123,7 @@ def test_workouts_sent_while_sync_automatically_is_off_wait_for_a_tap(client):  
 
     cont = get_container()
     plan = _plan(cont)
-    session = next(s for s in plan.all_sessions() if s.date < date.today())
+    session = next(s for s in plan.all_sessions() if s.date < clock.today())
     integrations_of(cont).set_auto_sync(U, "garmin", False)
     lift = ActivitySummary(provider="garmin", external_id="g-lift", kind=ActivityKind.strength,
                            start=datetime(session.date.year, session.date.month, session.date.day, 18, tzinfo=UTC),

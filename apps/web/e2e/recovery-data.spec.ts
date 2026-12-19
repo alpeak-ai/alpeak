@@ -3,14 +3,14 @@
  *  says why with Undo, and the check-in's Sleep row comes filled in. The baseline numbers
  *  (HRV, resting heart rate) leave Today. Real upload, real sync, real easing. */
 import type { APIRequestContext } from '@playwright/test'
-import { API_URL, TZ } from './env'
+import { API_URL, TODAY } from './env'
 import { expect, onboard, tab, test } from './fixtures'
 
 type S = { id: string; date: string; status: string }
 type PlanShape = { id: string; blocks: { weeks: { sessions: S[] }[] }[] }
 const sessionsOf = (plan: PlanShape) =>
   plan.blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions)).sort((a, b) => a.date.localeCompare(b.date))
-const today = () => new Date().toLocaleDateString('en-CA', { timeZone: TZ })
+const today = () => TODAY
 
 async function setForEveryone(request: APIRequestContext, mode: 'on' | 'off' | null) {
   expect((await request.put(`${API_URL}/debug/features/recovery_data`, { data: { mode } })).ok()).toBeTruthy()

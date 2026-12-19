@@ -53,6 +53,7 @@ import { API_URL } from './apiUrl'
 import { retryingFetch } from './lib/updating'
 import { currentLocale } from './i18n'
 import { t } from '@lingui/core/macro'
+import { CLIENT_HEADER, clientHeader } from './lib/clientHeader'
 import { setTestMember, TEST_MEMBER_ENDED, TEST_MEMBER_HEADER, testMemberId } from './testMember'
 
 export { API_URL }
@@ -67,6 +68,9 @@ async function apiFetch(input: string, init: RequestInit = {}): Promise<Response
   if (token) headers.set('Authorization', `Bearer ${token}`)
   // Text the server writes (questions, statuses, errors) comes back in the app's language.
   if (!headers.has('Accept-Language')) headers.set('Accept-Language', currentLocale())
+  // Which app and version this is (Admin > Versions).
+  const client = clientHeader()
+  if (client) headers.set(CLIENT_HEADER, client)
   // A preview's fresh new member (testMember.ts).
   const testMember = testMemberId()
   if (testMember) headers.set(TEST_MEMBER_HEADER, testMember)
@@ -1253,6 +1257,25 @@ export type AdminUse = {
 
 export async function getAdminUse(): Promise<AdminUse> {
   return json(await apiFetch(`${API_URL}/admin/use`))
+}
+
+/** Admin > Versions (GET /admin/versions): what runs where. */
+export type AppState = 'current' | 'updating' | 'store' | 'blocked' | 'unknown'
+export type AdminVersions = {
+  server: string
+  latest_release: string | null
+  latest_release_at: string | null
+  phone_build: string | null
+  app_store: string | null
+  live_update: string | null
+  oldest_app: string | null
+  looked_up: boolean
+  apps: { platform: string; app_version: string | null; bundle_version: string; people: number; last_seen: string; state: AppState }[]
+  active_days: number
+}
+
+export async function getAdminVersions(): Promise<AdminVersions> {
+  return json(await apiFetch(`${API_URL}/admin/versions`))
 }
 
 /** GET /me/news: the newest announcement of a new feature they haven't seen, or null. */

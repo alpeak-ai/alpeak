@@ -23,6 +23,9 @@ import pytest
 
 # A server without APP_ENV is production (app.config); the suite is a test run.
 os.environ.setdefault("APP_ENV", "test")
+# The suite never touches the server's default SQLite file (./data/coach.db): parallel
+# workers sharing it lock each other out ("database is locked").
+os.environ.setdefault("DATABASE_URL", "memory://")
 
 
 class _SwallowedExceptions(logging.Handler):
@@ -35,7 +38,25 @@ class _SwallowedExceptions(logging.Handler):
             self.records.append(record)
 
 
+# The weekday every test runs on (tests never depend on the day CI happens to run). CI also
+# runs the suite on each of the seven (TEST_WEEKDAY=mon..sun), so a weekday the app gets
+# wrong still fails, as an app bug to fix rather than a test to patch.
+_WEEKDAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
+DEFAULT_WEEKDAY = "wed"
+
+
+def _pin_today() -> None:
+    from datetime import date, timedelta
+
+    from app import clock
+
+    wanted = _WEEKDAYS.index(os.environ.get("TEST_WEEKDAY", DEFAULT_WEEKDAY).strip().lower()[:3])
+    real = date.today()
+    clock.set_today(real + timedelta(days=wanted - real.weekday()))
+
+
 def pytest_configure(config: pytest.Config) -> None:
+    _pin_today()
     config.addinivalue_line(
         "markers",
         "logged_errors_expected: the test exercises a failure path, so an ERROR log with a "
@@ -62,6 +83,17 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
 
 
 @pytest.fixture(autouse=True)
+def _environment_restored() -> Iterator[None]:
+    """Every test ends with the environment it started with. A test that set or deleted a
+    variable (e.g. DATABASE_URL) and cleaned up by deleting it left the next tests on
+    another worker's database file."""
+    saved = dict(os.environ)
+    yield
+    os.environ.clear()
+    os.environ.update(saved)
+
+
+@pytest.fixture(autouse=True)
 def _fail_on_swallowed_exceptions(request: pytest.FixtureRequest) -> Iterator[None]:
     handler = _SwallowedExceptions()
     root = logging.getLogger()
@@ -83,3 +115,9 @@ def _fail_on_swallowed_exceptions(request: pytest.FixtureRequest) -> Iterator[No
             f"point of the test:\n\n{details}",
             pytrace=False,
         )
+
+
+def pytest_report_header(config: pytest.Config) -> str:
+    from app import clock
+
+    return f"today (app clock): {clock.today():%A %Y-%m-%d}"

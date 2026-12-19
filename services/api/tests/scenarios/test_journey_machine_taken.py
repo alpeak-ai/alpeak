@@ -7,7 +7,7 @@ the swap opens with a number instead of an empty box. Bodyweight choices carry n
 
 from __future__ import annotations
 
-from datetime import date
+from app import clock
 
 from .harness import Scenario
 
@@ -23,7 +23,7 @@ def _loaded_slot(s: Scenario, plan: dict) -> tuple[dict, dict]:
 
 def test_swap_choices_open_with_a_weight(scenario):
     s: Scenario = scenario("steady_intermediate")
-    s.history.activities = [a for a in s.history.activities if a.day < date.today()]
+    s.history.activities = [a for a in s.history.activities if a.day < clock.today()]
     s.declare_intake()
     plan = s.build_plan()
     session, slot = _loaded_slot(s, plan)

@@ -18,8 +18,8 @@ planner and catalog:
 from __future__ import annotations
 
 import re
-from datetime import date
 
+from app import clock
 from app.coach.safety import KNEE_FRIENDLY_IDS
 from app.data.exercise_db import fits
 
@@ -32,7 +32,7 @@ KNEE_DOMINANT = {"squat", "lunge"}
 def _plan(scenario) -> tuple[Scenario, dict]:
     s: Scenario = scenario("home_light_kit")
     s.declare_intake()
-    return s, s.build_plan(from_day=date.today())
+    return s, s.build_plan(from_day=clock.today())
 
 
 def _strength(s: Scenario, session: dict) -> list:

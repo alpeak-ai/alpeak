@@ -11,9 +11,9 @@ proposal card, the watch workout and the import all follow it.
 
 from __future__ import annotations
 
-from datetime import date
-
 import pytest
+
+from app import clock
 
 from .harness import Scenario
 
@@ -28,7 +28,7 @@ def _setup(s: Scenario) -> tuple[dict, dict]:
     s.connect_garmin()
     s.declare_intake()
     plan = s.build_plan()
-    today = date.today().isoformat()
+    today = clock.today().isoformat()
     session = next(x for x in s.sessions(plan) if x["date"] >= today)
     return plan, session
 
@@ -96,7 +96,7 @@ def test_a_finisher_plank_replaces_the_shorter_plank_already_planned(scenario):
     s.connect_garmin()
     s.declare_intake(session_minutes=90)
     plan = s.build_plan()
-    today = date.today().isoformat()
+    today = clock.today().isoformat()
     session = next(x for x in s.sessions(plan) if x["date"] >= today)
     (old_plank,) = [p for p in session["prescriptions"] if p["display_name"] == "Plank"]
     assert old_plank["work_seconds"] == 40 and old_plank["superset_group"]
@@ -129,7 +129,7 @@ def test_a_full_session_list_with_the_old_plank_and_the_finisher_plank(scenario)
     s.connect_garmin()
     s.declare_intake(session_minutes=90)
     plan = s.build_plan()
-    today = date.today().isoformat()
+    today = clock.today().isoformat()
     session = next(x for x in s.sessions(plan) if x["date"] >= today)
     (old_plank,) = [p for p in session["prescriptions"] if p["display_name"] == "Plank"]
 
@@ -160,7 +160,7 @@ def test_a_finisher_written_as_the_whole_session_is_added_at_the_end(scenario):
     s.connect_garmin()
     s.declare_intake(session_minutes=90)
     plan = s.build_plan()
-    today = date.today().isoformat()
+    today = clock.today().isoformat()
     session = next(x for x in s.sessions(plan) if x["date"] >= today)
     loaded = [p["id"] for p in session["prescriptions"] if not p["work_seconds"]]
     assert loaded
@@ -241,7 +241,7 @@ def test_a_named_step_the_workout_already_has_moves_into_the_finisher(scenario):
     s.connect_garmin()
     s.declare_intake(session_minutes=90)
     plan = s.build_plan()
-    today = date.today().isoformat()
+    today = clock.today().isoformat()
     session = next(x for x in s.sessions(plan) if x["date"] >= today)
     assert any(p["display_name"] == "Plank" for p in session["prescriptions"])
 
@@ -287,7 +287,7 @@ def test_a_finisher_fits_any_upcoming_workout(scenario, nth):
     to tap Apply. Timed core work isn't the loaded overload the week-to-week cap guards."""
     s: Scenario = scenario("steady_intermediate")
     plan, _ = _setup(s)
-    today = date.today().isoformat()
+    today = clock.today().isoformat()
     session = [x for x in s.sessions(plan) if x["date"] >= today][nth]
     out = s.coach_tool("propose_plan_change", {"ops": [_finisher(session)]})
     assert out["ok"] and out["applicable"], out

@@ -1,5 +1,5 @@
 /** Plan: weeks named by date, sessions that open to their exercises, the "why". */
-import { expect, onboard, tab, test } from './fixtures'
+import { expect, onboard, tab, test, workoutToday } from './fixtures'
 import { API_URL } from './env'
 import type { Plan } from '../src/types'
 
@@ -261,6 +261,7 @@ test('a skipped workout ahead is a rest day, and it can come back', async ({ pag
 })
 
 test("today's workout starts from the plan, as on Today: one Start, the log under it", async ({ page }) => {
+  await workoutToday(page)
   const session = page.getByRole('button', { name: /\d+ exercises · \d+ sets/ }).first()
   await session.click()
   await expect(page.getByRole('button', { name: 'Log', exact: true })).toHaveCount(0)

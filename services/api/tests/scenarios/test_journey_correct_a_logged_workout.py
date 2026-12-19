@@ -9,8 +9,7 @@ steers the next plan.
 
 from __future__ import annotations
 
-from datetime import date
-
+from app import clock
 from app.coach import training_history
 from app.data.observation import ObservationQuery
 from app.models import SINGLE_USER_ID, SessionStatus
@@ -25,7 +24,7 @@ def _today_with_db_row(s: Scenario) -> tuple[dict, dict, str]:
     """A plan whose session today has the chest-supported dumbbell row in its second slot.
     The persona's own history is cut before today: on its training weekdays it would
     otherwise already hold a workout today."""
-    s.history.activities = [a for a in s.history.activities if a.day < date.today()]
+    s.history.activities = [a for a in s.history.activities if a.day < clock.today()]
     s.connect_garmin()
     s.declare_intake()
     s.build_plan()
@@ -36,8 +35,8 @@ def _today_with_db_row(s: Scenario) -> tuple[dict, dict, str]:
 
 def _history(s: Scenario) -> dict[str, dict]:
     obs = s.container.repo.query_observations(ObservationQuery(user_id=SINGLE_USER_ID))
-    out = training_history.training_history(obs, as_of=date.today(), weeks=1)
-    return {e["exercise"]: e for e in out["exercises"] if e["last_done"] == date.today().isoformat()}
+    out = training_history.training_history(obs, as_of=clock.today(), weeks=1)
+    return {e["exercise"]: e for e in out["exercises"] if e["last_done"] == clock.today().isoformat()}
 
 
 def _log(s: Scenario, plan: dict, session: dict) -> None:

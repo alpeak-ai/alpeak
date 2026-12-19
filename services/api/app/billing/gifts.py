@@ -30,11 +30,11 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
-from app import i18n, mail
+from app import clock, i18n, mail
 from app.billing import OFFERS, TEST_PROVIDERS, add_months
 from app.config import Settings
 from app.data.repository import Repository
-from app.models import CoachPass, Gift, WaitlistEntry
+from app.models import CoachPass, Gift, MailKind, WaitlistEntry
 
 logger = logging.getLogger("alpeak.gifts")
 
@@ -109,7 +109,7 @@ def record_paid(repo: Repository, settings: Settings, provider: str, order: Orde
     recipient's email now when the day has come. None when it was already stored."""
     if any(g.provider == provider and g.order_id == order_id for g in repo.list_gifts()):
         return None
-    now = now or datetime.now(UTC)
+    now = now or clock.now()
     code = new_code()
     while repo.get_gift(code) is not None:
         code = new_code()
@@ -118,7 +118,7 @@ def record_paid(repo: Repository, settings: Settings, provider: str, order: Orde
         order_id=order_id, buyer_email=buyer_email.strip().lower(), to_email=order.to_email,
         to_name=order.to_name, from_name=order.from_name, message=order.message,
         send_on=order.send_on, locale=order.locale, created_at=now))
-    _mail(settings, gift.buyer_email, *buyer_email_words(settings, gift))
+    _mail(settings, repo, MailKind.gift_receipt, gift.buyer_email, *buyer_email_words(settings, gift))
     send_due(repo, settings, today or now.date(), now=now)
     return repo.get_gift(code)
 
@@ -126,12 +126,12 @@ def record_paid(repo: Repository, settings: Settings, provider: str, order: Orde
 def send_due(repo: Repository, settings: Settings, today: date,
              now: datetime | None = None) -> int:
     """Email each gift whose day has come and that hasn't gone yet. How many went."""
-    now = now or datetime.now(UTC)
+    now = now or clock.now()
     sent = 0
     for gift in repo.list_gifts():
         if gift.sent_at is not None or gift.refunded_at is not None or gift.send_on > today:
             continue
-        if not _mail(settings, gift.to_email, *recipient_email_words(settings, gift)):
+        if not _mail(settings, repo, MailKind.gift, gift.to_email, *recipient_email_words(settings, gift)):
             continue
         _invite(repo, gift.to_email, now)
         gift.sent_at = now
@@ -163,7 +163,7 @@ def redeem(repo: Repository, user_id: str, text: str, now: datetime | None = Non
     """Give `user_id` the gift's months. Raises RedeemError."""
     from app import roles
 
-    now = now or datetime.now(UTC)
+    now = now or clock.now()
     gift = repo.get_gift(normal_code(text))
     if gift is None or (gift.provider in TEST_PROVIDERS and not roles.is_admin(user_id, repo)):
         raise RedeemError("not_found")
@@ -195,7 +195,7 @@ def refunded(repo: Repository, provider: str, order_id: str, now: datetime | Non
                  if g.provider == provider and g.order_id == order_id), None)
     if gift is None or gift.redeemed_by is not None or gift.refunded_at is not None:
         return False
-    gift.refunded_at = now or datetime.now(UTC)
+    gift.refunded_at = now or clock.now()
     repo.save_gift(gift)
     return True
 
@@ -259,11 +259,12 @@ def recipient_email_words(settings: Settings, gift: Gift) -> tuple[str, str]:
         return subject, "\n\n".join(p for p in parts if p)
 
 
-def _mail(settings: Settings, to: str, subject: str, body: str) -> bool:
+def _mail(settings: Settings, repo: Repository, kind: MailKind, to: str, subject: str,
+          body: str) -> bool:
     if not to or not mail.enabled(settings):
         return False
     try:
-        mail.send(settings, to, subject, body)
+        mail.send(settings, to, subject, body, kind=kind, repo=repo)
     except mail.MailError as exc:
         logger.warning("a gift email could not be sent: %s", exc)
         return False

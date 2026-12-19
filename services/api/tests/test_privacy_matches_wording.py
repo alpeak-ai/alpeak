@@ -9,12 +9,13 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Iterator
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
+from app import clock
 from app.error_tracking import OUTSIDE_ERROR_TEXT, scrub_event
 from app.models import WaitlistEntry
 from app.routers import waitlist
@@ -148,7 +149,7 @@ def test_a_signup_nobody_acted_on_is_not_kept_for_ever():
     from app.data.repository import InMemoryRepository
 
     repo = InMemoryRepository()
-    now = datetime.now(UTC)
+    now = clock.now()
     repo.add_waitlist_entry(WaitlistEntry(email="old@example.com",
                                           created_at=now - timedelta(days=400)))
     repo.add_waitlist_entry(WaitlistEntry(email="new@example.com",

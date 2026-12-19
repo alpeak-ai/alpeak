@@ -28,10 +28,10 @@ import logging
 from datetime import UTC, date, datetime, timedelta
 from enum import Enum
 
-from app import i18n, mail
+from app import clock, i18n, mail
 from app.config import Settings
 from app.data.repository import Repository
-from app.models import Plan, SessionStatus, UserModel
+from app.models import MailKind, Plan, SessionStatus, UserModel
 
 logger = logging.getLogger(__name__)
 
@@ -142,7 +142,7 @@ def send_if_due(settings: Settings, repo: Repository, user: UserModel, plan: Pla
     from app.coach import red_flags
     from app.coach.join_mail import _email_of
 
-    now = now or datetime.now(UTC)
+    now = now or clock.now()
     if not mail.enabled(settings) or not due(repo, user, plan, now):
         return False
     if red_flags.plan_pause(user) is not None:
@@ -153,7 +153,7 @@ def send_if_due(settings: Settings, repo: Repository, user: UserModel, plan: Pla
     with i18n.use(user.locale):
         written = content(case_for(plan), settings.public_url.rstrip("/") + "/")
     try:
-        mail.send(settings, to, *written)
+        mail.send(settings, to, *written, kind=MailKind.first_days, repo=repo)
     except mail.MailError as exc:
         logger.warning("the first-days email could not be sent: %s", exc)
         return False

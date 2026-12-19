@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { revealSoon, useRevealOnOpen } from '../lib/reveal'
 import { adaptApply, adaptPreview, addEvent, deleteEvent, eventOptions, PlanConflictError, undoChange } from '../api'
 import { Ridge } from './Ridge'
@@ -29,6 +29,16 @@ export function Plan() {
   const today = isoDay()
   const cw = plan ? currentWeek(plan, today) : null
   const [open, setOpen] = useState<Set<number>>(() => new Set(cw ? [cw.ordinal] : [1]))
+  // The current week can change under the screen: the plan arrives after the first render
+  // (a reload on /plan shows the saved copy first), or a change moves today's workout into
+  // another week. The week with today in it opens whenever that happens.
+  const shownCurrent = useRef(cw?.ordinal ?? null)
+  useEffect(() => {
+    if (cw && cw.ordinal !== shownCurrent.current) {
+      shownCurrent.current = cw.ordinal
+      setOpen((o) => new Set(o).add(cw.ordinal))
+    }
+  }, [cw])
   const [expanded, setExpanded] = useState<string | null>(null)
   const [logFor, setLogFor] = useState<Session | null>(null)
   const [menuFor, setMenuFor] = useState<Session | null>(null)

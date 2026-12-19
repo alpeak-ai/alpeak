@@ -25,11 +25,10 @@ from __future__ import annotations
 import json
 import logging
 from dataclasses import dataclass, field
-from datetime import date
 
 from pydantic import BaseModel, Field
 
-from app import i18n
+from app import clock, i18n
 from app.coach import adaptation, coach_notes, output_guard, pending_proposal, reply_language
 from app.coach import tools as chat_tools
 from app.coach.chat_traits import safe_text
@@ -120,7 +119,7 @@ def tailor(
     ctx = context(repo, catalog, memory, user, conversation_id, plan.id, words)
     seen = chat_tools.for_model("get_plan", chat_tools.execute_tool("get_plan", {}, ctx))
     prompt = (
-        f"Today is {date.today().strftime('%A')} {date.today().isoformat()}.\n\n"
+        f"Today is {clock.today().strftime('%A')} {clock.today().isoformat()}.\n\n"
         f"What the athlete said in setup:\n{words or '(nothing typed)'}\n\n"
         + ("\n".join(notes) + "\n\n" if notes else "")
         + "The plan the app built (JSON):\n"

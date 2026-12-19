@@ -7,8 +7,9 @@ repository.
 
 from __future__ import annotations
 
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
+from app import clock
 from app.container import get_container
 from app.data.observation import activity_to_observations
 from app.models import ActivityKind, ActivitySummary, SessionStatus
@@ -22,7 +23,7 @@ def _legs_day_ahead(plan):
     cat = get_container().catalog
     for s in plan.all_sessions():
         # Two days out at least: the day before it must still be ahead of today.
-        if s.date <= date.today() + timedelta(days=1) or s.status != SessionStatus.planned:
+        if s.date <= clock.today() + timedelta(days=1) or s.status != SessionStatus.planned:
             continue
         muscles = {m for p in s.prescriptions if (ex := cat.get(p.exercise_id)) for m in ex.primary_muscles or []}
         if "quadriceps" in muscles:
@@ -33,7 +34,7 @@ def _legs_day_ahead(plan):
 def test_imported_workouts_show_on_the_plan_with_what_they_changed(client):  # noqa: F811
     cont = get_container()
     plan = _plan(cont)
-    done_day = next(s for s in plan.all_sessions() if s.date < date.today()).date
+    done_day = next(s for s in plan.all_sessions() if s.date < clock.today()).date
     legs = _legs_day_ahead(plan)
     client.post("/integrations/health_connect/connect")
     r = client.post("/integrations/health_connect/upload", json={"workouts": [
@@ -74,7 +75,7 @@ def test_imported_workouts_show_on_the_plan_with_what_they_changed(client):  # n
 
 def test_each_workout_once_and_no_in_app_logs(client):  # noqa: F811
     cont = get_container()
-    day = date.today() - timedelta(days=2)
+    day = clock.today() - timedelta(days=2)
     _garmin_stored(cont, day)
     client.post("/integrations/health_connect/connect")
     # Garmin's copy in the phone store is the same workout.

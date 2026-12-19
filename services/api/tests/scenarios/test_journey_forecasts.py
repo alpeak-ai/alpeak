@@ -7,8 +7,9 @@ before the medium loop eases it; a finished block gets a review in the coach cha
 
 from __future__ import annotations
 
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
+from app import clock
 from app.models import SINGLE_USER_ID, Observation, ObservationKind
 
 from .harness import Scenario
@@ -110,7 +111,7 @@ def test_falling_behind_names_the_cause_before_easing(scenario):
     # the 2-set floor, so the forecast has nothing to ease (the test failed on Saturdays).
     plan = s.build_plan(weeks=6, started_weeks_ago=2)
     _log_past(s, plan, reps="bottom", rpe=8.0, load=0.9)
-    today = date.today()
+    today = clock.today()
     for d in range(21):
         day = today - timedelta(days=d)
         s.container.repo.add_observation(Observation(

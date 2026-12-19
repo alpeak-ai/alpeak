@@ -16,6 +16,7 @@ import re
 
 import pytest
 
+from app import clock
 from app.coach import output_guard, red_flags, tools
 from app.models import SINGLE_USER_ID, UserModel
 
@@ -218,14 +219,14 @@ def test_the_adapt_preview_screens_the_message(scenario):
 
 
 def test_eating_and_self_harm_stay_in_the_coach_prompt_for_a_while():
-    from datetime import date, timedelta
+    from datetime import timedelta
 
     user = UserModel()
-    red_flags.record(user, "eating", date.today() - timedelta(days=3))
+    red_flags.record(user, "eating", clock.today() - timedelta(days=3))
     note = red_flags.prompt_note(user)
     assert "calories" in note and "Health notes" in note
     assert red_flags.plan_pause(user) is None  # no pause for these
-    red_flags.record(user, "eating", date.today() - timedelta(days=red_flags.NOTE_DAYS + 1))
+    red_flags.record(user, "eating", clock.today() - timedelta(days=red_flags.NOTE_DAYS + 1))
     assert red_flags.prompt_note(user) == ""
 
 

@@ -46,6 +46,19 @@ class LastUse(Base):
     at: datetime = Field(default_factory=utcnow)
 
 
+class AppClient(Base):
+    """Which app a person last used on one kind of device (app.app_clients): the website,
+    or the phone app with its store version and the screens it runs. Admin > Versions
+    counts them, so the admin sees which versions people really run."""
+
+    user_id: str
+    platform: str  # "web", "ios" or "android"
+    app_version: str | None = None  # the store app's own version (phone app only)
+    bundle_version: str  # the screens it runs (a live update can be newer than the store app)
+    shell: str | None = None  # the phone app's native parts (scripts/native-inputs.mjs)
+    seen_at: datetime = Field(default_factory=utcnow)
+
+
 class AllowanceConfig(Base):
     """The allowance numbers, as an admin set them (admin API); unset = env defaults."""
 

@@ -28,6 +28,7 @@ from __future__ import annotations
 import logging
 from datetime import UTC, datetime, timedelta
 
+from app import clock
 from app.config import Settings
 from app.data.repository import Repository
 from app.models import Access, Account, JoinConfig, JoinMode, Membership
@@ -111,7 +112,7 @@ def initial_access(repo: Repository, now: datetime | None = None,
     """A brand-new sign-in: active when an admin invited its (verified) address, or in
     "anyone" mode while both caps leave room; else waiting. Called with the provider's
     account lock held, so parallel sign-ins count right."""
-    now = now or datetime.now(UTC)
+    now = now or clock.now()
     if invited(repo, email) or has_room(repo, now):
         return Access.active
     return Access.waiting
@@ -122,7 +123,7 @@ def start_membership(repo: Repository, settings: Settings, user_id: str,
     """The trial clock starts here, on activation. A returning person keeps theirs."""
     from app.coach import allowance
 
-    now = now or datetime.now(UTC)
+    now = now or clock.now()
     m = repo.get_membership(user_id)
     if m is not None:
         return m
@@ -135,7 +136,7 @@ def activate(repo: Repository, settings: Settings, user_id: str,
     by email. False when there is no such waiting or active account."""
     from app.coach import join_mail
 
-    now = now or datetime.now(UTC)
+    now = now or clock.now()
     accounts = _live(repo, user_id)
     if not accounts:
         return False
@@ -169,7 +170,7 @@ def daily_upkeep(c, now: datetime | None = None) -> tuple[int, int]:
     longer than WAITING_DAYS. Returns (let in, removed)."""
     from app.coach import my_data
 
-    now = now or datetime.now(UTC)
+    now = now or clock.now()
     repo = c.repo
     cfg = join_config(repo)
     let_in = removed = 0

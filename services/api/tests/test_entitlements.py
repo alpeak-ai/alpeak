@@ -5,13 +5,13 @@ from __future__ import annotations
 
 import importlib
 from collections.abc import Iterator
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 
 import pytest
 from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 
-from app import entitlements
+from app import clock, entitlements
 from app.entitlements import PLAN, Entitlement, Plan
 from app.models import JoinMode
 from tests.test_auth_oidc import Issuer, signed_in_client
@@ -96,7 +96,7 @@ def _end_trial(uid: str) -> None:
     from app.container import get_container
     repo = get_container().repo
     m = repo.get_membership(uid)
-    repo.save_membership(m.model_copy(update={"trial_ends_at": datetime.now(UTC) - timedelta(days=1)}))
+    repo.save_membership(m.model_copy(update={"trial_ends_at": clock.now() - timedelta(days=1)}))
 
 
 def test_on_free_membership_routes_answer_402_and_free_ones_work(selling, issuer):

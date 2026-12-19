@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 from typing import Any
 
-from app import i18n, rulebook
+from app import clock, i18n, rulebook
 from app.data.dedupe import effective_observations
 from app.data.exercise_db import ExerciseCatalog
 from app.data.observation import ObservationQuery
@@ -352,7 +352,7 @@ def build(
     if not plan.blocks:
         return []
     block = plan.blocks[0]
-    start = plan.start_date() or date.today()
+    start = plan.start_date() or clock.today()
     history = lift_history(observations, catalog, before=start)
     level = _level(user, inputs)
     return [
@@ -364,11 +364,11 @@ def build(
 
 def history_for(repo: Repository, user_id: str, plan: Plan) -> list[Observation]:
     """The observations a forecast or a check reads: a year before the block to today."""
-    start = plan.start_date() or date.today()
+    start = plan.start_date() or clock.today()
     return effective_observations(repo, ObservationQuery(
         user_id=user_id,
         start_day=start - timedelta(weeks=int(_RATE["history_weeks"]) + 1),
-        end_day=max(date.today(), start),
+        end_day=max(clock.today(), start),
     ))
 
 
@@ -494,7 +494,7 @@ def _actual_by_week(block: Block, exercise_id: str, as_of: date
 def check(plan: Plan, forecasts: list[LiftForecast], observations: list[Observation],
           catalog: ExerciseCatalog, *, as_of: date | None = None) -> list[LiftStatus]:
     """Each forecast lift against its band, as of `as_of`."""
-    as_of = as_of or date.today()
+    as_of = as_of or clock.today()
     if not plan.blocks:
         return []
     block = plan.blocks[0]
@@ -653,7 +653,7 @@ def review(plan: Plan, forecasts: list[LiftForecast], observations: list[Observa
            catalog: ExerciseCatalog, *, as_of: date | None = None) -> list[dict[str, Any]] | None:
     """What each forecast predicted, what happened and what changes next block. None
     while the block is still running."""
-    as_of = as_of or date.today()
+    as_of = as_of or clock.today()
     if not plan.blocks or not block_finished(plan, as_of):
         return None
     block = plan.blocks[0]
@@ -713,7 +713,7 @@ def review_message(items: list[dict[str, Any]]) -> str | None:
 def report(plan: Plan, repo: Repository, catalog: ExerciseCatalog, *,
            as_of: date | None = None) -> dict[str, Any]:
     """Forecasts, where each lift stands, and the block review once the block is over."""
-    as_of = as_of or date.today()
+    as_of = as_of or clock.today()
     forecasts = forecasts_of(plan, repo, catalog)
     observations = history_for(repo, plan.user_id, plan)
     statuses = check(plan, forecasts, observations, catalog, as_of=as_of)

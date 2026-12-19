@@ -23,6 +23,7 @@ from typing import TYPE_CHECKING, Any
 
 from fastapi.testclient import TestClient
 
+from app import clock
 from app.models import (
     SINGLE_USER_ID,
     ActivityKind,
@@ -90,7 +91,7 @@ class Scenario:
         yet, in the upload's own shape. Sets go to the store with their workout."""
         from app.models import Observation, ObservationKind
 
-        today = date.today()
+        today = clock.today()
         acts = [a for a in self.history.activities
                 if a.day <= today and a.external_id not in self._sent_activities]
         days = sorted(d for d in self.history.recovery if d <= today and d not in self._sent_days)
@@ -166,7 +167,7 @@ class Scenario:
         from app.coach import plan_service
 
         user = self.container.repo.get_user_model(SINGLE_USER_ID)
-        today = date.today()
+        today = clock.today()
         monday = today - timedelta(days=today.weekday())
         start = None
         if started_weeks_ago:
@@ -205,7 +206,7 @@ class Scenario:
         return [w for b in plan["blocks"] for w in b["weeks"]]
 
     def past_sessions(self, plan: dict) -> list[dict]:
-        today = date.today().isoformat()
+        today = clock.today().isoformat()
         return [s for s in self.sessions(plan) if s["date"] < today]
 
     # ------------------------------------------------------------------ training
@@ -343,13 +344,13 @@ def put_today_with(s: Scenario, exercise_id: str) -> tuple[str, str]:
     # The story is "today's session, not trained yet": a generated history workout that
     # happens to fall on today's weekday would otherwise claim the session on import
     # (these tests failed only on the persona's training weekdays).
-    s.history.activities[:] = [a for a in s.history.activities if a.day != date.today()]
+    s.history.activities[:] = [a for a in s.history.activities if a.day != clock.today()]
     ex = s.exercise(exercise_id)
     slot: dict[str, str] = {}
 
     def _mut(p) -> None:
         session = p.all_sessions()[0]
-        session.date = date.today()
+        session.date = clock.today()
         row = session.prescriptions[1]
         row.exercise_id, row.display_name = ex.id, ex.name
         slot["id"] = row.id
@@ -369,7 +370,7 @@ def lay_out_days(p, targets: list[date], clear: set[date]) -> list[str]:
     from app.coach import ad_hoc
     from app.models import SessionStatus
 
-    today = date.today()
+    today = clock.today()
 
     def _monday(d: date) -> date:
         return d - timedelta(days=d.weekday())
@@ -411,7 +412,7 @@ def today_then_day_after(s: Scenario) -> tuple[str, str, str]:
     from app.models import SessionStatus
 
     plan = s.build_plan(started_weeks_ago=1)
-    today = date.today()
+    today = clock.today()
     days = [today + timedelta(days=k) for k in range(3)]
     ids: dict[str, str] = {}
 

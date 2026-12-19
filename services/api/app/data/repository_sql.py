@@ -27,12 +27,14 @@ import threading
 from pathlib import Path
 from typing import Any
 
+from app import clock
 from app.data.observation import ObservationQuery
 from app.i18n_content import STORE
 from app.models import (
     Account,
     AdminAction,
     AllowanceConfig,
+    AppClient,
     BillingEvent,
     CameFrom,
     ChatMessage,
@@ -53,6 +55,7 @@ from app.models import (
     ProfileTrait,
     ReadinessEntry,
     SchedulerState,
+    SentMails,
     Subscription,
     SyncCursor,
     ThrowawayAccounts,
@@ -171,6 +174,7 @@ class _DocumentRepository:
             ),
             f"CREATE TABLE IF NOT EXISTS memberships (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
             f"CREATE TABLE IF NOT EXISTS last_use (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
+            f"CREATE TABLE IF NOT EXISTS app_clients (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
             f"CREATE TABLE IF NOT EXISTS subscriptions (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
             (
                 "CREATE TABLE IF NOT EXISTS store_subscriptions "
@@ -193,6 +197,7 @@ class _DocumentRepository:
             ),
             f"CREATE TABLE IF NOT EXISTS feedback_asks (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
             f"CREATE TABLE IF NOT EXISTS came_from (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
+            f"CREATE TABLE IF NOT EXISTS sent_mails (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
             # Totals only: a day, a name and a count, never who.
             (
                 "CREATE TABLE IF NOT EXISTS use_counts "
@@ -661,9 +666,8 @@ class _DocumentRepository:
         self, user_id: str, source: str, stream: str, cursor_value: str, backfill_complete: bool = False
     ) -> SyncCursor:
         """Advance a sync cursor to a new value."""
-        from datetime import UTC, datetime
         
-        now = datetime.now(UTC)
+        now = clock.now()
         cursor = self.get_sync_cursor(user_id, source, stream)
         if cursor is not None:
             cursor.cursor_value = cursor_value
@@ -766,6 +770,30 @@ class _DocumentRepository:
             )
             self._commit()
         return use
+
+    def get_app_client(self, user_id: str, platform: str) -> AppClient | None:
+        with self._lock:
+            row = self._execute(
+                self._sql("SELECT doc FROM app_clients WHERE pk = ?"), (f"{user_id}|{platform}",)
+            ).fetchone()
+        return AppClient.model_validate_json(_text(row[0])) if row else None
+
+    def save_app_client(self, client: AppClient) -> AppClient:
+        with self._lock:
+            self._execute(
+                self._sql(
+                    "INSERT INTO app_clients (pk, doc) VALUES (?, @doc@) "
+                    "ON CONFLICT (pk) DO UPDATE SET doc = excluded.doc"
+                ),
+                (f"{client.user_id}|{client.platform}", _dump(client)),
+            )
+            self._commit()
+        return client
+
+    def list_app_clients(self) -> list[AppClient]:
+        with self._lock:
+            rows = self._execute(self._sql("SELECT doc FROM app_clients")).fetchall()
+        return [AppClient.model_validate_json(_text(r[0])) for r in rows]
 
     def _upsert(self, table: str, pk: str, doc: str) -> None:
         with self._lock:
@@ -1121,6 +1149,25 @@ class _DocumentRepository:
             self._commit()
         return asks
 
+    def get_sent_mails(self, user_id: str) -> SentMails | None:
+        with self._lock:
+            row = self._execute(
+                self._sql("SELECT doc FROM sent_mails WHERE pk = ?"), (user_id,)
+            ).fetchone()
+        return SentMails.model_validate_json(_text(row[0])) if row else None
+
+    def save_sent_mails(self, mails: SentMails) -> SentMails:
+        with self._lock:
+            self._execute(
+                self._sql(
+                    "INSERT INTO sent_mails (pk, doc) VALUES (?, @doc@) "
+                    "ON CONFLICT (pk) DO UPDATE SET doc = excluded.doc"
+                ),
+                (mails.user_id, _dump(mails)),
+            )
+            self._commit()
+        return mails
+
     def get_came_from(self, user_id: str) -> CameFrom | None:
         with self._lock:
             row = self._execute(
@@ -1232,9 +1279,12 @@ class _DocumentRepository:
             self._execute(self._sql("DELETE FROM readiness WHERE user_id = ?"), (user_id,))
             if not keep_account:
                 self._execute(self._sql("DELETE FROM last_use WHERE pk = ?"), (user_id,))
+                self._execute(self._sql("DELETE FROM app_clients WHERE substr(pk, 1, ?) = ?"),
+                              (len(user_id) + 1, f"{user_id}|"))
                 self._execute(self._sql("DELETE FROM feedback WHERE user_id = ?"), (user_id,))
                 self._execute(self._sql("DELETE FROM feedback_asks WHERE pk = ?"), (user_id,))
                 self._execute(self._sql("DELETE FROM came_from WHERE pk = ?"), (user_id,))
+                self._execute(self._sql("DELETE FROM sent_mails WHERE pk = ?"), (user_id,))
             # Usage rows stay: this month's spend counts against the allowance, and starting
             # over must not reset it.
             self._execute(self._sql("DELETE FROM observations WHERE user_id = ?"), (user_id,))

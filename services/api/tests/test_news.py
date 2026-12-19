@@ -13,7 +13,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from app import news, push
+from app import clock, news, push
 from app.container import get_container
 from app.data.repository import InMemoryRepository
 from app.data.repository_sql import SqliteRepository
@@ -47,7 +47,7 @@ def test_every_announcement_has_words_and_a_way_to_try_it():
 def test_nothing_shows_until_an_admin_sends_it_then_once(client):
     """Sent from the hosted service's Admin (alpeak-ops); browser tests use the debug route."""
     repo = get_container().repo
-    _member(repo, BOB, datetime.now(UTC) - timedelta(days=30))
+    _member(repo, BOB, clock.now() - timedelta(days=30))
     assert client.get("/me/news", headers=AS_BOB).json()["item"] is None
     assert client.post("/debug/news/stretching", headers=AS_BOB).status_code == 403
     assert client.post("/debug/news/nope", headers=OWNER).status_code == 404
@@ -61,7 +61,7 @@ def test_nothing_shows_until_an_admin_sends_it_then_once(client):
 
 
 def test_it_reads_in_the_members_language(client):
-    _member(get_container().repo, BOB, datetime.now(UTC) - timedelta(days=30))
+    _member(get_container().repo, BOB, clock.now() - timedelta(days=30))
     client.post("/debug/news/stretching", headers=OWNER)
     client.put("/me/settings", json={"locale": "fr"}, headers=AS_BOB)
     item = client.get("/me/news", headers={**AS_BOB, "Accept-Language": "fr"}).json()["item"]
@@ -210,7 +210,7 @@ def test_the_calendar_news_reaches_phone_app_members_who_havent_allowed_it_yet()
     features.set_everyone(repo, "calendar_feed", "on")
     a = news.get("calendar")
     assert a is not None and a.switch == "calendar_feed"
-    joined = datetime.now(UTC) - timedelta(days=30)
+    joined = clock.now() - timedelta(days=30)
     for uid in ("web", "notified", "from_app", "allowed"):
         _member(repo, uid, joined)
     notified = UserModel(user_id="notified")

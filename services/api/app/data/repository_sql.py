@@ -34,6 +34,7 @@ from app.models import (
     Account,
     AdminAction,
     AllowanceConfig,
+    AppClient,
     BillingEvent,
     CameFrom,
     ChatMessage,
@@ -172,6 +173,7 @@ class _DocumentRepository:
             ),
             f"CREATE TABLE IF NOT EXISTS memberships (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
             f"CREATE TABLE IF NOT EXISTS last_use (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
+            f"CREATE TABLE IF NOT EXISTS app_clients (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
             f"CREATE TABLE IF NOT EXISTS subscriptions (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
             (
                 "CREATE TABLE IF NOT EXISTS store_subscriptions "
@@ -767,6 +769,30 @@ class _DocumentRepository:
             self._commit()
         return use
 
+    def get_app_client(self, user_id: str, platform: str) -> AppClient | None:
+        with self._lock:
+            row = self._execute(
+                self._sql("SELECT doc FROM app_clients WHERE pk = ?"), (f"{user_id}|{platform}",)
+            ).fetchone()
+        return AppClient.model_validate_json(_text(row[0])) if row else None
+
+    def save_app_client(self, client: AppClient) -> AppClient:
+        with self._lock:
+            self._execute(
+                self._sql(
+                    "INSERT INTO app_clients (pk, doc) VALUES (?, @doc@) "
+                    "ON CONFLICT (pk) DO UPDATE SET doc = excluded.doc"
+                ),
+                (f"{client.user_id}|{client.platform}", _dump(client)),
+            )
+            self._commit()
+        return client
+
+    def list_app_clients(self) -> list[AppClient]:
+        with self._lock:
+            rows = self._execute(self._sql("SELECT doc FROM app_clients")).fetchall()
+        return [AppClient.model_validate_json(_text(r[0])) for r in rows]
+
     def _upsert(self, table: str, pk: str, doc: str) -> None:
         with self._lock:
             self._execute(
@@ -1232,6 +1258,8 @@ class _DocumentRepository:
             self._execute(self._sql("DELETE FROM readiness WHERE user_id = ?"), (user_id,))
             if not keep_account:
                 self._execute(self._sql("DELETE FROM last_use WHERE pk = ?"), (user_id,))
+                self._execute(self._sql("DELETE FROM app_clients WHERE substr(pk, 1, ?) = ?"),
+                              (len(user_id) + 1, f"{user_id}|"))
                 self._execute(self._sql("DELETE FROM feedback WHERE user_id = ?"), (user_id,))
                 self._execute(self._sql("DELETE FROM feedback_asks WHERE pk = ?"), (user_id,))
                 self._execute(self._sql("DELETE FROM came_from WHERE pk = ?"), (user_id,))

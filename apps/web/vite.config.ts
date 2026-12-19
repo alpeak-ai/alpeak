@@ -81,6 +81,8 @@ export default defineConfig(({ mode }) => {
       // The native shell this bundle was built with: a live update installs only on an
       // app with the same one (scripts/native-inputs.mjs, src/liveUpdate.ts).
       __NATIVE_SHELL__: JSON.stringify(native ? nativeShell() : ''),
+      // The public key the phone app checks its live updates with ('' for none).
+      __UPDATE_KEY__: JSON.stringify(native ? (JSON.parse(readFileSync(new URL('./app-updates.json', import.meta.url), 'utf8')).key ?? '') : ''),
     },
     plugins: [
       compileCatalogs(),

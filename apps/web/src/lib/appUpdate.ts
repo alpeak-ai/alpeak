@@ -10,6 +10,26 @@ export type Manifest = {
   stores?: { android?: string; ios?: string }
 }
 
+/** The server's latest.json as the app may trust it. An app built with a public key
+ *  (app-updates.json, PEM) reads only the manifest that carries a valid signature of its
+ *  private key (scripts/app-update.mjs): the `signed` text, never the plain fields beside
+ *  it. null when there is none, so whoever serves the files can't choose what runs. */
+export async function readManifest(latest: unknown, key: string): Promise<Manifest | null> {
+  if (!key) return latest as Manifest
+  const { signed, signature } = (latest ?? {}) as { signed?: unknown; signature?: unknown }
+  if (typeof signed !== 'string' || typeof signature !== 'string') return null
+  const bytes = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))
+  try {
+    const algorithm = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }
+    const spki = bytes(key.replace(/-----[A-Z ]+-----|\s/g, ''))
+    const publicKey = await crypto.subtle.importKey('spki', spki, algorithm, false, ['verify'])
+    const ok = await crypto.subtle.verify(algorithm, publicKey, bytes(signature), new TextEncoder().encode(signed))
+    return ok ? (JSON.parse(signed) as Manifest) : null
+  } catch {
+    return null
+  }
+}
+
 /** 1 / 0 / -1, numeric part by part ("1.70.0" > "1.9.3"). */
 export function compareVersions(a: string, b: string): number {
   const pa = a.split('.').map((n) => parseInt(n, 10) || 0)

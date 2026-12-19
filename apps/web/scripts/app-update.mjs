@@ -4,6 +4,14 @@
 //   app-updates/<version>.zip   the bundle (index.html at the top), never changes
 //   app-updates/latest.json     { version, zip, sha256, shell, oldestApp, stores }
 //
+// Signed updates: when app-updates.json holds a public `key`, the app is built with it
+// and takes only a latest.json signed with the matching private key, given here as
+// APP_UPDATE_KEY (PEM). latest.json then also carries `signed` (the same manifest, as the
+// exact text that was signed) and `signature` (RSA, SHA-256, base64). The manifest names
+// the zip's checksum, which the updater checks, so whoever serves the files can no longer
+// change what the app runs. Keep the private key away from that server. The key in
+// app-updates.json is the hosted service's: an app of your own needs yours there, or none.
+//
 // `shell` is the native shell's fingerprint (scripts/native-inputs.mjs): an app installs the
 // bundle only when its own shell matches, otherwise it keeps its bundle until the store
 // update. `oldestApp` (app-updates.json, empty by default) is the oldest store version the
@@ -13,7 +21,7 @@
 //   node scripts/app-update.mjs <out-dir>        (after npm run build:native)
 //
 // Stdlib only.
-import { createHash } from 'node:crypto'
+import { createHash, createPublicKey, sign } from 'node:crypto'
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -87,8 +95,9 @@ function filesOf(dir) {
 }
 
 /** Writes <out>/app-updates/{<version>.zip,latest.json} from the native build in `dist`;
- *  returns the manifest. */
-export function packUpdate({ dist, out, version, shell, oldestApp, stores }) {
+ *  returns the manifest. `key`: the public key the app is built with (app-updates.json),
+ *  `privateKey`: its private half. */
+export function packUpdate({ dist, out, version, shell, oldestApp, stores, key, privateKey }) {
   const files = filesOf(dist)
   if (!files.some(([name]) => name === 'index.html')) throw new Error(`${dist} has no index.html: run npm run build:native first`)
   const index = files.find(([name]) => name === 'index.html')[1].toString('utf8')
@@ -107,8 +116,18 @@ export function packUpdate({ dist, out, version, shell, oldestApp, stores }) {
   const dir = join(out, 'app-updates')
   mkdirSync(dir, { recursive: true })
   writeFileSync(join(dir, manifest.zip), body)
-  writeFileSync(join(dir, 'latest.json'), JSON.stringify(manifest) + '\n')
+  writeFileSync(join(dir, 'latest.json'), JSON.stringify(key ? signedManifest(manifest, key, privateKey) : manifest) + '\n')
   return manifest
+}
+
+/** The manifest with its signature: `signed` is the text the app verifies and then reads;
+ *  the plain fields stay for apps from before signing. */
+function signedManifest(manifest, key, privateKey) {
+  if (!privateKey) throw new Error('app-updates.json has a key: the app only takes signed updates, so APP_UPDATE_KEY (the private key) is needed')
+  const spki = (k) => createPublicKey(k).export({ type: 'spki', format: 'pem' })
+  if (spki(privateKey) !== spki(key)) throw new Error('APP_UPDATE_KEY is not the private key of the key in app-updates.json')
+  const signed = JSON.stringify(manifest)
+  return { ...manifest, signed, signature: sign('sha256', Buffer.from(signed), privateKey).toString('base64') }
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
@@ -118,7 +137,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     process.exit(2)
   }
   const version = readFileSync(join(WEB, '../../VERSION'), 'utf8').trim()
-  const { oldestApp, stores } = JSON.parse(readFileSync(join(WEB, 'app-updates.json'), 'utf8'))
-  const m = packUpdate({ dist: join(WEB, 'dist'), out, version, shell: nativeShell(), oldestApp, stores })
-  console.log(`app update ${m.version} (shell ${m.shell}, ${m.sha256.slice(0, 12)}) -> ${join(out, 'app-updates')}`)
+  const { oldestApp, stores, key } = JSON.parse(readFileSync(join(WEB, 'app-updates.json'), 'utf8'))
+  const m = packUpdate({ dist: join(WEB, 'dist'), out, version, shell: nativeShell(), oldestApp, stores, key, privateKey: process.env.APP_UPDATE_KEY })
+  console.log(`app update ${m.version} (shell ${m.shell}, ${m.sha256.slice(0, 12)}${key ? ', signed' : ''}) -> ${join(out, 'app-updates')}`)
 }

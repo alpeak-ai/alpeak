@@ -3,7 +3,7 @@ implementation (repo, gateway provider, memory, adapter) happens here and nowher
 
 from __future__ import annotations
 
-from functools import lru_cache
+import threading
 
 from app import extensions
 from app.auth import AppTokenAuthProvider
@@ -108,6 +108,28 @@ def _require_prices(provider: str) -> None:
         price_of(model)
 
 
-@lru_cache(maxsize=1)
-def get_container() -> Container:
-    return Container()
+class _OneContainer:
+    """The process's one Container, built on first use. Built under a lock: the app's own
+    threads (problems, alert mail, the scheduler) and the first request can ask at the
+    same moment, and lru_cache alone lets each build its own, so a write lands in a store
+    no later read looks at. `cache_clear()` starts over (tests, settings changes)."""
+
+    def __init__(self) -> None:
+        self._lock = threading.RLock()
+        self._built: Container | None = None
+
+    def __call__(self) -> Container:
+        built = self._built
+        if built is None:
+            with self._lock:
+                if self._built is None:
+                    self._built = Container()
+                built = self._built
+        return built
+
+    def cache_clear(self) -> None:
+        with self._lock:
+            self._built = None
+
+
+get_container = _OneContainer()

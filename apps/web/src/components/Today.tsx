@@ -902,8 +902,8 @@ function Attention() {
         <span className="grow">
           <span className="need-title">{nudge.kind === 'ending' ? ending : t`Your free trial ended on ${day}`}</span>
           <span className="need-sub wrap">{nudge.kind === 'ending'
-            ? t`Nothing is charged. Your workouts stay free, chatting with your coach needs a membership.`
-            : t`Your workouts stay free. Chatting with your coach needs a membership.`}</span>
+            ? t`Nothing is charged. After that, your plan and logging stay free, and a membership keeps your training adapting to you.`
+            : t`Your plan and logging stay. With a membership, your training keeps adapting to you.`}</span>
         </span>
         <button className="btn small" onClick={() => openSettings('membership')}><Trans>See options</Trans></button>
       </div>,

@@ -356,8 +356,8 @@ class AllowanceStatus:
         """What the athlete reads when the coach is paused or nearly so. No dollars."""
         resets = _day(self.resets_on)
         if self.state == "not_included":
-            return i18n._("Chatting with your coach isn't part of the Free plan. Your plan, "
-                          "workout logging and sync keep working.")
+            return i18n._("Your coach is part of a membership. Your plan, workout logging "
+                          "and sync keep working.")
         if self.state == "reached":
             return i18n._(_USED_UP, resets=resets)
         if self.state == "low":

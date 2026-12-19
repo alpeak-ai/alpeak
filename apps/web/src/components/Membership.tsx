@@ -153,7 +153,7 @@ function statusText(m: Membership): string {
     const until = day(m.trial_ends_on)
     return t`Free trial until ${until}. Nothing is charged when it ends.`
   }
-  return t`Your free trial has ended. Your plan, logging and sync stay. Chatting with your coach and weekly adjustments need a membership.`
+  return t`Your free trial has ended. Your plan, logging and sync stay.`
 }
 
 /** Just paid: thanks, what they bought, and what to do with it. */
@@ -380,6 +380,10 @@ export function MembershipSheet({ initial, paid, onClose }: {
             <span className="spinner" aria-hidden /> {restoring ? t`Looking for your membership…` : t`Confirming your payment…`}
           </p>
         : <p className="detail" data-testid="membership-status">{statusLine(m)}</p>}
+      {/* What a membership is for, wherever there's one to buy here. */}
+      {(canBuy && options.length > 0 || canBuyInStore) && !waiting && (
+        <p className="detail membership-includes">{t`Your plan and logging stay free. A membership adapts your training to how you're doing, builds your next plan when one ends, and you get every new feature.`}</p>
+      )}
       {canBuy && !waiting && options.length > 0 && (
         <>
           <ul className="options" role="radiogroup" aria-label={t`Ways to pay`}>

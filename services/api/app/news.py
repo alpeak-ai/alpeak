@@ -62,6 +62,15 @@ def _uses_the_phone_app(repo: Repository, user_id: str) -> bool:
     return came is not None and came.platform in ("ios", "android")
 
 
+def _can_connect(provider_id: str, user_id: str) -> bool:
+    """This server offers them the provider (Garmin is only on the hosted service)."""
+    from app.container import get_container
+    from app.integrations.registry import integrations_of
+
+    p = integrations_of(get_container()).get(provider_id)
+    return p is not None and getattr(p, "available_to", lambda _u: True)(user_id)
+
+
 ANNOUNCEMENTS: tuple[Announcement, ...] = (
     Announcement(
         "stretching",
@@ -97,13 +106,13 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
         i18n.N_("Your workouts, sleep and recovery come in from your watch, and your workouts go to it."),
         i18n.N_("Open Settings"),
         route="/settings",
-        switch="garmin",
+        applies=lambda repo, user_id: _can_connect("garmin", user_id),
     ),
 )
 
 
 def available(a: Announcement) -> bool:
-    """Its feature switch exists on this server (Garmin's is only on the hosted service)."""
+    """Its feature switch exists on this server."""
     if not a.switch:
         return True
     from app import features

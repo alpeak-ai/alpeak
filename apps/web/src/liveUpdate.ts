@@ -6,7 +6,8 @@
  *  API, /app-updates/, scripts/app-update.mjs) and switches to it without anyone having to
  *  force-close the app: at once when the app opens and the bundle is already on the phone,
  *  on coming back after a while away, or else the next time the app goes to the
- *  background. Never in the middle of a workout or a sign-in. A bundle that doesn't start
+ *  background. Never in the middle of a workout, or while the app waits for the sign-in
+ *  sheet or a permission screen to send it back (holdSwitch). A bundle that doesn't start
  *  (no `notifyAppReady` within 10 s) is dropped and the previous one comes back by itself
  *  (@capgo/capacitor-updater, capacitor.config.ts). Offline, nothing changes: the bundle in
  *  use stays on the phone.
@@ -95,12 +96,12 @@ let openedAt = 0
 let pausedAt = 0
 let lastCheck = 0
 let checking = false
-/** Downloaded during a workout or a sign-in, switched to once it's over. */
+/** Downloaded during a workout, switched to once it's over. */
 let waiting: string | null = null
 /** The bundle handed to the updater for the next trip to the background. */
 let queued: string | null = null
-/** Sign-ins in progress (holdSwitch): the app goes to the background for the browser sheet,
- *  and switching then would reload the page that is waiting for the sign-in to come back. */
+/** Trips out of the app that wait for an answer (holdSwitch): the sign-in sheet, a system
+ *  permission screen. Switching then would reload the page that is waiting for it. */
 let holds = 0
 
 function inWorkout(): boolean {
@@ -114,36 +115,34 @@ async function switchNow(id: string): Promise<boolean> {
   return true
 }
 
-/** Switch to `id` the next time the app goes to the background, unless a workout or a
- *  sign-in is on. */
+/** Switch to `id` the next time the app goes to the background, unless a workout is on.
+ *  During a hold the updater keeps it lined up until the hold ends. */
 async function switchLater(id: string): Promise<void> {
-  if (inWorkout() || holds > 0) { waiting = id; return }
+  if (inWorkout()) { waiting = id; return }
   waiting = null
   await CapacitorUpdater.next({ id })
   queued = id
 }
 
-/** Keep the bundle in use while the app is away for a sign-in; call the returned function
- *  once the sign-in is over (done or given up). A switch already lined up is put off until
- *  then. */
+/** Keep the bundle in use while the app is away for something it waits on (the sign-in
+ *  sheet, a system permission screen); call the returned function once that is over (done
+ *  or given up). Every flow that leaves the app and waits to be sent back goes through
+ *  here. The updater's own delay does the holding: nothing lined up switches in on a trip
+ *  to the background until it is lifted, or the app is closed. (Lining up the bundle in use
+ *  instead doesn't work: Android ignores next() for the current bundle and keeps the one
+ *  already lined up.) */
 export async function holdSwitch(): Promise<() => void> {
   if (!isNative) return () => {}
   holds++
-  if (queued) {
-    const id = queued
-    try {
-      const { bundle } = await CapacitorUpdater.current()
-      await CapacitorUpdater.next({ id: bundle.id })
-      queued = null
-      waiting = id
-    } catch { /* the updater isn't in this app build */ }
-  }
+  try {
+    await CapacitorUpdater.setMultiDelay({ delayConditions: [{ kind: 'kill' }] })
+  } catch { /* the updater isn't in this app build */ }
   let released = false
   return () => {
     if (released) return
     released = true
     holds--
-    if (holds === 0 && waiting) void switchLater(waiting).catch(() => {})
+    if (holds === 0) void CapacitorUpdater.cancelDelay().catch(() => {})
   }
 }
 
@@ -199,6 +198,8 @@ export async function startLiveUpdates(): Promise<void> {
     if (bundle.id === 'builtin') {
       try { localStorage.setItem(SHELL_KEY, __NATIVE_SHELL__) } catch { /* storage blocked */ }
     }
+    // A hold left by a page that didn't get to lift it (the app reloaded meanwhile).
+    await CapacitorUpdater.cancelDelay()
   } catch {
     return // the updater isn't in this app build
   }

@@ -5,6 +5,7 @@
 import { Capacitor } from '@capacitor/core'
 import { Health, type HealthDataType, type Workout } from '@capgo/capacitor-health'
 import { uploadPhoneStore } from './api'
+import { holdSwitch } from './liveUpdate'
 import { buildUpload, type StoreSample } from './lib/healthUpload'
 import type { Integrations } from './types'
 
@@ -31,7 +32,14 @@ export async function storeAvailable(): Promise<boolean> {
 /** The system's permission sheet. True when the athlete allowed at least the workouts or
  *  the sleep (iOS never says whether reading was refused: it then just reads nothing). */
 export async function askToRead(): Promise<boolean> {
-  const status = await Health.requestAuthorization({ read: READ, requestHistoryAccess: true })
+  // Health Connect's screen is another app: no update may reload this page meanwhile.
+  const release = await holdSwitch()
+  let status
+  try {
+    status = await Health.requestAuthorization({ read: READ, requestHistoryAccess: true })
+  } finally {
+    release()
+  }
   if (Capacitor.getPlatform() === 'ios') return true
   return status.readAuthorized.some((t) => t === 'workouts' || t === 'sleep')
 }

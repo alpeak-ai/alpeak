@@ -190,7 +190,7 @@ export function Today() {
 
       {/* A new plan: telling the coach more is what makes it theirs (it was the step
           before Build, which is gone: the plan is built when setup ends). */}
-      {!started && <MakeItYours onStarter={(text) => { setCoachStarter(text); setTab('coach') }} />}
+      {!started && !sickNow && <MakeItYours onStarter={(text) => { setCoachStarter(text); setTab('coach') }} />}
 
       {/* The week, and one line into Progress: everything else (sets per muscle, watch
           numbers, every lift) is one tap away. The main exercises' targets live on Plan;
@@ -332,6 +332,7 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, count
           </p>
           {s.load_note && !done && <p className="muted small-note">{s.load_note}</p>}
           {!done && afterSport(s) && <p className="muted small-note">{afterSport(s)}</p>}
+          {!done && afterSick(s) && <p className="muted small-note" data-testid="after-sick">{afterSick(s)}</p>}
         </button>
         <button className="icon-btn" onClick={() => onMenu(s)} aria-label={t`Workout actions`}><Icon name="more" /></button>
       </div>
@@ -739,6 +740,11 @@ function recoveryEased(s: Session, planId: string): Eased | null {
   const w = s.why?.find((x) => x.rule === 'readiness.ease_from_data.v1')
   const version = Number(w?.facts?.version)
   return w && Number.isFinite(version) ? { note: w.text, planId, version, at: 0 } : null
+}
+
+/** Easing back in after being sick (rule ramp.after_sick.v1): the card says so. */
+function afterSick(s: Session): string | null {
+  return s.why?.find((w) => w.rule === 'ramp.after_sick.v1')?.text ?? null
 }
 
 function afterSport(s: Session): string | null {

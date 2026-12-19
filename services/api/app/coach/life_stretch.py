@@ -111,14 +111,18 @@ def _ease(s: Session, catalog: ExerciseCatalog, *, first: bool, version: int) ->
             and not all(_intervals(p) for p in s.prescriptions):
         s.prescriptions = [p for p in s.prescriptions if not _intervals(p)]
         dropped = True
+    fewer = False
     for p in s.prescriptions:
         if not _is_lift(p, catalog):
             continue
         if p.sets > floor:
             p.sets = max(floor, p.sets - minus)
+            fewer = True
         if p.intensity_type == IntensityType.rir and p.intensity_value is not None:
             p.intensity_value += extra
-    variant = ("first_intervals" if dropped else "first") if first else "next"
+    # The line says what changed, no more: a set fewer only where one came off.
+    variant = ("first" if first else "next") + ("_sets" if fewer else "") \
+        + ("_intervals" if dropped else "")
     s.why = [w for w in s.why if w.rule != SICK_RULE]
     s.why.append(rule.trace(variant, kind="load", version=version))
 
@@ -297,7 +301,7 @@ def keeping(plan: Plan | None) -> bool:
 
 def start_keep(repo: Repository, catalog: ExerciseCatalog, user: UserModel, plan: Plan,
                today: date) -> Changed:
-    """Busy weeks ahead: keep what they've built until they go back to full training."""
+    """Busy for a few weeks: keep what they've built until they go back to full training."""
     n = per_week(user)
 
     def _put(p: Plan) -> None:

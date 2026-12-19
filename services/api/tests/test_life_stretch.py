@@ -111,7 +111,7 @@ def test_the_first_workout_back_has_no_hard_intervals(catalog):
     life_stretch.better(repo, catalog, user, plan, target.date)
     s = next(x for x in _plan(repo, plan.id).all_sessions() if x.id == target.id)
     assert interval.id not in {p.id for p in s.prescriptions}
-    assert next(w for w in s.why if w.rule == life_stretch.SICK_RULE).variant == "first_intervals"
+    assert next(w for w in s.why if w.rule == life_stretch.SICK_RULE).variant in ("first_intervals", "first_sets_intervals")
 
 
 def test_a_workout_done_ends_being_sick(catalog):
@@ -212,6 +212,7 @@ def test_the_routes_behind_the_switch(client):  # noqa: F811 (fixture)
     assert sick.status_code == 200 and sick.json()["plan"]["sick_since"] == date.today().isoformat()
     back = client.post(f"/plans/{plan.id}/sick/better").json()
     assert back["plan"]["sick_since"] is None and back["note"].startswith("Welcome back")
+    assert client.get(f"/plans/{plan.id}/keep").json() == {"per_week": 2}
     kept = client.post(f"/plans/{plan.id}/keep").json()
     assert kept["plan"]["keep"]["per_week"] == 2
     full = client.delete(f"/plans/{plan.id}/keep").json()

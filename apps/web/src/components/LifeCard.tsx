@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { endKeep, sickBetter, startKeep, startSick, undoChange } from '../api'
+import { useEffect, useState } from 'react'
+import { endKeep, keepOffer, sickBetter, startKeep, startSick, undoChange } from '../api'
 import { useFeature } from '../lib/features'
 import { errMsg } from '../lib/sessionOps'
 import { fmtDay, isoDay } from '../lib/plan'
@@ -20,7 +20,7 @@ export function isSick(plan: Plan | null): boolean {
   return !plan.blocks.some((b) => b.weeks.some((w) => w.sessions.some((s) => s.status === 'done' && s.date >= since)))
 }
 
-/** The actions that start a stretch, for menus: "I'm sick", "Busy weeks ahead". */
+/** The actions that start a stretch, for menus: "I'm sick", "Busy for a few weeks". */
 export function useLifeActions(): {
   on: boolean
   sick: boolean
@@ -47,10 +47,14 @@ export function useLifeActions(): {
   }
 }
 
-/** Busy weeks ahead? One sheet, one button. */
+/** Busy for a few weeks? One sheet, one button, the exact number of workouts kept. */
 export function KeepSheet({ onClose }: { onClose: () => void }) {
   const { plan, replacePlan, toast } = useStore()
   const [busy, setBusy] = useState(false)
+  const [perWeek, setPerWeek] = useState<number | null>(null)
+  useEffect(() => {
+    if (plan) keepOffer(plan.id).then((o) => setPerWeek(o.per_week)).catch(() => setPerWeek(null))
+  }, [plan?.id])
   const go = async () => {
     if (!plan) return
     setBusy(true)
@@ -66,11 +70,16 @@ export function KeepSheet({ onClose }: { onClose: () => void }) {
   }
   return (
     <Sheet
-      title={t`Busy weeks ahead?`}
+      title={t`Busy for a few weeks?`}
       onClose={onClose}
-      footer={<button className="btn primary block" disabled={busy} onClick={() => void go()}><Trans>Keep what I've built</Trans></button>}
+      footer={<button className="btn primary block" disabled={busy || perWeek == null} onClick={() => void go()}><Trans>Train less for now</Trans></button>}
     >
-      <p><Trans>One or two short workouts a week, with the main exercises at your usual weights, keep the fitness and strength you've built.</Trans></p>
+      {perWeek != null && (
+        <p>{plural(perWeek, {
+          one: 'One short workout a week, with the main exercises at the weights you use now, keeps the fitness and strength you\'ve built.',
+          other: '# short workouts a week, with the main exercises at the weights you use now, keep the fitness and strength you\'ve built.',
+        })}</p>
+      )}
       <p className="muted"><Trans>Your other workouts become rest days. Go back to full training whenever you like.</Trans></p>
     </Sheet>
   )
@@ -112,12 +121,12 @@ export function LifeCard() {
   })
 
   if (sick && plan.sick_since) {
-    const since = plan.sick_since === isoDay() ? t`Since today` : t`Since ${fmtDay(plan.sick_since, { weekday: 'long' })}`
+    const since = plan.sick_since === isoDay() ? t`Off sick today` : t`Off sick since ${fmtDay(plan.sick_since, { weekday: 'long' })}`
     return (
       <section className="card upnext life-card sick" data-testid="sick-card">
         <p className="hero-label">{since}</p>
         <h2 className="upnext-title"><Trans>Get well soon</Trans></h2>
-        <p className="muted"><Trans>Rest up, your workouts will wait. With a fever or a chesty cough, rest until it's gone.</Trans></p>
+        <p className="muted"><Trans>Rest up. Your workouts are on hold until you feel better. With a fever or a deep cough, rest until it's gone.</Trans></p>
         <div className="row-end upnext-actions">
           <button className="btn primary" disabled={busy} onClick={() => void better()}><Trans>I'm feeling better</Trans></button>
         </div>
@@ -127,8 +136,8 @@ export function LifeCard() {
   const n = plan.keep?.per_week ?? 2
   return (
     <section className="card life-card keep" data-testid="keep-card">
-      <h3 className="need-title"><Trans>Keeping what you've built</Trans></h3>
-      <p className="muted">{plural(n, { one: 'One short workout a week.', other: '# short workouts a week.' })}</p>
+      <h3 className="need-title"><Trans>Training less for now</Trans></h3>
+      <p className="muted">{plural(n, { one: 'One short workout a week keeps your fitness.', other: '# short workouts a week keep your fitness.' })}</p>
       <div className="row-end">
         <button className="btn secondary small" disabled={busy} onClick={() => void full()}><Trans>Back to full training</Trans></button>
       </div>

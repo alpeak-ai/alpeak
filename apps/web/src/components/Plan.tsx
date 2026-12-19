@@ -318,7 +318,7 @@ export function Plan() {
           onClose={() => setPlanMenu(false)}
           actions={[
             { label: t`Away or busy`, keepOpen: true, onClick: () => { setPlanMenu(false); setFromMenu(true); setEventSheet(true) } },
-            ...(life.on && !life.keeping ? [{ label: t`Busy weeks ahead`, keepOpen: true, onClick: () => { setPlanMenu(false); life.openKeep() } }] : []),
+            ...(life.on && !life.keeping ? [{ label: t`Busy for a few weeks`, keepOpen: true, onClick: () => { setPlanMenu(false); life.openKeep() } }] : []),
             ...(life.on && !life.sick ? [{ label: t`I'm sick`, onClick: () => void life.sayingSick() }] : []),
             { label: t`Review my progress`, onClick: review },
             ...(integrations?.any_connected && !integrations.membership_needed ? [{ label: t`Sync`, disabled: syncing, onClick: () => void startSync('sync', planId) }] : []),

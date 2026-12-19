@@ -478,9 +478,14 @@ export async function sickBetter(planId: string): Promise<LifeChange> {
   return json(await apiFetch(`${API_URL}/plans/${planId}/sick/better`, { method: 'POST' }))
 }
 
-/** Busy weeks ahead: a few short workouts a week keep what they've built. */
+/** Busy for a few weeks: a few short workouts a week keep what they've built. */
 export async function startKeep(planId: string): Promise<LifeChange> {
   return json(await apiFetch(`${API_URL}/plans/${planId}/keep`, { method: 'POST' }))
+}
+
+/** How many workouts a week a busy stretch would keep. */
+export async function keepOffer(planId: string): Promise<{ per_week: number }> {
+  return json(await apiFetch(`${API_URL}/plans/${planId}/keep`))
 }
 
 /** Back to full training. */

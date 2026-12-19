@@ -5,6 +5,7 @@
   (answer with Undo).
 * `POST /plans/{id}/keep`: busy weeks ahead; a couple of short workouts a week keep what
   they've built.
+* `GET /plans/{id}/keep`: how many workouts a week a busy stretch would keep (for the sheet).
 * `DELETE /plans/{id}/keep`: back to full training.
 
 The state itself rides on the plan (`Plan.sick_since`, `Plan.keep`).
@@ -60,6 +61,19 @@ def sick_better(plan_id: str, user_id: str = Depends(get_user_id)) -> LifeOut:
     out = life_stretch.better(c.repo, c.catalog, c.repo.get_user_model(user_id), plan,
                               date.today())
     return LifeOut(plan=out.plan, note=out.note, undo_version=out.undo_version)
+
+
+class KeepOut(BaseModel):
+    per_week: int
+
+
+@router.get("/plans/{plan_id}/keep", response_model=KeepOut)
+def keep_offer(plan_id: str, user_id: str = Depends(get_user_id)) -> KeepOut:
+    c = get_container()
+    plan = _plan(plan_id, user_id)
+    if plan.keep is not None:
+        return KeepOut(per_week=plan.keep.per_week)
+    return KeepOut(per_week=life_stretch.per_week(c.repo.get_user_model(user_id)))
 
 
 @router.post("/plans/{plan_id}/keep", response_model=LifeOut)

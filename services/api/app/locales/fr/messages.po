@@ -3913,8 +3913,8 @@ msgid "Sick and busy stretches"
 msgstr "Malade ou débordé"
 
 #: app/features.py
-msgid "“I'm sick” keeps everything quiet until they're better, then eases them back in. “Keep what I've built” drops to a couple of short workouts a week until they go back to full training."
-msgstr "« Je suis malade » met tout en pause jusqu’à ce que la personne aille mieux, puis la fait reprendre en douceur. « Garder mon niveau » passe à deux séances courtes par semaine jusqu’au retour à l’entraînement complet."
+msgid "“I'm sick” keeps everything quiet until they're better, then eases them back in. “Busy for a few weeks” drops to a couple of short workouts a week until they go back to full training."
+msgstr "« Je suis malade » met tout en pause jusqu’à ce que la personne aille mieux, puis la fait reprendre en douceur. « Quelques semaines chargées » passe à deux séances courtes par semaine jusqu’au retour à l’entraînement complet."
 
 #: app/i18n.py
 msgctxt "list"
@@ -5209,13 +5209,28 @@ msgstr "Semaine de reprise : garde {in_reserve} répétitions en réserve, le t
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
+msgid "First workout back after being sick: one more rep in reserve on each exercise."
+msgstr "Première séance après avoir été malade : une répétition de plus en réserve sur chaque exercice."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
 msgid "First workout back after being sick: one set fewer on each exercise, and one more rep in reserve."
 msgstr "Première séance après avoir été malade : une série de moins sur chaque exercice, et une répétition de plus en réserve."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
+msgid "First workout back after being sick: one more rep in reserve on each exercise, and no hard intervals."
+msgstr "Première séance après avoir été malade : une répétition de plus en réserve sur chaque exercice, et pas de fractionné intense."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
 msgid "First workout back after being sick: one set fewer on each exercise, one more rep in reserve, and no hard intervals."
 msgstr "Première séance après avoir été malade : une série de moins sur chaque exercice, une répétition de plus en réserve, et pas de fractionné intense."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Still easing back in after being sick: one more rep in reserve on each exercise."
+msgstr "Tu reprends encore en douceur après avoir été malade : une répétition de plus en réserve sur chaque exercice."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"

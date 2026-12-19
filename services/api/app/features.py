@@ -126,7 +126,7 @@ FEATURES: tuple[Feature, ...] = (
     Feature(
         "life_stretches",
         i18n.N_("Sick and busy stretches"),
-        i18n.N_("“I'm sick” keeps everything quiet until they're better, then eases them back in. “Keep what I've built” drops to a couple of short workouts a week until they go back to full training."),
+        i18n.N_("“I'm sick” keeps everything quiet until they're better, then eases them back in. “Busy for a few weeks” drops to a couple of short workouts a week until they go back to full training."),
         default="admins",
     ),
 )

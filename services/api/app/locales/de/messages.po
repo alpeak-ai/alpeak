@@ -3913,8 +3913,8 @@ msgid "Sick and busy stretches"
 msgstr "Krank oder viel los"
 
 #: app/features.py
-msgid "“I'm sick” keeps everything quiet until they're better, then eases them back in. “Keep what I've built” drops to a couple of short workouts a week until they go back to full training."
-msgstr "„Ich bin krank“ pausiert alles, bis es der Person besser geht, und lässt sie dann sanft wieder einsteigen. „Niveau halten“ geht auf zwei kurze Workouts pro Woche, bis sie zum vollen Training zurückkehrt."
+msgid "“I'm sick” keeps everything quiet until they're better, then eases them back in. “Busy for a few weeks” drops to a couple of short workouts a week until they go back to full training."
+msgstr "„Ich bin krank“ pausiert alles, bis es der Person besser geht, und lässt sie dann sanft wieder einsteigen. „Ein paar volle Wochen“ geht auf zwei kurze Workouts pro Woche, bis sie zum vollen Training zurückkehrt."
 
 #: app/i18n.py
 msgctxt "list"
@@ -5209,13 +5209,28 @@ msgstr "Einstiegswoche: Behalte {in_reserve} Wiederholungen in Reserve, während
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
+msgid "First workout back after being sick: one more rep in reserve on each exercise."
+msgstr "Erstes Workout nach der Krankheit: bei jeder Übung eine Wiederholung mehr in Reserve."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
 msgid "First workout back after being sick: one set fewer on each exercise, and one more rep in reserve."
 msgstr "Erstes Workout nach der Krankheit: ein Satz weniger bei jeder Übung, und eine Wiederholung mehr in Reserve."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
+msgid "First workout back after being sick: one more rep in reserve on each exercise, and no hard intervals."
+msgstr "Erstes Workout nach der Krankheit: bei jeder Übung eine Wiederholung mehr in Reserve und keine harten Intervalle."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
 msgid "First workout back after being sick: one set fewer on each exercise, one more rep in reserve, and no hard intervals."
 msgstr "Erstes Workout nach der Krankheit: ein Satz weniger bei jeder Übung, eine Wiederholung mehr in Reserve und keine harten Intervalle."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Still easing back in after being sick: one more rep in reserve on each exercise."
+msgstr "Weiter sanfter Wiedereinstieg nach der Krankheit: bei jeder Übung eine Wiederholung mehr in Reserve."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"

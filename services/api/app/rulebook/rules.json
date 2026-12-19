@@ -2164,9 +2164,12 @@
         "min_sets": 2
       },
       "why": {
-        "first": "First workout back after being sick: one set fewer on each exercise, and one more rep in reserve.",
-        "first_intervals": "First workout back after being sick: one set fewer on each exercise, one more rep in reserve, and no hard intervals.",
-        "next": "Still easing back in after being sick: one set fewer on each exercise, and one more rep in reserve."
+        "first": "First workout back after being sick: one more rep in reserve on each exercise.",
+        "first_sets": "First workout back after being sick: one set fewer on each exercise, and one more rep in reserve.",
+        "first_intervals": "First workout back after being sick: one more rep in reserve on each exercise, and no hard intervals.",
+        "first_sets_intervals": "First workout back after being sick: one set fewer on each exercise, one more rep in reserve, and no hard intervals.",
+        "next": "Still easing back in after being sick: one more rep in reserve on each exercise.",
+        "next_sets": "Still easing back in after being sick: one set fewer on each exercise, and one more rep in reserve."
       },
       "claims": [
         "detraining_strength_loss"

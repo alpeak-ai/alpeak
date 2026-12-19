@@ -1,8 +1,9 @@
 /** Where a new member came from (server: app/coach/came_from.py). A link or an ad can
  *  carry `?ref=ig-a`: it's kept for this visit only (session storage, gone when the tab
  *  closes) and sent once the person has an account and agreed to the privacy notice,
- *  with the app they joined in. Someone who just finished setup on this device is sent
- *  too, without a code, so "came straight to the app" is counted as well. The server
+ *  with the app they joined in. Someone who just agreed to the notice or just finished
+ *  setup on this device is sent too, without a code, so "came straight to the app" is
+ *  counted for everyone who joins, whatever the order they did things in. The server
  *  keeps it once, for new accounts only. No tracker, no device id. Kept free of Lingui. */
 import { postCameFrom } from './api'
 import { nativePlatform } from './native'
@@ -23,10 +24,13 @@ function storedRef(): string | null {
 }
 
 /** Right after the privacy agreement is in place (Consent.tsx), before setup answers
- *  are sent and cleared. Fire and forget: nothing on screen depends on it. */
-export function sendCameFrom(): void {
+ *  are sent and cleared. `justAgreed`: the person agreed just now, which every new
+ *  member does once, so it is always sent then (the server ignores anyone who isn't
+ *  new). An app start of someone who agreed before sends only with a link code or a
+ *  setup made before signing in. Fire and forget: nothing on screen depends on it. */
+export function sendCameFrom(justAgreed = false): void {
   const ref = storedRef()
-  if (ref === null && readPendingSetup() === null) return
+  if (!justAgreed && ref === null && readPendingSetup() === null) return
   try { sessionStorage.removeItem(KEY) } catch { /* nothing stored */ }
   postCameFrom(ref, nativePlatform ?? 'web').catch(() => { /* an older server: not counted */ })
 }

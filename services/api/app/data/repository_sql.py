@@ -27,6 +27,7 @@ import threading
 from pathlib import Path
 from typing import Any
 
+from app import clock
 from app.data.observation import ObservationQuery
 from app.i18n_content import STORE
 from app.models import (
@@ -665,9 +666,8 @@ class _DocumentRepository:
         self, user_id: str, source: str, stream: str, cursor_value: str, backfill_complete: bool = False
     ) -> SyncCursor:
         """Advance a sync cursor to a new value."""
-        from datetime import UTC, datetime
         
-        now = datetime.now(UTC)
+        now = clock.now()
         cursor = self.get_sync_cursor(user_id, source, stream)
         if cursor is not None:
             cursor.cursor_value = cursor_value

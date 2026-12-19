@@ -15,6 +15,7 @@ from __future__ import annotations
 
 from datetime import date
 
+from app import clock
 from app.coach import tailoring
 from app.coach.orchestrator import _plan_ready
 from app.models import SINGLE_USER_ID, ChatMessage, ChatRole
@@ -30,7 +31,7 @@ def _ctx(s: Scenario, plan: dict, words: str = ""):
 
 
 def _first(s: Scenario, plan: dict) -> dict:
-    today = date.today().isoformat()
+    today = clock.today().isoformat()
     return next(x for x in s.sessions(plan) if x["date"] >= today)
 
 
@@ -131,7 +132,7 @@ def test_at_most_three_changes(scenario):
     s: Scenario = scenario("steady_intermediate")
     s.declare_intake()
     plan = s.build_plan()
-    sessions = [x for x in s.sessions(plan) if x["date"] >= date.today().isoformat()]
+    sessions = [x for x in s.sessions(plan) if x["date"] >= clock.today().isoformat()]
     user, ctx = _ctx(s, plan)
     stored = s.container.repo.get_plan(plan["id"])
     assert stored is not None

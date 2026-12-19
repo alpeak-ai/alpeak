@@ -8,7 +8,7 @@ workout one day on, unchecked.
 
 from __future__ import annotations
 
-from datetime import date
+from app import clock
 
 from .harness import Scenario
 
@@ -17,7 +17,7 @@ def test_do_next_week_s_first_workout_today(scenario):
     s: Scenario = scenario("steady_intermediate")
     s.declare_intake()
     plan = s.build_plan(starts_in_weeks=1)
-    today = date.today()
+    today = clock.today()
     first = min(s.sessions(plan), key=lambda x: x["date"])
 
     r = s.client.post(f"/plans/{plan['id']}/sessions/{first['id']}/move",

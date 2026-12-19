@@ -2,7 +2,7 @@
  *  on the live screen is shortened at its end, never cut off at its start. Both were seen
  *  while recording the store video (French "Tout le corps" lost its first letter; "No
  *  equipment" spilled out of its button). */
-import { expect, onboard, pickLanguage, test } from './fixtures'
+import { expect, onboard, pickLanguage, test, workoutToday } from './fixtures'
 
 test.use({ viewport: { width: 360, height: 740 } })
 
@@ -20,6 +20,7 @@ test('the Away sheet\'s equipment buttons hold their words', async ({ page }) =>
 
 test('the workout name on the live screen shows whole, and a long one keeps its start', async ({ page }) => {
   await onboard(page)
+  await workoutToday(page)
   await pickLanguage(page, 'Français')
   await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Aujourd’hui', exact: true }).click()
   await page.getByRole('button', { name: 'Commencer', exact: true }).click()

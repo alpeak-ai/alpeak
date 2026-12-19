@@ -7,7 +7,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from app import i18n
+from app import clock, i18n
 from app.coach import check_ins, plan_service
 from app.coach.conversation_analyzer import MessageReadingWithCheckIn, system_with_check_in
 from app.data.exercise_db import get_catalog
@@ -296,11 +296,11 @@ def _orchestrator(repo):
 
 def test_the_answer_comes_back_as_a_card_once(setup, catalog):
     repo, user, plan = setup
-    # The card is offered on the real date (the orchestrator reads date.today()), but the
+    # The card is offered on the real date (the orchestrator reads clock.today()), but the
     # first-week check-in is only asked Monday to Thursday after the first week. So it is
     # asked on the latest such day (today, or this Thursday from Friday on: within the
     # days it stays open) and answered today, whatever today's weekday is.
-    today = date.today()
+    today = clock.today()
     asked_on = today - timedelta(days=max(0, today.weekday() - 3))
     plan = plan_service.create_plan(
         repo, catalog, user, start=asked_on - timedelta(days=asked_on.weekday() + 7))

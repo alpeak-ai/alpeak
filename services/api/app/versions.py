@@ -27,6 +27,7 @@ from typing import Any
 
 import httpx
 
+from app import clock
 from app.models import AppClient
 
 logger = logging.getLogger(__name__)
@@ -148,7 +149,7 @@ def app_groups(clients: Iterable[AppClient], server: str, manifest: dict[str, An
                now: datetime | None = None) -> list[dict[str, Any]]:
     """Apps seen in the last `ACTIVE_DAYS`, one row per platform + store version + screens,
     with how many people and what happens to them. Problems first, then newest."""
-    now = now or datetime.now(UTC)
+    now = now or clock.now()
     since = now - timedelta(days=ACTIVE_DAYS)
     groups: dict[tuple[str, str | None, str], dict[str, Any]] = {}
     for c in clients:

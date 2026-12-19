@@ -22,7 +22,7 @@ from __future__ import annotations
 import re
 from datetime import date, timedelta
 
-from app import i18n
+from app import clock, i18n
 from app.coach import reply_guard, safety
 from app.coach.orchestrator import _schedule_reply
 from app.models import SINGLE_USER_ID, Plan
@@ -58,7 +58,7 @@ def test_the_move_keeps_tomorrow_and_moves_the_next_workouts(scenario):
     s: Scenario = scenario("steady_intermediate")
     s.declare_intake()
     plan_id, today_id, after_id = today_then_day_after(s)
-    today = date.today()
+    today = clock.today()
     tomorrow = today + timedelta(days=1)
 
     # As asked, the move fails the checks: the same muscles two days in a row.
@@ -124,7 +124,7 @@ def _done_ahead(s: Scenario, plan_id: str, after_id: str, *, skip_next: bool) ->
     from app.models import SessionStatus
 
     def _mut(p) -> None:
-        later = sorted((x for x in p.all_sessions() if x.date > date.today()), key=lambda x: x.date)
+        later = sorted((x for x in p.all_sessions() if x.date > clock.today()), key=lambda x: x.date)
         after = next(x for x in later if x.id == after_id)
         after.status = SessionStatus.done
         if skip_next:
@@ -146,7 +146,7 @@ def test_when_the_next_workout_cant_move_it_goes_to_a_day_that_works(scenario):
     (move,) = [op for op in out["ops"] if op["op"] == "move_session"]
     landed = date.fromisoformat(move["new_date"])
     # Not today, not tomorrow, and not the day after the done workout (two days in a row).
-    assert landed - date.today() >= timedelta(days=4)
+    assert landed - clock.today() >= timedelta(days=4)
     assert out["adjusted"].startswith("La décaler au ")
     assert "je l’ai donc mise au " in out["adjusted"]
     assert not ISO.search(_athlete_sees(out))
@@ -183,7 +183,7 @@ def test_an_apply_that_no_longer_fits_says_why_in_plain_french(scenario):
     s.declare_intake()
     plan_id, today_id, _ = today_then_day_after(s)
     plan = s.plan(plan_id)
-    tomorrow = (date.today() + timedelta(days=1)).isoformat()
+    tomorrow = (clock.today() + timedelta(days=1)).isoformat()
     r = s.client.post(f"/plans/{plan_id}/adapt/apply", headers={"Accept-Language": "fr"}, json={
         "loop": "short", "scope": "session", "rationale": "",
         "ops": [{"op": "move_session", "session_id": today_id, "new_date": tomorrow}],
@@ -315,7 +315,7 @@ def test_the_athlete_keeps_the_day_asked_for_anyway(scenario):
     s.declare_intake()
     plan_id, today_id, after_id = today_then_day_after(s)
     _done_ahead(s, plan_id, after_id, skip_next=True)
-    tomorrow = date.today() + timedelta(days=1)
+    tomorrow = clock.today() + timedelta(days=1)
     insist = "Non, garde demain quand même"
     with i18n.use("fr"):
         out = s.coach_tool("propose_plan_change", {"anyway": True, "ops": [

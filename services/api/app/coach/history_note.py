@@ -14,10 +14,9 @@ easing: synced data doing visible work); off, nothing here runs.
 from __future__ import annotations
 
 import logging
-from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
-from app import features
+from app import clock, features
 from app.coach import start_loads
 
 if TYPE_CHECKING:
@@ -45,7 +44,7 @@ def after_history(repo: Repository, user_id: str, message: str | None) -> int:
     if not changed:
         return 0
     user = repo.get_user_model(user_id)
-    user.history_note = {"at": datetime.now(UTC).isoformat(),
+    user.history_note = {"at": clock.now().isoformat(),
                          "sessions": strength_session_count(repo, user_id),
                          "workouts_changed": changed}
     user.history_note_seen = False

@@ -14,6 +14,7 @@ from datetime import date, timedelta
 
 import pytest
 
+from app import clock
 from app.coach import day_check, plan_service
 from app.coach.orchestrator import _latest_plan
 from app.models import SINGLE_USER_ID
@@ -53,7 +54,7 @@ def _tomorrow_and_later(s: Scenario) -> tuple[str, str]:
     week). Returns (tomorrow's session id, the later session id)."""
     s.declare_intake()
     plan = s.build_plan(started_weeks_ago=1)
-    today = date.today()
+    today = clock.today()
     ids: list[str] = []
 
     def _mut(p) -> None:

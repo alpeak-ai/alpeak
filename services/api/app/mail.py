@@ -20,6 +20,7 @@ from datetime import UTC, datetime, timedelta
 from email.message import EmailMessage
 from email.utils import make_msgid
 
+from app import clock
 from app.config import Settings
 from app.models import MailKind, SentMail, SentMails
 
@@ -73,7 +74,7 @@ def record(repo, to: str, kind: MailKind, *, sent: bool = True,
         if user_id is None:
             return
         log = repo.get_sent_mails(user_id) or SentMails(user_id=user_id)
-        log.mails = [*log.mails, SentMail(kind=kind, at=at or datetime.now(UTC), sent=sent)][-KEPT:]
+        log.mails = [*log.mails, SentMail(kind=kind, at=at or clock.now(), sent=sent)][-KEPT:]
         repo.save_sent_mails(log)
     except Exception:
         logger.exception("a sent email could not be recorded")

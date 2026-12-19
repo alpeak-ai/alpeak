@@ -20,7 +20,7 @@ import unicodedata
 from datetime import date, timedelta
 from typing import Any
 
-from app import i18n
+from app import clock, i18n
 from app.coach import ad_hoc
 from app.coach.athlete_state import MIN_LOADING_MINUTES, sport_known, sport_muscles
 from app.models import EventIntensity, Plan, PlannedEvent, ProfileTrait, SessionStatus
@@ -476,7 +476,7 @@ def _add_events(plan: Plan, events: list[PlannedEvent]) -> list[PlannedEvent]:
         plan.events.append(ev)
         added.append(ev)
     if len(plan.events) > MAX_EVENTS_PER_PLAN:
-        today = date.today()
+        today = clock.today()
         keep = {id(e) for e in added}
         plan.events = [e for e in plan.events
                        if id(e) in keep or (e.end_date or e.date) >= today]

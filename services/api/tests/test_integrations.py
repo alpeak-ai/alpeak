@@ -8,11 +8,12 @@ is a private add-on of the hosted service.
 from __future__ import annotations
 
 import time
-from datetime import date, timedelta
+from datetime import timedelta
 from itertools import pairwise
 
 import pytest
 
+from app import clock
 from app.container import get_container
 from app.integrations.phone_health import PhoneHealthProvider
 from app.integrations.registry import integrations_of
@@ -66,7 +67,7 @@ def test_a_failed_sync_needs_attention_with_a_plain_reason(client):  # noqa: F81
 
 
 def test_sync_pulls_every_connected_provider(client):  # noqa: F811
-    yesterday = date.today() - timedelta(days=1)
+    yesterday = clock.today() - timedelta(days=1)
     upload(client, workouts=[workout(yesterday, "hc-1")], days=nights(3))
     upload(client, workouts=[workout(yesterday, "ah-1", sport="running", hour=18)],
            store="apple_health")
@@ -84,7 +85,7 @@ def test_sync_pulls_every_connected_provider(client):  # noqa: F811
 @pytest.mark.logged_errors_expected
 def test_one_provider_failing_is_a_warning_while_another_synced(client):  # noqa: F811
     cont = get_container()
-    upload(client, workouts=[workout(date.today() - timedelta(days=1), "hc-1")], days=nights(3))
+    upload(client, workouts=[workout(clock.today() - timedelta(days=1), "hc-1")], days=nights(3))
     broken = BrokenStore("broken", "Broken Health", "android", hrv_method="rmssd",
                          repo=lambda: cont.repo)
     broken.connect(SINGLE_USER_ID)

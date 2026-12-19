@@ -17,7 +17,7 @@ from __future__ import annotations
 import logging
 from datetime import UTC, date, datetime, timedelta
 
-from app import i18n, i18n_content, mail
+from app import clock, i18n, i18n_content, mail
 from app.config import Settings
 from app.data.repository import Repository
 from app.models import MailKind, Plan, SessionStatus, UserModel
@@ -76,7 +76,7 @@ def send_if_due(settings: Settings, repo: Repository, user: UserModel, plan: Pla
     from app.coach import red_flags
     from app.coach.join_mail import _email_of
 
-    now = now or datetime.now(UTC)
+    now = now or clock.now()
     days = due(repo, user, now)
     if days is None or not mail.enabled(settings) or red_flags.plan_pause(user) is not None:
         return False

@@ -29,7 +29,7 @@ from typing import TYPE_CHECKING, Literal
 
 from pydantic import BaseModel, Field
 
-from app import i18n
+from app import clock, i18n
 from app.data.observation import (
     ObservationQuery,
     activity_to_observations,
@@ -309,7 +309,7 @@ class PhoneHealthProvider:
     def sync_with_backfill(
         self, user_id: str, *, days: int = 365, progress: SyncJob | None = None
     ) -> list[Observation]:
-        end = date.today()
+        end = clock.today()
         return self.pull_and_store_observations(user_id, end - timedelta(days=days), end)
 
     def record_last_sync(self, user_id: str, *, ok: bool, detail: str, force: bool = False) -> None:
@@ -318,7 +318,7 @@ class PhoneHealthProvider:
         if ok and not force:
             return
         self._set_cursor(user_id, "last_sync", json.dumps({
-            "ts": datetime.now(UTC).isoformat(), "ok": bool(ok), "detail": detail[:500],
+            "ts": clock.now().isoformat(), "ok": bool(ok), "detail": detail[:500],
         }))
 
     def last_sync_status(self, user_id: str) -> dict | None:

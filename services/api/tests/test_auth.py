@@ -21,6 +21,7 @@ from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from starlette.requests import Request
 
+from app import clock
 from app.auth import AppTokenAuthProvider
 from app.config import Settings
 from app.main import create_app
@@ -233,11 +234,10 @@ class TestUserIdOnRows:
         assert plan.user_id == "test_user"
 
     def test_readiness_has_user_id(self):
-        from datetime import date
 
         from app.models.readiness import ReadinessEntry
 
-        entry = ReadinessEntry(user_id="test_user", day=date.today())
+        entry = ReadinessEntry(user_id="test_user", day=clock.today())
         assert entry.user_id == "test_user"
 
     def test_chat_message_has_conversation_id(self):

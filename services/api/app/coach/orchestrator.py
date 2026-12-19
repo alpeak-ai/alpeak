@@ -31,10 +31,9 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from contextvars import ContextVar, copy_context
 from dataclasses import dataclass, field
-from datetime import date
 from typing import Any
 
-from app import i18n, i18n_content, rulebook
+from app import clock, i18n, i18n_content, rulebook
 from app.coach import (
     adaptation,
     athlete_state,
@@ -533,15 +532,15 @@ class Orchestrator:
         # model's reading, and the reading has the last word before the reply is kept
         # (`_Gate`): a red flag or a new plan replaces the answer, and different body
         # flags answer again on the model's flags.
-        if next_plan.asks_for_next(message, existing_plan, date.today()):
+        if next_plan.asks_for_next(message, existing_plan, clock.today()):
             # "Build my next plan" under an ended plan: built from it, no model needed.
             return self._build_first_plan(user, conversation_id)
         # A check-in the coach asked lately (app/coach/check_ins.py): a tap answers it here,
         # typed words through the reading, which is told the question.
-        asked = check_ins.open_check_in(existing_plan, date.today())
+        asked = check_ins.open_check_in(existing_plan, clock.today())
         if asked is not None and (tapped := check_ins.answer_from_tap(asked, message)):
             existing_plan = check_ins.record(self.repo, existing_plan, asked.id, tapped,
-                                             message, date.today())
+                                             message, clock.today())
             asked = None
         reading = _Reading(self.conversation_analyzer, message, user_id, conversation_id,
                            check_in_question=asked.question if asked is not None else None)
@@ -601,10 +600,10 @@ class Orchestrator:
         if analysis.read_ok and analysis.check_in:
             # The answer to the coach's open check-in, as the reading found it.
             plan = _latest_plan(self.repo, user_id)
-            asked = check_ins.open_check_in(plan, date.today())
+            asked = check_ins.open_check_in(plan, clock.today())
             if plan is not None and asked is not None:
                 check_ins.record(self.repo, plan, asked.id, analysis.check_in, message,
-                                 date.today())
+                                 clock.today())
         said = heard.quoted(analysis.heard, message)
         # Pain, soreness and "nothing hurts" as the model read them; the keyword check is
         # only the backup for a turn the model couldn't read (plan doc: no more keyword
@@ -694,7 +693,7 @@ class Orchestrator:
         # today's date and protected for a few days (athlete_state.SORENESS_DAYS).
         sore_changed = athlete_state.record_soreness(
             user, [p for f in flags if f.kind == "soreness" for p in f.body_parts],
-            date.today(),
+            clock.today(),
         )
         injured = False
         for f in flags:
@@ -1132,7 +1131,7 @@ class Orchestrator:
         # ask, a big day ahead, how their last plan went; app/coach/plan_length.py).
         with timing.step("plan"):
             plan = plan_service.create_plan(self.repo, self.catalog, user,
-                                            from_day=start_day.first_day(user, date.today()))
+                                            from_day=start_day.first_day(user, clock.today()))
         # "Did we build what this person asked for?": one model call checks the plan
         # against their setup words and notes; changes that pass the checks are applied
         # and listed below (app/coach/tailoring.py). No model: the planner's plan.
@@ -1194,7 +1193,7 @@ class Orchestrator:
             dict.fromkeys(
                 [bp for f in flags for bp in f.body_parts]
                 + athlete_state.protected_regions(
-                    user, date.today(), known=set(adaptation._REGION_MUSCLES)
+                    user, clock.today(), known=set(adaptation._REGION_MUSCLES)
                 )
             )
         )
@@ -1288,7 +1287,7 @@ class Orchestrator:
         from app.models import PlanDiff
 
         plan = _latest_plan(self.repo, user_id)
-        due = check_ins.to_offer(plan, self.catalog, date.today())
+        due = check_ins.to_offer(plan, self.catalog, clock.today())
         if plan is None or due is None:
             return None
         check_in, ops, why = due
@@ -1352,7 +1351,7 @@ class Orchestrator:
             rationale=card_words.reason(result.diff.rationale),
             ops=ops,
             summary=card_summary.lines(
-                ops, [], card_summary.upcoming_workouts(plan, date.today())),
+                ops, [], card_summary.upcoming_workouts(plan, clock.today())),
             applicable=result.applied,
             rejected_reason=result.rejected_reason,
             new_issues=result.new_issues or [],
@@ -1402,7 +1401,7 @@ class Orchestrator:
             pending_note=pending_proposal.context_note(
                 user, plan, earlier_message_at=_earlier_message_at(bundle.recent_turns, message)),
             state_note="\n\n".join(x for x in (health_note, state.prompt_block(),
-                                                check_ins.context_note(plan, date.today(),
+                                                check_ins.context_note(plan, clock.today(),
                                                                        self.catalog))
                                      if x),
         )
@@ -1956,7 +1955,7 @@ def _plan_ready(plan: Plan, can_sync: bool, tailored: list[str] | tuple[str, ...
     if sessions:
         first = sessions[0]
         when = _day_label(first.date.isoformat())
-        if first.date == date.today():
+        if first.date == clock.today():
             when = i18n._("today")
         n = len(first.prescriptions)
         lines.append(
@@ -1994,11 +1993,10 @@ def _plan_ready(plan: Plan, can_sync: bool, tailored: list[str] | tuple[str, ...
 def _today_line() -> str:
     """Today's date *and weekday*, plus a two-week calendar: without them the model
     computes weekdays itself and gets them wrong ('Thursday Nov 27')."""
-    from datetime import date
 
     from app.coach.ad_hoc import calendar
 
-    today = date.today()
+    today = clock.today()
     return (
         f"Today is {today.strftime('%A')} {today.isoformat()}. Calendar (copy dates from "
         f"here, never compute them): {'; '.join(calendar(today))}."

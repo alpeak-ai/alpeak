@@ -4,7 +4,7 @@
  *  start. Run with `npm run e2e` (needs `uv` for the API and a Chromium for Playwright). */
 import { defineConfig, devices } from '@playwright/test'
 
-import { API_PORT, API_URL, TZ, WEB_PORT } from './e2e/env'
+import { API_PORT, API_URL, TODAY, TZ, WEB_PORT } from './e2e/env'
 
 export default defineConfig({
   testDir: './e2e',
@@ -42,6 +42,7 @@ export default defineConfig({
         OIDC_ISSUER: '',
         APP_ENV: 'e2e',
         TZ,
+        ALPEAK_TODAY: TODAY,
       },
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,

@@ -31,7 +31,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
-from app import i18n, i18n_content
+from app import clock, i18n, i18n_content
 from app.coach import adaptation, away, events, novelty, rescheduler, safety
 from app.data.exercise_db import ExerciseCatalog
 from app.data.repository import Repository
@@ -289,7 +289,7 @@ def fit(repo: Repository, catalog: ExerciseCatalog, plan: Plan, focus: PlannedEv
     first, each one applicable as it is on `plan` (see the module doc). `focus` is the
     record or sport just said; the pass covers its weeks whole, whatever was said before,
     and the weeks of `also` (the older records' days that still stand)."""
-    today = today or date.today()
+    today = today or clock.today()
     spans = [weeks_of(e) for e in [focus, *(also or [])]]
     first, last = min(a for a, _ in spans), max(b for _, b in spans)
     days = day_map(plan, first - timedelta(days=1), last + timedelta(days=1))

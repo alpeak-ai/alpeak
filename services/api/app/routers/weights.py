@@ -12,12 +12,10 @@ PR D).
 
 from __future__ import annotations
 
-from datetime import date
-
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from app import i18n
+from app import clock, i18n
 from app.auth import get_user_id, plan_not_on_hold
 from app.coach import start_loads
 from app.coach.profile import ProfileService
@@ -71,7 +69,7 @@ def _lifts(c, user_id: str) -> list[KnownWeightOut]:
     inputs = profile.get_planning_inputs(user_id)
     sources = inputs.e1rm_sources
     out = []
-    for p in start_loads.main_lifts(plan, date.today()):
+    for p in start_loads.main_lifts(plan, clock.today()):
         key = start_loads.norm(p.display_name)
         known = traits.get(start_loads.KNOWN_PREFIX + key)
         given = start_loads.known_value(known.value) if known is not None else None

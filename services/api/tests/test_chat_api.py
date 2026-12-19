@@ -28,6 +28,8 @@ import os
 import pytest
 from fastapi.testclient import TestClient
 
+from app import clock
+
 BASE_ENV = {
     "DATABASE_URL": "memory://",
     "APP_TOKEN": "test-token",
@@ -193,14 +195,14 @@ class TestBudgetCap:
         assert r.json()["detail"]["reason"] == "no_llm_key"
 
     def test_spend_from_other_months_does_not_count(self, client_factory):
-        from datetime import UTC, datetime, timedelta
+        from datetime import timedelta
 
         from app.container import get_container
         from app.models import Feature, UsageEvent
         from app.models.common import SINGLE_USER_ID
 
         c = client_factory(LLM_MONTHLY_BUDGET_USD="1.0")
-        old = datetime.now(UTC) - timedelta(days=45)
+        old = clock.now() - timedelta(days=45)
         get_container().repo.record_usage(
             UsageEvent(
                 user_id=SINGLE_USER_ID, feature=Feature.chat, model="m",

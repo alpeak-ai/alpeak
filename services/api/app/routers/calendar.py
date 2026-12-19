@@ -12,12 +12,10 @@
 
 from __future__ import annotations
 
-from datetime import date
-
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field
 
-from app import features
+from app import clock, features
 from app.auth import get_user_id
 from app.coach import calendar_feed, calendar_read
 from app.container import get_container
@@ -84,7 +82,7 @@ def calendar_blocks(body: CalendarBlocksIn, user_id: str = Depends(get_user_id)
     if not features.is_on(calendar_feed.FEATURE, user_id, c.repo):
         raise HTTPException(404, "not available")
     user = c.repo.get_user_model(user_id)
-    return calendar_read.react(c.repo, c.catalog, user, body.blocks, date.today(), container=c)
+    return calendar_read.react(c.repo, c.catalog, user, body.blocks, clock.today(), container=c)
 
 
 @router.delete("/me/calendar/blocks", status_code=204)

@@ -16,6 +16,7 @@ import random
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 
+from app import clock
 from app.models import ActivityKind, ActivitySummary, PerformedSet, RecoverySnapshot
 
 PROVIDER = "garmin"
@@ -89,7 +90,7 @@ class History:
         return sum(p.weeks for p in self.phases)
 
     def generate(self, end: date | None = None) -> GeneratedHistory:
-        end = end or date.today()
+        end = end or clock.today()
         rng = random.Random(self.seed)
         out = GeneratedHistory()
         day = end - timedelta(weeks=self.total_weeks) + timedelta(days=1)

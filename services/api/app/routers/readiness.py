@@ -9,7 +9,7 @@ from datetime import date
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 
-from app import entitlements
+from app import clock, entitlements
 from app.auth import get_user_id
 from app.container import get_container
 from app.entitlements import Entitlement as E
@@ -67,7 +67,7 @@ def save_readiness(
     saved = c.repo.save_readiness(entry)
     # Easing today's workout is Alpeak adapting: part of a membership (app.entitlements).
     eased = readiness_ease.ease_today(c.repo, c.catalog, c.repo.get_user_model(user_id), saved,
-                                      date.today()) if entitlements.has(
+                                      clock.today()) if entitlements.has(
         c.repo, user_id, c.settings, E.adapting) else None
     return ReadinessOut(**saved.model_dump(), eased=None if eased is None else EasedOut(
         note=eased.note, plan=eased.plan, undo_version=eased.undo_version))
@@ -76,7 +76,7 @@ def save_readiness(
 @router.get("/readiness/today", response_model=ReadinessEntry | None)
 def get_today_readiness(user_id: str = Depends(get_user_id)) -> ReadinessEntry | None:
     """Return today's readiness entry, if one was submitted."""
-    today = date.today().isoformat()
+    today = clock.today().isoformat()
     return get_container().repo.get_readiness(user_id, today)
 
 
@@ -107,7 +107,7 @@ def synced_sleep(user_id: str = Depends(get_user_id)) -> SyncedSleepOut:
     c = get_container()
     if not features.is_on(recovery_ease.FEATURE, user_id, c.repo):
         return SyncedSleepOut()
-    hours = recovery_ease.last_night_hours(c, user_id, date.today())
+    hours = recovery_ease.last_night_hours(c, user_id, clock.today())
     if hours is None:
         return SyncedSleepOut()
     return SyncedSleepOut(sleep_hours=round(hours, 2), sleep_stars=recovery_ease.sleep_stars(hours))

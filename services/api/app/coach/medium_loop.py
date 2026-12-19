@@ -25,6 +25,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import TYPE_CHECKING
 
+from app import clock
 from app.models import (
     DiffOp,
     DiffOpType,
@@ -32,7 +33,6 @@ from app.models import (
     Plan,
     PlanDiff,
     SessionStatus,
-    utcnow,
 )
 
 if TYPE_CHECKING:
@@ -165,7 +165,7 @@ class MediumLoopEngine:
 
     def _calculate_adherence(self, plan: Plan, as_of: date | None = None) -> float:
         """Calculate adherence rate (completed vs planned sessions)."""
-        now = as_of if as_of is not None else utcnow().date()
+        now = as_of if as_of is not None else clock.today()
         
         planned_sessions = [
             s for s in plan.all_sessions() 
@@ -186,7 +186,7 @@ class MediumLoopEngine:
         """Calculate RPE trend (improving, stable, declining)."""
         # Get RPE values from completed sessions
         rpes = []
-        now = as_of if as_of is not None else utcnow().date()
+        now = as_of if as_of is not None else clock.today()
         
         for session in plan.all_sessions():
             if session.date > now or session.status != SessionStatus.done:
@@ -303,7 +303,7 @@ class MediumLoopEngine:
         Returns:
             List of signals for each exercise
         """
-        now = as_of if as_of is not None else utcnow().date()
+        now = as_of if as_of is not None else clock.today()
         signals: list[MediumLoopSignal] = []
         
         # Group by exercise
@@ -477,7 +477,7 @@ class MediumLoopEngine:
         Returns:
             True if the medium loop should run
         """
-        now = as_of if as_of is not None else utcnow().date()
+        now = as_of if as_of is not None else clock.today()
         
         if last_run is None:
             return True

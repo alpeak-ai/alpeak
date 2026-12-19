@@ -11,10 +11,11 @@ Training API is connected; the step's absence is checked here.
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import timedelta
 
 import pytest
 
+from app import clock
 from app.coach.sync_jobs import SyncAlreadyRunning, SyncJob, SyncJobRegistry
 from app.container import get_container
 from app.models import SINGLE_USER_ID, UserModel
@@ -32,7 +33,7 @@ def _seed_plan(cont, *, started_days_ago: int = 7):
         equipment=["barbell", "dumbbell", "machine", "cable"], constraints_asked=True,
     )
     plan = generate_plan(
-        user, cont.catalog, weeks=2, start=date.today() - timedelta(days=started_days_ago)
+        user, cont.catalog, weeks=2, start=clock.today() - timedelta(days=started_days_ago)
     )
     cont.repo.save_plan(plan)
     return plan
@@ -104,7 +105,7 @@ def test_sync_job_runs_every_stage_and_matches_the_plan(client):  # noqa: F811
 
     cont = get_container()
     plan = _seed_plan(cont)
-    sess = next(s for s in plan.all_sessions() if s.date < date.today())
+    sess = next(s for s in plan.all_sessions() if s.date < clock.today())
     upload(client, workouts=[workout(sess.date, "a-1")], days=nights(8))
 
     r = client.post("/sync/jobs", params={"kind": "import", "plan_id": plan.id, "days": 7})
@@ -134,7 +135,7 @@ def test_sync_job_runs_every_stage_and_matches_the_plan(client):  # noqa: F811
 def test_a_second_sync_with_nothing_new_changes_nothing(client):  # noqa: F811
     cont = get_container()
     plan = _seed_plan(cont)
-    sess = next(s for s in plan.all_sessions() if s.date < date.today())
+    sess = next(s for s in plan.all_sessions() if s.date < clock.today())
     upload(client, workouts=[workout(sess.date, "a-1")], days=nights(8))
     client.post("/sync/jobs", params={"plan_id": plan.id})
     assert client.get("/sync/jobs/latest").json()["state"] == "succeeded"
@@ -172,7 +173,7 @@ def test_scheduled_pull_is_visible_as_a_job(client):  # noqa: F811
     from app.scheduler import BackgroundScheduler
 
     cont = get_container()
-    upload(client, workouts=[workout(date.today() - timedelta(days=2), "w-1")], days=nights(5))
+    upload(client, workouts=[workout(clock.today() - timedelta(days=2), "w-1")], days=nights(5))
 
     BackgroundScheduler(cont)._run_daily_pull()
 

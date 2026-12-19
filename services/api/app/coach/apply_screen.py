@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from datetime import date
 
-from app import i18n
+from app import clock, i18n
 from app.coach import adaptation, athlete_state, pending_proposal, session_edit
 from app.data.exercise_db import ExerciseCatalog
 from app.models import Plan, PlanDiff, UserModel
@@ -65,7 +65,7 @@ def refusals(
         return []
     shown = _on_the_card(user, plan)
     regions = tuple(athlete_state.protected_regions(
-        user, today or date.today(), known=set(adaptation._REGION_MUSCLES)))
+        user, today or clock.today(), known=set(adaptation._REGION_MUSCLES)))
     screen = session_edit.Screen.for_user(user, injuries=regions, inputs=inputs)
     out: list[str] = []
     for ex_id in new:

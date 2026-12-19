@@ -48,7 +48,7 @@ import jwt
 from fastapi import HTTPException, Request
 from starlette.status import HTTP_401_UNAUTHORIZED, HTTP_403_FORBIDDEN
 
-from app import i18n, roles
+from app import clock, i18n, roles
 from app.data.repository import Repository
 from app.models import SINGLE_USER_ID, Access, Account, new_id, utcnow
 
@@ -348,7 +348,7 @@ class OidcAuthProvider:
         at = claims.get("auth_time")
         if isinstance(at, bool) or not isinstance(at, (int, float)):
             return False
-        return at > moment.timestamp()
+        return clock.from_timestamp(at) > moment
 
     def _setup_account(self, subject: str, claims: dict[str, Any], token: str) -> Account:
         """The account of the person who set the server up (`OIDC_OWNER_SUBJECT`): it

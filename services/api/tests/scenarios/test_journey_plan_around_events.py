@@ -17,6 +17,7 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 
+from app import clock
 from app.coach import plan_service
 from app.models import SINGLE_USER_ID
 
@@ -72,7 +73,7 @@ def test_weekly_climbing_reshapes_the_block_and_the_next_one(scenario):
     c = s.container
     user = c.repo.get_user_model(SINGLE_USER_ID)
     nxt = plan_service.create_plan(c.repo, c.catalog, user, weeks=4,
-                                   start=date.today() + timedelta(weeks=5))
+                                   start=clock.today() + timedelta(weeks=5))
     fresh = s.plan(nxt.id)
     assert sum(_loads(s, x) for x in _next_to(fresh, 2)) == 0
     assert {e["activity"] for e in fresh["events"]} == {"bouldering"}

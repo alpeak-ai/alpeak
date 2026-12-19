@@ -11,6 +11,7 @@ from datetime import date, timedelta
 
 import pytest
 
+from app import clock
 from app.coach import events, plan_length, plan_service, planner
 from app.data.exercise_db import get_catalog
 from app.data.repository import InMemoryRepository
@@ -143,7 +144,7 @@ def test_the_next_plan_follows_how_the_last_one_went(catalog):
     repo = InMemoryRepository()
     user = _user()
     repo.save_user_model(user)
-    today = date.today()
+    today = clock.today()
     first = plan_service.create_plan(repo, catalog, user, start=today - timedelta(weeks=5))
     assert first.blocks[0].base_weeks == 4
     # Every workout done: no lift data to judge, so the same length again.
@@ -159,7 +160,7 @@ def test_a_big_day_on_the_last_plan_carries_into_the_next_ones_length(catalog):
     repo = InMemoryRepository()
     user = _user()
     repo.save_user_model(user)
-    today = date.today()
+    today = clock.today()
     first = plan_service.create_plan(repo, catalog, user, start=today - timedelta(weeks=3))
     start = planner.block_start_for(None, today)
     race = events.make_event(activity="half marathon", iso=(start + timedelta(weeks=4, days=6)

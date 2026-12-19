@@ -9,8 +9,7 @@ through the real planner and catalog.
 
 from __future__ import annotations
 
-from datetime import date
-
+from app import clock
 from app.coach import setup_turn
 from app.models import SINGLE_USER_ID
 
@@ -20,7 +19,7 @@ from .harness import Scenario
 def _plan(scenario) -> tuple[Scenario, dict]:
     s: Scenario = scenario("trains_seated")
     s.declare_intake()
-    return s, s.build_plan(from_day=date.today())
+    return s, s.build_plan(from_day=clock.today())
 
 
 def test_every_exercise_in_every_workout_is_done_seated(scenario):
@@ -55,7 +54,7 @@ def test_taking_the_note_off_brings_standing_work_back(scenario):
     user = s.container.repo.get_user_model(SINGLE_USER_ID)
     user.coach_notes = []
     s.container.repo.save_user_model(user)
-    plan = s.build_plan(from_day=date.today())
+    plan = s.build_plan(from_day=clock.today())
     assert any(not s.exercise(p["exercise_id"]).seated
                for session in s.sessions(plan) for p in session["prescriptions"])
 

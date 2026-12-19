@@ -8,9 +8,10 @@ pgvector implementation lands next behind the *same* interface — see DESIGN.md
 from __future__ import annotations
 
 import logging
-from datetime import UTC, datetime
+from datetime import UTC
 from typing import Protocol
 
+from app import clock
 from app.data.observation import ObservationQuery
 from app.models import (
     Account,
@@ -597,7 +598,7 @@ class InMemoryRepository:
     ) -> SyncCursor:
         """Advance a sync cursor to a new value."""
         key = (user_id, source, stream)
-        now = datetime.now(UTC)
+        now = clock.now()
         if key in self._sync_cursors:
             cursor = self._sync_cursors[key]
             cursor.cursor_value = cursor_value

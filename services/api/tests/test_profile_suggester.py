@@ -19,6 +19,7 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
+from app import clock
 from app.coach.profile import ProfileService
 from app.coach.profile_suggester import (
     ProfileSuggester,
@@ -215,7 +216,7 @@ class TestApply:
     def test_suggestions_survive_profile_rebuild(self, suggester, repo):
         """A stored LLM candidate persists across build_profile (the continuous-profile
         invariant) and is visible to GET /profile and the chat get_profile tool."""
-        repo.add_observations([_obs("act-1", date.today())])
+        repo.add_observations([_obs("act-1", clock.today())])
         suggester.apply(SINGLE_USER_ID, ProfileSuggestionSet(
             suggestions=[_suggestion("avoided_exercises", ["burpees"], evidence=["act-1"])],
         ))
@@ -228,7 +229,7 @@ class TestApply:
 # ------------------------------------------------------------------ offline / no-data
 class TestSuggestOffline:
     def test_suggest_returns_none_when_llm_offline(self, suggester):
-        assert suggester.suggest(SINGLE_USER_ID, [_obs("act-1", date.today())]) is None
+        assert suggester.suggest(SINGLE_USER_ID, [_obs("act-1", clock.today())]) is None
 
     def test_suggest_returns_none_without_observations(self, suggester):
         assert suggester.suggest(SINGLE_USER_ID, []) is None
@@ -238,7 +239,7 @@ class TestSuggestOffline:
         gateway = LLMGateway(settings)
         out = suggest_profile_updates(
             settings=settings, gateway=gateway, repo=repo,
-            user_id=SINGLE_USER_ID, new_observations=[_obs("act-1", date.today())],
+            user_id=SINGLE_USER_ID, new_observations=[_obs("act-1", clock.today())],
         )
         assert out == []
         assert repo.list_traits(SINGLE_USER_ID) == []
@@ -323,7 +324,7 @@ def test_daily_pull_with_offline_llm_still_ingests_and_builds_profile(client):
     from .sources import nights, upload, workout
 
     cont = get_container()
-    upload(client, workouts=[workout(date.today() - timedelta(days=2), "a-1", sport="running")],
+    upload(client, workouts=[workout(clock.today() - timedelta(days=2), "a-1", sport="running")],
            days=nights(3))
 
     BackgroundScheduler(cont)._run_daily_pull()

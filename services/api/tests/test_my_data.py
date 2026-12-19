@@ -22,11 +22,11 @@ from __future__ import annotations
 
 import time
 from collections.abc import Iterator
-from datetime import UTC, date, datetime
 
 import pytest
 from fastapi.testclient import TestClient
 
+from app import clock
 from app.coach.feed import post_assistant_message
 from app.coach.planner import generate_plan
 from app.data.exercise_db import get_catalog
@@ -76,9 +76,9 @@ def _seed(repo, user_id: str, tag: str) -> str:
     post_assistant_message(repo, f"hello {tag}", user_id=user_id)
     repo.add_observation(Observation(
         user_id=user_id, kind=ObservationKind.activity, source="manual",
-        external_id=f"w-{tag}", timestamp=datetime.now(UTC), day=date.today(), payload={"t": tag},
+        external_id=f"w-{tag}", timestamp=clock.now(), day=clock.today(), payload={"t": tag},
     ))
-    repo.save_readiness(ReadinessEntry(user_id=user_id, day=date.today().isoformat()))
+    repo.save_readiness(ReadinessEntry(user_id=user_id, day=clock.today().isoformat()))
     repo.record_usage(UsageEvent(user_id=user_id, feature=Feature.chat, model="m", cost_usd=0.1))
     return plan.id
 

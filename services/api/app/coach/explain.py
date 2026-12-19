@@ -17,7 +17,7 @@ import re
 from dataclasses import dataclass
 from datetime import date
 
-from app import rulebook
+from app import clock, rulebook
 from app.coach import ad_hoc
 from app.models import Plan
 from app.models.plan import Block, Prescription, Session, Why
@@ -135,7 +135,7 @@ def resolve(plan: Plan, *, session_id: str | None = None, prescription_id: str |
     """The part of the plan a question is about. Ids win when they exist; an unknown id is
     read for the words in it; then the exercise name (on `day` if given, else the next
     session that has it); then the day's session; else the block."""
-    today = today or date.today()
+    today = today or clock.today()
     sessions = plan.all_sessions()
     by_presc = {p.id: (s, p) for s in sessions for p in s.prescriptions}
     by_session = {s.id: s for s in sessions}
@@ -257,7 +257,7 @@ def answer(plan: Plan, *, session_id: str | None = None, prescription_id: str | 
     if target.about == "plan":
         # "Why so much rest on my first exercise?" names no exercise or day: the next
         # session's reasons let the coach answer it from the trace instead of guessing.
-        upcoming = next_session(plan, today or date.today())
+        upcoming = next_session(plan, today or clock.today())
         if upcoming is not None:
             out["next_session"] = {
                 "session": _session_target(upcoming).label,

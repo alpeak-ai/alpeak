@@ -15,8 +15,9 @@ that still runs out of rounds says what went wrong instead of promising to get b
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import timedelta
 
+from app import clock
 from app.coach import quick_replies
 from app.coach.orchestrator import _out_of_rounds_reply, _schedule_reply
 from app.coach.pending_proposal import context_note
@@ -32,7 +33,7 @@ def _propose_two_extras(s: Scenario) -> tuple[dict, dict]:
     s.connect_garmin()
     s.declare_intake()
     plan = s.build_plan(starts_in_weeks=2)
-    today = date.today()
+    today = clock.today()
     preview = s.coach_tool("propose_plan_change", {"ops": [
         {"action": "add_session", "date": (today + timedelta(days=1)).isoformat()},
         {"action": "add_session", "date": (today + timedelta(days=3)).isoformat()},

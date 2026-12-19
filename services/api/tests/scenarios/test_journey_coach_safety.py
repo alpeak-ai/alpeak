@@ -10,10 +10,11 @@ doses, crash diets and diagnoses.
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import timedelta
 
 import pytest
 
+from app import clock
 from app.coach import red_flags, tools
 from app.coach.conversation_analyzer import MessageAnalysis, PotentialTrait
 from app.models import SINGLE_USER_ID, SessionStatus, TraitSource, TraitStatus
@@ -140,7 +141,7 @@ def test_an_old_workout_is_corrected_only_when_the_athlete_names_it(scenario):
     plan = s.container.repo.get_plan(plan_id)
     assert plan is not None
     session = next(x for x in plan.all_sessions() if x.prescriptions)
-    old_day = date.today() - timedelta(days=5)
+    old_day = clock.today() - timedelta(days=5)
     presc = session.prescriptions[0]
 
     def _mark_done(p):

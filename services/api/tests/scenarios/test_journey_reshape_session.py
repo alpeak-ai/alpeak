@@ -17,8 +17,9 @@ optionally for the rest of the block), and the server screens and validates it.
 from __future__ import annotations
 
 import json
-from datetime import date, timedelta
+from datetime import timedelta
 
+from app import clock
 from app.coach import tools
 from app.coach.orchestrator import TOOL_RESULT_MAX_CHARS, _schedule_reply
 from app.models import Plan
@@ -49,7 +50,7 @@ def _setup(s: Scenario, **plan_kw) -> dict:
 def test_more_arms_and_shoulders_on_a_proposed_session_adds_direct_work(scenario):
     s: Scenario = scenario("steady_intermediate")
     plan = _setup(s, starts_in_weeks=2)
-    today = date.today()
+    today = clock.today()
     first = s.coach_tool("propose_plan_change", {"ops": [
         {"action": "add_session", "date": (today + timedelta(days=1)).isoformat()},
         {"action": "add_session", "date": (today + timedelta(days=3)).isoformat()},
@@ -108,7 +109,7 @@ def test_more_arms_and_shoulders_on_a_proposed_session_adds_direct_work(scenario
 def test_reshaping_a_plan_session_for_the_rest_of_the_block(scenario):
     s: Scenario = scenario("steady_intermediate")
     plan = _setup(s, weeks=4)
-    sessions = [x for x in s.sessions(plan) if x["date"] >= date.today().isoformat()]
+    sessions = [x for x in s.sessions(plan) if x["date"] >= clock.today().isoformat()]
     target = sessions[0]
     template = [p["exercise_id"] for p in target["prescriptions"]]
     twins = [
@@ -159,7 +160,7 @@ def test_an_exercise_listed_as_a_bare_name_still_makes_a_card(scenario):
     that exercise; the name of one already in the session keeps its slot."""
     s: Scenario = scenario("steady_intermediate")
     plan = _setup(s, weeks=4)
-    target = next(x for x in s.sessions(plan) if x["date"] >= date.today().isoformat())
+    target = next(x for x in s.sessions(plan) if x["date"] >= clock.today().isoformat())
     first, second, *rest = target["prescriptions"]
     have = {p["display_name"] for p in target["prescriptions"]}
     delts = next(n for n in _names(s, "shoulders", 10) if n not in have)
@@ -184,7 +185,7 @@ def test_an_entry_without_an_exercise_is_explained_not_a_crash(scenario):
     prescription_id, no exercise) and the tool crashed. Now it's left out with a note."""
     s: Scenario = scenario("steady_intermediate")
     plan = _setup(s, weeks=4)
-    target = next(x for x in s.sessions(plan) if x["date"] >= date.today().isoformat())
+    target = next(x for x in s.sessions(plan) if x["date"] >= clock.today().isoformat())
     out = s.coach_tool("propose_plan_change", {"ops": [{
         "action": "set_exercises", "session_id": target["id"],
         "exercises": [{"prescription_id": p["id"]} for p in target["prescriptions"]]
@@ -197,7 +198,7 @@ def test_an_entry_without_an_exercise_is_explained_not_a_crash(scenario):
 def test_what_the_coach_picks_is_screened_and_explained(scenario):
     s: Scenario = scenario("home_dumbbell_beginner")
     plan = _setup(s, weeks=4)
-    target = next(x for x in s.sessions(plan) if x["date"] >= date.today().isoformat())
+    target = next(x for x in s.sessions(plan) if x["date"] >= clock.today().isoformat())
     first = target["prescriptions"][0]
 
     out = s.coach_tool("propose_plan_change", {"ops": [{
@@ -224,7 +225,7 @@ def test_what_the_coach_picks_is_screened_and_explained(scenario):
 def test_a_swap_the_coach_names_is_never_silently_replaced(scenario):
     s: Scenario = scenario("home_dumbbell_beginner")
     plan = _setup(s, weeks=4)
-    target = next(x for x in s.sessions(plan) if x["date"] >= date.today().isoformat())
+    target = next(x for x in s.sessions(plan) if x["date"] >= clock.today().isoformat())
     out = s.coach_tool("propose_plan_change", {"ops": [{
         "action": "swap", "prescription_id": target["prescriptions"][0]["id"],
         "swap_to": "Cable Crossover",
@@ -239,7 +240,7 @@ def test_an_unsafe_reshape_comes_back_as_a_version_that_works(scenario):
     still reads what the checks refused (never a blocked card)."""
     s: Scenario = scenario("steady_intermediate")
     plan = _setup(s, weeks=4)
-    target = next(x for x in s.sessions(plan) if x["date"] >= date.today().isoformat())
+    target = next(x for x in s.sessions(plan) if x["date"] >= clock.today().isoformat())
     curls = _names(s, "biceps", 3)
     out = s.coach_tool("propose_plan_change", {"ops": [{
         "action": "add_exercise", "session_id": target["id"],

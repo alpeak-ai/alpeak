@@ -15,11 +15,11 @@ touching this test:
 from __future__ import annotations
 
 from collections.abc import Iterator
-from datetime import UTC, date, datetime
 
 import pytest
 from fastapi.testclient import TestClient
 
+from app import clock
 from app.coach.feed import MAIN_CONVERSATION_ID, post_assistant_message
 from app.coach.planner import generate_plan
 from app.data.exercise_db import get_catalog
@@ -81,18 +81,18 @@ def _seed(repo, user_id: str, mark: str) -> None:
     ))
     repo.add_observation(Observation(
         user_id=user_id, kind=ObservationKind.activity, source="manual", external_id=f"w-{mark}",
-        timestamp=datetime.now(UTC), day=date.today(), payload={"note": mark},
+        timestamp=clock.now(), day=clock.today(), payload={"note": mark},
     ))
-    repo.save_readiness(ReadinessEntry(user_id=user_id, day=date.today(), note=mark))
+    repo.save_readiness(ReadinessEntry(user_id=user_id, day=clock.today(), note=mark))
     repo.set_sync_cursor(SyncCursor(user_id=user_id, source="garmin", stream=f"activities-{mark}"))
     repo.save_membership(Membership(user_id=user_id, tier=Tier.trial))
     repo.record_usage(UsageEvent(user_id=user_id, feature=Feature.chat, model="m", cost_usd=0.1))
     repo.add_waitlist_entry(WaitlistEntry(email=f"{mark}@example.com"))
     repo.add_feedback(Feedback(user_id=user_id, rating=4, text=f"more rowing {mark}"))
-    repo.save_feedback_asks(FeedbackAsks(user_id=user_id, shown_at=[datetime.now(UTC)]))
+    repo.save_feedback_asks(FeedbackAsks(user_id=user_id, shown_at=[clock.now()]))
     repo.save_came_from(CameFrom(user_id=user_id, ref=f"ad-{mark}"))
     repo.save_sent_mails(SentMails(user_id=user_id, mails=[
-        SentMail(kind=MailKind.welcome, at=datetime.now(UTC))]))
+        SentMail(kind=MailKind.welcome, at=clock.now())]))
 
 
 def _tables(repo) -> dict[str, list[str]]:

@@ -14,6 +14,8 @@ from __future__ import annotations
 
 import pytest
 
+from app import clock
+
 pytestmark = pytest.mark.llm
 
 USER = "00000000-0000-0000-0000-000000000001"
@@ -78,7 +80,6 @@ class TestTheFirstPlanIsWhatTheyAskedFor:
     """Plan PR 5: the tailoring pass checks the built plan against the setup words."""
 
     def test_a_finisher_asked_for_in_setup_is_in_the_first_plan(self, live_client):
-        from datetime import date
 
         from app.container import get_container
 
@@ -99,7 +100,7 @@ class TestTheFirstPlanIsWhatTheyAskedFor:
         assert built["created_plan"] is True, built
         assert "I also shaped it to what you asked for" in built["reply"], built["reply"]
         plan = get_container().repo.get_plan(built["plan_id"])
-        first = min((s for s in plan.all_sessions() if s.date >= date.today()),
+        first = min((s for s in plan.all_sessions() if s.date >= clock.today()),
                     key=lambda s: s.date)
         tail = first.prescriptions[-3:]
         assert any(p.work_seconds for p in tail), [p.display_name for p in first.prescriptions]

@@ -33,9 +33,10 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
+from app import clock
 from app.models import Observation, ObservationKind
 
 WINDOW_DAYS = 84
@@ -183,6 +184,6 @@ def start_on(value: Any, day: datetime | Any) -> tuple[int, int] | None:
 def as_trait_value(observations: Iterable[Observation], as_of: datetime | None = None
                    ) -> tuple[dict[str, str], dict[str, int]]:
     """The window and how many training days each part rests on."""
-    as_of = as_of or datetime.now(UTC)
+    as_of = as_of or clock.now()
     starts = local_starts(observations, as_of)
     return window(starts), counts(starts)

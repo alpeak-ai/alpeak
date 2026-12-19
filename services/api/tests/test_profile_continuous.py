@@ -23,11 +23,12 @@ subclass replaces only the network pull (same pattern as test_garmin_sync.py).
 from __future__ import annotations
 
 import os
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
 
+from app import clock
 from app.coach.profile import ProfileService
 from app.coach.tools import ToolContext, execute_tool
 from app.config import Settings
@@ -80,7 +81,7 @@ def client():
 
 
 def _set_obs(repo, user_id, ext, days_ago, exercise="Back Squat", reps=5, weight=100.0, rpe=8.0):
-    day = date.today() - timedelta(days=days_ago)
+    day = clock.today() - timedelta(days=days_ago)
     return repo.add_observation(
         Observation(
             user_id=user_id,
@@ -239,7 +240,7 @@ class TestProfileFromInputsApi:
         from .sources import nights, upload, workout
 
         cont = get_container()
-        old = date.today() - timedelta(days=60)
+        old = clock.today() - timedelta(days=60)
         upload(client, workouts=[workout(old + timedelta(days=i * 3), f"old-{i}")
                                  for i in range(10)], days=nights(3))
 

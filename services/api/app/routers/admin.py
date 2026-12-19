@@ -35,12 +35,12 @@ tier, role and spend. Admins only (`require_admin`, app.roles).
 
 from __future__ import annotations
 
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from app import mail, roles, versions
+from app import clock, mail, roles, versions
 from app.auth import require_admin
 from app.coach import access, allowance, app_use, came_from, red_flags, test_member, use_clock
 from app.config import get_settings
@@ -119,7 +119,7 @@ def put_allowance(body: AllowanceConfigIn,
 
 def _config_out(c) -> AllowanceConfigOut:
     cfg = allowance.config(c.repo, c.settings)
-    month = allowance.month_key(datetime.now(UTC))
+    month = allowance.month_key(clock.now())
     spend = c.repo.month_spend_by_user(month)
     return AllowanceConfigOut(
         **cfg.model_dump(include=set(AllowanceConfigIn.model_fields)),
@@ -165,7 +165,7 @@ def members(admin: str = Depends(require_admin)) -> list[MemberOut]:
 
 
 def _members(c, me: str | None = None) -> list[MemberOut]:
-    now = datetime.now(UTC)
+    now = clock.now()
     spend = c.repo.month_spend_by_user(allowance.month_key(now))
     seen: dict[str, MemberOut] = {}
     for acct in c.repo.list_accounts():
@@ -320,7 +320,7 @@ def _join_out(c) -> JoinConfigOut:
                          max_members=cfg.max_members,
                          waiting=len(access.waiting_users(c.repo)),
                          members=access.member_count(c.repo),
-                         let_in_today=access.let_in_today(c.repo, datetime.now(UTC)),
+                         let_in_today=access.let_in_today(c.repo, clock.now()),
                          mail=mail.enabled(c.settings), gifts=cfg.gifts)
 
 

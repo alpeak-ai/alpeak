@@ -18,6 +18,7 @@ from __future__ import annotations
 import re
 from datetime import UTC, datetime, timedelta
 
+from app import clock
 from app.data.repository import Repository
 from app.models import AppClient
 
@@ -56,7 +57,7 @@ def seen(repo: Repository, user_id: str, header: str | None,
     fields = parse(header)
     if fields is None:
         return
-    now = now or datetime.now(UTC)
+    now = now or clock.now()
     client = AppClient(user_id=user_id, platform=fields["platform"],
                        app_version=fields.get("app"), bundle_version=fields["bundle"],
                        shell=fields.get("shell"), seen_at=now)

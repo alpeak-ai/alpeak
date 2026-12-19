@@ -15,6 +15,7 @@ from datetime import UTC, date, datetime, timedelta
 import pytest
 from fastapi.testclient import TestClient
 
+from app import clock
 from app.coach import training_time
 from app.coach.confirm_questions import question
 from app.coach.extractors import ExtractionContext, ProfileExtractor
@@ -194,7 +195,7 @@ def test_live_workout_start_is_kept_on_its_sets(client):
     plan = generate_plan(user, cont.catalog, weeks=4)
     cont.repo.save_plan(plan)
     s1, s2 = plan.all_sessions()[:2]
-    started = (datetime.now(UTC) - timedelta(hours=1)).astimezone().isoformat()
+    started = (clock.now() - timedelta(hours=1)).astimezone().isoformat()
     entry = {"prescription_id": s1.prescriptions[0].id, "sets": 2, "reps": 5, "weight_kg": 60}
     r = client.post(f"/plans/{plan.id}/sessions/{s1.id}/log",
                     json={"entries": [entry], "started_at": started})

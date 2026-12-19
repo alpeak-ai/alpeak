@@ -22,9 +22,9 @@ RFC 5545: CRLF line ends, lines folded at 75 octets, text escaped.
 from __future__ import annotations
 
 import secrets
-from datetime import UTC, date, datetime, timedelta
+from datetime import date, datetime, timedelta
 
-from app import features, i18n, i18n_content, push
+from app import clock, features, i18n, i18n_content, push
 from app.coach import training_time
 from app.config import get_settings
 from app.data.repository import Repository
@@ -48,14 +48,14 @@ def new_token(repo: Repository, user_id: str) -> str:
     """A fresh link (the old one stops working)."""
     token = secrets.token_urlsafe(24)
     repo.set_sync_cursor(SyncCursor(user_id=user_id, source=SOURCE, stream=STREAM,
-                                    cursor_value=token, last_sync=datetime.now(UTC)))
+                                    cursor_value=token, last_sync=clock.now()))
     return token
 
 
 def stop(repo: Repository, user_id: str) -> None:
     if repo.get_sync_cursor(user_id, SOURCE, STREAM) is not None:
         repo.set_sync_cursor(SyncCursor(user_id=user_id, source=SOURCE, stream=STREAM,
-                                        cursor_value="", last_sync=datetime.now(UTC)))
+                                        cursor_value="", last_sync=clock.now()))
 
 
 def owner_of(repo: Repository, token: str) -> str | None:
@@ -79,8 +79,8 @@ def owner_of(repo: Repository, token: str) -> str | None:
 
 def feed(repo: Repository, user_id: str, today: date | None = None,
          now: datetime | None = None) -> str:
-    today = today or date.today()
-    now = now or datetime.now(UTC)
+    today = today or clock.today()
+    now = now or clock.now()
     user = repo.get_user_model(user_id)
     plans = repo.list_plans(user_id)
     plan = plans[-1] if plans else None

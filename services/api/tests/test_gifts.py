@@ -8,12 +8,13 @@ tests/smtp_server.py)."""
 from __future__ import annotations
 
 from collections.abc import Iterator
-from datetime import UTC, date, datetime, timedelta
+from datetime import timedelta
 from email import message_from_bytes, policy
 
 import pytest
 from fastapi.testclient import TestClient
 
+from app import clock
 from app.billing import gifts
 from app.models import JoinMode
 from tests.smtp_server import SmtpServer, smtp_env
@@ -73,7 +74,7 @@ def _join(client: TestClient, issuer: Issuer, sub: str, email: str, invite: bool
 
     if invite:
         get_container().repo.save_waitlist_entry(
-            WaitlistEntry(email=email, invited_at=datetime.now(UTC)))
+            WaitlistEntry(email=email, invited_at=clock.now()))
     issuer.email = email
     return _member(client, issuer, sub)
 
@@ -96,7 +97,7 @@ def test_gifts_are_off_until_an_admin_turns_them_on(app_client):
 
 def test_anyone_can_start_buying_one_with_the_order_in_the_checkout(app_client, stripe):
     _gifts_on()
-    day = (date.today() + timedelta(days=10)).isoformat()
+    day = (clock.today() + timedelta(days=10)).isoformat()
     res = app_client.post("/gifts/checkout", json={
         "kind": "months_6", "to_email": " Sam@Example.TEST ", "to_name": "Sam",
         "from_name": "Alex", "message": "Happy new year!", "send_on": day})
@@ -109,7 +110,7 @@ def test_anyone_can_start_buying_one_with_the_order_in_the_checkout(app_client, 
     assert body["metadata[gift]"] == "1" and body["metadata[to_email]"] == "sam@example.test"
     assert body["metadata[send_on]"] == day and "client_reference_id" not in body
     # A day too far, or a bad address: refused before Stripe.
-    far = (date.today() + timedelta(days=61)).isoformat()
+    far = (clock.today() + timedelta(days=61)).isoformat()
     assert app_client.post("/gifts/checkout", json={
         "kind": "months_3", "to_email": "sam@example.test", "send_on": far}).status_code == 422
     assert app_client.post("/gifts/checkout", json={
@@ -120,7 +121,7 @@ def test_paid_today_it_goes_out_and_the_person_redeems_it_after_their_trial(app_
     from app.container import get_container
 
     _gifts_on()
-    order = gifts.Order(kind="months_3", to_email="sam@example.test", send_on=date.today(),
+    order = gifts.Order(kind="months_3", to_email="sam@example.test", send_on=clock.today(),
                         to_name="Sam", from_name="Alex", message="Enjoy")
     res = _post(app_client, _event("evt_g1", "checkout.session.completed", _paid(order)))
     assert res.json() == {"ok": True, "applied": True}
@@ -160,7 +161,7 @@ def test_a_later_day_waits_and_a_refund_before_redeeming_stops_the_code(app_clie
     from app.container import get_container
 
     _gifts_on()
-    later = date.today() + timedelta(days=5)
+    later = clock.today() + timedelta(days=5)
     order = gifts.Order(kind="months_12", to_email="lee@example.test", send_on=later)
     _post(app_client, _event("evt_g2", "checkout.session.completed", _paid(order, pi="pi_g2")))
     repo = get_container().repo
@@ -182,14 +183,14 @@ def test_a_refund_after_redeeming_ends_the_months(app_client, issuer):
     from app.container import get_container
 
     _gifts_on()
-    order = gifts.Order(kind="months_3", to_email="max@example.test", send_on=date.today())
+    order = gifts.Order(kind="months_3", to_email="max@example.test", send_on=clock.today())
     _post(app_client, _event("evt_g3", "checkout.session.completed", _paid(order, pi="pi_g3")))
     repo = get_container().repo
     (gift,) = repo.list_gifts()
     uid, h = _join(app_client, issuer, "max", "max@example.test")
     assert app_client.post("/gifts/redeem", json={"code": gift.code}, headers=h).status_code == 200
     _post(app_client, _event("evt_r3", "charge.refunded", _charge("pi_g3", None, True)))
-    later = datetime.now(UTC) + timedelta(days=60)
+    later = clock.now() + timedelta(days=60)
     assert billing.pass_ends_at(repo, uid, later) is None
 
 
@@ -202,7 +203,7 @@ def test_codes_are_easy_to_read_and_typed_codes_are_tidied():
 
 def test_in_french_the_email_reads_in_french(app_client, smtp):
     _gifts_on()
-    order = gifts.Order(kind="months_6", to_email="lou@example.test", send_on=date.today(),
+    order = gifts.Order(kind="months_6", to_email="lou@example.test", send_on=clock.today(),
                         from_name="Alex", message="Bonne année", locale="fr")
     _post(app_client, _event("evt_g4", "checkout.session.completed", _paid(order, pi="pi_g4")))
     to = {m["To"]: m for m in smtp.messages}
@@ -212,7 +213,7 @@ def test_in_french_the_email_reads_in_french(app_client, smtp):
 
 def test_in_german_the_email_reads_in_german(app_client, smtp):
     _gifts_on()
-    order = gifts.Order(kind="months_6", to_email="lena@example.test", send_on=date.today(),
+    order = gifts.Order(kind="months_6", to_email="lena@example.test", send_on=clock.today(),
                         from_name="Alex", message="Frohes neues Jahr", locale="de")
     _post(app_client, _event("evt_g5", "checkout.session.completed", _paid(order, pi="pi_g5")))
     to = {m["To"]: m for m in smtp.messages}
@@ -222,7 +223,7 @@ def test_in_german_the_email_reads_in_german(app_client, smtp):
 
 def test_in_italian_the_gift_words_get_italian_quotes(app_client, smtp):
     _gifts_on()
-    order = gifts.Order(kind="months_6", to_email="sara@example.test", send_on=date.today(),
+    order = gifts.Order(kind="months_6", to_email="sara@example.test", send_on=clock.today(),
                         from_name="Alex", message="Buon anno", locale="it")
     _post(app_client, _event("evt_g6", "checkout.session.completed", _paid(order, pi="pi_g6")))
     to = {m["To"]: m for m in smtp.messages}

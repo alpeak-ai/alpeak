@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 
+from app import clock
 from app.coach.extractors import movement_pattern
 from app.data.observation import ObservationQuery
 from app.models import SINGLE_USER_ID
@@ -25,7 +26,7 @@ def _two_weeks_in(s: Scenario, **intake) -> dict:
 def test_watch_workout_on_a_planned_day_marks_the_session_done(scenario):
     s: Scenario = scenario("steady_intermediate")
     plan = _two_weeks_in(s)
-    today = date.today()
+    today = clock.today()
     recent = [
         ses for ses in s.sessions(plan)
         if today - timedelta(days=3) <= date.fromisoformat(ses["date"]) < today

@@ -16,6 +16,11 @@ the product contract is in [`DESIGN.md`](DESIGN.md), and how to run the app in
    Any `logger.exception` during a test fails it (`tests/conftest.py`): best-effort
    `except Exception` paths must log with the traceback, and a test that exercises a
    failure on purpose is marked `logged_errors_expected`.
+   **One clock:** the app reads the date and time only through `app.clock` (`today()`,
+   `now()`), never `date.today()` or `datetime.now()`. Tests run on a fixed weekday
+   (Wednesday; `TEST_WEEKDAY=mon..sun` picks another) and CI also runs them on the other six
+   days, so a test never depends on the day it runs; a weekday that fails is an app bug to
+   fix, not a test to bend.
 3. **Secrets:** never read, write, commit, log, or paste `.env`, API keys, or Garmin
    tokens; the user edits `services/api/.env` themselves (template: `.env.example`).
 4. **Commits:** small, with a message that says what changed and why.
@@ -123,3 +128,7 @@ the product contract is in [`DESIGN.md`](DESIGN.md), and how to run the app in
     description's `## User review` section and the verdict in the merge request to the
     owner. CI's `User review` check fails a UI pull request without it. How:
     [`docs/user-review.md`](docs/user-review.md).
+15. **Fix the cause, never the symptom:** when something breaks, find why and fix that,
+    so the same kind of break can't come back; when the same kind of break comes back, the
+    cause wasn't fixed. Don't patch the one case that failed (the test that broke on a
+    Saturday, the one wording the coach got wrong) and wait for the next.

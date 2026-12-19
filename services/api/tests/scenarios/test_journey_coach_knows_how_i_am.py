@@ -19,6 +19,7 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
+from app import clock
 from app.coach import athlete_state, safety
 from app.data.observation import activity_to_observations
 from app.models import ActivityKind, ActivitySummary
@@ -81,7 +82,7 @@ def test_todays_check_in_counts(scenario):
     assert _state(s).recovery.status == "unknown"
 
     r = s.client.post("/readiness", json={
-        "day": date.today().isoformat(), "sleep": 2, "energy": 4, "soreness": 5, "stress": 2,
+        "day": clock.today().isoformat(), "sleep": 2, "energy": 4, "soreness": 5, "stress": 2,
     })
     assert r.status_code == 200, r.text
     state = _state(s)
@@ -94,7 +95,7 @@ def test_a_run_outside_the_plan_keeps_legs_out_of_the_next_day(scenario):
     s: Scenario = scenario("steady_intermediate")
     s.declare_intake()
     s.build_plan(starts_in_weeks=2)  # tomorrow is free, even on a Sunday
-    _add_run(s, date.today())
+    _add_run(s, clock.today())
 
     state = _state(s)
     runs = [e for e in state.recent if e.source == "off_plan"]
@@ -114,7 +115,7 @@ def test_coach_picked_leg_work_after_a_run_carries_an_advisory(scenario):
     s: Scenario = scenario("steady_intermediate")
     s.declare_intake()
     s.build_plan(starts_in_weeks=2)
-    _add_run(s, date.today())
+    _add_run(s, clock.today())
     squat = s.coach_tool("find_exercises", {"pattern": "squat", "limit": 1})["exercises"][0]
     bench = s.coach_tool("find_exercises", {"pattern": "horizontal_push", "limit": 1})
     out = s.coach_tool("propose_plan_change", {"ops": [
@@ -158,7 +159,7 @@ def test_sore_legs_are_protected_for_a_few_days_not_forever(scenario):
     flags = safety.screen_message("my legs are really sore from Sunday")
     assert [f.kind for f in flags] == ["soreness"] and flags[0].body_parts == ("legs",)
     user = repo.get_user_model(SINGLE_USER_ID)
-    today = date.today()
+    today = clock.today()
     athlete_state.record_soreness(user, list(flags[0].body_parts), today)
     repo.save_user_model(user)
     assert user.injuries == []
@@ -213,7 +214,7 @@ def test_a_rough_check_in_lightens_todays_workout_and_undo_puts_it_back(scenario
     s: Scenario = scenario("steady_intermediate")
     s.declare_intake()
     plan_id = s.build_plan(started_weeks_ago=1)["id"]
-    repo, today = s.container.repo, date.today()
+    repo, today = s.container.repo, clock.today()
     plan = repo.get_plan(plan_id)
     assert plan is not None
     ahead = sorted((x for x in plan.all_sessions() if x.date >= today), key=lambda x: x.date)

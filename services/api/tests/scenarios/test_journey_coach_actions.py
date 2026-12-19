@@ -8,10 +8,11 @@ for the athlete.
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import timedelta
 
 import pytest
 
+from app import clock
 from app.auth import SINGLE_USER_ID
 from app.coach import tools
 from app.models import SessionStatus
@@ -117,13 +118,12 @@ def test_a_question_asked_is_open_for_one_message_only(scenario):
 
 
 def test_an_old_question_goes_stale(scenario):
-    from datetime import UTC, datetime
 
     s: Scenario = scenario("steady_intermediate")
     user = s.container.repo.get_user_model(SINGLE_USER_ID)
     user.awaiting_confirmation = {
-        "watch": (datetime.now(UTC) - timedelta(hours=2)).isoformat(),
-        "clear:knee": datetime.now(UTC).isoformat(),
+        "watch": (clock.now() - timedelta(hours=2)).isoformat(),
+        "clear:knee": clock.now().isoformat(),
         "junk": "not a time",
     }
     assert tools.open_questions(user) == frozenset({"clear:knee"})
@@ -138,7 +138,7 @@ def _old_session(s: Scenario):
     assert plan is not None
     session = next(x for x in plan.all_sessions()
                    if x.prescriptions and x.status is SessionStatus.planned)
-    old_day = date.today() - timedelta(days=5)
+    old_day = clock.today() - timedelta(days=5)
 
     def _move(p):
         next(x for x in p.all_sessions() if x.id == session.id).date = old_day
@@ -183,7 +183,7 @@ def _upcoming(s: Scenario):
     assert plan is not None
     session = next(x for x in plan.all_sessions()
                    if x.prescriptions and x.status is SessionStatus.planned
-                   and x.date >= date.today())
+                   and x.date >= clock.today())
     return plan, session
 
 

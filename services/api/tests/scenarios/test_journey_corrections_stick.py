@@ -7,8 +7,9 @@ their word over the data's.
 
 from __future__ import annotations
 
-from datetime import UTC, date, datetime
+from datetime import UTC, datetime
 
+from app import clock
 from app.models import ActivityKind, ActivitySummary, PerformedSet
 
 from .harness import Scenario
@@ -16,7 +17,7 @@ from .harness import Scenario
 
 def _new_squat_session(s: Scenario, ext: str = "new-1") -> None:
     """A fresh heavy squat session shows up on the watch today."""
-    today = date.today()
+    today = clock.today()
     s.add_watch_workout(ActivitySummary(
         provider="garmin", external_id=ext, day=today,
         start=datetime(today.year, today.month, today.day, 6, 0, tzinfo=UTC),

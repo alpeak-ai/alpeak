@@ -30,7 +30,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from app import i18n
+from app import clock, i18n
 from app.coach import goal_copy, planner, start_day
 from app.coach.profile import ProfileService
 from app.data.repository import Repository
@@ -666,7 +666,6 @@ def goal_label(user: UserModel) -> str:
 
 
 def recap(user: UserModel, inputs: PlanningInputs, repo: Repository | None = None) -> Recap:
-    from datetime import date
 
     from app.coach import plan_length
     from app.coach.session_edit import day_label
@@ -716,7 +715,7 @@ def recap(user: UserModel, inputs: PlanningInputs, repo: Repository | None = Non
                   else i18n._("Any")),
         *([RecapItem(step="days_per_week", label=i18n._("Start"),
                      value=day_label(user.start_on))]
-          if user.start_on is not None and user.start_on > date.today() else []),
+          if user.start_on is not None and user.start_on > clock.today() else []),
         RecapItem(step="equipment", label=i18n._("Equipment"),
                   value=equipment_label(repo, user) if repo is not None
                   else _preset_label(preset_for(user.equipment))),

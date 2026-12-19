@@ -18,11 +18,12 @@ Real app, real repository, real gateway; no model is ever reached. Pinned:
 from __future__ import annotations
 
 from collections.abc import Iterator
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 
 import pytest
 from fastapi.testclient import TestClient
 
+from app import clock
 from app.coach import allowance
 from app.coach.schemas import MESSAGE_MAX_CHARS, ChatResponse, ToolCallOut, UsageOut
 from app.coach.turn_limits import TurnLimiter, TurnRefusedError
@@ -58,13 +59,13 @@ def _fresh_pools() -> Iterator[None]:
 
 def _spend(repo, user_id: str, usd: float) -> None:
     repo.record_usage(UsageEvent(user_id=user_id, feature=Feature.chat, model="m",
-                                 cost_usd=usd, created_at=datetime.now(UTC)))
+                                 cost_usd=usd, created_at=clock.now()))
 
 
 def _on(repo, user_id: str, tier: Tier) -> None:
     repo.save_membership(Membership(
-        user_id=user_id, tier=tier, updated_at=datetime.now(UTC),
-        trial_ends_at=datetime.now(UTC) + timedelta(days=10) if tier is Tier.trial else None,
+        user_id=user_id, tier=tier, updated_at=clock.now(),
+        trial_ends_at=clock.now() + timedelta(days=10) if tier is Tier.trial else None,
     ))
 
 

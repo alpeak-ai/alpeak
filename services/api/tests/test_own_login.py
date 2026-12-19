@@ -4,12 +4,13 @@ speaks the real v2 APIs over HTTP (tests/fake_zitadel.py) and real SMTP.
 Pinned:
 1. an address gets a 6-digit code in an Alpeak email, in the reader's language;
 2. the right code finishes the sign-in: a new address becomes a verified ZITADEL user with
-   the email-code method; an existing one keeps its user (its email marked verified and the
-   method added when missing); a wrong code says how many tries are left, then stops;
+   the email-code method; an existing one keeps its user (the method added when missing);
+   a user who only claims the address (email not verified) is never signed in to; a wrong
+   code says how many tries are left, then stops;
 3. a code works once, only for the sign-in it was sent for, and only for 10 minutes;
 4. codes are limited per address; answers never tell whether an address has an account;
 5. Google: a linked account signs in; an unlinked one with a verified email is linked to
-   the user with that email, or makes one; an unverified email is refused;
+   the user with that verified email, or makes one; an unverified email is refused;
 6. store review: one set address signs in with its fixed code and gets no email; anyone
    else, or a half-set code, still gets the emailed one; so does a test account an admin
    made (app.coach.throwaway);
@@ -92,13 +93,13 @@ def test_a_new_address_signs_up_with_a_code(client, zitadel, smtp):
 
 
 def test_an_existing_user_keeps_their_account(client, zitadel, smtp):
-    uid = zitadel.add_user("old@example.com", verified=False, otp=False)
+    uid = zitadel.add_user("old@example.com", otp=False)
     rid = zitadel.new_request()
     state = _send(client, rid, "old@example.com").json()["state"]
     assert re.fullmatch(r"\d{6} is your Alpeak code", smtp.messages[0]["Subject"])
     client.post(f"/auth/login/{rid}/verify", json={"state": state, "code": _code(smtp)})
     assert len(zitadel.users) == 1 and zitadel.finished[rid] == uid
-    assert zitadel.users[uid]["verified"] and zitadel.users[uid]["otp"]
+    assert zitadel.users[uid]["otp"]
     # Again later: the method is already there; still fine.
     rid2 = zitadel.new_request()
     state = _send(client, rid2, "old@example.com").json()["state"]
@@ -202,6 +203,41 @@ def test_google_start_goes_to_google_and_back_to_the_screen(client, zitadel):
     assert client.post(f"/auth/login/{rid}/idp", json={"idp_id": "other"}).status_code == 403
 
 
+def _sign_in(client, zitadel, smtp, email: str) -> str:
+    """The ZITADEL user an email-code sign-in for `email` ends in."""
+    rid = zitadel.new_request()
+    state = _send(client, rid, email).json()["state"]
+    out = client.post(f"/auth/login/{rid}/verify", json={"state": state, "code": _code(smtp)})
+    assert out.status_code == 200
+    return zitadel.finished[rid]
+
+
+def test_claiming_someones_address_never_gets_their_sign_in(client, zitadel, smtp):
+    """Anyone can set their own ZITADEL email to any address, unverified. Proving the
+    address must never sign its owner in to that user: not before they have an account
+    (they'd fill a stranger's account with their data), not after, and not when the
+    stranger took the address as a username too."""
+    squatter = zitadel.add_user("squatter@example.com")
+    zitadel.users[squatter].update(email="ana@example.com", verified=False)
+    ana = _sign_in(client, zitadel, smtp, "ana@example.com")
+    assert ana != squatter and zitadel.users[ana]["verified"]
+    assert not zitadel.users[squatter]["verified"]
+    # Later too, with both users holding the address.
+    assert _sign_in(client, zitadel, smtp, "ana@example.com") == ana
+
+    zitadel.users[squatter].update(email="ben@example.com", username="ben@example.com")
+    ben = _sign_in(client, zitadel, smtp, "ben@example.com")
+    assert ben not in (squatter, ana) and zitadel.users[ben]["verified"]
+
+    # Google: the same rule.
+    zitadel.users[squatter].update(email="cleo@example.com", username="cleo@example.com")
+    iid, tok = zitadel.add_intent("google-9", "cleo@example.com")
+    rid = zitadel.new_request()
+    out = client.post(f"/auth/login/{rid}/idp/done", json={"intent_id": iid, "intent_token": tok})
+    assert out.status_code == 200 and zitadel.finished[rid] != squatter
+    assert not zitadel.users[squatter]["links"]
+
+
 def test_a_linked_google_account_signs_in(client, zitadel):
     uid = zitadel.add_user("g@example.com", otp=False)
     iid, tok = zitadel.add_intent("google-1", "g@example.com", linked_to=uid)
@@ -211,7 +247,7 @@ def test_a_linked_google_account_signs_in(client, zitadel):
 
 
 def test_an_unlinked_google_account_joins_the_user_with_its_email(client, zitadel):
-    uid = zitadel.add_user("h@example.com", verified=False)
+    uid = zitadel.add_user("h@example.com")
     iid, tok = zitadel.add_intent("google-2", "h@example.com")
     rid = zitadel.new_request()
     out = client.post(f"/auth/login/{rid}/idp/done", json={"intent_id": iid, "intent_token": tok})

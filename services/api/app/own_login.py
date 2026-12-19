@@ -11,15 +11,18 @@ Org User Manager role and the instance role Login Client).
 **Email.** The person types their email; we send a 6-digit code in an Alpeak email. The
 code is ours: random, kept only as an HMAC inside a short-lived state the browser holds
 (encrypted, so nothing is stored server-side), 10 minutes, 5 tries. Once it matches, the
-email is proven, so the ZITADEL user is found by that email or made (email verified), the
+email is proven, so the ZITADEL user with that verified email is found or made, the
 email one-time-code method is added if missing, and a ZITADEL session is checked with an
 email code ZITADEL returns to us instead of mailing it. The session then finishes the
 auth request and the browser goes on to the app's usual callback.
 
 **Google.** We start an identity-provider intent at ZITADEL and send the browser to
 Google; back from Google, the intent is read: a linked user signs in; an unknown Google
-account with a verified email is linked to the user with that email, or a new user is
-made from what Google said.
+account with a verified email is linked to the user with that verified email, or a new
+user is made from what Google said.
+
+An address belongs to the user whose email is verified, never to one who only claims it:
+at ZITADEL anyone can change their own email to any address, unverified.
 
 Guards: codes per address and per client per hour, tries per code, and the state is
 bound to the auth request it was made for. Answers never say whether an address has an
@@ -119,24 +122,35 @@ class Zitadel:
 
     # --- users
     def find_by_email(self, email: str) -> dict[str, Any] | None:
+        """The user this address belongs to: one whose email is verified. A user who only
+        claims the address (anyone can set their own email to any address, unverified) is
+        not its owner and is never signed in to by proving it."""
         out = self.call("POST", "/v2/users", {"queries": [{"emailQuery": {
             "emailAddress": email, "method": "TEXT_QUERY_METHOD_EQUALS_IGNORE_CASE"}}]})
-        humans = [u for u in out.get("result", []) if u.get("human")]
-        same = [u for u in humans
-                if str(u["human"].get("email", {}).get("email", "")).lower() == email.lower()]
+        mails = [(u, u["human"].get("email", {})) for u in out.get("result", []) if u.get("human")]
+        same = [u for u, m in mails
+                if str(m.get("email", "")).lower() == email.lower() and m.get("isVerified")]
         return same[0] if same else None
+
+    def add_human(self, body: dict[str, Any]) -> str:
+        """A new user. Its username is its email; when someone else holds that username,
+        a unique one (nobody signs in by username here)."""
+        try:
+            out = self.call("POST", "/v2/users/human", body)
+        except ZitadelError as exc:
+            if exc.status != 409:
+                raise
+            out = self.call("POST", "/v2/users/human", {
+                **body, "username": f"{body['username']}#{secrets.token_hex(4)}"})
+        return str(out["userId"])
 
     def add_user(self, email: str) -> str:
         local = email.split("@", 1)[0][:200] or "member"
-        out = self.call("POST", "/v2/users/human", {
+        return self.add_human({
             "username": email,
             "profile": {"givenName": local, "familyName": local, "displayName": local},
             "email": {"email": email, "isVerified": True},
         })
-        return str(out["userId"])
-
-    def mark_email_verified(self, user_id: str, email: str) -> None:
-        self.call("POST", f"/v2/users/{_seg(user_id)}/email", {"email": email, "isVerified": True})
 
     def ensure_otp_email(self, user_id: str) -> None:
         try:
@@ -372,8 +386,6 @@ def finish_with_email(settings: Settings, request_id: str, email: str) -> str:
             if not _usable(user):
                 raise LoginError("refused")
             user_id = str(user["userId"])
-            if not user["human"].get("email", {}).get("isVerified"):
-                z.mark_email_verified(user_id, email)
         z.ensure_otp_email(user_id)
         sid, token = z.session_by_email_code(user_id)
     except ZitadelError as exc:
@@ -431,12 +443,9 @@ def _user_for_intent(z: Zitadel, intent: dict[str, Any]) -> str:
         if not _usable(user):
             raise LoginError("refused")
         user_id = str(user["userId"])
-        if not user["human"].get("email", {}).get("isVerified"):
-            z.mark_email_verified(user_id, email)
         z.link_idp(user_id, link)
         return user_id
-    out = z.call("POST", "/v2/users/human", _new_user(email, add, link))
-    return str(out["userId"])
+    return z.add_human(_new_user(email, add, link))
 
 
 def _new_user(email: str, add: dict[str, Any], link: dict[str, Any]) -> dict[str, Any]:

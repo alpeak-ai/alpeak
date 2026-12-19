@@ -136,6 +136,9 @@ checks Google and Apple, and issues the tokens (`app/own_login.py`):
   ZITADEL user with a verified email; nothing is created before the code is typed.
 - **Google/Apple:** the screen sends the person to the provider through ZITADEL and back;
   a new provider account is linked to the user with the same verified email, or makes one.
+- **Whose address:** an address belongs to the ZITADEL user whose email is verified. At
+  ZITADEL anyone can change their own email to any address (unverified), so a user who only
+  claims an address is never signed in to by proving it: its owner gets their own user.
 
 Setup at ZITADEL (once), after deploying a version with this screen:
 

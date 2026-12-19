@@ -100,8 +100,9 @@ class FakeZitadel:
         return iid, tok
 
     def user_by_email(self, email: str) -> tuple[str, dict[str, Any]] | None:
+        """The user this address is verified for."""
         for uid, u in self.users.items():
-            if u["email"].lower() == email.lower():
+            if u["email"].lower() == email.lower() and u["verified"]:
                 return uid, u
         return None
 
@@ -125,12 +126,10 @@ class FakeZitadel:
 
         if path == "/v2/users" and method == "POST":
             email = body["queries"][0]["emailQuery"]["emailAddress"]
-            hit = self.user_by_email(email)
-            if hit is None:
-                return 200, {"result": []}
-            uid, u = hit
-            return 200, {"result": [{"userId": uid, "state": u["state"], "human": {
-                "email": {"email": u["email"], "isVerified": u["verified"]}}}]}
+            return 200, {"result": [
+                {"userId": uid, "state": u["state"], "human": {
+                    "email": {"email": u["email"], "isVerified": u["verified"]}}}
+                for uid, u in self.users.items() if u["email"].lower() == email.lower()]}
         if path == "/v2/users/human" and method == "POST":
             if any(u["username"] == body.get("username", body["email"]["email"])
                    for u in self.users.values()):

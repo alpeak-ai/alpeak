@@ -25,9 +25,12 @@
 #      self-hosters (./alpeak up). Only the workflow token, with `packages: write`; a new
 #      package starts private, so each is made public once in its settings. Each image
 #      carries GitHub's signed statement that this workflow built it on main.
-#   6. `github-release` then creates a GitHub Release for the tag: the PRs merged since the
-#      previous tag (GitHub's generated notes) and the image names.
-#   7. Only the 10 newest releases are kept (tags + GitHub Releases), plus the live one.
+#   6. The hosted service's phone apps get the release as a live update that alpeak-ops
+#      builds (started here, when PREVIEW_DISPATCH_TOKEN is set).
+#   7. `github-release` then waits for that update and creates a GitHub Release for the
+#      tag: the PRs merged since the previous tag (GitHub's generated notes) and the image
+#      names.
+#   8. Only the 10 newest releases are kept (tags + GitHub Releases), plus the live one.
 name: Release
 
 on:
@@ -61,6 +64,8 @@ jobs:
     outputs:
       # The version just tagged; empty when this run released nothing.
       version: ${{ steps.bump.outputs.version }}
+      # "true" when alpeak-ops builds this release's phone app update (github-release waits).
+      phone_update: ${{ steps.update.outputs.wait }}
     # Holds the release app's id and key and is limited to main, so only main's own
     # workflows can read them.
     environment: release
@@ -229,6 +234,24 @@ jobs:
             -f ref=main -f "inputs[ref]=$APP_TAG"
           echo "Android store build of $APP_TAG started in alpeak-ops" >> "$GITHUB_STEP_SUMMARY"
 
+      # The phone apps' live update of this release is built in alpeak-ops too (it adds the
+      # hosted screens and holds the key that signs it). Started for every release; the
+      # GitHub Release below waits for it, so a release is only "latest" once everything
+      # production serves exists. Without the token (a fork, a self-hoster) there is none.
+      - name: Start the phone app update build
+        id: update
+        if: steps.bump.outputs.version != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.PREVIEW_DISPATCH_TOKEN }}
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          [ -n "$GH_TOKEN" ] || exit 0
+          echo "wait=true" >> "$GITHUB_OUTPUT"
+          gh api -X POST repos/alpeak-ai/alpeak-ops/actions/workflows/app-update.yml/dispatches \
+            -f ref=main -f "inputs[version]=$VERSION"
+          echo "Phone app update of $VERSION started in alpeak-ops" >> "$GITHUB_STEP_SUMMARY"
+
       # Old releases go: only the 10 newest release tags (and their GitHub Releases) stay,
       # plus the one production runs, so a rollback can still build it. If the live version
       # can't be read, nothing is deleted. Tags are protected, so they are deleted with the
@@ -361,6 +384,24 @@ jobs:
           ref: v${{ needs.release.outputs.version }}
           fetch-depth: 0
           persist-credentials: false
+      # Up to 20 minutes for alpeak-ops' image of the phone app update (public, read without
+      # signing in). If it never comes: run "Phone app update" in alpeak-ops for this
+      # version, then re-run this job.
+      - name: Wait for the phone app update
+        if: needs.release.outputs.phone_update == 'true'
+        run: |
+          image="$(printf '%s' "$OWNER" | tr '[:upper:]' '[:lower:]')/alpeak-app-update"
+          for _ in $(seq 80); do
+            token=$(curl -fsS "https://ghcr.io/token?scope=repository:$image:pull" | jq -r .token) || token=""
+            if curl -fsS -o /dev/null -H "Authorization: Bearer $token" \
+                 -H "Accept: application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json" \
+                 "https://ghcr.io/v2/$image/manifests/$VERSION" 2>/dev/null; then
+              echo "Phone app update: ghcr.io/$image:$VERSION" >> "$GITHUB_STEP_SUMMARY"; exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::ghcr.io/$image:$VERSION did not appear: run Phone app update in alpeak-ops for $VERSION, then re-run this job"
+          exit 1
       - name: Create the release
         run: |
           owner=$(printf '%s' "$OWNER" | tr '[:upper:]' '[:lower:]')

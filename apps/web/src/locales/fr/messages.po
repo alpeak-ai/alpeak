@@ -1136,6 +1136,10 @@ msgstr "Peu travaillé"
 msgid "Based in part on data from {list}."
 msgstr "En partie d’après les données de {list}."
 
+#: src/components/Admin.tsx
+msgid "Before first workout"
+msgstr "Veille de la première séance"
+
 #: src/components/Consent.tsx
 msgid "Before we start"
 msgstr "Avant de commencer"
@@ -1956,6 +1960,10 @@ msgstr "L’e-mail n’est pas configuré sur le serveur : les personnes que tu
 msgid "Email isn't set up on this server, so no welcome emails go out yet."
 msgstr "L’envoi d’e-mails n’est pas configuré sur ce serveur : aucun e-mail de bienvenue ne part pour l’instant."
 
+#: src/components/Admin.tsx
+msgid "Emails"
+msgstr "E-mails"
+
 #: src/components/You.tsx
 msgid "Emails from your coach"
 msgstr "E-mails de ton coach"
@@ -2128,6 +2136,10 @@ msgstr "Terminer la configuration"
 msgid "Finished after {elapsed}"
 msgstr "Terminé après {elapsed}"
 
+#: src/components/Admin.tsx
+msgid "First days"
+msgstr "Premiers jours"
+
 #: src/components/ClimbMoment.tsx
 msgid "First week done!"
 msgstr "Première semaine bouclée !"
@@ -2285,9 +2297,17 @@ msgstr "Progresser"
 msgid "Getting stronger: a few main exercises, a little heavier as the weeks go by."
 msgstr "Devenir plus fort : quelques exercices principaux, un peu plus lourds au fil des semaines."
 
+#: src/components/Admin.tsx
+msgid "Gift"
+msgstr "Cadeau"
+
 #: src/components/Membership.tsx
 msgid "Gift code"
 msgstr "Code cadeau"
+
+#: src/components/Admin.tsx
+msgid "Gift receipt"
+msgstr "Reçu du cadeau"
 
 #: src/components/Admin.tsx
 msgid "Gifts are off"
@@ -2772,6 +2792,10 @@ msgstr "À la place, pour cette fois"
 #: src/components/ProfileCards.tsx
 msgid "Intermediate"
 msgstr "Intermédiaire"
+
+#: src/components/Admin.tsx
+msgid "Invitation"
+msgstr "E-mail d’invitation"
 
 #: src/components/Admin.tsx
 msgid "Invitation sent"
@@ -3491,6 +3515,10 @@ msgstr "Prochaine séance : **{0}**, {when}. Comment te sens-tu ?"
 msgid "Next week"
 msgstr "La semaine prochaine"
 
+#: src/components/Admin.tsx
+msgid "Next workout ready"
+msgstr "Prochaine séance prête"
+
 #: src/components/Membership.tsx
 msgid "Next workout: {when}, {focus}"
 msgstr "Prochaine séance : {when}, {focus}"
@@ -3638,9 +3666,18 @@ msgstr "Aucune connexion"
 msgid "None of your exercises use weights."
 msgstr "Aucun de tes exercices n’utilise de poids."
 
+#: src/components/Admin.tsx
+msgid "None sent yet."
+msgstr "Aucun pour l’instant."
+
 #: src/components/Integrations.tsx
 msgid "Not connected"
 msgstr "Non connecté"
+
+#. placeholder {0}: when(e.at)
+#: src/components/Admin.tsx
+msgid "Not delivered · {0}"
+msgstr "Non remis · {0}"
 
 #: src/components/ProfileCards.tsx
 msgid "not done lately"
@@ -4672,7 +4709,9 @@ msgstr "Épaule"
 msgid "shoulders"
 msgstr "épaules"
 
+#. placeholder {0}: emails.length
 #. placeholder {0}: items.length
+#: src/components/Admin.tsx
 #: src/components/AdminInsights.tsx
 msgid "Show all {0}"
 msgstr "Tout afficher ({0})"
@@ -4714,6 +4753,10 @@ msgstr "Connecte-toi avec l’adresse e-mail qui a reçu le cadeau. Tes mois com
 #: src/components/You.tsx
 msgid "Sign out"
 msgstr "Se déconnecter"
+
+#: src/components/Admin.tsx
+msgid "Sign-in code"
+msgstr "Code de connexion"
 
 #: src/components/LoginPage.tsx
 msgid "Sign-in is down for a moment"
@@ -5780,6 +5823,10 @@ msgid "Weight in lb"
 msgstr "Poids en lb"
 
 #: src/components/Admin.tsx
+msgid "Welcome"
+msgstr "Bienvenue"
+
+#: src/components/Admin.tsx
 msgid "Welcome note"
 msgstr "Mot de bienvenue"
 
@@ -6175,6 +6222,10 @@ msgstr "Tu l’as dit au coach."
 #: src/components/Membership.tsx
 msgid "You're a member."
 msgstr "Tu es membre."
+
+#: src/components/Admin.tsx
+msgid "You're in"
+msgstr "C’est parti"
 
 #: src/components/Coach.tsx
 #: src/components/Welcome.tsx

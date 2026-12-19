@@ -996,6 +996,16 @@ export interface AdminMember {
   /** admin: also runs the server (Admin, set-up). Missing from servers before roles. */
   role?: 'member' | 'admin'
   is_you?: boolean // the admin looking (older servers leave it out)
+  /** Every email the app sent them, newest first. Older servers leave it out. */
+  emails?: SentEmail[]
+}
+
+/** One email the app sent a member: what kind and when, never the words. */
+export interface SentEmail {
+  kind: string
+  at: string
+  /** false: the mail server refused it, so it never arrived. */
+  sent: boolean
 }
 
 /** Who becomes a member on their first sign-in (owner only). */

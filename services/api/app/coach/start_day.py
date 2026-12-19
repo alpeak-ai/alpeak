@@ -16,7 +16,7 @@ from datetime import UTC, date, datetime, timedelta
 from app import i18n, i18n_content, mail
 from app.config import Settings
 from app.data.repository import Repository
-from app.models import Plan, Session, SessionStatus, UserModel
+from app.models import MailKind, Plan, Session, SessionStatus, UserModel
 
 logger = logging.getLogger(__name__)
 
@@ -105,7 +105,7 @@ def send_eve_note(settings: Settings, repo: Repository, user: UserModel, plan: P
         if to is not None:
             body = "\n\n".join([line, settings.public_url.rstrip("/") + "/", footer])
             try:
-                mail.send(settings, to, subject, body)
+                mail.send(settings, to, subject, body, kind=MailKind.first_workout, repo=repo)
             except mail.MailError as exc:
                 logger.warning("the first-workout email could not be sent: %s", exc)
     return True

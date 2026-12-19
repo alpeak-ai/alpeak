@@ -1137,6 +1137,10 @@ msgstr "Quasi nessuna esperienza"
 msgid "Based in part on data from {list}."
 msgstr "Basato in parte su dati di {list}."
 
+#: src/components/Admin.tsx
+msgid "Before first workout"
+msgstr "Prima del primo allenamento"
+
 #: src/components/Consent.tsx
 msgid "Before we start"
 msgstr "Prima di iniziare"
@@ -1957,6 +1961,10 @@ msgstr "L’email non è configurata sul server, quindi le persone che fai entra
 msgid "Email isn't set up on this server, so no welcome emails go out yet."
 msgstr "L’email non è configurata su questo server, quindi per ora non parte nessuna email di benvenuto."
 
+#: src/components/Admin.tsx
+msgid "Emails"
+msgstr "Email"
+
 #: src/components/You.tsx
 msgid "Emails from your coach"
 msgstr "Email dal tuo coach"
@@ -2129,6 +2137,10 @@ msgstr "Completa la configurazione"
 msgid "Finished after {elapsed}"
 msgstr "Finito dopo {elapsed}"
 
+#: src/components/Admin.tsx
+msgid "First days"
+msgstr "Primi giorni"
+
 #: src/components/ClimbMoment.tsx
 msgid "First week done!"
 msgstr "Prima settimana fatta!"
@@ -2286,9 +2298,17 @@ msgstr "Progressi"
 msgid "Getting stronger: a few main exercises, a little heavier as the weeks go by."
 msgstr "Diventare più forte: pochi esercizi fondamentali, un po’ più pesanti settimana dopo settimana."
 
+#: src/components/Admin.tsx
+msgid "Gift"
+msgstr "Regalo"
+
 #: src/components/Membership.tsx
 msgid "Gift code"
 msgstr "Codice regalo"
+
+#: src/components/Admin.tsx
+msgid "Gift receipt"
+msgstr "Ricevuta del regalo"
 
 #: src/components/Admin.tsx
 msgid "Gifts are off"
@@ -2773,6 +2793,10 @@ msgstr "Per ora, al suo posto"
 #: src/components/ProfileCards.tsx
 msgid "Intermediate"
 msgstr "Intermedio"
+
+#: src/components/Admin.tsx
+msgid "Invitation"
+msgstr "Invito"
 
 #: src/components/Admin.tsx
 msgid "Invitation sent"
@@ -3492,6 +3516,10 @@ msgstr "Prossimo allenamento: **{0}**, {when}. Come ti senti?"
 msgid "Next week"
 msgstr "Settimana prossima"
 
+#: src/components/Admin.tsx
+msgid "Next workout ready"
+msgstr "Prossimo allenamento pronto"
+
 #: src/components/Membership.tsx
 msgid "Next workout: {when}, {focus}"
 msgstr "Prossimo allenamento: {when}, {focus}"
@@ -3639,9 +3667,18 @@ msgstr "Nessuna app collegata"
 msgid "None of your exercises use weights."
 msgstr "Nessuno dei tuoi esercizi usa pesi."
 
+#: src/components/Admin.tsx
+msgid "None sent yet."
+msgstr "Ancora nessuna."
+
 #: src/components/Integrations.tsx
 msgid "Not connected"
 msgstr "Non collegato"
+
+#. placeholder {0}: when(e.at)
+#: src/components/Admin.tsx
+msgid "Not delivered · {0}"
+msgstr "Non consegnata · {0}"
 
 #: src/components/ProfileCards.tsx
 msgid "not done lately"
@@ -4673,7 +4710,9 @@ msgstr "Spalla"
 msgid "shoulders"
 msgstr "spalle"
 
+#. placeholder {0}: emails.length
 #. placeholder {0}: items.length
+#: src/components/Admin.tsx
 #: src/components/AdminInsights.tsx
 msgid "Show all {0}"
 msgstr "Mostra tutti i {0}"
@@ -4715,6 +4754,10 @@ msgstr "Accedi con l’indirizzo email a cui è arrivato il regalo. I mesi parto
 #: src/components/You.tsx
 msgid "Sign out"
 msgstr "Esci"
+
+#: src/components/Admin.tsx
+msgid "Sign-in code"
+msgstr "Codice di accesso"
 
 #: src/components/LoginPage.tsx
 msgid "Sign-in is down for a moment"
@@ -5781,6 +5824,10 @@ msgid "Weight in lb"
 msgstr "Peso in lb"
 
 #: src/components/Admin.tsx
+msgid "Welcome"
+msgstr "Email di benvenuto"
+
+#: src/components/Admin.tsx
 msgid "Welcome note"
 msgstr "Nota di benvenuto"
 
@@ -6176,6 +6223,10 @@ msgstr "L’hai detto tu al coach."
 #: src/components/Membership.tsx
 msgid "You're a member."
 msgstr "L’abbonamento è attivo."
+
+#: src/components/Admin.tsx
+msgid "You're in"
+msgstr "Ci sei"
 
 #: src/components/Coach.tsx
 #: src/components/Welcome.tsx

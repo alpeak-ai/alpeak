@@ -35,6 +35,7 @@ from app.models import (
     Plan,
     ProfileTrait,
     SchedulerState,
+    SentMails,
     Subscription,
     SyncCursor,
     ThrowawayAccounts,
@@ -288,6 +289,10 @@ class Repository(Protocol):
 
     def save_feedback_asks(self, asks: FeedbackAsks) -> FeedbackAsks: ...
 
+    def get_sent_mails(self, user_id: str) -> SentMails | None: ...
+
+    def save_sent_mails(self, mails: SentMails) -> SentMails: ...
+
     def get_came_from(self, user_id: str) -> CameFrom | None: ...
 
     def save_came_from(self, came_from: CameFrom) -> CameFrom: ...
@@ -369,6 +374,7 @@ class InMemoryRepository:
         self._feedback: list[Feedback] = []
         self._feedback_asks: dict[str, FeedbackAsks] = {}
         self._came_from: dict[str, CameFrom] = {}
+        self._sent_mails: dict[str, SentMails] = {}
         self._use_counts: dict[tuple[str, str], int] = {}
         self._admin_actions: list[AdminAction] = []
 
@@ -777,6 +783,13 @@ class InMemoryRepository:
         self._feedback_asks[asks.user_id] = asks
         return asks
 
+    def get_sent_mails(self, user_id: str) -> SentMails | None:
+        return self._sent_mails.get(user_id)
+
+    def save_sent_mails(self, mails: SentMails) -> SentMails:
+        self._sent_mails[mails.user_id] = mails
+        return mails
+
     def get_came_from(self, user_id: str) -> CameFrom | None:
         return self._came_from.get(user_id)
 
@@ -823,6 +836,7 @@ class InMemoryRepository:
             self._feedback = [f for f in self._feedback if f.user_id != user_id]
             self._feedback_asks.pop(user_id, None)
             self._came_from.pop(user_id, None)
+            self._sent_mails.pop(user_id, None)
         # Usage rows stay: they are this month's spend against the allowance, and starting
         # over must not reset it.
         plan_ids_to_remove = [p.id for p in self._plans.values() if p.user_id == user_id]

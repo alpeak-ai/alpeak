@@ -99,12 +99,13 @@ def login_code(request_id: str, body: CodeIn, request: Request):
     try:
         from app.container import get_container
 
+        repo = get_container().repo
         state, code = own_login.send_code(s, _request_id(request_id), email,
-                                          client_address(request), repo=get_container().repo)
+                                          client_address(request), repo=repo)
         from app import login_mail
 
         if code is not None:  # None: a review or test account, which has a fixed code
-            login_mail.send(s, email, code)
+            login_mail.send(s, email, code, repo)
     except own_login.LoginError as exc:
         return _err(exc)
     except mail.MailError as exc:

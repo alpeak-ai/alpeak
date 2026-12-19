@@ -705,6 +705,14 @@ msgstr "Une ligne ou deux d’explication, en mots simples."
 msgid "A little about you"
 msgstr "Un peu sur toi"
 
+#: src/components/Today.tsx
+msgid "A new version of Alpeak is on Google Play"
+msgstr "Une nouvelle version d’Alpeak est sur Google Play"
+
+#: src/components/Today.tsx
+msgid "A new version of Alpeak is on the App Store"
+msgstr "Une nouvelle version d’Alpeak est sur l’App Store"
+
 #: src/components/AdminInsights.tsx
 msgid "A workout in their first week"
 msgstr "Une séance la première semaine"
@@ -5575,6 +5583,7 @@ msgstr "Jusqu’à ce que tu supprimes ton compte, ce que tu peux faire à tout 
 msgid "Up next"
 msgstr "À suivre"
 
+#: src/components/Today.tsx
 #: src/components/UpdateRequired.tsx
 msgid "Update"
 msgstr "Mettre à jour"

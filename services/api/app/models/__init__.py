@@ -30,6 +30,7 @@ from .knowledge import (
 )
 from .membership import (
     AllowanceConfig,
+    AppClient,
     Consent,
     FeatureSwitches,
     JoinConfig,
@@ -98,6 +99,7 @@ from .profile import (
     trait_category,
 )
 from .readiness import ReadinessEntry
+from .sent_mail import MailKind, SentMail, SentMails
 from .usage import Feature, UsageEvent
 from .user import (
     CalendarBlock,
@@ -127,6 +129,7 @@ __all__ = [
     "Actual",
     "AdminAction",
     "AllowanceConfig",
+    "AppClient",
     "Base",
     "BillingEvent",
     "Block",
@@ -175,6 +178,7 @@ __all__ = [
     "LearningStatus",
     "LearningType",
     "LoopType",
+    "MailKind",
     "Membership",
     "MovementPattern",
     "NewExercise",
@@ -201,6 +205,8 @@ __all__ = [
     "ReviewAction",
     "Role",
     "SchedulerState",
+    "SentMail",
+    "SentMails",
     "Session",
     "SessionChange",
     "SessionStatus",

@@ -415,6 +415,12 @@ def _authenticate(request: Request, authorization: str | None) -> str:
         from app.coach import use_clock
 
         use_clock.touch(repo, user_id, path)
+    if request is not None:
+        # Which app and version they use (Admin > Versions).
+        from app import app_clients
+        from app.container import get_container
+
+        app_clients.seen(get_container().repo, user_id, request.headers.get(app_clients.HEADER))
     return user_id
 
 

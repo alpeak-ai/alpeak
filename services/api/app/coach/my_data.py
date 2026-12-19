@@ -161,6 +161,8 @@ def export_user_data(c, user_id: str) -> dict[str, Any]:
         "passes": [p.model_dump(mode="json", exclude={"user_id"})
                    for p in repo.list_passes(user_id)],
         "last_used_at": None if (lu := repo.get_last_use(user_id)) is None else lu.at.isoformat(),
+        "apps": [a.model_dump(mode="json", exclude={"user_id"})
+                 for a in repo.list_app_clients() if a.user_id == user_id],
         "profile": repo.get_user_model(user_id).model_dump(mode="json"),
         "profile_facts": _dump(repo.list_traits(user_id)),
         "coach_notes": _dump(repo.list_learnings(user_id)),
@@ -176,6 +178,8 @@ def export_user_data(c, user_id: str) -> dict[str, Any]:
                      for f in repo.list_feedback(user_id)],
         "came_from": (cf.model_dump(mode="json", exclude={"user_id"})
                       if (cf := repo.get_came_from(user_id)) else None),
+        "emails_sent": (sm.model_dump(mode="json")["mails"]
+                        if (sm := repo.get_sent_mails(user_id)) else []),
     }
 
 

@@ -1287,6 +1287,8 @@ h1, h2, h3 { text-wrap: balance; }
 .admin-kv > div { display: flex; justify-content: space-between; gap: 12px; }
 .admin-kv dt { color: var(--muted); }
 .admin-kv dd { margin: 0; font-weight: 600; }
+.admin-kv dd.danger { color: var(--danger); }
+.admin-kv dd.nowrap { white-space: nowrap; }
 .admin-use-table { width: 100%; border-collapse: collapse; font-size: 0.9688rem; margin-bottom: 8px; }
 .admin-use-table th { font-size: 0.875rem; font-weight: 600; color: var(--dim); text-align: right; padding: 4px 0 4px 12px; }
 .admin-use-table td { padding: 5px 0; border-top: 1px solid var(--line); }
@@ -1717,3 +1719,7 @@ h1, h2, h3 { text-wrap: balance; }
 .week-off { margin-top: 10px; font-size: 0.9rem; }
 .srow.rest .srow-title { color: var(--muted); font-weight: 500; }
 .nowrap { white-space: nowrap; }
+/* Admin > Versions: outside links as rows, values that aren't numbers in plain weight. */
+.admin-card a.setting { color: inherit; text-decoration: none; }
+.admin-kv dd.admin-plain { font-weight: 400; }
+.admin-versions-summary { margin: 4px 0 8px; }

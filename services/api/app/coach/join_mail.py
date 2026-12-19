@@ -32,6 +32,7 @@ from html import escape
 from app import mail
 from app.config import Settings
 from app.i18n import _, current, ngettext, use
+from app.models import MailKind
 
 logger = logging.getLogger("alpeak.join_mail")
 
@@ -366,7 +367,7 @@ def send_welcome(settings: Settings, repo, user_id: str) -> bool:
         return False
     subject, body, page = welcome(settings, repo, user_id)
     try:
-        mail.send(settings, to, subject, body, page)
+        mail.send(settings, to, subject, body, page, kind=MailKind.youre_in, repo=repo)
     except mail.MailError as exc:
         logger.warning("the you're-in email could not be sent: %s", exc)
         return False
@@ -387,13 +388,14 @@ def invite(settings: Settings, trial_days: int, repo=None) -> tuple[str, str, st
     return " / ".join(subjects), body, html(settings, parts, url)
 
 
-def send_invite(settings: Settings, to: str, trial_days: int, repo=None) -> bool:
+def send_invite(settings: Settings, to: str, trial_days: int, repo) -> bool:
     """Invite a waiting-list address. True when the email went out."""
     if not mail.enabled(settings):
         return False
     subject, body, page = invite(settings, trial_days, repo)
     try:
-        mail.send(settings, to, subject, body, page)
+        mail.send(settings, to, subject, body, page, kind=MailKind.invite,
+                  repo=repo)
     except mail.MailError as exc:
         logger.warning("an invitation email could not be sent: %s", exc)
         return False
@@ -409,7 +411,7 @@ def send_open_welcome(settings: Settings, repo, user_id: str) -> bool:
         return False
     subject, body, page = open_welcome(settings, repo, user_id)
     try:
-        mail.send(settings, to, subject, body, page)
+        mail.send(settings, to, subject, body, page, kind=MailKind.welcome, repo=repo)
     except mail.MailError as exc:
         logger.warning("the welcome email could not be sent: %s", exc)
         return False

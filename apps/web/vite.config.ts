@@ -44,16 +44,18 @@ function compileCatalogs() {
 
 /** The store app has no server to send headers, so its page carries the policy itself:
  *  only its own bundled scripts run, and it talks only to its API and, over https, the
- *  sign-in provider (whose address the API tells it at run time). */
+ *  sign-in provider (whose address the API tells it at run time). Pictures come from the
+ *  bundle or the API (a connected app's tile, /integrations/<id>/tile.png). */
 function nativePolicy(apiUrl: string) {
   // With VITE_OIDC_ISSUER set at build time the app may reach only its API and that
   // sign-in address; without it, any https host (the API names the provider at run time).
   const issuer = process.env.VITE_OIDC_ISSUER
   const signIn = issuer ? new URL(issuer).origin : 'https:'
+  const api = new URL(apiUrl).origin
   const policy = [
     "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob:", "font-src 'self' data:",
-    `connect-src 'self' ${signIn} ${new URL(apiUrl).origin}`,
+    `img-src 'self' data: blob: ${api}`, "font-src 'self' data:",
+    `connect-src 'self' ${signIn} ${api}`,
     "object-src 'none'", "base-uri 'self'", "form-action 'none'",
   ].join('; ')
   return {

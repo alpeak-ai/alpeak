@@ -2,7 +2,7 @@
 from the Admin page, without a redeploy.
 
 Each feature has a server default: the one written here, unless the environment sets
-`FEATURE_<ID>` (e.g. FEATURE_PHONE_HEALTH=off) or one of the feature's older variables
+`FEATURE_<ID>` (e.g. FEATURE_CALENDAR_FEED=on) or one of the feature's older variables
 (GARMIN_ENABLED). A default is "on", "off" or "admins" (only admins have it, to try it on
 the live server before members do).
 
@@ -51,77 +51,10 @@ class Feature:
 
 FEATURES: tuple[Feature, ...] = (
     Feature(
-        "phone_health",
-        i18n.N_("Apple Health and Health Connect"),
-        i18n.N_("The phone app reads workouts, sleep and recovery from the phone's health app."),
-    ),
-    Feature(
-        "feedback_ask",
-        i18n.N_("“How do you like Alpeak?”"),
-        i18n.N_("The short rating ask after a saved workout. Send feedback in Settings stays."),
-    ),
-    Feature(
-        "comeback_email",
-        i18n.N_("Email after time away"),
-        i18n.N_("The coach's email after 10 days without opening the app (if they kept emails on)."),
-    ),
-    Feature(
-        "first_days_email",
-        i18n.N_("Email a few days after joining"),
-        i18n.N_("The coach asks how the first days went and what to change, once, 2 days after they join or start (if they kept emails on)."),
-    ),
-    Feature(
-        "push",
-        i18n.N_("Phone notifications"),
-        i18n.N_("A notification when the coach changes their week or asks a question (at most 2 a week)."),
-    ),
-    Feature(
         "calendar_feed",
         i18n.N_("Calendar"),
         i18n.N_("Workouts in their calendar through a private link, and the coach working around their phone calendar."),
         default="off",
-    ),
-    Feature(
-        "week_writer",
-        i18n.N_("Weeks written around their days"),
-        i18n.N_("Days off, trips and short days, in chat, on the Plan screen or on Today: a strong model writes the weeks again from the programme and everything they said."),
-        default="admins",
-    ),
-    Feature(
-        "hard_efforts",
-        i18n.N_("Hard efforts in workouts"),
-        i18n.N_("Short intervals or a body-weight circuit after the strength exercises, on some workouts."),
-        default="admins",
-    ),
-    Feature(
-        "exercise_likes",
-        i18n.N_("“Did you like it?” on exercises"),
-        i18n.N_("Thumbs up or down per exercise when logging; a thumbs down swaps it out of the workouts ahead."),
-        default="admins",
-    ),
-    Feature(
-        "gym_moment",
-        i18n.N_("Machine taken"),
-        i18n.N_("In the live workout: “Taken?” moves an exercise to the end or swaps it for now, with a weight filled in, even without signal."),
-        default="admins",
-    ),
-    Feature(
-        "climb",
-        i18n.N_("Climb to the top"),
-        i18n.N_("The plan's mountain climbs to the last workout: the dot moves up with each workout done, the flag shows how many are left, and the first week, halfway, the last stretch and the top get a real well done on the workout summary."),
-        default="admins",
-    ),
-    Feature(
-        "recovery_data",
-        i18n.N_("Workouts follow sleep and recovery"),
-        i18n.N_("A short night or low recovery in their health data makes today's workout lighter on its own, the check-in fills in their sleep, and the first sync sets starting weights from their history (Today says so)."),
-        default="admins",
-    ),
-    Feature(
-        "balanced_workouts",
-        i18n.N_("Balanced workouts"),
-        i18n.N_("Changes Alpeak makes itself never leave a workout with two exercises for one movement and none for another (two rows, no pulldown). What the member asks for still goes in, with a heads-up."),
-        default="admins",
     ),
     Feature(
         "life_stretches",

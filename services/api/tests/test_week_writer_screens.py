@@ -38,7 +38,6 @@ def writer(client, monkeypatch):  # noqa: F811
     from app.container import get_container
 
     c = get_container()
-    monkeypatch.setattr(week_writer, "is_on", lambda _repo, _user: True)
 
     def use(answer):
         m = Model(answer)

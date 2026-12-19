@@ -265,17 +265,6 @@ def lost_sessions(before: Plan, after: Plan) -> list[str]:
     return [s.id for s in before.all_sessions() if s.id not in kept]
 
 
-def _balanced(plan: Plan) -> bool:
-    """The `balanced_workouts` switch for the plan's owner (off: the old checks only)."""
-    from app import features
-
-    try:
-        return features.is_on("balanced_workouts", plan.user_id)
-    except Exception:  # no repository reachable (a bare unit test): the old checks
-        logger.debug("balanced_workouts switch unreadable", exc_info=True)
-        return False
-
-
 def validate_and_apply(plan: Plan, diff: PlanDiff, catalog: ExerciseCatalog, *,
                        today: date | None = None,
                        accepted: Collection[str] = ()) -> DiffResult:
@@ -293,9 +282,8 @@ def validate_and_apply(plan: Plan, diff: PlanDiff, catalog: ExerciseCatalog, *,
         logger.warning("plan change lost sessions %s; refused", lost)
         return DiffResult(plan=plan, diff=diff, applied=False,
                           rejected_reason="the change would lose a workout")
-    after = safety.validate_plan(candidate, catalog, today=today)
-    if _balanced(plan):
-        after = [*after, *safety.pattern_gaps(plan, candidate, catalog)]
+    after = [*safety.validate_plan(candidate, catalog, today=today),
+             *safety.pattern_gaps(plan, candidate, catalog)]
     new_issues = [i for i in after if i not in before and i not in accepted]
     if new_issues:
         return DiffResult(

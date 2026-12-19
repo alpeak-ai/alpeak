@@ -79,11 +79,9 @@ def case_for(plan: Plan | None) -> Case:
 
 def due(repo: Repository, user: UserModel, plan: Plan | None, now: datetime) -> bool:
     """Whether the email is due for `user` now."""
-    from app import features, roles
+    from app import roles
 
     if not user.coach_emails or user.first_days_mail_at is not None:
-        return False
-    if not features.is_on("first_days_email", user.user_id, repo):
         return False
     if roles.is_admin(user.user_id, repo):
         return False

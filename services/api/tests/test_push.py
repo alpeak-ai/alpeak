@@ -233,14 +233,6 @@ def test_a_phone_google_says_is_gone_is_forgotten(google):
     assert [d.token for d in repo.get_user_model("u1").push_devices] == ["phone-2"]
 
 
-def test_switched_off_feature_sends_nothing(google):
-    from app import features
-
-    settings, repo = _settings(google), _repo()
-    features.set_everyone(repo, "push", "off")
-    assert not push.queue(settings, repo, "u1", push.WEEK, "x", now=_at(10, 15))
-
-
 # ------------------------------------------------------------------ the reply they wait for
 
 

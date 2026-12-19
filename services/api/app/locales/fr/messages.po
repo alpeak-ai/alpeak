@@ -3805,108 +3805,12 @@ msgid "This is part of a membership. Your plan and logging stay free."
 msgstr "Ça fait partie de l’abonnement. Ton entraînement et tes séances notées restent gratuits."
 
 #: app/features.py
-msgid "Apple Health and Health Connect"
-msgstr "Apple Health et Health Connect"
-
-#: app/features.py
-msgid "The phone app reads workouts, sleep and recovery from the phone's health app."
-msgstr "L’application lit les séances, le sommeil et la récupération dans l’application Santé du téléphone."
-
-#: app/features.py
-msgid "“How do you like Alpeak?”"
-msgstr "« Alors, Alpeak te plaît ? »"
-
-#: app/features.py
-msgid "The short rating ask after a saved workout. Send feedback in Settings stays."
-msgstr "La petite note demandée après une séance enregistrée. « Donner ton avis » reste dans les Réglages."
-
-#: app/features.py
-msgid "Email after time away"
-msgstr "E-mail après une absence"
-
-#: app/features.py
-msgid "The coach's email after 10 days without opening the app (if they kept emails on)."
-msgstr "L’e-mail du coach après 10 jours sans ouvrir l’application (si les e-mails du coach sont activés)."
-
-#: app/features.py
-msgid "Email a few days after joining"
-msgstr "E-mail quelques jours après l’inscription"
-
-#: app/features.py
-msgid "The coach asks how the first days went and what to change, once, 2 days after they join or start (if they kept emails on)."
-msgstr "Le coach demande comment se sont passés les premiers jours et ce qu’il faut changer, une seule fois, 2 jours après l’inscription ou le début (si les e-mails sont activés)."
-
-#: app/features.py
-msgid "Phone notifications"
-msgstr "Notifications sur le téléphone"
-
-#: app/features.py
-msgid "A notification when the coach changes their week or asks a question (at most 2 a week)."
-msgstr "Une notification quand le coach change sa semaine ou lui pose une question (2 par semaine au plus)."
-
-#: app/features.py
 msgid "Calendar"
 msgstr "Agenda"
 
 #: app/features.py
 msgid "Workouts in their calendar through a private link, and the coach working around their phone calendar."
 msgstr "Leurs entraînements dans leur agenda grâce à un lien privé, et le coach qui s’adapte à l’agenda de leur téléphone."
-
-#: app/features.py
-msgid "Weeks written around their days"
-msgstr "Semaines écrites autour de ses journées"
-
-#: app/features.py
-msgid "Days off, trips and short days, in chat, on the Plan screen or on Today: a strong model writes the weeks again from the programme and everything they said."
-msgstr "Jours sans entraînement, voyages et journées chargées, dans le chat, l’onglet Entraînement ou Aujourd’hui : un modèle puissant réécrit les semaines à partir de son programme d’entraînement et de tout ce que la personne a dit."
-
-#: app/features.py
-msgid "Hard efforts in workouts"
-msgstr "Efforts intenses dans les séances"
-
-#: app/features.py
-msgid "Short intervals or a body-weight circuit after the strength exercises, on some workouts."
-msgstr "Du fractionné court ou un circuit au poids du corps après les exercices de musculation, sur certaines séances."
-
-#: app/features.py
-msgid "“Did you like it?” on exercises"
-msgstr "« Ça t’a plu ? » sur les exercices"
-
-#: app/features.py
-msgid "Thumbs up or down per exercise when logging; a thumbs down swaps it out of the workouts ahead."
-msgstr "Pouce levé ou baissé sur chaque exercice quand on note sa séance ; pouce baissé, il sort des prochaines séances."
-
-#: app/features.py
-msgid "Machine taken"
-msgstr "Machine occupée"
-
-#: app/features.py
-msgid "In the live workout: “Taken?” moves an exercise to the end or swaps it for now, with a weight filled in, even without signal."
-msgstr "Pendant la séance : « Occupé ? » repousse un exercice à la fin ou le remplace pour cette fois, avec un poids déjà proposé, même sans réseau."
-
-#: app/features.py
-msgid "Climb to the top"
-msgstr "Grimper jusqu’au sommet"
-
-#: app/features.py
-msgid "The plan's mountain climbs to the last workout: the dot moves up with each workout done, the flag shows how many are left, and the first week, halfway, the last stretch and the top get a real well done on the workout summary."
-msgstr "La montagne de l’entraînement monte jusqu’à la dernière séance : le point grimpe à chaque séance faite, le drapeau montre combien il en reste, et la première semaine, la mi-parcours, la dernière ligne droite et le sommet sont fêtés dans le bilan de séance."
-
-#: app/features.py
-msgid "Workouts follow sleep and recovery"
-msgstr "Les séances suivent le sommeil et la récupération"
-
-#: app/features.py
-msgid "A short night or low recovery in their health data makes today's workout lighter on its own, the check-in fills in their sleep, and the first sync sets starting weights from their history (Today says so)."
-msgstr "Une nuit courte ou une récupération faible dans ses données de santé allège la séance du jour automatiquement, le check-in reprend son sommeil, et la première synchronisation fixe les poids de départ d’après son historique (Aujourd’hui le dit)."
-
-#: app/features.py
-msgid "Balanced workouts"
-msgstr "Séances équilibrées"
-
-#: app/features.py
-msgid "Changes Alpeak makes itself never leave a workout with two exercises for one movement and none for another (two rows, no pulldown). What the member asks for still goes in, with a heads-up."
-msgstr "Les changements qu’Alpeak fait de lui-même ne laissent jamais une séance avec deux exercices pour le même mouvement et plus aucun pour un autre (deux tirages horizontaux, aucun tirage vertical). Ce que la personne demande passe quand même, avec un petit mot."
 
 #: app/features.py
 msgid "Sick and busy stretches"

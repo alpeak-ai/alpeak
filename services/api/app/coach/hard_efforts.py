@@ -211,8 +211,8 @@ def block_why(*, built: bool, asked: bool, steady: bool, own: Sequence[str]) -> 
 
 
 def fat_loss_only(workouts: int, goal_kind: str) -> list[int]:
-    """With the "hard_efforts" feature switched off: only the fat-loss intervals of
-    cardio.intervals_fat_loss.v1, on every other workout as before this rule."""
+    """Only the fat-loss intervals of cardio.intervals_fat_loss.v1, on every other workout
+    (after a birth, unless they asked for hard efforts)."""
     rule = rulebook.get().rule(FAT_LOSS_RULE)
     if goal_kind not in rule["goals"]:
         return []

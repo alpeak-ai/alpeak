@@ -51,10 +51,6 @@ def _joined(repo: Repository, user_id: str) -> datetime | None:
 def should_ask(repo: Repository, user_id: str, now: datetime | None = None) -> bool:
     if runs_own_server(user_id):
         return False
-    from app import features
-
-    if not features.is_on("feedback_ask", user_id, repo):
-        return False
     now = now or clock.now()
     joined = _joined(repo, user_id)
     if joined is None or now - joined < timedelta(days=MIN_DAYS):

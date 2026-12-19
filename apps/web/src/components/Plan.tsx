@@ -3,7 +3,6 @@ import { revealSoon, useRevealOnOpen } from '../lib/reveal'
 import { adaptApply, adaptPreview, addEvent, deleteEvent, eventOptions, PlanConflictError, undoChange } from '../api'
 import { Ridge } from './Ridge'
 import { SummitSheet, WeekMarkSheet } from './SummitSheet'
-import { useFeatureState } from '../lib/features'
 import { useStore } from '../store'
 import type { Activity, AdaptPreview, PlannedEvent, Session } from '../types'
 import { addDays, afterWorkout, allSessions, allWeeks, currentWeek, findSession, focusLabel, fmtDay, isMobility, isOpen, isoDay, weekLabel, weekMonday, weekStart } from '../lib/plan'
@@ -46,7 +45,6 @@ export function Plan() {
   const [liveFor, setLiveFor] = useState<Session | null>(null)
   const [planMenu, setPlanMenu] = useState(false)
   // Undefined until known: the mountain is drawn once, in its real shape.
-  const climb = useFeatureState('climb')
   const [summit, setSummit] = useState(false)
   const [weekMark, setWeekMark] = useState<number | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
@@ -209,7 +207,7 @@ export function Plan() {
         )}
       </header>
 
-      {climb !== undefined && <Ridge plan={plan} today={today} onWeek={goToWeek} climb={climb} onSummit={() => setSummit(true)} onWeekMark={setWeekMark} />}
+      <Ridge plan={plan} today={today} onWeek={goToWeek} onSummit={() => setSummit(true)} onWeekMark={setWeekMark} />
       {summit && <SummitSheet plan={plan} onClose={() => setSummit(false)} onWeek={goToWeek} />}
       {weekMark !== null && <WeekMarkSheet plan={plan} index={weekMark} onClose={() => setWeekMark(null)} onWeek={goToWeek} />}
 

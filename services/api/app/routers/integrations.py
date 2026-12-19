@@ -72,7 +72,7 @@ def set_auto_sync(provider_id: str, body: AutoSyncIn, user_id: str = Depends(get
 
 def _phone_store(provider_id: str, user_id: str) -> PhoneHealthProvider:
     provider = integrations_of(get_container()).get(provider_id)
-    if not isinstance(provider, PhoneHealthProvider) or not provider.available_to(user_id):
+    if not isinstance(provider, PhoneHealthProvider):
         raise HTTPException(404, "integration not found")
     return provider
 

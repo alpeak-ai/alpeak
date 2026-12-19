@@ -22,7 +22,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import TYPE_CHECKING
 
-from app import clock, features, i18n, i18n_content, rulebook
+from app import clock, i18n, i18n_content, rulebook
 from app.coach import athlete_state, pending_proposal, plan_service
 from app.coach.readiness_ease import todays_workout
 from app.data.repository import PlanVersionConflict
@@ -36,7 +36,6 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 RULE = "readiness.ease_from_data.v1"
-FEATURE = "recovery_data"
 #: The other automatic easings a workout can carry: one per workout in all.
 _OTHER_EASINGS = frozenset({"events.ease_after_sport.v1"})
 _FINISHERS = frozenset({"cardio", "mobility", "balance"})
@@ -124,11 +123,9 @@ def _health(c: Container, user_id: str, today: date) -> list[Observation]:
 
 def ease_from_data(c: Container, user_id: str, *, today: date | None = None) -> str | None:
     """Ease today's workout when last night's data says it's a rough day. Returns the line
-    the workout card shows, or None when nothing changed (switch off, no data, a fine
+    the workout card shows, or None when nothing changed (no data, a fine
     night, no workout today, or it was eased already)."""
     today = today or clock.today()
-    if not features.is_on(FEATURE, user_id, c.repo):
-        return None
     plans = c.repo.list_plans(user_id)
     if not plans:
         return None

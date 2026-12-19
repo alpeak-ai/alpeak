@@ -698,10 +698,6 @@ msgstr "30 days"
 msgid "7 days"
 msgstr "7 days"
 
-#: src/components/Today.tsx
-msgid "7-day baseline"
-msgstr "7-day baseline"
-
 #: src/lib/weights.ts
 msgid "a {n} kg dumbbell"
 msgstr "a {n} kg dumbbell"
@@ -1272,7 +1268,6 @@ msgid "Bouldering, football, a long ride…"
 msgstr "Bouldering, football, a long ride…"
 
 #: src/components/ProfileCards.tsx
-#: src/components/Today.tsx
 #: src/lib/traits.ts
 msgid "bpm"
 msgstr "bpm"
@@ -1596,10 +1591,6 @@ msgstr "Connect a health app"
 #: src/components/Tour.tsx
 msgid "Connect a health app, manage your data, and come back to this tour any time."
 msgstr "Connect a health app, manage your data, and come back to this tour any time."
-
-#: src/components/Integrations.tsx
-msgid "Connect where your workouts and recovery come from. The coach uses all of them."
-msgstr "Connect where your workouts and recovery come from. The coach uses all of them."
 
 #: src/components/Integrations.tsx
 msgid "Connected"
@@ -2758,10 +2749,6 @@ msgstr "How's the workout going?"
 #: src/components/Coach.tsx
 msgid "How's your week going?"
 msgstr "How's your week going?"
-
-#: src/components/Today.tsx
-msgid "HRV"
-msgstr "HRV"
 
 #: src/components/ProfileCards.tsx
 #: src/lib/traits.ts
@@ -4584,7 +4571,6 @@ msgid "Rest up. Your workouts are on hold until you feel better. With a fever or
 msgstr "Rest up. Your workouts are on hold until you feel better. With a fever or a deep cough, rest until it's gone."
 
 #: src/components/ProfileCards.tsx
-#: src/components/Today.tsx
 #: src/lib/traits.ts
 msgid "Resting HR"
 msgstr "Resting HR"

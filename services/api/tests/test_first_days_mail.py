@@ -11,7 +11,6 @@ from email import message_from_bytes, policy
 
 import pytest
 
-from app import features
 from app.coach import first_days_mail, plan_service, test_member
 from app.config import Settings
 from app.data.exercise_db import get_catalog
@@ -138,9 +137,6 @@ def test_never_when_off_too_late_for_admins_or_test_accounts(smtp):
     user.coach_emails = False
     assert not first_days_mail.send_if_due(settings, repo, user, plan, now=now)
     user.coach_emails = True
-    features.set_everyone(repo, "first_days_email", "off")
-    assert not first_days_mail.send_if_due(settings, repo, user, plan, now=now)
-    features.set_everyone(repo, "first_days_email", "on")
     # Joined long ago (e.g. when the email is first turned on): nothing.
     assert not first_days_mail.send_if_due(settings, repo, user, plan,
                                            now=JOINED + timedelta(days=15))

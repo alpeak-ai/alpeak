@@ -1,10 +1,10 @@
 """The first sync that brings strength history sets the starting weights ahead from it,
-and Today says so once (app/coach/history_note.py, GET/POST /me/history-note). Behind the
-feature switch `recovery_data`. No mocks: the real container, plan and profile."""
+and Today says so once (app/coach/history_note.py, GET/POST /me/history-note). No mocks:
+the real container, plan and profile."""
 
 from __future__ import annotations
 
-from app import clock, features
+from app import clock
 from app.coach import history_note, start_loads
 from app.container import get_container
 from app.models import ProfileTrait, TraitSource, TraitStatus
@@ -26,7 +26,6 @@ def _history_lift(cont, plan) -> str:
 
 def test_history_sets_starting_weights_and_today_says_so_once(client):  # noqa: F811
     cont = get_container()
-    features.set_everyone(cont.repo, history_note.FEATURE, "on")
     plan = _plan(cont, days_ago=0)
     _history_lift(cont, plan)
 
@@ -41,13 +40,10 @@ def test_history_sets_starting_weights_and_today_says_so_once(client):  # noqa: 
     assert client.get("/me/history-note").json() == {"sessions": None, "workouts_changed": None}
 
 
-def test_other_messages_or_the_switch_off_do_nothing(client):  # noqa: F811
+def test_other_messages_do_nothing(client):  # noqa: F811
     cont = get_container()
     plan = _plan(cont, days_ago=0)
     _history_lift(cont, plan)
-    features.set_everyone(cont.repo, history_note.FEATURE, "off")
-    assert history_note.after_history(cont.repo, U, HISTORY) == 0
-    features.set_everyone(cont.repo, history_note.FEATURE, "on")
     assert history_note.after_history(cont.repo, U, "Garmin is connected. I'll learn from your workouts as they come in.") == 0
     assert history_note.after_history(cont.repo, U, None) == 0
     assert cont.repo.get_user_model(U).history_note is None

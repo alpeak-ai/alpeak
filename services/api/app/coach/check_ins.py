@@ -55,8 +55,7 @@ END_GAP_DAYS = 2
 OPEN_DAYS = 3
 #: The same triggered question (missed, recovery) comes back at most this often.
 REPEAT_DAYS = 10
-#: Recovery: low on this many of the last RECOVERY_WINDOW days.
-RECOVERY_LOW_DAYS = 3
+#: Recent check-ins read for "worn out": this many, plus three.
 RECOVERY_WINDOW = 4
 #: A lift under its forecast band this many weeks running, with no cause in sight.
 BEHIND_WEEKS = 2
@@ -434,14 +433,11 @@ def _recovery(repo: Repository, user: UserModel, today: date) -> dict | None:
     health = [o for o in observations if o.kind == ObservationKind.health]
     if not health:
         return None
-    need, window = RECOVERY_LOW_DAYS, RECOVERY_WINDOW
-    from app import features
     from app.coach import recovery_ease
 
-    if features.is_on(recovery_ease.FEATURE, user.user_id, repo):
-        # The data already eases each rough day's workout on its own: ask only when it
-        # lasts (a week of mostly low days), not after three.
-        need, window = recovery_ease.low_streak_days()
+    # The data already eases each rough day's workout on its own: ask only when it lasts
+    # (a week of mostly low days), not after three.
+    need, window = recovery_ease.low_streak_days()
     low = 0
     for back in range(window):
         day = today - timedelta(days=back)

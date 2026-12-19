@@ -11,7 +11,7 @@ from __future__ import annotations
 from datetime import timedelta
 
 from app import clock
-from app.coach import calendar_read, week_writer
+from app.coach import calendar_read
 from app.coach.week_writer import ReviewOut, WriterDay, WriterOut, WriterWorkout
 from app.models import SINGLE_USER_ID, CalendarBlock
 from tests.test_calendar_read import EVENING, _at, _first_workout, _messages, _plan, _put, client  # noqa: F401
@@ -38,7 +38,6 @@ class Model:
 def _use(monkeypatch, model):
     from app.container import get_container
 
-    monkeypatch.setattr(week_writer, "is_on", lambda _repo, _user: True)
     monkeypatch.setattr(get_container(), "gateway", model)
 
 

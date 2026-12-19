@@ -399,7 +399,7 @@ export function Settings() {
 
       <VersionLine server={health?.version ?? null} />
 
-      {sheet === 'integrations' && <IntegrationsSheet onClose={() => setSheet(null)} />}
+      {sheet === 'integrations' && <IntegrationsSheet onClose={() => setSheet(null)} onMembership={() => setSheet('membership')} />}
       {sheet === 'calendar' && calendar && (
         <CalendarSheet link={calendar} onChange={setCalendar} onClose={() => setSheet(null)} />
       )}

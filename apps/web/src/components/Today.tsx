@@ -851,7 +851,8 @@ function Readiness({ onEased }: { onEased: (e: Eased) => void }) {
 function Attention() {
   const { pendingLogs, integrations, chatStatus, offline, reloadPlan, refreshPending, toast, openSettings } = useStore()
   const [busy, setBusy] = useState(false)
-  const failedSyncs = (integrations?.providers ?? []).filter((p) => p.state === 'needs_attention')
+  // On Free nothing syncs (a membership feature): no sync to fix.
+  const failedSyncs = integrations?.membership_needed ? [] : (integrations?.providers ?? []).filter((p) => p.state === 'needs_attention')
   const allow = chatStatus?.allowance
   // Read when the app opened: Today doesn't ask again right after.
   const [membership] = useMembership(60_000)

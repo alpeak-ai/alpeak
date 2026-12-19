@@ -31,12 +31,15 @@ import json
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field
 
-from app import i18n
+from app import entitlements, i18n
 from app.auth import get_user_id
 from app.coach import came_from, consent, my_data
 from app.container import get_container
+from app.entitlements import Entitlement as E
+from app.entitlements import free
 
-router = APIRouter()
+# Free unless a route says otherwise (app.entitlements).
+router = APIRouter(dependencies=[free(E.account)])
 
 
 @router.get("/me/export")
@@ -286,6 +289,9 @@ class PlanOut(BaseModel):
     # GET /billing/manage can open the provider's page for the website subscription
     # (False for none, or one bought through a provider this server no longer has).
     can_manage: bool = False
+    # What they may use now (app.entitlements): free ones always, membership ones on a
+    # trial, paying or Included.
+    entitlements: list[str] = []
 
 
 def _offer(repo, user_id: str, now) -> OfferOut | None:
@@ -341,6 +347,7 @@ def my_plan(user_id: str = Depends(get_user_id)) -> PlanOut:
         offer=_offer(c.repo, user_id, billing.now()) if billing.enabled(c.settings) else None,
         can_manage=sub is not None and billing.enabled(c.settings)
         and billing.provider_for(c.settings, sub.provider) is not None,
+        entitlements=entitlements.granted(c.repo, user_id, c.settings),
         test_purchase=(sub is not None and sub.provider in billing.TEST_PROVIDERS) or any(
             p.provider in billing.TEST_PROVIDERS and p.ends_at.replace(tzinfo=p.ends_at.tzinfo or UTC) > now
             for p in c.repo.list_passes(user_id)),

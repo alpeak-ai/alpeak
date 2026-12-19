@@ -11,8 +11,11 @@ from fastapi import APIRouter, Depends
 from app.auth import get_user_id
 from app.coach.progress import progress_for
 from app.container import get_container
+from app.entitlements import Entitlement as E
+from app.entitlements import free
 
-router = APIRouter()
+# Free unless a route says otherwise (app.entitlements).
+router = APIRouter(dependencies=[free(E.your_plan)])
 
 
 @router.get("/progress")

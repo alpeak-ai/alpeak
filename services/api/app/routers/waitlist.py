@@ -42,9 +42,12 @@ from app import i18n
 from app.auth import require_admin
 from app.config import get_settings
 from app.container import get_container
+from app.entitlements import Entitlement as E
+from app.entitlements import free
 from app.models import WaitlistEntry
 
-router = APIRouter()
+# Free unless a route says otherwise (app.entitlements).
+router = APIRouter(dependencies=[free(E.account)])
 logger = logging.getLogger("alpeak.waitlist")
 
 # Plain addresses only: letters, digits and . _ % + - before the @, a dotted domain after.

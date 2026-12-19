@@ -878,6 +878,8 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* Integrations (Settings) */
 .integrations-lead { margin: 0 0 8px; }
+.membership-note { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; margin: 0 0 14px; }
+.membership-note p { margin: 0; }
 .integration-list { display: flex; flex-direction: column; }
 .integration .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .integration-name { font-weight: 600; }

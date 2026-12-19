@@ -47,6 +47,8 @@ from app.coach.schemas import (
     TraitUpsertRequest,
 )
 from app.container import get_container
+from app.entitlements import Entitlement as E
+from app.entitlements import free
 from app.models import (
     ProfileTrait,
     TraitSource,
@@ -72,7 +74,8 @@ from app.models.structured_profile import (
     style_level,
 )
 
-router = APIRouter()
+# Free unless a route says otherwise (app.entitlements).
+router = APIRouter(dependencies=[free(E.your_plan)])
 
 
 def _get_trait_or_404(c, key: str, user_id: str) -> ProfileTrait:

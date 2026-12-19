@@ -14,9 +14,12 @@ from pydantic import BaseModel
 from app import i18n, news
 from app.auth import get_user_id
 from app.container import get_container
+from app.entitlements import Entitlement as E
+from app.entitlements import free
 from app.news import Announcement
 
-router = APIRouter()
+# Free unless a route says otherwise (app.entitlements).
+router = APIRouter(dependencies=[free(E.account)])
 
 
 class NewsItemOut(BaseModel):

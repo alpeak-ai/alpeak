@@ -10,7 +10,9 @@
  *  sheet or a permission screen to send it back (holdSwitch). A bundle that doesn't start
  *  (no `notifyAppReady` within 10 s) is dropped and the previous one comes back by itself
  *  (@capgo/capacitor-updater, capacitor.config.ts). Offline, nothing changes: the bundle in
- *  use stays on the phone.
+ *  use stays on the phone. When the app is built with the updates' public key
+ *  (app-updates.json), it takes only an update signed with its private key, whoever
+ *  serves it (lib/appUpdate.ts readManifest).
  *
  *  Only native parts (Capacitor, a plugin, the Android/iOS projects) still need a store
  *  release: a bundle built for another native shell (scripts/native-inputs.mjs) is not
@@ -20,7 +22,7 @@
  *  works (`oldestApp`) and older apps ask to be updated from the store (UpdateRequired). */
 import { App } from '@capacitor/app'
 import { CapacitorUpdater } from '@capgo/capacitor-updater'
-import { decide, type Manifest } from './lib/appUpdate'
+import { decide, readManifest } from './lib/appUpdate'
 import { isNative, nativePlatform } from './native'
 
 /** The shell the built-in bundle was built with, kept when it runs: a downloaded bundle
@@ -154,7 +156,8 @@ async function check(): Promise<void> {
   try {
     const res = await fetch(new URL('app-updates/latest.json', base).href, { cache: 'no-store' })
     if (!res.ok) return
-    const m = (await res.json()) as Manifest
+    const m = await readManifest(await res.json(), __UPDATE_KEY__)
+    if (!m) return // not signed with our key: not ours
     const info = await App.getInfo()
     let shell: string | null = null
     try { shell = localStorage.getItem(SHELL_KEY) } catch { /* storage blocked */ }

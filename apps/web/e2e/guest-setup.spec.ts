@@ -99,6 +99,34 @@ test('a tick for an older privacy notice is asked again after signing in', async
   await expect(page.getByText(/^(Your first workout: |Next · )/)).toBeVisible()
 })
 
+test('someone who agreed to the last notice is shown only what changed', async ({ page }) => {
+  await asNewcomer(page)
+  // The server's answer for a member who agreed to the previous version (it keeps one
+  // agreement per member; GET /me/consent names it as agreed_version).
+  await page.route('**/me/consent', async (route) => {
+    if (route.request().method() !== 'GET') return route.fallback()
+    const res = await route.fetch()
+    const body = await res.json()
+    await route.fulfill({ response: res, json: body.required ? { ...body, agreed_version: '2026-12-09.1' } : body })
+  })
+  await toThePlan(page)
+  await page.evaluate(() => localStorage.removeItem('coach.pending-agreement'))
+  await page.getByTestId('setup-reveal').getByRole('button', { name: 'Save my plan' }).click()
+  const save = page.getByRole('dialog', { name: 'Save your plan' })
+  await save.getByRole('checkbox', { name: /18 or older, and I agree/ }).check()
+  await page.evaluate(() => localStorage.removeItem('coach.pending-agreement'))
+  await save.getByRole('button', { name: 'Sign in' }).click()
+
+  const changed = page.getByTestId('consent-changes')
+  await expect(changed.getByRole('heading', { name: "What's new in our privacy notice" })).toBeVisible()
+  await expect(changed).toContainText('These reports are deleted after 30 days.')
+  await expect(page.getByRole('heading', { name: 'Before we start' })).toHaveCount(0)
+  await page.screenshot({ path: 'test-results/consent-changes-1.png' })
+  await changed.getByRole('button', { name: 'Agree and continue' }).click()
+  await expect(page.getByText(/^(Your first workout: |Next · )/)).toBeVisible()
+  await page.screenshot({ path: 'test-results/consent-changes-2.png' })
+})
+
 test('a goal and a sore spot in their own words get a plan too, never the first screen again', async ({ page }) => {
   await asNewcomer(page)
   await page.goto('/')

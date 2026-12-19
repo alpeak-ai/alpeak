@@ -197,6 +197,27 @@ def test_a_member_agrees_before_anything_else(signed_in_app, issuer):
     assert signed_in_app.get("/plans", headers=owner).status_code == 200
 
 
+def test_after_a_notice_change_the_app_knows_which_version_they_agreed_to(
+        signed_in_app, issuer):
+    """So the app can show only what changed since (Consent.tsx NOTICE_CHANGES)."""
+    from app.container import get_container
+    from app.models import Consent
+
+    fay = {"Authorization": f"Bearer {issuer.token('fay')}"}
+    signed_in_app.get("/auth/me", headers=fay)
+    repo = get_container().repo
+    (fay_id,) = [a.user_id for a in repo.list_accounts() if a.subject.endswith("|fay")]
+    repo.save_consent(Consent(user_id=fay_id, version="2026-12-09.1"))
+    status = signed_in_app.get("/me/consent", headers=fay).json()
+    assert status["required"] is True and status["agreed_version"] == "2026-12-09.1"
+    signed_in_app.post("/me/consent", json={"version": status["version"], "adult": True},
+                       headers=fay)
+    assert signed_in_app.get("/me/consent", headers=fay).json()["agreed_version"] is None
+    # Took their OK back: asked like someone new, with the whole notice.
+    signed_in_app.delete("/me/consent", headers=fay)
+    assert signed_in_app.get("/me/consent", headers=fay).json()["agreed_version"] is None
+
+
 def test_a_member_can_take_their_ok_back(signed_in_app, issuer):
     from app.container import get_container
     from app.scheduler import BackgroundScheduler

@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { packUpdate } from '../scripts/app-update.mjs'
-import { compareVersions, decide, readManifest, type Manifest } from '../src/lib/appUpdate'
+import { compareVersions, decide, onPhone, readManifest, type Manifest } from '../src/lib/appUpdate'
 
 const latest: Manifest = {
   version: '1.71.0', zip: '1.71.0.zip', sha256: 'f'.repeat(64), shell: 'shell-a', oldestApp: null,
@@ -50,6 +50,15 @@ test('an app older than the oldest one the server works with is sent to its stor
   // No store page known for this platform yet: the screen shows without a button.
   expect(decide({ ...latest, oldestApp: '1.71.0' }, { ...phone, platform: 'ios' })).toEqual({ kind: 'store', url: null })
   expect(decide({ ...latest, oldestApp: '1.70.0' }, phone).kind).toBe('install')
+})
+
+test('a release already downloaded is switched to on reopening, one that failed is not retried', () => {
+  // Downloaded but not run yet ('pending'): reopening switches to it, no second download.
+  expect(onPhone([{ id: 'a', version: '1.71.0', status: 'pending' }], '1.71.0')).toEqual({ id: 'a' })
+  expect(onPhone([{ id: 'a', version: '1.71.0', status: 'success' }], '1.71.0')).toEqual({ id: 'a' })
+  // It didn't start and the app went back: not offered again as ready.
+  expect(onPhone([{ id: 'a', version: '1.71.0', status: 'error' }], '1.71.0')).toBe('failed')
+  expect(onPhone([{ id: 'a', version: '1.70.0', status: 'pending' }, { id: 'b', version: '1.71.0', status: 'downloading' }], '1.71.0')).toBeNull()
 })
 
 test('with a key, only an update signed with its private key is read', async () => {

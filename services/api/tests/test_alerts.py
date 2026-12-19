@@ -24,7 +24,7 @@ import pytest
 from app import alerts
 from app.config import Settings, get_settings
 from app.llm.gateway import LLMGateway
-from app.models import Feature
+from app.models import Feature, MailKind
 from tests.smtp_server import SmtpServer
 
 
@@ -169,7 +169,8 @@ def test_an_address_with_a_line_break_is_refused_not_sent(smtp):
     from app import mail
 
     with pytest.raises(mail.MailError):
-        mail.send(_settings(smtp), "someone@example.com\nBcc: other@example.com", "Hi", "text")
+        mail.send(_settings(smtp), "someone@example.com\nBcc: other@example.com", "Hi", "text",
+                  kind=MailKind.alert)
     assert smtp.messages == []
 
 

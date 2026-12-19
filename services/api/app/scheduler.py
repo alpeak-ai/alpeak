@@ -32,10 +32,11 @@ import logging
 import time
 from datetime import UTC, date, datetime, timedelta
 
-from app import i18n_content, roles
+from app import entitlements, i18n_content, roles
 from app.coach import allowance, pull_sync
 from app.coach.feed import MAIN_CONVERSATION_ID, analysis_done_message, post_assistant_message
 from app.container import Container
+from app.entitlements import Entitlement as E
 from app.i18n import _, ngettext, use
 from app.integrations.registry import Provider, integrations_of
 from app.models import SINGLE_USER_ID, Feature, SchedulerState
@@ -185,8 +186,11 @@ class BackgroundScheduler:
         from app.coach import recovery_ease
 
         day = today or date.today()
-        self._for_each_user(lambda uid: recovery_ease.ease_from_data(self.container, uid, today=day),
-                            user_id)
+        c = self.container
+        self._for_each_user(
+            lambda uid: recovery_ease.ease_from_data(c, uid, today=day)
+            if entitlements.has(c.repo, uid, c.settings, E.adapting) else None,
+            user_id)
 
     def _run_check_ins(self, user_id: str | None = None, *, today: date | None = None) -> None:
         day = today or date.today()
@@ -216,7 +220,10 @@ class BackgroundScheduler:
         # Ten days away: one email from the coach, the next workout is ready
         # (app/coach/comeback_mail.py).
         comeback_mail.send_if_due(c.settings, c.repo, user, plans[-1])
-        built = next_plan.maybe_build(c.repo, c.catalog, user, plans[-1], today)
+        # Free (app.entitlements): no next programme, no moves, no check-ins; their plan
+        # stays as it is.
+        built = next_plan.maybe_build(c.repo, c.catalog, user, plans[-1], today) if (
+            entitlements.has(c.repo, user_id, c.settings, E.new_programme)) else None
         if built is not None:
             with i18n.use(user.locale):
                 text = push_news.next_plan(built, bool(next_plan.feedback(plans[-1])))
@@ -224,6 +231,8 @@ class BackgroundScheduler:
             return
         # A workout missed yesterday is moved first (app/coach/missed_week.py); its message
         # is the coach's word for the day, so no check-in comes on top of it.
+        if not entitlements.has(c.repo, user_id, c.settings, E.adapting):
+            return
         moved = missed_week.rearrange(c.repo, c.catalog, user, plans[-1], today)
         if moved is not None:
             with i18n.use(user.locale):

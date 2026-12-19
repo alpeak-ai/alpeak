@@ -9,9 +9,12 @@ from app.coach.schemas import SyncJobOut
 from app.coach.sync_jobs import SyncAlreadyRunning
 from app.coach.sync_runner import NO_WORKOUT_TARGET, NOTHING_CONNECTED
 from app.container import get_container
+from app.entitlements import Entitlement as E
+from app.entitlements import free
 from app.integrations.registry import app_name, integrations_of
 
-router = APIRouter()
+# Free unless a route says otherwise (app.entitlements).
+router = APIRouter(dependencies=[free(E.sync)])
 
 logger = logging.getLogger("alpeak.sync")
 

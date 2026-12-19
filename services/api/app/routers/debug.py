@@ -7,8 +7,11 @@ from pydantic import BaseModel
 
 from app.auth import require_admin
 from app.container import get_container
+from app.entitlements import Entitlement as E
+from app.entitlements import free
 
-router = APIRouter()
+# Free unless a route says otherwise (app.entitlements).
+router = APIRouter(dependencies=[free(E.admin)])
 
 
 @router.post("/debug/wipe", status_code=200)

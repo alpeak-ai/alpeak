@@ -33,10 +33,13 @@ from app.coach.schemas import (
 from app.coach.turn_limits import TurnRefusedError
 from app.container import get_container
 from app.data.repository import PlanNotFoundError
+from app.entitlements import Entitlement as E
+from app.entitlements import free, member
 from app.llm.gateway import AllowanceReachedError
 from app.models import Plan, PlanDiff
 
-router = APIRouter()
+# Free unless a route says otherwise (app.entitlements).
+router = APIRouter(dependencies=[free(E.your_plan)])
 
 
 def _preview_out(plan_id: str, loop: str, result: adaptation.DiffResult, stored_version: int,
@@ -80,7 +83,7 @@ def _held(plan_id: str, version: int, reply: str) -> AdaptPreviewOut:
     )
 
 
-@router.post("/plans/{plan_id}/adapt/preview", response_model=AdaptPreviewOut)
+@router.post("/plans/{plan_id}/adapt/preview", dependencies=[member(E.adapting)], response_model=AdaptPreviewOut)
 def adapt_preview(
     plan_id: str,
     req: AdaptPreviewRequest,
@@ -190,7 +193,7 @@ def adapt_preview(
     return _preview_out(plan_id, loop, result, plan.version, adjusted=adjusted)
 
 
-@router.post("/plans/{plan_id}/adapt/apply", response_model=Plan)
+@router.post("/plans/{plan_id}/adapt/apply", dependencies=[member(E.adapting)], response_model=Plan)
 def adapt_apply(
     plan_id: str,
     req: AdaptApplyRequest,
@@ -261,7 +264,7 @@ def adapt_apply(
     return result.plan
 
 
-@router.post("/plans/{plan_id}/undo", response_model=Plan)
+@router.post("/plans/{plan_id}/undo", dependencies=[free(E.your_edits)], response_model=Plan)
 def undo_last_change(plan_id: str, version: int | None = None,
                      user_id: str = Depends(get_user_id)) -> Plan:
     """Put the plan back as it was before the coach's last change (the Undo on its card;
@@ -300,7 +303,7 @@ def _own_plan(plan_id: str, user_id: str) -> Plan:
     return plan
 
 
-@router.get("/plans/{plan_id}/taste-rework", response_model=TasteReworkPreviewOut)
+@router.get("/plans/{plan_id}/taste-rework", dependencies=[member(E.adapting)], response_model=TasteReworkPreviewOut)
 def taste_rework_preview(plan_id: str, user_id: str = Depends(get_user_id)) -> TasteReworkPreviewOut:
     """After a Profile change to what they like: would reworking the workouts still to do
     change anything? The app offers the rework only then (app/coach/taste_rework.py)."""
@@ -311,7 +314,7 @@ def taste_rework_preview(plan_id: str, user_id: str = Depends(get_user_id)) -> T
     return TasteReworkPreviewOut(changes=len(taste_rework.swaps(c.repo, c.catalog, plan, date.today())))
 
 
-@router.post("/plans/{plan_id}/taste-rework", response_model=TasteReworkOut)
+@router.post("/plans/{plan_id}/taste-rework", dependencies=[member(E.adapting)], response_model=TasteReworkOut)
 def taste_rework_apply(plan_id: str, user_id: str = Depends(get_user_id)) -> TasteReworkOut:
     """Rework the workouts still to do around what the athlete likes, saved with Undo.
     409 when nothing changes (or the plan checks refuse the swaps)."""
@@ -328,7 +331,7 @@ def taste_rework_apply(plan_id: str, user_id: str = Depends(get_user_id)) -> Tas
     return TasteReworkOut(note=done.note, plan=done.plan, undo_version=done.undo_version)
 
 
-@router.post("/crystallize", response_model=list[LearningOut])
+@router.post("/crystallize", dependencies=[member(E.learning)], response_model=list[LearningOut])
 def crystallize(
     conversation_id: str | None = None,
     user_id: str = Depends(get_user_id),

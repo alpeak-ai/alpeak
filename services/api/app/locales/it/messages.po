@@ -3780,6 +3780,10 @@ msgstr "Il tuo coach ha adattato la settimana al tuo calendario."
 msgid "Fitted around your days."
 msgstr "Adattato ai tuoi giorni."
 
+#: app/entitlements.py
+msgid "This is part of a membership. Your plan, logging and sync stay free."
+msgstr "Fa parte dell’abbonamento. Il tuo programma, gli allenamenti segnati e la sincronizzazione restano gratis."
+
 #: app/features.py
 msgid "Apple Health and Health Connect"
 msgstr "Salute di Apple e Connessione Salute"

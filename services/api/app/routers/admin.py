@@ -42,6 +42,8 @@ from app import roles
 from app.auth import require_admin
 from app.coach import access, allowance, app_use, came_from, red_flags, test_member, use_clock
 from app.container import get_container
+from app.entitlements import Entitlement as E
+from app.entitlements import free
 from app.models import (
     Access,
     AdminAction,
@@ -53,7 +55,8 @@ from app.models import (
     utcnow,
 )
 
-router = APIRouter()
+# Free unless a route says otherwise (app.entitlements).
+router = APIRouter(dependencies=[free(E.admin)])
 
 
 class AllowanceConfigIn(BaseModel):

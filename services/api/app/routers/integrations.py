@@ -13,10 +13,13 @@ from app import i18n
 from app.auth import get_user_id
 from app.coach.schemas import IntegrationOut, IntegrationsOut
 from app.container import get_container
+from app.entitlements import Entitlement as E
+from app.entitlements import free
 from app.integrations.phone_health import HealthUploadIn, PhoneHealthProvider
 from app.integrations.registry import integrations_of
 
-router = APIRouter()
+# Free unless a route says otherwise (app.entitlements).
+router = APIRouter(dependencies=[free(E.sync)])
 logger = logging.getLogger("alpeak.integrations")
 
 

@@ -23,7 +23,8 @@
 #   5. The `images` job publishes ready-made api and web images of the new tag to GitHub's
 #      container registry (ghcr.io/alpeak-ai/alpeak-api, alpeak-web; amd64 + arm64) for
 #      self-hosters (./alpeak up). Only the workflow token, with `packages: write`; a new
-#      package starts private, so each is made public once in its settings.
+#      package starts private, so each is made public once in its settings. Each image
+#      carries GitHub's signed statement that this workflow built it on main.
 #   6. `github-release` then creates a GitHub Release for the tag: the PRs merged since the
 #      previous tag (GitHub's generated notes) and the image names.
 #   7. Only the 10 newest releases are kept (tags + GitHub Releases), plus the live one.
@@ -297,12 +298,18 @@ jobs:
             docker push "$image"
           done
 
-  # One tag for both architectures: X.Y.Z and latest.
+  # One tag for both architectures: X.Y.Z and latest. Each image then gets GitHub's signed
+  # statement of where it was built (this workflow, which branch, which commit), so anyone
+  # can check an image really is this release:
+  #   gh attestation verify oci://ghcr.io/alpeak-ai/alpeak-api:X.Y.Z --repo alpeak-ai/alpeak \
+  #     --signer-workflow alpeak-ai/alpeak/.github/workflows/release.yml --source-ref refs/heads/main
   images-tag:
     needs: [release, images]
     runs-on: ubuntu-latest
     permissions:
       packages: write
+      id-token: write      # sign the statement as this workflow run
+      attestations: write  # store it on GitHub
     env:
       VERSION: ${{ needs.release.outputs.version }}
       OWNER: ${{ github.repository_owner }}
@@ -313,14 +320,28 @@ jobs:
           TOKEN: ${{ github.token }}
         run: printf '%s' "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
       - name: Join the architectures
+        id: join
         run: |
           owner=$(printf '%s' "$OWNER" | tr '[:upper:]' '[:lower:]')
           for app in api web; do
             image="ghcr.io/$owner/alpeak-$app"
             docker buildx imagetools create -t "$image:$VERSION" -t "$image:latest" \
               "$image:$VERSION-amd64" "$image:$VERSION-arm64"
-            echo "Published $image:$VERSION" >> "$GITHUB_STEP_SUMMARY"
+            digest=$(docker buildx imagetools inspect "$image:$VERSION" --format '{{json .Manifest}}' | jq -er .digest)
+            echo "$app=$image" >> "$GITHUB_OUTPUT"
+            echo "$app-digest=$digest" >> "$GITHUB_OUTPUT"
+            echo "Published $image:$VERSION ($digest)" >> "$GITHUB_STEP_SUMMARY"
           done
+      - name: Sign where the API image was built
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ steps.join.outputs.api }}
+          subject-digest: ${{ steps.join.outputs.api-digest }}
+      - name: Sign where the web image was built
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ steps.join.outputs.web }}
+          subject-digest: ${{ steps.join.outputs.web-digest }}
 
   # A GitHub Release for each tag, so self-hosters can see what changed and which images to
   # pull. The notes are GitHub's own list of the PRs merged since the previous tag.

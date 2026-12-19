@@ -213,9 +213,11 @@ class RequestLogMiddleware:
             if not (path in _QUIET_PATHS and status < 400):
                 route = scope.get("route")
                 template = getattr(route, "path", None)
-                # A path that carries someone's email address is logged as its route
-                # template, and so is anything that looks like one.
-                if (template and "{email" in template) or "@" in path or "%40" in path:
+                # A path that carries someone's email address, or a secret that is the
+                # only proof asked (a calendar link's token, a webhook address's key), is
+                # logged as its route template, and so is anything that looks like an email.
+                if (template and any(p in template for p in _PRIVATE_PARAMS)) \
+                        or "@" in path or "%40" in path:
                     path = template or _EMAIL_IN_PATH.sub("[email]", path)
                 level = logging.ERROR if status >= 500 else logging.INFO
                 _request_logger.log(
@@ -233,6 +235,8 @@ class RequestLogMiddleware:
             _request_id.reset(token)
 
 
+#: Path parameters never written to a log line (the route template is logged in their place).
+_PRIVATE_PARAMS = ("{email", "{token", "{key")
 _EMAIL_IN_PATH = re.compile(r"[^/]*(?:@|%40)[^/]*")
 
 

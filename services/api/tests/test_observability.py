@@ -96,6 +96,16 @@ def test_a_sane_caller_request_id_is_kept_and_junk_is_replaced(server_app):
     assert len(junk.headers["X-Request-ID"]) == 16
 
 
+def test_a_secret_in_the_address_is_not_logged(server_app, capsys):
+    """A calendar link's token is the only key to someone's workouts: the request line
+    names the route, never the token."""
+    TestClient(server_app).get("/calendar/a-secret-token-that-opens-a-calendar.ics")
+    out = capsys.readouterr().err
+    assert "a-secret-token" not in out
+    (line,) = [item for item in _lines(out) if item["logger"] == "alpeak.request"]
+    assert "/calendar/{token}.ics" in line["msg"]
+
+
 def test_health_polls_are_not_logged(server_app, capsys):
     """Docker and uptime checks poll /healthz every 30 s: a healthy answer is noise."""
     TestClient(server_app).get("/healthz")

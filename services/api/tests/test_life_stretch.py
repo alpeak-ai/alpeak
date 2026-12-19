@@ -18,7 +18,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from app import features, rulebook
+from app import clock, features, rulebook
 from app.coach import change_commit, life_stretch, missed_week, plan_service
 from app.data.exercise_db import get_catalog
 from app.data.repository import InMemoryRepository
@@ -204,12 +204,12 @@ def test_the_routes_behind_the_switch(client):  # noqa: F811 (fixture)
     user = UserModel(user_id=SINGLE_USER_ID, days_per_week=3, goals=["hypertrophy"],
                      equipment=GEAR)
     c.repo.save_user_model(user)
-    plan = plan_service.create_plan(c.repo, c.catalog, user, start=date.today())
+    plan = plan_service.create_plan(c.repo, c.catalog, user, start=clock.today())
     features.set_everyone(c.repo, life_stretch.FEATURE, "off")
     assert client.post(f"/plans/{plan.id}/sick").status_code == 404
     features.set_everyone(c.repo, life_stretch.FEATURE, "on")
     sick = client.post(f"/plans/{plan.id}/sick")
-    assert sick.status_code == 200 and sick.json()["plan"]["sick_since"] == date.today().isoformat()
+    assert sick.status_code == 200 and sick.json()["plan"]["sick_since"] == clock.today().isoformat()
     back = client.post(f"/plans/{plan.id}/sick/better").json()
     assert back["plan"]["sick_since"] is None and back["note"].startswith("Welcome back")
     assert client.get(f"/plans/{plan.id}/keep").json() == {"per_week": 2}

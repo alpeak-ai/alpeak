@@ -13,11 +13,10 @@ The state itself rides on the plan (`Plan.sick_since`, `Plan.keep`).
 
 from __future__ import annotations
 
-from datetime import date
-
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
+from app import clock
 from app.auth import get_user_id, plan_not_on_hold
 from app.coach import life_stretch
 from app.container import get_container
@@ -50,7 +49,7 @@ def _plan(plan_id: str, user_id: str) -> Plan:
 @router.post("/plans/{plan_id}/sick", response_model=LifeOut)
 def start_sick(plan_id: str, user_id: str = Depends(get_user_id)) -> LifeOut:
     c = get_container()
-    plan = life_stretch.start_sick(c.repo, _plan(plan_id, user_id), date.today())
+    plan = life_stretch.start_sick(c.repo, _plan(plan_id, user_id), clock.today())
     return LifeOut(plan=plan, note="")
 
 
@@ -59,7 +58,7 @@ def sick_better(plan_id: str, user_id: str = Depends(get_user_id)) -> LifeOut:
     c = get_container()
     plan = _plan(plan_id, user_id)
     out = life_stretch.better(c.repo, c.catalog, c.repo.get_user_model(user_id), plan,
-                              date.today())
+                              clock.today())
     return LifeOut(plan=out.plan, note=out.note, undo_version=out.undo_version)
 
 
@@ -82,7 +81,7 @@ def start_keep(plan_id: str, user_id: str = Depends(get_user_id),
     c = get_container()
     plan = _plan(plan_id, user_id)
     out = life_stretch.start_keep(c.repo, c.catalog, c.repo.get_user_model(user_id), plan,
-                                  date.today())
+                                  clock.today())
     return LifeOut(plan=out.plan, note=out.note)
 
 
@@ -91,5 +90,5 @@ def end_keep(plan_id: str, user_id: str = Depends(get_user_id),
              _hold: None = Depends(plan_not_on_hold)) -> LifeOut:
     c = get_container()
     plan = _plan(plan_id, user_id)
-    out = life_stretch.end_keep(c.repo, c.repo.get_user_model(user_id), plan, date.today())
+    out = life_stretch.end_keep(c.repo, c.repo.get_user_model(user_id), plan, clock.today())
     return LifeOut(plan=out.plan, note=out.note)

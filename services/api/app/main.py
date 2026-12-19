@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app import alerts, extensions, tenancy
+from app import alerts, extensions, problems, tenancy
 from app.auth import check_server_settings, cors_origin_regex, cors_origins
 from app.coach.app_use import UseCounter
 from app.coach.my_data import DeletedAccountSweep
@@ -82,6 +82,7 @@ def create_app() -> FastAPI:
     configure_logging(s.log_level, s.log_format, s.app_env)
     init_error_tracking(s)
     alerts.install(s)
+    problems.install(lambda: get_container().repo)
     dev = debug_routes_on(s.env)
     # The browser tests choose the day (app.clock) so the browser and the API agree on it;
     # only where the debug routes are on, never in production.

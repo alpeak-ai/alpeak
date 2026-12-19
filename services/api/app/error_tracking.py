@@ -16,11 +16,11 @@ the model or the athlete wrote. `scrub_event` is the gate and is tested on its o
 from __future__ import annotations
 
 import logging
-import re
 from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 
 from app.config import Settings
+from app.observability import clean_text as _clean
 from app.observability import current_request_id
 from app.tenancy import _current_user
 from app.version import app_version
@@ -28,9 +28,6 @@ from app.version import app_version
 logger = logging.getLogger("alpeak.errors")
 
 _KEEP_HEADERS = {"user-agent", "content-type", "content-length", "x-request-id"}
-# Pydantic and friends quote the offending value: "input_value='I hurt my knee...'".
-_QUOTED_INPUT = re.compile(r"input_value=(?:'[^']*'|\"[^\"]*\"|\S+)", re.DOTALL)
-_EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 _MAX_MESSAGE = 500
 
 
@@ -162,9 +159,7 @@ def _before_breadcrumb(crumb: dict[str, Any], hint: dict[str, Any]) -> dict[str,
 
 def clean_text(text: str) -> str:
     """Remove emails and quoted inputs from a message and cap its length."""
-    text = _QUOTED_INPUT.sub("input_value=[removed]", text)
-    text = _EMAIL.sub("[email]", text)
-    return text if len(text) <= _MAX_MESSAGE else text[:_MAX_MESSAGE] + "…"
+    return _clean(text, _MAX_MESSAGE)
 
 
 def _no_query(url: Any) -> Any:

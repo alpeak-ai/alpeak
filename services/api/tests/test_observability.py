@@ -126,3 +126,24 @@ def test_configuring_twice_keeps_one_handler():
     assert sum(isinstance(h, _AppHandler) for h in root.handlers) == 1
     assert root.level == logging.DEBUG
     configure_logging("INFO", "text", "test")
+
+
+@pytest.mark.parametrize("fmt", ["json", "text"])
+def test_an_email_or_quoted_input_in_a_logged_error_is_cleaned(server_app, capsys, fmt):
+    """Code logs a failure with `%s`, and the error quotes what it was given (an SMTP
+    refusal names the address, a validation error the input): neither is written."""
+    import smtplib
+
+    configure_logging("INFO", fmt, "production")
+    logger = logging.getLogger("alpeak.test")
+    refused = smtplib.SMTPRecipientsRefused({"ana@example.com": (550, b"no such user")})
+    try:
+        raise refused
+    except smtplib.SMTPRecipientsRefused as exc:
+        logger.warning("the welcome email could not be sent: %s", exc, exc_info=True,
+                       extra={"to": "ana@example.com"})
+    logger.warning("bad input: input_value='my left knee hurts'")
+    err = capsys.readouterr().err
+    assert "ana@example.com" not in err
+    assert "knee" not in err
+    assert "[email]" in err

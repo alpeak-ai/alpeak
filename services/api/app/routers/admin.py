@@ -54,6 +54,7 @@ from app.models import (
     JoinConfig,
     JoinMode,
     MailKind,
+    Problem,
     Role,
     Tier,
     utcnow,
@@ -157,6 +158,8 @@ class MemberOut(BaseModel):
     is_you: bool = False  # the admin looking (Delete account is in their own Settings)
     # Every email the app sent them, newest first (app.mail): kind and when, no words.
     emails: list[SentMailOut] = []
+    # What went wrong for them, newest first (app.problems).
+    problems: list[Problem] = []
 
 
 @router.get("/admin/members", response_model=list[MemberOut])
@@ -189,6 +192,7 @@ def _members(c, me: str | None = None) -> list[MemberOut]:
             is_you=acct.user_id == me,
             emails=[SentMailOut(kind=e.kind, at=e.at, sent=e.sent) for e in
                     mail.history(user, c.repo.get_sent_mails(acct.user_id))],
+            problems=list(reversed(p.items)) if (p := c.repo.get_problems(acct.user_id)) else [],
         )
     return list(seen.values())
 

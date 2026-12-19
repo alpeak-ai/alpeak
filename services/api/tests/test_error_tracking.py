@@ -167,6 +167,28 @@ def test_a_logged_exception_is_reported(tracked_app):
     )
 
 
+def test_a_crash_in_the_app_is_reported_like_the_servers_own(tracked_app):
+    """The web or phone app sends what broke (apps/web/src/crashReport.ts): it reaches
+    the tracker with the member's id, each crash on its own, cleaned like the rest."""
+    import sentry_sdk
+
+    client = TestClient(tracked_app)
+    res = client.post("/app-errors", headers={"Authorization": f"Bearer {SECRET_TOKEN}"},
+                      json={"message": "TypeError: x is undefined (ana@example.com)",
+                            "stack": "at Today (index-abc.js:1:2)", "where": "/today",
+                            "platform": "ios", "version": "1.90.0"})
+    assert res.status_code == 204
+    res = client.post("/app-errors", headers={"Authorization": f"Bearer {SECRET_TOKEN}"},
+                      json={"message": "x" * 301})
+    assert res.status_code == 422
+    sentry_sdk.flush(timeout=5)
+    [event] = [e for e in _events() if "app crashed" in json.dumps(e)]
+    text = json.dumps(event)
+    assert "TypeError: x is undefined" in text and "/today" in text
+    assert "ana@example.com" not in text
+    assert event["user"] == {"id": SINGLE_USER_ID}
+
+
 def test_scrub_keeps_only_safe_request_fields():
     event = {
         "server_name": "host-1",

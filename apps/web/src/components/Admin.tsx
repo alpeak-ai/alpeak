@@ -4,7 +4,7 @@ import { intlLocale } from '../i18n'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { deleteMember, getAdminMembers, getAllowance, getGarminSetup, getJoinSettings, getWaitlist, inviteFromWaitlist, letMemberIn, liftMemberHold, removeFromWaitlist, removeManyFromWaitlist, saveAllowance, saveJoinSettings, setMemberBlocked, setMemberRole, setMemberTier } from '../api'
 import { useStore } from '../store'
-import type { AdminAllowance, AdminJoin, AdminMember, AllowanceSettings, GarminSetup, JoinSettings, MemberTier, SentEmail, WaitlistEntry } from '../types'
+import type { AdminAllowance, AdminJoin, AdminMember, AllowanceSettings, GarminSetup, JoinSettings, MemberProblem, MemberTier, SentEmail, WaitlistEntry } from '../types'
 import { errMsg } from '../lib/sessionOps'
 import { Icon } from './ui/Icon'
 import { PREVIEW, SHIPPED } from '../i18n'
@@ -733,6 +733,7 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
         </section>
 
         {m.emails && <MemberEmails emails={m.emails} />}
+        {!!m.problems?.length && <MemberProblems problems={m.problems} />}
 
         <section className="settings-group">
           <h2 className="settings-group-title"><Trans>Account</Trans></h2>
@@ -987,10 +988,13 @@ function useAdminRoute() {
 }
 
 /** The emails the app sent one member, newest first. */
+function when(iso: string): string {
+  return new Date(iso).toLocaleString(intlLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+}
+
 function MemberEmails({ emails }: { emails: SentEmail[] }) {
   const [all, setAll] = useState(false)
   const shown = all ? emails : emails.slice(0, EMAILS_SHOWN)
-  const when = (iso: string) => new Date(iso).toLocaleString(intlLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
   return (
     <section className="settings-group" data-testid="admin-member-emails">
       <h2 className="settings-group-title"><Trans>Emails</Trans></h2>
@@ -1009,6 +1013,29 @@ function MemberEmails({ emails }: { emails: SentEmail[] }) {
         )}
         {!all && emails.length > EMAILS_SHOWN && (
           <button className="link-btn" onClick={() => setAll(true)}><Trans>Show all {emails.length}</Trans></button>
+        )}
+      </div>
+    </section>
+  )
+}
+
+/** What went wrong for one member, newest first: the error line (app's words, never
+ *  theirs) and the request id to search the logs and the error tracker with. */
+function MemberProblems({ problems }: { problems: MemberProblem[] }) {
+  const [all, setAll] = useState(false)
+  const shown = all ? problems : problems.slice(0, EMAILS_SHOWN)
+  return (
+    <section className="settings-group" data-testid="admin-member-problems">
+      <h2 className="settings-group-title"><Trans>Problems</Trans></h2>
+      <div className="card admin-card">
+        {shown.map((p, i) => (
+          <div key={`${p.at}-${i}`} className="admin-problem">
+            <p>{p.what}</p>
+            <p className="admin-member-meta muted">{p.request_id ? `${when(p.at)} · ${p.request_id}` : when(p.at)}</p>
+          </div>
+        ))}
+        {!all && problems.length > EMAILS_SHOWN && (
+          <button className="link-btn" onClick={() => setAll(true)}><Trans>Show all {problems.length}</Trans></button>
         )}
       </div>
     </section>

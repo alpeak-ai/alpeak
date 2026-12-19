@@ -4335,6 +4335,10 @@ msgstr "Preparing…"
 msgid "Privacy notice"
 msgstr "Privacy notice"
 
+#: src/components/Admin.tsx
+msgid "Problems"
+msgstr "Problems"
+
 #: src/App.tsx
 #: src/components/ProfileCards.tsx
 #: src/components/Tour.tsx
@@ -4890,6 +4894,7 @@ msgstr "shoulders"
 
 #. placeholder {0}: emails.length
 #. placeholder {0}: items.length
+#. placeholder {0}: problems.length
 #: src/components/Admin.tsx
 #: src/components/AdminInsights.tsx
 msgid "Show all {0}"

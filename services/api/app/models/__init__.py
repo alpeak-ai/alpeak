@@ -74,6 +74,7 @@ from .plan import (
     Week,
     Why,
 )
+from .problem import Problem, Problems
 from .profile import (
     CONFIRMABLE_TRAIT_KEYS,
     DECLARED_TRAITS,
@@ -195,6 +196,8 @@ __all__ = [
     "PlannedEvent",
     "PlanningInputs",
     "Prescription",
+    "Problem",
+    "Problems",
     "ProfileTrait",
     "ProgressionRule",
     "PushDevice",

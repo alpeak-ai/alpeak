@@ -35,6 +35,7 @@ from app.models import (
     NewsState,
     Observation,
     Plan,
+    Problems,
     ProfileTrait,
     SchedulerState,
     SentMails,
@@ -303,6 +304,10 @@ class Repository(Protocol):
 
     def save_sent_mails(self, mails: SentMails) -> SentMails: ...
 
+    def get_problems(self, user_id: str) -> Problems | None: ...
+
+    def save_problems(self, problems: Problems) -> Problems: ...
+
     def get_came_from(self, user_id: str) -> CameFrom | None: ...
 
     def save_came_from(self, came_from: CameFrom) -> CameFrom: ...
@@ -386,6 +391,7 @@ class InMemoryRepository:
         self._feedback_asks: dict[str, FeedbackAsks] = {}
         self._came_from: dict[str, CameFrom] = {}
         self._sent_mails: dict[str, SentMails] = {}
+        self._problems: dict[str, Problems] = {}
         self._use_counts: dict[tuple[str, str], int] = {}
         self._admin_actions: list[AdminAction] = []
 
@@ -811,6 +817,13 @@ class InMemoryRepository:
         self._sent_mails[mails.user_id] = mails
         return mails
 
+    def get_problems(self, user_id: str) -> Problems | None:
+        return self._problems.get(user_id)
+
+    def save_problems(self, problems: Problems) -> Problems:
+        self._problems[problems.user_id] = problems
+        return problems
+
     def get_came_from(self, user_id: str) -> CameFrom | None:
         return self._came_from.get(user_id)
 
@@ -859,6 +872,7 @@ class InMemoryRepository:
             self._feedback_asks.pop(user_id, None)
             self._came_from.pop(user_id, None)
             self._sent_mails.pop(user_id, None)
+            self._problems.pop(user_id, None)
         # Usage rows stay: they are this month's spend against the allowance, and starting
         # over must not reset it.
         plan_ids_to_remove = [p.id for p in self._plans.values() if p.user_id == user_id]

@@ -4494,7 +4494,7 @@ msgstr "Mein erstes Workout ansehen"
 
 #: src/components/Integrations.tsx
 msgid "See options"
-msgstr ""
+msgstr "Angebote ansehen"
 
 #: src/components/SummitSheet.tsx
 msgid "See the last week"

@@ -4493,7 +4493,7 @@ msgstr "Voir ma première séance"
 
 #: src/components/Integrations.tsx
 msgid "See options"
-msgstr ""
+msgstr "Voir les offres"
 
 #: src/components/SummitSheet.tsx
 msgid "See the last week"

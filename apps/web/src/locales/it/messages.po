@@ -706,6 +706,10 @@ msgstr "Una o due righe sul perché, in parole semplici."
 msgid "A little about you"
 msgstr "Qualcosa su di te"
 
+#: src/components/Today.tsx
+msgid "A new version of Alpeak is ready"
+msgstr "È disponibile una nuova versione di Alpeak"
+
 #: src/components/AdminInsights.tsx
 msgid "A workout in their first week"
 msgstr "Un allenamento nella prima settimana"
@@ -5576,6 +5580,7 @@ msgstr "Finché non elimini l’account, cosa che puoi fare quando vuoi. I messa
 msgid "Up next"
 msgstr "Prossimo allenamento"
 
+#: src/components/Today.tsx
 #: src/components/UpdateRequired.tsx
 msgid "Update"
 msgstr "Aggiorna"

@@ -3,15 +3,18 @@
  *
  *  The app runs the web bundle it shipped with (the "built-in" one) until the server has
  *  another: then it downloads that bundle in the background (from the same server as the
- *  API, /app-updates/, scripts/app-update.mjs) and switches to it the next time the app goes
- *  to the background, never in the middle of a workout. A bundle that doesn't start
+ *  API, /app-updates/, scripts/app-update.mjs) and switches to it without anyone having to
+ *  force-close the app: at once when the app opens and the bundle is already on the phone,
+ *  on coming back after a while away, or else the next time the app goes to the
+ *  background. Never in the middle of a workout or a sign-in. A bundle that doesn't start
  *  (no `notifyAppReady` within 10 s) is dropped and the previous one comes back by itself
  *  (@capgo/capacitor-updater, capacitor.config.ts). Offline, nothing changes: the bundle in
  *  use stays on the phone.
  *
  *  Only native parts (Capacitor, a plugin, the Android/iOS projects) still need a store
  *  release: a bundle built for another native shell (scripts/native-inputs.mjs) is not
- *  installed, the app keeps its own until the store update brings the new shell. When a
+ *  installed, the app keeps its own until the store update brings the new shell; once the
+ *  store has had a day to publish it, Today says a new version is ready (onStoreUpdate). When a
  *  release can't keep older store apps working, latest.json names the oldest one that still
  *  works (`oldestApp`) and older apps ask to be updated from the store (UpdateRequired). */
 import { App } from '@capacitor/app'
@@ -27,6 +30,15 @@ const LIVE_WORKOUT_KEY = 'alpeak.liveWorkout'
 /** Checks on coming back to the app at most this often (a small file, so a release
  *  reaches someone who reopens the app soon after it). */
 const CHECK_EVERY_MS = 2 * 60 * 1000
+/** A bundle already on the phone when the app opens is switched to at once if found this
+ *  soon after opening: nobody has started anything yet. */
+const AT_OPEN_MS = 15 * 1000
+/** Back after at least this long away: switched to at once, like a fresh start. */
+const AWAY_MS = 5 * 60 * 1000
+/** When the app saw a release that needs a newer store app, per native shell: Today waits
+ *  a day before saying so, the time the stores take to publish it. */
+const STORE_SEEN_KEY = 'alpeak.storeUpdateSeen'
+const STORE_DELAY_MS = 24 * 60 * 60 * 1000
 
 /** Where the server keeps its bundles: next to the API (/api -> /app-updates/). */
 function updatesBase(): string | null {
@@ -57,6 +69,30 @@ export function onUpdateReady(listener: (version: string | null) => void): () =>
   return () => readyListeners.delete(listener)
 }
 
+/** The store page with a newer app (store-newer), once it's had a day to get there. */
+let storeUpdate: string | null = null
+const storeListeners = new Set<(url: string | null) => void>()
+
+/** A newer store app this one can't update to by itself (Today offers it). */
+export function onStoreUpdate(listener: (url: string | null) => void): () => void {
+  storeListeners.add(listener)
+  listener(storeUpdate)
+  return () => storeListeners.delete(listener)
+}
+
+/** True once this shell's store update was first seen a day ago (the stores have it). */
+function storeHasHadADay(shell: string): boolean {
+  try {
+    const raw = localStorage.getItem(STORE_SEEN_KEY)
+    const seen = raw ? (JSON.parse(raw) as { shell?: string; at?: number }) : null
+    if (seen?.shell === shell && typeof seen.at === 'number') return Date.now() - seen.at >= STORE_DELAY_MS
+    localStorage.setItem(STORE_SEEN_KEY, JSON.stringify({ shell, at: Date.now() }))
+  } catch { /* storage blocked: say nothing */ }
+  return false
+}
+
+let openedAt = 0
+let pausedAt = 0
 let lastCheck = 0
 let checking = false
 /** Downloaded during a workout or a sign-in, switched to once it's over. */
@@ -69,6 +105,13 @@ let holds = 0
 
 function inWorkout(): boolean {
   try { return !!localStorage.getItem(LIVE_WORKOUT_KEY) } catch { return false }
+}
+
+/** Switch to `id` right now (the app reloads on the new bundle), when nothing is going on. */
+async function switchNow(id: string): Promise<boolean> {
+  if (inWorkout() || holds > 0) return false
+  await CapacitorUpdater.set({ id })
+  return true
 }
 
 /** Switch to `id` the next time the app goes to the background, unless a workout or a
@@ -122,11 +165,19 @@ async function check(): Promise<void> {
       listeners.forEach((l) => l(d.url))
       return
     }
+    if (d.kind === 'store-newer') {
+      if (storeHasHadADay(m.shell) && storeUpdate !== d.url) {
+        storeUpdate = d.url
+        storeListeners.forEach((l) => l(d.url))
+      }
+      return
+    }
     if (d.kind !== 'install') return
-    // Downloaded on an earlier check already?
+    // Downloaded on an earlier check already? Then, right after opening, switch at once.
     const { bundles } = await CapacitorUpdater.list()
-    let bundle = bundles.find((b) => b.version === m.version && b.status === 'success')
-    bundle ??= await CapacitorUpdater.download({ url: d.url, version: m.version, checksum: m.sha256 })
+    const had = bundles.find((b) => b.version === m.version && b.status === 'success')
+    if (had && Date.now() - openedAt < AT_OPEN_MS && await switchNow(had.id)) return
+    const bundle = had ?? await CapacitorUpdater.download({ url: d.url, version: m.version, checksum: m.sha256 })
     await switchLater(bundle.id)
     ready = m.version
     readyListeners.forEach((l) => l(ready))
@@ -151,8 +202,19 @@ export async function startLiveUpdates(): Promise<void> {
   } catch {
     return // the updater isn't in this app build
   }
+  openedAt = Date.now()
   void check()
+  void App.addListener('pause', () => { pausedAt = Date.now() })
   void App.addListener('resume', () => {
+    // Back after a while with a newer bundle lined up: like a fresh start, so switch now
+    // instead of waiting for yet another trip to the background.
+    const away = pausedAt > 0 && Date.now() - pausedAt >= AWAY_MS
+    pausedAt = 0
+    const lined = queued ?? waiting
+    if (lined && away) {
+      void switchNow(lined).then((done) => { if (!done) return switchLater(lined) }).catch(() => {})
+      return
+    }
     if (waiting) void switchLater(waiting).catch(() => {})
     else if (Date.now() - lastCheck >= CHECK_EVERY_MS) void check()
   })

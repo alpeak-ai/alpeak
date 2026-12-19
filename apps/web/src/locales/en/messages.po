@@ -705,6 +705,10 @@ msgstr "A line or two of why, in plain words."
 msgid "A little about you"
 msgstr "A little about you"
 
+#: src/components/Today.tsx
+msgid "A new version of Alpeak is ready"
+msgstr "A new version of Alpeak is ready"
+
 #: src/components/AdminInsights.tsx
 msgid "A workout in their first week"
 msgstr "A workout in their first week"
@@ -5575,6 +5579,7 @@ msgstr "Until you delete your account, which you can do any time. Chat messages 
 msgid "Up next"
 msgstr "Up next"
 
+#: src/components/Today.tsx
 #: src/components/UpdateRequired.tsx
 msgid "Update"
 msgstr "Update"

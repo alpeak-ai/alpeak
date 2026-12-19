@@ -2364,6 +2364,10 @@ msgstr "Deutsch"
 msgid "Get a note when your coach changes your week, or when there's something new?"
 msgstr "Möchtest du eine Mitteilung, wenn dein Coach deine Woche ändert oder wenn es etwas Neues gibt?"
 
+#: src/components/You.tsx
+msgid "Get a notification when your coach changes your week or has a question for you, and when Alpeak has a new feature."
+msgstr "Erhalte eine Mitteilung, wenn dein Coach deine Woche ändert oder eine Frage an dich hat, und wenn es in Alpeak etwas Neues gibt."
+
 #: src/components/LiveWorkout.tsx
 msgid "Get ready"
 msgstr "Mach dich bereit"
@@ -3926,6 +3930,10 @@ msgstr "Es wurde nichts geteilt. Erlaube mindestens Workouts oder Schlaf und ver
 msgid "Notifications"
 msgstr "Mitteilungen"
 
+#: src/components/You.tsx
+msgid "Notifications for Alpeak are off in your phone's settings."
+msgstr "Mitteilungen für Alpeak sind in den Einstellungen deines Handys ausgeschaltet."
+
 #: src/components/Coach.tsx
 msgid "Noting that"
 msgstr "Ich notiere das"
@@ -3952,19 +3960,15 @@ msgstr "seitliche Bauchmuskeln"
 msgid "of"
 msgstr "von"
 
-#: src/components/SoundsRow.tsx
-#: src/components/You.tsx
-msgid "Off"
-msgstr "Aus"
-
 #: src/components/CalendarAsk.tsx
 msgctxt "calendar planning"
 msgid "Off"
 msgstr "Aus"
 
 #: src/components/You.tsx
-msgid "Off in your phone's settings"
-msgstr "In den Handy-Einstellungen ausgeschaltet"
+msgctxt "notifications"
+msgid "Off"
+msgstr "Aus"
 
 #: src/components/CalendarAsk.tsx
 msgctxt "calendar planning"
@@ -3997,13 +4001,16 @@ msgid "Oldest app that still opens"
 msgstr ""
 
 #: src/components/CalendarLink.tsx
-#: src/components/SoundsRow.tsx
-#: src/components/You.tsx
 msgid "On"
 msgstr "An"
 
 #: src/components/CalendarAsk.tsx
 msgctxt "calendar planning"
+msgid "On"
+msgstr "An"
+
+#: src/components/You.tsx
+msgctxt "notifications"
 msgid "On"
 msgstr "An"
 
@@ -5830,6 +5837,10 @@ msgstr "Versuch es später noch mal."
 #: src/components/Coach.tsx
 msgid "Try something else"
 msgstr "Etwas anderes ausprobieren"
+
+#: src/components/You.tsx
+msgid "Turn on notifications"
+msgstr "Mitteilungen einschalten"
 
 #: src/components/Activities.tsx
 #: src/components/Coach.tsx

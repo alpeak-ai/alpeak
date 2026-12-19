@@ -505,6 +505,14 @@ h1, h2, h3 { text-wrap: balance; }
 .settings-group-title { padding: 0 4px; font-size: 0.875rem; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
 .settings-card:empty, .settings-group:has(> .settings-card:empty) { display: none; }
 .setting svg { color: var(--dim); }
+/* An on/off row shows a switch (its state is aria-checked), so it reads as something to flip. */
+.setting[role="switch"]::after {
+  content: ""; flex: none; width: 44px; height: 26px; border-radius: 13px;
+  background: radial-gradient(circle 11px at 13px 50%, #fff 10px, transparent 11px) var(--line);
+  background-repeat: no-repeat; transition: background-position 0.15s, background-color 0.15s;
+}
+.setting[role="switch"][aria-checked="true"]::after { background-color: var(--accent); background-position: 18px 0; }
+.setting[role="switch"]:disabled::after { opacity: 0.5; }
 /* The signed-in email (Account): a very long one is cut, never pushes the row wider. */
 .setting-email { min-width: 0; max-width: 65%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .badge { font-size: 0.875rem; font-weight: 600; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }

@@ -124,9 +124,9 @@ test('workout sounds can be turned off, on this device, from the workout or Sett
   await live.getByRole('button', { name: 'Close' }).first().click()
   await tab(page, 'Settings').click()
   const setting = page.getByTestId('workout-sounds')
-  await expect(setting).toContainText('Off')
+  await expect(setting).toHaveAttribute('aria-checked', 'false')
   await setting.click()
-  await expect(setting).toContainText('On')
+  await expect(setting).toHaveAttribute('aria-checked', 'true')
   await expect.poll(async () => (await tones(page)).slice(before)).toEqual([880])
 })
 

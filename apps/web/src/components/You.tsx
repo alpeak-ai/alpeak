@@ -344,7 +344,7 @@ export function Settings() {
         </button>
         <SoundsRow />
         <CoachEmailsRow />
-        <NotificationRows />
+        <NotificationsRow />
       </SettingsGroup>
 
       <SettingsGroup title={t`Help`}>
@@ -482,18 +482,18 @@ function CoachEmailsRow() {
         setBusy(false)
       }}>
       <span className="grow"><Trans>Emails from your coach</Trans></span>
-      <span className="muted">{on ? t`On` : t`Off`}</span>
     </button>
   )
 }
 
-/** Phone notifications (push.ts), in the phone app when this server sends them: the two
- *  switches once the phone allows them; before that one row that asks, or says where to
- *  turn them back on. */
-function NotificationRows() {
+/** Phone notifications (push.ts), in the phone app when this server sends them: one
+ *  "Notifications: On/Off" row like the others here; its sheet holds the kinds they get
+ *  (once the phone allows them), or the way to turn them on. */
+function NotificationsRow() {
   const { toast, offline } = useStore()
   const [s, setS] = useState<AccountSettings | null>(null)
   const [perm, setPerm] = useState<PushPermission>('unavailable')
+  const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   useEffect(() => {
     let live = true
@@ -505,45 +505,54 @@ function NotificationRows() {
     return () => { live = false }
   }, [])
   if (!s?.sends_push || perm === 'unavailable') return null
-  if (perm !== 'granted') {
-    return (
-      <button className="setting" disabled={busy || perm === 'denied'} data-testid="push-allow"
-        onClick={async () => {
-          setBusy(true)
-          markPushAsked('yes')
-          setPerm(await askPush() ? 'granted' : await pushPermission())
-          setBusy(false)
-        }}>
-        <span className="grow"><Trans>Notifications</Trans></span>
-        <span className="muted">{perm === 'denied' ? t`Off in your phone's settings` : t`Off`}</span>
-      </button>
-    )
-  }
-  const toggle = (key: 'push_week' | 'push_questions' | 'push_news') => async () => {
-    setBusy(true)
-    try { setS(await saveAccountSettings({ [key]: s[key] === false })) } catch (e) { toast(errMsg(e), 'error') }
-    setBusy(false)
-  }
-  const week = s.push_week !== false
-  const questions = s.push_questions !== false
-  const news = s.push_news !== false
+  const kinds = [
+    { key: 'push_week', label: t`Changes to your week` },
+    { key: 'push_questions', label: t`Questions from your coach` },
+    { key: 'push_news', label: t`New features` },
+  ] as const
+  // "Notifications" is feminine in French (and others): its own On/Off words.
+  const on = perm === 'granted' && kinds.some(({ key }) => s[key] !== false)
   return (
     <>
-      <button className="setting" role="switch" aria-checked={week} disabled={busy || offline} data-testid="push-week"
-        onClick={toggle('push_week')}>
-        <span className="grow"><Trans>Changes to your week</Trans></span>
-        <span className="muted">{week ? t`On` : t`Off`}</span>
+      <button className="setting" data-testid="push-row" onClick={() => setOpen(true)}>
+        <span className="grow"><Trans>Notifications</Trans></span>
+        <span className="muted">{on ? t({ context: 'notifications', message: 'On' }) : t({ context: 'notifications', message: 'Off' })}</span>
+        <Icon name="chevron" size={16} />
       </button>
-      <button className="setting" role="switch" aria-checked={questions} disabled={busy || offline} data-testid="push-questions"
-        onClick={toggle('push_questions')}>
-        <span className="grow"><Trans>Questions from your coach</Trans></span>
-        <span className="muted">{questions ? t`On` : t`Off`}</span>
-      </button>
-      <button className="setting" role="switch" aria-checked={news} disabled={busy || offline} data-testid="push-news"
-        onClick={toggle('push_news')}>
-        <span className="grow"><Trans>New features</Trans></span>
-        <span className="muted">{news ? t`On` : t`Off`}</span>
-      </button>
+      {open && (
+        <Sheet title={t`Notifications`} onClose={() => setOpen(false)} footer={perm === 'prompt' && (
+          <button className="btn primary block" disabled={busy} data-testid="push-allow"
+            onClick={async () => {
+              setBusy(true)
+              markPushAsked('yes')
+              setPerm(await askPush() ? 'granted' : await pushPermission())
+              setBusy(false)
+            }}><Trans>Turn on notifications</Trans></button>
+        )}>
+          {perm === 'granted' ? (
+            <div className="settings-card">
+              {kinds.map(({ key, label }) => {
+                const kindOn = s[key] !== false
+                return (
+                  <button key={key} className="setting" role="switch" aria-checked={kindOn} disabled={busy || offline}
+                    data-testid={`push-${key}`}
+                    onClick={async () => {
+                      setBusy(true)
+                      try { setS(await saveAccountSettings({ [key]: !kindOn })) } catch (e) { toast(errMsg(e), 'error') }
+                      setBusy(false)
+                    }}>
+                    <span className="grow">{label}</span>
+                  </button>
+                )
+              })}
+            </div>
+          ) : (
+            <p className="detail">{perm === 'denied'
+              ? t`Notifications for Alpeak are off in your phone's settings.`
+              : t`Get a notification when your coach changes your week or has a question for you, and when Alpeak has a new feature.`}</p>
+          )}
+        </Sheet>
+      )}
     </>
   )
 }

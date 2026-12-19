@@ -2363,6 +2363,10 @@ msgstr "German"
 msgid "Get a note when your coach changes your week, or when there's something new?"
 msgstr "Get a note when your coach changes your week, or when there's something new?"
 
+#: src/components/You.tsx
+msgid "Get a notification when your coach changes your week or has a question for you, and when Alpeak has a new feature."
+msgstr "Get a notification when your coach changes your week or has a question for you, and when Alpeak has a new feature."
+
 #: src/components/LiveWorkout.tsx
 msgid "Get ready"
 msgstr "Get ready"
@@ -3925,6 +3929,10 @@ msgstr "Nothing was shared. To connect, allow at least workouts or sleep, then t
 msgid "Notifications"
 msgstr "Notifications"
 
+#: src/components/You.tsx
+msgid "Notifications for Alpeak are off in your phone's settings."
+msgstr "Notifications for Alpeak are off in your phone's settings."
+
 #: src/components/Coach.tsx
 msgid "Noting that"
 msgstr "Noting that"
@@ -3951,19 +3959,15 @@ msgstr "obliques"
 msgid "of"
 msgstr "of"
 
-#: src/components/SoundsRow.tsx
-#: src/components/You.tsx
-msgid "Off"
-msgstr "Off"
-
 #: src/components/CalendarAsk.tsx
 msgctxt "calendar planning"
 msgid "Off"
 msgstr "Off"
 
 #: src/components/You.tsx
-msgid "Off in your phone's settings"
-msgstr "Off in your phone's settings"
+msgctxt "notifications"
+msgid "Off"
+msgstr "Off"
 
 #: src/components/CalendarAsk.tsx
 msgctxt "calendar planning"
@@ -3996,13 +4000,16 @@ msgid "Oldest app that still opens"
 msgstr "Oldest app that still opens"
 
 #: src/components/CalendarLink.tsx
-#: src/components/SoundsRow.tsx
-#: src/components/You.tsx
 msgid "On"
 msgstr "On"
 
 #: src/components/CalendarAsk.tsx
 msgctxt "calendar planning"
+msgid "On"
+msgstr "On"
+
+#: src/components/You.tsx
+msgctxt "notifications"
 msgid "On"
 msgstr "On"
 
@@ -5829,6 +5836,10 @@ msgstr "Try again later."
 #: src/components/Coach.tsx
 msgid "Try something else"
 msgstr "Try something else"
+
+#: src/components/You.tsx
+msgid "Turn on notifications"
+msgstr "Turn on notifications"
 
 #: src/components/Activities.tsx
 #: src/components/Coach.tsx

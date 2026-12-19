@@ -5097,7 +5097,7 @@ msgstr "La synchronisation s’arrête. Les séances et l’historique déjà im
 
 #: src/components/Integrations.tsx
 msgid "Syncing with Garmin and health apps is part of a membership. Your plan and logging stay free."
-msgstr "La synchro avec Garmin et les applis santé fait partie de l’abonnement. Ton entraînement et tes séances notées restent gratuits."
+msgstr "La synchronisation avec Garmin et les applications santé fait partie de l’abonnement. Ton entraînement et tes séances notées restent gratuits."
 
 #: src/components/Integrations.tsx
 msgid "Syncing…"

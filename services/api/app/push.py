@@ -212,11 +212,7 @@ def _hour(kind: str) -> dtime:
 
 
 def _allowed(settings: Settings, repo: Repository, user: UserModel) -> bool:
-    if not user.push_devices or not enabled(settings):
-        return False
-    from app import features
-
-    return features.is_on("push", user.user_id, repo)
+    return bool(user.push_devices) and enabled(settings)
 
 
 def queue(settings: Settings, repo: Repository, user_id: str, kind: str, text: str, *,

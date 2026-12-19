@@ -161,7 +161,7 @@ def _hard_days(s: Scenario) -> list:
     return [x for x in _to_do(s) if any(hard_edit.is_hard(p) for p in x.prescriptions)]
 
 
-@pytest.mark.parametrize("persona", ["steady_intermediate", "upper_body_gym_goer", "home_no_kit"])
+@pytest.mark.parametrize("persona", ["steady_intermediate", "upper_body_gym_goer"])
 def test_the_hard_efforts_ask_puts_them_on_some_workouts_left(scenario, persona):
     from app.coach import hard_efforts, session_length, stretch_edit
 

@@ -14,7 +14,6 @@ import { Icon } from './ui/Icon'
 import { afterWorkoutSaved } from './Feedback'
 import { DoneInsteadSheet } from './DoneInsteadSheet'
 import { LikeAsk } from './LikeAsk'
-import { useFeature } from '../lib/features'
 import { asDone, insteadEntry, useAfterInstead, useAfterTaste, type Instead } from '../lib/doneInstead'
 
 /** How an exercise felt, as the live workout asks it: the reps left in the tank it stands
@@ -39,7 +38,6 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
   const afterSkips = useAfterSkips()
   const afterInstead = useAfterInstead()
   const afterTaste = useAfterTaste()
-  const likes = useFeature('exercise_likes')
   const [picking, setPicking] = useState(false)
   const list = session.prescriptions
   const [busy, setBusy] = useState(false)
@@ -199,7 +197,7 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
                   </button>
                 ))}
               </div>
-              {likes && <LikeAsk name={p.display_name} value={row.liked} onChange={(liked) => set({ liked })} testId="log-like" />}
+              <LikeAsk name={p.display_name} value={row.liked} onChange={(liked) => set({ liked })} testId="log-like" />
             </section>
           </>
         )}

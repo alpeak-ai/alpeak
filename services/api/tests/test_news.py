@@ -110,12 +110,12 @@ def test_a_feature_switched_off_for_them_is_not_announced(monkeypatch):
     repo = InMemoryRepository()
     now = datetime(2026, 12, 10, 12, tzinfo=UTC)
     _member(repo, "u1", now - timedelta(days=3))
-    gated = news.Announcement("x", "X", "Y.", "Try it", switch="push")
+    gated = news.Announcement("x", "X", "Y.", "Try it", switch="calendar_feed")
     monkeypatch.setattr(news, "ANNOUNCEMENTS", (gated,))
-    features.set_member(repo, "push", "u1", False)
+    features.set_member(repo, "calendar_feed", "u1", False)
     news.send(repo, gated, push=False, now=now)
     assert news.pending(repo, "u1", now) == []
-    features.set_member(repo, "push", "u1", None)
+    features.set_member(repo, "calendar_feed", "u1", True)
     assert [a.id for a in news.pending(repo, "u1", now)] == ["x"]
 
 

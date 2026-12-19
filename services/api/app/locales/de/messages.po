@@ -3805,84 +3805,12 @@ msgid "This is part of a membership. Your plan and logging stay free."
 msgstr "Das gehört zur Mitgliedschaft. Dein Training und deine Einträge bleiben kostenlos."
 
 #: app/features.py
-msgid "Apple Health and Health Connect"
-msgstr "Apple Health und Health Connect"
-
-#: app/features.py
-msgid "The phone app reads workouts, sleep and recovery from the phone's health app."
-msgstr "Die Handy-App liest Workouts, Schlaf und Erholung aus der Gesundheits-App des Handys."
-
-#: app/features.py
-msgid "“How do you like Alpeak?”"
-msgstr "„Wie gefällt dir Alpeak?“"
-
-#: app/features.py
-msgid "The short rating ask after a saved workout. Send feedback in Settings stays."
-msgstr "Die kurze Bewertungsfrage nach einem gespeicherten Workout. „Feedback senden“ in den Einstellungen bleibt."
-
-#: app/features.py
-msgid "Email after time away"
-msgstr "E-Mail nach längerer Pause"
-
-#: app/features.py
-msgid "The coach's email after 10 days without opening the app (if they kept emails on)."
-msgstr "Die E-Mail des Coachs nach 10 Tagen, in denen die App nicht geöffnet wurde (wenn E-Mails an sind)."
-
-#: app/features.py
-msgid "Email a few days after joining"
-msgstr "E-Mail ein paar Tage nach der Anmeldung"
-
-#: app/features.py
-msgid "The coach asks how the first days went and what to change, once, 2 days after they join or start (if they kept emails on)."
-msgstr "Der Coach fragt einmal, 2 Tage nach der Anmeldung oder dem Start, wie die ersten Tage liefen und was er ändern soll (wenn E-Mails an sind)."
-
-#: app/features.py
-msgid "Phone notifications"
-msgstr "Handy-Mitteilungen"
-
-#: app/features.py
-msgid "A notification when the coach changes their week or asks a question (at most 2 a week)."
-msgstr "Eine Mitteilung, wenn der Coach die Woche ändert oder eine Frage stellt (höchstens 2 pro Woche)."
-
-#: app/features.py
 msgid "Calendar"
 msgstr "Kalender"
 
 #: app/features.py
 msgid "Workouts in their calendar through a private link, and the coach working around their phone calendar."
 msgstr "Workouts im eigenen Kalender über einen privaten Link, und der Coach plant um den Handykalender herum."
-
-#: app/features.py
-msgid "Weeks written around their days"
-msgstr "Wochen rund um die eigenen Tage"
-
-#: app/features.py
-msgid "Days off, trips and short days, in chat, on the Plan screen or on Today: a strong model writes the weeks again from the programme and everything they said."
-msgstr "Freie Tage, Reisen und kurze Tage, im Chat, im Tab „Training“ oder in „Heute“: Ein starkes Modell schreibt die Wochen neu, aus dem Trainingsplan und allem, was die Person gesagt hat."
-
-#: app/features.py
-msgid "Hard efforts in workouts"
-msgstr "Harte Intervalle in Workouts"
-
-#: app/features.py
-msgid "Short intervals or a body-weight circuit after the strength exercises, on some workouts."
-msgstr "Kurze Intervalle oder ein Zirkel mit Körpergewicht nach dem Krafttraining, in manchen Workouts."
-
-#: app/features.py
-msgid "“Did you like it?” on exercises"
-msgstr "„Hat es dir gefallen?“ bei Übungen"
-
-#: app/features.py
-msgid "Thumbs up or down per exercise when logging; a thumbs down swaps it out of the workouts ahead."
-msgstr "Daumen hoch oder runter pro Übung beim Eintragen; Daumen runter tauscht die Übung in den kommenden Workouts aus."
-
-#: app/features.py
-msgid "Machine taken"
-msgstr "Gerät besetzt"
-
-#: app/features.py
-msgid "In the live workout: “Taken?” moves an exercise to the end or swaps it for now, with a weight filled in, even without signal."
-msgstr "Im Live-Workout: „Besetzt?“ schiebt eine Übung ans Ende oder tauscht sie vorerst, mit eingetragenem Gewicht, auch ohne Netz."
 
 #: app/features.py
 msgid "Climb to the top"

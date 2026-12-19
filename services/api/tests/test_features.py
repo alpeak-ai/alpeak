@@ -54,17 +54,13 @@ def _own(fid: str, user: str, on) -> None:
     features.set_member(get_container().repo, fid, user, on)
 
 
-def test_everything_registered_is_on_by_default_and_admins_see_it(client):
-    built_in = ["phone_health", "feedback_ask", "comeback_email", "first_days_email", "push"]
+def test_everything_registered_is_listed_with_its_server_default(client):
     # (The hosted service's add-ons may add their own after these.)
     mine = _mine(client, AS_BOB)
-    assert all(mine[f] is True for f in built_in)
-    # Still being built: off until an admin turns it on.
-    assert mine["calendar_feed"] is False
     listed = features.all_features()
-    assert [f.id for f in listed][:6] == [*built_in, "calendar_feed"]
-    assert all(features.server_default(f) == "on" for f in listed[:5])
-    assert features.server_default(listed[5]) == "off"
+    assert [f.id for f in listed][:len(features.FEATURES)] == [f.id for f in features.FEATURES]
+    for f in features.FEATURES:
+        assert mine[f.id] is (f.default == "on"), f.id
 
 
 @pytest.fixture
@@ -86,54 +82,44 @@ def test_a_self_hosted_server_has_no_admin_screen_for_them(self_hosted):
     assert client.get("/admin/news", headers=OWNER).status_code == 404
 
 
-def test_browser_tests_switch_them_through_debug_routes(client):
-    r = client.put("/debug/features/phone_health", json={"mode": "off"}, headers=OWNER)
+def test_browser_tests_switch_them_through_debug_routes(hosted, client):
+    r = client.put("/debug/features/try_it", json={"mode": "on"}, headers=OWNER)
     assert r.status_code == 200
-    assert _mine(client, AS_BOB)["phone_health"] is False
-    assert client.put("/debug/features/phone_health", json={"mode": None},
+    assert _mine(client, AS_BOB)["try_it"] is True
+    assert client.put("/debug/features/try_it", json={"mode": None},
                       headers=AS_BOB).status_code == 403
     assert client.put("/debug/features/nope", json={"mode": "on"}, headers=OWNER).status_code == 404
-    client.put("/debug/features/phone_health", json={"mode": None}, headers=OWNER)
-    assert _mine(client, AS_BOB)["phone_health"] is True
+    client.put("/debug/features/try_it", json={"mode": None}, headers=OWNER)
+    assert _mine(client, AS_BOB)["try_it"] is False
 
 
-def test_member_setting_wins_over_everyone_which_wins_over_the_default(client):
+def test_member_setting_wins_over_everyone_which_wins_over_the_default(hosted, client):
     _bob_account()
-    _everyone("phone_health", "off")
-    assert _mine(client, AS_BOB)["phone_health"] is False
-    assert _mine(client, OWNER)["phone_health"] is False
+    _everyone("try_it", "on")
+    assert _mine(client, AS_BOB)["try_it"] is True
+    assert _mine(client, OWNER)["try_it"] is True
 
-    _own("phone_health", BOB, True)
-    assert _mine(client, AS_BOB)["phone_health"] is True
-    assert get_container().repo.get_feature_switches().members == {"phone_health": {BOB: True}}
+    _own("try_it", BOB, False)
+    assert _mine(client, AS_BOB)["try_it"] is False
+    assert get_container().repo.get_feature_switches().members == {"try_it": {BOB: False}}
 
     # Back to defaults, one step at a time.
-    _own("phone_health", BOB, None)
-    assert _mine(client, AS_BOB)["phone_health"] is False
-    _everyone("phone_health", None)
-    assert _mine(client, AS_BOB)["phone_health"] is True
+    _own("try_it", BOB, None)
+    assert _mine(client, AS_BOB)["try_it"] is True
+    _everyone("try_it", None)
+    assert _mine(client, AS_BOB)["try_it"] is False
     assert get_container().repo.get_feature_switches().members == {}
 
 
-def test_admins_only_reaches_admins(client):
-    _everyone("feedback_ask", "admins")
-    assert _mine(client, OWNER)["feedback_ask"] is True
-    assert _mine(client, AS_BOB)["feedback_ask"] is False
+def test_admins_only_reaches_admins(hosted, client):
+    _everyone("try_it", "admins")
+    assert _mine(client, OWNER)["try_it"] is True
+    assert _mine(client, AS_BOB)["try_it"] is False
 
 
 def test_unknown_features_are_refused():
     with pytest.raises(KeyError):
         features.is_on("nope", BOB)
-
-
-def test_switched_off_phone_stores_are_hidden_and_refuse_uploads(client):
-    _everyone("phone_health", "off")
-    ids = [p["id"] for p in client.get("/integrations", headers=AS_BOB).json()["providers"]]
-    assert "apple_health" not in ids and "health_connect" not in ids
-    assert client.post("/integrations/apple_health/connect", headers=AS_BOB).status_code == 404
-    up = client.post("/integrations/apple_health/upload", json={"workouts": [], "days": []},
-                     headers=AS_BOB)
-    assert up.status_code == 404
 
 
 def test_the_server_default_comes_from_the_environment(monkeypatch, hosted):
@@ -145,8 +131,6 @@ def test_the_server_default_comes_from_the_environment(monkeypatch, hosted):
     assert features.server_default(f) == "off"
     monkeypatch.setenv("FEATURE_TRY_IT", "true")  # FEATURE_<ID> comes first
     assert features.server_default(f) == "on"
-    monkeypatch.setenv("FEATURE_PHONE_HEALTH", "off")
-    assert features.server_default(features.get("phone_health")) == "off"  # type: ignore[arg-type]
 
 
 def test_hosted_features_are_listed_and_switchable(hosted):
@@ -156,41 +140,21 @@ def test_hosted_features_are_listed_and_switchable(hosted):
         assert _mine(c, AS_BOB)["try_it"] is True
 
 
-def test_a_deleted_account_takes_its_settings_with_it(client):
+def test_a_deleted_account_takes_its_settings_with_it(hosted, client):
     _bob_account()
-    _own("feedback_ask", BOB, False)
+    _own("try_it", BOB, False)
     assert client.delete(f"/admin/members/{BOB}", headers=OWNER).status_code == 200
     assert get_container().repo.get_feature_switches().members == {}
 
 
-def test_settings_are_kept_in_the_database(tmp_path):
+def test_settings_are_kept_in_the_database(tmp_path, hosted):
     repo = SqliteRepository(f"sqlite:///{tmp_path}/f.db")
     assert repo.get_feature_switches() is None
-    features.set_everyone(repo, "phone_health", "admins")
-    features.set_member(repo, "phone_health", "ann", True)
+    features.set_everyone(repo, "try_it", "admins")
+    features.set_member(repo, "try_it", "ann", True)
     again = SqliteRepository(f"sqlite:///{tmp_path}/f.db")
-    assert features.is_on("phone_health", "ann", again)
-    assert not features.is_on("phone_health", "zoe", again)
-
-
-def test_switched_off_feedback_ask_and_comeback_email_stay_quiet():
-    from datetime import timedelta
-
-    from app.coach import comeback_mail, feedback
-    from tests.test_feedback_and_use import NOW, _repo_with
-
-    repo = _repo_with(done=5)
-    assert feedback.should_ask(repo, "ann", NOW)
-    features.set_member(repo, "feedback_ask", "ann", False)
-    assert not feedback.should_ask(repo, "ann", NOW)
-
-    from app.coach import use_clock
-
-    use_clock.touch(repo, "ann", "/plans/current", NOW - timedelta(days=12))
-    user = repo.get_user_model("ann")
-    assert comeback_mail.due(repo, user, NOW) == 12
-    features.set_everyone(repo, "comeback_email", "off")
-    assert comeback_mail.due(repo, user, NOW) is None
+    assert features.is_on("try_it", "ann", again)
+    assert not features.is_on("try_it", "zoe", again)
 
 
 # Every feature, every way of setting it (Thib, 2026-12-11: a member switched on in Admin
@@ -234,21 +198,6 @@ def test_a_members_own_setting_wins_for_every_feature_whatever_everyone_gets(mon
             features.set_everyone(repo, fid, None)
             features.set_member(repo, fid, BOB, None)
             features.set_member(repo, fid, SINGLE_USER_ID, None)
-
-
-def test_switching_phone_stores_on_for_one_member_lists_them_for_that_member_only(client):
-    """The same path Garmin takes on the hosted service: a provider's available_to."""
-    _bob_account()
-    _everyone("phone_health", "off")
-
-    def listed(headers) -> set[str]:
-        return {p["id"] for p in client.get("/integrations", headers=headers).json()["providers"]}
-
-    assert "apple_health" not in listed(AS_BOB)
-    _own("phone_health", BOB, True)
-    assert {"apple_health", "health_connect"} <= listed(AS_BOB)
-    assert "apple_health" not in listed(OWNER)  # nobody else
-    assert client.post("/integrations/apple_health/connect", headers=AS_BOB).status_code == 200
 
 
 def test_no_code_reads_a_features_switch_by_itself():

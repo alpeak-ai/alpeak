@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from datetime import date
 
-from app import features, i18n
+from app import i18n
 from app.coach import hard_efforts, planner, rest, stretch_edit
 from app.data.exercise_db import ExerciseCatalog
 from app.models import Plan, Prescription, Session, UserModel
@@ -59,8 +59,6 @@ def changes(plan: Plan, today: date, *, change: str, catalog: ExerciseCatalog,
             if new is not None:
                 out[s.id] = new
         return out
-    if user is not None and not features.is_on("hard_efforts", user.user_id):
-        return {}
     if any(is_hard(p) for s in workouts for p in s.prescriptions):
         return {}  # the programme already has them, where it placed them
     left = {s.id for s in workouts}

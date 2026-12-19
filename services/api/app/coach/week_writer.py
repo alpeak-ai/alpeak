@@ -112,17 +112,11 @@ class WriterGaveUp(Exception):
     """The model's weeks broke a plan rule, or its answer couldn't be read."""
 
 
-def is_on(repo: Repository, user_id: str) -> bool:
-    from app import features
-    return features.is_on("week_writer", user_id, repo)
-
-
 def available(repo: Repository, gateway, user_id: str) -> bool:
-    """The switch is on for them and the model can answer (keyless installs and tests use
-    the day records of app/coach/days.py)."""
+    """The model can answer (keyless installs and tests use the day records of
+    app/coach/days.py)."""
     return (gateway is not None
-            and not getattr(gateway, "is_offline", lambda _f: True)(Feature.week_writing)
-            and is_on(repo, user_id))
+            and not getattr(gateway, "is_offline", lambda _f: True)(Feature.week_writing))
 
 
 def _day(d: date) -> str:

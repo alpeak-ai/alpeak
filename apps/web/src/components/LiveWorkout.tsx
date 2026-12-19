@@ -180,8 +180,6 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
   const afterSkips = useAfterSkips()
   const afterInstead = useAfterInstead()
   const afterTaste = useAfterTaste()
-  const likes = useFeature('exercise_likes')
-  const gym = useFeature('gym_moment')
   const [later, setLater] = useState<string[]>(() => savedWorkout(planned.id)?.later ?? [])
   const [swaps, setSwaps] = useState<Record<string, Instead[]>>(() => savedWorkout(planned.id)?.swaps ?? {})
   /** The exercise whose "Taken?" is open. */
@@ -329,14 +327,14 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
   // "Taken?" must work in a gym with no signal: each exercise's swap choices are fetched
   // while the workout starts, and kept with it.
   useEffect(() => {
-    if (!gym || offline || !plan) return
+    if (offline || !plan) return
     let live = true
     for (const x of planned.prescriptions) {
       if (swaps[x.id]) continue
       doneInsteadOptions(plan.id, planned.id, x.id).then((o) => live && o.length && setSwaps((cur) => ({ ...cur, [x.id]: o })))
     }
     return () => { live = false }
-  }, [gym, offline, plan?.id, planned.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [offline, plan?.id, planned.id]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (summary) return
     setNow(Date.now())
@@ -516,7 +514,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
       // The last thing was short hard efforts: a few easy minutes first, not the summary
       // straight after the hardest moment.
       const easySecs = p.rest_seconds ?? 0
-      if (gym && isTimed(p) && p.sets > 1 && easySecs > 0) {
+      if (isTimed(p) && p.sets > 1 && easySecs > 0) {
         setWork(null)
         setEasy({ until: Date.now() + easySecs * 1000, total: easySecs })
         return
@@ -684,9 +682,9 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
       const r = await saveLog(plan.id, session, entries, offline, warmUp, localIso(new Date(startedAt)))
       replacePlan(patchSession(plan, session.id, { status: 'done' }))
       store(null)
-      // With the gym moment on, the toast says what today changed: the next workout's
+      // The toast says what today changed: the next workout's
       // weight for the first lift done today (set by the server from these sets).
-      const lead = gym && r !== 'queued' ? leadLift() : null
+      const lead = r !== 'queued' ? leadLift() : null
       const fresh = lead ? await reloadPlan() : null
       const next = lead && fresh ? nextWeight(fresh, session, lead.exercise_id) : null
       toast(r === 'queued' ? t`Saved offline, will sync`
@@ -792,8 +790,8 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
           </button>
         ))}
       </div>
-      {likes && <LikeAsk name={x.display_name} value={liked[x.id]} testId="live-like"
-        onChange={(v) => setLiked((cur) => { const out = { ...cur }; if (v == null) delete out[x.id]; else out[x.id] = v; return out })} />}
+      <LikeAsk name={x.display_name} value={liked[x.id]} testId="live-like"
+        onChange={(v) => setLiked((cur) => { const out = { ...cur }; if (v == null) delete out[x.id]; else out[x.id] = v; return out })} />
     </section>
   )
 
@@ -1121,7 +1119,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
         </h1>
         {p.planned_display_name && <p className="live-instead">{t`Instead of ${p.planned_display_name}`}</p>}
         <p className="live-cue">{liftCue(p)} · <button className="live-link" onClick={() => setHowTo(p)}>{t`How to`}</button>
-          {gym && !running && p.needs_station && <> · <button className="live-link" data-testid="live-taken" onClick={() => setTaken(p.id)}>{t`Taken?`}</button></>}</p>
+          {!running && p.needs_station && <> · <button className="live-link" data-testid="live-taken" onClick={() => setTaken(p.id)}>{t`Taken?`}</button></>}</p>
         <p className="live-setno">
           {t`Set ${cur.set + 1} of ${rows.length}`}
           {partner ? ` · ${t`back to back with ${partner.display_name}`}` : ''}

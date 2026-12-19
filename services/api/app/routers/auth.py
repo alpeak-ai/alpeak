@@ -11,8 +11,11 @@ from pydantic import BaseModel
 from app import roles
 from app.auth import get_user_id
 from app.config import get_settings
+from app.entitlements import Entitlement as E
+from app.entitlements import free
 
-router = APIRouter()
+# Free unless a route says otherwise (app.entitlements).
+router = APIRouter(dependencies=[free(E.account)])
 
 
 class SignInOption(BaseModel):

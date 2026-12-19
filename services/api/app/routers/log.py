@@ -27,9 +27,12 @@ from app.coach.schemas import (
 from app.container import get_container
 from app.data.observation import session_log_to_observations
 from app.data.repository import PlanNotFoundError, PlanVersionConflict
+from app.entitlements import Entitlement as E
+from app.entitlements import free, member
 from app.models import Actual, Plan, Session, SessionStatus, utcnow
 
-router = APIRouter()
+# Free unless a route says otherwise (app.entitlements).
+router = APIRouter(dependencies=[free(E.logging)])
 
 logger = logging.getLogger("alpeak.log")
 
@@ -158,7 +161,7 @@ class FollowedOut(BaseModel):
     undo_version: int
 
 
-@router.post("/plans/{plan_id}/sessions/{session_id}/follow-done-instead",
+@router.post("/plans/{plan_id}/sessions/{session_id}/follow-done-instead", dependencies=[member(E.adapting)],
              response_model=FollowedOut | None)
 def follow_done_instead(plan_id: str, session_id: str,
                         user_id: str = Depends(get_user_id),
@@ -176,7 +179,7 @@ def follow_done_instead(plan_id: str, session_id: str,
     return FollowedOut(plan=out.plan, note=out.note, undo_version=out.undo_version)
 
 
-@router.post("/plans/{plan_id}/sessions/{session_id}/follow-taste",
+@router.post("/plans/{plan_id}/sessions/{session_id}/follow-taste", dependencies=[member(E.adapting)],
              response_model=TasteFollowedOut | None)
 def follow_taste(plan_id: str, session_id: str,
                  user_id: str = Depends(get_user_id),
@@ -382,7 +385,7 @@ def _move_mobility(c, plan_id: str, session_id: str, new_date, today) -> Plan:
             409, {"reason": "version_conflict", "current_version": exc.current_version}) from exc
 
 
-@router.post("/plans/{plan_id}/sessions/{session_id}/reschedule", response_model=Session)
+@router.post("/plans/{plan_id}/sessions/{session_id}/reschedule", dependencies=[free(E.your_edits)], response_model=Session)
 def reschedule_session(
     plan_id: str,
     session_id: str,
@@ -399,7 +402,7 @@ def reschedule_session(
     return next(s for s in [*plan.all_sessions(), *plan.mobility_sessions()] if s.id == session_id)
 
 
-@router.post("/plans/{plan_id}/sessions/{session_id}/move", response_model=MoveOut)
+@router.post("/plans/{plan_id}/sessions/{session_id}/move", dependencies=[free(E.your_edits)], response_model=MoveOut)
 def move_session(
     plan_id: str,
     session_id: str,

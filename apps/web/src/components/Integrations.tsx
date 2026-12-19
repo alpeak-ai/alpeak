@@ -28,9 +28,10 @@ export function ago(ts: string): string {
 }
 
 /** Badge for one provider: state + a short line. */
-export function providerBadge(p: Integration): [Conn, string] {
+export function providerBadge(p: Integration, locked = false): [Conn, string] {
   if (p.state === 'coming_soon') return ['unknown', t`Coming soon`]
   if (p.state === 'not_connected') return ['unknown', t`Not connected`]
+  if (locked) return ['unknown', t`Paused`]
   if (p.state === 'needs_attention') return ['warn', t`Sync failed`]
   return ['ok', p.last_sync_at ? t`Synced ${ago(p.last_sync_at)}` : t`Connected`]
 }
@@ -45,22 +46,24 @@ export function integrationsBadge(i: Integrations | null): [Conn, string] {
 }
 
 /** Settings → Connected apps: every data / workout provider, connect or manage one. */
-export function IntegrationsSheet({ onClose }: { onClose: () => void }) {
+export function IntegrationsSheet({ onClose, onMembership }: { onClose: () => void; onMembership: () => void }) {
   const { integrations } = useStore()
+  const locked = integrations?.membership_needed === true
   const recoveryData = useFeature('recovery_data')
   const [open, setOpen] = useState<string | null>(null)
   const provider = integrations?.providers.find((p) => p.id === open) ?? null
   // Back returns to the list; Close closes both (one tap back to Settings).
-  if (provider) return <ProviderSheet provider={provider} onClose={onClose} onBack={() => setOpen(null)} />
+  if (provider) return <ProviderSheet provider={provider} locked={locked} onMembership={onMembership} onClose={onClose} onBack={() => setOpen(null)} />
   return (
     <Sheet title={t`Connected apps`} onClose={onClose}>
       {/* What connecting gets them, in two everyday moments (once the data eases workouts on its own). */}
+      {locked && <MembershipNote onMembership={onMembership} />}
       <p className="hint integrations-lead">{recoveryData
         ? t`Slept badly? Today's workout gets lighter. Long run the day before? So does your next leg workout.`
         : t`Connect where your workouts and recovery come from. The coach uses all of them.`}</p>
       <div className="integration-list">
         {(integrations?.providers ?? []).map((p) => {
-          const [conn, text] = providerBadge(p)
+          const [conn, text] = providerBadge(p, locked)
           const soon = p.state === 'coming_soon'
           return (
             <button key={p.id} className={`setting integration${soon ? ' soon' : ''}`} disabled={soon} onClick={() => setOpen(p.id)}>
@@ -80,10 +83,29 @@ export function IntegrationsSheet({ onClose }: { onClose: () => void }) {
   )
 }
 
-function ProviderSheet({ provider, onClose, onBack }: { provider: Integration; onClose: () => void; onBack?: () => void }) {
+function ProviderSheet({ provider, locked, onMembership, onClose, onBack }: {
+  provider: Integration; locked: boolean; onMembership: () => void; onClose: () => void; onBack?: () => void
+}) {
   const connected = provider.state === 'connected' || provider.state === 'needs_attention'
+  if (!connected && locked) {
+    return (
+      <Sheet title={provider.app_name || provider.name} onClose={onClose} onBack={onBack}>
+        <MembershipNote onMembership={onMembership} />
+      </Sheet>
+    )
+  }
   if (!connected) return <ConnectSheet provider={provider} onClose={onClose} onBack={onBack} />
-  return <ConnectedSheet provider={provider} onClose={onClose} onBack={onBack} />
+  return <ConnectedSheet provider={provider} locked={locked} onMembership={onMembership} onClose={onClose} onBack={onBack} />
+}
+
+/** Free (after the trial): syncing is part of a membership, and the way to one. */
+function MembershipNote({ onMembership }: { onMembership: () => void }) {
+  return (
+    <div className="membership-note" data-testid="sync-membership">
+      <p><Trans>Syncing with Garmin and health apps is part of a membership. Your plan and logging stay free.</Trans></p>
+      <button className="btn primary" onClick={onMembership}><Trans>See options</Trans></button>
+    </div>
+  )
 }
 
 /** Connecting a provider: the phone's health permissions, or Garmin's consent page. */
@@ -210,7 +232,9 @@ function PhoneStoreSheet({ provider, onClose, onBack, onConnected }: {
   )
 }
 
-function ConnectedSheet({ provider, onClose, onBack }: { provider: Integration; onClose: () => void; onBack?: () => void }) {
+function ConnectedSheet({ provider, locked = false, onMembership, onClose, onBack }: {
+  provider: Integration; locked?: boolean; onMembership?: () => void; onClose: () => void; onBack?: () => void
+}) {
   const { plan, offline, syncJob, startSync, setIntegrations, toast } = useStore()
   const [confirm, setConfirm] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -246,12 +270,15 @@ function ConnectedSheet({ provider, onClose, onBack }: { provider: Integration; 
               setBusy(false)
             }}>{busy && provider.can_send_workouts ? t`Removing workouts…` : confirm ? t`Disconnect` : t`Disconnect…`}</button>
           )}
-          <button className="btn primary" disabled={syncing || offline} onClick={() => { onClose(); void startSync('sync', plan?.id) }}>
-            {syncing ? t`Syncing…` : t`Sync now`}
-          </button>
+          {!locked && (
+            <button className="btn primary" disabled={syncing || offline} onClick={() => { onClose(); void startSync('sync', plan?.id) }}>
+              {syncing ? t`Syncing…` : t`Sync now`}
+            </button>
+          )}
         </div>
       }
     >
+      {locked && onMembership && <MembershipNote onMembership={onMembership} />}
       <dl className="meta integration-meta">
         <div><dt><Trans>Brings in</Trans></dt><dd>{capabilityLine(provider)}</dd></div>
         <div>
@@ -264,7 +291,7 @@ function ConnectedSheet({ provider, onClose, onBack }: { provider: Integration; 
           <div><dt><Trans>Sends your plan</Trans></dt><dd>{provider.can_send_workouts ? t`Yes` : t`Not on this server`}</dd></div>
         )}
         {/* The server syncs these on its own; a phone store syncs when you tap Sync. */}
-        {provider.connect_method !== 'phone_app' && (
+        {provider.connect_method !== 'phone_app' && !locked && (
           <div>
             <dt><label htmlFor="auto-sync"><Trans>Sync automatically</Trans></label></dt>
             <dd>

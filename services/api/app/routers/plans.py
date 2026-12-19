@@ -8,9 +8,12 @@ from app.auth import get_user_id, plan_not_on_hold
 from app.coach import safety
 from app.coach.schemas import PlanReportOut
 from app.container import get_container
+from app.entitlements import Entitlement as E
+from app.entitlements import free
 from app.models import Plan
 
-router = APIRouter()
+# Free unless a route says otherwise (app.entitlements).
+router = APIRouter(dependencies=[free(E.your_plan)])
 
 
 class SlideRequest(BaseModel):
@@ -33,7 +36,7 @@ def get_plan(plan_id: str, user_id: str = Depends(get_user_id)) -> Plan:
     return plan
 
 
-@router.post("/plans/{plan_id}/slide", response_model=Plan)
+@router.post("/plans/{plan_id}/slide", dependencies=[free(E.your_edits)], response_model=Plan)
 def slide_plan(
     plan_id: str,
     req: SlideRequest,
@@ -110,7 +113,7 @@ class NoveltyOut(BaseModel):
     disliked: str | None = None
 
 
-@router.post("/plans/{plan_id}/novelty/{exercise_id}", response_model=NoveltyOut)
+@router.post("/plans/{plan_id}/novelty/{exercise_id}", dependencies=[free(E.your_edits)], response_model=NoveltyOut)
 def answer_novelty(
     plan_id: str,
     exercise_id: str,
@@ -238,7 +241,7 @@ def swap_options(plan_id: str, session_id: str, prescription_id: str,
     return SwapOptionsOut(options=[_option(e, slot, user) for e in found], none_reason=reason)
 
 
-@router.post(_SWAP_PATH, response_model=SwapOut)
+@router.post(_SWAP_PATH, dependencies=[free(E.your_edits)], response_model=SwapOut)
 def swap_exercise(plan_id: str, session_id: str, prescription_id: str, req: SwapRequest,
                   user_id: str = Depends(get_user_id),
                   _hold: None = Depends(plan_not_on_hold)) -> SwapOut:

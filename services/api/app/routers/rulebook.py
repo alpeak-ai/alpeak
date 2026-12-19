@@ -14,8 +14,11 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from app import rulebook
 from app.auth import get_user_id
+from app.entitlements import Entitlement as E
+from app.entitlements import free
 
-router = APIRouter()
+# Free unless a route says otherwise (app.entitlements).
+router = APIRouter(dependencies=[free(E.your_plan)])
 
 
 @router.get("/rulebook")

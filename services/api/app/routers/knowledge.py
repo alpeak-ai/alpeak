@@ -22,10 +22,13 @@ from pydantic import BaseModel
 
 from app.auth import require_admin
 from app.container import get_container
+from app.entitlements import Entitlement as E
+from app.entitlements import free
 from app.knowledge.periodic import last_synthesis_run, run_periodic_synthesis
 from app.models.knowledge import CurationItem, KnowledgePack, ReviewAction
 
-router = APIRouter()
+# Free unless a route says otherwise (app.entitlements).
+router = APIRouter(dependencies=[free(E.admin)])
 
 
 class SynthesizedPackOut(BaseModel):

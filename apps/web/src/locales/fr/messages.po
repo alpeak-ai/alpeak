@@ -3967,6 +3967,7 @@ msgid "Pause account"
 msgstr "Mettre le compte en pause"
 
 #: src/components/Admin.tsx
+#: src/components/Integrations.tsx
 #: src/components/Membership.tsx
 msgid "Paused"
 msgstr "En pause"
@@ -4497,6 +4498,10 @@ msgstr "Voir chaque séance"
 #: src/components/Coach.tsx
 msgid "See my first workout"
 msgstr "Voir ma première séance"
+
+#: src/components/Integrations.tsx
+msgid "See options"
+msgstr "Voir les offres"
 
 #: src/components/SummitSheet.tsx
 msgid "See the last week"
@@ -5097,6 +5102,10 @@ msgstr "La synchronisation s’arrête, et les séances d’Alpeak sont retirée
 #: src/components/Integrations.tsx
 msgid "Syncing stops. Workouts and history already imported stay."
 msgstr "La synchronisation s’arrête. Les séances et l’historique déjà importés restent."
+
+#: src/components/Integrations.tsx
+msgid "Syncing with Garmin and health apps is part of a membership. Your plan and logging stay free."
+msgstr "La synchronisation avec Garmin et les applications santé fait partie de l’abonnement. Ton entraînement et tes séances notées restent gratuits."
 
 #: src/components/Integrations.tsx
 msgid "Syncing…"

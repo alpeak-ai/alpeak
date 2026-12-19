@@ -9,7 +9,7 @@ import { useFeature } from '../lib/features'
 import { syncQueue } from '../offlineQueue'
 import { Browser } from '@capacitor/browser'
 import { onStoreUpdate } from '../liveUpdate'
-import { isNative } from '../native'
+import { isNative, nativePlatform } from '../native'
 import { useStore } from '../store'
 import type { Activity, AdaptPreview, Plan, PlannedEvent, Session } from '../types'
 import { ActivitySheet, activityMeta, activityTitle, countedFrom, usePlanActivities, viaLine } from './Activities'
@@ -896,7 +896,7 @@ function Attention() {
     items.push(
       <div className="need" key="store-update" data-testid="store-update">
         <Icon name="sync" />
-        <span className="grow"><span className="need-title">{t`A new version of Alpeak is ready`}</span></span>
+        <span className="grow"><span className="need-title">{nativePlatform === 'ios' ? t`A new version of Alpeak is on the App Store` : t`A new version of Alpeak is on Google Play`}</span></span>
         <button className="btn small" onClick={() => { void Browser.open({ url: storeUrl }) }}><Trans>Update</Trans></button>
       </div>,
     )

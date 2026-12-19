@@ -18,7 +18,7 @@ the product contract is in [`DESIGN.md`](DESIGN.md), and how to run the app in
    failure on purpose is marked `logged_errors_expected`.
    **One clock:** the app reads the date and time only through `app.clock` (`today()`,
    `now()`), never `date.today()` or `datetime.now()`. Tests run on a fixed weekday
-   (Wednesday; `TEST_WEEKDAY=mon..sun` picks another) and CI also runs them on the other six
+   (Wednesday; `TEST_WEEKDAY=mon..sun` picks another) and CI also runs the unit tests on the other six
    days, so a test never depends on the day it runs; a weekday that fails is an app bug to
    fix, not a test to bend.
 3. **Secrets:** never read, write, commit, log, or paste `.env`, API keys, or Garmin

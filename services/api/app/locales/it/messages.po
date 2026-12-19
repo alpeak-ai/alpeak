@@ -244,8 +244,8 @@ msgid "December"
 msgstr "dicembre"
 
 #: app/coach/allowance.py
-msgid "Chatting with your coach isn't part of the Free plan. Your plan, workout logging and sync keep working."
-msgstr "La chat con il coach non è inclusa nell’abbonamento gratuito. Programma, allenamenti segnati e sincronizzazione continuano a funzionare."
+msgid "Your coach is part of a membership. Your plan and workout logging keep working."
+msgstr "Il coach fa parte dell’abbonamento. Programma e registrazione degli allenamenti continuano a funzionare."
 
 #: app/coach/allowance.py
 msgid "You've used most of this month's coaching. It renews on {resets}."

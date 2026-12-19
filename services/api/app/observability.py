@@ -17,7 +17,10 @@ uvicorn's error logger goes through the same handler. Its access log is replaced
 with the same request id, and never the query string (it can carry search text).
 
 What never goes in a log line: chat text, model replies, health data, emails, tokens.
-Log ids, counts and outcomes instead.
+Log ids, counts and outcomes instead. As a net under that rule, both formatters pass
+every line through `clean_text` (the same scrub error reports get, app.error_tracking):
+an exception logged with `%s` that quotes an email address or a validated input is
+cleaned before it is written. tests/test_no_private_text_in_logs.py checks the rule.
 """
 
 from __future__ import annotations
@@ -54,6 +57,18 @@ _STANDARD = set(vars(logging.LogRecord("", 0, "", 0, "", None, None))) | {
 }
 
 
+# Pydantic and friends quote the offending value: "input_value='I hurt my knee...'".
+_QUOTED_INPUT = re.compile(r"input_value=(?:'[^']*'|\"[^\"]*\"|\S+)", re.DOTALL)
+_EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
+
+
+def clean_text(text: str, limit: int | None = None) -> str:
+    """Remove email addresses and quoted inputs from a line; cap it at `limit` if given."""
+    text = _QUOTED_INPUT.sub("input_value=[removed]", text)
+    text = _EMAIL.sub("[email]", text)
+    return text if limit is None or len(text) <= limit else text[:limit] + "…"
+
+
 def current_request_id() -> str | None:
     return _request_id.get()
 
@@ -79,7 +94,7 @@ class JsonFormatter(logging.Formatter):
             "ts": datetime.fromtimestamp(record.created, UTC).isoformat(timespec="milliseconds"),
             "level": record.levelname,
             "logger": record.name,
-            "msg": record.getMessage(),
+            "msg": clean_text(record.getMessage()),
         }
         for key in ("request_id", "user_id"):
             value = getattr(record, key, None)
@@ -87,9 +102,10 @@ class JsonFormatter(logging.Formatter):
                 out[key] = value
         for key, value in vars(record).items():
             if key not in _STANDARD and key not in out and key not in ("request_id", "user_id"):
-                out[key] = value if isinstance(value, (str, int, float, bool)) else str(value)
+                out[key] = (value if isinstance(value, (int, float, bool))
+                            else clean_text(str(value)))
         if record.exc_info:
-            out["exc"] = self.formatException(record.exc_info)
+            out["exc"] = clean_text(self.formatException(record.exc_info))
         return json.dumps(out, ensure_ascii=False, default=str)
 
 
@@ -104,7 +120,7 @@ class TextFormatter(logging.Formatter):
         if uid := getattr(record, "user_id", None):
             parts.append(f"user={uid}")
         record.ctx = f" [{' '.join(parts)}]" if parts else ""
-        return super().format(record)
+        return clean_text(super().format(record))
 
 
 class _AppHandler(logging.StreamHandler):

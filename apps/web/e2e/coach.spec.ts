@@ -4,6 +4,8 @@
  *  would hold them, so each line has time to show; nothing is answered in their place. */
 import { coachShowsUp, expect, fillSetupFlow, onboard, skipWelcome, test, type Page } from './fixtures'
 
+import type { Route } from '@playwright/test'
+
 import { API_URL, appNow } from './env'
 
 /** Let POST /chat through to the real API only after `ms`. */
@@ -135,3 +137,26 @@ for (const fr of [false, true]) {
     await expect(page.getByTestId('quick-replies').getByRole('button')).toHaveText([fr ? 'Propose autre chose' : 'Try something else'])
   })
 }
+
+test('the coach comes back by itself once the server answers again', async ({ page }) => {
+  await onboard(page)
+  await coachShowsUp(page)
+  await page.goto('/coach')
+  const box = page.getByLabel('Message')
+  await expect(box).toBeEnabled()
+
+  // The server out of reach: the next call fails, the coach pauses as offline.
+  const unreachable = (route: Route) => route.abort()
+  await page.route(`${API_URL}/**`, unreachable)
+  const backOnScreen = () => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await backOnScreen()
+  await expect(page.getByText('Offline. Coach unavailable.')).toBeVisible()
+  await expect(box).toBeDisabled()
+
+  // Back in reach: the app left open (a phone app kept in memory) clears it on the next
+  // answer, without a restart.
+  await page.unroute(`${API_URL}/**`, unreachable)
+  await backOnScreen()
+  await expect(page.getByText('Offline. Coach unavailable.')).toHaveCount(0)
+  await expect(box).toBeEnabled()
+})

@@ -4,6 +4,7 @@ import {
   getChatMessages,
   getChatProgress,
   getChatStatus,
+  onReachable,
   getIntegrations,
   getOnboarding,
   finishTour,
@@ -76,6 +77,8 @@ function toMsgs(history: ChatMessageOut[]): Msg[] {
     }))
 }
 
+/** How often the app asks again while the server is out of reach. */
+const OFFLINE_RECHECK_MS = 15_000
 const UNDONE_KEY = 'alpeak.undoneCards'
 /** Cards undone on this device, by message id: a reload shows them as undone. */
 export function undoneCards(): Set<string> {
@@ -219,6 +222,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [planLoaded, setPlanLoaded] = useState(false)
   const [report, setReport] = useState<PlanReport | null>(null)
   const [offline, setOffline] = useState(!navigator.onLine)
+  // Offline means the server didn't answer the last call; the next answer clears it.
+  useEffect(() => onReachable((reachable) => setOffline(!reachable)), [])
   const [profile, setProfile] = useState<ProfileOut | null>(null)
   const [readiness, setReadiness] = useState<Record<string, unknown> | null>(null)
   const [chatStatus, setChatStatus] = useState<ChatStatus | null>(null)
@@ -279,12 +284,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     try {
       const plans = await getPlans()
       const latest = plans[plans.length - 1] ?? null
-      setOffline(false)
       setPlan(latest)
       writeCachedPlan(latest)
       return latest
     } catch {
-      setOffline(true)
       return null
     } finally {
       setPlanLoaded(true)
@@ -464,6 +467,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     document.addEventListener('visibilitychange', onVisible)
     return () => document.removeEventListener('visibilitychange', onVisible)
   }, [reloadStatus, watchWeek])
+
+  // While the server is out of reach, ask again now and then: the phone may never say
+  // it's back online (an app left open for hours), and nothing else would clear it.
+  useEffect(() => {
+    if (!offline) return
+    const id = setInterval(() => { void reloadStatus() }, OFFLINE_RECHECK_MS)
+    return () => clearInterval(id)
+  }, [offline, reloadStatus])
 
   // Connectivity: flush queued logs when back online, refresh everything.
   useEffect(() => {

@@ -58,6 +58,16 @@ import { setTestMember, TEST_MEMBER_ENDED, TEST_MEMBER_HEADER, testMemberId } fr
 
 export { API_URL }
 
+const reachListeners = new Set<(reachable: boolean) => void>()
+function reached(reachable: boolean) { reachListeners.forEach((f) => f(reachable)) }
+
+/** Told after every API call whether the server answered: the one place the app learns
+ *  it is offline or back, so no screen keeps an "offline" state after the next answer. */
+export function onReachable(listener: (reachable: boolean) => void): () => void {
+  reachListeners.add(listener)
+  return () => { reachListeners.delete(listener) }
+}
+
 /** Every API call: adds the signed-in account's token when there is one (in token mode
  *  the proxy adds the shared one), and a refused token ends the session so the app asks
  *  to sign in again. A restarting API (a deploy) is ridden out: reads wait for it, writes
@@ -74,7 +84,16 @@ async function apiFetch(input: string, init: RequestInit = {}): Promise<Response
   // A preview's fresh new member (testMember.ts).
   const testMember = testMemberId()
   if (testMember) headers.set(TEST_MEMBER_HEADER, testMember)
-  const res = await retryingFetch(input, { ...init, headers })
+  let res: Response
+  try {
+    res = await retryingFetch(input, { ...init, headers })
+  } catch (e) {
+    // No answer at all (no network, the server out of reach): the app is offline.
+    if (e instanceof TypeError) reached(false)
+    throw e
+  }
+  // Any answer, even an error, means the server is in reach again.
+  reached(true)
   if (res.status === 401 && token) signedOut()
   if (res.status === 403 && testMember && (await testMemberEnded(res))) {
     // It ended (Start over in another tab, or its time ran out): open as a new one.

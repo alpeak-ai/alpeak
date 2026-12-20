@@ -142,6 +142,9 @@ export function Coach({ active = true }: { active?: boolean }) {
   const { line: status, draft } = useCoachStatus(waiting ?? (weekOnly ? 'week' : null))
   const [budgetHit, setBudgetHit] = useState(false)
   const [budgetMsg, setBudgetMsg] = useState('')
+  // The server's status has the last word: once it reads the coach as back (a new month,
+  // a raised allowance), the pause a refused message set ends with it.
+  useEffect(() => { if (chatStatus?.available) setBudgetHit(false) }, [chatStatus])
   const [ruleOpen, setRuleOpen] = useState<ChatReason | null>(null)
   const threadRef = useRef<HTMLDivElement>(null)
   const taRef = useRef<HTMLTextAreaElement>(null)
@@ -292,7 +295,7 @@ export function Coach({ active = true }: { active?: boolean }) {
       }
       if (e instanceof BudgetReachedError || e instanceof CoachOfflineError) {
         if (e instanceof BudgetReachedError) { setBudgetHit(true); setBudgetMsg(e.detail.message ?? '') }
-        else void reloadStatus()
+        void reloadStatus()
         // The coach is paused: the text goes back in the box, for when it's back.
         setMessages((m) => (m.length && m[m.length - 1].role === 'user' && m[m.length - 1].text === text ? m.slice(0, -1) : m))
         setInput(text)
@@ -302,6 +305,8 @@ export function Coach({ active = true }: { active?: boolean }) {
       // a tap to send it again, as messaging apps do. The server's own words ("Try again
       // in a moment") still show; a browser's ("Failed to fetch") never do.
       if (!(e instanceof TypeError)) toast(errMsg(e), 'error')
+      // Ask the server again: in reach, nothing pauses; out of reach, it shows as offline.
+      void reloadStatus()
       setMessages((m) => {
         const k = m.map((x) => x.role === 'user' && x.text === text && !x.id).lastIndexOf(true)
         return k < 0 ? m : m.map((x, j) => (j === k ? { ...x, failed: true } : x))

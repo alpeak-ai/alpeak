@@ -2317,6 +2317,10 @@ msgstr "Allemand"
 msgid "Get a note when your coach changes your week, or when there's something new?"
 msgstr "Tu veux une notification quand ton coach change ta semaine, ou quand il y a du nouveau ?"
 
+#: src/components/You.tsx
+msgid "Get a notification when your coach changes your week or has a question for you, and when Alpeak has a new feature."
+msgstr "Reçois une notification quand ton coach modifie ta semaine ou a une question pour toi, et quand Alpeak a une nouveauté."
+
 #: src/components/LiveWorkout.tsx
 msgid "Get ready"
 msgstr "En place"
@@ -3858,6 +3862,10 @@ msgstr "Rien n’a été partagé. Pour connecter, autorise au moins les séance
 msgid "Notifications"
 msgstr "Notifications"
 
+#: src/components/You.tsx
+msgid "Notifications for Alpeak are off in your phone's settings."
+msgstr "Les notifications d’Alpeak sont désactivées dans les réglages de ton téléphone."
+
 #: src/components/Coach.tsx
 msgid "Noting that"
 msgstr "C’est noté"
@@ -3884,19 +3892,15 @@ msgstr "obliques"
 msgid "of"
 msgstr "sur"
 
-#: src/components/SoundsRow.tsx
-#: src/components/You.tsx
-msgid "Off"
-msgstr "Désactivés"
-
 #: src/components/CalendarAsk.tsx
 msgctxt "calendar planning"
 msgid "Off"
 msgstr "Désactivé"
 
 #: src/components/You.tsx
-msgid "Off in your phone's settings"
-msgstr "Désactivées dans les réglages du téléphone"
+msgctxt "notifications"
+msgid "Off"
+msgstr "Désactivées"
 
 #: src/components/CalendarAsk.tsx
 msgctxt "calendar planning"
@@ -3925,8 +3929,6 @@ msgid "OK"
 msgstr "OK"
 
 #: src/components/CalendarLink.tsx
-#: src/components/SoundsRow.tsx
-#: src/components/You.tsx
 msgid "On"
 msgstr "Activés"
 
@@ -3934,6 +3936,11 @@ msgstr "Activés"
 msgctxt "calendar planning"
 msgid "On"
 msgstr "Activé"
+
+#: src/components/You.tsx
+msgctxt "notifications"
+msgid "On"
+msgstr "Activées"
 
 #: src/components/Plan.tsx
 msgid "On it: your plan updates in a moment."
@@ -5744,6 +5751,10 @@ msgstr "Réessaie plus tard."
 #: src/components/Coach.tsx
 msgid "Try something else"
 msgstr "Propose autre chose"
+
+#: src/components/You.tsx
+msgid "Turn on notifications"
+msgstr "Activer les notifications"
 
 #: src/components/Activities.tsx
 #: src/components/Coach.tsx

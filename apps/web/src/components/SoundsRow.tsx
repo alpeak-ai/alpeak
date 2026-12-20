@@ -10,7 +10,6 @@ export function SoundsRow() {
     <button className="setting" role="switch" aria-checked={on} data-testid="workout-sounds"
       onClick={() => { setSoundOn(!on); setOn(!on) }}>
       <span className="grow">{t`Workout sounds`}</span>
-      <span className="muted">{on ? t`On` : t`Off`}</span>
     </button>
   )
 }

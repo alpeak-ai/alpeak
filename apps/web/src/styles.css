@@ -1709,4 +1709,7 @@ h1, h2, h3 { text-wrap: balance; }
 /* Admin > Versions: outside links as rows, values that aren't numbers in plain weight. */
 .admin-card a.setting { color: inherit; text-decoration: none; }
 .admin-kv dd.admin-plain { font-weight: 400; }
-.admin-versions-summary { margin: 4px 0 8px; }
+.admin-versions-head { margin: 0 0 4px; }
+.admin-version { flex-wrap: wrap; }
+.admin-version small { display: block; }
+.admin-version-todo { flex-basis: 100%; margin: 0; }

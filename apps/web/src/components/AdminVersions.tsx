@@ -1,33 +1,15 @@
 import { useEffect, useState } from 'react'
-import type { MessageDescriptor } from '@lingui/core'
-import { msg, plural, t } from '@lingui/core/macro'
+import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
-import { useLingui } from '@lingui/react'
 import { getAdminVersions } from '../api'
-import type { AdminVersions, AppState } from '../api'
-import { intlLocale } from '../i18n'
+import type { AdminVersions } from '../api'
 import { compareVersions } from '../lib/appUpdate'
-import { Icon } from './ui/Icon'
 
-/** Admin > Versions: what runs where (services/api/app/versions.py). The server's release
- *  and the newest one, the phone builds and the stores, and the apps people really run,
- *  each with what happens to it. */
-
-const STATE: Record<AppState, [string, MessageDescriptor]> = {
-  current: ['ok', msg`On the live version`],
-  updating: ['', msg`Updates when opened`],
-  store: ['warn', msg`Waiting for the store`],
-  blocked: ['error', msg`Can't open until updated`],
-  unknown: ['', msg`Not known`],
-}
+/** Admin > Versions: which release each platform is on (services/api/app/versions.py),
+ *  one row per platform, and the one thing to do when a platform is behind. */
 
 /** A release not live this long after it came out didn't deploy (they go live in minutes). */
 const DEPLOY_MINUTES = 20
-
-/** Store names stay as they are in every language; the website is translated. */
-function appName(platform: string): string {
-  return platform === 'ios' ? 'iPhone' : platform === 'android' ? 'Android' : platform === 'web' ? t`Website` : platform
-}
 
 /** One fetch per screen, shared by the overview row and the screen. */
 export function useAdminVersions(): AdminVersions | null | 'failed' {
@@ -40,162 +22,116 @@ export function useAdminVersions(): AdminVersions | null | 'failed' {
   return v
 }
 
-/** What the overview row says: the live version, or the one thing that needs a look. */
-export function versionsSummary(v: AdminVersions): [string, string] {
-  if (releaseWaiting(v)) return [releaseStuck(v) ? 'error' : '', t`${v.latest_release ?? ""} not live yet`]
-  if (v.apps.some((a) => a.state === 'blocked' || a.state === 'store')) return ['warn', t`Apps wait for the store`]
-  return ['ok', v.server]
-}
-
-function releaseWaiting(v: AdminVersions): boolean {
-  return !!v.latest_release && compareVersions(v.latest_release, v.server) > 0
-}
-
 function minutesSince(iso: string | null): number | null {
   return iso ? Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60_000)) : null
 }
 
-function releaseStuck(v: AdminVersions): boolean {
-  const m = minutesSince(v.latest_release_at)
-  return m != null && m >= DEPLOY_MINUTES
+type Platform = {
+  key: string
+  name: string
+  /** Where the store app stands, under the name. */
+  detail?: string
+  tone: '' | 'ok' | 'warn' | 'error'
+  state: string
+  /** What to do about it, when anything. */
+  todo?: { text: string; href?: string; link?: string }
 }
 
-function releasedAgo(iso: string | null): string {
-  const m = minutesSince(iso)
-  if (m == null) return ''
-  if (m < 60) return plural(m, { one: 'Released # minute ago', other: 'Released # minutes ago' })
-  const h = Math.round(m / 60)
-  if (h < 48) return plural(h, { one: 'Released # hour ago', other: 'Released # hours ago' })
-  return plural(Math.round(h / 24), { one: 'Released # day ago', other: 'Released # days ago' })
+const APP_STORE_CONNECT = 'https://appstoreconnect.apple.com'
+const PLAY_CONSOLE = 'https://play.google.com/console'
+
+/** The rows: the server and website, then each phone app the stores or people tell us of.
+ *  Every row reads the same way: the platform and its versions on the left, its state on
+ *  the right, and what to do under it when anything. */
+export function platforms(v: AdminVersions): Platform[] {
+  const rows: Platform[] = []
+  const latest = v.latest_release ?? ''
+  const waiting = !!latest && compareVersions(latest, v.server) > 0
+  const minutes = minutesSince(v.latest_release_at)
+  const web: Platform = { key: 'web', name: t`Server and website`, detail: t`Live: ${v.server}`, tone: 'ok', state: t`Up to date` }
+  if (waiting && minutes != null && minutes >= DEPLOY_MINUTES) {
+    web.tone = 'error'
+    web.state = t`Deploy failed`
+    web.detail = t`Live: ${v.server} · ${latest} didn't go live`
+    web.todo = { text: t`Coolify's deploy log says why.` }
+  } else if (waiting) {
+    web.tone = ''
+    web.state = t`Updating`
+    web.detail = t`Live: ${v.server} · ${latest} in a few minutes`
+  }
+  rows.push(web)
+
+  // A phone runs the newest screens on the store app it has (a live update), unless its store
+  // app is older than the newest phone build: then it needs that build from the store.
+  const screens = v.live_update ?? v.server
+  const build = v.phone_build ?? ''
+  for (const [platform, name] of [['ios', 'iPhone'], ['android', 'Android']] as const) {
+    if (!v.looked_up && !v.apps.some((a) => a.platform === platform)) continue
+    const storeTodo = platform === 'ios'
+      ? { text: t`Send ${build} to Apple for review.`, href: APP_STORE_CONNECT, link: t`Open App Store Connect` }
+      : { text: t`Publish ${build} on Google Play.`, href: PLAY_CONSOLE, link: t`Open Play Console` }
+    const stuckApps = v.apps.filter((a) => a.platform === platform && (a.state === 'store' || a.state === 'blocked'))
+    const stuck = stuckApps.reduce((n, a) => n + a.people, 0)
+    const oldest = stuckApps.map((a) => a.app_version ?? '').sort(compareVersions)[0] ?? ''
+    const behind = v.looked_up && platform === 'ios' && !!build && (!v.app_store || compareVersions(build, v.app_store) > 0)
+    // Google Play doesn't say which version is public without a key: only the newest build is known.
+    const store = !v.looked_up ? null
+      : platform === 'ios' ? (v.app_store ? t`App Store: ${v.app_store}` : t`Not on the App Store`)
+      : build ? t`Newest build: ${build}` : null
+    const second = behind ? t`Newest build: ${build}`
+      : stuck ? plural(stuck, { one: `# person still on app ${oldest}`, other: `# people still on app ${oldest}` })
+      : t`People get ${screens}`
+    const row: Platform = { key: platform, name, detail: [store, second].filter(Boolean).join(' · '), tone: 'ok', state: t`Up to date` }
+    if (behind || stuck) {
+      row.tone = v.apps.some((a) => a.platform === platform && a.state === 'blocked') ? 'error' : 'warn'
+      row.state = t`Store update needed`
+      row.todo = storeTodo
+    }
+    rows.push(row)
+  }
+  return rows
 }
 
-/** One line: is anyone stuck? */
-function appsSummary(v: AdminVersions): string {
-  const count = (state: AppState) => v.apps.filter((a) => a.state === state).reduce((n, a) => n + a.people, 0)
-  const blocked = count('blocked')
-  const store = count('store')
-  if (blocked) return plural(blocked, { one: "# person can't open the app until they update it from the store.", other: "# people can't open the app until they update it from the store." })
-  if (store) return plural(store, { one: '# person waits for the store update to get the live version.', other: '# people wait for the store update to get the live version.' })
-  return t`Nobody is stuck on an old version.`
-}
+/** The worst tone first: what the overview row and the headline lead with. */
+const RANK = { error: 0, warn: 1, '': 2, ok: 3 } as const
 
-function seenAgo(iso: string): string {
-  const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000)
-  if (days <= 0) return t`last seen today`
-  if (days === 1) return t`last seen yesterday`
-  const day = new Date(iso).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'short' })
-  return t`last seen ${day}`
+/** What the overview row says: the one platform that needs a look, how many things to do,
+ *  or the live version. */
+export function versionsSummary(v: AdminVersions): [string, string] {
+  const rows = [...platforms(v)].sort((a, b) => RANK[a.tone] - RANK[b.tone])
+  const todos = rows.filter((r) => r.todo).length
+  if (todos > 1) return [rows[0].tone, plural(todos, { one: '# thing to do', other: '# things to do' })]
+  return rows[0].tone === 'ok' ? ['ok', v.server] : [rows[0].tone, `${rows[0].name}: ${rows[0].state}`]
 }
 
 export function AdminVersionsCard({ versions }: { versions: AdminVersions | null | 'failed' }) {
-  const { _ } = useLingui()
   if (versions === 'failed') return <p className="hint"><Trans>Couldn't load the versions.</Trans></p>
   if (!versions) return <div className="card skeleton" style={{ height: 160 }} />
-  const v = versions
-  const waiting = releaseWaiting(v)
-  const stuck = waiting && releaseStuck(v)
-  const phoneNewer = v.phone_build && v.app_store && compareVersions(v.phone_build, v.app_store) > 0
+  const rows = platforms(versions)
+  const todos = rows.filter((r) => r.todo).length
   return (
-    <>
-      <section className="card admin-card" data-testid="admin-versions-server">
-        <div className="admin-head"><h3><Trans>Server and website</Trans></h3></div>
-        <dl className="admin-kv">
-          <div><dt><Trans>Live now</Trans></dt><dd className="num">{v.server}</dd></div>
-          {v.latest_release && (
-            <div>
-              <dt><Trans>Newest release</Trans></dt>
-              <dd className="num">
-                {waiting
-                  ? <span className={`badge ${stuck ? 'error' : ''}`}>{t`${v.latest_release}, not live yet`}</span>
-                  : <span className="badge ok">{t`${v.latest_release}, live`}</span>}
-              </dd>
+    <section className="card admin-card" data-testid="admin-versions">
+      <p className="admin-versions-head" data-testid="admin-versions-head"><strong>{todos
+        ? plural(todos, { one: '# thing to do', other: '# things to do' })
+        : t`Nothing to do`}</strong></p>
+      <div className="admin-list">
+        {rows.map((r) => (
+          <div className="admin-row admin-version" key={r.key} data-testid={`admin-version-${r.key}`}>
+            <div className="grow">
+              <div>{r.name}</div>
+              {r.detail && <small className="muted num">{r.detail}</small>}
             </div>
-          )}
-        </dl>
-        {waiting && (
-          <p className="hint">
-            {releasedAgo(v.latest_release_at)}{'. '}
-            {stuck
-              ? <Trans>It should have gone live by now: the deploy failed. Coolify's deploy log says why.</Trans>
-              : <Trans>It goes live by itself within a few minutes.</Trans>}
-          </p>
-        )}
-        {!v.looked_up && <p className="hint"><Trans>This server doesn't look up releases or the stores.</Trans></p>}
-      </section>
-
-      {(v.looked_up || v.apps.some((a) => a.platform !== 'web')) && (
-        <section className="card admin-card" data-testid="admin-versions-phones">
-          <div className="admin-head"><h3><Trans>Phone apps</Trans></h3></div>
-          <dl className="admin-kv">
-            {v.looked_up && (
-              <div>
-                <dt><Trans>On the App Store</Trans></dt>
-                <dd className="num">{v.app_store ?? t`Not on sale yet`}</dd>
-              </div>
+            <span className={`badge num ${r.tone}`}>{r.state}</span>
+            {r.todo && (
+              <p className="admin-version-todo">
+                {r.todo.text}
+                {r.todo.href && <>{' '}<a className="link-btn" href={r.todo.href} target="_blank" rel="noreferrer">{r.todo.link}</a></>}
+              </p>
             )}
-            {v.looked_up && (
-              <div><dt><Trans>On Google Play</Trans></dt><dd className="muted admin-plain"><Trans>Can't check from here</Trans></dd></div>
-            )}
-            {v.phone_build && (
-              <div><dt><Trans>Ready in TestFlight and Play testing</Trans></dt><dd className="num">{v.phone_build}</dd></div>
-            )}
-            {v.live_update && (
-              <div><dt><Trans>Live update, no store needed</Trans></dt><dd className="num">{v.live_update}</dd></div>
-            )}
-            {v.oldest_app && (
-              <div><dt><Trans>Oldest app that still opens</Trans></dt><dd className="num">{v.oldest_app}</dd></div>
-            )}
-          </dl>
-          <p className="hint">
-            {phoneNewer
-              ? <Trans>To get {v.phone_build} into the stores, send it to Apple for review and publish it on Google Play.</Trans>
-              : <Trans>Each phone build goes to TestFlight and Play testing by itself. Releases that only change screens reach phones without the store.</Trans>}
-          </p>
-          <a className="setting" href="https://appstoreconnect.apple.com" target="_blank" rel="noreferrer">
-            <span className="grow"><Trans>Open App Store Connect</Trans></span><Icon name="chevron" size={16} />
-          </a>
-          <a className="setting" href="https://play.google.com/console" target="_blank" rel="noreferrer">
-            <span className="grow"><Trans>Open Play Console</Trans></span><Icon name="chevron" size={16} />
-          </a>
-        </section>
-      )}
-
-      <section className="card admin-card" data-testid="admin-versions-apps">
-        <div className="admin-head"><h3><Trans>What people use</Trans></h3></div>
-        <p className="hint">{t`Apps used in the last ${v.active_days} days, compared with ${v.server}, live now.`}</p>
-        {v.apps.length > 0 && <p className="admin-versions-summary" data-testid="admin-versions-summary"><strong>{appsSummary(v)}</strong></p>}
-        {v.apps.length === 0 ? (
-          <p className="hint"><Trans>No app has said its version yet.</Trans></p>
-        ) : (
-          <div className="admin-list">
-            {v.apps.map((a) => {
-              const [tone, label] = STATE[a.state]
-              const name = appName(a.platform)
-              const people = plural(a.people, { one: '# person', other: '# people' })
-              return (
-                <div className="admin-row" key={`${a.platform}|${a.app_version ?? ''}|${a.bundle_version}`}>
-                  <div className="grow">
-                    <div className="num">{`${name} ${a.bundle_version}`}</div>
-                    <small className="muted">
-                      {a.app_version ? `${t`store app ${a.app_version}`} · ` : ''}
-                      {people} · {seenAgo(a.last_seen)}
-                    </small>
-                  </div>
-                  <span className={`badge ${tone}`}>{_(label)}</span>
-                </div>
-              )
-            })}
           </div>
-        )}
-        {v.apps.some((a) => a.state === 'store') && (
-          <p className="hint">{v.phone_build
-            ? t`Waiting for the store: these apps keep working as they are. They get the live version once ${v.phone_build} is in the stores.`
-            : t`Waiting for the store: these apps keep working as they are. They get the live version once the next phone build is in the stores.`}</p>
-        )}
-        {v.apps.some((a) => a.state === 'blocked') && (
-          <p className="hint"><Trans>Can't open until updated: these apps only show a button to update from the store.</Trans></p>
-        )}
-      </section>
-    </>
+        ))}
+      </div>
+      {!versions.looked_up && <p className="hint"><Trans>This server doesn't look up releases or the stores.</Trans></p>}
+    </section>
   )
 }

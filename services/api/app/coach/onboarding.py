@@ -630,7 +630,7 @@ def equipment_label(repo: Repository, user: UserModel) -> str:
                  if k in ("bands", "bench", "pull-up bar")]
         return (i18n._("Full gym, plus {extra}", extra=_join(extra)) if extra
                 else i18n._("Full gym"))
-    words = [i18n._("dumbbells up to {kg} kg", kg=f"{user.dumbbell_max_kg:g}")
+    words = [i18n._("dumbbells up to {kg} kg", kg=float(user.dumbbell_max_kg))
              if k == "dumbbell" and user.dumbbell_max_kg else i18n._(_KIT_WORDS_RECAP[k])
              for k in user.equipment if k in _KIT_WORDS_RECAP]
     text = _join(words)

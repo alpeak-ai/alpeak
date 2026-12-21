@@ -334,9 +334,9 @@ def forecast_lift(
             "planned sessions); deload weeks hold."), **adjust_facts))
     if loss:
         why.append(_BAND.trace("break", kind="forecast", lift=name, weeks_off=weeks_off,
-                               loss=f"{loss:g}", half_width=f"{half:.1f}"))
+                               loss=float(loss), half_width=round(half, 1)))
     else:
-        why.append(_BAND.trace(kind="forecast", half_width=f"{half:.1f}"))
+        why.append(_BAND.trace(kind="forecast", half_width=round(half, 1)))
     return LiftForecast(
         exercise_id=p.exercise_id, display_name=name, pattern=pattern, reps=reps, rir=rir,
         basis=rate.basis, rate_pct_per_week=round(pct, 2), baseline_e1rm=round(logged, 1),
@@ -555,8 +555,8 @@ def _in_weights(f: LiftForecast, value: float, band: ForecastWeek) -> dict[str, 
     """An e1RM against a week's band, said the way the athlete reads it: the weight for the
     forecast's reps ("about 70 kg × 4 against 72.5-77.5")."""
     actual = weight_for(value, f.reps, f.rir)
-    return {"lift": f.display_name, "reps": f.reps, "actual": f"{round(actual * 2) / 2:g}",
-            "low": f"{band.weight_low:g}", "high": f"{band.weight_high:g}"}
+    return {"lift": f.display_name, "reps": f.reps, "actual": round(actual * 2) / 2,
+            "low": float(band.weight_low), "high": float(band.weight_high)}
 
 
 def _metric(o: Observation) -> str:
@@ -693,7 +693,7 @@ def review(plan: Plan, forecasts: list[LiftForecast], observations: list[Observa
                          "are, with one less set on it while your body catches up.")
         item |= {
             "verdict": verdict, "actual": round(value, 1), "actual_set": top_set,
-            "text": _CHECK.said("review", week=last.index, mid=f"{last.weight_mid:g}",
+            "text": _CHECK.said("review", week=last.index, mid=float(last.weight_mid),
                                 next=nxt, **_in_weights(f, value, last)),
         }
         out.append(item)

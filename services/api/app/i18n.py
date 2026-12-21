@@ -219,12 +219,29 @@ def now_in_current(text: str) -> str:
     return _(source)
 
 
+#: The decimal mark per language, where it isn't a point (52,5 kg in French).
+_DECIMAL_COMMA = frozenset({"fr", "de", "it"})
+
+
+def number(value: float, /) -> str:
+    """A number as the reader writes it, shortest form: 52.5 in English, 52,5 in French,
+    16.0 as 16."""
+    text = f"{value:g}" if isinstance(value, float) else str(value)
+    return text.replace(".", ",") if current() in _DECIMAL_COMMA else text
+
+
+def _fields(values: dict[str, object]) -> dict[str, object]:
+    """Fields as they read in a sentence: a decimal number in the reader's own way."""
+    return {k: number(v) if isinstance(v, float) else v for k, v in values.items()}
+
+
 def pgettext(context: str | None, message: str, /, **values: object) -> str:
     """`message` in the current language. `{name}` fields are filled from `values` after
-    translating, so a translation can move them around."""
+    translating, so a translation can move them around; pass numbers as numbers (a float
+    is written the reader's way, `number`)."""
     found = catalog(current()).get((context, message)) if current() != SOURCE else None
     text = agree(found) if isinstance(found, str) else message
-    return text.format(**values) if values else text
+    return text.format(**_fields(values)) if values else text
 
 
 def _(message: str, /, **values: object) -> str:
@@ -240,7 +257,7 @@ def ngettext(singular: str, plural: str, n: int, /, **values: object) -> str:
         text = agree(found[min(PLURAL_FORM.get(lang, PLURAL_FORM["en"])(n), len(found) - 1)])
     else:
         text = singular if n == 1 else plural
-    return text.format(n=n, **values)
+    return text.format(n=n, **_fields(values))
 
 
 def join_and(items: list[str]) -> str:

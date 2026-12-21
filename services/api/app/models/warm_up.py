@@ -313,4 +313,6 @@ def lighter_sets_why(session: Session, catalog: ExerciseCatalog | None = None) -
 
 
 def _kg(kg: float) -> str:
-    return str(int(kg)) if float(kg).is_integer() else str(kg)
+    from app import i18n
+
+    return i18n.number(float(kg))

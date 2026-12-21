@@ -63,9 +63,9 @@ def effort_words(p: Prescription) -> str | None:
     if p.intensity_type == IntensityType.rir:
         return in_the_tank(p.intensity_value)
     if p.intensity_type == IntensityType.rpe:
-        return _("effort {value} out of 10", value=f"{p.intensity_value:g}")
+        return _("effort {value} out of 10", value=p.intensity_value)
     if p.intensity_type == IntensityType.percent_1rm:
-        return _("{value}% of your best single", value=f"{p.intensity_value:g}")
+        return _("{value}% of your best single", value=p.intensity_value)
     return None
 
 
@@ -131,7 +131,7 @@ def pick_a_weight(p: Prescription) -> str:
     return _("Pick a weight that makes the last reps hard but clean")
 
 
-def _weight(p: Prescription, kg: str, *, known: bool) -> str:
+def _weight(p: Prescription, kg: float, *, known: bool) -> str:
     """The weight in words, said the way it's picked up (blind user review 2026-12-18):
     one dumbbell or kettlebell is "a 14 kg dumbbell" (a goblet squat "per dumbbell" read
     as holding two), a pair is "14 kg per dumbbell", a barbell says the bar counts.
@@ -190,17 +190,17 @@ def cue(p: Prescription) -> str:
                         else _("Hold steady for {time}", time=time))
             return (_("Pick a weight you can keep moving for {time} each side", time=time) if p.per_side
                     else _("Pick a weight you can keep moving for {time}", time=time))
-        kg = f"{p.start_kg:g}"
+        kg = p.start_kg
         return (_("Start at {kg} kg for {time} each side", kg=kg, time=time) if p.per_side
                 else _("Start at {kg} kg for {time}", kg=kg, time=time))
     if p.start_kg is not None:
-        start = _weight(p, f"{p.start_kg:g}", known=True)
+        start = _weight(p, p.start_kg, known=True)
         return " · ".join(x for x in (start, effort) if x)
     if is_bodyweight(p):
         return " · ".join(x for x in (_("Bodyweight"), effort) if x)
     guess = p.guess_kg
     if guess is not None:
         # Nothing known yet: a first guess to try, never "Start at" (load.first_guess.v2).
-        start = _weight(p, f"{guess:g}", known=False)
+        start = _weight(p, guess, known=False)
         return " · ".join(x for x in (start, effort) if x)
     return pick_a_weight(p)

@@ -58,6 +58,8 @@ def _fill(template: str, facts: dict[str, Any]) -> str | None:
 
 
 _REPS = re.compile(r"^(\d+(?:\.\d+)?) reps?$")
+#: A decimal number saved as text (a weight in a trace saved as "52.5").
+_DECIMAL = re.compile(r"^\d+\.\d+$")
 _DAYS = re.compile(r"^[A-Z][a-z]+day(, [A-Z][a-z]+day)*( and [A-Z][a-z]+day)?$")
 
 
@@ -76,6 +78,8 @@ def _fact(value: Any) -> Any:
         return value
     if value in PRACTICES:
         return i18n._(PRACTICES[value])
+    if _DECIMAL.match(value):
+        return i18n.number(float(value))
     if m := _REPS.match(value):
         n = float(m.group(1))
         return i18n.ngettext("{reps} rep", "{reps} reps", int(n) if n.is_integer() else 2, reps=m.group(1))
@@ -98,7 +102,8 @@ def why_text(w: Why) -> str:
         names = [n for n in names if n in templates]
     else:
         # Saved before the variant was kept: the one whose English is the saved text.
-        names = [n for n, t in templates.items() if _fill(t, w.facts) == w.text]
+        with i18n.use(i18n.SOURCE):  # the saved text is English
+            names = [n for n, t in templates.items() if _fill(t, w.facts) == w.text]
     if not names:
         return w.text
     template = templates[names[0]]

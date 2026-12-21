@@ -621,7 +621,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
   /** The title opens the whole workout. */
   const title = (
     <button className="live-title" onClick={() => setOverview(true)} aria-label={t`Whole workout`} data-testid="live-overview-open">
-      <span className="live-name">{focusLabel(session.focus)}</span>
+      <span className="live-title-name">{focusLabel(session.focus)}</span>
       <span className="live-sub"><span className="live-clock">{elapsed}</span><Icon name="chevron" size={14} /></span>
     </button>
   )
@@ -665,7 +665,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
       <div className="live-screen warm" role="dialog" aria-modal="true" aria-label={t`Warm-up`} data-testid="live-warm-up">
         <div className="live-top">
           <button className="live-round" aria-label={t`Close`} onClick={onClose}><Icon name="close" /></button>
-          <span className="live-title"><span className="live-name">{t`Warm-up`}</span><span className="live-sub"><span className="live-clock">{elapsed}</span></span></span>
+          <span className="live-title"><span className="live-title-name">{t`Warm-up`}</span><span className="live-sub"><span className="live-clock">{elapsed}</span></span></span>
           <span className="live-round placeholder" />
         </div>
         <div className="live-body" key={`warm-${warm}`}>
@@ -721,7 +721,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
       <div className="live-screen" role="dialog" aria-modal="true" aria-label={t`Workout done`} data-testid="live-summary">
         <div className="live-top">
           <button className="live-round" aria-label={t`Back`} onClick={() => run('resume')}><Icon name="back" /></button>
-          <span className="live-title"><span className="live-name">{focusLabel(session.focus)}</span></span>
+          <span className="live-title"><span className="live-title-name">{focusLabel(session.focus)}</span></span>
           <span className="live-round placeholder" />
         </div>
         <div className="live-body">

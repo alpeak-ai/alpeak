@@ -26,8 +26,7 @@ from .harness import Scenario
 def _ctx(s: Scenario, plan: dict, words: str = ""):
     c = s.container
     user = c.repo.get_user_model(SINGLE_USER_ID)
-    return user, tailoring.context(c.repo, c.catalog, c.memory, user, "main",
-                                   plan["id"], words)
+    return user, tailoring.context(c.repo, c.catalog, c.memory, user, "main", plan["id"])
 
 
 def _first(s: Scenario, plan: dict) -> dict:

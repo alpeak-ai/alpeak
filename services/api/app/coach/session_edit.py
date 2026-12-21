@@ -111,14 +111,14 @@ class Screen:
     region_muscles: set[str] = field(default_factory=set)
     region_patterns: set[MovementPattern] = field(default_factory=set)
     regions: tuple[str, ...] = ()
-    #: The athlete's own recent words (lowercased): an exercise two rungs up is fine when
-    #: they asked for it by name.
-    asked: str = ""
+    #: The exercises the athlete asked for by name (as the coach put them in the change,
+    #: normalised): one two rungs up is their call, and so is the dose they gave.
+    asked: frozenset[str] = frozenset()
 
     @classmethod
     def for_user(
         cls, user: UserModel | None, *, injuries: tuple[str, ...] = (), inputs=None,
-        equipment: list[str] | None = None, asked: str = "",
+        equipment: list[str] | None = None, asked: list[str] | tuple[str, ...] = (),
     ) -> Screen:
         equip = equipment if equipment is not None else (user.equipment if user else None)
         if equip:
@@ -133,7 +133,7 @@ class Screen:
             region_muscles={m for r in regions for m in safety.REGION_MUSCLES[r]},
             region_patterns={p for r in regions for p in safety.REGION_PATTERNS.get(r, set())},
             regions=regions,
-            asked=capability._norm_words(asked) if asked else "",
+            asked=frozenset(_named(a) for a in asked if a.strip()),
         )
 
     def why_not(self, ex: Exercise) -> str | None:
@@ -178,16 +178,15 @@ class Screen:
 
 
     def athlete_asked_for(self, ex: Exercise) -> bool:
-        """The athlete named this exercise (or its rung) in their own recent words."""
+        """The athlete asked for this exercise (or its rung) by name."""
         if not self.asked:
             return False
-        phrases = {capability._norm_words(ex.name).strip()}
+        names = {_named(ex.name)}
         p = capability.place(ex)
         if p is not None:
-            phrases.add(capability._norm_words(p.rung_name).strip())
-            phrases.update(capability._norm_words(a).strip()
-                           for a in (p.family.aliases or {}).get(p.rung, ()))
-        return any(ph and f" {ph} " in self.asked for ph in phrases)
+            names.add(_named(p.rung_name))
+            names.update(_named(a) for a in (p.family.aliases or {}).get(p.rung, ()))
+        return bool(names & self.asked)
 
     def capability_block(self, ex: Exercise) -> str | None:
         """The capability-ladder rule (DESIGN.md §5): at or below their rung is fine, one
@@ -251,7 +250,6 @@ _REF_NOISE = {
 def _ref_words(text: str) -> set[str]:
     """Name words of an id or name the coach wrote: lowercased, split on anything that
     isn't a letter, weekday/filler/short tokens dropped, a plural 's' folded."""
-    import re
 
     out = set()
     for w in re.split(r"[^a-z]+", (text or "").lower()):
@@ -801,7 +799,7 @@ def _guessed_level_dose(p: Prescription, catalog: ExerciseCatalog, screen: Scree
     """Bodyweight work on a ladder where the athlete's level is still a guess gets reps
     anyone at that rung can reach, as in a new plan (dose.guessed_level.v1), whoever wrote
     the numbers: neither the coach nor the plan knows yet what they can do there."""
-    if p.rep_low is None or p.work_seconds is not None or _reps_asked(screen.asked, p):
+    if p.rep_low is None or p.work_seconds is not None or _named(p.display_name) in screen.asked:
         return
     ex = catalog.get(p.exercise_id)
     if ex is None or ex.equipment != "body only" or not screen.constraints.guessed(ex):
@@ -818,18 +816,9 @@ def _guessed_level_dose(p: Prescription, catalog: ExerciseCatalog, screen: Scree
     )
 
 
-def _reps_asked(words: str, p: Prescription) -> bool:
-    """The athlete's own words give a number of reps for this exercise ("15 push-ups",
-    "planks for 10 reps"): that number is theirs to choose."""
-    if not words:
-        return False
-    names = {w for w in re.findall(r"[a-z]{3,}", p.display_name.lower())}
-    stems = {n[:4] for n in names} | {"rep"}
-    for m in re.finditer(r"\d+", words):
-        after = re.findall(r"[a-z]+", words[m.end():m.end() + 40])[:4]
-        if any(w[:4] in stems or w.startswith("rep") for w in after):
-            return True
-    return False
+def _named(name: str) -> str:
+    """An exercise name compared as the athlete or the catalog writes it."""
+    return capability._norm_words(name).strip()
 
 
 def _gives_dose(spec: ExerciseSpec) -> bool:

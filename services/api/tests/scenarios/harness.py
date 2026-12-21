@@ -33,13 +33,6 @@ from app.models import (
 
 from .history import GeneratedHistory
 
-# Whole phrases asking to send workouts to a watch, for the confirmation checks
-# (`tools.athlete_confirmed(..., phrases=True)`): "push day" or "watch a video" are not.
-WATCH_PHRASES = [
-    "garmin", "my watch", "the watch", "to watch", "on watch", "sync", "send it",
-    "send them", "send to", "send my", "send the", "push it", "push them", "push to",
-    "push my", "push the", "calendar",
-]
 SOURCE = "health_connect"  # the phone app's health store the history comes through
 
 if TYPE_CHECKING:
@@ -277,8 +270,7 @@ class Scenario:
         self.container.repo.save_user_model(user)
         return said.reply
 
-    def coach_tool(self, name: str, args: dict, *, athlete_words: str = "",
-                   message: str = "", coach_words: str = "") -> dict:
+    def coach_tool(self, name: str, args: dict, *, message: str = "") -> dict:
         """Run one chat tool exactly as the coach's tool loop does when the model calls it
         (`tools.execute_tool` over the real container). The model's *choice* of tool and
         arguments is LLM behaviour (live eval layer); what the tool then does is not."""
@@ -290,9 +282,7 @@ class Scenario:
             repo=c.repo, catalog=c.catalog, memory=c.memory, user_id=SINGLE_USER_ID,
             conversation_id="main",
             plan_provider=lambda: _latest_plan(c.repo, SINGLE_USER_ID),
-            athlete_words=athlete_words, message=message,
-            coach_words=coach_words,
-            awaited=tools.take_open_questions(c.repo, SINGLE_USER_ID),
+            message=message,
         )
         return tools.execute_tool(name, args, ctx)
 

@@ -381,7 +381,7 @@ def test_a_guessed_level_keeps_reachable_reps_when_the_coach_raises_them(scenari
     assert all(p["rep_low"] <= GUESSED_MAX_REP_LOW for p in raised), out
     assert any("isn't known yet" in d for d in out["dropped"]), out
     word = push["display_name"].split()[0].lower()
-    out = s.coach_tool("propose_plan_change", op, athlete_words=f"I want 12 to 15 {word}s",
+    out = s.coach_tool("propose_plan_change", {**op, "asked_for": [push["display_name"]]},
                        message=f"I want 12 to 15 {word}s")
     (raised,) = [p for o in out["ops"] for p in o["new_prescriptions"] or []
                  if p["id"] == push["id"]]

@@ -1381,18 +1381,8 @@ class Orchestrator:
         with timing.step("context"):
             bundle = self.memory.assemble_context(conversation_id, user_id, plan)
         health_note = red_flags.prompt_note(user)
-        # What the athlete asked for in their own words lately (this message and their last
-        # few): an exercise two capability rungs up passes only when they named it.
-        mine = [m.content for m in bundle.recent_turns if m.role == ChatRole.user][-3:]
-        ctx.athlete_words = " ".join([*mine, message])
         ctx.message = message
         ctx.flags = tuple(flags)  # the turn's reading (or its keyword backup)
-        theirs = [m.content for m in bundle.recent_turns if m.role == ChatRole.assistant]
-        ctx.coach_words = theirs[-1] if theirs else ""
-        # A question the server had the coach ask last turn is answered by this message
-        # or not at all.
-        ctx.awaited = chat_tools.take_open_questions(self.repo, user_id)
-        user.awaiting_confirmation = {}
         system = self._stable_prefix(user, bundle)
         state = athlete_state.build(self.repo, self.catalog, user, plan)
         msgs = self._working_messages(
@@ -1674,7 +1664,7 @@ class Orchestrator:
             "state, their usual workout length or the research argues against a change, say "
             "so in one line and offer the easier option. Clearing a protected area, sending "
             "to the watch and correcting older or watch-recorded workouts wait for their own "
-            "yes when a tool answers needs_confirmation.\n"
+            "yes when a tool answers needs_confirmation: pass their words as `said`.\n"
             "7. Respect who they are. Their NEVER list is a hard exclusion, never offered "
             "even as an alternative; disliked exercises stay out unless asked for; preferred "
             "equipment comes first (a preference is not a never). Pick exercises at or below "

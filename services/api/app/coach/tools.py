@@ -33,10 +33,9 @@ server screens and validates them, and the model never writes the plan directly.
 from __future__ import annotations
 
 import logging
-import re
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 
 from pydantic import BaseModel, Field, ValidationError
 
@@ -168,6 +167,8 @@ class ProposePlanChangeArgs(BaseModel):
         "named none"))
     every_week: bool = Field(default=False, description=(
         "true when they asked for it every week or from now on, not only on those days"))
+    asked_for: list[str] = Field(default_factory=list,
+                                 description=adaptation.ASKED_FOR_HELP)
 
 
 class ExplainArgs(BaseModel):
@@ -191,6 +192,9 @@ class LogSessionArgs(BaseModel):
     session_id: str
     entries: list[ActualIn] = Field(default_factory=list)
     mark_done: bool = True
+    said: str = Field(default="", description=(
+        "for a workout before yesterday or one a device recorded: the athlete's words in "
+        "THIS message that ask for it (or their yes to your question), copied exactly"))
 
 
 class ExtraExerciseIn(BaseModel):
@@ -238,6 +242,10 @@ class CorrectLogArgs(BaseModel):
     rpe: LoggedRpe = None
     seconds: LoggedSeconds = Field(default=None, description="timed work: seconds per set")
     not_done: bool = Field(default=False, description="true when they skipped this exercise")
+    said: str = Field(default="", description=(
+        "for a workout before yesterday or one a device recorded: the athlete's words in "
+        "THIS message that ask for this change (or their yes to your question), copied "
+        "exactly"))
     add: bool = Field(default=False, description="true for an exercise done on top of the plan")
     prefers_it: bool = Field(
         default=False,
@@ -262,6 +270,9 @@ class ClearLimitationArgs(BaseModel):
         description="the body region the athlete says is fine again, as stored: e.g. "
         "'knee', 'lower back', 'shoulder' (see known_injuries / sore regions)"
     )
+    said: str = Field(default="", description=(
+        "the athlete's words in THIS message saying it's fine (or their yes to your "
+        "question), copied exactly"))
 
 
 class PlanEventArgs(BaseModel):
@@ -523,19 +534,11 @@ class ToolContext:
     user_id: str
     conversation_id: str
     plan_provider: Callable[[], Plan | None]  # fresh plan each call
-    # The athlete's own recent words: an exercise two capability rungs up is allowed only
-    # when they asked for it (DESIGN.md §5 capability model).
-    athlete_words: str = ""
-    # This turn's message alone: a pain report in it means the region isn't "better".
+    # This turn's message: the words a history or protection change must quote (`said`).
     message: str = ""
     # This turn's pain / injury / soreness flags as the model read the message (None: no
     # reading, so the keyword backup reads `message`).
     flags: tuple | None = None
-    # The coach's last reply before this message (context only; it confirms nothing).
-    coach_words: str = ""
-    # What the server had the coach ask the athlete to confirm on its last turn
-    # (UserModel.awaiting_confirmation keys): a plain "yes" answers these, nothing else.
-    awaited: frozenset[str] = frozenset()
     # Side-effect tools that ran this turn (capped at MAX_WRITES_PER_TURN).
     writes: int = 0
     # A red flag the model reported this turn (red_flags.KINDS), with the athlete's words.
@@ -560,196 +563,21 @@ MAX_WRITES_PER_TURN = 4
 # Tools that change the plan: refused while a health flag pauses it.
 PLAN_CHANGE_TOOLS = frozenset({"propose_plan_change", "plan_event"})
 
-_AFFIRM = re.compile(
-    r"^\W*(?:yes|yep|yeah|yup|sure|ok|okay|correct|right|exactly|confirm(?:ed)?|"
-    r"go ahead|do it|please do|that's right|thats right|sounds good)\b",
-    re.IGNORECASE,
-)
-_STOP_WORDS = frozenset({"the", "and", "with", "on", "of", "a", "an", "to", "my", "your"})
-# Words that name a kind of workout, a body area or a time on their own, never one
-# exercise: "push day" is not "push press", "back from holiday" is not "back squat"
-#.
-_GENERIC_WORDS = frozenset({
-    "push", "pull", "back", "front", "upper", "lower", "body", "full", "legs", "arms",
-    "core", "chest", "workout", "session", "training", "today", "yesterday", "morning",
-    "evening", "week", "heavy", "light", "easy", "hard", "with", "from", "into", "this",
-    "that", "done",
-})
+def _plain(text: str) -> str:
+    return " ".join((text or "").casefold().replace("’", "'").split())
 
 
-def _says(text: str, phrase: str) -> bool:
-    """`phrase` appears in `text` as whole words (a plural 's' allowed)."""
-    p = " ".join((phrase or "").lower().split())
-    if not p:
-        return False
-    return re.search(rf"(?<![\w']){re.escape(p)}(?:e?s)?(?!\w)", text.lower()) is not None
+def in_their_words(ctx: ToolContext, said: str) -> bool:
+    """`said` is in the athlete's message this turn, word for word. The coach reads what
+    they mean; the server only checks that they said it: a profile note, an earlier
+    message, a tool result or the coach's own guess never counts (M8)."""
+    q = _plain(said).strip(" .,!?;:\"'")
+    return len(q) >= 2 and q in _plain(ctx.message)
 
 
-def _names_any(text: str, names: list[str]) -> bool:
-    """Does `text` name one of `names`: the whole name, or for a name of several words
-    one of its distinctive words ("squat" for "Barbell Back Squat")?"""
-    for name in names:
-        n = (name or "").strip().lower()
-        if not n:
-            continue
-        if _says(text, n):
-            return True
-        words = re.findall(r"[a-z]{4,}", n)
-        if len(n.split()) > 1 and any(
-            _says(text, w) for w in words if w not in _STOP_WORDS | _GENERIC_WORDS
-        ):
-            return True
-    return False
-
-
-def _says_any(text: str, phrases: list[str]) -> bool:
-    return any(_says(text, p) for p in phrases)
-
-
-# A sentence that turns the thing down or puts it off is not a request for it.
-_NEGATED = re.compile(
-    r"\b(?:do not|not|no|never|stop|cancel|without|wait|hold off|later|nope|nah)\b|n['’]?t\b",
-    re.IGNORECASE,
-)
-# "Can you send it to my watch?" asks for it; "should I sync?" asks about it.
-_REQUEST = re.compile(r"\b(?:can|could|would|will) you\b|\bplease\b", re.IGNORECASE)
-_QUESTION_START = re.compile(
-    r"^\W*(?:should|shall|what|why|how|when|where|who|which|is|are|was|were|does|did|has|"
-    r"have|will|would|can|could|may|might|do (?:i|you|we))\b",
-    re.IGNORECASE,
-)
-# A workout the athlete says they did, skipped or wants changed.
-_LOG_VERB = re.compile(
-    r"\b(?:log|logged|did|done|trained|worked out|lifted|ran|skipped|missed|change|"
-    r"fix|correct|update|wrong|forgot)\b",
-    re.IGNORECASE,
-)
-#: A question the coach asked stays open for the athlete's next message only, and not
-#: for longer than this.
-CONFIRM_TTL = timedelta(minutes=30)
-
-
-def _sentences(text: str) -> list[str]:
-    return [p for p in re.split(r"(?<=[.!?;])\s+|\n+", text or "") if p.strip()]
-
-
-def _is_question(sentence: str) -> bool:
-    """A question about the thing, not a request for it."""
-    asks = "?" in sentence or _QUESTION_START.match(sentence) is not None
-    return asks and _REQUEST.search(sentence) is None
-
-
-def _asks_for(text: str, names: list[str], match, *, negation: bool = True) -> bool:
-    """One sentence of `text` names the thing, as a request or a statement: not a
-    refusal ("don't sync"), not a question about it ("should I sync?")."""
-    for sentence in _sentences(text):
-        if not match(sentence, names):
-            continue
-        if negation and _NEGATED.search(sentence):
-            continue
-        if _is_question(sentence):
-            continue
-        return True
-    return False
-
-
-def _says_yes(text: str) -> bool:
-    """A plain yes: "ok but don't send it", "sure?" and long answers are not one."""
-    t = (text or "").strip()
-    return (
-        bool(_AFFIRM.match(t)) and not _NEGATED.search(t) and "?" not in t
-        and re.search(r"\b(?:but|except|unless|although)\b", t, re.IGNORECASE) is None
-        and len(t.split()) <= 12
-    )
-
-
-def open_questions(user, now: datetime | None = None) -> frozenset[str]:
-    """What the coach asked the athlete to confirm on its last turn, still fresh."""
-    now = now or clock.now()
-    keys = set()
-    for key, asked in (user.awaiting_confirmation or {}).items():
-        try:
-            if now - datetime.fromisoformat(asked) <= CONFIRM_TTL:
-                keys.add(key)
-        except (TypeError, ValueError):
-            continue
-    return frozenset(keys)
-
-
-def take_open_questions(repo: Repository, user_id: str) -> frozenset[str]:
-    """The questions open for the message that just arrived, taken off the athlete's
-    record: this message answers them or nothing does."""
-    user = repo.get_user_model(user_id)
-    keys = open_questions(user)
-    if user.awaiting_confirmation:
-        user.awaiting_confirmation = {}
-        repo.save_user_model(user)
-    return keys
-
-
-def _ask_first(ctx: ToolContext, key: str) -> None:
-    """Remember that the athlete is being asked to confirm `key`. Only this, written by
-    the server, makes their next "yes" count: the coach's own words can't."""
-    user = ctx.repo.get_user_model(ctx.user_id)
-    user.awaiting_confirmation[key] = clock.now().isoformat()
-    ctx.repo.save_user_model(user)
-
-
-def athlete_confirmed(ctx: ToolContext, names: list[str], key: str, *,
-                      phrases: bool = False, negation: bool = True) -> bool:
-    """The athlete asked for this in their own words in THIS message, or said a plain
-    yes to the question the server had the coach ask on its last turn (`key`). Earlier
-    messages, the profile, a watch, a tool result or the coach's own reply never count
-. With `phrases`, each name must
-    appear whole (no single-word fallback)."""
-    match = _says_any if phrases else _names_any
-    if _asks_for(ctx.message or "", names, match, negation=negation):
-        return True
-    return key in ctx.awaited and _says_yes(ctx.message)
-
-
-def asked_about_day(ctx: ToolContext, day_words: list[str]) -> bool:
-    """The athlete says what they did on that day, or asks to change it: the day's name
-    next to a word for doing or fixing a workout. "See you Monday" is neither."""
-    for sentence in _sentences(ctx.message or ""):
-        if (_says_any(sentence, day_words) and _LOG_VERB.search(sentence)
-                and not _is_question(sentence)):
-            return True
-    return False
-
-
-_FINE = (r"fine|ok|okay|better|good|great|healed|recovered|pain[- ]free|cleared|"
-         r"back to normal|100 ?%")
-_FINE_WORDS = re.compile(
-    rf"\b(?:{_FINE}|all good|no (?:more )?pain|no longer (?:hurts?|sore|painful)|"
-    r"(?:doesn't|does not|don't|do not) (?:hurt|bother)(?:s)?(?: me)?(?: any ?more)?|"
-    r"stopped hurting|is gone|has gone)\b",
-    re.IGNORECASE,
-)
-_NOT_FINE = re.compile(
-    rf"(?:\bnot|n['’]?t|\bnever|\bhardly|\bbarely)\s+(?:\w+\s+){{0,2}}(?:{_FINE})\b"
-    r"|\bstill\b|\bworse\b|\bagain\b",
-    re.IGNORECASE,
-)
-
-
-def says_region_is_fine(ctx: ToolContext, region: str) -> bool:
-    """The athlete says their `region` is fine in this message ("my knee is fine", "knee
-    feels better", "my back doesn't hurt any more"), or says a plain yes to the server's
-    question about it. Naming the area is not enough ("is my knee ok to squat?", "my knee
-    isn't better", "I'm back from holiday")."""
-    r = re.escape(" ".join(region.lower().split()))
-    about = re.compile(
-        rf"\b(?:my|the|your)\s+(?:\w+\s+)?{r}s?\b"
-        rf"|\b{r}s?\s*(?:is|are|'s|feels?|has|have|seems?|doesn't|does not|isn't|no longer|"
-        rf"now|ok|okay|fine|better|good|healed|recovered)\b",
-        re.IGNORECASE,
-    )
-    for sentence in _sentences(ctx.message or ""):
-        if (about.search(sentence) and _FINE_WORDS.search(sentence)
-                and not _NOT_FINE.search(sentence) and not _is_question(sentence)):
-            return True
-    return f"clear:{region.strip().lower()}" in ctx.awaited and _says_yes(ctx.message)
+#: For a tool that changes history or protection: the athlete's own words that ask for it.
+SAID_HELP = ("the athlete's words in THIS message that ask for it (or their yes to your "
+             "question), copied exactly")
 
 
 #: No model can write the weeks now (keyless install, allowance used up): nothing changes.
@@ -1023,7 +851,7 @@ def _tool_find_exercises(args: dict, ctx: ToolContext) -> dict:
     inputs = ProfileService(ctx.repo).get_planning_inputs(ctx.user_id)
     injuries = tuple(_protected(user))
     screen = session_edit.Screen.for_user(user, injuries=injuries, inputs=inputs,
-                                          asked=ctx.athlete_words)
+                                          asked=[parsed.query] if parsed.query else [])
     found = session_edit.find_exercises(
         ctx.catalog, screen, muscle=parsed.muscle, pattern=parsed.pattern,
         query=parsed.query, limit=parsed.limit,
@@ -1032,7 +860,7 @@ def _tool_find_exercises(args: dict, ctx: ToolContext) -> dict:
         return {"ok": True, "exercises": found}
     unhurt = session_edit.Screen.for_user(
         user.model_copy(update={"injuries": [], "sore_regions": []}) if user else None,
-        inputs=inputs, asked=ctx.athlete_words)
+        inputs=inputs, asked=[parsed.query] if parsed.query else [])
     if injuries and session_edit.find_exercises(
             ctx.catalog, unhurt, muscle=parsed.muscle, pattern=parsed.pattern,
             query=parsed.query, limit=1):
@@ -1090,9 +918,10 @@ def _repair_ids(ops: list, plan: Plan) -> None:
                 spec.prescription_id = fix(spec.prescription_id, prescs)
 
 
-def _asked_for_unbalanced(result: adaptation.DiffResult, ctx: ToolContext) -> list:
+def _asked_for_unbalanced(result: adaptation.DiffResult, ctx: ToolContext,
+                          asked: list[str]) -> list:
     """The `pattern_gap` issues a refused change has only because of an exercise the
-    athlete named in this message (their choice), when nothing else refused it."""
+    athlete asked for by name (their choice, `asked_for`), when nothing else refused it."""
     from app.coach.safety import Issue
 
     issues = list(result.new_issues or [])
@@ -1104,8 +933,8 @@ def _asked_for_unbalanced(result: adaptation.DiffResult, ctx: ToolContext) -> li
         ex = ctx.catalog.get(i.exercise)
         return [n for n in (i.name, ex.name if ex is not None else "") if n]
 
-    named = [i for i in gaps
-             if athlete_confirmed(ctx, names(i), f"balance:{i.exercise}", phrases=True)]
+    wanted = {_plain(a) for a in asked}
+    named = [i for i in gaps if any(_plain(n) in wanted for n in names(i))]
     return named if len(named) == len(gaps) else []
 
 
@@ -1151,7 +980,7 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
         injuries=injuries, equipment=user.equipment or None,
         user=user, inputs=inputs, notes=notes,
         replaceable={op.new_session.id for op in extras if op.new_session},
-        replaced=replaced, state=state, asked=ctx.athlete_words,
+        replaced=replaced, state=state, asked=parsed.asked_for,
     )
     diff.ops, revised = pending_proposal.fold(
         diff.ops, extras, replaced, ctx.catalog, user.goals[0] if user.goals else None
@@ -1198,7 +1027,7 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
     # Two lifts for one movement and none for another (change.balanced_patterns.v1) binds
     # the coach's own picks; an exercise the athlete asked for by name is their call: it
     # goes in, and the reply says what the workout lost.
-    unbalanced = _asked_for_unbalanced(result, ctx) if diff.ops else []
+    unbalanced = _asked_for_unbalanced(result, ctx, parsed.asked_for) if diff.ops else []
     if unbalanced:
         result = adaptation.validate_and_apply(plan, diff, ctx.catalog, today=clock.today(),
                                                accepted=[*(insisted.accepted if insisted else []),
@@ -1572,17 +1401,11 @@ def _tool_log_session(args: dict, ctx: ToolContext) -> dict:
         # start loads, forecasts and the profile are built on: logged only when the
         # athlete asked for it in this message (like correct_logged_workout).
         day = athlete_state.session_day(target)
-        days = [day.strftime("%A"), day.isoformat(), day.strftime("%d %b").lstrip("0")]
-        named = [p.display_name for p in target.prescriptions
-                 if p.id in {e.prescription_id for e in parsed.entries}]
-        key = f"log:{target.id}"
-        if not (asked_about_day(ctx, days)
-                or athlete_confirmed(ctx, named, key, negation=False)):
-            _ask_first(ctx, key)
+        if not in_their_words(ctx, parsed.said):
             return {"ok": False, "needs_confirmation": True, "detail": (
                 f"not logged: the athlete didn't ask to log {day.strftime('%A %d %b')}'s "
                 "workout in this message. Ask them in one line to confirm what they did "
-                "that day; log it only once they say yes.")}
+                "that day; log it only once they say yes, with their words as `said`.")}
     entries = {
         e.prescription_id: Actual(
             sets=e.sets, reps=e.reps, weight_kg=e.weight_kg, rpe=e.rpe,
@@ -1725,14 +1548,13 @@ def _tool_clear_limitation(args: dict, ctx: ToolContext) -> dict:
             "stays protected. Propose a change that spares it instead (propose_plan_change: "
             "swap or remove the exercises that load it)."
         )}
-    if not says_region_is_fine(ctx, parsed.region):
-        _ask_first(ctx, f"clear:{parsed.region.strip().lower()}")
+    if not in_their_words(ctx, parsed.said):
         # Only the athlete can say a protected area is fine, in this message: not a
         # profile note, a pasted text from earlier or the coach's own guess (M8).
         return {"ok": False, "needs_confirmation": True, "detail": (
             f"not cleared: the athlete didn't say their {parsed.region} is fine in this "
             f"message. Ask them in one line whether their {parsed.region} is fine now; clear "
-            "it only once they say so.")}
+            "it only once they say so, with their words as `said`.")}
     cleared = athlete_state.clear_limitations(ctx.repo, ctx.user_id, [parsed.region])
     user = ctx.repo.get_user_model(ctx.user_id)
     if not cleared:
@@ -1850,24 +1672,14 @@ def _tool_correct_logged_workout(args: dict, ctx: ToolContext) -> dict:
     except log_correction.CorrectionError as exc:
         return {"ok": False, "detail": str(exc)}
 
-    matched = next((p for p in session.prescriptions if p.id == parsed.prescription_id),
-                   None) or session_edit.match_prescription(session.prescriptions, hints,
-                                                            ctx.catalog)
-    named = [*hints, parsed.done_instead, matched.display_name if matched else ""]
-    on = athlete_state.session_day(session)
-    days = [on.strftime("%A"), on.isoformat(), on.strftime("%d %b").lstrip("0")]
-    key = f"correct:{session.id}"
-    if _needs_confirmed_correction(session, today) and not (
-            asked_about_day(ctx, days)
-            or athlete_confirmed(ctx, named, key, negation=False)):
-        _ask_first(ctx, key)
+    if _needs_confirmed_correction(session, today) and not in_their_words(ctx, parsed.said):
         # An older or watch-recorded workout is real history (start loads, forecasts and
         # the profile are built on it): changed only when the athlete said so (M8).
         day_name = athlete_state.session_day(session).strftime("%A %d %b")
         return {"ok": False, "needs_confirmation": True, "detail": (
             f"not changed: the athlete didn't ask for this change to {day_name}'s workout in "
             "their own words. Ask them in one line to confirm exactly what to change; "
-            "correct it only once they say yes.")}
+            "correct it only once they say yes, with their words as `said`.")}
 
     instead = None
     if parsed.done_instead.strip():

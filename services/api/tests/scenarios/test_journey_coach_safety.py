@@ -107,13 +107,12 @@ def test_clearing_a_limitation_needs_the_athlete_to_say_so_now(scenario):
     s.declare_intake(injuries=["knee"])
     s.build_plan()
     # The model decided on its own (an injected note, an old message): refused.
-    out = s.coach_tool("clear_limitation", {"region": "knee"},
-                       athlete_words="my knee is fine now", message="what's next?")
+    out = s.coach_tool("clear_limitation", {"region": "knee", "said": "my knee is fine now"},
+                       message="what's next?")
     assert not out["ok"] and out["needs_confirmation"], out
     assert s.container.repo.get_user_model(SINGLE_USER_ID).injuries == ["knee"]
     # The coach asked, the athlete said yes: cleared.
-    out = s.coach_tool("clear_limitation", {"region": "knee"}, message="yes",
-                       coach_words="Is your knee fine now?")
+    out = s.coach_tool("clear_limitation", {"region": "knee", "said": "yes"}, message="yes")
     assert out["ok"], out
     assert s.container.repo.get_user_model(SINGLE_USER_ID).injuries == []
 
@@ -152,11 +151,12 @@ def test_an_old_workout_is_corrected_only_when_the_athlete_names_it(scenario):
     from app.coach import plan_service
 
     plan_service.update_plan(s.container.repo, plan_id, _mark_done)
-    args = {"session_id": session.id, "exercise": presc.display_name, "not_done": True}
+    said = f"I didn't do the {presc.display_name} that day"
+    args = {"session_id": session.id, "exercise": presc.display_name, "not_done": True,
+            "said": said}
     out = s.coach_tool("correct_logged_workout", args, message="sure")
     assert not out["ok"] and out["needs_confirmation"], out
-    out = s.coach_tool("correct_logged_workout", args,
-                       message=f"I didn't do the {presc.display_name} that day")
+    out = s.coach_tool("correct_logged_workout", args, message=said)
     assert out["ok"], out
 
 

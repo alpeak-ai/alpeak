@@ -43,7 +43,7 @@ def _move_tomorrow(s: Scenario, session_id: str, *, locale: str = "fr") -> dict:
     with i18n.use(locale):
         return s.coach_tool("propose_plan_change", {"ops": [
             {"action": "move", "session_id": session_id, "day": "tomorrow"}]},
-            message=ASKED, athlete_words=ASKED)
+            message=ASKED)
 
 
 def _athlete_sees(out: dict, locale: str = "fr") -> str:
@@ -320,7 +320,7 @@ def test_the_athlete_keeps_the_day_asked_for_anyway(scenario):
     with i18n.use("fr"):
         out = s.coach_tool("propose_plan_change", {"anyway": True, "ops": [
             {"action": "move", "session_id": today_id, "day": "tomorrow"}]},
-            message=insist, athlete_words=insist)
+            message=insist)
 
     assert out["applicable"], (out.get("new_issues"), out["ops"])
     moves = {op["session_id"]: date.fromisoformat(op["new_date"]) for op in out["ops"]
@@ -348,5 +348,5 @@ def test_anyway_never_overrides_more_than_one_move(scenario):
         out = s.coach_tool("propose_plan_change", {"anyway": True, "ops": [
             {"action": "move", "session_id": today_id, "day": "tomorrow"},
             {"action": "skip_session", "session_id": today_id}]},
-            message=ASKED, athlete_words=ASKED)
+            message=ASKED)
     assert not out.get("accepted")

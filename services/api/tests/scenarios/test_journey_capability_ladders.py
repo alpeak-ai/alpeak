@@ -67,10 +67,11 @@ def test_two_rungs_up_only_when_they_ask_and_never_three(scenario):
     session = s.sessions(plan)[0]
 
     def add(name: str, words: str = "") -> dict:
+        # The coach says which exercises they asked for by name (`asked_for`).
         return s.coach_tool("propose_plan_change", {"ops": [{
             "action": "add_exercise", "session_id": session["id"],
             "exercises": [{"exercise": name, "sets": 3, "rep_low": 3, "rep_high": 5}],
-        }]}, athlete_words=words)
+        }], "asked_for": [name] if words else []}, message=words)
 
     out = add("Muscle Up")
     assert not out["applicable"] or "Muscle Up" not in str(out["ops"])

@@ -488,6 +488,7 @@ h1, h2, h3 { text-wrap: balance; }
 .info-btn.on, .info-btn:active { color: var(--fg); background: var(--surface-2); }
 .provenance { flex-basis: 100%; margin: 2px 0 0; font-size: 0.9062rem; line-height: 1.45; color: var(--muted); }
 .sheet-body .provenance { margin-top: 4px; }
+.sheet-body > .settings-group { margin-top: 20px; }
 .tag-list { display: flex; flex-wrap: wrap; gap: 6px; min-height: 34px; align-items: center; }
 .tag-chip { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 4px 0 12px; border-radius: 16px; background: var(--surface-2); font-size: 0.9688rem; font-weight: 550; }
 .tag-chip button { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: var(--muted); }

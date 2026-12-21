@@ -5,8 +5,9 @@
  *  useful moment (CalendarAsk on Today), and from then on reads the next three weeks each
  *  time it opens or comes back on screen, turns the events into plain blocks on the phone
  *  (lib/calendarBlocks.ts: when and what kind, never titles) and sends those. Taking the
- *  permission away in the phone's settings turns it off: the next time the app opens, the
- *  server is told to drop what it had. There's no other switch. */
+ *  permission away in the phone's settings, or the switch in Settings › Plan around my
+ *  calendar, turns it off: the server is told to drop what it had. That sheet also leaves
+ *  out calendars the person doesn't want counted (shared or family ones), on this phone. */
 import { Calendar } from '@capacitor/calendar'
 import { dropCalendarBlocks, myFeatures, sendCalendarBlocks, type CalendarReacted } from './api'
 import { DAYS_AHEAD, toBlocks } from './lib/calendarBlocks'
@@ -20,6 +21,10 @@ export type CalendarPermission = 'granted' | 'denied' | 'prompt' | 'unavailable'
 const ASKED_KEY = 'alpeak.calendarAsked'
 /** Blocks were sent from this phone (so losing the permission drops them on the server). */
 const SENT_KEY = 'alpeak.calendarSent'
+/** Switched off in the app (the phone still allows it). */
+const OFF_KEY = 'alpeak.calendarOff'
+/** Ids of the phone's calendars left out, as JSON. */
+const SKIP_KEY = 'alpeak.calendarSkip'
 /** Not more often than this: opening the app twice in a minute reads the calendar once. */
 const MIN_GAP_MS = 10 * 60 * 1000
 
@@ -51,6 +56,41 @@ export async function calendarPermission(): Promise<CalendarPermission> {
   }
 }
 
+export function calendarOn(): boolean {
+  return read(OFF_KEY) === null
+}
+
+export function setCalendarOn(on: boolean): void {
+  write(OFF_KEY, on ? null : '1')
+}
+
+export function skippedCalendars(): string[] {
+  try { return JSON.parse(read(SKIP_KEY) ?? '[]') as string[] } catch { return [] }
+}
+
+export function setSkippedCalendars(ids: string[]): void {
+  write(SKIP_KEY, ids.length ? JSON.stringify(ids) : null)
+}
+
+export interface PhoneCalendar { id: string; name: string; account?: string }
+
+/** The phone's calendars, by name. Android names a Google account's main calendar after
+ *  the account (its address), and others after what they are, so `account` is shown only
+ *  when it tells two apart. */
+export async function phoneCalendars(): Promise<PhoneCalendar[]> {
+  try {
+    const { calendars } = await Calendar.listCalendars()
+    return calendars
+      .map((c) => {
+        const name = c.displayName || c.name
+        return { id: c.id, name, account: c.name.includes('@') && c.name !== name && !/calendar\.google\.com$/.test(c.name) ? c.name : undefined }
+      })
+      .sort((a, b) => a.name.localeCompare(b.name))
+  } catch {
+    return []
+  }
+}
+
 export function calendarAsked(): boolean {
   return read(ASKED_KEY) !== null
 }
@@ -79,7 +119,7 @@ export function syncCalendar({ force = false }: { force?: boolean } = {}): Promi
     try {
       if (!(await calendarOffered())) return null
       const permission = await calendarPermission()
-      if (permission !== 'granted') {
+      if (permission !== 'granted' || !calendarOn()) {
         if (read(SENT_KEY) !== null) {
           await dropCalendarBlocks()
           write(SENT_KEY, null)
@@ -90,7 +130,7 @@ export function syncCalendar({ force = false }: { force?: boolean } = {}): Promi
       const { events } = await Calendar.findEvents({
         startDate: now.getTime(), endDate: now.getTime() + DAYS_AHEAD * 24 * 3600 * 1000,
       })
-      const reacted = await sendCalendarBlocks(toBlocks(events, now))
+      const reacted = await sendCalendarBlocks(toBlocks(events, now, new Set(skippedCalendars())))
       write(SENT_KEY, '1')
       lastSync = Date.now()
       return reacted

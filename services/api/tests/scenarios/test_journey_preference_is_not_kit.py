@@ -17,6 +17,7 @@ from __future__ import annotations
 
 from app.coach import confirm_questions
 from app.coach.conversation_analyzer import MessageAnalysis, PotentialTrait
+from app.coach.heard import Heard
 from app.coach.profile import ProfileService
 from app.coach.profile_refiner import ProfileRefiner
 from app.models import SINGLE_USER_ID, ProfileTrait, TraitSource, TraitStatus, utcnow
@@ -47,7 +48,8 @@ def test_a_stated_preference_is_kept_and_not_asked_as_kit(scenario):
     s: Scenario = scenario("upper_body_gym_goer")
     s.declare_intake(equipment=["barbell", "dumbbell", "machine", "cable"])
 
-    _refiner(s).refine_from_turn(_reading(), MESSAGE, SINGLE_USER_ID)
+    heard = [Heard(kind="like", quote=MESSAGE, equipment="dumbbells over barbells")]
+    _refiner(s).refine_from_turn(_reading(), MESSAGE, SINGLE_USER_ID, said=heard)
 
     profile = s.profile()
     assert profile["to_confirm"] == [], profile["to_confirm"]
@@ -62,8 +64,8 @@ def test_a_stated_preference_is_kept_and_not_asked_as_kit(scenario):
 
 
 def test_the_model_reading_alone_is_enough(scenario):
-    """Wording the code doesn't parse ("dumbbells feel way better than a barbell"): the
-    analyzer's preferred_equipment still keeps the gear it named out of the kit."""
+    """The analyzer's preferred_equipment alone ("dumbbells feel way better than a
+    barbell") keeps the gear it named out of the kit."""
     s: Scenario = scenario("upper_body_gym_goer")
     said = "dumbbells feel way better than a barbell for me"
 

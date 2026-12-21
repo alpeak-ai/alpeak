@@ -14,7 +14,6 @@ The LLM proposes (via conversation_analyzer); this module disposes (validates an
 
 from __future__ import annotations
 
-import re
 from typing import TYPE_CHECKING, ClassVar
 
 from app.coach import chat_traits
@@ -24,7 +23,6 @@ from app.models import (
     TraitStatus,
     canonical_trait,
     concrete_steerable_value,
-    equipment_kinds,
     is_confirmable_key,
     is_inferred_unconfirmed,
     needs_confirmation,
@@ -138,105 +136,31 @@ class ConversationTraitMapper:
         )
 
 
-_PREFER = re.compile(
-    r"\b(?:prefer(?:s|red|ring)?|rather use|would rather|'d rather|’d rather)\s+(?P<rest>[^.!?\n]+)",
-    re.IGNORECASE,
-)
-
-
 def _canonical_key(key: str) -> str:
     canon = canonical_trait(key, None)
     return canon[0] if canon is not None else key
 
 
-def states_equipment_preference(analysis: MessageAnalysis, message: str) -> bool:
-    """Whether this turn ranks equipment ("I prefer dumbbells over barbells"), as parsed in
-    code or as the analyzer read it: such a turn says nothing about what the athlete has."""
-    if message and stated_equipment_preference(message):
+def liked_equipment(said) -> list[str]:
+    """The equipment kinds the athlete says they prefer, as the model read it (`heard` like
+    items with equipment): "I prefer dumbbells or machines over barbells" ->
+    ["dumbbell", "machine"]."""
+    out: list[str] = []
+    for h in said:
+        if h.kind == "like" and h.equipment:
+            out += [k for k in preferred_equipment_kinds(h.equipment) if k not in out]
+    return out
+
+
+def states_equipment_preference(analysis: MessageAnalysis, said=()) -> bool:
+    """Whether this turn ranks equipment ("I prefer dumbbells over barbells"), as the
+    reading heard it: such a turn says nothing about what the athlete has."""
+    if liked_equipment(said):
         return True
     return any(
         _canonical_key(t.key) == "preferred_equipment" and t.value
         for t in analysis.potential_traits
     )
-
-
-def stated_equipment_preference(message: str) -> list[str]:
-    """The equipment kinds a message says the athlete prefers, or []: "I prefer dumbbells
-    or machines over barbells" -> ["dumbbell", "machine"]. "I'd prefer not to use
-    machines" states no preference."""
-    for m in _PREFER.finditer(message):
-        rest = m.group("rest").strip()
-        if re.match(r"(?:not|no|to avoid)\b", rest, re.IGNORECASE):
-            continue
-        kinds = preferred_equipment_kinds(rest)
-        if kinds:
-            return kinds
-    return []
-
-
-# "Never" in so many words: an instruction to the coach, not a habit ("I never skip leg day",
-# "I've never done deadlifts" and "I prefer dumbbells over barbells" set nothing).
-_NEVER_PATTERNS = (
-    # "no barbells ever", "no burpees, ever"
-    re.compile(r"\bno\s+(?P<x>[a-z][\w\s'-]{1,40}?)[,\s]+ever\b", re.IGNORECASE),
-    # "never give me burpees", "never program barbell work again", "never want to do dips"
-    re.compile(
-        r"\bnever\s+(?:again\s+)?(?:(?:want|wanna|going)\s+(?:to\s+)?(?:do|use|see)\s+"
-        r"|give me\s+|program\s+|put\s+|include\s+|add\s+|make me do\s+|schedule\s+)"
-        r"(?P<x>[^.!?\n]+)",
-        re.IGNORECASE,
-    ),
-    # "don't ever give me burpees", "do not ever program dips"
-    re.compile(
-        r"\b(?:don'?t|do not|don’t)\s+ever\s+(?:give me|program|put|include|add|make me do|"
-        r"schedule|use)\s+(?P<x>[^.!?\n]+)",
-        re.IGNORECASE,
-    ),
-)
-_NEVER_TAIL = re.compile(
-    r"\s+(?:again|ever|in my plan|in the plan|into my plan|for me|please|because|since|as|"
-    r"they|it|i\b).*$|\s*[,;:(—–-]\s.*$",
-    re.IGNORECASE,
-)
-_LEADING = re.compile(r"^(?:any|a|an|the|me|my|more|of|those|these|exercises? like)\s+",
-                      re.IGNORECASE)
-_GENERIC = frozenset({"exercise", "exercises", "workout", "workouts", "that", "this", "it",
-                      "them", "those", "anything", "something", "stuff", "work"})
-
-
-def _names_an_exercise(phrase: str) -> bool:
-    from app.data.exercise_db import get_catalog
-    from app.models.structured_profile import never_match
-
-    return any(never_match(ex.name, [phrase]) for ex in get_catalog().all())
-
-
-def stated_never(message: str) -> tuple[list[str], list[str]]:
-    """What a message puts on the never-lists, in so many words: (equipment kinds, exercise
-    phrases). "No barbells ever" -> (["barbell"], []); "never give me burpees" ->
-    ([], ["burpees"]). A preference or a habit sets nothing."""
-    kinds: list[str] = []
-    exercises: list[str] = []
-    for n, pattern in enumerate(_NEVER_PATTERNS):
-        for m in pattern.finditer(message):
-            phrase = _NEVER_TAIL.sub("", m.group("x").strip()).strip(" .,!?")
-            while (cut := _LEADING.sub("", phrase)) != phrase:
-                phrase = cut
-            if not phrase:
-                continue
-            gear = equipment_kinds(phrase)
-            if gear:
-                kinds.extend(g for g in gear if g not in kinds)
-                continue
-            parts = [p.strip() for p in re.split(r"\s*(?:,|\bor\b|\band\b|/)\s*", phrase)]
-            for p in parts:
-                if not p or p.lower() in _GENERIC or len(p) > 40 or p in exercises:
-                    continue
-                # "No X ever" is loose ("no rest days ever"): only a real movement counts.
-                if n == 0 and not _names_an_exercise(p):
-                    continue
-                exercises.append(p)
-    return kinds, exercises
 
 
 # ---------------------------------------------------------------------------
@@ -269,6 +193,7 @@ class ProfileRefiner:
         analysis: MessageAnalysis,
         user_id: str = SINGLE_USER_ID,
         message: str = "",
+        said=(),
     ) -> list[ProfileTrait]:
         """Refine the profile from a conversation analysis.
         
@@ -280,7 +205,7 @@ class ProfileRefiner:
             List of traits that were added or updated
         """
         updated_traits = []
-        states_preference = states_equipment_preference(analysis, message)
+        states_preference = states_equipment_preference(analysis, said)
 
         # Map potential traits from analysis
         for potential in analysis.potential_traits:
@@ -305,29 +230,23 @@ class ProfileRefiner:
 
     def refine_from_turn(
         self, analysis: MessageAnalysis, message: str, user_id: str = SINGLE_USER_ID,
+        said=(),
     ) -> list[ProfileTrait]:
-        """Everything one chat turn teaches the profile: the analyzer's reading, then what
-        the athlete stated outright (declared, wins over the reading)."""
+        """Everything one chat turn teaches the profile: the analyzer's traits, then what
+        the athlete stated about themselves as it heard them (declared, wins)."""
         return [
-            *self.refine_from_analysis(analysis, user_id, message=message),
-            *self.record_stated_preferences(message, user_id),
+            *self.refine_from_analysis(analysis, user_id, message=message, said=said),
+            *self.record_heard(said, message, user_id),
         ]
 
-    def record_stated_preferences(
-        self,
-        message: str,
-        user_id: str = SINGLE_USER_ID,
-    ) -> list[ProfileTrait]:
-        """Durable preferences the athlete states in so many words, saved as declared
-        traits without waiting on the analyzer model (which may file "I prefer dumbbells
-        or machines over barbells" as free-text `preferences` or as equipment they have).
-
-        Today: equipment ("I prefer dumbbells or machines over barbells" ->
-        preferred_equipment = [dumbbell, machine]), which the planner and the coach's
-        exercise search pick first."""
-        saved = self._record_never(message, user_id)
-        saved += self._record_capabilities(message, user_id)
-        kinds = stated_equipment_preference(message)
+    def record_heard(self, said, message: str,
+                     user_id: str = SINGLE_USER_ID) -> list[ProfileTrait]:
+        """Durable preferences the athlete stated, as the model heard them (quote-checked
+        `said`), saved as declared traits: the equipment they prefer ("I prefer dumbbells
+        or machines over barbells", which the planner and the exercise search pick first)
+        and what they can do ("I can do 10 pull-ups")."""
+        saved = self._record_capabilities(said, message, user_id)
+        kinds = liked_equipment(said)
         if not kinds:
             return saved
         trait = ProfileTrait(
@@ -345,13 +264,13 @@ class ProfileRefiner:
         applied = self._apply_trait(trait, user_id)
         return [*saved, applied] if applied else saved
 
-    def _record_capabilities(self, message: str, user_id: str) -> list[ProfileTrait]:
+    def _record_capabilities(self, said, message: str, user_id: str) -> list[ProfileTrait]:
         """"I can do 10 pull-ups" / "I can't do a pull-up yet": the athlete's rung in that
         capability family, declared, merged per family with what they said before
         (DESIGN.md §5 capability model). It wins over the measured rung."""
         from app.coach import capability
 
-        stated = capability.stated_capabilities(message)
+        stated = capability.stated_capabilities(said)
         if not stated:
             return []
         existing = self.profile_service.get_trait(capability.DECLARED_KEY, user_id)
@@ -378,17 +297,11 @@ class ProfileRefiner:
         )
         return [self.profile_service.repo.save_trait(trait)]
 
-    def _record_never(self, message: str, user_id: str) -> list[ProfileTrait]:
-        """Add what the athlete said never to do or use to the never-lists, in the exact
-        phrasings parsed here."""
-        return self.record_never_items(*stated_never(message), message, user_id)
-
     def record_never_items(self, kinds: list[str], exercises: list[str], message: str,
                            user_id: str = SINGLE_USER_ID) -> list[ProfileTrait]:
         """Add equipment kinds and exercise phrases to the never-lists (declared, merged
         with what is already there). Only the profile screen takes items off. Called with
-        the exact phrasings parsed in code and with the model's reading of the message
-        (app/coach/heard.py)."""
+        the model's reading of the message (app/coach/heard.py)."""
         out: list[ProfileTrait] = []
         for key, values in ((NEVER_EQUIPMENT_KEY, kinds), (NEVER_EXERCISES_KEY, exercises)):
             if not values:

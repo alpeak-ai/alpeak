@@ -13,6 +13,7 @@ from app.coach import coach_notes, onboarding, plan_brief, reply_guard, setup_tu
 from app.coach.heard import Heard
 from app.coach.intake import (
     IntakeTurn,
+    IntakeUpdates,
     apply_updates,
     dumbbell_kg,
     equipment_kinds,
@@ -150,9 +151,8 @@ def test_the_intake_reading_carries_what_they_said():
 
 
 def test_training_seated_is_kept_and_planned_seated():
-    assert setup_turn.seated("I use a wheelchair")
-    assert setup_turn.seated("I can't stand for long, I train seated")
-    assert not setup_turn.seated("I sit at a desk all day")
+    assert setup_turn.seated(IntakeTurn(updates=IntakeUpdates(seated=True)))
+    assert not setup_turn.seated(IntakeTurn())
     user = UserModel(user_id=SINGLE_USER_ID)
     assert setup_turn.keep_seated(user) and not setup_turn.keep_seated(user)
     assert [n.text for n in user.coach_notes] == [setup_turn.SEATED_NOTE]

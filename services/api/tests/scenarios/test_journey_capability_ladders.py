@@ -93,8 +93,11 @@ def test_what_they_say_wins_and_push_low_means_no_stretch(scenario):
         "unknown_families"]["value"]
 
     # The coach asked how many pull-ups they can do; the answer is recorded as theirs.
-    s.container.orchestrator.profile_refiner.record_stated_preferences(
-        "I can do 10 pull-ups, my door frame has a bar")
+    from app.coach.heard import Heard
+
+    said = "I can do 10 pull-ups, my door frame has a bar"
+    s.container.orchestrator.profile_refiner.record_heard(
+        [Heard(kind="can_do", quote=said, exercise="pull-ups", reps=10)], said)
     rungs = s.profile()["structured"]["capabilities"]["rungs"]["value"]
     assert rungs["vertical_pull"]["source"] == "declared"
     assert rungs["vertical_pull"]["rung_name"] == "pull-up"

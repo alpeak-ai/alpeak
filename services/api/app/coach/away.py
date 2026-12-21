@@ -37,35 +37,16 @@ KITS: dict[str, tuple[str, ...]] = {
                  "pull-up bar"),
 }
 
-#: Words the coach (or a typed answer) may use for each kit.
-_KIT_WORDS: dict[str, tuple[str, ...]] = {
-    "nothing": ("nothing", "none", "no equipment", "bodyweight", "body weight", "body only",
-                "rien", "sans matériel", "poids du corps",
-                "nichts", "ohne ausrüstung", "ohne geräte", "eigengewicht", "körpergewicht",
-                "niente", "senza attrezzi", "senza attrezzatura", "corpo libero"),
-    "dumbbells": ("dumbbell", "haltère", "haltere", "hantel", "manubri"),
-    "bands": ("band", "élastique", "elastique", "elastic"),
-    "hotel_gym": ("hotel", "hôtel"),
-    "kettlebell": ("kettlebell",),
-    "full_gym": ("gym", "salle", "fitnessstudio", "palestra"),
-}
-
-
 def equipment_for(kit: str | list[str] | None) -> list[str]:
-    """Equipment kinds for a kit name ('nothing', 'hotel_gym'), a list of kinds, or words
-    ('a pair of dumbbells'). Unknown words mean body weight only: the safe guess."""
+    """Equipment kinds for a kit name ('nothing', 'hotel_gym') or a list of kinds. Anything
+    else means body weight only: the safe guess."""
     if isinstance(kit, list):
         kinds = [k for k in (str(x).strip().lower() for x in kit) if k]
         named = [k for k in kinds if k in KITS]
         out = [e for k in named for e in KITS[k]] + [k for k in kinds if k not in KITS]
         return sorted(set(out)) or [BODY_ONLY]
     text = (kit or "").strip().lower()
-    if text in KITS:
-        return list(KITS[text])
-    for key in ("hotel_gym", "nothing", "dumbbells", "bands", "kettlebell", "full_gym"):
-        if any(w in text for w in _KIT_WORDS[key]):
-            return list(KITS[key])
-    return [BODY_ONLY]
+    return list(KITS.get(text, (BODY_ONLY,)))
 
 
 #: What the athlete can tap when they didn't say what they'll have (kit, label).

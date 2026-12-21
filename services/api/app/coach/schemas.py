@@ -209,6 +209,9 @@ class LoggedActualIn(ActualIn):
     #: Liked doing it, or not (None: not said). Joins the exercises they like or avoid
     #: (app/coach/exercise_taste.py).
     liked: bool | None = None
+    #: Done on top of the plan (the live workout's "Add an exercise"): `prescription_id` is
+    #: the app's own key for it and `exercise_id` the exercise; it joins the workout.
+    added: bool = False
 
 
 class LogSessionRequest(BaseModel):

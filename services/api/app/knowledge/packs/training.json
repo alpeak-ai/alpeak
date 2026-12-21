@@ -580,6 +580,7 @@
         "rules": [
           "volume.weekly_floor.v1",
           "safety.volume_ceiling.v1",
+          "selection.more_after.v1",
           "selection.trunk_every_full_day.v1",
           "selection.undertrained_lead.v1"
         ]

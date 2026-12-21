@@ -16,7 +16,17 @@ from __future__ import annotations
 from datetime import UTC, datetime
 
 from app import clock
-from app.models import Actual, Exercise, Plan, Prescription, Session, SessionStatus, utcnow
+from app.models import (
+    Actual,
+    Exercise,
+    IntensityType,
+    Plan,
+    Prescription,
+    ProgressionRule,
+    Session,
+    SessionStatus,
+    utcnow,
+)
 
 
 class LogError(ValueError):
@@ -74,6 +84,7 @@ def log_session(
     mark_done: bool = True,
     warm_up: str | None = None,
     done_instead: dict[str, Exercise] | None = None,
+    added: dict[str, Exercise] | None = None,
 ) -> Session:
     """Attach performed `Actual`s to prescriptions in a session.
 
@@ -84,12 +95,23 @@ def log_session(
 
     `done_instead` maps prescription_id → the exercise really done in that slot, when it
     wasn't the planned one (the log screen's "did another exercise"): see `name_done`.
+
+    `added` maps the app's own key of an exercise done on top of the plan (the live
+    workout's "Add an exercise" once the workout is done) → that exercise: it joins the
+    session (`add_on_top`) with its entry as its numbers; `entries` is re-keyed to the new
+    slot's id, so what reads it next (the profile) finds the slot.
     """
     session = find_session(plan, session_id)
     if session is None:
         raise LogError(f"session {session_id!r} not in plan {plan.id!r}")
 
     by_id = {p.id: p for p in session.prescriptions}
+    for key, ex in (added or {}).items():
+        actual = entries.pop(key, None)
+        presc = add_on_top(session, ex, [actual] if actual else [])
+        by_id[presc.id] = presc
+        if actual is not None:
+            entries[presc.id] = actual
     unknown = (set(entries) | set(done_instead or {})) - set(by_id)
     if unknown:
         raise LogError(f"prescriptions not in session: {sorted(unknown)}")
@@ -157,6 +179,22 @@ def manual_edits(session: Session) -> int:
     return manual_actuals(session) + sum(1 for p in session.prescriptions if corrected(p))
 
 
+def add_on_top(session: Session, ex: Exercise, actuals: list[Actual]) -> Prescription:
+    """An exercise done on top of the plan joins the session (`added_in_log`), shaped by
+    what was done: its sets, its reps or seconds. Deleting the log takes it out again."""
+    first = actuals[0] if actuals else None
+    presc = Prescription(
+        exercise_id=ex.id, display_name=ex.name,
+        sets=max(1, sum(a.sets or 1 for a in actuals)) if actuals else 3,
+        rep_low=first.reps if first else None, rep_high=first.reps if first else None,
+        work_seconds=first.duration_seconds if first else None,
+        intensity_type=IntensityType.none, progression=ProgressionRule.none,
+        per_side=ex.unilateral, added_in_log=True,
+    )
+    session.prescriptions.append(presc)
+    return presc
+
+
 def correct_logged_exercise(
     plan: Plan,
     session_id: str,
@@ -196,14 +234,7 @@ def correct_logged_exercise(
     if prescription_id is None:
         if done_instead is None:
             raise LogError("give the prescription_id of the exercise to correct")
-        first = actuals[0] if actuals else None
-        presc = Prescription(
-            exercise_id=done_instead.id, display_name=done_instead.name,
-            sets=sum(a.sets or 1 for a in actuals) if actuals else 3,
-            rep_low=first.reps if first else None, rep_high=first.reps if first else None,
-            added_in_log=True,
-        )
-        session.prescriptions.append(presc)
+        presc = add_on_top(session, done_instead, actuals or [])
     else:
         presc = next((p for p in session.prescriptions if p.id == prescription_id), None)
         if presc is None:

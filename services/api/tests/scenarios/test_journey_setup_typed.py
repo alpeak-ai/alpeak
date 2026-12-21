@@ -123,7 +123,7 @@ def test_training_seated_gets_an_honest_line_not_a_promise(scenario):
     s: Scenario = scenario("home_light_kit")
     _to(s, "injuries", TAPS)
     body = _typed(s, "I use a wheelchair, so I train seated.", {
-        "updates": {},
+        "updates": {"seated": True},
         "heard": [{"kind": "fact", "quote": "I use a wheelchair"}],
         "reply": "I'll make sure your workouts are accessible and seated.",
     })

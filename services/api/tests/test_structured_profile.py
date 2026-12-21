@@ -5,11 +5,10 @@ from __future__ import annotations
 
 from datetime import date
 
-import pytest
-
-from app.coach import planner, structured_profile
+from app.coach import heard, planner, structured_profile
+from app.coach.heard import Heard
 from app.coach.profile import ProfileService
-from app.coach.profile_refiner import ProfileRefiner, stated_never
+from app.coach.profile_refiner import ProfileRefiner
 from app.data.exercise_db import get_catalog
 from app.data.repository import InMemoryRepository
 from app.models import (
@@ -36,32 +35,14 @@ def _trait(key, value, source=TraitSource.declared, status=TraitStatus.active, c
                         confidence=conf, status=status)
 
 
-# ------------------------------------------------------------------ "never", in so many words
-@pytest.mark.parametrize(("message", "gear", "exercises"), [
-    ("No barbells ever please", ["barbell"], []),
-    ("no machines, ever.", ["machine"], []),
-    ("never give me burpees again", [], ["burpees"]),
-    ("Please never program dips or lunges in my plan", [], ["dips", "lunges"]),
-    ("don't ever give me the leg press, it hurts my back", [], ["leg press"]),
-    ("I never want to do Bulgarian split squats", [], ["Bulgarian split squats"]),
-    ("no deadlifts ever", [], ["deadlifts"]),
-    # A habit, a history, a preference or a loose "no X ever" is not a never.
-    ("I never skip leg day", [], []),
-    ("I've never done deadlifts", [], []),
-    ("I prefer dumbbells or machines over barbells", [], []),
-    ("I'd rather not use barbells", [], []),
-    ("no rest days ever", [], []),
-])
-def test_stated_never(message, gear, exercises):
-    assert stated_never(message) == (gear, exercises)
-
-
+# ------------------------------------------------------------------ "never", as heard
 def test_stated_never_is_declared_and_merges():
     repo = InMemoryRepository()
     refiner = ProfileRefiner(ProfileService(repo))
-    refiner.record_stated_preferences("never give me burpees", SINGLE_USER_ID)
-    refiner.record_stated_preferences("and please never program dips", SINGLE_USER_ID)
-    refiner.record_stated_preferences("No barbells ever", SINGLE_USER_ID)
+    for said, item in (("never give me burpees", Heard(kind="never", exercise="burpees")),
+                       ("and please never program dips", Heard(kind="never", exercise="dips")),
+                       ("No barbells ever", Heard(kind="never", equipment="barbells"))):
+        refiner.record_never_items(*heard.never_asks([item]), said, SINGLE_USER_ID)
 
     ex = ProfileService(repo).get_trait("never_exercises")
     assert ex is not None and ex.source == TraitSource.declared
@@ -74,9 +55,10 @@ def test_stated_never_is_declared_and_merges():
 
 def test_preference_does_not_touch_the_never_list():
     repo = InMemoryRepository()
-    ProfileRefiner(ProfileService(repo)).record_stated_preferences(
-        "I prefer dumbbells or machines over barbells", SINGLE_USER_ID,
-    )
+    said = "I prefer dumbbells or machines over barbells"
+    ProfileRefiner(ProfileService(repo)).record_heard(
+        [Heard(kind="like", quote=said, equipment="dumbbells or machines over barbells")],
+        said, SINGLE_USER_ID)
     sp = structured_profile.project(UserModel(), repo.list_traits(SINGLE_USER_ID))
     assert sp.equipment.preferred.value == ["dumbbell", "machine"]
     assert not sp.equipment.never.known

@@ -704,20 +704,6 @@ def _trend(by_rung: Mapping[int, list[tuple[date, int | None, float | None, str]
 
 
 # ------------------------------------------------------------ what they say
-_NUMBER_WORDS = {
-    "a": 1, "an": 1, "one": 1, "single": 1, "two": 2, "three": 3, "four": 4, "five": 5,
-    "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "twelve": 12, "fifteen": 15,
-    "twenty": 20,
-}
-_CAN = re.compile(
-    r"\bi\s+(?:(?:can|could)\s*(?:not|n't|'t)?|cannot|can't|can’t|am able to|'m able to)"
-    r"\s+(?:only\s+|even\s+|now\s+|already\s+|still\s+|easily\s+)*"
-    r"(?:do|manage|get|hold|bang out|rep out|perform)?\s*(?P<rest>[^.!?;\n]{1,60})",
-    re.IGNORECASE,
-)
-_NEG = re.compile(r"(can\s*not|cannot|can't|can’t|couldn't|could not|n't)", re.IGNORECASE)
-
-
 def _norm_words(text: str) -> str:
     words = re.findall(r"[a-z0-9]+", text.lower().replace("’", "'"))
     out = []
@@ -748,35 +734,24 @@ def _alias_table() -> list[tuple[str, Family, int]]:
     return rows
 
 
-def stated_capabilities(message: str) -> dict[str, dict[str, Any]]:
-    """What the athlete says they can or can't do, in so many words: "I can do 10
-    pull-ups" -> vertical_pull at the pull-up rung, 10 reps; "I can't do a pull-up yet"
-    -> one rung below it. Only first-person "I can / can't" statements count."""
+def stated_capabilities(items) -> dict[str, dict[str, Any]]:
+    """What the athlete says they can or can't do, as the model read it (`heard` can_do
+    items: the exercise and the reps, 0 when they can't yet): "I can do 10 pull-ups" ->
+    vertical_pull at the pull-up rung, 10 reps; "I can't do a pull-up yet" -> one rung
+    below it. The exercise the model named is looked up on the ladders."""
     out: dict[str, dict[str, Any]] = {}
     found: list[tuple[Family, int, bool, int | None, str]] = []
-    # One statement per clause: "I can do 10 pull-ups and I can't do a muscle-up".
-    clauses = re.split(r"[.,;!?\n]|\b(?:and|but|or|though|while)\s+(?=i\b)", message or "",
-                       flags=re.IGNORECASE)
-    for clause_text in clauses:
-        m = _CAN.search(clause_text or "")
-        if m is None:
+    for h in items:
+        if getattr(h, "kind", None) != "can_do" or not h.exercise:
             continue
-        head = clause_text[m.start(): m.start("rest")]
-        clause = m.group("rest")
-        rest = _norm_words(clause)
-        negative = bool(_NEG.search(head))
-        num = re.match(r"\s*(\d{1,3}|[a-z]+)\b", rest)
-        reps = None
-        if num:
-            tok = num.group(1)
-            reps = int(tok) if tok.isdigit() else _NUMBER_WORDS.get(tok)
-        # The first exercise named in the clause (the longest phrase at that spot).
-        hits = [(rest.find(f" {ph} "), -len(ph), ph, fam, rung)
-                for ph, fam, rung in _alias_table() if f" {ph} " in rest]
-        if not hits:
+        name = _norm_words(h.exercise)
+        # The longest ladder phrase in the name the model gave.
+        hit = next(((ph, fam, rung) for ph, fam, rung in _alias_table() if f" {ph} " in name),
+                   None)
+        if hit is None:
             continue
-        _, _, phrase, fam, rung = min(hits, key=lambda h: (h[0], h[1]))
-        found.append((fam, rung, negative, reps, phrase))
+        phrase, fam, rung = hit
+        found.append((fam, rung, h.reps == 0, h.reps or None, phrase))
 
     # Per family: the hardest thing they say they can do; with only "can't"s, one rung
     # below the easiest thing they can't do.

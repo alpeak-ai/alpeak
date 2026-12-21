@@ -262,16 +262,14 @@ def chat(
 
 def _chat(req: ChatRequest, user_id: str) -> ChatResponse:
     c = get_container()
-    # A short typed "yes" at the history confirm is its "Looks right" tap.
+    # An answer typed exactly as one of the question's own is its tap.
     tap = req.onboarding or c.orchestrator.typed_tap(user_id, req.message)
-    if (tap is not None or c.orchestrator.typed_build_ready(user_id, req.message)
-            or c.orchestrator.safety_answers(user_id, req.message)):
+    if tap is not None or c.orchestrator.safety_answers(user_id, req.message):
         # Applied in code (app/coach/onboarding.py), or answered by safety with fixed
         # words (app/coach/red_flags.py: a red flag, a minor, a pause lifted): no model
         # call, nothing metered.
         key = _conversation(user_id, req.conversation_id)
-        building = (tap is not None and tap.kind == "build") or (
-            tap is None and c.orchestrator.typed_build_ready(user_id, req.message))
+        building = tap is not None and tap.kind == "build"
         if not building:
             resp = c.orchestrator.handle_message(user_id, req.message, key, tap=tap)
         else:

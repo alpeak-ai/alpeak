@@ -81,6 +81,8 @@ class Heard(Base):
     side: Literal["left", "right", "both"] | None = None
     severity: Literal["mild", "moderate", "severe"] | None = None
     exercise: str | None = None
+    #: can_do: how many they can do in a row (0: they can't do one yet).
+    reps: int | None = Field(default=None, ge=0, le=500)
     equipment: str | None = None
     weekday: str | None = None
     when: str | None = None  # a date or time ahead, as said ("February", "in 3 weeks")
@@ -246,7 +248,7 @@ def never_asks(items: list[Heard]) -> tuple[list[str], list[str]]:
     """(equipment kinds, exercise phrases) the athlete doesn't want again, in any wording:
     the never-lists. Each needs a named exercise or equipment; "I hate leg day" sets
     nothing."""
-    from app.coach.profile_refiner import equipment_kinds
+    from app.models.profile import equipment_kinds
 
     kinds: list[str] = []
     exercises: list[str] = []

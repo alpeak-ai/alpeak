@@ -197,8 +197,8 @@ nothing they say is lost. Each item:
   change_request | question | other
 - quote: the user's own words for it, copied exactly from the message (a short span)
 - region (body part), side (left | right | both), severity (mild | moderate | severe),
-  exercise, equipment, weekday, when (a date or time ahead), effort, focus, note: only when
-  they apply
+  exercise, reps, equipment, weekday, when (a date or time ahead), effort, focus, note: only
+  when they apply
 Read meaning, not keywords:
 - "nothing hurts", "no injuries", "my knee is fine now" -> all_clear (never pain)
 - "my knee is killing me", "my Achilles feels off", "shoulder's a bit cranky" -> pain
@@ -207,6 +207,10 @@ Read meaning, not keywords:
   (with the exercise or equipment); "not a big fan of dips" -> dislike. Taking an
   exercise out of this workout or this plan is a change_request, not never: never only
   when they say they don't want it again or won't do it at all
+- "I can do 10 pull-ups" -> can_do (exercise "pull-up", reps 10); "I can't do a push-up
+  yet" -> can_do (exercise "push-up", reps 0)
+- "I prefer dumbbells or machines over barbells" -> like (equipment "dumbbells, machines":
+  only what they prefer)
 - "the deadlift matters most" -> priority (exercise "deadlift")
 - "Fridays I'm always wiped", "by Friday I'm dead from the work week" -> schedule_note
   (weekday "Friday", effort "lighter"): anything tied to one weekday is a schedule_note,

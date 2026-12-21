@@ -195,6 +195,8 @@ class IntakeUpdates(BaseModel):
     no_injuries: bool = False
     # The heaviest dumbbells they have, in kg, only when they said it ("3kg dumbbells").
     dumbbell_max_kg: float | None = None
+    # True only when they said they train seated (a wheelchair user, can't stand).
+    seated: bool = False
 
     # Models phrase slots loosely ("3-4", "45 min", a single string for a list, null for an
     # empty list). One such field used to fail the whole turn, so the athlete got an error

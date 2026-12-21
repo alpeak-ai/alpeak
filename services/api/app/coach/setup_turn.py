@@ -19,8 +19,6 @@ The first outside tester's setup (2026-11-29) showed four ways a typed answer we
 
 from __future__ import annotations
 
-import re
-
 from app import i18n
 from app.coach import onboarding, plan_brief
 from app.coach.intake import IntakeTurn, answers_injuries, apply_updates, unread_steps
@@ -58,13 +56,6 @@ _KEPT: dict[str, str] = {
 
 # Training seated: the plan keeps every workout seated (population.trains_seated.v1),
 # and the app says so itself. Words for it, read in code from what they typed.
-_SEATED = re.compile(
-    r"\b(?:wheel\s?chair|wheelchair\s+user|paraplegi\w*|tetraplegi\w*|quadriplegi\w*|"
-    r"can(?:no|['’])t\s+stand|unable\s+to\s+stand|(?:train|exercise|work\s?out)\w*\s+seated|"
-    r"seated\s+only|fauteuil\s+roulant|en\s+fauteuil|paraplég\w*|tétraplég\w*|"
-    r"(?:ne\s+peux|n['’]arrive)\s+pas\s+(?:à\s+)?(?:me\s+)?(?:tenir\s+)?debout|assise?\s+uniquement)\b",
-    re.IGNORECASE,
-)
 SEATED_LINE = i18n.N_(
     "Thanks for telling me. I'll keep every workout seated: upper-body and core work from "
     "your chair, and seated cardio. Tell me any exercise that doesn't work for you and "
@@ -96,9 +87,9 @@ def apply_turn(repo: Repository, user: UserModel, turn: IntakeTurn, message: str
     return filled
 
 
-def seated(message: str) -> bool:
-    """They said they train seated (a wheelchair, can't stand)."""
-    return bool(_SEATED.search(message or ""))
+def seated(turn) -> bool:
+    """They said they train seated (a wheelchair, can't stand), as the model read it."""
+    return bool(turn.updates.seated)
 
 
 def keep_seated(user: UserModel) -> bool:

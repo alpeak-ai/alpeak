@@ -26,9 +26,10 @@ from datetime import timedelta
 
 from app import clock
 from app.coach import quick_replies, reply_guard, session_edit
+from app.coach.heard import Heard
 from app.coach.pending_proposal import extra_sessions
 from app.coach.profile import ProfileService
-from app.coach.profile_refiner import ProfileRefiner, stated_equipment_preference
+from app.coach.profile_refiner import ProfileRefiner
 from app.models import Plan
 from app.models.user import SINGLE_USER_ID
 
@@ -209,12 +210,10 @@ def test_dumbbells_or_machines_over_barbells_is_a_lasting_preference(scenario):
     s: Scenario = scenario("upper_body_gym_goer")
     s.declare_intake(equipment=["barbell", "dumbbell", "machine", "cable"])
     # The barbell isn't what they prefer, it's what they prefer it *over*.
-    assert stated_equipment_preference(STATED_MESSAGE) == ["dumbbell", "machine"]
-    assert stated_equipment_preference("I'd prefer not to use machines") == []
-    assert stated_equipment_preference("I prefer a time-based core routine") == []
-
     refiner = ProfileRefiner(ProfileService(s.container.repo))
-    refiner.record_stated_preferences(STATED_MESSAGE, SINGLE_USER_ID)
+    refiner.record_heard([Heard(kind="like", quote=STATED_MESSAGE,
+                                equipment="dumbbells or machines over barbells")],
+                         STATED_MESSAGE, SINGLE_USER_ID)
 
     trait = s.trait("preferred_equipment")
     assert trait is not None and trait["value"] == ["dumbbell", "machine"]
@@ -238,5 +237,6 @@ def test_dumbbells_or_machines_over_barbells_is_a_lasting_preference(scenario):
     assert found and found[0]["equipment"] in ("dumbbell", "machine"), found[:3]
 
     # A later change of mind replaces it.
-    refiner.record_stated_preferences("Actually I prefer cables now", SINGLE_USER_ID)
+    refiner.record_heard([Heard(kind="like", equipment="cables")],
+                         "Actually I prefer cables now", SINGLE_USER_ID)
     assert s.value("preferred_equipment") == ["cable"]

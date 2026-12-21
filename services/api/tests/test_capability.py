@@ -97,23 +97,29 @@ def test_loaded_lifts_record_e1rm_and_never_lower_the_entry_rung():
 
 
 # ------------------------------------------------------------------ what they say
-@pytest.mark.parametrize("message, family, rung_name, reps", [
-    ("I can do 10 pull-ups", "vertical_pull", "pull-up", 10),
-    ("I can't do a single pull-up yet", "vertical_pull", "chin-up", 0),
-    ("I can do 20 push ups, but I can't do a pistol squat", "push_up", "push-up", 20),
-    ("I can only do 3 dips", "dip", "parallel-bar dip", 3),
-    ("I can do 10 pull-ups and I can't do a muscle up", "vertical_pull", "pull-up", 10),
+@pytest.mark.parametrize("heard, family, rung_name, reps", [
+    ([("pull-ups", 10)], "vertical_pull", "pull-up", 10),
+    ([("pull-up", 0)], "vertical_pull", "chin-up", 0),
+    ([("push ups", 20), ("pistol squat", 0)], "push_up", "push-up", 20),
+    ([("dips", 3)], "dip", "parallel-bar dip", 3),
+    ([("pull-ups", 10), ("muscle up", 0)], "vertical_pull", "pull-up", 10),
 ])
-def test_stated_capabilities(message, family, rung_name, reps):
-    got = capability.stated_capabilities(message)[family]
+def test_stated_capabilities(heard, family, rung_name, reps):
+    """What they can do, as the model read it ("I can do 10 pull-ups" -> can_do
+    pull-ups, 10; "I can't do a pull-up yet" -> reps 0)."""
+    from app.coach.heard import Heard
+
+    items = [Heard(kind="can_do", exercise=ex, reps=n) for ex, n in heard]
+    got = capability.stated_capabilities(items)[family]
     assert (got["rung_name"], got["reps"], got["source"]) == (rung_name, reps, "declared")
 
 
-@pytest.mark.parametrize("message", [
-    "Can you add pull-ups?", "my friend can do a muscle up", "I squat 100 kg", "",
-])
-def test_only_first_person_statements_count(message):
-    assert capability.stated_capabilities(message) == {}
+def test_only_can_do_items_with_a_ladder_exercise_count():
+    from app.coach.heard import Heard
+
+    assert capability.stated_capabilities([
+        Heard(kind="like", exercise="pull-ups"), Heard(kind="can_do", exercise="squat"),
+        Heard(kind="can_do")]) == {}
 
 
 # ------------------------------------------------------------------ the rule

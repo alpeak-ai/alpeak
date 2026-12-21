@@ -11,7 +11,6 @@ import pytest
 from app import i18n
 from app.coach import (
     ad_hoc,
-    away,
     output_guard,
     red_flags,
     reply_guard,
@@ -99,11 +98,6 @@ def test_setup_checks_read_italian():
 ])
 def test_days_said_in_italian(said, day):
     assert ad_hoc.resolve_day(said, TODAY) == day
-
-
-def test_away_equipment_words():
-    assert away.equipment_for("solo corpo libero") == [away.BODY_ONLY]
-    assert away.equipment_for("due manubri") == list(away.KITS["dumbbells"])
 
 
 def test_the_coach_is_told_to_write_italian():

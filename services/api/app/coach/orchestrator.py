@@ -83,36 +83,6 @@ from app.models.user import MIN_AGE
 from app.rulebook import findings
 from app.tenancy import conversation_key
 
-_CONFIRM = (
-    "yes", "yep", "yeah", "sure", "ok", "okay", "perfect", "sounds good", "go ahead",
-    "let's do it", "lets do it", "let's go", "lets go", "do it", "build it", "create it",
-    "make it", "please do",
-    # French (the athlete may write in the language they read the app in).
-    "oui", "ouais", "d'accord", "parfait", "ça me va", "ca me va", "c'est bon", "allez-y",
-    "allons-y", "vas-y", "c'est parti", "on y va", "construisez-le", "construis-le", "créez-le",
-    # German (a leading space keeps "ja" out of "Jahre", "klar" out of "unklar").
-    " ja ", " ja,", " ja!", " ja.", " jap", " klar", " passt", " perfekt", "alles klar",
-    "einverstanden", "los geht", "leg los", "mach das", "mach es", "mach's", "machen wir",
-    "erstell es", "bau es",
-    # Italian ("si" alone is also a pronoun, so only as a whole reply word).
-    " si ", " si,", " si!", " si.", "sì", "va bene", "perfetto", "d'accordo", "certo",
-    "procedi", "andiamo", "fallo", "crealo", "vai pure",
-)
-# "Build it" at the recap card, said in a few words (typed instead of the button).
-_BUILD_NOW = ("build my plan", "build the plan", "build a plan", "make my plan", "make the plan",
-              "construire mon plan", "construisez mon plan", "construis mon plan",
-              "créer mon plan", "créez mon plan", "crée mon plan", "construire le plan",
-              "construire mon programme", "construisez mon programme", "construis mon programme",
-              "créer mon programme", "créez mon programme", "crée mon programme",
-              "construire le programme", "construire mon entraînement", "construis mon entraînement",
-              "créer mon entraînement", "crée mon entraînement", "construire l'entraînement",
-              "construire l’entraînement",
-              "mein training erstellen", "erstell mein training", "erstelle mein training",
-              "mein training bauen", "bau mein training", "trainingsplan erstellen",
-              "erstell meinen trainingsplan", "erstelle meinen trainingsplan",
-              "crea il mio programma", "crea il programma", "creami il programma",
-              "crea il mio piano", "crea il piano")
-_SHORT_GO_AHEAD_WORDS = 6
 #: Room for one chat model turn. A plan change that reshapes whole sessions is a long tool
 #: call: at 2048 the "more arms and shoulders" request was cut off four times running and
 #: ended in "couldn't turn that into a change" (live tests, 2026-11-30). Only tokens used
@@ -120,11 +90,6 @@ _SHORT_GO_AHEAD_WORDS = 6
 CHAT_TURN_MAX_TOKENS = 4096
 # A typed height and weight can run longer ("I'm 1m65 and weigh about 135 kg").
 _LONGEST_TYPED_TAP_WORDS = 16
-# "Looks right" at the history confirm, typed instead of tapped.
-_LOOKS_RIGHT = ("looks right", "right", "correct", "that's right", "thats right", "spot on",
-                "exactly", "accurate", "c'est juste", "c'est ça", "exact", "c'est correct",
-                "stimmt", "richtig", "genau", "passt", "korrekt", "das stimmt", "stimmt so",
-                "giusto", "esatto", "corretto", "è giusto", "proprio così")
 # The always-on science-based system prompt (non-negotiable coaching principles that
 # constrain every plan).
 SCIENCE_CORE = (
@@ -497,13 +462,6 @@ class Orchestrator:
         if tap is not None:
             # A tap on an onboarding question or the recap card: applied in code, no model.
             return self._onboarding_tap(user_id, conversation_id, message, tap)
-        if self.typed_build_ready(user_id, message):
-            # "build it" typed at the recap card: the same deterministic build as the
-            # card's button (no model call).
-            self.memory.append_episodic(
-                ChatMessage(conversation_id=conversation_id, role=ChatRole.user, content=message)
-            )
-            return self._build_first_plan(self.repo.get_user_model(user_id), conversation_id)
         turn_status.set_step(user_id, turn_status.READING)
         flags = safety.screen_message(message)
         if (red := red_flags.from_body_flags(flags)) is not None:
@@ -621,13 +579,13 @@ class Orchestrator:
                 t for t in analysis.potential_traits
                 if t.key not in athlete_state.INJURY_TRAIT_KEYS
             ]
-        # Refine the profile from the analyzer's reading of the turn…
-        # …and what they stated in so many words ("I prefer dumbbells or machines over
-        # barbells"): a declared, lasting preference, whatever the analyzer made of it.
+        # Refine the profile from the reading of the turn: its traits, and what they said
+        # about themselves ("I prefer dumbbells or machines over barbells") as declared,
+        # lasting preferences.
         with timing.step("keep"):
             # Fresh: the answer beside it may have saved the user model meanwhile.
             user = self.repo.get_user_model(user_id)
-            self.profile_refiner.refine_from_turn(analysis, message, user_id)
+            self.profile_refiner.refine_from_turn(analysis, message, user_id, said=said)
             user, changed = self._keep_heard(user, said, flags, message)
 
         # Save user with any new injuries / soreness
@@ -675,7 +633,7 @@ class Orchestrator:
         (reloaded when a tool saved it) and whether it changed; the caller saves it."""
         user_id = user.user_id
         # "I can't stand lunges", "no more burpees please": the never-lists, in any
-        # wording the model read (the exact phrasings are parsed in code too).
+        # wording the model read.
         self.profile_refiner.record_never_items(*heard.never_asks(said), message, user_id)
         if avoid := heard.dislikes(said):
             from app.coach import log_correction
@@ -753,15 +711,14 @@ class Orchestrator:
                                             stored=True)
             if heard.denies_pain(said):
                 flags = [f for f in flags if f.kind == "soreness"]
-            # What they said in so many words (preferred kit, "I can do 10 push-ups"),
-            # never the chat reader's guesses.
-            self.profile_refiner.record_stated_preferences(message, user_id)
+            # What they said about themselves (preferred kit, "I can do 10 push-ups").
+            self.profile_refiner.record_heard(said, message, user_id)
             user, changed = self._keep_heard(user, said, flags, message)
         filled = setup_turn.apply_turn(self.repo, user, turn, message)
         _INTAKE_READ.set(_IntakeRead(usage=_intake_read().usage, build_now=turn.build_now,
                                      filled=filled))  # usage: this request's intake call
         honest: list[str] = []
-        if setup_turn.seated(message):
+        if setup_turn.seated(turn):
             # Kept for the plan (it keeps every workout seated), and said plainly.
             setup_turn.keep_seated(user)
             honest.append(i18n._(setup_turn.SEATED_LINE))
@@ -941,8 +898,8 @@ class Orchestrator:
 
     def typed_tap(self, user_id: str, message: str) -> onboarding.Answer | None:
         """A typed message that is plainly a tap: exactly one of the current question's
-        answers, or a short "yes" / "looks right" at the history confirm. Applied like the
-        tap (no model needed); anything else goes to the model as usual."""
+        answers (or height and weight with their units). Applied like the tap (no model
+        needed); anything else goes to the model as usual."""
         text = message.strip()
         if not text or len(text.split()) > _LONGEST_TYPED_TAP_WORDS:
             return None
@@ -956,8 +913,6 @@ class Orchestrator:
             # Height and weight typed with their units ("I'm 1m65 and 135 kg"): read in
             # code, like a tap.
             return onboarding.Answer(kind="answer", step="body", values=[text])
-        if len(text.split()) > _SHORT_GO_AHEAD_WORDS:
-            return None
         # Typed exactly as one of the question's own answers ("3", "45 min", "Full gym"):
         # the same as tapping it. The model has been seen to acknowledge a bare "3" and
         # fill nothing, so the question came again (coach eval onboarding_fat_loss,
@@ -972,31 +927,7 @@ class Orchestrator:
                     continue
                 if said in (_bare(ch.label), _bare(ch.value)):
                     return onboarding.Answer(kind="answer", step=step.key, values=[ch.value])
-        if step.key != onboarding.HISTORY:
-            return None
-        if not (_matches(text, _CONFIRM) or _matches(text, _LOOKS_RIGHT)):
-            return None
-        if _matches(text, (" no", "not ", "change", "wrong", "off", " nein", "nicht", "falsch",
-                           "ändern", "non ", "sbagliato", "cambia")):
-            return None
-        return onboarding.Answer(kind="answer", step=onboarding.HISTORY, values=["yes"])
-
-    def typed_build_ready(self, user_id: str, message: str) -> bool:
-        """True when a typed message is a short go-ahead ("build it", "yes") at the recap
-        card: built deterministically like the card's button, so it needs no model. A
-        longer message ("yes, but 4 days") goes to the model, which may change answers."""
-        if not message.strip() or len(message.split()) > _SHORT_GO_AHEAD_WORDS:
-            return False
-        if _latest_plan(self.repo, user_id) is not None:
-            return False
-        user = self.repo.get_user_model(user_id)
-        if user.pending_stage != "proposed":
-            return False
-        if not (_matches(message, _CONFIRM) or _matches(message, _BUILD_NOW)):
-            return False
-        if _matches(message, (" nein", "nicht", "noch nicht", "non ", "non ancora")):  # "passt nicht", "ja, aber nicht …"
-            return False
-        return onboarding.complete(user, onboarding.prepare(self.repo, user))
+        return None
 
     def _onboarding_tap(
         self, user_id: str, conversation_id: str, label: str, tap: onboarding.Answer
@@ -1839,6 +1770,8 @@ class Orchestrator:
             "dumbbells they named, in kg)\n"
             "Kit they name at any question (\"I also have bands\" while asked about "
             "injuries) goes in `equipment` too.\n"
+            "seated is true only when they say they train seated (a wheelchair user, "
+            "can't stand).\n"
             "activity_level is one of inactive (mostly sitting), light (some walking), "
             "active (active most days): pick the closest for what they describe (\"desk "
             "job but I walk the dog\" → light).\n"
@@ -2107,11 +2040,6 @@ def _out_of_rounds_reply(preview: AdaptPreviewOut | None, failures: list[dict]) 
 def _bare(text: str) -> str:
     """Lower case, punctuation dropped, spaces squeezed: "3 days." → "3 days"."""
     return " ".join(re.sub(r"[^\w+ ]", " ", text.lower()).split())
-
-
-def _matches(text: str, phrases: tuple[str, ...]) -> bool:
-    t = f" {text.lower().replace('’', chr(39))} "
-    return any(p in t for p in phrases)
 
 
 def _stored_card(preview: AdaptPreviewOut | None) -> dict[str, Any] | None:

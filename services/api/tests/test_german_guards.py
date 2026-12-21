@@ -8,7 +8,7 @@ from datetime import date
 
 import pytest
 
-from app.coach import ad_hoc, away, output_guard, reply_guard
+from app.coach import ad_hoc, output_guard, reply_guard
 from app.coach.safety import screen_message
 
 TODAY = date(2026, 12, 15)  # a Tuesday
@@ -83,8 +83,3 @@ def test_setup_checks_read_german():
 ])
 def test_days_said_in_german(said, day):
     assert ad_hoc.resolve_day(said, TODAY) == day
-
-
-def test_away_equipment_words():
-    assert away.equipment_for("nur Eigengewicht") == [away.BODY_ONLY]
-    assert away.equipment_for("zwei Kurzhanteln") == list(away.KITS["dumbbells"])

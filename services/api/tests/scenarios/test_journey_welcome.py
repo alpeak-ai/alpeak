@@ -172,16 +172,6 @@ def test_changing_days_a_week_asks_which_days_again(scenario):
                      "injuries"]
 
 
-def test_a_typed_yes_at_the_confirm_needs_no_model(scenario):
-    s: Scenario = scenario("steady_intermediate")
-    s.connect_garmin()
-    s.tap("goal", "get_stronger")
-    r = s.client.post("/chat", json={"message": "yes, looks right"})
-    assert r.status_code == 200, r.text  # keyless: it is the "Looks right" tap
-    assert r.json()["question"]["step"] == "activity"
-    _no_model_calls(s)
-
-
 def test_import_with_no_strength_history_says_so_and_questions_continue(scenario):
     s: Scenario = scenario("steady_intermediate")
     s.history.activities = [a for a in s.history.activities if a.kind != ActivityKind.strength]

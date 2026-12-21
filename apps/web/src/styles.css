@@ -1533,6 +1533,10 @@ h1, h2, h3 { text-wrap: balance; }
 .live-after-text small { color: var(--muted); font-size: .9375rem; line-height: 1.35; }
 .live-after-done { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: inherit; font: inherit; font-weight: 600; }
 .live-after-done.on { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.live-more { width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; margin: 0 0 10px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); color: var(--accent-text); font: inherit; font-weight: 650; }
+.more-heading { margin: 14px 0 0; }
+.more-row { display: flex; flex-direction: column; gap: 2px; }
+.more-row small { color: var(--muted); font-size: .9375rem; font-weight: 450; }
 /* The plan screen after setup: the first week, day by day, with a still of each exercise. */
 .reveal-week { margin: 18px 0 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .reveal-week-title { font-size: 0.8438rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); padding: 14px 16px 4px; }

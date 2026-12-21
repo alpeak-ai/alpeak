@@ -29,6 +29,7 @@ import type {
   Learning,
   Membership,
   Plan,
+  Prescription,
   PlannedEventIn,
   PlannedEventOut,
   PlanReport,
@@ -1126,6 +1127,18 @@ export async function doneInsteadOptions(planId: string, sessionId: string, pres
     const res = await apiFetch(`${swapPath(planId, sessionId, prescriptionId)}?${params}`)
     if (!res.ok) return []
     return (await json<{ options: DoneOption[] }>(res)).options ?? []
+  } catch { return [] }
+}
+
+/** GET …/sessions/{id}/more — exercises to add once the workout is done, each ready to
+ *  do; with `q`, any exercise found by name. Empty when it can't ask. */
+export async function moreAfter(planId: string, sessionId: string, q = ''): Promise<Prescription[]> {
+  const params = new URLSearchParams()
+  if (q.trim()) params.set('q', q.trim())
+  try {
+    const res = await apiFetch(`${API_URL}/plans/${planId}/sessions/${sessionId}/more?${params}`)
+    if (!res.ok) return []
+    return await json<Prescription[]>(res)
   } catch { return [] }
 }
 

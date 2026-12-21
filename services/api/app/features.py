@@ -68,6 +68,12 @@ FEATURES: tuple[Feature, ...] = (
         i18n.N_("After a good night with good recovery in their health data, today's workout gets a little harder: one more set on its first exercise."),
         default="admins",
     ),
+    Feature(
+        "photo_log",
+        i18n.N_("Log from a photo"),
+        i18n.N_("A photo of their gym notes or a machine's screen, sent in chat: the coach reads it and logs the workout."),
+        default="admins",
+    ),
 )
 
 

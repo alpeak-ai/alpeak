@@ -772,6 +772,10 @@ msgstr "Hinzufügen"
 msgid "Add “{typed}”"
 msgstr "„{typed}“ hinzufügen"
 
+#: src/components/Coach.tsx
+msgid "Add a photo of your workout"
+msgstr "Foto deines Workouts hinzufügen"
+
 #: src/components/EventCards.tsx
 msgid "Add an event"
 msgstr "Termin hinzufügen"
@@ -4118,6 +4122,10 @@ msgstr ""
 msgid "People I let in"
 msgstr "Leute, die ich reingelassen habe"
 
+#: src/components/Coach.tsx
+msgid "Photo to send"
+msgstr "Foto zum Senden"
+
 #: src/components/ProfileCards.tsx
 msgid "Pick"
 msgstr "Wählen"
@@ -4342,6 +4350,10 @@ msgstr "Form"
 msgid "Reading your message"
 msgstr "Ich lese deine Nachricht"
 
+#: src/components/Coach.tsx
+msgid "Reading your photo"
+msgstr "Ich lese dein Foto"
+
 #: src/components/ProfileCards.tsx
 #: src/lib/traits.ts
 msgid "Recovery"
@@ -4369,6 +4381,10 @@ msgstr "Admin entfernen"
 #: src/components/Plan.tsx
 msgid "Remove every week"
 msgstr "Für alle Wochen entfernen"
+
+#: src/components/Coach.tsx
+msgid "Remove photo"
+msgstr "Foto entfernen"
 
 #. placeholder {0}: shownSites.length
 #: src/components/Admin.tsx
@@ -5386,6 +5402,10 @@ msgstr "Das sieht nicht nach einer E-Mail-Adresse aus."
 #: src/components/SetupFlow.tsx
 msgid "That height looks off."
 msgstr "Diese Größe wirkt unrealistisch. Bitte prüf sie."
+
+#: src/components/Coach.tsx
+msgid "That photo couldn't be opened."
+msgstr "Dieses Foto ließ sich nicht öffnen."
 
 #: src/components/SummitSheet.tsx
 msgid "That took you {pct}% of the way up."
@@ -6578,6 +6598,10 @@ msgstr "Deine Notiz in den Willkommens-E-Mails"
 #: src/components/LifeCard.tsx
 msgid "Your other workouts become rest days. Go back to full training whenever you like."
 msgstr "Deine anderen Workouts werden zu Ruhetagen. Zum vollen Training kannst du jederzeit zurück."
+
+#: src/components/Coach.tsx
+msgid "Your photo"
+msgstr "Dein Foto"
 
 #: src/components/ProfileCards.tsx
 msgid "Your pick"

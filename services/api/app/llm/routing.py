@@ -35,6 +35,9 @@ FEATURE_TIER: dict[Feature, ModelTier] = {
     Feature.adaptation: ModelTier.mid,
     # The week writer reads every note about their days and places the workouts: Large.
     Feature.week_writing: ModelTier.mid,
+    # A photo sent in chat (app/coach/photo_log.py): the chat model (DeepSeek) doesn't
+    # see pictures, Large does.
+    Feature.photo_reading: ModelTier.mid,
     Feature.embedding: ModelTier.cheap,
     Feature.other: ModelTier.cheap,
 }

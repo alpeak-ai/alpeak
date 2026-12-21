@@ -21,9 +21,9 @@ import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
-from app import clock, i18n, push, roles
+from app import clock, features, i18n, push, roles
 from app.auth import get_user_id
-from app.coach import allowance, budget, timing, turn_status
+from app.coach import allowance, budget, photo_log, timing, turn_status
 from app.coach.feed import MAIN_CONVERSATION_ID
 from app.coach.schemas import (
     AllowanceOut,
@@ -284,7 +284,9 @@ def _chat(req: ChatRequest, user_id: str) -> ChatResponse:
                                     headers=exc.headers()) from exc
         resp.conversation_id = public_conversation_id(user_id, resp.conversation_id)
         return for_client(resp, roles.is_admin(user_id, c.repo))
-    if not req.message.strip():
+    if req.photo and not features.is_on(photo_log.FEATURE, user_id):
+        raise HTTPException(status_code=404, detail="Not found")
+    if not req.message.strip() and not req.photo:
         raise HTTPException(status_code=422, detail=i18n._("Write a message first."))
     try:
         with c.turns.turn(user_id):
@@ -336,6 +338,12 @@ def _model_turn(c, req: ChatRequest, user_id: str) -> ChatResponse:
             },
         )
     try:
+        if req.photo:
+            # Read once, then it's their words like any message (app/coach/photo_log.py).
+            req = req.model_copy(update={
+                "message": photo_log.with_photo(req.message, photo_log.read(c.gateway, req.photo)),
+                "photo": None,
+            })
         key = _conversation(user_id, req.conversation_id)
         resp = c.orchestrator.handle_message(user_id, req.message, key)
         resp.conversation_id = public_conversation_id(user_id, resp.conversation_id)
@@ -382,6 +390,8 @@ def _turn_failed(c, req: ChatRequest, user_id: str, exc: Exception) -> ChatRespo
     else:
         logger.exception("chat turn failed")
     key = _conversation(user_id, req.conversation_id)
+    if req.photo:  # not read: what they sent still shows as theirs
+        req = req.model_copy(update={"message": photo_log.with_photo(req.message, "?"), "photo": None})
     recent = c.repo.get_messages_page(key, 1)
     if not (recent and recent[0].role == ChatRole.user and recent[0].content == req.message):
         c.memory.append_episodic(

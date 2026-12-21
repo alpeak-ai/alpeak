@@ -18,6 +18,8 @@ from app.models.structured_profile import StructuredProfile
 #: The longest message the coach takes (about 1,000 tokens):
 #: an unbounded message was paid for on every model call of the turn.
 MESSAGE_MAX_CHARS = 4000
+#: A 1540 px JPEG is well under 1 MB; base64 adds a third.
+PHOTO_MAX_CHARS = 3_000_000
 CONVERSATION_ID_MAX_CHARS = 64
 
 
@@ -28,6 +30,10 @@ class ChatRequest(BaseModel):
     # A tap on an onboarding question or the recap card (app/coach/onboarding.py): applied
     # without a model call, so it works with no model key.
     onboarding: OnboardingAnswer | None = None
+    # A photo sent with the message (app/coach/photo_log.py), as a data URL. The phone
+    # shrinks it to 1540 px first; it is read once and never kept.
+    photo: str | None = Field(default=None, max_length=PHOTO_MAX_CHARS,
+                              pattern=r"^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$")
 
 
 class UsageOut(BaseModel):

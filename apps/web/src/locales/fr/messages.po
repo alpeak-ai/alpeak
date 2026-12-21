@@ -1805,7 +1805,7 @@ msgstr "Ça t’a plu ?"
 
 #: src/components/LiveWorkout.tsx
 msgid "Discard this workout"
-msgstr "Abandonner cette séance"
+msgstr "Ne pas enregistrer la séance"
 
 #: src/components/Integrations.tsx
 msgid "Disconnect"
@@ -1828,8 +1828,8 @@ msgid "Dismiss"
 msgstr "Ignorer"
 
 #: src/components/TakenSheet.tsx
-msgid "Do it later"
-msgstr "Plus tard"
+msgid "Do it at the end"
+msgstr "Le faire à la fin"
 
 #: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
@@ -2000,7 +2000,12 @@ msgstr "Matériel"
 
 #: src/lib/skips.ts
 msgid "Equipment taken"
-msgstr "Matériel pris"
+msgstr "Matériel occupé"
+
+#: src/components/LiveWorkout.tsx
+#: src/components/TakenSheet.tsx
+msgid "Equipment taken?"
+msgstr "Matériel occupé ?"
 
 #: src/components/ProfileCards.tsx
 msgid "Evening"
@@ -2556,7 +2561,7 @@ msgstr "La façon de faire habituelle des coachs. Aucune étude ne teste directe
 #: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
 msgid "How did {0} feel?"
-msgstr "Comment c’était, {0} ?"
+msgstr "{0}, c’était comment ?"
 
 #: src/components/LogReview.tsx
 msgid "How did it feel?"
@@ -3649,6 +3654,10 @@ msgstr "Pas encore d’entraînement."
 #: src/components/WhySheet.tsx
 msgid "No reasons were recorded for this one. It was added or changed by hand, or built before the coach kept its reasons."
 msgstr "Aucune raison n’a été enregistrée pour celui-ci. Il a été ajouté ou modifié à la main, ou construit avant que le coach garde ses raisons."
+
+#: src/components/LiveWorkout.tsx
+msgid "No sets done yet, so there's nothing to save."
+msgstr "Aucune série faite pour l’instant, il n’y a rien à enregistrer."
 
 #: src/lib/skips.ts
 msgid "No time"
@@ -4861,7 +4870,6 @@ msgstr "Inscrit {0}"
 msgid "Signing you in…"
 msgstr "Connexion…"
 
-#: src/components/LiveWorkout.tsx
 #: src/components/ProfileCards.tsx
 #: src/components/Tour.tsx
 msgid "Skip"
@@ -4878,6 +4886,10 @@ msgstr "Passer l’exercice"
 #: src/components/Welcome.tsx
 msgid "Skip for now"
 msgstr "Passer pour l’instant"
+
+#: src/components/LiveWorkout.tsx
+msgid "Skip set"
+msgstr "Passer la série"
 
 #: src/components/LiveWorkout.tsx
 msgid "Skip warm-up"
@@ -5230,11 +5242,6 @@ msgstr "La synchronisation avec Garmin et les applications santé fait partie de
 #: src/components/Integrations.tsx
 msgid "Syncing…"
 msgstr "Synchronisation…"
-
-#: src/components/LiveWorkout.tsx
-#: src/components/TakenSheet.tsx
-msgid "Taken?"
-msgstr "Occupé ?"
 
 #: src/components/LiveWorkout.tsx
 msgid "Talk to your coach"

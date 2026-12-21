@@ -130,6 +130,15 @@ test('the weight and reps change with + and −, and carry to the sets after', a
   await expect(reps).toHaveValue(changed)
 })
 
+test('ended before any set: no praise, and it says why there is nothing to save', async ({ page }) => {
+  await startWorkout(page)
+  await page.getByRole('button', { name: 'Finish' }).click()
+  const summary = page.getByTestId('live-summary')
+  await expect(summary.getByText("No sets done yet, so there's nothing to save.")).toBeVisible()
+  await expect(summary.getByText(/^Good (work|start)/)).toHaveCount(0)
+  await expect(summary.getByRole('button', { name: 'Save workout' })).toBeDisabled()
+})
+
 test('a weight changed during an exercise stays for its next sets, whatever the weight question says', async ({ page }) => {
   // Thib, 2026-12-08: "when I adjust on the live screen, the next set resets".
   await startWorkout(page)
@@ -357,7 +366,7 @@ test('a set can be skipped: the next one is on screen, asking why once, and the 
   await startWorkout(page)
   const live = page.getByTestId('live-workout')
   const name = (await live.getByRole('heading', { level: 1 }).textContent())!
-  await live.getByRole('button', { name: 'Skip', exact: true }).click()
+  await live.getByRole('button', { name: 'Skip set', exact: true }).click()
   // Nothing was done, so no rest: straight to the next set.
   await expect(page.getByTestId('live-rest')).toHaveCount(0)
   await expect(live.getByText(/^Set 2 of/)).toBeVisible()

@@ -919,7 +919,8 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
           )}
           <p className="live-coach">
             <span className="live-coach-ic" aria-hidden="true"><Icon name="coach" size={15} /></span>
-            <span>{coachNote(easy, hard, allFirst)}</span>
+            {/* Nothing done: no praise, and the grey Save says why. */}
+            <span>{doneSets ? coachNote(easy, hard, allFirst) : t`No sets done yet, so there's nothing to save.`}</span>
           </p>
         </div>
         <div className="live-foot">
@@ -1117,7 +1118,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
         </h1>
         {p.planned_display_name && <p className="live-instead">{t`Instead of ${p.planned_display_name}`}</p>}
         <p className="live-cue">{liftCue(p)} · <button className="live-link" onClick={() => setHowTo(p)}>{t`How to`}</button>
-          {!running && p.needs_station && <> · <button className="live-link" data-testid="live-taken" onClick={() => setTaken(p.id)}>{t`Taken?`}</button></>}</p>
+          {!running && p.needs_station && <> · <button className="live-link" data-testid="live-taken" onClick={() => setTaken(p.id)}>{t`Equipment taken?`}</button></>}</p>
         <p className="live-setno">
           {t`Set ${cur.set + 1} of ${rows.length}`}
           {partner ? ` · ${t`back to back with ${partner.display_name}`}` : ''}
@@ -1200,7 +1201,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
           </section>
         )}
         <div className="live-foot-row">
-          {!running && <button className="live-skip" onClick={() => skip()}>{t`Skip`}</button>}
+          {!running && <button className="live-skip" onClick={() => skip()}>{t`Skip set`}</button>}
           {timed && !work
             ? <button className="live-cta" onClick={() => startWork(cur, sets, true)} disabled={!(num(row.reps) ?? 0)}>{t`Start`}</button>
             : <button className="live-cta" onClick={() => {

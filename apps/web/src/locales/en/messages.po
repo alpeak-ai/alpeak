@@ -1828,8 +1828,8 @@ msgid "Dismiss"
 msgstr "Dismiss"
 
 #: src/components/TakenSheet.tsx
-msgid "Do it later"
-msgstr "Do it later"
+msgid "Do it at the end"
+msgstr "Do it at the end"
 
 #: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
@@ -2001,6 +2001,11 @@ msgstr "Equipment"
 #: src/lib/skips.ts
 msgid "Equipment taken"
 msgstr "Equipment taken"
+
+#: src/components/LiveWorkout.tsx
+#: src/components/TakenSheet.tsx
+msgid "Equipment taken?"
+msgstr "Equipment taken?"
 
 #: src/components/ProfileCards.tsx
 msgid "Evening"
@@ -3650,6 +3655,10 @@ msgstr "No plan yet."
 msgid "No reasons were recorded for this one. It was added or changed by hand, or built before the coach kept its reasons."
 msgstr "No reasons were recorded for this one. It was added or changed by hand, or built before the coach kept its reasons."
 
+#: src/components/LiveWorkout.tsx
+msgid "No sets done yet, so there's nothing to save."
+msgstr "No sets done yet, so there's nothing to save."
+
 #: src/lib/skips.ts
 msgid "No time"
 msgstr "No time"
@@ -4861,7 +4870,6 @@ msgstr "Signed up {0}"
 msgid "Signing you in…"
 msgstr "Signing you in…"
 
-#: src/components/LiveWorkout.tsx
 #: src/components/ProfileCards.tsx
 #: src/components/Tour.tsx
 msgid "Skip"
@@ -4878,6 +4886,10 @@ msgstr "Skip exercise"
 #: src/components/Welcome.tsx
 msgid "Skip for now"
 msgstr "Skip for now"
+
+#: src/components/LiveWorkout.tsx
+msgid "Skip set"
+msgstr "Skip set"
 
 #: src/components/LiveWorkout.tsx
 msgid "Skip warm-up"
@@ -5230,11 +5242,6 @@ msgstr "Syncing with Garmin and health apps is part of a membership. Your plan a
 #: src/components/Integrations.tsx
 msgid "Syncing…"
 msgstr "Syncing…"
-
-#: src/components/LiveWorkout.tsx
-#: src/components/TakenSheet.tsx
-msgid "Taken?"
-msgstr "Taken?"
 
 #: src/components/LiveWorkout.tsx
 msgid "Talk to your coach"

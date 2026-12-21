@@ -39,10 +39,10 @@ export function TakenSheet({ planId, session, presc, shown, cached, canLater, on
   const back = shown !== planned.exercise_id
   const pick = (o: Instead) => { onPick(o); onClose() }
   return (
-    <Sheet title={t`Taken?`} onClose={onClose}>
+    <Sheet title={t`Equipment taken?`} onClose={onClose}>
       <div className="action-list" data-testid="taken-sheet">
         {canLater && (
-          <button className="action-row" data-testid="taken-later" onClick={() => { onLater(); onClose() }}>{t`Do it later`}</button>
+          <button className="action-row" data-testid="taken-later" onClick={() => { onLater(); onClose() }}>{t`Do it at the end`}</button>
         )}
         {back && (
           <button className="action-row" onClick={() => pick({ exercise_id: planned.exercise_id, display_name: planned.display_name, load_per: presc.load_per, one_implement: presc.one_implement, weighted: true })}>

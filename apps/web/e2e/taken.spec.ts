@@ -35,7 +35,7 @@ async function onStation(page: Page) {
 test('taken: only on station work; do it later brings the next exercise up', async ({ page }) => {
   const { live, list, i } = await onStation(page)
   await live.getByTestId('live-taken').click()
-  await page.getByRole('dialog', { name: 'Taken?' }).getByTestId('taken-later').click()
+  await page.getByRole('dialog', { name: 'Equipment taken?' }).getByTestId('taken-later').click()
   await expect(live.getByRole('heading', { level: 1 })).not.toHaveText(list[i].display_name)
   // Dumbbells and bodyweight work: no "Taken?" (a lighter or heavier pair is always free).
   const free = list.findIndex((p) => !p.needs_station)
@@ -50,7 +50,7 @@ test('taken: only on station work; do it later brings the next exercise up', asy
 test('taken: swap it for now, with a weight to start from', async ({ page }) => {
   const { live, list, i } = await onStation(page)
   await live.getByTestId('live-taken').click()
-  const sheet = page.getByRole('dialog', { name: 'Taken?' })
+  const sheet = page.getByRole('dialog', { name: 'Equipment taken?' })
   const option = sheet.getByTestId('taken-options').getByRole('button').first()
   const label = (await option.textContent())!
   const picked = label.split(' · ')[0]

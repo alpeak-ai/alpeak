@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { t } from '@lingui/core/macro'
 import { parseDecimal } from '../i18n'
 import { useStore } from '../store'
@@ -7,6 +7,8 @@ import { fmtDay, focusLabel, isTimed, lastActual, lastLoadFor, scheme } from '..
 import { errMsg, patchSession, saveLog } from '../lib/sessionOps'
 import { SKIP_REASONS, skipReasonLabel, useAfterSkips } from '../lib/skips'
 import { weightStep } from '../lib/weights'
+import { oddEntry } from '../lib/oddEntry'
+import { formatNumber } from '../i18n'
 import { Figure } from '../figure/Figure'
 import type { Movement } from '../figure/skeleton'
 import { HowToSheet } from './HowToSheet'
@@ -60,6 +62,12 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
       skipped: skippedWhole, why: (a?.skip_reason as SkipReason | null | undefined) ?? null,
     } satisfies Row]
   })))
+  /** The numbers each exercise started from: a number far from them looks mistyped. */
+  const startRows = useRef(rows).current
+  /** A number that looks mistyped stopped Next or Save: which exercise, and what was tapped. */
+  const [odd, setOdd] = useState<{ pid: string; then: 'next' | 'save' } | null>(null)
+  /** Numbers the athlete said were right ("pid kg reps"): never asked about again. */
+  const [sure, setSure] = useState<string[]>([])
   useEffect(() => {
     let live = true
     import('../figure/variants').then((m) => live && setFigures(m.FIGURES)).catch(() => {})
@@ -90,6 +98,31 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
     set({ [f]: n ? String(n) : '' })
   }
   const showKg = !timed && (row.kg !== '' || p.needs_weight === true)
+  const sureKey = (x: Prescription) => `${x.id} ${rows[x.id].kg} ${rows[x.id].reps}`
+  /** Which number of this exercise looks mistyped, against what it started from (a first
+   *  guess at the weight isn't something they did, so only its reps count). */
+  const oddOf = (x: Prescription, sureNow = sure) => {
+    const r = rows[x.id]
+    if (r.skipped || r.instead || isTimed(x) || sureNow.includes(sureKey(x))) return null
+    const guessed = lastActual(x)?.weight_kg == null && lastLoadFor(plan, x.display_name, session.date) == null && x.start_kg == null
+    const s0 = startRows[x.id]
+    return oddEntry({ kg: num(r.kg), reps: num(r.reps) }, { kg: guessed ? null : num(s0.kg), reps: num(s0.reps) })
+  }
+  /** Next or Save, unless a number looks mistyped: then that exercise asks first. */
+  function go(then: 'next' | 'save', sureNow = sure) {
+    const check = then === 'next' ? [planned] : list
+    const i = check.findIndex((x) => oddOf(x, sureNow))
+    if (i >= 0) {
+      setAt(list.indexOf(check[i]))
+      setOdd({ pid: check[i].id, then })
+      return
+    }
+    setOdd(null)
+    if (then === 'next') setAt(at + 1)
+    else void save()
+  }
+  const askOdd = odd?.pid === planned.id ? oddOf(planned) : null
+  const s0 = startRows[planned.id]
 
   function entryOf(x: Prescription): ActualEntry {
     const r = rows[x.id]
@@ -152,7 +185,7 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
       <div className="live-top">
         <button className="live-round" aria-label={t`Close`} onClick={onClose}><Icon name="close" /></button>
         <span className="live-title">{focusLabel(session.focus)} · {fmtDay(session.date)}</span>
-        <button className="live-pill" disabled={busy} onClick={() => void save()}>{t`Save`}</button>
+        <button className="live-pill" disabled={busy} onClick={() => go('save')}>{t`Save`}</button>
       </div>
       <div className="live-dots" role="group" aria-label={t`Exercises`}>
         {list.map((x, i) => (
@@ -206,11 +239,22 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
         </button>
       </div>
       <div className="live-foot">
+        {askOdd && odd && (
+          <section className="live-why" aria-label={t`Check the number`} data-testid="log-odd">
+            <h2>{askOdd === 'kg'
+              ? t`${formatNumber(num(row.kg) ?? 0)} kg instead of ${formatNumber(num(s0.kg) ?? 0)} kg, is that right?`
+              : t`${row.reps} reps instead of ${s0.reps}, is that right?`}</h2>
+            <div className="live-why-row">
+              <button onClick={() => { const now = [...sure, sureKey(planned)]; setSure(now); go(odd.then, now) }}>{t`Yes, that's right`}</button>
+              <button onClick={() => { setOdd(null); document.getElementById(`log-${askOdd}`)?.focus() }}>{t`Change it`}</button>
+            </div>
+          </section>
+        )}
         <div className="live-foot-row">
           {at > 0 && <button className="live-skip" onClick={() => setAt(at - 1)}>{t`Back`}</button>}
           {last
-            ? <button className="live-cta" disabled={busy} onClick={() => void save()}>{busy ? t`Saving…` : t`Save workout`}</button>
-            : <button className="live-cta" onClick={() => setAt(at + 1)}>{t`Next`}</button>}
+            ? <button className="live-cta" disabled={busy} onClick={() => go('save')}>{busy ? t`Saving…` : t`Save workout`}</button>
+            : <button className="live-cta" onClick={() => go('next')}>{t`Next`}</button>}
         </div>
       </div>
     </div>

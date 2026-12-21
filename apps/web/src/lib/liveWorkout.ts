@@ -22,8 +22,16 @@ export type Fit = 'light' | 'right' | 'heavy'
 export type Step = { pid: string; set: number }
 /** A timed set running: counting from `start` (after a short get-ready) to `until`. */
 export type Work = { start: number; until: number; lead: boolean }
-/** A countdown (ms since epoch), with its full length in seconds for the ring. */
-export type Timer = { until: number; total: number }
+/** A countdown (ms since epoch), with its full length in seconds for the ring; `longer`:
+ *  a rest made longer because the set was hard (the rest screen says so). */
+export type Timer = { until: number; total: number; longer?: boolean }
+
+/** Seconds added to the rest after a hard set: reps short of the plan (or a first weight
+ *  that was too heavy). A longer rest after a hard set keeps the next sets' reps up
+ *  (Willardson & Burkett 2006; Schoenfeld 2016: 3 min beat 1 min for strength and size),
+ *  so a set that fell short gets more time back instead of the same short rest. */
+export const HARD_SET_REST = 30
+const hardSetExtra = (short: number) => (short >= 2 ? 2 * HARD_SET_REST : short === 1 ? HARD_SET_REST : 0)
 
 export interface LiveState {
   startedAt: number
@@ -168,11 +176,17 @@ function done(s: LiveState, c: LiveCtx, at?: number, seconds?: number): LiveStat
   }
   const nextStep = stepsOf(c.list, sets)[to]
   const partnerNext = !!p.superset_group && c.list.find((q) => q.id === nextStep.pid)?.superset_group === p.superset_group && nextStep.pid !== p.id
-  const secs = partnerNext ? (p.rest_after_seconds ?? 0) : (p.rest_seconds ?? 0)
+  const planned = partnerNext ? (p.rest_after_seconds ?? 0) : (p.rest_seconds ?? 0)
+  // Reps short of the plan's lowest: the set was hard, and the rest after it is longer
+  // (not between two exercises done back to back: their rest comes after the pair).
+  const repsDone = num(thisRow.reps)
+  const short = !isTimed(p) && !partnerNext && planned > 0 && repsDone != null && p.rep_low != null ? p.rep_low - repsDone : 0
+  const extra = hardSetExtra(short)
+  const secs = planned + extra
   out = { ...out, step: to }
   const lastOfExercise = sets[p.id].every(closed)
   const asks = lastOfExercise || (cur.set === 0 && c.isGuess(p) && !s.weight[p.id] && sets[p.id].some((r) => !closed(r)))
-  if (secs > 0 || asks) return { ...out, after: cur, rest: { until: (at ?? c.now) + secs * 1000, total: Math.max(1, secs) } }
+  if (secs > 0 || asks) return { ...out, after: cur, rest: { until: (at ?? c.now) + secs * 1000, total: Math.max(1, secs), ...(extra ? { longer: true } : {}) } }
   // No rest (the next exercise of a circuit): a timed one starts after a get-ready.
   return startWork(out, c, nextStep, true)
 }
@@ -271,9 +285,13 @@ function feel(s: LiveState, c: LiveCtx, pid: string, f: Feel): LiveState {
   return answered({ ...s, feel: { ...s.feel, [pid]: f } }, c)
 }
 
-/** How a first-guess weight felt: the sets still to do move a step. */
+/** How a first-guess weight felt: the sets still to do move a step, and a weight that was
+ *  too heavy gets a longer rest before the next set (once). */
 function fit(s: LiveState, c: LiveCtx, pid: string, f: Fit): LiveState {
-  const out = answered({ ...s, weight: { ...s.weight, [pid]: f } }, c)
+  let out = answered({ ...s, weight: { ...s.weight, [pid]: f } }, c)
+  if (f === 'heavy' && out.rest && !out.rest.longer && out.after?.pid === pid) {
+    out = { ...out, rest: { until: out.rest.until + HARD_SET_REST * 1000, total: out.rest.total + HARD_SET_REST, longer: true } }
+  }
   const x = c.list.find((q) => q.id === pid)
   if (f === 'right' || !x) return out
   const first = num(s.sets[pid]?.[0]?.kg ?? '') ?? 0

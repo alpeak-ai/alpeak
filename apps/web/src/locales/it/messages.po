@@ -201,6 +201,14 @@ msgstr "{0} kg × {1}"
 msgid "{0} kg × {reps}"
 msgstr "{0} kg × {reps}"
 
+#. placeholder {0}: formatNumber(num(row.kg) ?? 0)
+#. placeholder {1}: formatNumber(num(s0.kg) ?? 0)
+#. placeholder {1}: formatNumber(was.kg ?? 0)
+#: src/components/LiveWorkout.tsx
+#: src/components/LogReview.tsx
+msgid "{0} kg instead of {1} kg, is that right?"
+msgstr "{0} kg invece di {1} kg, giusto?"
+
 #. placeholder {0}: Math.round(s.seconds / 60)
 #. placeholder {0}: a.minutes
 #. placeholder {0}: s.seconds / 60
@@ -246,6 +254,14 @@ msgstr "{0} su 5"
 #: src/components/ProfileCards.tsx
 msgid "{0} reps"
 msgstr "{0} rip."
+
+#. placeholder {0}: row.reps
+#. placeholder {1}: s0.reps
+#. placeholder {1}: was.reps ?? 0
+#: src/components/LiveWorkout.tsx
+#: src/components/LogReview.tsx
+msgid "{0} reps instead of {1}, is that right?"
+msgstr "{0} ripetizioni invece di {1}, giusto?"
 
 #. placeholder {0}: s.seconds
 #: src/components/WarmUp.tsx
@@ -663,6 +679,10 @@ msgstr "un manubrio da {n} kg"
 #: src/lib/weights.ts
 msgid "a {n} kg kettlebell"
 msgstr "un kettlebell da {n} kg"
+
+#: src/components/LiveWorkout.tsx
+msgid "A bit more rest after a hard set."
+msgstr "Un po’ più di recupero dopo una serie dura."
 
 #: src/components/EventCards.tsx
 msgid "A busy week at work, guests…"
@@ -1338,6 +1358,11 @@ msgstr "Cambia {0}"
 msgid "Change answers"
 msgstr "Cambia le risposte"
 
+#: src/components/LiveWorkout.tsx
+#: src/components/LogReview.tsx
+msgid "Change it"
+msgstr "Correggi"
+
 #: src/components/Membership.tsx
 msgid "Change or cancel in Google Play"
 msgstr "Cambia o annulla su Google Play"
@@ -1377,6 +1402,11 @@ msgstr "Ricontrolla"
 #: src/components/Today.tsx
 msgid "Check in"
 msgstr "Come stai"
+
+#: src/components/LiveWorkout.tsx
+#: src/components/LogReview.tsx
+msgid "Check the number"
+msgstr "Controlla il numero"
 
 #: src/components/GuestSetup.tsx
 msgid "Check your connection and try again."
@@ -6363,6 +6393,11 @@ msgstr "Sì"
 #: src/components/SetupFlow.tsx
 msgid "Yes, something"
 msgstr "Sì, qualcosa"
+
+#: src/components/LiveWorkout.tsx
+#: src/components/LogReview.tsx
+msgid "Yes, that's right"
+msgstr "Sì, è giusto"
 
 #: src/components/Admin.tsx
 msgid "yesterday"

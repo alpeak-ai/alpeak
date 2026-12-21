@@ -10,6 +10,7 @@ import type { ExerciseHowTo } from '../types'
 import { afterWorkout, allSessions, isOpen, fmtWork, focusLabel, isTimed, lastActual, lastLoadFor, liftCue } from '../lib/plan'
 import { errMsg, patchSession, saveLog } from '../lib/sessionOps'
 import { weightStep } from '../lib/weights'
+import { oddEntry } from '../lib/oddEntry'
 import { Figure } from '../figure/Figure'
 import { CHEER } from '../figure/cheer'
 import type { Movement } from '../figure/skeleton'
@@ -275,6 +276,10 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
   const [howTo, setHowTo] = useState<Prescription | null>(null)
   /** The whole workout, open over the live screen: what's done, where they are, what's left. */
   const [overview, setOverview] = useState(false)
+  /** Done was tapped on a number that looks mistyped: which one, asked before it's logged. */
+  const [odd, setOdd] = useState<string | null>(null)
+  /** Numbers the athlete said were right ("pid kg reps"): never asked about again. */
+  const [sure, setSure] = useState<string[]>([])
   const [figures, setFigures] = useState<Record<string, Movement> | null>(null)
   /** A timed set's countdown, while it runs. */
   /** The ticks and tones already played (`<moment>:<seconds left>`), so each plays once. */
@@ -787,6 +792,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
    *  set just done beat last time (once per exercise), else, before an exercise's first set,
    *  its key cue, and before its second, where it should be felt. */
   function coachLine(justDone: Prescription | undefined, last: Step | null): string | null {
+    if (rest?.longer) return t`A bit more rest after a hard set.`
     if (justDone && last) {
       const kg = num(sets[justDone.id]?.[last.set]?.kg ?? '')
       const before = plan ? lastLoadFor(plan, justDone.display_name, session.date) : null
@@ -950,6 +956,37 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
   const openHere = rows.filter((r) => !closed(r)).length
   const whyOf = askWhy && !skipWhy[askWhy] ? byId.get(askWhy) : undefined
   const running = timed && !!work
+  /** What this set was expected to be: the set before it today, else what the workout
+   *  started from (last time, the coach's weight; a first guess isn't something they did). */
+  const expected = () => {
+    const before = rows.slice(0, cur.set).filter((r) => r.done).pop()
+    if (before) return { kg: num(before.kg), reps: num(before.reps) }
+    const f = firstSets(p, plan ? lastLoadFor(plan, p.display_name, session.date) : null)[0]
+    return { kg: isGuess(p) ? null : num(f.kg), reps: num(f.reps) }
+  }
+  const sureKey = `${p.id} ${row.kg} ${row.reps}`
+  const oddHere = timed || sure.includes(sureKey) ? null : oddEntry({ kg: showKg ? num(row.kg) : null, reps: num(row.reps) }, expected())
+  /** The ask belongs to this set and this number: moving on or fixing the number drops it. */
+  const oddId = `${p.id}:${cur.set}:${oddHere}`
+  /** Done, unless a number looks mistyped: then it asks first (the athlete's answer wins). */
+  function tapDone() {
+    if (oddHere) { setOdd(oddId); return }
+    setOdd(null)
+    run('done')
+  }
+  const askOdd = oddHere && odd === oddId ? oddHere : null
+  const was = expected()
+  const oddAsk = askOdd && (
+    <section className="live-why" aria-label={t`Check the number`} data-testid="live-odd">
+      <h2>{askOdd === 'kg'
+        ? t`${formatNumber(num(row.kg) ?? 0)} kg instead of ${formatNumber(was.kg ?? 0)} kg, is that right?`
+        : t`${row.reps} reps instead of ${was.reps ?? 0}, is that right?`}</h2>
+      <div className="live-why-row">
+        <button onClick={() => { setSure((xs) => [...xs, sureKey]); setOdd(null); run('done') }}>{t`Yes, that's right`}</button>
+        <button onClick={() => { setOdd(null); document.getElementById(askOdd === 'kg' ? 'live-kg' : 'live-reps')?.focus() }}>{t`Change it`}</button>
+      </div>
+    </section>
+  )
   return withOverlay(
     <div className="live-screen" role="dialog" aria-modal="true" aria-label={focusLabel(session.focus)} data-testid="live-workout">
       <div className="live-top">
@@ -1038,6 +1075,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
         )}
       </div>
       <div className="live-foot">
+        {oddAsk}
         {whyOf && (
           <section className="live-why" aria-label={t`Why skip ${whyOf.display_name}?`} data-testid="live-why">
             <h2>{t`Why skip ${whyOf.display_name}?`}</h2>
@@ -1054,7 +1092,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
           {!running && <button className="live-skip" onClick={() => run('skip')}>{t`Skip set`}</button>}
           {timed && !work
             ? <button className="live-cta" onClick={() => run('startTimed')} disabled={!(num(row.reps) ?? 0)}>{t`Start`}</button>
-            : <button className="live-cta" onClick={() => run('done')}>{t({ context: 'live set button', message: 'Done' })}</button>}
+            : <button className="live-cta" onClick={tapDone}>{t({ context: 'live set button', message: 'Done' })}</button>}
         </div>
       </div>
     </div>

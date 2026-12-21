@@ -107,3 +107,28 @@ test('liked it or not: one tap each, kept, and a thumbs down leaves the workouts
   await review.getByRole('button', { name: 'Next' }).click()
   await expect(review.getByTestId('log-like').getByRole('radio', { name: 'Liked it' })).toHaveAttribute('aria-checked', 'true')
 })
+
+test('a number that looks mistyped asks before the log moves on or saves', async ({ page }) => {
+  await openFirstSession(page)
+  await page.getByRole('button', { name: /^(Log|Already did it\? Log it)$/ }).first().click()
+  const review = page.getByTestId('log-review')
+  // The first exercise counted in reps (timed ones count seconds).
+  const reps = review.getByRole('textbox', { name: / reps$/ })
+  for (let i = 0; i < 8 && !(await reps.isVisible()); i++) await review.getByRole('button', { name: 'Next' }).click()
+  await expect(reps).toBeVisible()
+  const planned = Number(await reps.inputValue())
+  const name = (await review.getByRole('heading', { level: 1 }).textContent())!
+  await reps.fill(String(planned * 10))
+  await review.getByRole('button', { name: 'Next' }).or(review.getByRole('button', { name: 'Save workout' })).click()
+  const ask = review.getByTestId('log-odd')
+  await expect(ask).toContainText(`${planned * 10} reps instead of ${planned}, is that right?`)
+  await expect(review.getByRole('heading', { level: 1 })).toHaveText(name)
+  // Saving from the top stops on it too.
+  await ask.getByRole('button', { name: 'Change it' }).click()
+  await review.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(review.getByTestId('log-odd')).toBeVisible()
+  // They said it's right: saved as typed.
+  await review.getByTestId('log-odd').getByRole('button', { name: "Yes, that's right" }).click()
+  await expect(review).toHaveCount(0)
+  await expect.poll(() => doneCount(page)).toBe(1)
+})

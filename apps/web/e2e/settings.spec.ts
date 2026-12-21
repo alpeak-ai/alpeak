@@ -1,7 +1,7 @@
 /** Settings is a few short groups, each a small heading over its own rows, not one long
  *  list. A group with nothing to show on this server is not shown at all. */
 import { expect, onboard, tab, test } from './fixtures'
-import { API_URL, appNow } from './env'
+import { API_URL, appDay } from './env'
 
 test('settings rows sit in short groups, in order', async ({ page }) => {
   await onboard(page)
@@ -94,14 +94,9 @@ async function sellingServer(page: import('@playwright/test').Page, patch: Recor
   })
 }
 
-function isoIn(days: number): string {
-  const d = appNow()
-  d.setDate(d.getDate() + days)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
 
 test('the free trial\'s last days say so on Today, which opens Membership', async ({ page }) => {
-  await sellingServer(page, { tier: 'trial', trial_ends_on: isoIn(1) })
+  await sellingServer(page, { tier: 'trial', trial_ends_on: appDay(1) })
   await onboard(page)
   const nudge = page.getByTestId('trial-nudge')
   await expect(nudge).toContainText('Your free trial ends tomorrow')
@@ -116,13 +111,13 @@ test('the free trial\'s last days say so on Today, which opens Membership', asyn
 })
 
 test('a trial with weeks left says nothing on Today', async ({ page }) => {
-  await sellingServer(page, { tier: 'trial', trial_ends_on: isoIn(20) })
+  await sellingServer(page, { tier: 'trial', trial_ends_on: appDay(20) })
   await onboard(page)
   await expect(page.getByTestId('trial-nudge')).toHaveCount(0)
 })
 
 test('just after the trial ended, Today says so and Settings says the trial ended', async ({ page }) => {
-  await sellingServer(page, { tier: 'free', trial_ends_on: null, trial_ended_on: isoIn(-1) })
+  await sellingServer(page, { tier: 'free', trial_ends_on: null, trial_ended_on: appDay(-1) })
   await onboard(page)
   await expect(page.getByTestId('trial-nudge')).toContainText('Your free trial ended on')
   await tab(page, 'Settings').click()

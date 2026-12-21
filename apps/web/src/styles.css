@@ -1593,9 +1593,8 @@ h1, h2, h3 { text-wrap: balance; }
 .ridge-hit { fill: transparent; cursor: pointer; }
 .ridge-you { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--accent-strong, var(--accent)); box-shadow: 0 0 0 3px var(--bg), 0 0 0 0 color-mix(in srgb, var(--accent) 50%, transparent); animation: ridge-you 2.4s 1.4s ease-out infinite; pointer-events: none; }
 .ridge-weeks { display: flex; margin-top: 4px; }
-.ridge-weeks button { flex: 1; background: none; border: 0; padding: 4px 0; font: inherit; font-size: 0.8438rem; color: var(--dim); font-variant-numeric: tabular-nums; cursor: pointer; }
+.ridge-weeks button { flex: 1; min-width: 0; white-space: nowrap; background: none; border: 0; padding: 4px 0; font: inherit; font-size: 0.7812rem; color: var(--dim); font-variant-numeric: tabular-nums; cursor: pointer; }
 .ridge-weeks button.now { color: var(--fg); font-weight: 700; }
-.ridge-weeks button.light { font-style: italic; }
 @keyframes ridge-climb { to { stroke-dashoffset: 0; } }
 @keyframes ridge-you { 0% { box-shadow: 0 0 0 3px var(--bg), 0 0 0 3px color-mix(in srgb, var(--accent) 50%, transparent); } 70%, 100% { box-shadow: 0 0 0 3px var(--bg), 0 0 0 12px transparent; } }
 @media (prefers-reduced-motion: reduce) { .ridge-line.climbed { animation: none; stroke-dashoffset: 0; } .ridge-you { animation: none; } }

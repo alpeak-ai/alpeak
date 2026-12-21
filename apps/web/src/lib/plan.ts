@@ -300,8 +300,9 @@ export function weekLabel(monday: string, today = isoDay()): string {
   if (monday === cur) return t`This week`
   if (monday === addDays(cur, 7)) return t`Next week`
   if (monday === addDays(cur, -7)) return t`Last week`
-  const sameYear = monday.slice(0, 4) === today.slice(0, 4)
-  const day = fmtDay(monday, { day: 'numeric', month: 'short', ...(sameYear ? {} : { year: 'numeric' }) })
+  // The year only when it isn't the obvious one: a week in January seen in December needs none.
+  const far = Math.abs(parseDay(monday).getTime() - parseDay(today).getTime()) > 180 * 86_400_000
+  const day = fmtDay(monday, { day: 'numeric', month: 'short', ...(far ? { year: 'numeric' } : {}) })
   return t`Week of ${day}`
 }
 

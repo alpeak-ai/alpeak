@@ -22,7 +22,8 @@ test('weeks are named by date and a session opens to its exercises', async ({ pa
 test('a later week expands to show its sessions', async ({ page }) => {
   const sessions = page.getByRole('button', { name: /\d+ exercises · \d+ sets/ })
   const before = await sessions.count()
-  const week = page.getByRole('button', { name: /^Week of / }).first()
+  // The week's own row in the list (the climb above names weeks the same way).
+  const week = page.locator('.week-head', { hasText: /Week of / }).first()
   await expect(week).toHaveAttribute('aria-expanded', 'false')
   await week.click()
   await expect(week).toHaveAttribute('aria-expanded', 'true')
@@ -103,9 +104,9 @@ test('the plan is drawn as a ridge, and a week tapped on it opens below', async 
   const ridge = page.getByTestId('ridge')
   await expect(ridge).toBeVisible()
   const last = ridge.locator('.ridge-weeks button').last()
-  expect(Number(await last.textContent())).toBeGreaterThan(1)
-  // The ridge's last week is the plan's last week.
+  // Weeks are named by the day they start, as in the list: the last one is the list's last.
   const head = page.locator('.week-card .week-head').last()
+  await expect(head.locator('.week-title')).toContainText((await last.textContent())!)
   await expect(head).toHaveAttribute('aria-expanded', 'false')
   await last.click()
   await expect(head).toHaveAttribute('aria-expanded', 'true')

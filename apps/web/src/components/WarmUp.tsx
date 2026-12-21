@@ -23,7 +23,7 @@ export function warmUpLine(w: WarmUp): string {
 
 /** Warm-up sets in one line: "32.5 kg × 8 · 47.5 kg × 5 · 65 kg × 3". */
 export function lighterLine(sets: LighterSet[]): string {
-  return sets.map((s) => `${formatNumber(s.kg)} kg × ${s.reps}`).join(' · ')
+  return sets.map((s) => `${formatNumber(s.kg)}\u00a0kg\u00a0×\u00a0${s.reps}`).join(' · ')
 }
 
 /** Which warm-up set this is. Called "warm-up set" as fitness apps do: "lighter set 1 of 1"

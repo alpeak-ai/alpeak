@@ -1,5 +1,5 @@
 /** First open to a built plan, keyless: setup is a flow of short screens (no model call). */
-import { API_URL, TODAY, appNow } from './env'
+import { API_URL, TODAY, appDay } from './env'
 import { coachShowsUp, expect, fillSetupFlow, formSent, onboard, skipWelcome, tab, test, type Page } from './fixtures'
 
 test('a new athlete is welcomed and taps through to a plan', async ({ page }) => {
@@ -273,9 +273,8 @@ test('picking a later start day puts the first workout there', async ({ page }) 
   })
   await expect(flow).toHaveCount(0)
   await expect(page.getByText(/^(Your first workout: |Next · )/)).toBeVisible()
-  const now = appNow()
-  const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (((8 - now.getDay()) % 7) || 7))
-  const iso = `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, '0')}-${String(monday.getDate()).padStart(2, '0')}`
+  const weekday = new Date(`${appDay(0)}T12:00:00Z`).getUTCDay()
+  const iso = appDay(((8 - weekday) % 7) || 7) // next Monday
   const plans = await (await page.request.get(`${API_URL}/plans`)).json()
   const days: string[] = plans[0].blocks.flatMap((b: Weeks) => b.weeks.flatMap((w) => w.sessions.map((s) => s.date)))
   expect(days.sort()[0] >= iso).toBe(true)

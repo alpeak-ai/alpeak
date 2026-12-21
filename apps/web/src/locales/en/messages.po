@@ -564,6 +564,10 @@ msgstr "{setCount} of {0}"
 msgid "{sets, plural, one {# set} other {# sets}}"
 msgstr "{sets, plural, one {# set} other {# sets}}"
 
+#: src/components/LiveWorkout.tsx
+msgid "{short, plural, one {# rep short of the plan, so {added} s more rest.} other {# reps short of the plan, so {added} s more rest.}}"
+msgstr "{short, plural, one {# rep short of the plan, so {added} s more rest.} other {# reps short of the plan, so {added} s more rest.}}"
+
 #: src/components/AdminVersions.tsx
 msgid "{stuck, plural, one {# person still on app {oldest}} other {# people still on app {oldest}}}"
 msgstr "{stuck, plural, one {# person still on app {oldest}} other {# people still on app {oldest}}}"
@@ -679,10 +683,6 @@ msgstr "a {n} kg dumbbell"
 msgid "a {n} kg kettlebell"
 msgstr "a {n} kg kettlebell"
 
-#: src/components/LiveWorkout.tsx
-msgid "A bit more rest after a hard set."
-msgstr "A bit more rest after a hard set."
-
 #: src/components/EventCards.tsx
 msgid "A busy week at work, guests…"
 msgstr "A busy week at work, guests…"
@@ -714,6 +714,10 @@ msgstr "A full gym: every exercise is on the table."
 #: src/components/WhySheet.tsx
 msgid "A hard limit the plan never crosses, whatever else changes."
 msgstr "A hard limit the plan never crosses, whatever else changes."
+
+#: src/components/LiveWorkout.tsx
+msgid "A heavy weight, so {added} s more rest."
+msgstr "A heavy weight, so {added} s more rest."
 
 #: src/components/SummitSheet.tsx
 msgid "A lighter week, so your body can catch up."
@@ -1357,11 +1361,6 @@ msgstr "Change {0}"
 msgid "Change answers"
 msgstr "Change answers"
 
-#: src/components/LiveWorkout.tsx
-#: src/components/LogReview.tsx
-msgid "Change it"
-msgstr "Change it"
-
 #: src/components/Membership.tsx
 msgid "Change or cancel in Google Play"
 msgstr "Change or cancel in Google Play"
@@ -1369,6 +1368,16 @@ msgstr "Change or cancel in Google Play"
 #: src/components/Membership.tsx
 msgid "Change or cancel in the App Store"
 msgstr "Change or cancel in the App Store"
+
+#: src/components/LiveWorkout.tsx
+#: src/components/LogReview.tsx
+msgid "Change the reps"
+msgstr "Change the reps"
+
+#: src/components/LiveWorkout.tsx
+#: src/components/LogReview.tsx
+msgid "Change the weight"
+msgstr "Change the weight"
 
 #: src/components/SessionSheets.tsx
 msgid "Changed"
@@ -6389,14 +6398,19 @@ msgstr "Wrist"
 msgid "Yes"
 msgstr "Yes"
 
-#: src/components/SetupFlow.tsx
-msgid "Yes, something"
-msgstr "Yes, something"
+#: src/components/LiveWorkout.tsx
+#: src/components/LogReview.tsx
+msgid "Yes, log {repsNow} reps"
+msgstr "Yes, log {repsNow} reps"
 
 #: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
-msgid "Yes, that's right"
-msgstr "Yes, that's right"
+msgid "Yes, log {weightNow} kg"
+msgstr "Yes, log {weightNow} kg"
+
+#: src/components/SetupFlow.tsx
+msgid "Yes, something"
+msgstr "Yes, something"
 
 #: src/components/Admin.tsx
 msgid "yesterday"

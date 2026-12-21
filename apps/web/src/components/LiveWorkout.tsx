@@ -9,7 +9,7 @@ import { SKIP_REASONS, skipReasonLabel, useAfterSkips } from '../lib/skips'
 import type { ExerciseHowTo } from '../types'
 import { afterWorkout, allSessions, isOpen, fmtWork, focusLabel, isTimed, lastActual, lastLoadFor, liftCue } from '../lib/plan'
 import { errMsg, patchSession, saveLog } from '../lib/sessionOps'
-import { weightStep } from '../lib/weights'
+import { numberFit, weightStep } from '../lib/weights'
 import { oddEntry } from '../lib/oddEntry'
 import { Figure } from '../figure/Figure'
 import { CHEER } from '../figure/cheer'
@@ -792,7 +792,12 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
    *  set just done beat last time (once per exercise), else, before an exercise's first set,
    *  its key cue, and before its second, where it should be felt. */
   function coachLine(justDone: Prescription | undefined, last: Step | null): string | null {
-    if (rest?.longer) return t`A bit more rest after a hard set.`
+    if (rest?.added) {
+      const added = rest.added
+      const short = rest.short ?? 0
+      return short ? plural(short, { one: `# rep short of the plan, so ${added} s more rest.`, other: `# reps short of the plan, so ${added} s more rest.` })
+        : t`A heavy weight, so ${added} s more rest.`
+    }
     if (justDone && last) {
       const kg = num(sets[justDone.id]?.[last.set]?.kg ?? '')
       const before = plan ? lastLoadFor(plan, justDone.display_name, session.date) : null
@@ -976,14 +981,16 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
   }
   const askOdd = oddHere && odd === oddId ? oddHere : null
   const was = expected()
+  const weightNow = formatNumber(num(row.kg) ?? 0)
+  const repsNow = row.reps
   const oddAsk = askOdd && (
     <section className="live-why" aria-label={t`Check the number`} data-testid="live-odd">
       <h2>{askOdd === 'kg'
         ? t`${formatNumber(num(row.kg) ?? 0)} kg instead of ${formatNumber(was.kg ?? 0)} kg, is that right?`
         : t`${row.reps} reps instead of ${was.reps ?? 0}, is that right?`}</h2>
       <div className="live-why-row">
-        <button onClick={() => { setSure((xs) => [...xs, sureKey]); setOdd(null); run('done') }}>{t`Yes, that's right`}</button>
-        <button onClick={() => { setOdd(null); document.getElementById(askOdd === 'kg' ? 'live-kg' : 'live-reps')?.focus() }}>{t`Change it`}</button>
+        <button onClick={() => { setSure((xs) => [...xs, sureKey]); setOdd(null); run('done') }}>{askOdd === 'kg' ? t`Yes, log ${weightNow} kg` : t`Yes, log ${repsNow} reps`}</button>
+        <button onClick={() => { setOdd(null); document.getElementById(askOdd === 'kg' ? 'live-kg' : 'live-reps')?.focus() }}>{askOdd === 'kg' ? t`Change the weight` : t`Change the reps`}</button>
       </div>
     </section>
   )
@@ -1036,7 +1043,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
               <label htmlFor="live-kg">{p.load_per && !p.one_implement ? t`kg each` : t`kg`}</label>
               <div>
                 <button onClick={() => bump('kg', -weightStep(p, num(row.kg) ?? 0))} aria-label={t`Less weight`}>−</button>
-                <input id="live-kg" inputMode="decimal" value={row.kg} placeholder="—" onChange={(e) => edit('kg', e.target.value)} />
+                <input id="live-kg" className={numberFit(row.kg)} inputMode="decimal" value={row.kg} placeholder="—" onChange={(e) => edit('kg', e.target.value)} />
                 <button onClick={() => bump('kg', weightStep(p, num(row.kg) ?? 0))} aria-label={t`More weight`}>+</button>
               </div>
             </div>
@@ -1055,7 +1062,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
               <label htmlFor="live-reps">{timed ? t`seconds` : t`reps`}</label>
               <div>
                 <button onClick={() => bump('reps', timed ? -5 : -1)} aria-label={timed ? t`Fewer seconds` : t`Fewer reps`}>−</button>
-                <input id="live-reps" inputMode="numeric" value={row.reps} placeholder="—" onChange={(e) => edit('reps', e.target.value)} />
+                <input id="live-reps" className={numberFit(row.reps)} inputMode="numeric" value={row.reps} placeholder="—" onChange={(e) => edit('reps', e.target.value)} />
                 <button onClick={() => bump('reps', timed ? 5 : 1)} aria-label={timed ? t`More seconds` : t`More reps`}>+</button>
               </div>
             </div>

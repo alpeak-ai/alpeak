@@ -124,11 +124,11 @@ test('a number that looks mistyped asks before the log moves on or saves', async
   await expect(ask).toContainText(`${planned * 10} reps instead of ${planned}, is that right?`)
   await expect(review.getByRole('heading', { level: 1 })).toHaveText(name)
   // Saving from the top stops on it too.
-  await ask.getByRole('button', { name: 'Change it' }).click()
+  await ask.getByRole('button', { name: 'Change the reps' }).click()
   await review.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(review.getByTestId('log-odd')).toBeVisible()
   // They said it's right: saved as typed.
-  await review.getByTestId('log-odd').getByRole('button', { name: "Yes, that's right" }).click()
+  await review.getByTestId('log-odd').getByRole('button', { name: `Yes, log ${planned * 10} reps` }).click()
   await expect(review).toHaveCount(0)
   await expect.poll(() => doneCount(page)).toBe(1)
 })

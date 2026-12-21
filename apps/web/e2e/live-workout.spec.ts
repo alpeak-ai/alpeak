@@ -607,7 +607,7 @@ test('a weight that looks mistyped asks before it is logged; the athlete decides
   await expect(ask).toContainText(`${done * 10} kg instead of ${done} kg, is that right?`)
   await expect(page.getByTestId('live-rest')).toHaveCount(0)
   // "Change it": back to the box, nothing logged.
-  await ask.getByRole('button', { name: 'Change it' }).click()
+  await ask.getByRole('button', { name: 'Change the weight' }).click()
   await expect(ask).toHaveCount(0)
   await expect(kg).toBeFocused()
   await kg.fill(String(done))
@@ -617,7 +617,7 @@ test('a weight that looks mistyped asks before it is logged; the athlete decides
   // "Yes, that's right": they really went that heavy, so it is logged as typed.
   await kg.fill(String(done * 10))
   await live.getByRole('button', { name: 'Done', exact: true }).click()
-  await page.getByTestId('live-odd').getByRole('button', { name: "Yes, that's right" }).click()
+  await page.getByTestId('live-odd').getByRole('button', { name: `Yes, log ${done * 10} kg` }).click()
   await expect(page.getByTestId('live-odd')).toHaveCount(0)
   await expect(live.getByTestId('live-done-sets').or(page.getByTestId('live-rest')).or(page.getByTestId('live-summary')).first()).toBeVisible()
 })
@@ -629,10 +629,12 @@ test('a set that falls short of the reps gets a longer rest, and says so', async
   await live.getByRole('button', { name: 'Done', exact: true }).click()
   const rest = page.getByTestId('live-rest')
   await expect(rest).toBeVisible()
-  await expect(rest).not.toContainText('A bit more rest after a hard set.')
+  await expect(rest).not.toContainText('more rest after a hard set')
   await nextSet(page)
   // Two reps short of the plan's lowest: more rest.
   await repsBox(live).fill(String(rx.rep_low! - 2))
   await live.getByRole('button', { name: 'Done', exact: true }).click()
-  await expect(rest.getByTestId('live-coach')).toHaveText('A bit more rest after a hard set.')
+  await expect(rest.getByTestId('live-coach')).toHaveText('2 reps short of the plan, so 60 s more rest.')
+  // One hard set isn't the new target: the next set keeps the plan's reps.
+  await expect(rest.getByTestId('live-next')).not.toContainText(`× ${rx.rep_low! - 2}`)
 })

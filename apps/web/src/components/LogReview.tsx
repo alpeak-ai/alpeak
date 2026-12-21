@@ -6,7 +6,7 @@ import type { ActualEntry, Prescription, Session, SkipReason } from '../types'
 import { fmtDay, focusLabel, isTimed, lastActual, lastLoadFor, scheme } from '../lib/plan'
 import { errMsg, patchSession, saveLog } from '../lib/sessionOps'
 import { SKIP_REASONS, skipReasonLabel, useAfterSkips } from '../lib/skips'
-import { weightStep } from '../lib/weights'
+import { numberFit, weightStep } from '../lib/weights'
 import { oddEntry } from '../lib/oddEntry'
 import { formatNumber } from '../i18n'
 import { Figure } from '../figure/Figure'
@@ -122,6 +122,8 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
     else void save()
   }
   const askOdd = odd?.pid === planned.id ? oddOf(planned) : null
+  const weightNow = formatNumber(num(row.kg) ?? 0)
+  const repsNow = row.reps
   const s0 = startRows[planned.id]
 
   function entryOf(x: Prescription): ActualEntry {
@@ -171,7 +173,7 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
       <label htmlFor={`log-${f}`}>{label}</label>
       <div>
         <button onClick={() => bump(f, -by)} aria-label={t`Less`}>−</button>
-        <input id={`log-${f}`} inputMode="decimal" value={row[f]} placeholder="—"
+        <input id={`log-${f}`} className={numberFit(row[f])} inputMode="decimal" value={row[f]} placeholder="—"
           aria-label={`${p.display_name} ${f === 'sets' ? t`sets` : f === 'kg' ? 'kg' : timed ? t`seconds` : t`reps`}`}
           onChange={(e) => set({ [f]: e.target.value.replace(/[^\d.,]/g, '') })} />
         <button onClick={() => bump(f, by)} aria-label={t`More`}>+</button>
@@ -245,8 +247,8 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
               ? t`${formatNumber(num(row.kg) ?? 0)} kg instead of ${formatNumber(num(s0.kg) ?? 0)} kg, is that right?`
               : t`${row.reps} reps instead of ${s0.reps}, is that right?`}</h2>
             <div className="live-why-row">
-              <button onClick={() => { const now = [...sure, sureKey(planned)]; setSure(now); go(odd.then, now) }}>{t`Yes, that's right`}</button>
-              <button onClick={() => { setOdd(null); document.getElementById(`log-${askOdd}`)?.focus() }}>{t`Change it`}</button>
+              <button onClick={() => { const now = [...sure, sureKey(planned)]; setSure(now); go(odd.then, now) }}>{askOdd === 'kg' ? t`Yes, log ${weightNow} kg` : t`Yes, log ${repsNow} reps`}</button>
+              <button onClick={() => { setOdd(null); document.getElementById(`log-${askOdd}`)?.focus() }}>{askOdd === 'kg' ? t`Change the weight` : t`Change the reps`}</button>
             </div>
           </section>
         )}

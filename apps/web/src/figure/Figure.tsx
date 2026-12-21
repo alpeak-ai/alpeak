@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { t } from '@lingui/core/macro'
-import { DEFAULT_BOX, FLOOR, LEN, loopLength, poseAt, solve, type Body, type Movement, type Part, type Prop, type Pt } from './skeleton'
+import { DEFAULT_BOX, FLOOR, LEN, TURN_CENTER, loopLength, poseAt, solve, type Body, type Movement, type Part, type Prop, type Pt } from './skeleton'
 
 /** The moving figure on an exercise's how-to: plays on a loop, with pause and slow.
  *  When the phone asks for less motion it starts paused on the deepest position. */
-export function Figure({ movement, bare = false }: { movement: Movement; bare?: boolean }) {
+export function Figure({ movement, second, bare = false }: { movement: Movement; second?: Movement; bare?: boolean }) {
   const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   const still = movement.frames.length < 2
   const [playing, setPlaying] = useState(!reduce && !still)
@@ -25,21 +25,18 @@ export function Figure({ movement, bare = false }: { movement: Movement; bare?: 
     return () => cancelAnimationFrame(raf)
   }, [playing, slow])
 
-  const view = movement.view ?? 'side'
-  const box = movement.box ?? DEFAULT_BOX
-  const { body } = solve(poseAt(movement, time), view)
-  const ghostAt = movement.ghost === undefined ? (movement.frames.length === 2 ? 1 : null) : movement.ghost
-  const ghost = ghostAt === null || still ? null : solve(movement.frames[ghostAt], view).body
-
   return (
-    <div className="fig">
-      <svg viewBox={box.join(' ')} style={{ aspectRatio: `${box[2]} / ${box[3]}` }} preserveAspectRatio="xMidYMid meet" role={bare ? undefined : 'img'} aria-hidden={bare || undefined} aria-label={bare ? undefined : t`How the movement looks`} data-testid={bare ? undefined : 'how-to-figure'}>
-        <line className="fig-floor" x1={box[0] + 8} y1={FLOOR} x2={box[0] + box[2] - 8} y2={FLOOR} />
-        {(movement.props ?? []).filter(isFixed).map((p, i) => <FixedProp key={i} prop={p} />)}
-        {ghost && <BodyLines body={ghost} work={[]} className="fig-ghost" />}
-        <BodyLines body={body} work={movement.work} view={view} />
-        {(movement.props ?? []).filter((p) => !isFixed(p)).map((p, i) => <HeldProp key={i} prop={p} body={body} />)}
-      </svg>
+    <div className="fig" data-testid={bare ? undefined : 'how-to-figure'}>
+      {second ? (
+        <div className="fig-angles">
+          {[movement, second].map((m, i) => (
+            <figure key={i}>
+              <Drawing movement={m} time={time} still={still} />
+              <figcaption>{m.turn ? t`From above` : m.view === 'front' ? t`From the front` : t`From the side`}</figcaption>
+            </figure>
+          ))}
+        </div>
+      ) : <Drawing movement={movement} time={time} still={still} bare={bare} />}
       {!still && !bare && (
         <div className="fig-ctrl">
           <button type="button" onClick={() => setPlaying((x) => !x)}>{playing ? t`Pause` : t`Play`}</button>
@@ -47,6 +44,27 @@ export function Figure({ movement, bare = false }: { movement: Movement; bare?: 
         </div>
       )}
     </div>
+  )
+}
+
+/** One view of the movement at `time`. */
+function Drawing({ movement, time, still, bare = false }: { movement: Movement; time: number; still: boolean; bare?: boolean }) {
+  const view = movement.view ?? 'side'
+  const box = movement.box ?? DEFAULT_BOX
+  const { body } = solve(poseAt(movement, time), view)
+  const ghostAt = movement.ghost === undefined ? (movement.frames.length === 2 ? 1 : null) : movement.ghost
+  const ghost = ghostAt === null || still ? null : solve(movement.frames[ghostAt], view).body
+  const [cx, cy] = TURN_CENTER
+  return (
+    <svg viewBox={box.join(' ')} style={{ aspectRatio: `${box[2]} / ${box[3]}` }} preserveAspectRatio="xMidYMid meet" role={bare ? undefined : 'img'} aria-hidden={bare || undefined} aria-label={bare ? undefined : t`How the movement looks`}>
+      {!movement.turn && <line className="fig-floor" x1={box[0] + 8} y1={FLOOR} x2={box[0] + box[2] - 8} y2={FLOOR} />}
+      <g transform={movement.turn ? `rotate(${movement.turn} ${cx} ${cy})` : undefined}>
+        {(movement.props ?? []).filter(isFixed).map((p, i) => <FixedProp key={i} prop={p} />)}
+        {ghost && <BodyLines body={ghost} work={[]} className="fig-ghost" />}
+        <BodyLines body={body} work={movement.work} view={view} />
+        {(movement.props ?? []).filter((p) => !isFixed(p)).map((p, i) => <HeldProp key={i} prop={p} body={body} />)}
+      </g>
+    </svg>
   )
 }
 
@@ -118,7 +136,7 @@ function FixedProp({ prop: p }: { prop: Prop }) {
     case 'box':
       return (
         <g className="fig-prop">
-          <rect x={p.x} y={p.y} width={p.w} height={p.kind === 'box' ? FLOOR - p.y : 7} rx={2} />
+          <rect x={p.x} y={p.y} width={p.w} height={p.kind === 'box' ? p.h ?? FLOOR - p.y : 7} rx={2} />
           {p.kind === 'bench' && <rect x={p.x + p.w / 2 - 3} y={p.y} width={6} height={FLOOR - p.y} />}
         </g>
       )

@@ -110,7 +110,8 @@ def event_options(plan_id: str, event_id: str, user_id: str = Depends(get_user_i
     event = next((e for e in plan.events if e.id == event_id), None)
     if event is None:
         raise HTTPException(404, "event not found")
-    return event_service.preview_out(*_write(user_id, plan, "", event.end_date or event.date))
+    w = _write(user_id, plan, "", event.end_date or event.date)
+    return event_service.preview_out(w.plan, w.reschedule)
 
 
 @router.post("/plans/{plan_id}/events/{event_id}/fit", dependencies=[member(E.adapting)], response_model=AdaptPreviewOut)
@@ -123,9 +124,10 @@ def event_fit(plan_id: str, event_id: str, user_id: str = Depends(get_user_id)
     event = next((e for e in plan.events if e.id == event_id), None)
     if event is None:
         raise HTTPException(404, "event not found")
-    preview = event_service.preview_out(*_write(user_id, plan, "", event.end_date or event.date))
-    return (change_commit.commit(c.repo, c.catalog, user_id, preview) or preview
-            ) if preview.ops else preview
+    w = _write(user_id, plan, "", event.end_date or event.date)
+    preview = event_service.preview_out(w.plan, w.reschedule)
+    return (change_commit.commit(c.repo, c.catalog, user_id, preview, before=w.before)
+            or preview) if preview.ops else preview
 
 
 @router.delete("/plans/{plan_id}/events/{event_id}", dependencies=[free(E.your_edits)], response_model=Plan)

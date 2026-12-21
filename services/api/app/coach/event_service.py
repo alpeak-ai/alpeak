@@ -35,7 +35,7 @@ class GaveUp(Exception):
 def write_days(repo: Repository, catalog: ExerciseCatalog, gateway, turns, user_id: str,
                plan: Plan, said: str, *, through: date | None = None,
                today: date | None = None, add: list[PlannedEvent] | None = None,
-               drop: set[str] | None = None) -> tuple[Plan, week_writer.Reschedule]:
+               drop: set[str] | None = None) -> week_writer.Written:
     """The weeks written again by the week writer (app/coach/week_writer.py) with `said` as
     the newest note about their days: the plan with its notes and days saved, and the card
     (not applied yet). Raises GaveUp (nothing saved; also when no model can answer now:
@@ -55,7 +55,7 @@ def write_days(repo: Repository, catalog: ExerciseCatalog, gateway, turns, user_
     except (LLMUnusableError, LLMNotConfiguredError) as exc:
         raise GaveUp(str(exc)) from exc
     keep_weekly(repo, user_id, plan, w.plan, add, drop)
-    return w.plan, w.reschedule
+    return w
 
 
 def keep_weekly(repo: Repository, user_id: str, before: Plan, after: Plan,

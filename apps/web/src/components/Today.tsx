@@ -314,7 +314,7 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, count
     <section ref={card} key={lighter?.at} className={`card upnext${isToday && !done ? ' live' : ''}${done ? ' done' : ''}${lighter ? ' reshaped' : ''}`}>
       <div className="upnext-row">
         <button className="upnext-main" onClick={() => onOpen(s)} aria-label={t`${focus} details`}>
-          <p className="hero-label">{label}{s.status === 'synced' && <span className="pill"><Trans>Sent</Trans></span>}</p>
+          <p className="hero-label">{label}{s === pickUp && <span className="pill"><Trans>Missed</Trans></span>}{s.status === 'synced' && <span className="pill"><Trans>Sent</Trans></span>}</p>
           <h2 className="upnext-title">{focusLabel(s.focus)}</h2>
           <p className="muted">
             {done ? (loggedCount === 0 && counted?.get(s.id) ? viaLine(counted.get(s.id) as Activity) : plural(loggedCount, { one: '# exercise logged', other: '# exercises logged' })) : sessionMeta(s)}

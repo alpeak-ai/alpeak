@@ -22,5 +22,14 @@ export const TODAY = (() => {
 export const DAY_SHIFT_MS = new Date(`${TODAY}T12:00:00Z`).getTime()
   - new Date(`${new Date().toLocaleDateString('en-CA', { timeZone: TZ })}T12:00:00Z`).getTime()
 
+/** The day `days` after TODAY, as YYYY-MM-DD. Count days from TODAY, never from a Date's
+ *  local getters: the test runner's own time zone (UTC on CI) is a day behind TZ near
+ *  midnight. */
+export const appDay = (days: number): string => {
+  const d = new Date(`${TODAY}T12:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + days)
+  return d.toISOString().slice(0, 10)
+}
+
 /** Now, on the day both sides call today. */
 export const appNow = (): Date => new Date(Date.now() + DAY_SHIFT_MS)

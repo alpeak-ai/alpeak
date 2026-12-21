@@ -63,6 +63,9 @@ async function checkTabs(page: Page) {
 test('on a phone, nothing covers the chat or the top of a tab after setup', async ({ page }) => {
   await onboard(page)
   await checkTabs(page)
+  // What scrolls under the tab bar is blurred, so it never reads through the icons (the
+  // production build, in Chrome: a Safari-only blur would leave Android without it).
+  expect(await page.locator('.tabbar').evaluate((el) => getComputedStyle(el).backdropFilter)).toContain('blur')
 })
 
 test('on a desktop, nothing covers the chat or the top of a tab after setup', async ({ page }) => {

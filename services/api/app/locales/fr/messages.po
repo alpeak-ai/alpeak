@@ -4294,10 +4294,6 @@ msgid "Write a message first."
 msgstr "Écris d’abord un message."
 
 #: app/routers/events.py
-msgid "On it: your plan updates in a moment."
-msgstr "C’est parti : ton entraînement se met à jour dans un instant."
-
-#: app/routers/events.py
 msgid "Your week couldn't be reworked around that just now, so nothing has changed. Try again in a moment."
 msgstr "Ta semaine n’a pas pu être réorganisée pour le moment, donc rien n’a changé. Réessaie dans un instant."
 

@@ -111,29 +111,6 @@ class ChangedWorkout(Base):
     tag: str = "changed"
 
 
-class Option(Base):
-    """The written weeks as an applicable diff."""
-
-    kind: str
-    label: str
-    summary: list[str] = Field(default_factory=list)
-    # What it does to each workout, in the order of the days.
-    changes: list[ChangedWorkout] = Field(default_factory=list)
-    ops: list[DiffOp] = Field(default_factory=list)
-    recommended: bool = False
-    # Plan-check warnings the weeks knowingly go past, because they follow what the athlete
-    # said (fewer sets on a short day, a day off): the save accepts these only.
-    accepted: list[str] = Field(default_factory=list)
-
-
-class Reschedule(Base):
-    event: PlannedEvent
-    options: list[Option] = Field(default_factory=list)
-    # Plain words for the card / reply: what the weeks now look like.
-    note: str = ""
-    rationale: str = ""
-
-
 def changed_workouts(after: Plan, ops: list[DiffOp]) -> list[ChangedWorkout]:
     """The workouts `ops` changed in `after`, with what changed (their change marks)."""
     ids = {op.session_id for op in ops if op.session_id}
@@ -146,7 +123,15 @@ def changed_workouts(after: Plan, ops: list[DiffOp]) -> list[ChangedWorkout]:
 @dataclass
 class Written:
     plan: Plan
-    reschedule: Reschedule
+    #: The day the weeks were written around (the first unusual day, or today).
+    event: PlannedEvent
+    #: What the written weeks do to the plan (empty: the week works as it is).
+    ops: list[DiffOp]
+    #: Each workout they change, in the order of the days, as the card lists it.
+    changes: list[ChangedWorkout]
+    #: Plan-check warnings the weeks knowingly go past because they follow what the athlete
+    #: said (fewer sets on a short day, a day off): the save accepts these only.
+    accepted: list[str]
     summary: str
     ask_equipment: bool
     #: The plan before anything was saved: what Undo puts back (the notes, days and kept
@@ -318,15 +303,9 @@ def write(repo: Repository, catalog: ExerciseCatalog, gateway, plan: Plan, said:
                                            accepted=allowed)
     focus = written[0] if written else events.make_event(
         activity="busy", iso=today.isoformat(), unavailable=True, today=today)
-    rs = Reschedule(event=focus)
-    if ops:
-        rs.options = [Option(
-            kind="writer", label=out.summary.strip(), ops=ops, recommended=True,
-            accepted=sorted(allowed),
-            changes=changed_workouts(result.plan, ops) if result.applied else [])]
-    rs.note = rs.rationale = out.summary.strip()
-    return Written(plan=saved, reschedule=rs, summary=out.summary.strip(),
-                   ask_equipment=out.ask_equipment, before=before)
+    return Written(plan=saved, event=focus, ops=ops, accepted=sorted(allowed),
+                   changes=changed_workouts(result.plan, ops) if result.applied else [],
+                   summary=out.summary.strip(), ask_equipment=out.ask_equipment, before=before)
 
 
 def _notes(plan: Plan, said: str, today: date, legacy: list[DayNote] | None = None

@@ -4,7 +4,7 @@ import { CalendarAsk } from './CalendarAsk'
 import { WhatsNew } from './WhatsNew'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
-import { deleteEvent, fitEvent, getHistoryNote, setSessionStatus, getSyncedSleep, markHistoryNoteSeen, saveReadiness, undoChange } from '../api'
+import { deleteEvent, getHistoryNote, setSessionStatus, getSyncedSleep, markHistoryNoteSeen, saveReadiness, undoChange } from '../api'
 import { trialNudge } from '../lib/membership'
 import { useMembership } from './Membership'
 import { syncQueue } from '../offlineQueue'
@@ -12,7 +12,7 @@ import { Browser } from '@capacitor/browser'
 import { onStoreUpdate } from '../liveUpdate'
 import { isNative, nativePlatform } from '../native'
 import { useStore } from '../store'
-import type { Activity, AdaptPreview, Plan, PlannedEvent, Session } from '../types'
+import type { Activity, Plan, PlannedEvent, Session } from '../types'
 import { ActivitySheet, activityMeta, activityTitle, countedFrom, usePlanActivities, viaLine } from './Activities'
 import {
   afterWorkout, allSessions, addDays, currentWeek, findSession, focusLabel, fmtDay, isMobility, isOpen, isoDay, mobilitySessions,
@@ -26,7 +26,7 @@ import { LiveWorkout, savedWorkout } from './LiveWorkout'
 import { KnownWeightsSheet } from './KnownWeights'
 import { Icon } from './ui/Icon'
 import { Sheet } from './ui/Sheet'
-import { ChangeList, eventCovers, eventMeta, eventName, isDayRecord, openAwaySheet } from './EventCards'
+import { eventCovers, eventMeta, eventName, isDayRecord, openAwaySheet } from './EventCards'
 import { ProgressLink } from './Progress'
 import { MakeItYours } from './MakeItYours'
 import { LifeCard, isSick, useLifeActions } from './LifeCard'
@@ -69,7 +69,6 @@ export function Today() {
   const [menuFor, setMenuFor] = useState<Session | null>(null)
   const [detailFor, setDetailFor] = useState<Session | null>(null)
   const [dayFor, setDayFor] = useState<string | null>(null)
-  const fitted = useClearDaysOff()
   const [activityFor, setActivityFor] = useState<Activity | null>(null)
   const activities = usePlanActivities(plan)
   // A rough check-in just made today's workout lighter: the card says what changed, with Undo.
@@ -156,7 +155,6 @@ export function Today() {
       <Attention />
 
       {/* What matters today, first: the workout, then how they feel (a rough day eases it). */}
-      {fitted.card}
 
       {/* Sick: getting better comes first, in place of the workout (app/coach/life_stretch.py). */}
       {sickNow ? <LifeCard /> : upNext}
@@ -926,64 +924,3 @@ function findMovedFrom(plan: Plan, day: string): Session[] {
 }
 
 
-/** A day they can't train that still has a workout on it (saved before the app cleared
- *  such days itself): fitted at once, the same way the card would, and said on a
- *  "Plan updated" card: each workout, where it went, and Undo. */
-function useClearDaysOff(): { card: ReactNode } {
-  const { plan, replacePlan, reloadPlan, toast, offline } = useStore()
-  const tried = useRef(new Set<string>())
-  const [done, setDone] = useState<{ preview: AdaptPreview; event: PlannedEvent; version: number | null; undone?: boolean } | null>(null)
-  const [busy, setBusy] = useState(false)
-  useEffect(() => {
-    if (!plan || offline) return
-    const today = isoDay(new Date())
-    const open = allSessions(plan).filter((s) => isOpen(s) && s.date >= today)
-    const hit = (plan.events ?? []).find((e) => e.unavailable && !tried.current.has(e.id)
-      && open.some((s) => eventCovers(e, s.date)))
-    if (!hit) return
-    tried.current.add(hit.id)
-    void (async () => {
-      try {
-        const out = await fitEvent(plan.id, hit.id)
-        if (!out.applied) return
-        await reloadPlan()
-        setDone({ preview: out, event: hit, version: out.expected_version ?? null })
-      } catch { /* tried again next time the app opens */ }
-    })()
-  }, [plan, offline, reloadPlan])
-  if (!done) return { card: null }
-  const pick = (done.preview.options ?? []).find((o) => o.recommended) ?? done.preview.options?.[0]
-  const changes = pick?.changes ?? []
-  const e = done.event
-  const when = e.end_date && e.end_date > e.date
-    ? `${fmtDay(e.date, { day: 'numeric', month: 'short' })} – ${fmtDay(e.end_date, { day: 'numeric', month: 'short' })}`
-    : fmtDay(e.date, { weekday: 'long', day: 'numeric', month: 'short' })
-  const undo = async () => {
-    if (!plan || done.version == null) return
-    setBusy(true)
-    try {
-      replacePlan(await undoChange(plan.id, done.version))
-      setDone({ ...done, undone: true })
-    } catch (err) {
-      toast(errMsg(err), 'error')
-    } finally {
-      setBusy(false)
-    }
-  }
-  return {
-    card: (
-      <section className="card" data-testid="days-off-fitted">
-        <p className={done.undone ? 'sub' : 'ok-text'}>{done.undone ? <Trans>Undone</Trans> : <><Icon name="check" size={14} /> <Trans>Plan updated</Trans></>}</p>
-        <h3>{t`Your workouts around ${eventName(e)} (${when})`}</h3>
-        {/* A workout dropped for the days off says why, not just "Skipped". */}
-        {!done.undone && <ChangeList changes={changes.map((c) => c.tag === 'skipped' && eventCovers(e, c.date) ? { ...c, lines: [t`Dropped: you can't train that day`] } : c)} />}
-        <div className="row-end">
-          {!done.undone && done.version != null && plan?.version === done.version && (
-            <button className="btn ghost small" disabled={busy} onClick={() => void undo()}><Trans>Undo these changes</Trans></button>
-          )}
-          <button className="btn secondary small" onClick={() => setDone(null)}><Trans>OK</Trans></button>
-        </div>
-      </section>
-    ),
-  }
-}

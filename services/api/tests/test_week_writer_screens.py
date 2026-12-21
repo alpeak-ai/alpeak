@@ -90,7 +90,6 @@ def test_a_day_off_from_the_plan_screen_is_written_in_the_background(client, wri
     r = client.post(f"/plans/{plan.id}/events", json={
         "activity": "Trip", "date": s.date.isoformat(), "unavailable": True})
     assert r.status_code == 200, r.text
-    assert r.json()["queued"] is True
     said = _posted(plan.user_id)
     # The sheet's answer reached the model as their words, dates spelled out.
     assert f"I can't train on {s.date:%A} {s.date.isoformat()}" in m.asked[-1]
@@ -101,7 +100,7 @@ def test_a_day_off_from_the_plan_screen_is_written_in_the_background(client, wri
     assert next(x for x in saved.all_sessions() if x.id == s.id).status == SessionStatus.skipped
     assert said.content == "Your week is set around your trip."
     assert said.card is not None and said.card["applied"] is True
-    assert said.card["options"][0]["kind"] == "writer"
+    assert [c["session_id"] for c in said.card["changes"]] == [s.id]
 
 
 def test_when_the_writer_gives_up_nothing_is_saved_and_it_says_so(client, writer):  # noqa: F811
@@ -157,7 +156,7 @@ def test_taking_back_written_days_writes_the_weeks_again(client, writer):  # noq
 
 
 def test_days_saved_before_the_writer_become_notes(client, writer):  # noqa: F811
-    from app.coach import plan_service
+    from app.coach import change_commit, event_service, plan_service
     from app.container import get_container
 
     c = get_container()
@@ -168,10 +167,11 @@ def test_days_saved_before_the_writer_become_notes(client, writer):  # noqa: F81
         p.events.append(PlannedEvent(date=s.date, activity="Wedding", unavailable=True))
         p.version += 1
     plan = plan_service.update_plan(c.repo, plan.id, _add)
-    old = plan.events[0]
     m = writer(_off_answer(plan, s))
-    r = client.post(f"/plans/{plan.id}/events/{old.id}/fit")
-    assert r.status_code == 200, r.text
+    # The next time their weeks are written, whatever they said this time.
+    w = event_service.write_days(c.repo, c.catalog, c.gateway, c.turns, plan.user_id, plan, "")
+    change_commit.commit(c.repo, c.catalog, plan.user_id, event_service.preview_out(w),
+                         before=w.before)
     # The old day is one of their notes now, so the model writes it again.
     assert f"I can't train on {s.date:%A} {s.date.isoformat()} (Wedding)" in m.asked[-1]
     saved = c.repo.get_plan(plan.id)

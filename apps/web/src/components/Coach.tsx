@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type RefObject } from 'react'
-import { adaptApply, BudgetReachedError, chat, CoachOfflineError, getChatProgress, MESSAGE_MAX_CHARS, PlanConflictError, undoChange } from '../api'
+import { BudgetReachedError, chat, CoachOfflineError, getChatProgress, MESSAGE_MAX_CHARS, undoChange } from '../api'
 import { rememberUndone, useStore, withStored } from '../store'
 import type { AdaptPreview, ChatReason, ChatResponse, Citation, OnboardingInput, OnboardingQuestion, OnboardingRecap, QuickReply, Session } from '../types'
 import { addDays, focusLabel, fmtDay, isoDay, nextSession, relDay, scheme } from '../lib/plan'
@@ -8,7 +8,7 @@ import { webHref } from '../lib/links'
 import { creditLine } from '../lib/integrations'
 import { Markdown } from './ui/Markdown'
 import { Icon } from './ui/Icon'
-import { OptionsCard, openAwaySheet, withOption } from './EventCards'
+import { ChangeList, eventName, eventWhen, openAwaySheet, weekChanges } from './EventCards'
 import { RuleSheet } from './WhySheet'
 import { PastRecap } from './PastRecap'
 import { Figure } from '../figure/Figure'
@@ -28,20 +28,15 @@ export interface Msg {
   role: 'user' | 'assistant'
   text: string
   /** The plan change the coach made with this reply (saved already: no Apply step), shown
-   *  as a card with Undo. An event card's other ways can be picked instead. */
+   *  as a card with Undo. */
   planDiff?: AdaptPreview
   /** Curated sources the reply cites ([n] markers in `text`). */
   citations?: Citation[]
-  conflict?: boolean
   dismissed?: boolean
   /** The card's change was undone (Undo): the plan is back as it was. */
   undone?: boolean
   /** Suggested replies to this message (contextual chips above the composer). */
   quickReplies?: QuickReply[]
-  /** On a planned-event card: the option the athlete picked (default: the recommended). */
-  picked?: number
-  /** On a planned-event card: Apply was tapped (the card now says what changed). */
-  applied?: boolean
   /** Plan rules the reply explained from: "Why?" chips that open their evidence. */
   reasons?: ChatReason[]
   /** A message of theirs that never reached the coach (no connection, server error):
@@ -67,7 +62,7 @@ export function quickRepliesFor(last: Msg | undefined, hasPlan: boolean, planVer
     return [{ label: t`See my first workout`, action: 'open_today' }]
   }
   if (last?.role === 'assistant' && last.quickReplies?.length) {
-    const cardOpen = !!last.planDiff && last.planDiff.applicable && !last.dismissed && !last.undone && !last.conflict
+    const cardOpen = !!last.planDiff && last.planDiff.applicable && !last.dismissed && !last.undone
     // Chips about the change (and card actions from older replies) only while it stands:
     // "Pick another day" after Undo makes no sense.
     const chips = last.quickReplies.filter((q) =>
@@ -487,31 +482,6 @@ export function Coach({ active = true }: { active?: boolean }) {
     }
   }
 
-  /** An event card: another way to fit the week instead of the one the coach saved (or
-   *  the first one, on a card from before changes were saved straight away). */
-  async function pickOption(i: number, j: number) {
-    const msg = messages[i]
-    if (!msg?.planDiff || busy) return
-    const best = Math.max(0, (msg.planDiff.options ?? []).findIndex((o) => o.recommended))
-    const current = msg.undone || !msg.planDiff.applied ? null : (msg.picked ?? best)
-    if (j === current) return
-    setBusy(true)
-    try {
-      const base = current === null ? null : await undoChange(msg.planDiff.plan_id, msg.planDiff.expected_version)
-      const diff = withOption(msg.planDiff, j)
-      const p = diff.ops.length ? await adaptApply(diff.plan_id, diff, base?.version ?? plan?.version ?? null) : base
-      if (p) replacePlan(p)
-      setMessages((m) => m.map((x, k) => (k === i ? { ...x, picked: j, undone: false, conflict: false, planDiff: x.planDiff && { ...x.planDiff, applied: true, expected_version: p?.version ?? x.planDiff.expected_version } } : x)))
-    } catch (e) {
-      if (e instanceof PlanConflictError) {
-        setMessages((m) => m.map((x, k) => (k === i ? { ...x, conflict: true } : x)))
-      } else toast(errMsg(e), 'error')
-      void reloadPlan()
-    } finally {
-      setBusy(false)
-    }
-  }
-
   const next = plan ? nextSession(plan) : null
   // "today" / "tomorrow" read mid-sentence; a date keeps its own capitals ("Thu 26 Nov").
   const when = next ? (relDay(next.date) === fmtDay(next.date) ? fmtDay(next.date) : relDay(next.date).toLowerCase()) : ''
@@ -668,24 +638,9 @@ export function Coach({ active = true }: { active?: boolean }) {
                 ))}
               </div>
             )}
-            {m.planDiff && !m.dismissed && (m.planDiff.options?.length ?? 0) > 0 && (
-              <OptionsCard
-                preview={m.planDiff}
-                picked={(m.undone && !m.applied) || !m.planDiff.applied ? null : m.picked ?? Math.max(0, (m.planDiff.options ?? []).findIndex((o) => o.recommended))}
-                onPick={(j) => void pickOption(i, j)}
-                busy={busy}
-                conflict={m.conflict}
-                onUndo={m.planDiff.applied && !m.undone && plan?.version === m.planDiff.expected_version ? () => void undo(i) : undefined}
-                onApply={() => setMessages((ms) => ms.map((x, k) => (k === i ? { ...x, applied: true } : x)))}
-                // Settled once they've moved on (wrote again) or when there's no other
-                // way to pick: no Apply left on a card a later message already handled.
-                done={m.applied || (m.planDiff.options?.length ?? 0) === 1 || messages.slice(i + 1).some((x) => x.role === 'user')}
-                undone={m.undone}
-              />
-            )}
             {/* A change that can't be applied is never shown: the reply says why and what
                 else works (the plan checks' own words are for the coach, not the athlete). */}
-            {m.planDiff && !m.dismissed && !(m.planDiff.options?.length) && m.planDiff.ops.length > 0 && m.planDiff.applicable && (
+            {m.planDiff && !m.dismissed && m.planDiff.ops.length > 0 && m.planDiff.applicable && (
               <div className={`diff${m.undone ? ' undone' : ''}`} data-testid="plan-diff-card">
                 <div className="diff-head">
                   <Icon name={m.undone ? 'sync' : 'check'} size={16} /> {m.undone ? t`Undone` : t`Plan updated`}
@@ -697,14 +652,20 @@ export function Coach({ active = true }: { active?: boolean }) {
                     summary): the card says what, where and the time, so the reason isn't
                     read twice. */}
                 {m.planDiff.rationale && !m.planDiff.summary?.length && !m.planDiff.applied && <p className="diff-why">{m.planDiff.rationale}</p>}
-                {m.planDiff.summary?.length ? (
+                {weekChanges(m.planDiff).length ? (
+                  // Weeks written around their days: the day it's about, then each workout.
+                  <>
+                    {m.planDiff.event && <p className="diff-why">{eventName(m.planDiff.event)}, {eventWhen(m.planDiff.event)}</p>}
+                    {!m.undone && <ChangeList changes={weekChanges(m.planDiff)} />}
+                  </>
+                ) : m.planDiff.summary?.length ? (
                   <ChangeSummary preview={m.planDiff} />
                 ) : (
                   <ul className="ops">
                     {m.planDiff.ops.map((op, j) => <DiffOpRow key={j} op={op} />)}
                   </ul>
                 )}
-                {!m.planDiff.summary?.length && (m.planDiff.over_time ?? []).map((o) => (
+                {!m.planDiff.summary?.length && !weekChanges(m.planDiff).length && (m.planDiff.over_time ?? []).map((o) => (
                   <p key={o.session_id} className="diff-time" data-testid="over-time">
                     <Icon name="clock" size={14} /> {t`${o.day.split(' ')[0]}: about ${o.minutes} min, over your usual ${o.window_minutes}`}
                   </p>

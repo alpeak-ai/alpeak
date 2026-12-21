@@ -248,7 +248,7 @@ def _keep_weeks(p: Plan, catalog: ExerciseCatalog, today: date) -> int:
     then = rulebook.get().rule(KEEP_RULE).then
     keep_sets, cap = int(then["keep_sets"]), int(then["max_exercises"])
     rule = rulebook.get().rule(KEEP_RULE)
-    seen = set(keep.originals) | set(keep.dropped)
+    seen = set(keep.kept) | set(keep.dropped)
     sessions = p.all_sessions()
     fresh = [s for s in sessions if s.date >= today and _open(s) and s.id not in seen
              and s.prescriptions]
@@ -256,7 +256,7 @@ def _keep_weeks(p: Plan, catalog: ExerciseCatalog, today: date) -> int:
     for monday in sorted({_monday(s.date) for s in fresh}):
         week = [s for s in sessions if _monday(s.date) == monday and not s.ad_hoc]
         done = [s for s in week if s.status == SessionStatus.done]
-        kept = [s for s in week if s.id in keep.originals]
+        kept = [s for s in week if s.id in keep.kept]
         cands = [s for s in fresh if _monday(s.date) == monday]
         slots = max(0, keep.per_week - len(done) - len(kept))
         chosen = _pick(cands, slots, [s.date for s in done + kept], catalog)
@@ -283,7 +283,10 @@ def _keep_weeks(p: Plan, catalog: ExerciseCatalog, today: date) -> int:
         from app.coach.days import stand_for
 
         for s in chosen:
-            keep.originals[s.id] = [x.model_copy(deep=True) for x in s.prescriptions]
+            keep.kept.append(s.id)
+            if s.base_prescriptions is None:  # its programme version, back with full training
+                s.base_date = s.base_date or s.date
+                s.base_prescriptions = [x.model_copy(deep=True) for x in s.prescriptions]
             s.prescriptions = stand_for(s.prescriptions, new[s.id])
             s.why = [w for w in s.why if w.rule != KEEP_RULE]
             s.why.append(rule.trace(kind="volume", sets=keep_sets))
@@ -366,8 +369,8 @@ def end_keep(repo: Repository, user: UserModel, plan: Plan, today: date) -> Chan
         for s in p.all_sessions():
             if s.date < today or s.status == SessionStatus.done:
                 continue
-            if s.id in keep.originals and _open(s):
-                s.prescriptions = keep.originals[s.id]
+            if s.id in keep.kept and _open(s) and s.base_prescriptions is not None:
+                s.prescriptions = [x.model_copy(deep=True) for x in s.base_prescriptions]
                 s.why = [w for w in s.why if w.rule != KEEP_RULE]
             elif s.id in keep.dropped and s.status == SessionStatus.skipped:
                 s.status = SessionStatus.planned

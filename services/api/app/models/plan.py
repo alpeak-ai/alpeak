@@ -734,9 +734,9 @@ class KeepStretch(Base):
     since: date_
     #: Workouts a week it keeps (maintenance.keep_built.v1).
     per_week: int = 2
-    #: The workouts it shortened, as they were before (session id -> prescriptions), so
-    #: going back to full training puts them back.
-    originals: dict[str, list[Prescription]] = Field(default_factory=dict)
+    #: The workouts it shortened (session ids): their programme version
+    #: (`Session.base_prescriptions`) comes back with full training.
+    kept: list[str] = Field(default_factory=list)
     #: The workouts it made rest days (session ids): they come back with full training.
     dropped: list[str] = Field(default_factory=list)
 
@@ -772,16 +772,18 @@ class Plan(Base):
     @model_validator(mode="before")
     @classmethod
     def _originals_to_base(cls, data: Any) -> Any:
-        """Plans saved before the week writer kept a trip's workouts as they were on the
-        event (`originals`): those become the workouts' programme version, the one copy
-        the writer writes from."""
+        """Plans saved earlier kept a trip's or a busy stretch's workouts as they were
+        (`originals`): those become the workouts' programme version, the one copy kept."""
         if not isinstance(data, dict):
             return data
         kept: dict[str, list] = {}
-        for e in data.get("events") or []:
+        keep = data.get("keep")
+        for e in [*(data.get("events") or []), keep]:
             if isinstance(e, dict) and isinstance(e.get("originals"), dict):
                 for sid, rx in e.pop("originals").items():
                     kept.setdefault(sid, rx)
+                    if e is keep:
+                        e.setdefault("kept", []).append(sid)
         if not kept:
             return data
         for b in data.get("blocks") or []:

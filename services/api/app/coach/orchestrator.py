@@ -1624,7 +1624,7 @@ class Orchestrator:
             # and wording always match the card (a model that miscounts weekdays, or says
             # "done" / "tell me apply it", can't contradict it).
             reply = _schedule_reply(preview_out, logged)
-        if preview is not None and not preview.applicable and not preview.options:
+        if preview is not None and not preview.applicable:
             # A card that can't be applied is never shown: the reply says why in plain
             # words and what else would work.
             preview = None
@@ -2109,7 +2109,7 @@ def _lower_first(text: str) -> str:
 
 def _out_of_rounds_reply(preview: AdaptPreviewOut | None, failures: list[dict]) -> str:
     """The reply when the tool loop ran out of rounds without the model answering."""
-    if preview is not None and preview.ops and (preview.applicable or preview.options):
+    if preview is not None and preview.ops and preview.applicable:
         return preview.rationale or i18n._("Done: the card below shows what changed.")
     if preview is not None and preview.ops:
         # A card that can't be applied is never shown, so its rationale ("I've made Friday
@@ -2136,8 +2136,8 @@ def _matches(text: str, phrases: tuple[str, ...]) -> bool:
 
 def _stored_card(preview: AdaptPreviewOut | None) -> dict[str, Any] | None:
     """The reply's change card as the transcript keeps it (ChatMessage.card): only a card
-    the chat shows (a saved change, or a planned event's ways to fit the week)."""
-    if preview is None or not (preview.options or (preview.applicable and preview.ops)):
+    the chat shows (a saved change)."""
+    if preview is None or not (preview.applicable and preview.ops):
         return None
     return preview.model_dump(mode="json")
 

@@ -57,3 +57,17 @@ test('the workout name on the live screen shows whole, and a long one keeps its 
     els.filter((el) => (el as HTMLInputElement).scrollWidth > (el as HTMLInputElement).clientWidth + 1).map((el) => (el as HTMLInputElement).value))
   expect(clipped).toEqual([])
 })
+
+test('every tab shows its name, whole, on a narrow phone', async ({ page }) => {
+  await onboard(page)
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  const check = async (names: string[]) => {
+    for (const name of names) await expect(nav.getByRole('button', { name, exact: true }).locator('.tab-label')).toBeVisible()
+    const cut = await nav.locator('.tab-label').evaluateAll((els) =>
+      els.filter((el) => el.scrollWidth > (el.parentElement as HTMLElement).clientWidth + 1).map((el) => el.textContent))
+    expect(cut).toEqual([])
+  }
+  await check(['Today', 'Plan', 'Coach', 'Profile', 'Settings'])
+  await pickLanguage(page, 'Français')
+  await check(['Aujourd’hui', 'Entraînement', 'Coach', 'Profil', 'Réglages'])
+})

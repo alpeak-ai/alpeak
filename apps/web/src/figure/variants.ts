@@ -1,11 +1,11 @@
 /** The rest of the catalog: exercises that move like one already drawn in movements.ts
  *  (an incline press, a sumo deadlift, a hammer curl), built from adjustable templates.
  *  Written for this app, like movements.ts. e2e/figure.spec.ts checks every figure. */
-import { type Limb, type Movement, type Pose, type Prop, type Pt } from './skeleton'
+import { angleOf, solve, type Limb, type Movement, type Pose, type Prop, type Pt } from './skeleton'
 import {
   MOVEMENTS, NO_FIGURE as CORE_NO_FIGURE,
   G, X, A, R, OUT, rel, P, straight, FEET, HANG, STAND, LIE, SEAT, SEAT_FEET, CHAIR, LOW, MID, TALL,
-  lunge, sweep, fly, aim, FLY_CHEST,
+  lunge, sweep, fly, aim, aimBoth, FLY_CHEST, standAt,
 } from './movements'
 
 const rad = (d: number) => (d * Math.PI) / 180
@@ -858,6 +858,556 @@ function standingKickback(props: Prop[]): Movement {
   }
 }
 
+// ---------- Arms opening toward the viewer (flyes, rear delts, rotations) ----------
+
+/** Shoulder rotation with the elbow at the side (front view): the forearm points at the
+ *  viewer and swings across the stomach (`in`) or out to the side. */
+function rotation(dir: 'in' | 'out', props: Prop[] = [], twoArms = false): Movement {
+  const [a, b] = dir === 'in' ? [10, 125] : [125, 10]
+  const arm = (t: number, side: 1 | -1 = -1) => aim(side, [0, 88], [t, 4])
+  return {
+    view: 'front',
+    work: ['upperArms'],
+    props,
+    move: [1.0, 1.2], hold: [0.3, 0.4],
+    frames: [a, b].map((t) => P({ hip: [130, 88], torso: 0, legN: A(184, 180), legF: A(176, 180), armN: arm(t), armF: twoArms ? arm(t, 1) : A(172, 176) })),
+    ghost: dir === 'in' ? 0 : 1,
+  }
+}
+/** Lying on one side, seen from the front: hips and shoulders stack, knees bent toward the
+ *  viewer. `top` is the upper arm's position (the far arm is the top one). */
+function sideLying(top: (s: number) => Limb, props: Prop[] = [], bench = false): Movement {
+  const hip: Pt = [150, bench ? 112 : 148]
+  const legs = { legN: A(90, 90), legF: A(90, 90) }
+  return {
+    view: 'front',
+    box: bench ? [0, 0, 260, 196] : MID,
+    work: ['upperArms'],
+    props: [...(bench ? [{ kind: 'bench' as const, x: 60, y: 128, w: 140 }] : []), ...props],
+    ...sweep((s) => P({ hip, torso: 270, head: 270, ...legs, armN: A(265, 40), armF: top(s) }), 3, 1.1, 1.2),
+  }
+}
+
+// ---------- Shrugs ----------
+
+/** Shrug (front view): arms hang, the shoulders lift toward the ears (the torso shows a
+ *  little longer). */
+function shrug(props: Prop[] = both('handle')): Movement {
+  const arms = { armN: A(186, 182), armF: A(174, 178) }
+  return {
+    view: 'front',
+    work: ['torso'],
+    props,
+    move: [0.7, 1.0], hold: [0.2, 0.6],
+    frames: [1, 1.25].map((k) => P({ hip: [130, 88], torso: 0, torsoS: k, legN: A(184, 180), legF: A(176, 180), ...arms })),
+  }
+}
+
+// ---------- Chops and swings (front view: the hands travel from side to side) ----------
+
+/** Hands together, travelling between two points: a chop, a lift. `body` sets the
+ *  stance (standing or kneeling). */
+type Stance = { hip: Pt; torso?: number; legN: Limb; legF: Limb }
+function handsTo(a: Pt, b: Pt, body: Stance, props: Prop[] = [], work: Movement['work'] = ['torso'], bulge: Pt = [0, 0]): Movement {
+  // `bulge`: how far the path curves away from a straight line at its middle.
+  const at = (s: number): Pt => [a[0] + (b[0] - a[0]) * s + bulge[0] * Math.sin(Math.PI * s), a[1] + (b[1] - a[1]) * s + bulge[1] * Math.sin(Math.PI * s)]
+  return {
+    view: 'front',
+    box: Math.min(a[1], b[1]) < 20 ? TALL : undefined,
+    work,
+    props,
+    ...sweep((s) => {
+      const p = at(s)
+      return P({ hip: body.hip, torso: body.torso ?? 0, legN: body.legN, legF: body.legF, armN: R(p[0], p[1], 1), armF: R(p[0], p[1], -1) })
+    }, 8, 1.0, 1.0),
+  }
+}
+const STANDING_WIDE = { hip: [130, 90] as Pt, legN: R(114, G), legF: R(146, G) }
+const KNEELING_FRONT = { hip: [130, 124] as Pt, legN: { a: [184, 180], s: [1, 0.2] } as Limb, legF: { a: [176, 180], s: [1, 0.2] } as Limb }
+const chop = (props: Prop[] = [], body: Stance = STANDING_WIDE, up = false) => {
+  const hi: Pt = [182, body.hip[1] - 66], lo: Pt = [106, body.hip[1] + 4]
+  return handsTo(up ? lo : hi, up ? hi : lo, body, props, ['torso'], [-18, 22])
+}
+/** Arc overhead from one side to the other with straight arms (pirate ships, halo-free swings). */
+function arcOverhead(props: Prop[]): Movement {
+  return {
+    view: 'front',
+    box: TALL,
+    work: ['upperArms', 'torso'],
+    props,
+    ...sweep((s) => {
+      const a = rad(-60 + 120 * s)
+      const p: Pt = [130 + Math.sin(a) * 58, 36 - Math.cos(a) * 58]
+      return P({ ...STANDING_WIDE, torso: 0, armN: R(p[0], p[1], 1), armF: R(p[0], p[1], -1) })
+    }, 4, 1.0, 1.0),
+  }
+}
+/** Windmill (front view): one arm stays pointing at the ceiling while the hips push out and
+ *  the body folds sideways until the other hand reaches the floor. */
+function windmill(props: Prop[]): Movement {
+  return {
+    view: 'front',
+    box: TALL,
+    work: ['torso'],
+    planted: ['ankleN', 'ankleF'],
+    props,
+    move: [1.6, 1.3], hold: [0.4, 0.4],
+    frames: [
+      P({ hip: [130, 90.6], torso: 0, legN: R(108, G), legF: R(152, G), armN: R(114, 104, 1), armF: A(0, 0) }),
+      P({ hip: [140, 96], torso: -70, legN: R(108, G), legF: R(152, G), armN: R(107, 148, 1), armF: A(10, 4) }),
+    ],
+  }
+}
+
+// ---------- Core, more ----------
+
+/** Seated crunch machine (or on a ball with a cable): curl the chest down toward the hips. */
+function seatedCrunch(props: Prop[] = [CHAIR]): Movement {
+  return {
+    work: ['torso'],
+    props,
+    move: [1.0, 1.2], hold: [0.3, 0.4],
+    frames: [
+      P({ hip: SEAT, torso: -4, ...SEAT_FEET, arms: rel(-4, 160, 30) }),
+      P({ hip: SEAT, torso: 38, head: 50, ...SEAT_FEET, arms: rel(38, 160, 30) }),
+    ],
+  }
+}
+/** Crunch with the hands behind the head, the shoulders lifting (and turning, for oblique ones). */
+function crunchHandsHead(props: Prop[] = []): Movement {
+  return {
+    ...crunch(false, props),
+    frames: [
+      P({ hip: LIE, torso: 270, legs: R(180, G), arms: OUT(rel(270, 40, 170)) }),
+      P({ hip: LIE, torso: 302, legs: R(180, G), arms: OUT(rel(302, 40, 170)) }),
+    ],
+  }
+}
+/** Lying heel touch: shoulders just off the floor, one hand slides down toward the heel. */
+function heelTouch(): Movement {
+  return {
+    box: LOW,
+    work: ['torso'],
+    planted: ['ankleN'],
+    move: [0.7, 0.7], hold: [0.2, 0.2],
+    frames: [
+      P({ hip: LIE, torso: 288, legs: R(180, G), arms: R(150, 166, 1) }),
+      P({ hip: LIE, torso: 292, legs: R(180, G), armN: R(158, 166, 1), armF: R(150, 166, 1) }),
+    ],
+  }
+}
+/** Curl up from lying with the knees pulled in and the arms wrapping round them. */
+function cocoon(): Movement {
+  return {
+    box: MID,
+    work: ['torso'],
+    move: [1.0, 1.2], hold: [0.3, 0.3],
+    frames: [
+      P({ hip: LIE, torso: 270, legs: A(90, 90), arms: A(270, 270) }),
+      P({ hip: [142, 168], torso: 330, legs: A(15, 150), foot: 150, arms: rel(330, 120, 80) }),
+    ],
+  }
+}
+/** Crunch on a decline bench, feet hooked at the top. */
+function declineCrunch(): Movement {
+  const b = onBench(-18)
+  return {
+    box: MID,
+    work: ['torso'],
+    props: b.props,
+    move: [1.0, 1.2], hold: [0.3, 0.3],
+    frames: [
+      P({ hip: b.hip, torso: b.torso, legs: b.legs, arms: OUT(rel(b.torso, 40, 170)) }),
+      P({ hip: b.hip, torso: b.torso + 40, legs: b.legs, arms: OUT(rel(b.torso + 40, 40, 170)) }),
+    ],
+  }
+}
+/** Lying with the legs straight up: the hips lift, feet pushing toward the ceiling. */
+function legsUpLift(): Movement {
+  return {
+    box: MID,
+    work: ['torso'],
+    move: [0.8, 1.1], hold: [0.2, 0.4],
+    frames: [
+      P({ hip: LIE, torso: 270, legs: A(4, 4), foot: 90, arms: A(90, 90) }),
+      P({ hip: [140, 160], torso: 258, legs: A(-6, -6), foot: 80, arms: A(96, 90) }),
+    ],
+  }
+}
+/** Plank on the forearms, then: hips up high (butt-ups), or up onto the hands (body-ups). */
+function forearmPlank(to: 'hips' | 'hands'): Movement {
+  const low = P({ ...straight([40, 166], 80.4), foot: 165, arms: R(215, 174, 1) })
+  const toP = to === 'hips'
+    ? P({ hip: [110, 110], torso: 115, legs: R(40, 166), foot: 165, arms: R(215, 174, 1) })
+    : P({ ...straight([40, 166], 68), foot: 165, arms: R(173, G, 1) })
+  return { box: LOW, work: ['torso'], planted: ['toeN'], move: [1.0, 1.0], hold: [0.3, 0.3], frames: [low, toP] }
+}
+/** In a push-up position with the shins on a ball or in straps: knees pull in to the chest. */
+function pullIn(props: Prop[]): Movement {
+  return {
+    box: LOW,
+    work: ['torso'],
+    planted: ['handN'],
+    props,
+    move: [0.9, 1.1], hold: [0.3, 0.3],
+    frames: [
+      P({ ...straight([40, 140], 78), foot: 160, arms: R(165, G, 1) }),
+      P({ hip: [128, 100], torso: 100, legs: R(76, 146), foot: 160, arms: R(165, G, 1) }),
+    ],
+  }
+}
+/** Walking side steps with a band round the legs (front view), knees soft. */
+function sideSteps(): Movement {
+  return {
+    view: 'front',
+    work: ['thighs'],
+    move: [0.5, 0.5], hold: [0.1, 0.1],
+    ghost: null,
+    frames: [
+      P({ hip: [124, 96], torso: 0, legN: R(110, G), legF: R(138, G), armN: A(190, 184), armF: A(170, 176) }),
+      P({ hip: [136, 96], torso: 0, legN: R(110, G), legF: R(162, G), armN: A(190, 184), armF: A(170, 176) }),
+    ],
+  }
+}
+/** Seated hip machine (front view): the knees open apart, or squeeze together. */
+function hipMachine(open: boolean): Movement {
+  const thigh = (a: number): Limb => ({ a: [a, 180], s: [0.35, 1] })
+  const legs = (w: number) => ({ legN: thigh(180 + w), legF: thigh(180 - w) })
+  const [a, b] = open ? [14, 48] : [48, 14]
+  return {
+    view: 'front',
+    work: ['thighs'],
+    props: [{ kind: 'box', x: 106, y: 120, w: 48 }],
+    move: [1.0, 1.2], hold: [0.3, 0.4],
+    frames: [a, b].map((w) => P({ hip: [130, 119], torso: 0, ...legs(w), armN: A(196, 180), armF: A(164, 180) })),
+  }
+}
+
+// ---------- More arms, shoulders and presses ----------
+
+/** Front raise with one arm, then the other. */
+function altFrontRaise(props: Prop[]): Movement {
+  return {
+    work: ['upperArms'],
+    planted: ['ankleN'],
+    props,
+    move: [1.0, 1.1, 1.0, 1.1], hold: [0.1, 0.3, 0.1, 0.3],
+    ghost: null,
+    frames: [
+      P({ ...STAND, arms: A(176, 176) }),
+      P({ ...STAND, armN: A(86, 82), armF: A(176, 176) }),
+      P({ ...STAND, arms: A(176, 176) }),
+      P({ ...STAND, armN: A(176, 176), armF: A(86, 82) }),
+    ],
+  }
+}
+/** Chest on an incline bench, straight arms lift from hanging to forward (or past the head). */
+function proneRaise(props: Prop[], end = 70): Movement {
+  return {
+    work: ['upperArms'],
+    planted: ['ankleN'],
+    props: [{ kind: 'pad', from: [100, 133], to: [146, 96] }, { kind: 'post', x: 118, top: 118 }, ...props],
+    move: [1.0, 1.3], hold: [0.3, 0.4],
+    frames: [
+      P({ hip: [95, 121], torso: 50, legs: R(70, G), arms: A(176, 176) }),
+      P({ hip: [95, 121], torso: 50, legs: R(70, G), arms: A(end, end) }),
+    ],
+  }
+}
+/** Arms straight from the thighs, over the chest and back past the head, lying on a bench. */
+function raiseToPullover(kind: Held): Movement {
+  const b = onBench(0)
+  return {
+    box: MID,
+    work: ['torso', 'upperArms'],
+    planted: ['ankleN'],
+    props: [...b.props, ...one(kind)],
+    ...sweep((s) => P({ hip: b.hip, torso: b.torso, legs: b.legs, arms: A(96 - 170 * s, 96 - 170 * s) }), 4, 1.5, 1.5),
+  }
+}
+/** Press from the front of the shoulders to overhead and down behind the neck, and back. */
+function bradford(): Movement {
+  return {
+    box: TALL,
+    work: ['upperArms'],
+    planted: ['ankleN'],
+    props: one('barbell'),
+    move: [0.8, 0.8, 0.8, 0.8], hold: [0.2, 0, 0.2, 0],
+    ghost: null,
+    frames: [
+      P({ ...STAND, arms: FRONT_RACK(0) }),
+      P({ ...STAND, arms: OUT(A(-2, -2)) }),
+      P({ ...STAND, arms: BACK_BAR(0) }),
+      P({ ...STAND, arms: OUT(A(-2, -2)) }),
+    ],
+  }
+}
+/** Front-view press combo: upright row, turn the forearms up, then press overhead. */
+function cubanPress(): Movement {
+  const legs = { legN: A(184, 180), legF: A(176, 180) }
+  const pose = (n: Limb, f: Limb) => P({ hip: [130, 88], torso: 0, ...legs, armN: n, armF: f })
+  return {
+    view: 'front',
+    box: TALL,
+    work: ['upperArms'],
+    props: both('dumbbell'),
+    move: [0.9, 0.9, 0.9], hold: [0.3, 0.2, 0.4],
+    frames: [
+      pose(A(272, 180), A(88, 180)),
+      pose(A(272, 360), A(88, 0)),
+      pose(A(330, 350), A(30, 10)),
+    ],
+  }
+}
+/** Front view, arms out to the sides at shoulder height: forearms curl in toward the head. */
+function highCurl(): Movement {
+  const legs = { legN: A(184, 180), legF: A(176, 180) }
+  return {
+    view: 'front',
+    box: TALL,
+    work: ['forearms', 'upperArms'],
+    planted: ['elbowN', 'elbowF'],
+    props: [...POSTS, { kind: 'cable', from: [18, 40], hand: 'N' }, { kind: 'cable', from: [242, 40], hand: 'F' }, ...both('handle')],
+    move: [1.0, 1.3], hold: [0.3, 0.4],
+    frames: [
+      P({ hip: [130, 88], torso: 0, ...legs, armN: A(272, 272), armF: A(88, 88) }),
+      P({ hip: [130, 88], torso: 0, ...legs, armN: A(272, 380), armF: A(88, -20) }),
+    ],
+  }
+}
+/** Arms bent, upper arms on a sloped pad (seated machine): the forearms straighten. */
+function padExtension(seated = true): Movement {
+  return {
+    work: ['upperArms'],
+    planted: ['elbowN'],
+    props: seated
+      ? [CHAIR, { kind: 'pad', from: [106, 80], to: [128, 106] }, { kind: 'post', x: 130, top: 106 }, ...one('handle')]
+      : [{ kind: 'pad', from: [106, 80], to: [128, 106] }, { kind: 'post', x: 130, top: 106 }, ...one('handle')],
+    move: [1.0, 1.3], hold: [0.3, 0.4],
+    frames: [
+      P({ hip: SEAT, torso: 12, ...SEAT_FEET, arms: A(140, -12) }),
+      P({ hip: SEAT, torso: 12, ...SEAT_FEET, arms: A(140, 128) }),
+    ],
+  }
+}
+/** Seated dip machine: handles at the sides pushed down until the arms are straight. */
+function dipMachine(): Movement {
+  return {
+    work: ['upperArms'],
+    props: [CHAIR, { kind: 'pad', from: [76, 128], to: [72, 70] }, ...one('handle')],
+    move: [1.0, 1.2], hold: [0.3, 0.4],
+    frames: [
+      P({ hip: SEAT, torso: 0, ...SEAT_FEET, arms: R(104, 98, 1) }),
+      P({ hip: SEAT, torso: 0, ...SEAT_FEET, arms: R(100, 136, 1) }),
+    ],
+  }
+}
+/** Drag curl: the bar slides up the body, elbows moving back. */
+function dragCurl(): Movement {
+  return {
+    work: ['forearms', 'upperArms'],
+    planted: ['ankleN'],
+    props: one('barbell'),
+    move: [1.0, 1.3], hold: [0.3, 0.4],
+    frames: [P({ ...STAND, arms: R(124, 104, 1) }), P({ ...STAND, arms: R(126, 50, 1) })],
+  }
+}
+/** Lying on the back: upper arms along the floor (or pointing up under a high cable), forearms curl. */
+function lyingCurl(where: 'floor' | 'up', props: Prop[]): Movement {
+  if (where === 'up') {
+    return {
+      box: MID, work: ['forearms', 'upperArms'], planted: ['elbowN'],
+      props: [{ kind: 'post', x: 100, top: 10 }, { kind: 'cable', from: [100, 20], hand: 'N' }, ...one('handle')],
+      move: [1.0, 1.3], hold: [0.3, 0.4],
+      frames: [P({ hip: LIE, torso: 270, legs: R(180, G), arms: A(352, 352) }), P({ hip: LIE, torso: 270, legs: R(180, G), arms: A(352, 230) })],
+    }
+  }
+  return {
+    box: LOW, work: ['forearms', 'upperArms'], planted: ['elbowN', 'ankleN'], props,
+    move: [1.0, 1.3], hold: [0.3, 0.4],
+    frames: [P({ hip: LIE, torso: 270, legs: R(180, G), arms: A(92, 92) }), P({ hip: LIE, torso: 270, legs: R(180, G), arms: A(92, -70) })],
+  }
+}
+/** Bent forward, arm hanging, the dumbbell curls up (standing concentration curl). */
+function bentCurl(props: Prop[]): Movement {
+  return {
+    work: ['forearms', 'upperArms'],
+    planted: ['elbowN', 'ankleN'],
+    props,
+    move: [1.0, 1.3], hold: [0.3, 0.4],
+    frames: [P({ hip: [88, 100], torso: 72, ...FEET, armN: A(178, 178), armF: rel(72, 110, 90) }), P({ hip: [88, 100], torso: 72, ...FEET, armN: A(178, 30), armF: rel(72, 110, 90) })],
+  }
+}
+/** Kneeling tall, a rope from behind: the hands start behind the head and straighten forward. */
+function kneelingExtension(): Movement {
+  const k = { hip: fromKnee([118, 176], 180), torso: 20, legs: A(180, 270), foot: 270 }
+  return {
+    work: ['upperArms'],
+    props: [{ kind: 'post', x: 30, top: 40 }, { kind: 'cable', from: [34, 60], hand: 'N' }],
+    move: [1.0, 1.2], hold: [0.3, 0.4],
+    frames: [P({ ...k, arms: A(-10, -150) }), P({ ...k, arms: A(70, 70) })],
+  }
+}
+/** Kneeling under a high cable: pull the bar (or a handle) down to the chest. */
+function kneelingPulldown(): Movement {
+  const k = { hip: fromKnee([110, 176], 180), torso: -6, legs: A(180, 270), foot: 270 }
+  return {
+    box: [-10, -18, 280, 216],
+    work: ['torso', 'upperArms'],
+    props: [{ kind: 'cable', from: [150, -18], hand: 'N' }, ...one('handle')],
+    move: [0.9, 1.3], hold: [0.3, 0.4],
+    frames: [P({ ...k, arms: R(146, 22, 1) }), P({ ...k, arms: R(134, 80, 1) })],
+  }
+}
+/** Kneeling with a bar on the back: sit back to the heels, then push the hips forward. */
+function kneelingSquat(): Movement {
+  return {
+    box: MID,
+    work: ['thighs'],
+    planted: ['kneeN', 'ankleN'],
+    props: one('barbell'),
+    ...sweep((s) => {
+      const thigh = 180 - 68 * s, t = 30 * s
+      return P({ hip: fromKnee([110, 176], thigh), torso: t, legs: A(thigh, 270), foot: 270, arms: BACK_BAR(t) })
+    }, 3, 1.0, 1.0),
+  }
+}
+/** Squat holding a landmine bar end at the shoulder, then stand and press it forward and up. */
+function jammer(props: Prop[] = one('barbell')): Movement {
+  return {
+    box: TALL,
+    work: ['thighs', 'upperArms'],
+    planted: ['ankleN', 'toeN'],
+    props,
+    move: [1.0, 1.0], hold: [0.3, 0.4],
+    frames: [
+      P({ hip: [96, 136], torso: 30, ...FEET, arms: R(128, 78, 1) }),
+      P({ ...STAND, torso: 10, arms: R(176, -14, 1) }),
+    ],
+  }
+}
+/** Sit-up that ends pressing the weight up at the top. */
+function sitUpPress(): Movement {
+  return {
+    box: MID,
+    work: ['torso', 'upperArms'],
+    planted: ['ankleN'],
+    props: one('handle'),
+    move: [1.2, 0.6, 0.6, 1.2], hold: [0.3, 0, 0.3, 0],
+    ghost: null,
+    frames: [
+      P({ hip: LIE, torso: 270, legs: R(180, G), arms: A(50, 290) }),
+      P({ hip: LIE, torso: 350, legs: R(180, G), arms: A(130, 370) }),
+      P({ hip: LIE, torso: 350, legs: R(180, G), arms: A(4, 364) }),
+      P({ hip: LIE, torso: 350, legs: R(180, G), arms: A(130, 370) }),
+    ],
+  }
+}
+/** Lying with the heels on a ball (or sliders), hips up: the knees bend to pull the feet in. */
+function legCurlBridge(prop: 'ball' | 'slide'): Movement {
+  const neck: Pt = [70, 171]
+  const pose = (hip: Pt, feet: Pt) => P({ hip, torso: angleOf(hip, neck), legs: R(feet[0], feet[1]), foot: 30, arms: A(92, 92) })
+  return prop === 'ball'
+    ? { box: LOW, work: ['thighs'], move: [1.0, 1.2], hold: [0.3, 0.4], frames: [pose([128, 150], [200, 150]), pose([126, 132], [160, 150])] }
+    : { box: LOW, work: ['thighs'], move: [1.2, 1.0], hold: [0.3, 0.4], frames: [pose([122, 142], [160, G]), pose([122, 156], [204, G])] }
+}
+/** Lean back, knees travelling forward over the toes, heels up (sissy squat). */
+function sissySquat(): Movement {
+  return {
+    work: ['thighs'],
+    props: one('handle'),
+    move: [1.4, 1.1], hold: [0.4, 0.3],
+    frames: [
+      P({ hip: [X - 1, 88], torso: 0, legs: R(X, G), arms: rel(0, 160, 30) }),
+      P({ hip: [104, 120], torso: -30, legs: R(124, 168), foot: 150, arms: rel(-30, 160, 30) }),
+    ],
+  }
+}
+/** Hanging (or held up on dip bars), knees come up; on a bar, a pull-up at the same time. */
+function kneesUpOnBars(): Movement {
+  return {
+    box: [-10, -30, 280, 214],
+    work: ['torso'],
+    planted: ['handN'],
+    props: [{ kind: 'pad', from: [100, 75], to: [176, 75] }, { kind: 'post', x: 168, top: 75 }],
+    move: [0.9, 1.1], hold: [0.3, 0.4],
+    frames: [
+      P({ hip: [124, 54], torso: 2, legs: A(184, 184), foot: 150, arms: R(133, 70, 1) }),
+      P({ hip: [126, 54], torso: -4, legs: A(70, 170), foot: 150, arms: R(133, 70, 1) }),
+    ],
+  }
+}
+/** Handstand against a wall: the head lowers toward the floor and pushes back up. */
+function handstandPushUp(): Movement {
+  return {
+    box: TALL,
+    work: ['upperArms'],
+    planted: ['handN'],
+    props: [{ kind: 'wall', x: 152 }],
+    move: [1.3, 1.0], hold: [0.3, 0.4],
+    frames: [
+      P({ hip: [136, 52], torso: 180, head: 180, legs: A(2, 2), foot: 0, arms: R(132, G, 1) }),
+      P({ hip: [136, 78], torso: 186, head: 186, legs: A(2, 2), foot: 0, arms: R(132, G, 1) }),
+    ],
+  }
+}
+/** Push-up, then turn into a side plank with the top arm reaching to the ceiling. */
+function pushUpToSidePlank(): Movement {
+  const top = P({ ...straight([46, 166], 66), foot: 165, arms: R(177, G, 1) })
+  return {
+    box: [0, 40, 260, 154],
+    work: ['torso', 'upperArms'],
+    planted: ['toeN', 'handN'],
+    move: [1.0, 1.0, 1.0, 1.0], hold: [0.2, 0.2, 0.2, 0.5],
+    ghost: null,
+    frames: [
+      top,
+      P({ ...straight([46, 166], 84), foot: 165, arms: R(177, G, 1) }),
+      top,
+      { ...top, armF: OUT(R(solve(top).body.shoulderF[0] + 50, solve(top).body.shoulderF[1] - 50, 1)) },
+    ],
+  }
+}
+/** Forearms on a bench, body straight: the arms push straight, lifting the body. */
+function benchTricepPress(): Movement {
+  return {
+    work: ['upperArms'],
+    planted: ['toeN'],
+    props: [{ kind: 'bench', x: 150, y: 120, w: 60 }],
+    move: [1.0, 1.2], hold: [0.3, 0.4],
+    frames: [
+      P({ ...straight([46, 166], 62), foot: 165, arms: R(186, 116, 1) }),
+      P({ ...straight([46, 166], 54), foot: 165, arms: R(178, 116, 1) }),
+    ],
+  }
+}
+/** Lying on a bench with the head off the end: the head nods up (face down) or the chin
+ *  comes to the chest (face up). */
+function neckNod(face: 'down' | 'up'): Movement {
+  const down = face === 'down'
+  return {
+    box: MID,
+    work: ['torso'],
+    props: [{ kind: 'bench', x: down ? 40 : 106, y: 137, w: 120 }],
+    move: [1.0, 1.2], hold: [0.3, 0.4],
+    frames: down
+      ? [130, 52].map((h) => P({ hip: [110, 130], torso: 90, head: h, legs: A(270, 270), foot: 180, arms: A(268, 268) }))
+      : [232, 318].map((h) => P({ hip: [160, 130], torso: 270, head: h, legs: R(196, G), arms: A(90, 90) })),
+  }
+}
+/** Standing row toward the body from a cable (or sled straps) in front, elbow driving back. */
+function standingRow(): Movement {
+  return {
+    work: ['torso', 'upperArms'],
+    planted: ['ankleN'],
+    props: [{ kind: 'post', x: 222, top: 60 }, { kind: 'cable', from: [219, 70], hand: 'N' }, ...one('handle')],
+    move: [0.9, 1.2], hold: [0.3, 0.4],
+    frames: [P({ ...STAND, torso: 4, arms: A(84, 86) }), P({ ...STAND, torso: 4, arms: A(200, 70) })],
+  }
+}
+/** A still position: one key frame, drawn without playback. */
+const still = (pose: Pose, o: Partial<Movement> = {}): Movement => ({ work: [], ...o, frames: [pose] })
+
 const CABLE_LOW: Prop[] = [{ kind: 'post', x: 222, top: 150 }, { kind: 'cable', from: [219, 166], hand: 'N' }, ...one('handle')]
 
 export const VARIANTS: Record<string, Movement> = {
@@ -1263,6 +1813,159 @@ export const VARIANTS: Record<string, Movement> = {
   rocky_pull_ups_pulldowns: like('pull_up'),
   // Carries and cardio-like
   farmer_s_walk: like('farmers_carry'),
+  // Arms opening toward the viewer
+  cross_over_with_bands: { view: 'front', work: ['torso'], ...fly({ upper: [0, 4], fore: [8, 6] }, FLY_CHEST) },
+  iron_cross: like('lateral_raise'),
+  power_partials: like('lateral_raise'),
+  side_laterals_to_front_raise: like('lateral_raise'),
+  cable_internal_rotation: rotation('in', one('handle')),
+  internal_rotation_with_band: rotation('in'),
+  external_rotation_with_cable: rotation('out', one('handle')),
+  external_rotation_with_band: rotation('out', [], true),
+  external_rotation: sideLying((s) => ({ a: [90, 0], s: [1, 0.15 + 0.85 * s] }), [{ kind: 'dumbbell', hand: 'F' }]),
+  dumbbell_lying_one_arm_rear_lateral_raise: sideLying((s) => A(70 - 70 * s, 70 - 70 * s), [{ kind: 'dumbbell', hand: 'F' }], true),
+  lying_one_arm_lateral_raise: sideLying((s) => A(70 - 70 * s, 70 - 70 * s), [{ kind: 'dumbbell', hand: 'F' }]),
+  one_arm_incline_lateral_raise: sideLying((s) => A(70 - 70 * s, 70 - 70 * s), [{ kind: 'dumbbell', hand: 'F' }], true),
+  // Shrugs
+  barbell_shrug: shrug(),
+  barbell_shrug_behind_the_back: shrug(),
+  smith_machine_behind_the_back_shrug: shrug(),
+  dumbbell_shrug: shrug(both('dumbbell')),
+  cable_shrugs: shrug(),
+  leverage_shrug: shrug(),
+  calf_machine_shoulder_shrug: shrug([]),
+  middle_back_shrug: { ...proneRaise(both('dumbbell')), work: ['torso'], frames: [0, 1].map((i) => P({ hip: [95, 121], torso: 50, torsoS: i ? 0.94 : 1, legs: R(70, G), arms: A(176, 176) })) },
+  // Twists, chops, side bends
+  standing_cable_lift: chop(one('handle'), STANDING_WIDE, true),
+  standing_cable_wood_chop: chop(one('handle')),
+  cable_judo_flip: chop([], KNEELING_FRONT),
+  kneeling_cable_crunch_with_alternating_oblique_twists: like('cable_crunch'),
+  barbell_side_bend: sideBend([], 'back'),
+  one_arm_high_pulley_cable_side_bends: sideBend(one('handle')),
+  bosu_ball_cable_crunch_with_side_bends: seatedCrunch([{ kind: 'wheel', at: [92, 140], r: 18 }]),
+  kettlebell_pirate_ships: arcOverhead(one('kettlebell')),
+  kettlebell_windmill: windmill(one('kettlebell')),
+  advanced_kettlebell_windmill: windmill(one('kettlebell')),
+  double_kettlebell_windmill: windmill(both('kettlebell')),
+  bent_press: windmill(one('kettlebell')),
+  // Core
+  ab_crunch_machine: seatedCrunch(),
+  alternate_heel_touchers: heelTouch(),
+  cross_body_crunch: crunchHandsHead(),
+  oblique_crunches: crunchHandsHead(),
+  decline_crunch: declineCrunch(),
+  decline_oblique_crunch: declineCrunch(),
+  decline_reverse_crunch: like('reverse_crunch'),
+  cable_reverse_crunch: like('reverse_crunch'),
+  crunch_legs_on_exercise_ball: { ...crunch(), planted: [], props: [{ kind: 'wheel', at: [196, 160], r: 20 }], frames: crunch().frames.map((p) => ({ ...p, legN: A(60, 96), legF: A(60, 96), footN: 30, footF: 30 })) },
+  exercise_ball_crunch: { ...crunch(), box: MID, props: [{ kind: 'wheel', at: [134, 160], r: 20 }], frames: [270, 310].map((t) => P({ hip: [140, 142], torso: t, legs: R(196, G), arms: OUT(rel(t, 40, 170)) })) },
+  cocoons: cocoon(),
+  bottoms_up: legsUpLift(),
+  butt_ups: forearmPlank('hips'),
+  body_up: forearmPlank('hands'),
+  exercise_ball_pull_in: pullIn([]),
+  suspended_reverse_crunch: pullIn([]),
+  oblique_crunches_on_the_floor: crunchHandsHead(),
+  side_jackknife: crunchHandsHead(),
+  otis_up: sitUpPress(),
+  press_sit_up: sitUpPress(),
+  barbell_ab_rollout: rollout(),
+  barbell_rollout_from_bench: rollout(),
+  suspended_fallout: rollout(),
+  downward_facing_balance: still(P({ ...straight([40, 140], 78), foot: 160, arms: R(168, G, 1) }), { box: LOW, work: ['torso'], props: [{ kind: 'wheel', at: [40, 158], r: 20 }] }),
+  gorilla_chin_crunch: like('pull_up', { work: ['torso', 'upperArms'], pose: (p, i) => ({ ...p, legN: i ? A(70, 170) : A(186, 225), legF: i ? A(70, 170) : A(186, 225) }) }),
+  knee_hip_raise_on_parallel_bars: kneesUpOnBars(),
+  isometric_wipers: like('plank'),
+  spider_crawl: like('mountain_climbers'),
+  push_up_to_side_plank: pushUpToSidePlank(),
+  // Shoulders and presses
+  alternating_deltoid_raise: altFrontRaise(both('dumbbell')),
+  dumbbell_raise: frontRaise(both('dumbbell')),
+  dumbbell_scaption: frontRaise(both('dumbbell')),
+  front_incline_dumbbell_raise: { ...inclineCurl(one('dumbbell')), work: ['upperArms'], planted: [], frames: [182, 62].map((a) => P({ hip: SEAT, torso: -28, ...SEAT_FEET, arms: A(a, a) })) },
+  anti_gravity_press: proneRaise(one('barbell'), 20),
+  straight_raises_on_incline_bench: proneRaise(one('barbell')),
+  front_raise_and_pullover: raiseToPullover('barbell'),
+  bradford_rocky_presses: bradford(),
+  standing_bradford_press: bradford(),
+  standing_barbell_press_behind_neck: { ...like('overhead_press'), frames: [P({ ...STAND, arms: BACK_BAR(0) }), P({ ...STAND, arms: OUT(A(-2, -2)) })] },
+  cuban_press: cubanPress(),
+  barbell_incline_shoulder_raise: { ...benchPress(35, 'barbell'), work: ['torso'], frames: [0.9, 1].map((k) => P({ hip: onBench(35).hip, torso: 305, legs: R(184, G), arms: RB(onBench(35).hip, 305, 49, 70 * k) })) },
+  dumbbell_incline_shoulder_raise: { ...benchPress(35, 'dumbbell'), work: ['torso'], frames: [0.9, 1].map((k) => P({ hip: onBench(35).hip, torso: 305, legs: R(184, G), arms: RB(onBench(35).hip, 305, 49, 70 * k) })) },
+  smith_incline_shoulder_raise: { ...benchPress(35, 'barbell'), work: ['torso'], frames: [0.9, 1].map((k) => P({ hip: onBench(35).hip, torso: 305, legs: R(184, G), arms: RB(onBench(35).hip, 305, 49, 70 * k) })) },
+  chain_press: benchPress(0, 'handle'),
+  jm_press: benchPress(0, 'barbell'),
+  tate_press: skullCrusher(0, 'dumbbell'),
+  extended_range_one_arm_kettlebell_floor_press: floorPress('kettlebell'),
+  leg_over_floor_press: floorPress('kettlebell'),
+  wide_grip_decline_barbell_pullover: pullover('barbell', false),
+  cable_incline_pushdown: { ...pullover('handle', false), props: [{ kind: 'post', x: 30, top: 60 }, { kind: 'cable', from: [34, 70], hand: 'N' }, ...onBench(0).props, ...one('handle')], frames: [...pullover('handle', false).frames].reverse() },
+  handstand_push_ups: handstandPushUp(),
+  bodyweight_flyes: like('push_up'),
+  clock_push_up: like('push_up'),
+  plyo_kettlebell_pushups: like('push_up'),
+  push_ups_with_feet_on_an_exercise_ball: pushUpOn('feet'),
+  // Arms
+  machine_triceps_extension: padExtension(),
+  dip_machine: dipMachine(),
+  body_tricep_press: benchTricepPress(),
+  chain_handle_extension: overheadExtension([]),
+  kneeling_cable_triceps_extension: kneelingExtension(),
+  drag_curl: dragCurl(),
+  high_cable_curls: highCurl(),
+  overhead_cable_curl: highCurl(),
+  lying_cable_curl: lyingCurl('floor', one('handle')),
+  lying_supine_dumbbell_curl: lyingCurl('floor', one('dumbbell')),
+  lying_close_grip_bar_curl_on_high_pulley: lyingCurl('up', []),
+  standing_concentration_curl: bentCurl(one('dumbbell')),
+  standing_one_arm_dumbbell_curl_over_incline_bench: preacherCurl(one('dumbbell')),
+  // Rows and pulls
+  alternating_renegade_row: { box: MID, work: ['torso', 'upperArms'], planted: ['toeN', 'handF'], props: both('kettlebell'), move: [0.9, 1.1], hold: [0.3, 0.4], frames: [P({ ...straight([46, 166], 66), foot: 165, arms: R(177, 162, 1) }), P({ ...straight([46, 166], 66), foot: 165, armF: R(177, 162, 1), armN: R(150, 118, 1) })] },
+  barbell_rear_delt_row: like('barbell_row'),
+  cable_rope_rear_delt_rows: like('face_pull'),
+  shotgun_row: standingRow(),
+  sled_row: standingRow(),
+  kneeling_high_pulley_row: kneelingPulldown(),
+  kneeling_single_arm_high_pulley_row: kneelingPulldown(),
+  wide_grip_pulldown_behind_the_neck: like('lat_pulldown'),
+  side_to_side_chins: like('pull_up'),
+  scapular_pull_up: like('pull_up', { pose: (p, i) => ({ ...p, hip: [118, i ? 78 : 84], arms: R(122, -40, 1) }) }),
+  // Legs and hips
+  barbell_hack_squat: squat({ arms: () => A(195, 195), props: one('barbell'), lean: 12, depth: 'full' }),
+  jefferson_squats: handsSquat(DUMBBELLS_DOWN, one('barbell'), { lean: 22, depth: 'full' }),
+  kneeling_squat: kneelingSquat(),
+  weighted_sissy_squat: sissySquat(),
+  landmine_linear_jammer: jammer(),
+  single_arm_linear_jammer: jammer(),
+  elevated_back_lunge: like('reverse_lunge'),
+  lunge_pass_through: like('reverse_lunge'),
+  suspended_split_squat: like('bodyweight_bulgarian_split_squat'),
+  step_up_with_knee_raise: like('step_up'),
+  ball_leg_curl: legCurlBridge('ball'),
+  platform_hamstring_slides: legCurlBridge('slide'),
+  physioball_hip_bridge: like('hip_thrust'),
+  prone_manual_hamstring: lyingLegCurl(),
+  hyperextensions_with_no_hyperextension_bench: like('back_extension'),
+  hip_flexion_with_band: { work: ['thighs'], planted: ['ankleN'], move: [0.9, 1.1], hold: [0.3, 0.4], frames: [standAt(X, HANG), standAt(X, HANG, { leg: 'F', to: [150, 112] })] },
+  leg_lift: like('standing_hip_abduction'),
+  band_hip_adductions: { ...like('standing_hip_abduction'), frames: [...MOVEMENTS.standing_hip_abduction.frames].reverse() },
+  cable_hip_adduction: { ...like('standing_hip_abduction'), frames: [...MOVEMENTS.standing_hip_abduction.frames].reverse() },
+  thigh_abductor: hipMachine(true),
+  thigh_adductor: hipMachine(false),
+  monster_walk: sideSteps(),
+  donkey_calf_raises: { ...like('standing_calf_raise'), frames: like('standing_calf_raise').frames.map((p) => ({ ...p, torso: 80, hip: [p.hip[0] - 22, p.hip[1] + 6], armN: R(160, 110, 1), armF: R(160, 110, 1) })), props: [{ kind: 'box', x: 112, y: 160, w: 60 }, { kind: 'bench', x: 150, y: 110, w: 60 }] },
+  smith_machine_reverse_calf_raises: { ...like('standing_calf_raise'), planted: ['ankleN'], ghost: 1, frames: [90, 62].map((f) => P({ ...STAND, foot: f, arms: HANG })) },
+  // Holds
+  balance_board: still(P({ ...STAND, arms: A(150, 160) }), { work: ['thighs'], props: [{ kind: 'pad', from: [96, 177], to: [146, 177] }] }),
+  crucifix: still(P({ hip: [130, 88], torso: 0, legN: A(184, 180), legF: A(176, 180), armN: A(270, 270), armF: A(90, 90) }), { view: 'front', work: ['upperArms'], props: both('handle') }),
+  isometric_chest_squeezes: still(P({ hip: [130, 88], torso: 0, legN: A(184, 180), legF: A(176, 180), ...aimBoth([70, 30], [150, 0]) }), { view: 'front', work: ['torso'] }),
+  isometric_neck_exercise_front_and_back: still(P({ ...STAND, arms: R(132, 6, 1) }), { work: ['torso'] }),
+  isometric_neck_exercise_sides: still(P({ hip: [130, 88], torso: 0, legN: A(184, 180), legF: A(176, 180), armN: R(116, 10, 1), armF: A(170, 176) }), { view: 'front', work: ['torso'] }),
+  plate_pinch: still(P({ ...STAND, arms: HANG }), { work: ['forearms'], props: one('handle') }),
+  standing_olympic_plate_hand_squeeze: still(P({ ...STAND, arms: HANG }), { work: ['forearms'], props: one('handle') }),
+  lying_face_down_plate_neck_resistance: neckNod('down'),
+  lying_face_up_plate_neck_resistance: neckNod('up'),
+  seated_head_harness_neck_resistance: { work: ['torso'], props: [CHAIR], move: [1.0, 1.2], hold: [0.3, 0.4], frames: [80, 40].map((h) => P({ hip: SEAT, torso: 40, head: h, ...SEAT_FEET, arms: rel(40, 150, 110) })) },
 }
 
 /** Every figure the app can show: the hand-drawn ones and their variants. */

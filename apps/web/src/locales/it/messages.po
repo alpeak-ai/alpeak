@@ -5641,6 +5641,10 @@ msgid "Training"
 msgstr "Allenamento"
 
 #: src/components/EventCards.tsx
+msgid "Training at a gym"
+msgstr "Allenamento in palestra"
+
+#: src/components/EventCards.tsx
 msgid "Training at a hotel gym"
 msgstr "Allenamento nella palestra dell’hotel"
 

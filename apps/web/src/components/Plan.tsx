@@ -296,7 +296,8 @@ export function Plan() {
                 ].sort((x, y) => x.date.localeCompare(y.date) || (x.e ? -1 : y.e ? 1 : x.a ? 1 : y.a ? -1 : 0)).map(({ s, e, a }) => a ? (
                   <ActivityRow key={a.id} a={a} sessions={sessions} onOpen={() => setActivityFor(a)} />
                 ) : e ? (
-                  <EventRow key={e.id} e={e} onOpen={() => setEventMenu(e)} />
+                  <EventRow key={e.id} e={e} onOpen={() => setEventMenu(e)}
+                    sameDay={!(e.end_date && e.end_date > e.date) && week.sessions.some((x) => x.date === e.date && x.status !== 'skipped')} />
                 ) : s && !(s.status === 'skipped' && s.date >= today && ((plan.events ?? []).some((x) => x.unavailable && x.date <= s.date && (x.end_date ?? x.date) >= s.date)
                   // A rest day while keeping what they've built, not a skipped workout.
                   || !!plan.keep?.dropped?.includes(s.id))) && (

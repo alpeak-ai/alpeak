@@ -275,6 +275,10 @@ msgid "with no equipment"
 msgstr "senza attrezzatura"
 
 #: app/coach/away.py
+msgid "at a gym"
+msgstr "in palestra"
+
+#: app/coach/away.py
 msgid "at a hotel gym"
 msgstr "nella palestra dell’hotel"
 

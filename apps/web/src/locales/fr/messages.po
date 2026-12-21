@@ -5640,6 +5640,10 @@ msgid "Training"
 msgstr "Entraînement"
 
 #: src/components/EventCards.tsx
+msgid "Training at a gym"
+msgstr "Entraînement en salle"
+
+#: src/components/EventCards.tsx
 msgid "Training at a hotel gym"
 msgstr "Entraînement en salle d’hôtel"
 

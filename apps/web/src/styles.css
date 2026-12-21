@@ -1419,6 +1419,14 @@ h1, h2, h3 { text-wrap: balance; }
 .live-screen.rest .live-cta.light { background: var(--accent-fg); color: var(--accent); }
 .live-screen.rest.go { background: var(--ok); }
 .live-screen.rest.go .live-cta.light { color: var(--ok); }
+/* Dark: no full-screen flash of colour in a dim gym. The rest keeps the dark background and
+   the ring carries the colour (green on "go"); everything drawn in --accent-fg on the teal
+   screen is drawn in the text colour instead. */
+:root[data-theme='dark'] .live-screen.rest { --accent-fg: var(--fg); background: var(--bg); color: var(--fg); }
+:root[data-theme='dark'] .live-screen.rest .live-timer .bar { stroke: var(--accent); }
+:root[data-theme='dark'] .live-screen.rest.go .live-timer .bar { stroke: var(--ok); }
+:root[data-theme='dark'] .live-screen.rest .live-cta.light { background: var(--accent); color: var(--bg); }
+:root[data-theme='dark'] .live-screen.rest.go .live-cta.light { background: var(--ok); color: var(--bg); }
 .live-rest-body { align-items: center; justify-content: center; gap: 16px; text-align: center; }
 .live-timer { position: relative; width: 210px; height: 210px; }
 .live-timer svg { width: 100%; height: 100%; transform: rotate(-90deg); }

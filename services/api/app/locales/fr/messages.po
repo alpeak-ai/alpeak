@@ -3813,7 +3813,7 @@ msgstr "triceps"
 #: app/i18n_content.py
 msgctxt "feel it in"
 msgid "{main}, and a little in {also}"
-msgstr "{main}, et un peu {also}"
+msgstr "{main}, et un peu dans {also}"
 
 #: app/i18n_content.py
 msgctxt "short date"

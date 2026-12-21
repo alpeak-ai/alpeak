@@ -72,6 +72,12 @@ interface Saved {
 /** A timed set this long or longer is counted in minutes (a few minutes on the bike). */
 const LONG_SECONDS = 120
 
+/** A set in words: "14 kg × 12", "12 reps", or a time for a timed set. */
+function setWords(r: { kg: string; reps: string }, timed: boolean): string {
+  if (timed) return fmtWork(num(r.reps) ?? 0)
+  return r.kg ? t`${formatNumber(num(r.kg) ?? 0)} kg × ${r.reps}` : t`${r.reps} reps`
+}
+
 // Also read by src/liveUpdate.ts: the app never switches to a new release mid-workout.
 const KEY = 'alpeak.liveWorkout'
 
@@ -79,7 +85,8 @@ const KEY = 'alpeak.liveWorkout'
  *  tapped it, or after three workouts (Thib, 2026-12-08: show it so they learn). */
 const HINT_KEY = 'alpeak.nextHint'
 const HINT_WORKOUTS = 3
-/** The chat button's "Tell your coach how it's going", for the first two workouts, until used. */
+/** The chat button pulses gently for the first two workouts, until used (nothing laid over
+ *  the workout: a bubble there covered the progress bar and the questions in the rest). */
 const CHAT_HINT_KEY = 'alpeak.chatHint'
 const CHAT_HINT_WORKOUTS = 2
 type Hint = { tapped: boolean; workouts: number }
@@ -190,7 +197,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
     const c = readChatHint()
     writeChatHint({ ...c, workouts: c.workouts + 1 })
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
-  // The bubble shows for a few seconds, never sitting over the workout.
+  // The pulse runs for a few seconds.
   useEffect(() => {
     if (!chatHint) return
     const id = window.setTimeout(() => setChatHint(false), 8000)
@@ -616,10 +623,13 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
   }
   const chat = (
     <span className="live-chat-wrap">
-      <button className="live-round" aria-label={t`Talk to your coach`} onClick={openChat} data-testid="live-chat"><Icon name="coach" /></button>
-      {chatHint && <button className="live-chat-hint" onClick={openChat} data-testid="live-chat-hint">{t`Tell your coach how it's going`}</button>}
+      <button className={`live-round${chatHint ? ' nudge' : ''}`} aria-label={t`Talk to your coach`} onClick={openChat} data-testid="live-chat"><Icon name="coach" /></button>
     </span>
   )
+
+  /** Leaves the screen and keeps the workout (Resume brings it back): a chevron down, like
+   *  any player tucked away, so it never reads as "end" next to Finish. */
+  const leave = <button className="live-round" aria-label={t`Close`} onClick={onClose}><Icon name="down" /></button>
 
   /** The title opens the whole workout. */
   const title = (
@@ -667,7 +677,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
     return (
       <div className="live-screen warm" role="dialog" aria-modal="true" aria-label={t`Warm-up`} data-testid="live-warm-up">
         <div className="live-top">
-          <button className="live-round" aria-label={t`Close`} onClick={onClose}><Icon name="close" /></button>
+          {leave}
           <span className="live-title"><span className="live-title-name">{t`Warm-up`}</span><span className="live-sub"><span className="live-clock">{elapsed}</span></span></span>
           <span className="live-round placeholder" />
         </div>
@@ -836,7 +846,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
     return withOverlay(
       <div className="live-screen rest" role="dialog" aria-modal="true" aria-label={t`Easy to finish`} data-testid="live-easy">
         <div className="live-top">
-          <button className="live-round" aria-label={t`Close`} onClick={onClose}><Icon name="close" /></button>
+          {leave}
           {title}
           {chat}
           <span />
@@ -871,17 +881,18 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
     const nRow = rows[cur.set]
     const nextWords = lighterNow
       ? t`${formatNumber(lighterNow.kg)} kg × ${lighterNow.reps}`
-      : isTimed(p)
-        ? fmtWork(num(nRow.reps) ?? 0)
-        : nRow.kg ? t`${formatNumber(num(nRow.kg) ?? 0)} kg × ${nRow.reps}` : t`${nRow.reps} reps`
+      : setWords(nRow, isTimed(p))
     const lighterN = lighterDone + 1
     const R = 92
     const C = 2 * Math.PI * R
     const line = coachLine(justDone, after)
+    // The set just ticked off, said back under the clock: it took.
+    const savedRow = justDone && after ? sets[justDone.id]?.[after.set] : undefined
+    const saved = justDone && savedRow?.done ? setWords(savedRow, isTimed(justDone)) : null
     return withOverlay(
       <div className={`live-screen rest${left <= 0 ? ' go' : ''}`} role="dialog" aria-modal="true" aria-label={t`Rest`} data-testid="live-rest">
         <div className="live-top">
-          <button className="live-round" aria-label={t`Close`} onClick={onClose}><Icon name="close" /></button>
+          {leave}
           {title}
           {chat}
           <button className="live-pill" onClick={() => run('finish')}>{t`Finish`}</button>
@@ -907,6 +918,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
               <div className="live-timer-text">
                 <span className="live-timer-label">{left > 0 ? t`Rest` : t`Go`}</span>
                 <b>{fmtClock(left)}</b>
+                {saved && <span className="live-timer-saved" data-testid="live-saved"><Icon name="check" size={13} /> {saved}</span>}
               </div>
             </div>
           )}
@@ -953,7 +965,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
     return (
       <div className="live-screen" role="dialog" aria-modal="true" aria-label={focusLabel(session.focus)} data-testid="live-lighter">
         <div className="live-top">
-          <button className="live-round" aria-label={t`Close`} onClick={onClose}><Icon name="close" /></button>
+          {leave}
           {title}
           <button className="live-pill" onClick={() => run('finish')}>{t`Finish`}</button>
         </div>
@@ -971,7 +983,6 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
       </div>
     )
   }
-  const doneHere = rows.filter((r, k) => closed(r) && k !== cur.set)
   const openHere = rows.filter((r) => !closed(r)).length
   const whyOf = askWhy && !skipWhy[askWhy] ? byId.get(askWhy) : undefined
   const running = timed && !!work
@@ -1011,7 +1022,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
   return withOverlay(
     <div className="live-screen" role="dialog" aria-modal="true" aria-label={focusLabel(session.focus)} data-testid="live-workout">
       <div className="live-top">
-        <button className="live-round" aria-label={t`Close`} onClick={onClose}><Icon name="close" /></button>
+        {leave}
         {title}
         {chat}
         <button className="live-pill" onClick={() => run('finish')}>{t`Finish`}</button>
@@ -1083,16 +1094,18 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
           )}
         </div>
         )}
-        {doneHere.length > 0 && (
-          <p className="live-done-sets" data-testid="live-done-sets">
+        {rows.length > 1 && (
+          <ol className="live-done-sets" data-testid="live-done-sets" aria-label={t`Sets`}>
             {rows.map((r, k) => {
-              if (!closed(r) || k === cur.set) return null
+              if (k === cur.set) return null
               const n = k + 1
-              if (!r.done) return <span key={k} className="skipped">{t`Set ${n} skipped`}</span>
-              const what = timed ? fmtWork(num(r.reps) ?? 0) : r.kg ? t`${formatNumber(num(r.kg) ?? 0)} kg × ${r.reps}` : t`${r.reps} reps`
-              return <span key={k}><Icon name="check" size={13} /> {t`Set ${n}: ${what}`}</span>
+              if (closed(r) && !r.done) return <li key={k} className="skipped">{t`Set ${n} skipped`}</li>
+              const what = setWords(r, timed)
+              return r.done
+                ? <li key={k} className="done"><Icon name="check" size={13} /> {t`Set ${n}: ${what}`}</li>
+                : <li key={k} className="todo">{t`Set ${n}: ${what}`}</li>
             })}
-          </p>
+          </ol>
         )}
       </div>
       <div className="live-foot">

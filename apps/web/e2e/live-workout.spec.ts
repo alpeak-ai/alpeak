@@ -48,6 +48,11 @@ test('a workout runs one set at a time: Done, rest with what is next, how it fel
   const total = Number((await live.getByText(/^Set 1 of \d+/).textContent())!.match(/of (\d+)/)![1])
   expect(total).toBeGreaterThan(1)
 
+  // The sets still to do show under the one on screen, so what comes is in view.
+  await expect(live.getByTestId('live-done-sets')).toContainText('Set 2:')
+  // Leaving tucks the workout away (a chevron down), never an X next to Finish.
+  await expect(live.getByRole('button', { name: 'Close' }).locator('path')).toHaveAttribute('d', 'M6 9l6 6 6-6')
+
   // Reps are filled in from the plan, so a set is one tap.
   await expect(repsBox(live)).not.toHaveValue('')
   const howTo = page.waitForResponse((r) => /\/exercises\/[^/?]+$/.test(new URL(r.url()).pathname))
@@ -57,6 +62,8 @@ test('a workout runs one set at a time: Done, rest with what is next, how it fel
   const rest = page.getByTestId('live-rest')
   await expect(rest).toBeVisible()
   await expect(rest.getByTestId('live-next')).toContainText(`${name} · set 2 of ${total}`)
+  // The set just done is said back under the clock, so it's clear it took.
+  await expect(rest.getByTestId('live-saved')).toHaveText(/\d+ (kg × \d+|reps)|\d/)
   await expect(rest.getByTestId('live-next')).toContainText('Next set')
   // The coach's one line before the second set: where this exercise should be felt.
   const tip = await (await howTo).json() as { feel: string | null }
@@ -524,8 +531,8 @@ test('the workout list starts with the warm-up, which opens its moves', async ({
 test('the coach opens over the workout, and back is the same set', async ({ page }) => {
   await startWorkout(page)
   const live = page.getByTestId('live-workout')
-  // First workouts: a small bubble says what the button is for; it goes once used.
-  await expect(live.getByTestId('live-chat-hint')).toHaveText("Tell your coach how it's going")
+  // First workouts: the chat button pulses (nothing laid over the workout); it stops once used.
+  await expect(live.getByTestId('live-chat')).toHaveClass(/nudge/)
   await live.getByRole('button', { name: 'Done', exact: true }).click()
   const rest = page.getByTestId('live-rest')
   const fit = rest.getByTestId('live-fit')
@@ -540,7 +547,7 @@ test('the coach opens over the workout, and back is the same set', async ({ page
   await expect(box).toBeHidden()
   await page.clock.fastForward(1000)
   await expect(live.getByText(/^Set 2 of/)).toBeVisible()
-  await expect(live.getByTestId('live-chat-hint')).toHaveCount(0)
+  await expect(live.getByTestId('live-chat')).not.toHaveClass(/nudge/)
 })
 
 test('a change to today\'s workout mid-way reaches the live screen', async ({ page }) => {

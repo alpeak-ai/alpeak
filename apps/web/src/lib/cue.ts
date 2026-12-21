@@ -4,6 +4,10 @@
  *  are generated (no sound files). Browsers only play sound after a tap, so the first tap on
  *  the workout screen calls `unlockSound`. Sound can be turned off on this device; the buzz
  *  stays (it is silent, and it is what tells someone in a quiet gym). */
+import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics'
+
+import { isNative } from '../native'
+
 let ctx: AudioContext | null = null
 
 const KEY = 'alpeak.sounds'
@@ -67,27 +71,44 @@ function beep(freq: number, ms: number, delay = 0) {
   } catch { /* no sound on this device */ }
 }
 
-/** Android's app needs the VIBRATE permission (AndroidManifest.xml) for this to reach the
- *  phone; iPhone has no vibrate in web views. */
-function buzz(pattern: number | number[]) {
-  try { navigator.vibrate?.(pattern) } catch { /* not supported */ }
+type Feel = { impact: ImpactStyle } | { note: NotificationType }
+
+/** A buzz the hand feels. In the phone apps it goes through the phone's own haptics (iPhone's
+ *  Taptic Engine, Android's vibrator), so it feels like the rest of the phone. A phone app
+ *  built before haptics were added has no such plugin: it falls back to the web's vibrate,
+ *  as on the web itself (Android only: iPhone has no vibrate in web views). */
+function buzz(feel: Feel, pattern: number | number[]) {
+  const web = () => { try { navigator.vibrate?.(pattern) } catch { /* not supported */ } }
+  if (!isNative) return web()
+  const done = 'impact' in feel ? Haptics.impact({ style: feel.impact }) : Haptics.notification({ type: feel.note })
+  done.catch(web)
 }
 
 /** One of the last three seconds. */
 export function tick() {
   if (soundOn()) beep(TICK, 90)
   // Long enough to feel with the phone on a bench or in a pocket (40 ms barely registers).
-  buzz(80)
+  buzz({ impact: ImpactStyle.Light }, 80)
 }
 
 /** Time's up, start: the next set, or a timed set after its get-ready. */
 export function go() {
   if (soundOn()) beep(HIGH, 450)
-  buzz([200, 100, 200])
+  buzz({ note: NotificationType.Success }, [200, 100, 200])
 }
 
 /** A timed set is over: stop. Two falling notes, so it never sounds like "go". */
 export function stop() {
   if (soundOn()) { beep(HIGH, 160); beep(TICK, 420, 180) }
-  buzz([400])
+  buzz({ note: NotificationType.Warning }, [400])
+}
+
+/** A set ticked off: a short, firm tap under the thumb, no sound. */
+export function setDone() {
+  buzz({ impact: ImpactStyle.Medium }, 30)
+}
+
+/** The workout is saved. */
+export function workoutSaved() {
+  buzz({ note: NotificationType.Success }, [60, 60, 60])
 }

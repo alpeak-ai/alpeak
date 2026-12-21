@@ -56,8 +56,10 @@ test('a workout missed in the last few days is offered for today, not left behin
   await page.reload()
   await tab(page, 'Today').click()
 
-  // Missed the day before: it says so, not the weekday.
-  await expect(page.getByText("Yesterday's workout")).toBeVisible()
+  // Missed the day before: it says so, not the weekday, and that it was missed.
+  const label = page.locator('.upnext .hero-label')
+  await expect(label).toContainText("Yesterday's workout")
+  await expect(label.locator('.pill')).toHaveText('Missed')
   await page.getByRole('button', { name: 'Do it today' }).click()
 
   await expect(page.getByText('Moved to today')).toBeVisible()

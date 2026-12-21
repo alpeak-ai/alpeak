@@ -3398,6 +3398,7 @@ msgid "missed"
 msgstr "missed"
 
 #: src/components/Plan.tsx
+#: src/components/Today.tsx
 msgid "Missed"
 msgstr "Missed"
 

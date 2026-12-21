@@ -3655,6 +3655,10 @@ msgstr "No plan yet."
 msgid "No reasons were recorded for this one. It was added or changed by hand, or built before the coach kept its reasons."
 msgstr "No reasons were recorded for this one. It was added or changed by hand, or built before the coach kept its reasons."
 
+#: src/components/LiveWorkout.tsx
+msgid "No sets done yet, so there's nothing to save."
+msgstr "No sets done yet, so there's nothing to save."
+
 #: src/lib/skips.ts
 msgid "No time"
 msgstr "No time"

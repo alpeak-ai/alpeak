@@ -919,7 +919,8 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
           )}
           <p className="live-coach">
             <span className="live-coach-ic" aria-hidden="true"><Icon name="coach" size={15} /></span>
-            <span>{coachNote(easy, hard, allFirst)}</span>
+            {/* Nothing done: no praise, and the grey Save says why. */}
+            <span>{doneSets ? coachNote(easy, hard, allFirst) : t`No sets done yet, so there's nothing to save.`}</span>
           </p>
         </div>
         <div className="live-foot">

@@ -3656,6 +3656,10 @@ msgstr "Ancora nessun programma."
 msgid "No reasons were recorded for this one. It was added or changed by hand, or built before the coach kept its reasons."
 msgstr "Per questo non è stato registrato nessun motivo. È stato aggiunto o cambiato a mano, o creato prima che il coach tenesse traccia dei motivi."
 
+#: src/components/LiveWorkout.tsx
+msgid "No sets done yet, so there's nothing to save."
+msgstr "Nessuna serie fatta finora, quindi non c’è niente da salvare."
+
 #: src/lib/skips.ts
 msgid "No time"
 msgstr "Non ho tempo"

@@ -3656,6 +3656,10 @@ msgstr "Noch kein Training."
 msgid "No reasons were recorded for this one. It was added or changed by hand, or built before the coach kept its reasons."
 msgstr "Dazu sind keine Gründe gespeichert. Es wurde von Hand hinzugefügt oder geändert – oder stammt aus der Zeit, bevor der Coach seine Gründe gespeichert hat."
 
+#: src/components/LiveWorkout.tsx
+msgid "No sets done yet, so there's nothing to save."
+msgstr "Noch kein Satz gemacht, also gibt es nichts zu speichern."
+
 #: src/lib/skips.ts
 msgid "No time"
 msgstr "Keine Zeit"

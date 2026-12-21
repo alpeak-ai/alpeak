@@ -188,10 +188,10 @@ msgstr "{0} kg"
 
 #. placeholder {0}: formatNumber(light.kg)
 #. placeholder {0}: formatNumber(lighterNow.kg)
-#. placeholder {0}: formatNumber(num(nRow.kg) ?? 0)
+#. placeholder {0}: formatNumber(num(r.kg) ?? 0)
 #. placeholder {1}: light.reps
 #. placeholder {1}: lighterNow.reps
-#. placeholder {1}: nRow.reps
+#. placeholder {1}: r.reps
 #: src/components/LiveWorkout.tsx
 #: src/lib/watchLink.ts
 msgid "{0} kg × {1}"
@@ -249,7 +249,7 @@ msgstr "{0} sur 5"
 
 #. placeholder {0}: info.reps
 #. placeholder {0}: l.display_name
-#. placeholder {0}: nRow.reps
+#. placeholder {0}: r.reps
 #: src/components/KnownWeights.tsx
 #: src/components/LiveWorkout.tsx
 #: src/components/ProfileCards.tsx
@@ -4591,7 +4591,7 @@ msgstr "Je réorganise tes semaines"
 #: src/components/LiveWorkout.tsx
 #: src/lib/watchLink.ts
 msgid "Right"
-msgstr "Bonne"
+msgstr "Bon"
 
 #: src/components/Admin.tsx
 msgid "Role"
@@ -4870,6 +4870,10 @@ msgstr "Définir les poids de départ"
 #: src/components/LogReview.tsx
 msgid "sets"
 msgstr "séries"
+
+#: src/components/LiveWorkout.tsx
+msgid "Sets"
+msgstr "Séries"
 
 #: src/components/WhySheet.tsx
 msgid "Sets and reps"
@@ -5419,10 +5423,6 @@ msgstr "Dis-m’en plus"
 #: src/components/SetupFlow.tsx
 msgid "Tell me what you want from training"
 msgstr "Dis-moi ce que tu attends de l’entraînement"
-
-#: src/components/LiveWorkout.tsx
-msgid "Tell your coach how it's going"
-msgstr "Dis à ton coach comment ça se passe"
 
 #: src/components/Membership.tsx
 msgid "Tell your coach what you want next"

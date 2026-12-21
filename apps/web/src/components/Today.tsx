@@ -750,17 +750,21 @@ function Readiness({ onEased }: { onEased: (e: Eased) => void }) {
   const [open, setOpen] = useState(false)
   // Last night's sleep from their health data: the Sleep row comes filled in (still theirs to change).
   const [slept, setSlept] = useState<number | null>(null)
+  // The coach's morning line from last night's data, in place of the question.
+  const [morning, setMorning] = useState<string | null>(null)
   const SCALES = scales()
   useEffect(() => {
-    if (!open) return
+    if (readiness || offline) return
     let live = true
     getSyncedSleep().then((r) => {
-      if (!live || r.sleep_stars == null || r.sleep_hours == null) return
+      if (!live) return
+      setMorning(r.morning ?? null)
+      if (r.sleep_stars == null || r.sleep_hours == null) return
       setSlept(r.sleep_hours)
       setVals((v) => (v.sleep == null ? { ...v, sleep: r.sleep_stars } : v))
     }).catch(() => {})
     return () => { live = false }
-  }, [open])
+  }, [readiness, offline])
 
   // Checked in: nothing more to show (a rough day's change to the workout says so on
   // its card, with Undo).
@@ -770,7 +774,7 @@ function Readiness({ onEased }: { onEased: (e: Eased) => void }) {
     return (
       <section className="card compact">
         <div className="readiness-done">
-          <span className="grow"><Trans>How do you feel today?</Trans></span>
+          <span className="grow">{morning ?? <Trans>How do you feel today?</Trans>}</span>
           <button className="btn small" onClick={() => setOpen(true)}><Trans>Check in</Trans></button>
         </div>
       </section>

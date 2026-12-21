@@ -4325,6 +4325,10 @@ msgid "quads"
 msgstr "quads"
 
 #: src/components/You.tsx
+msgid "Questions and morning notes from your coach"
+msgstr "Questions and morning notes from your coach"
+
+#: src/components/You.tsx
 msgid "Questions from your coach"
 msgstr "Questions from your coach"
 

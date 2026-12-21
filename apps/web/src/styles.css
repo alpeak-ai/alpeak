@@ -243,10 +243,11 @@ h1, h2, h3 { text-wrap: balance; }
 /* Readiness */
 .scales { display: flex; flex-direction: column; gap: 10px; }
 .scale { display: flex; align-items: center; gap: 12px; }
-.scale-label { width: 8.5em; flex: none; font-size: 0.9688rem; color: var(--muted); font-weight: 500; }
-.stars { display: flex; gap: 2px; }
+/* The label takes what the five stars leave: on a narrow phone it wraps, the stars stay whole. */
+.scale-label { flex: 1; min-width: 0; font-size: 0.9688rem; color: var(--muted); font-weight: 500; }
+.stars { display: flex; gap: 2px; flex: none; }
 .star {
-  width: 40px; height: 40px; display: grid; place-items: center;
+  width: 36px; height: 40px; display: grid; place-items: center;
   font-size: 1.6875rem; line-height: 1; color: var(--line); background: none; border: 0; padding: 0; cursor: pointer;
 }
 .star.on { color: var(--accent); }

@@ -125,7 +125,8 @@ def test_low_recovery_without_sleep_reads_as_not_fully_recovered(client):  # noq
 def test_the_check_in_gets_last_nights_sleep_as_stars(client):  # noqa: F811
     cont = get_container()
     _health(cont, clock.today(), "sleep_hours", 6.5)
-    assert client.get("/readiness/synced").json() == {"sleep_hours": 6.5, "sleep_stars": 3}
+    assert client.get("/readiness/synced").json() == {"sleep_hours": 6.5, "sleep_stars": 3,
+                                                      "morning": None}
     assert [recovery_ease.sleep_stars(h) for h in (4.5, 5.0, 6.2, 7.5, 8.0, 9.5)] == [1, 2, 3, 4, 5, 5]
 
 

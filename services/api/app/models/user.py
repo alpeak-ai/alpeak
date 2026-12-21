@@ -120,7 +120,7 @@ class CalendarBlock(Base):
 class PendingPush(Base):
     """A notification waiting for its hour (app/push.py)."""
 
-    kind: str  # "week" | "question" | "news" (the Settings switch it falls under)
+    kind: str  # "week" | "question" | "news" | "morning" (app/push.py)
     text: str
     # Where a tap takes them in the app ("/today", "/coach").
     route: str = "/"

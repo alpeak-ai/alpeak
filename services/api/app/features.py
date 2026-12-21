@@ -74,6 +74,12 @@ FEATURES: tuple[Feature, ...] = (
         i18n.N_("A photo of their gym notes or a machine's screen, sent in chat: the coach reads it and logs the workout."),
         default="admins",
     ),
+    Feature(
+        "morning_nudge",
+        i18n.N_("Morning nudge"),
+        i18n.N_("On a workout day, a morning notification naming today's workout, and a line on Today from last night's sleep and recovery. Off with Questions from your coach."),
+        default="admins",
+    ),
 )
 
 

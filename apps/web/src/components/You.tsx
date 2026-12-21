@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useState } from 'react'
 import { revealSoon } from '../lib/reveal'
+import { useFeature } from '../lib/features'
 import { Trans } from '@lingui/react/macro'
 import {
   confirmProfileTrait,
@@ -495,6 +496,8 @@ function NotificationsRow() {
   const [perm, setPerm] = useState<PushPermission>('unavailable')
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
+  // The morning note on a workout day goes under the coach's questions (app/coach/morning.py).
+  const mornings = useFeature('morning_nudge')
   useEffect(() => {
     let live = true
     void (async () => {
@@ -507,7 +510,7 @@ function NotificationsRow() {
   if (!s?.sends_push || perm === 'unavailable') return null
   const kinds = [
     { key: 'push_week', label: t`Changes to your week` },
-    { key: 'push_questions', label: t`Questions from your coach` },
+    { key: 'push_questions', label: mornings ? t`Questions and morning notes from your coach` : t`Questions from your coach` },
     { key: 'push_news', label: t`New features` },
   ] as const
   // "Notifications" is feminine in French (and others): its own On/Off words.

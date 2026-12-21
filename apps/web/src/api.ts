@@ -325,14 +325,15 @@ export async function getTodayReadiness(): Promise<Record<string, unknown> | nul
   } catch { return null }
 }
 
-/** Last night's sleep from the person's health data, for the check-in's Sleep row
- *  (empty when nothing synced, or on an older server). */
-export async function getSyncedSleep(): Promise<{ sleep_hours: number | null; sleep_stars: number | null }> {
+/** Last night's sleep from the person's health data, for the check-in's Sleep row, and
+ *  the coach's morning line for Today (empty when nothing synced, or on an older server). */
+type SyncedSleep = { sleep_hours: number | null; sleep_stars: number | null; morning?: string | null }
+export async function getSyncedSleep(): Promise<SyncedSleep> {
   const none = { sleep_hours: null, sleep_stars: null }
   try {
     const res = await apiFetch(`${API_URL}/readiness/synced`)
     if (!res.ok) return none
-    return await json<{ sleep_hours: number | null; sleep_stars: number | null }>(res)
+    return await json<SyncedSleep>(res)
   } catch { return none }
 }
 

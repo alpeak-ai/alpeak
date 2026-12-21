@@ -247,7 +247,7 @@ def test_the_daily_pass_leaves_a_sick_person_alone_and_keeps_new_weeks(client): 
     def _forget(p: Plan) -> None:
         assert p.keep is not None
         last = max(p.all_sessions(), key=lambda s: s.date)
-        p.keep.originals.pop(last.id, None)
+        p.keep.kept = [x for x in p.keep.kept if x != last.id]
         if last.id in p.keep.dropped:
             p.keep.dropped.remove(last.id)
             last.status = SessionStatus.planned
@@ -256,4 +256,18 @@ def test_the_daily_pass_leaves_a_sick_person_alone_and_keeps_new_weeks(client): 
     BackgroundScheduler(c)._check_in_for(SINGLE_USER_ID, today)
     keep = _plan(c.repo, plan.id).keep
     last = max(_plan(c.repo, plan.id).all_sessions(), key=lambda s: s.date)
-    assert keep is not None and (last.id in keep.originals or last.id in keep.dropped)
+    assert keep is not None and (last.id in keep.kept or last.id in keep.dropped)
+
+
+def test_a_busy_stretch_saved_with_its_own_copies_loads_into_one():
+    """Plans saved when a busy stretch kept its own copy of each workout it shortened load
+    that copy as the workout's programme version, the one copy kept."""
+    from app.models import Plan
+
+    raw = {"title": "p", "blocks": [{"name": "b", "goal": "g", "weeks": [{"index": 1, "sessions": [
+        {"id": "s1", "date": "2026-12-22", "prescriptions": []}]}]}],
+        "keep": {"since": "2026-12-20", "originals": {"s1": []}}}
+    plan = Plan.model_validate(raw)
+    assert plan.keep is not None and plan.keep.kept == ["s1"]
+    s = plan.all_sessions()[0]
+    assert s.base_prescriptions == [] and s.base_date == s.date

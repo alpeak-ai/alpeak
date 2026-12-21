@@ -1773,7 +1773,8 @@ type Pair = [Movement, Movement]
 function lyingFly(tilt: number, props: Prop[], oneArm = false): Pair {
   const b = onBench(tilt)
   const side = sideArc({ hip: b.hip, torso: b.torso, legs: b.legs }, tilt, (e) => sinD(e), oneArm)
-  const above = fly({ upper: [-10, 0], fore: [16, 0] }, FLY_CHEST, FRONT_STAND)
+  // On an incline the shins hang down off the seat, away from the viewer.
+  const above = fly({ upper: [-10, 0], fore: [16, 0] }, FLY_CHEST, tilt > 0 ? { hip: [130, 88], legN: { a: [186, 180], s: [1, 0.35] } as Limb, legF: { a: [174, 180], s: [1, 0.35] } as Limb } : FRONT_STAND)
   return [
     { box: tilt > 0 ? [0, 0, 260, 196] : MID, work: ['torso'], planted: tilt >= 0 ? ['ankleN'] : [], props: [...b.props, ...props], ...side, ghost: 0 },
     { view: 'front', turn: -90, box: [0, 10, 260, 180], work: ['torso'], props: [{ kind: 'box', x: 112, y: 4, w: 36, h: 100 }, ...props], ...above, ...(oneArm ? keepFarArm(above) : {}) },
@@ -2544,6 +2545,11 @@ export const VARIANTS: Record<string, Movement> = {
 }
 
 
+/** A front view of a drawn movement, one pose per main frame from `at(each[i])`. */
+function frontOf<T>(id: string, each: T[], at: (v: T) => Omit<Parameters<typeof P>[0], 'torso'>, props: Prop[] = []): Movement {
+  const main = MOVEMENTS[id]
+  return { view: 'front', box: main.box, work: main.work, props, move: main.move, hold: main.hold, frames: each.map((v) => P({ torso: 0, ...at(v) })) }
+}
 /** A second view, played beside the main figure with the same timing: for moves where the
  *  arms open toward the viewer, and where the front shows what the side hides (knee and
  *  elbow width). */
@@ -2557,6 +2563,15 @@ export const SECOND_ANGLE: Record<string, Movement> = {
       P({ ...FRONT_STAND, torso: 0, armN: A(345, 355), armF: A(15, 5) }),
     ],
   },
+  pull_up: frontOf('pull_up', [82, 36], (y) => ({ armN: R(100, -40, -1), armF: R(160, -40, 1), legN: { a: [184, 180], s: [1, 0.6] } as Limb, legF: { a: [176, 180], s: [1, 0.6] } as Limb, hip: [130, y] }), [{ kind: 'pad', from: [76, -40], to: [184, -40] }]),
+  band_assisted_pull_up: frontOf('pull_up', [82, 36], (y) => ({ armN: R(100, -40, -1), armF: R(160, -40, 1), legN: { a: [184, 180], s: [1, 0.6] } as Limb, legF: { a: [176, 180], s: [1, 0.6] } as Limb, hip: [130, y] }), [{ kind: 'pad', from: [76, -40], to: [184, -40] }]),
+  lat_pulldown: frontOf('lat_pulldown', [14, 76], (y) => ({ ...FRONT_SEAT, armN: R(98, y, -1), armF: R(162, y, 1) }), [{ kind: 'cable', from: [130, -18], hand: 'N' }, { kind: 'cable', from: [130, -18], hand: 'F' }]),
+  barbell_back_squat: frontOf('barbell_back_squat', [88, 138], (y) => ({ hip: [130, y], legN: R(110, G, 1), legF: R(150, G, -1), armN: R(92, y - 58, 1), armF: R(168, y - 58, -1) }), both('barbell')),
+  overhead_press: frontOf('overhead_press', [0, 1], (i) => (i ? { ...FRONT_STAND, armN: A(345, 355), armF: A(15, 5) } : { ...FRONT_STAND, armN: A(215, 355), armF: A(145, 5) }), both('barbell')),
+  bodyweight_bulgarian_split_squat: frontOf('bodyweight_bulgarian_split_squat', [0, 1], (i) => ({
+    hip: [130, i ? 126 : 89], legN: { a: [184, 180], s: [i ? 0.15 : 0.95, 1] } as Limb, legF: { a: [176, 180], s: [i ? 0.9 : 1, 0.2] } as Limb,
+    armN: R(118, i ? 126 : 89, 1), armF: R(142, i ? 126 : 89, -1),
+  })),
   goblet_squat: {
     view: 'front', work: ['thighs'], props: [{ kind: 'kettlebell', hand: 'N' }],
     move: MOVEMENTS.goblet_squat.move, hold: MOVEMENTS.goblet_squat.hold,

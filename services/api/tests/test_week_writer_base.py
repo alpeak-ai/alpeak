@@ -131,3 +131,39 @@ def test_moving_a_trip_workout_to_a_gym_day_gives_its_gym_version_and_leaves_the
     # The gym day is not a day away: the trip keeps its other days.
     assert not any(e.date <= move_to <= (e.end_date or e.date) and e.equipment
                    and away.BODY_ONLY in e.equipment for e in plan.events)
+
+
+def test_undo_puts_back_the_notes_days_and_kept_versions_too(client):  # noqa: F811
+    """Undo on a written change restores the plan as it was before the athlete spoke:
+    the note, the days and the kept programme versions are part of the change (live
+    report: after Undo, asking again still built from the copy that change had kept)."""
+    from app.coach import change_commit, event_service
+    from app.container import get_container
+
+    c = get_container()
+    plan = _api_plan(4)
+    today = clock.today()
+    first = today - timedelta(days=today.weekday())
+    last = first + timedelta(days=7 * week_writer.WEEKS - 1)
+    pool = week_writer._pool(plan, first, last, today)
+    s0 = min(pool.values(), key=lambda x: x.date)
+    sunday = s0.date + timedelta(days=6 - s0.date.weekday())
+    gw = Scripted()
+    gw.answers.append(WriterOut(
+        days=[WriterDay(date=today.isoformat(), until=sunday.isoformat(), kind="equipment",
+                        equipment=["nothing"], label="Trip")],
+        workouts=[WriterWorkout(id=x.id, date=x.date.isoformat()) for x in pool.values()],
+        summary="x"))
+    w = week_writer.write(c.repo, c.catalog, gw, plan, "No equipment this week", today=today)
+    saved = change_commit.commit(c.repo, c.catalog, plan.user_id,
+                                 event_service.preview_out(w.plan, w.reschedule),
+                                 before=w.before)
+    assert saved is not None
+    change_commit.undo(c.repo, plan.user_id, plan.id, saved.expected_version)
+    back = c.repo.get_plan(plan.id)
+    assert back is not None
+    assert not back.day_notes and back.events == plan.events
+    assert all(s.base_date is None and s.base_prescriptions is None
+               for s in back.all_sessions())
+    assert [[p.exercise_id for p in s.prescriptions] for s in back.all_sessions()] == [
+        [p.exercise_id for p in s.prescriptions] for s in plan.all_sessions()]

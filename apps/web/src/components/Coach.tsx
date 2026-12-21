@@ -1169,11 +1169,18 @@ function CardRowView({ r }: { r: CardRow }) {
   )
 }
 
+/** Less than this off the screen's height is a browser bar sliding, not a keyboard. */
+const KEYBOARD_MIN_PX = 150
+
 /** On a phone, with the keyboard up in the chat: the chat fits the space above it (the
  *  message box sits on the keyboard, the newest message stays in view) and the tab bar
  *  steps aside. Browsers that only shrink the visible part (iOS Safari, Chrome on Android)
  *  get the chat placed on that part (--kb-top, --kb-bottom); `kb-open` on <html> hides the
- *  tab bar. */
+ *  tab bar.
+ *
+ *  The keyboard counts as up only while the box has focus AND the screen is shorter than
+ *  it was without it: Android's back gesture (and a hardware keyboard) closes or skips the
+ *  on-screen keyboard while the box keeps focus, and focus alone left the tab bar hidden. */
 function useKeyboardInset(active: boolean, taRef: RefObject<HTMLTextAreaElement | null>) {
   useEffect(() => {
     const vv = window.visualViewport
@@ -1181,12 +1188,22 @@ function useKeyboardInset(active: boolean, taRef: RefObject<HTMLTextAreaElement 
     if (!active) return
     const coarse = window.matchMedia?.('(pointer: coarse)').matches
     if (!coarse) return
+    // The tallest the visible part has been at this width: the screen with no keyboard.
+    // Both kinds of app shrink it for a keyboard (the visible part, or the whole page).
+    let full = { width: 0, height: 0 }
+    let wasOpen = false
     const update = () => {
+      const width = window.innerWidth
+      const height = vv?.height ?? window.innerHeight
+      if (width !== full.width || height > full.height) full = { width, height }
+      const keyboard = full.height - height > KEYBOARD_MIN_PX
       const focused = document.activeElement === taRef.current
+      const open = focused && keyboard
+      // Keyboard closed with the box still focused (Android back): let go of the box too,
+      // so the next tap on it opens the keyboard again the usual way.
+      if (wasOpen && focused && !keyboard) taRef.current?.blur()
+      wasOpen = open
       const bottom = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0
-      // Focus is the sign on every phone: an app that resizes itself for the keyboard
-      // reports no hidden part at all.
-      const open = focused
       root.classList.toggle('kb-open', open)
       root.style.setProperty('--kb-bottom', `${open ? bottom : 0}px`)
       root.style.setProperty('--kb-top', `${open && vv ? vv.offsetTop : 0}px`)
@@ -1199,6 +1216,7 @@ function useKeyboardInset(active: boolean, taRef: RefObject<HTMLTextAreaElement 
     const focused = () => { window.clearTimeout(later); update() }
     vv?.addEventListener('resize', update)
     vv?.addEventListener('scroll', update)
+    window.addEventListener('resize', update)
     ta?.addEventListener('focus', focused)
     ta?.addEventListener('blur', blurred)
     update()
@@ -1206,6 +1224,7 @@ function useKeyboardInset(active: boolean, taRef: RefObject<HTMLTextAreaElement 
       window.clearTimeout(later)
       vv?.removeEventListener('resize', update)
       vv?.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
       ta?.removeEventListener('focus', focused)
       ta?.removeEventListener('blur', blurred)
       root.classList.remove('kb-open')

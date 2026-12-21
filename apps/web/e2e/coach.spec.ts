@@ -160,3 +160,25 @@ test('the coach comes back by itself once the server answers again', async ({ pa
   await expect(page.getByText('Offline. Coach unavailable.')).toHaveCount(0)
   await expect(box).toBeEnabled()
 })
+
+test('the tab bar comes back when the phone keyboard closes, even with the box still focused', async ({ page }) => {
+  await onboard(page)
+  await coachShowsUp(page)
+  await page.goto('/coach')
+  const box = page.getByRole('textbox', { name: 'Message' })
+  await expect(box).toBeEnabled()
+  const bar = page.locator('.tabbar')
+  const full = page.viewportSize()!
+
+  // Focus alone (a hardware keyboard, or the keyboard still on its way) keeps the tab bar.
+  await box.focus()
+  await expect(bar).toBeVisible()
+  // The on-screen keyboard takes the bottom of the screen: the tab bar steps aside.
+  await page.setViewportSize({ width: full.width, height: full.height - 320 })
+  await expect(bar).toBeHidden()
+  // Closed without leaving the box (Android's back gesture): the tab bar is back and the
+  // box lets go, so a tap on it opens the keyboard again.
+  await page.setViewportSize(full)
+  await expect(bar).toBeVisible()
+  await expect(box).not.toBeFocused()
+})

@@ -29,7 +29,7 @@ import { LikeAsk } from './LikeAsk'
 import { climbMoment } from '../lib/climb'
 import { ClimbMomentCard } from './ClimbMoment'
 import { useWakeLock } from '../lib/wakeLock'
-import { go as goCue, stop as stopCue, tick, unlockSound } from '../lib/cue'
+import { go as goCue, setDone, stop as stopCue, tick, unlockSound, workoutSaved } from '../lib/cue'
 import { SoundsRow } from './SoundsRow'
 import { useWatchLink, watchView } from '../lib/watchLink'
 import { LEFT, apply, closed, firstSets, num, stepsOf, type Feel, type Fit, type ArgsOf, type LiveAction, type LiveCtx, type LiveState, type SetRow, type Step, type Work } from '../lib/liveWorkout'
@@ -255,8 +255,10 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
   const ctx = useRef<Omit<LiveCtx, 'now'>>({ list, warmSteps, lighterSets: {}, isGuess })
   ctx.current = { list, warmSteps, lighterSets: session.lighter_sets ?? {}, isGuess }
   /** One named action on the workout, at the time of the tap. */
-  const run = <K extends LiveAction>(k: K, ...a: ArgsOf<K>) =>
+  const run = <K extends LiveAction>(k: K, ...a: ArgsOf<K>) => {
+    if (k === 'done') setDone()
     setLive((st) => apply(st, { ...ctx.current, now: Date.now() }, k, ...a))
+  }
   /** The set just done, while its rest screen shows (for the questions about it). */
   /** Each exercise's how-to, fetched as its rest starts: the coach's one line in the rest. */
   const [tips, setTips] = useState<Record<string, ExerciseHowTo | null>>({})
@@ -535,6 +537,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
       const warmUp = warmSteps.length ? (warm === 'done' ? 'done' : 'skipped') : undefined
       const r = await saveLog(plan.id, session, entries, offline, warmUp, localIso(new Date(startedAt)))
       replacePlan(patchSession(plan, session.id, { status: 'done' }))
+      workoutSaved()
       store(null)
       // The toast says what today changed: the next workout's
       // weight for the first lift done today (set by the server from these sets).

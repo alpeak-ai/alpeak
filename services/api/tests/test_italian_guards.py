@@ -13,7 +13,6 @@ from app.coach import (
     ad_hoc,
     away,
     day_check,
-    events,
     output_guard,
     red_flags,
     reply_guard,
@@ -110,14 +109,7 @@ def test_the_day_an_italian_message_names():
     assert day_check.named_days("Sposta a venerdì, non giovedì", TODAY) == {date(2026, 12, 18)}
 
 
-def test_a_stretch_said_in_italian():
-    assert events.stretch_end_in("Sono via per due settimane", TODAY) == date(2026, 12, 28)
-    assert events.stretch_end_in("in viaggio fino al 27 dicembre", TODAY) == date(2026, 12, 27)
-
-
-def test_away_words():
-    assert away.trains_there("In hotel ho solo i manubri")
-    assert away.says_no_training("Tutta la settimana non potrò allenarmi")
+def test_away_equipment_words():
     assert away.equipment_for("solo corpo libero") == [away.BODY_ONLY]
     assert away.equipment_for("due manubri") == list(away.KITS["dumbbells"])
 

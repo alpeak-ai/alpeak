@@ -13,7 +13,7 @@ from datetime import timedelta
 from app import clock
 from app.coach import calendar_read
 from app.coach.week_writer import ReviewOut, WriterDay, WriterOut, WriterWorkout
-from app.models import SINGLE_USER_ID, CalendarBlock
+from app.models import CalendarBlock
 from tests.test_calendar_read import EVENING, _at, _first_workout, _messages, _plan, _put, client  # noqa: F401
 from tests.test_week_writer_screens import _pool
 
@@ -156,20 +156,12 @@ def test_when_the_writer_gives_up_on_a_calendar_change_it_says_nothing(client, m
     assert kept is not None and kept.version == plan.version
 
 
-def test_without_the_writer_every_clash_is_one_change_with_one_undo(client):  # noqa: F811
-    from app.coach import change_commit
 
+
+def test_without_the_writer_the_calendar_is_only_kept(client):  # noqa: F811
     cont, plan = _plan(window=EVENING)
     days = sorted({s.date for s in plan.all_sessions()})[:2]
     r = _put(client, [_block(days[0], 17, 21), _block(days[1], 17, 21)]).json()
-    assert r["working"] is False
-    assert r["note"] == "I moved your week around 2 days in your calendar."
+    assert r["working"] is False and not r.get("note")
     after = cont.repo.get_plan(plan.id)
-    assert after is not None
-    assert {e.date for e in after.events if e.unavailable} >= set(days)
-    # One Undo puts both back.
-    change_commit.undo(cont.repo, SINGLE_USER_ID, plan.id, r["undo_version"])
-    back = cont.repo.get_plan(plan.id)
-    assert back is not None
-    assert sorted(s.date for s in back.all_sessions()) == sorted(
-        s.date for s in plan.all_sessions())
+    assert after is not None and after.version == plan.version

@@ -722,40 +722,25 @@ and what changes next block; the daily job posts it to the coach chat once
 the coach reads them with `get_forecast`; Plan shows a "Lift forecast" card (this week's
 target per lift, Ahead / On track / Behind, the week strip and the rate behind it on tap).
 
-**Planned events** (`app/coach/events.py`, `rescheduler.py`, `event_service.py`). A future
-commitment ("bouldering Wednesday", a football match, travel, illness) is a `PlannedEvent`
-on the plan (`Plan.events`): date (and `end_date` for a stretch of days), activity, minutes,
-intensity (easy / moderate / hard), the muscles it loads (the same sport map `athlete_state`
-reads Garmin activities with; or the ones the athlete names: "legs", "grip"), or
-`unavailable` (no training then). The coach records one with `plan_event` (the day as the
-athlete said it, resolved in code), the app with `POST /plans/{id}/events`; it is saved
-straight away (a fact, like a logged workout), and what it does to the sessions is a
-proposal: the deterministic rescheduler tries every placement of each affected week's open
-sessions on the free days of their own week (≤6 sessions and 7 days, so it is exact and
-instant, no solver), plus skipping one and easing the lifts that load the event's muscles
-(one set fewer, one more rep in reserve). Each candidate is scored (`events.option_score.v2`:
-100 × share of the week's sets kept, minus 3 per set for the event's muscles within 48 h of
-it, weighted by intensity (`events.spacing.v1`), 5 per lifting session on a hard event's
-day, 3 per session moved and 1 per day it moves), checked by the safety validator on a copy,
-and the card shows the best plus the best of each other kind of change (2-3 options,
-recommended first, each a plain `PlanDiff` the usual apply path commits; the card's `ops`
-are the recommended one's). A week that already works around the event gets no options.
-Moves in one diff land together, so two sessions can trade days. A session never stays on a
-day the athlete can't train, done and past sessions never move, and a session never
-changes week. The coach's reply for that turn is written from the tool result (what was
-noted, how many options, which one it recommends), so dates always match the card.
-A weekly event (`every_week`) goes on every remaining week of the block as one `series`,
-the options make the same change every week, and the pattern becomes the declared
-`recurring_events` trait: Schedule › weekly events in the profile, and
-`PlanningInputs.recurring_events`, from which the planner picks the weekdays for the next
-block (never a day they can't train, the sport's muscles 48 h from lifting for them, the
-week wrapping Sunday to Monday, closest to their usual days; `events.recurring.v1` on the
-block's trace). One-off events still ahead carry over to a new block. Upcoming events (14
-days) are on the coach's per-turn state note, and a proposal that puts work for an
-event's muscles next to it gets an advisory. `cancel_event` / `DELETE
-/plans/{id}/events/{eid}?series=true` removes one (a series also leaves the trait);
-sessions already moved stay where they are. Garmin still shows the climb after it happens
-as an off-plan activity, counted as training load as before.
+**Planned events and days** (`app/coach/events.py`, `week_writer.py`, `week_jobs.py`,
+`event_service.py`). A future commitment ("bouldering Wednesday", a football match,
+travel, illness, a short week) is a `PlannedEvent` on the plan (`Plan.events`): date (and
+`end_date` for a stretch of days), activity, minutes, intensity, the muscles it loads (the
+same sport map `athlete_state` reads Garmin activities with), or `unavailable`, other
+`equipment`, or `max_minutes`. Whatever the athlete says about their days, in chat
+(`plan_event`, `cancel_event`) or on the Plan screen (`POST /plans/{id}/events`), goes to
+the week writer as a note in their words (`Plan.day_notes`). A strong model then writes the
+affected weeks again from the programme (each workout's own day and exercises,
+`Session.base_date` / `base_prescriptions`) and every note, in the background: the reply
+says "On it" and the coach posts the week it wrote with Undo. Code checks the answer
+(plan rules, no workout on a day off) and builds each day's version (`away.adapt_session`
+for other equipment, `days.fit_minutes` for less time), so the model never picks
+exercises. An answer that breaks a rule three times saves nothing and says so; so does a
+moment with no model (keyless install, allowance used up). A weekly event goes on every
+remaining week as one `series` and becomes the declared `recurring_events` trait, from
+which the planner picks the weekdays for the next block (never a day they can't train, the
+sport's muscles 48 h from lifting for them, closest to their usual days;
+`events.recurring.v1`). Upcoming events (14 days) are on the coach's per-turn state note.
 
 The planner accepts `PlanningInputs` when present and falls back to generic defaults when
 absent. The safety validator stays the single verdict in both cases.

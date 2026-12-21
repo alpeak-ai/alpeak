@@ -79,73 +79,24 @@ test('"Why this plan?" explains it in plain words', async ({ page }) => {
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })
 
-test('an event fits the week straight away; Apply says what changed, on the card and the workouts', async ({ page }) => {
-  // The best way to fit the week is in the plan as soon as the card shows; the card lights
-  // it, offers the others and Undo. Apply (Thib, 2026-12-13) closes the choice and says it's
-  // done and what changed, workout by workout (AGENTS.md rule 13: feedback after an action).
+test('without a model the days sheet changes nothing and says so', async ({ page }) => {
+  // The weeks around what they say about their days are written by the model (the week
+  // writer); the browser tests run with no key, so the sheet hears that nothing changed.
   const plans = await (await page.request.get(`${API_URL}/plans`)).json() as Plan[]
-  const sessions = plans[plans.length - 1].blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions))
-  const upcoming = sessions.filter((x) => x.status === 'planned').map((x) => x.date).sort()
-  // The day before the second workout: a hard climb then wants it moved or lighter.
-  const day = new Date(`${upcoming[1]}T12:00:00`)
-  day.setDate(day.getDate() - 1)
-  const iso = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`
-
+  const plan = plans[plans.length - 1]
+  const upcoming = plan.blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions))
+    .filter((x) => x.status === 'planned').map((x) => x.date).sort()
   await page.getByRole('button', { name: 'Plan actions' }).click()
   await page.getByRole('button', { name: 'Away or busy' }).click()
   const sheet = page.getByRole('dialog')
-  await sheet.getByRole('tab', { name: 'Sport or activity' }).click()
-  await sheet.getByPlaceholder(/Bouldering/).fill('Bouldering')
-  await sheet.getByLabel('Day').fill(iso)
-  await sheet.getByRole('button', { name: 'Hard' }).click()
+  await sheet.getByPlaceholder(/Family/).fill('Family')
+  await sheet.getByLabel('From').fill(upcoming[0])
+  await sheet.getByLabel('Until').fill(upcoming[1])
+  await sheet.getByRole('button', { name: 'No equipment' }).click()
   await sheet.getByRole('button', { name: 'Save and fit the week' }).click()
-  const card = page.getByTestId('event-options-card')
-  await expect(card).toBeVisible()
-  const lit = card.getByRole('radio', { checked: true })
-  await expect(lit).toHaveCount(1)
-  await expect(lit).toContainText('Best')
-  await expect(card.getByRole('button', { name: 'Apply' })).toBeVisible()
-  await card.getByRole('button', { name: 'Undo' }).click()
-  await expect(card.getByRole('radio', { checked: true })).toHaveCount(0)
-  await expect(card.getByRole('button', { name: 'Undo' })).toHaveCount(0)
-  // Nothing in the plan: nothing to apply, the card just closes.
-  await expect(card.getByRole('button', { name: 'Apply' })).toHaveCount(0)
-  await expect(card.getByRole('button', { name: 'Close' })).toBeVisible()
-  // Another way can still be picked after Undo: it is saved at once too.
-  await card.getByRole('radio').first().click()
-  await expect(card.getByRole('radio').first()).toHaveAttribute('aria-checked', 'true')
-  const label = (await card.locator('.option-title').first().innerText()).replace(/\s*Best$/, '')
-
-  await card.getByRole('button', { name: 'Apply' }).click()
-  const done = page.getByTestId('event-done-card')
-  await expect(done).toContainText('Plan updated')
-  await expect(done).toContainText(label)
-  const changes = done.getByTestId('change-list').getByRole('listitem')
-  await expect(changes.first()).toBeVisible()
-  await expect(changes.first()).toContainText(/ · /)
-  await expect(done.getByRole('button', { name: 'Undo' })).toBeVisible()
-
-  // The changed workout says so in the plan, and its sheet says what changed.
-  // No bare "Changed" label, and none for a sport (Thib: "Around Escalade" said nothing);
-  // the workout's sheet says what changed.
-  await expect(page.getByTestId('changed-pill')).toHaveCount(0)
-  // The changed workout can sit in a later week (from midweek on, the second workout is
-  // next week), which starts folded: open weeks until it shows.
-  const changedRow = page.locator('.srow[data-changed="true"]')
-  for (let i = 0; i < 4 && await changedRow.count() === 0; i++) {
-    await page.locator('.week-head[aria-expanded="false"]').first().click()
-  }
-  await changedRow.first().getByRole('button').first().click()
-  await page.getByRole('button', { name: 'Workout details' }).first().click()
-  await expect(page.getByTestId('workout-changed')).toBeVisible()
-  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
-
-  await done.getByRole('button', { name: 'Undo' }).click()
-  await expect(done).toContainText('Undone')
-  await expect(done.getByTestId('change-list')).toHaveCount(0)
-  await expect(page.getByTestId('changed-pill')).toHaveCount(0)
-  await done.getByRole('button', { name: 'Close' }).click()
-  await expect(done).toHaveCount(0)
+  await expect(page.getByText(/nothing has changed/)).toBeVisible()
+  const after = (await (await page.request.get(`${API_URL}/plans/${plan.id}`)).json()) as Plan
+  expect(after.events ?? []).toHaveLength(0)
 })
 
 test('the plan is drawn as a ridge, and a week tapped on it opens below', async ({ page }) => {
@@ -158,74 +109,6 @@ test('the plan is drawn as a ridge, and a week tapped on it opens below', async 
   await expect(head).toHaveAttribute('aria-expanded', 'false')
   await last.click()
   await expect(head).toHaveAttribute('aria-expanded', 'true')
-})
-
-test('away with no equipment changes those workouts, and removing it puts them back', async ({ page }) => {
-  const plans = await (await page.request.get(`${API_URL}/plans`)).json() as Plan[]
-  const plan = plans[plans.length - 1]
-  const sessions = plan.blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions))
-  const upcoming = sessions.filter((x) => x.status === 'planned').sort((a, b) => a.date.localeCompare(b.date))
-  const first = upcoming[0]
-  const before = first.prescriptions.map((p) => p.exercise_id)
-
-  await page.getByRole('button', { name: 'Plan actions' }).click()
-  await page.getByRole('button', { name: 'Away or busy' }).click()
-  const sheet = page.getByRole('dialog')
-  // From the Plan menu, the sheet opens on Away.
-  await expect(sheet.getByRole('tab', { name: 'Away' })).toHaveAttribute('aria-selected', 'true')
-  await sheet.getByPlaceholder(/Family/).fill('Family')
-  await sheet.getByLabel('From').fill(first.date)
-  await sheet.getByLabel('Until').fill(upcoming[1].date)
-  await sheet.getByRole('button', { name: 'No equipment' }).click()
-  await sheet.getByRole('button', { name: 'Save and fit the week' }).click()
-  const card = page.getByTestId('event-options-card')
-  await expect(card).toContainText('Away: Family')
-  await expect(card).toContainText('with no equipment')
-  await expect(card.getByRole('radio')).toHaveCount(0)
-  await expect(card.getByRole('button', { name: 'Undo' })).toBeVisible()
-
-  const changed = (await (await page.request.get(`${API_URL}/plans/${plan.id}`)).json()) as Plan
-  const after = changed.blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions)).find((s) => s.id === first.id)
-  expect(after?.prescriptions.map((p) => p.exercise_id)).not.toEqual(before)
-
-  const event = changed.events![0]
-  await page.request.delete(`${API_URL}/plans/${plan.id}/events/${event.id}`)
-  const back = (await (await page.request.get(`${API_URL}/plans/${plan.id}`)).json()) as Plan
-  const restored = back.blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions)).find((s) => s.id === first.id)
-  expect(restored?.prescriptions.map((p) => p.exercise_id)).toEqual(before)
-})
-
-test('less time on some days fits those workouts in the minutes, and the plan row says so', async ({ page }) => {
-  const plans = await (await page.request.get(`${API_URL}/plans`)).json() as Plan[]
-  const plan = plans[plans.length - 1]
-  const sessions = plan.blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions))
-  const upcoming = sessions.filter((x) => x.status === 'planned' && x.prescriptions.length > 2).sort((a, b) => a.date.localeCompare(b.date))
-  const first = upcoming[0]
-
-  await page.getByRole('button', { name: 'Plan actions' }).click()
-  await page.getByRole('button', { name: 'Away or busy' }).click()
-  const sheet = page.getByRole('dialog')
-  await sheet.getByRole('tab', { name: 'Less time' }).click()
-  // A day record is never weekly: no "Every week" box here.
-  await expect(sheet.getByText('Every week')).toHaveCount(0)
-  await sheet.getByLabel('From').fill(first.date)
-  await sheet.getByLabel('Until').fill(upcoming[1].date)
-  await sheet.getByTestId('event-max-minutes').fill('20')
-  await sheet.getByRole('button', { name: 'Save and fit the week' }).click()
-  const card = page.getByTestId('event-options-card')
-  await expect(card).toContainText('Short on time')
-  await expect(card).toContainText('Workouts up to 20 min')
-  await expect(card.getByRole('radio', { checked: true })).toHaveCount(1)
-  await card.getByRole('button', { name: 'Apply' }).click()
-  await expect(page.getByTestId('event-done-card')).toContainText('Plan updated')
-
-  // Saved: the workouts on those days are shorter, and the plan lists the days.
-  const changed = (await (await page.request.get(`${API_URL}/plans/${plan.id}`)).json()) as Plan
-  const after = changed.blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions)).find((s) => s.id === first.id)!
-  const sets = (x: typeof first) => x.prescriptions.reduce((n, p) => n + p.sets, 0)
-  expect(sets(after)).toBeLessThan(sets(first))
-  expect(changed.events?.[0]?.max_minutes).toBe(20)
-  await expect(page.locator('.srow.event').first()).toContainText('Workouts up to 20 min')
 })
 
 test('a link to one workout opens it on the plan', async ({ page }) => {

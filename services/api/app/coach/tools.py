@@ -34,7 +34,6 @@ from __future__ import annotations
 
 import logging
 import re
-import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
@@ -468,9 +467,9 @@ TOOLS: list[ToolSpec] = [
         "unavailable=true), or days away they still train with other equipment (\"at my "
         "parents' with no equipment 23 to 28 Dec\": away_equipment). One workout done "
         "differently (time, place) is no event: change it with propose_plan_change. Give the day as they said it; the server works out the dates, "
-        "saves the event, and returns 2-3 scored ways to fit the week around it (sets kept, "
-        "48 h recovery for the muscles it loads, how much moves), best first; the best one is "
-        "saved when you reply and the card offers the others. Don't move sessions yourself for an event; don't restate the options. "
+        "and the weeks are written again around everything they said about their days, in "
+        "the background (the result comes in the chat with Undo). Don't move sessions "
+        "yourself for an event. "
         "Each call covers only the days the athlete names now: a day off inside a trip already "
         "saved (\"I can't train on the 19th\") is a call for that day alone, and the trip's "
         "other days stay as they were. Call it even when no workout falls on those days (the "
@@ -482,8 +481,8 @@ TOOLS: list[ToolSpec] = [
     ),
     ToolSpec(
         "cancel_event",
-        "Remove a planned event the athlete says is off (\"bouldering is cancelled\"). "
-        "Sessions already moved for it stay where they are.",
+        "Remove a planned event the athlete says is off (\"bouldering is cancelled\"); "
+        "the weeks are written again without it.",
         CancelEventArgs,
     ),
     ToolSpec(
@@ -712,32 +711,6 @@ cambia cambiare cambiami modifica modificare modificami rifai rivedi diverso div
 _CHANGE_WORDS = frozenset(_CHANGE_LIST.split())
 
 
-#: The athlete asking for a particular change themselves ("move it to Friday instead").
-_ASKS_AN_EDIT = re.compile(
-    r"\b(?:move|shift|put|swap|replace|instead|push|pull|drop|add)\b"
-    r"|\b(?:deplace|decale|mets|remplace|echange|a la place|enleve|ajoute)"
-    r"|\b(?:sposta|metti|sostituisci|scambia|invece|togli|aggiungi|anticipa|posticipa)\b", re.IGNORECASE)
-
-
-def _is_about_days(message: str | None, plan: Plan, *, writer: bool = False) -> bool:
-    """Whether the message tells about days rather than asks for an edit: they can't train,
-    or what they'll have while away (after being asked; with the week writer, whenever they
-    say it: the writer reads it with what they said before, so "I'll have dumbbells there"
-    or "I can train Friday, with bands only" redoes those days). Their own named edit still
-    goes through: the user decides (AGENTS.md rule 12)."""
-    from app.coach import away, days
-
-    text = "".join(c for c in unicodedata.normalize("NFKD", (message or "").lower())
-                   if not unicodedata.combining(c))
-    if not text or _ASKS_AN_EDIT.search(text):
-        return False
-    if away.says_no_training(text):
-        return True
-    asked = writer or any(days.is_day_record(e) and (e.note or "") == events.KIT_ASKED
-                          for e in plan.events)
-    return asked and away.trains_there(text)
-
-
 def says_nothing_to_change(message: str | None) -> bool:
     """The message asks for a plan change and says nothing about what ("Change my plan",
     "can you update my workouts?", "change mon programme stp")."""
@@ -812,6 +785,9 @@ def says_region_is_fine(ctx: ToolContext, region: str) -> bool:
     return f"clear:{region.strip().lower()}" in ctx.awaited and _says_yes(ctx.message)
 
 
+#: No model can write the weeks now (keyless install, allowance used up): nothing changes.
+WEEK_NOT_NOW = ("not saved: the week can't be reworked right now. Tell the athlete in one "
+                "line that nothing changed and to try again a bit later.")
 TOOL_FAILED = ("that tool failed on the server; don't retry it this turn, try another way "
                "or tell the athlete it didn't work")
 
@@ -1202,21 +1178,12 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
             "say. Don't guess and don't list a new plan.")}
     if (note := _extra_without_a_day(args, ctx)) is not None:
         return {"ok": False, "needs_detail": True, "detail": note}
-    if ctx.days_fitted and not _ASKS_AN_EDIT.search(ctx.message or ""):
-        # The days were saved and the week fitted around them this turn: an edit on top,
-        # that they didn't ask for, would undo that fit (live run: a hotel-gym trip came
-        # back as two workout moves nobody asked for).
+    if ctx.days_fitted:
+        # The weeks are being written from this message (app/coach/week_jobs.py): an edit
+        # on top would be undone by them.
         return {"ok": False, "detail": (
-            "not proposed: the week is already fitted around the days plan_event saved "
-            "this turn. Reply to the athlete now; change nothing else they didn't ask for.")}
-    if _is_about_days(ctx.message, plan, writer=_writer_on(ctx)):
-        # Days they can't train, or the equipment for days away they were asked about:
-        # those are day records, and the week is fitted around them in one pass (an edit
-        # made here moved a workout onto the very day they couldn't train).
-        return {"ok": False, "detail": (
-            "not proposed: the athlete is telling you about their days (days they can't "
-            "train, or what they'll have while away). Call plan_event with only the days "
-            "they named instead; it fits the week around them.")}
+            "not proposed: the weeks are being written again from this message. Reply to "
+            "the athlete now; change nothing else this turn.")}
     parsed = ProposePlanChangeArgs.model_validate(args)
     user = ctx.repo.get_user_model(ctx.user_id)
     injuries = tuple(_protected(user))
@@ -1682,19 +1649,6 @@ def for_model(name: str, out: dict) -> dict:
     prescription of every reshaped session) would blow the tool-result budget and cut off
     `dropped` / `new_issues`, the parts the model needs to correct itself, so it gets the
     change in plain lines instead; the card still gets the full ops."""
-    if name == "plan_event" and out.get("ok"):
-        return {
-            "ok": True, "event": out.get("described"), "fits": out.get("fits"),
-            "note": out.get("note"),
-            "options": [
-                ("RECOMMENDED: " if o.get("recommended") else "") + o.get("label", "")
-                + " (" + "; ".join(o.get("summary") or []) + ")"
-                for o in out.get("options") or []
-            ],
-            "card": "the recommended way is saved when you reply; the card offers the others. "
-            "Don't restate them" if out.get("options")
-            else "none",
-        }
     if name != "propose_plan_change" or not out.get("ok"):
         return out
     from app.coach import session_length
@@ -1967,123 +1921,30 @@ def _tool_clear_limitation(args: dict, ctx: ToolContext) -> dict:
 
 
 def _tool_plan_event(args: dict, ctx: ToolContext) -> dict:
-    """Save a planned event and return the rescheduler's options (DESIGN.md §9)."""
-    from app.coach import away, event_service, events
+    """What the athlete said about their days goes to the week writer, which writes the
+    weeks again in the background (DESIGN.md §9)."""
+    from app.coach import events
 
     parsed = PlanEventArgs.model_validate(args)
     plan = ctx.plan_provider()
     if plan is None:
         return {"ok": False, "detail": "no active plan yet"}
     today = clock.today()
-    if _writer_on(ctx):
-        copies: list = []
-        if parsed.every_week and not parsed.unavailable and not parsed.away_equipment \
-                and not parsed.max_minutes:
-            # A weekly sport goes on with every week it touches written around it.
-            try:
-                copies = events.weekly_copies(plan, events.make_event(
-                    activity=parsed.activity, day=parsed.day, iso=parsed.date,
-                    minutes=parsed.minutes, intensity=parsed.intensity,
-                    muscles=parsed.muscles, peak=parsed.peak, today=today))
-            except events.EventError as exc:
-                return {"ok": False, "detail": str(exc)}
-        return _write_weeks(ctx, plan, today, _iso_day(parsed.end_day) or _iso_day(parsed.date),
-                            add=copies)
-    # Equipment is never assumed: a kit the athlete didn't name is asked for, with the
-    # workouts fitted to body weight meanwhile.
-    said = f"{ctx.athlete_words} {ctx.message}"
-    inherited = False
-    if not parsed.every_week:
-        parsed, inherited = _stretch_as_said(parsed, ctx, plan, today)
-    kit = parsed.away_equipment.strip()
-    kit_unknown = bool(kit) and not parsed.unavailable and not inherited and (
-        kit.lower() == "unknown"
-        or not away.kit_named(kit, said))
-    try:
-        event = events.make_event(
-            activity=parsed.activity, day=parsed.day, iso=parsed.date,
-            end_day=parsed.end_day, minutes=parsed.minutes, intensity=parsed.intensity,
-            unavailable=parsed.unavailable, muscles=parsed.muscles, peak=parsed.peak,
-            equipment=(away.equipment_for(parsed.away_equipment.split(",")) if inherited
-                       else away.equipment_for("nothing" if kit_unknown else parsed.away_equipment)
-                       if parsed.away_equipment and not parsed.unavailable else None),
-            note=events.KIT_ASKED if kit_unknown and not parsed.unavailable else None,
-            max_minutes=(parsed.max_minutes if not parsed.unavailable
-                         and not parsed.away_equipment else None),
-            said=ctx.message, today=today,
-        )
-    except events.EventError as exc:
-        return {"ok": False, "detail": str(exc)}
-    try:
-        rec = event_service.record(ctx.repo, ctx.catalog, plan.id, event,
-                                   every_week=parsed.every_week, today=today)
-    except PlanVersionConflict:
-        return {"ok": False, "conflict": True,
-                "detail": "plan changed concurrently — try again"}
-    preview = event_service.preview_out(rec.plan, rec.reschedule)
-    ctx.days_fitted = True
-    return {
-        "ok": True,
-        **preview.model_dump(mode="json"),
-        "accepted": list(preview.accepted),
-        "described": events.describe(rec.added[0] if rec.added else event),
-        "shown": events.shown(rec.added[0] if rec.added else event),
-        "weeks": len(rec.added),
-        "fits": rec.reschedule.fits,
-        "updated": bool(rec.replaced) and not rec.kept,
-        "kept": [events.shown(k) for k in rec.kept],
-        "kit_unknown": kit_unknown and away.is_away(rec.added[0] if rec.added else event),
-    }
-
-
-def _stretch_as_said(parsed: PlanEventArgs, ctx: ToolContext, plan: Plan,
-                     today: date) -> tuple[PlanEventArgs, bool]:
-    """The athlete's own words decide what kind of days these are, not the model's
-    reading: "can't train" is days off; talk of the equipment they'll have is days away
-    still training. A follow-up that names neither (the trip's end date, what they'll
-    have there) keeps what they said before about the trip starting that day, and its
-    end when it gives none. Also returns whether the equipment came from before."""
-    from app.coach import ad_hoc, away, days, events
-
-    if away.says_no_training(ctx.message):
-        parsed = parsed.model_copy(update={"unavailable": True, "away_equipment": ""})
-    elif away.trains_there(ctx.message):
-        parsed = parsed.model_copy(update={
-            "unavailable": False, "away_equipment": parsed.away_equipment or "unknown"})
-    try:
-        start, _ = ad_hoc.resolve_op_day(parsed.day or None, parsed.date or None, today)
-    except ad_hoc.AdHocError:
-        return parsed, False
-    before = next((e for e in plan.events if days.is_day_record(e) and e.date == start), None)
-    if before is None:
-        return parsed, False
-    inherited = False
-    names_kind = bool(away.says_no_training(ctx.message) or away.trains_there(ctx.message)
-                      or parsed.away_equipment.strip() or parsed.max_minutes)
-    if not names_kind:
-        parsed = parsed.model_copy(update={
-            "unavailable": before.unavailable,
-            "away_equipment": ",".join(before.equipment) if before.equipment is not None
-            and not before.unavailable else "",
-            "max_minutes": before.max_minutes})
-        inherited = not before.unavailable and (before.note or "") != events.KIT_ASKED
-    said_end = events.stretch_end_in(ctx.message, start)
-    same_kind = (bool(parsed.unavailable) == before.unavailable
-                 and bool(parsed.max_minutes) == bool(before.max_minutes))
-    if same_kind:
-        # More about the same stretch (what they'll have, why): it keeps its end. The
-        # answer to "What will you have there?" is about the whole trip, whatever end the
-        # model read into it (live run: "a pair of light dumbbells" split the trip).
-        answers_kit = (before.note or "") == events.KIT_ASKED
-        if (before.end_date and said_end is None
-                and (not parsed.end_day or answers_kit)):
-            parsed = parsed.model_copy(update={"end_day": before.end_date.isoformat()})
-    elif (said_end is None and before.end_date and parsed.end_day
-          and events.end_of(parsed.end_day, start) == before.end_date):
-        # Other days inside it ("I can't train on the Saturday, I fly"): only the days
-        # named, not the whole stretch the model copied the end from.
-        parsed = parsed.model_copy(update={"end_day": ""})
-    return parsed, inherited
+    if not _writer_on(ctx):
+        return {"ok": False, "detail": WEEK_NOT_NOW}
+    copies: list = []
+    if parsed.every_week and not parsed.unavailable and not parsed.away_equipment \
+            and not parsed.max_minutes:
+        # A weekly sport goes on with every week it touches written around it.
+        try:
+            copies = events.weekly_copies(plan, events.make_event(
+                activity=parsed.activity, day=parsed.day, iso=parsed.date,
+                minutes=parsed.minutes, intensity=parsed.intensity,
+                muscles=parsed.muscles, peak=parsed.peak, today=today))
+        except events.EventError as exc:
+            return {"ok": False, "detail": str(exc)}
+    return _write_weeks(ctx, plan, today, _iso_day(parsed.end_day) or _iso_day(parsed.date),
+                        add=copies)
 
 
 def _iso_day(text: str) -> date | None:
@@ -2117,7 +1978,7 @@ def _write_weeks(ctx: ToolContext, plan: Plan, today: date, through: date | None
 
 
 def _tool_cancel_event(args: dict, ctx: ToolContext) -> dict:
-    from app.coach import ad_hoc, event_service, events
+    from app.coach import ad_hoc, events
 
     parsed = CancelEventArgs.model_validate(args)
     plan = ctx.plan_provider()
@@ -2130,22 +1991,19 @@ def _tool_cancel_event(args: dict, ctx: ToolContext) -> dict:
         except ad_hoc.AdHocError as exc:
             return {"ok": False, "detail": str(exc)}
     hit = events.find_event(plan, activity=parsed.activity, day=day)
-    if _writer_on(ctx) and (hit is None or not hit.series) and any(
-            not e.series for e in plan.events):
-        return _write_weeks(ctx, plan, clock.today())
-    if _writer_on(ctx) and hit is not None and hit.series:
+    if hit is None and all(e.series for e in plan.events):
+        listed = "; ".join(events.describe(e) for e in events.upcoming(plan, clock.today(), 60))
+        return {"ok": False, "detail": "no such planned event"
+                + (f" (planned: {listed})" if listed else " (none planned)")}
+    if not _writer_on(ctx):
+        return {"ok": False, "detail": WEEK_NOT_NOW}
+    if hit is not None and hit.series:
         # A weekly sport (every week, or the one week named) comes off with the weeks
         # written again.
         gone = ({e.id for e in plan.events if e.series == hit.series} if parsed.every_week
                 else {hit.id})
         return _write_weeks(ctx, plan, clock.today(), hit.date, drop=gone)
-    if hit is None:
-        listed = "; ".join(events.describe(e) for e in events.upcoming(plan, clock.today(), 60))
-        return {"ok": False, "detail": "no such planned event"
-                + (f" (planned: {listed})" if listed else " (none planned)")}
-    plan, gone = event_service.remove(ctx.repo, plan.id, hit.id, series=parsed.every_week,
-                                      catalog=ctx.catalog)
-    return {"ok": True, "removed": [events.describe(e) for e in gone]}
+    return _write_weeks(ctx, plan, clock.today())
 
 
 def _needs_confirmed_correction(session, today: date) -> bool:

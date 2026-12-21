@@ -37,7 +37,6 @@ from app import clock, i18n, i18n_content, rulebook
 from app.coach import (
     adaptation,
     athlete_state,
-    away,
     card_words,
     change_commit,
     check_ins,
@@ -1582,10 +1581,6 @@ class Orchestrator:
                     left_out = list(out.get("named_but_unchanged") or [])
                 if name == "plan_event" and out.get("ok"):
                     event_out = out
-                    if out.get("options") and preview_out is None:
-                        preview = AdaptPreviewOut(**{
-                            k: v for k, v in out.items() if k in AdaptPreviewOut.model_fields
-                        })
                 if name == "log_extra_workout" and out.get("ok"):
                     logged.append(out)
                 if name == "explain" and out.get("plan"):
@@ -1621,9 +1616,9 @@ class Orchestrator:
                       if preview is None or not preview.ops else None)
                      or _out_of_rounds_reply(preview, failures))
         if event_out is not None and preview_out is None:
-            # A planned event: the reply's dates and options come from the tool result
-            # (the card lists the options), so the wording always matches the card.
-            reply = _event_reply(event_out, reply)
+            # Days handed to the week writer: it posts the week it wrote when it's done.
+            from app.coach import week_jobs
+            reply = i18n._(week_jobs.ON_IT)
         elif preview_out is not None and _schedules(preview_out):
             # Adding/moving days: the reply is written from the tool results, so its dates
             # and wording always match the card (a model that miscounts weekdays, or says
@@ -2101,65 +2096,6 @@ def _count(n: int) -> str:
     word = _COUNT.get(n)
     return i18n._(word) if word else str(n)
 
-
-
-def _event_reply(out: dict, model_reply: str) -> str:
-    """The coach's reply for a turn that planned an event, built from the tool result
-    alone: what was noted, what the plan now does about it (the card shows each changed
-    workout), what still holds from before, and the one question when something is
-    missing. The model's own sentences are left out: only the result says what the plan
-    does, so the reply can't promise more than the card, contradict it, ask again for
-    what was said, or talk in plan-rule terms. `model_reply` is kept for the signature."""
-    del model_reply
-    if out.get("queued"):
-        # The week writer works in the background (app/coach/week_jobs.py): the week it
-        # wrote is posted when it's done.
-        from app.coach import week_jobs
-        return i18n._(week_jobs.ON_IT)
-    if out.get("writer"):
-        # The week writer's own words about the week it wrote (the card lists each change).
-        parts = [str(out.get("writer_summary") or i18n._("Nothing in the plan needs to change."))]
-        if out.get("kit_unknown"):
-            parts.append(i18n._("What will you have there?"))
-            _HOLD_CHIPS.set(tuple(_kit_label(k) for k in away.KIT_CHOICES))
-        return "\n\n".join(parts)
-    what = str(out.get("shown") or out.get("described") or i18n._("it"))
-    head = (i18n._("Updated: **{what}**.", what=what) if out.get("updated")
-            else i18n._("Noted: **{what}**.", what=what))
-    if out.get("weeks", 1) > 1:
-        head += " " + i18n._("I've put it on each of the {weeks} weeks left in this plan.",
-                             weeks=out["weeks"])
-    options = out.get("options") or []
-    if options:
-        best = next((o for o in options if o.get("recommended")), options[0])
-        # The best way is saved with this reply (no Apply step); the card offers the others.
-        body = (i18n._("Your week works as it is.") if best.get("kind") == "keep"
-                # Equipment not said yet: say what holds until they answer, not as if
-                # it were what they told us.
-                else i18n._("Until you tell me, your workouts there need no equipment.")
-                if out.get("kit_unknown")
-                else i18n._("I've fitted your week around it: {option}.",
-                            option=_lower_first(best["label"])))
-        if len(options) > 1:
-            body += " " + i18n._("If another way on the card suits you better, tap it.")
-    else:
-        body = str(out.get("note") or i18n._("Nothing in the plan needs to change."))
-    parts = [head + " " + body]
-    if out.get("kept"):
-        parts.append(i18n._("The rest stays as it was: {kept}.",
-                            kept=i18n.join_and([str(k) for k in out["kept"]])))
-    if out.get("kit_unknown"):
-        # Equipment is never assumed: the workouts fit body weight until they say.
-        parts.append(i18n._("What will you have there?"))
-        _HOLD_CHIPS.set(tuple(_kit_label(k) for k in away.KIT_CHOICES))
-    return "\n\n".join(parts)
-
-
-
-
-def _kit_label(kit: str) -> str:
-    return {"nothing": i18n._("No equipment"), "dumbbells": i18n._("Dumbbells"),
-            "bands": i18n._("Resistance bands"), "hotel_gym": i18n._("Hotel gym")}.get(kit, kit)
 
 
 _WEEKDAY_NAMES = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")

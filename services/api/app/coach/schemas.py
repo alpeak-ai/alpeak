@@ -298,9 +298,8 @@ class AdaptPreviewOut(BaseModel):
     # Version the preview was computed against; the client passes it back on apply so the
     # server can refuse (409) if a concurrent writer moved the plan in between.
     expected_version: int | None = None
-    # Planned events (DESIGN.md §9): the event this card is about and the rescheduler's
-    # ways to fit the plan around it, best first (`ops` above = the recommended one's).
-    # The client applies the option the athlete picks with that option's ops.
+    # Planned events (DESIGN.md §9): the event this card is about and the weeks written
+    # around it, as one option (`ops` above = its ops).
     event: dict | None = None
     options: list[RescheduleOptionOut] = Field(default_factory=list)
     note: str | None = None

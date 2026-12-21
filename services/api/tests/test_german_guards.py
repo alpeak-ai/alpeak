@@ -8,7 +8,7 @@ from datetime import date
 
 import pytest
 
-from app.coach import ad_hoc, away, day_check, events, output_guard, reply_guard
+from app.coach import ad_hoc, away, day_check, output_guard, reply_guard
 from app.coach.safety import screen_message
 
 TODAY = date(2026, 12, 15)  # a Tuesday
@@ -91,13 +91,6 @@ def test_the_day_a_german_message_names():
     assert day_check.named_days("Am Montag war ich müde.", TODAY) == set()
 
 
-def test_a_stretch_said_in_german():
-    assert events.stretch_end_in("Ich bin zwei Wochen weg", TODAY) == date(2026, 12, 28)
-    assert events.stretch_end_in("bis 27.12. unterwegs", TODAY) == date(2026, 12, 27)
-
-
-def test_away_words():
-    assert away.trains_there("Im Hotel hab ich nur Kurzhanteln")
-    assert away.says_no_training("Ich kann die ganze Woche nicht trainieren")
+def test_away_equipment_words():
     assert away.equipment_for("nur Eigengewicht") == [away.BODY_ONLY]
     assert away.equipment_for("zwei Kurzhanteln") == list(away.KITS["dumbbells"])

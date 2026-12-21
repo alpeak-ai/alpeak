@@ -128,6 +128,11 @@ export function Today() {
   const sickNow = life.on && isSick(plan)
   // Nothing logged or skipped yet: the plan is new and its first workout leads the screen.
   const started = sessions.some((s) => s.status === 'done' || s.status === 'skipped')
+  // Telling the coach more leads a new plan's first day; from the next day the week comes
+  // first and the card waits under it, until the first workout is done.
+  const firstDay = sessions.map((s) => s.date).sort()[0]
+  const yours = !started && !sickNow && <MakeItYours onStarter={(text) => { setCoachStarter(text); setTab('coach') }} />
+  const yoursFirst = !firstDay || today <= firstDay
   const upNext = (
     <UpNext
       today={ts}
@@ -180,7 +185,7 @@ export function Today() {
 
       {/* A new plan: telling the coach more is what makes it theirs (it was the step
           before Build, which is gone: the plan is built when setup ends). */}
-      {!started && !sickNow && <MakeItYours onStarter={(text) => { setCoachStarter(text); setTab('coach') }} />}
+      {yoursFirst && yours}
 
       {/* The week, and one line into Progress: everything else (sets per muscle, watch
           numbers, every lift) is one tap away. The main exercises' targets live on Plan;
@@ -190,6 +195,8 @@ export function Today() {
           {cw && <VolumeCard weekIndex={cw.week.index} upcoming={cw.week.sessions.length > 0 && weekStart(cw.week.sessions.map((s) => s.date).sort()[0]) > weekStart(today)} />}
         </ProgressLink>
       </WeekCard>
+
+      {!yoursFirst && yours}
 
       {dayFor && (
         <DaySheet

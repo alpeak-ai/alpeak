@@ -136,3 +136,20 @@ test('the first workout says "tomorrow" the day before, not the weekday', async 
   await expect(page.getByText(/^Your first workout: tomorrow$/)).toBeVisible()
 })
 
+
+test('"Make the coach yours" leads the first day, then waits under the week', async ({ page }) => {
+  const yours = page.getByTestId('make-it-yours')
+  const week = page.getByRole('region', { name: /^(This|Next) week$/ })
+  const above = async () => (await yours.boundingBox())!.y < (await week.boundingBox())!.y
+  await expect(yours).toBeVisible()
+  expect(await above()).toBe(true)
+  // The next day, nothing done yet: the week comes first.
+  const plans = (await (await page.request.get(`${API_URL}/plans`)).json()) as PlanDates[]
+  const next = new Date(`${sessionDates(plans[0])[0]}T09:00:00+01:00`)
+  next.setDate(next.getDate() + 1)
+  await page.clock.install({ time: next })
+  await page.clock.resume()
+  await page.reload()
+  await expect(yours).toBeVisible()
+  expect(await above()).toBe(false)
+})

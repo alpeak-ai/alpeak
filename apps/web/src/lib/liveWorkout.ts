@@ -225,6 +225,13 @@ function edit(s: LiveState, c: LiveCtx, f: 'kg' | 'reps', v: string): LiveState 
   return { ...s, sets: { ...s.sets, [p.id]: s.sets[p.id].map((r, k) => (k === cur.set ? { ...r, [f]: v.replace(/[^\d.,]/g, '') } : r)) } }
 }
 
+/** The weight or reps of any set, as typed (the reps of the set just done, fixed during its rest). */
+function editSet(s: LiveState, _c: LiveCtx, pid: string, set: number, f: 'kg' | 'reps', v: string): LiveState {
+  const rows = s.sets[pid]
+  if (!rows?.[set]) return s
+  return { ...s, sets: { ...s.sets, [pid]: rows.map((r, k) => (k === set ? { ...r, [f]: v.replace(/[^\d.,]/g, '') } : r)) } }
+}
+
 /** The weight or reps of the set on screen, a step up or down (`by`). */
 function bump(s: LiveState, c: LiveCtx, f: 'kg' | 'reps', by: number): LiveState {
   const { row } = position(s, c)
@@ -318,7 +325,7 @@ function tick(s: LiveState, c: LiveCtx, asking: boolean): LiveState {
 
 /** Every action, by name: what the phone's buttons and a watch's taps both call. */
 export const actions = {
-  done: tapDone, skip, skipReason, leaveRest, moveRest, finish, resume, edit, bump,
+  done: tapDone, skip, skipReason, leaveRest, moveRest, finish, resume, edit, editSet, bump,
   doneLighter, skipLighter, nextWarm, feel, fit, goTo, startTimed, tick,
 }
 export type LiveAction = keyof typeof actions

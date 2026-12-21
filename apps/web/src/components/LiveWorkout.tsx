@@ -28,6 +28,7 @@ import { ClimbMomentCard } from './ClimbMoment'
 import { useWakeLock } from '../lib/wakeLock'
 import { go as goCue, stop as stopCue, tick, unlockSound } from '../lib/cue'
 import { SoundsRow } from './SoundsRow'
+import { useWatchLink, watchView } from '../lib/watchLink'
 import { LEFT, apply, closed, firstSets, num, stepsOf, type Feel, type Fit, type ArgsOf, type LiveAction, type LiveCtx, type LiveState, type SetRow, type Step, type Work } from '../lib/liveWorkout'
 
 interface Saved {
@@ -250,9 +251,14 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
     && lastLoadFor(plan, x.display_name, session.date) == null
   const ctx = useRef<Omit<LiveCtx, 'now'>>({ list, warmSteps, lighterSets: {}, isGuess })
   ctx.current = { list, warmSteps, lighterSets: session.lighter_sets ?? {}, isGuess }
+  /** Each change to the workout gets a new number: a watch press made on an older screen is dropped. */
+  const version = useRef({ live, v: 0 })
+  if (version.current.live !== live) version.current = { live, v: version.current.v + 1 }
+  const watch = useMemo(() => watchView(live, ctx.current, version.current.v, weightStep), [live, list]) // eslint-disable-line react-hooks/exhaustive-deps
   /** One named action on the workout, at the time of the tap. */
   const run = <K extends LiveAction>(k: K, ...a: ArgsOf<K>) =>
     setLive((st) => apply(st, { ...ctx.current, now: Date.now() }, k, ...a))
+  useWatchLink(watch, focusLabel(session.focus), run)
   /** The set just done, while its rest screen shows (for the questions about it). */
   /** Each exercise's how-to, fetched as its rest starts: the coach's one line in the rest. */
   const [tips, setTips] = useState<Record<string, ExerciseHowTo | null>>({})

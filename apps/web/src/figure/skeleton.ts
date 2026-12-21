@@ -68,8 +68,8 @@ export type Body = Record<Joint, Pt>
 export type Part = 'thighs' | 'shins' | 'torso' | 'upperArms' | 'forearms'
 
 export type Prop =
-  /** Weights held in a hand. */
-  | { kind: 'dumbbell' | 'kettlebell' | 'barbell' | 'handle'; hand: 'N' | 'F' }
+  /** Weights held in a hand (a ball: medicine ball, stone, sandbag). */
+  | { kind: 'dumbbell' | 'kettlebell' | 'barbell' | 'handle' | 'ball'; hand: 'N' | 'F' }
   /** A cable or band from a fixed point to a hand. */
   | { kind: 'cable' | 'band'; from: Pt; hand: 'N' | 'F' }
   /** A plate under the near foot (leg press). */

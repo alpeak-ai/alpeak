@@ -31,13 +31,22 @@ test('the workout name on the live screen shows whole, and a long one keeps its 
   if (await lighter.isVisible()) await lighter.getByRole('button', { name: 'Passer les séries légères' }).click()
   const title = page.getByTestId('live-overview-open')
   await expect(title).toBeVisible()
-  const { left, box, cut } = await title.evaluate((el) => {
-    const name = el.querySelector('.live-name') as HTMLElement
-    return { left: name.getBoundingClientRect().left, box: el.getBoundingClientRect().left, cut: name.scrollWidth > name.clientWidth + 1 || name.scrollHeight > name.clientHeight + 1 }
+  const { left, box, cut, lines, clockShows } = await title.evaluate((el) => {
+    const name = el.querySelector('.live-title-name') as HTMLElement
+    const clock = (el.querySelector('.live-clock') as HTMLElement).getBoundingClientRect()
+    const outer = el.getBoundingClientRect()
+    return {
+      left: name.getBoundingClientRect().left, box: outer.left,
+      cut: name.scrollWidth > name.clientWidth + 1 || name.scrollHeight > name.clientHeight + 1,
+      lines: Math.round(name.clientHeight / parseFloat(getComputedStyle(name).lineHeight)),
+      clockShows: clock.height > 0 && clock.bottom <= outer.bottom + 0.5,
+    }
   })
   expect(left).toBeGreaterThanOrEqual(box - 0.5)
-  // "Tout le corps" fits whole on a 360 px phone.
+  // "Tout le corps" fits whole, on one small line, with the clock under it, on a 360 px phone.
   expect(cut).toBe(false)
+  expect(lines).toBe(1)
+  expect(clockShows).toBe(true)
   // Ending the workout and finishing a set never read alike ("Terminer" / "Terminé").
   const live = page.getByTestId('live-workout')
   await expect(live.getByRole('button', { name: 'Terminer', exact: true })).toBeVisible()

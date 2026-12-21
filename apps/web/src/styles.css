@@ -318,6 +318,7 @@ h1, h2, h3 { text-wrap: balance; }
 .row-split { display: flex; justify-content: space-between; gap: 8px; }
 .row-split .btn.primary { flex: 1; }
 .pill {
+  white-space: nowrap;
   display: inline-flex; align-items: center;
   height: 20px; padding: 0 8px; border-radius: 999px;
   background: var(--surface-2); color: var(--muted);
@@ -1246,7 +1247,7 @@ h1, h2, h3 { text-wrap: balance; }
 /* How to do an exercise */
 .how-to-steps { margin: 14px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; line-height: 1.45; }
 .how-to-cue { margin: 14px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); line-height: 1.4; }
-.how-to-note { margin: 10px 0 0; padding: 0 12px; line-height: 1.4; }
+.how-to-note { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); line-height: 1.4; }
 /* The moving figure on a how-to (src/figure): drawn from the theme colours. */
 .fig { background: var(--surface-2); border-radius: 12px; }
 .fig svg { display: block; width: 100%; height: auto; max-height: 40vh; }
@@ -1335,7 +1336,7 @@ h1, h2, h3 { text-wrap: balance; }
 /* Name on top, clock below: the name gets the whole width, wraps to a second line if it must,
    and never spills off the left. */
 .live-title { flex-direction: column; gap: 0; line-height: 1.2; white-space: normal; }
-.live-title .live-name { max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+.live-title-name { max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 .live-title .live-sub { display: inline-flex; align-items: center; gap: 2px; font-size: 0.8125rem; font-weight: 500; }
 .live-chat-wrap { position: relative; flex: none; margin-right: 8px; }
 /* The chat button's first-workouts bubble: small, under the button, gone after a few seconds */
@@ -1400,7 +1401,7 @@ h1, h2, h3 { text-wrap: balance; }
 .live-foot-row { display: flex; gap: 10px; }
 .live-foot-row .live-cta { flex: 1; }
 /* Skip: there, but a step back from Done (a sweaty thumb aims at the big one) */
-.live-skip { flex: none; width: 96px; height: 60px; border-radius: 18px; background: var(--surface-2); color: var(--muted); font-size: 1.0938rem; font-weight: 600; }
+.live-skip { flex: none; min-width: 96px; padding: 0 14px; white-space: nowrap; height: 60px; border-radius: 18px; background: var(--surface-2); color: var(--muted); font-size: 1.0938rem; font-weight: 600; }
 .live-done-sets .skipped { color: var(--muted); }
 .live-why { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
 .live-why h2 { font-size: 1.0625rem; font-weight: 700; margin: 0; }

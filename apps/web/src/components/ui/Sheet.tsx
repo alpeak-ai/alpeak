@@ -1,28 +1,67 @@
-import { useEffect } from 'react'
-import type { ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react'
 import { Icon } from './Icon'
 import { t } from '@lingui/core/macro'
 
-/** Bottom sheet (modal on desktop widths). Closes on backdrop tap and Escape. */
+/** How long the sheet takes to slide away (styles.css .sheet.leaving). */
+const LEAVE_MS = 220
+/** Dragged this far down (px), or flicked down, the sheet goes. */
+const DISMISS_PX = 90
+const FLICK = 0.6 // px per ms
+
+const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+
+/** Bottom sheet (modal on desktop widths). It rises from the bottom like the phone's own
+ *  sheets, follows a finger dragging its top down and goes past a short pull or a flick.
+ *  Closes on backdrop tap and Escape, sliding away first. */
 /** `onBack`: a sheet opened from another sheet. Back returns to that one; Close (and the
  *  backdrop, and Escape) close them both, so one tap always gets out. */
 export function Sheet({ title, onClose, onBack, children, footer }: { title: string; onClose: () => void; onBack?: () => void; children: ReactNode; footer?: ReactNode }) {
+  const [leaving, setLeaving] = useState(false)
+  const [dy, setDy] = useState(0)
+  const drag = useRef<{ y: number; t: number } | null>(null)
+  const close = () => {
+    if (leaving) return
+    if (reducedMotion()) return onClose()
+    setLeaving(true)
+    window.setTimeout(onClose, LEAVE_MS)
+  }
+  const closeRef = useRef(close)
+  closeRef.current = close
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeRef.current()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+  }, [])
+
+  const down = (e: ReactPointerEvent) => {
+    if ((e.target as HTMLElement).closest('button')) return
+    drag.current = { y: e.clientY, t: e.timeStamp }
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+  const move = (e: ReactPointerEvent) => { if (drag.current) setDy(Math.max(0, e.clientY - drag.current.y)) }
+  const up = (e: ReactPointerEvent) => {
+    if (!drag.current) return
+    const moved = Math.max(0, e.clientY - drag.current.y)
+    const speed = moved / Math.max(1, e.timeStamp - drag.current.t)
+    drag.current = null
+    if (moved > DISMISS_PX || (moved > 20 && speed > FLICK)) close()
+    else setDy(0)
+  }
+
   return (
-    <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
-        <div className="sheet-head">
+    <div className={`sheet-backdrop${leaving ? ' leaving' : ''}`} onClick={close}>
+      <div className={`sheet${leaving ? ' leaving' : ''}${dy ? ' dragging' : ''}`} role="dialog" aria-modal="true" aria-label={title}
+        onClick={(e) => e.stopPropagation()} style={dy && !leaving ? { transform: `translateY(${dy}px)` } : undefined}>
+        <div className="sheet-head" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+          <span className="sheet-grabber" aria-hidden="true" />
           {onBack && (
             <button className="icon-btn sheet-back" onClick={onBack} aria-label={t`Back`}>
               <Icon name="back" />
             </button>
           )}
           <h2>{title}</h2>
-          <button className="icon-btn" onClick={onClose} aria-label={t`Close`}>
+          <button className="icon-btn" onClick={close} aria-label={t`Close`}>
             <Icon name="close" />
           </button>
         </div>

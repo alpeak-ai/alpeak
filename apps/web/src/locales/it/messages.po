@@ -4979,10 +4979,6 @@ msgstr "Sonno"
 msgid "Sleep & recovery"
 msgstr "Sonno e recupero"
 
-#: src/components/Today.tsx
-msgid "Sleep stars come from last night's tracked sleep. Yours to change."
-msgstr "Le stelle del sonno vengono dalla notte registrata. Puoi cambiarle."
-
 #: src/components/Integrations.tsx
 msgid "Slept badly? Today's workout gets lighter. Long run the day before? So does your next leg workout."
 msgstr "Hai dormito male? L’allenamento di oggi diventa più leggero. Corsa lunga il giorno prima? Anche il prossimo giorno di gambe."

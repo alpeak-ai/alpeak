@@ -1,6 +1,6 @@
 /** Sleep and recovery data do the work on Today: a short night
  *  synced from the phone's health app makes today's workout lighter on its own, the card
- *  says why with Undo, and the check-in's Sleep row comes filled in. The baseline numbers
+ *  says why with Undo, and the check-in's Sleep row shows the night's hours. The baseline numbers
  *  (HRV, resting heart rate) leave Today. Real upload, real sync, real easing. */
 import { API_URL, TODAY } from './env'
 import { expect, onboard, tab, test } from './fixtures'
@@ -32,11 +32,10 @@ test('a short night eases today\'s workout on its own, and the check-in knows th
   const note = page.getByTestId('eased-note')
   await expect(note).toContainText('Short night (5h30), so today\'s workout is a little lighter')
 
-  // The check-in: last night's sleep is in, as stars and hours.
+  // The check-in shows last night's hours; the stars stay theirs to give.
   await page.getByRole('button', { name: 'Check in' }).click()
   await expect(page.getByText('· 5h30')).toBeVisible()
-  await expect(page.getByRole('radiogroup', { name: 'Sleep' }).getByRole('radio', { name: '2 stars' }))
-    .toHaveAttribute('aria-checked', 'true')
+  await expect(page.getByRole('radiogroup', { name: 'Sleep' }).getByRole('radio', { checked: true })).toHaveCount(0)
   await page.getByRole('button', { name: 'Cancel' }).click()
 
   await note.getByRole('button', { name: 'Keep my usual workout' }).click()

@@ -748,7 +748,7 @@ function Readiness({ onEased }: { onEased: (e: Eased) => void }) {
   const [vals, setVals] = useState<Record<string, number | null>>({})
   const [busy, setBusy] = useState(false)
   const [open, setOpen] = useState(false)
-  // Last night's sleep from their health data: the Sleep row comes filled in (still theirs to change).
+  // Last night's sleep from their health data, shown next to the Sleep row: the stars stay theirs to give.
   const [slept, setSlept] = useState<number | null>(null)
   // The coach's morning line from last night's data, in place of the question.
   const [morning, setMorning] = useState<string | null>(null)
@@ -759,9 +759,7 @@ function Readiness({ onEased }: { onEased: (e: Eased) => void }) {
     getSyncedSleep().then((r) => {
       if (!live) return
       setMorning(r.morning ?? null)
-      if (r.sleep_stars == null || r.sleep_hours == null) return
       setSlept(r.sleep_hours)
-      setVals((v) => (v.sleep == null ? { ...v, sleep: r.sleep_stars } : v))
     }).catch(() => {})
     return () => { live = false }
   }, [readiness, offline])
@@ -834,7 +832,6 @@ function Readiness({ onEased }: { onEased: (e: Eased) => void }) {
           </div>
         ))}
       </div>
-      {slept != null && <p className="muted small-note"><Trans>Sleep stars come from last night's tracked sleep. Yours to change.</Trans></p>}
       <div className="row-end">
         <button className="btn ghost" onClick={() => setOpen(false)}><Trans>Cancel</Trans></button>
         <button className="btn primary" disabled={!any || busy} onClick={() => void save()}>{busy ? t`Saving…` : t`Save`}</button>

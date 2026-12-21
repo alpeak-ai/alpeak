@@ -4978,10 +4978,6 @@ msgstr "Sleep"
 msgid "Sleep & recovery"
 msgstr "Sleep & recovery"
 
-#: src/components/Today.tsx
-msgid "Sleep stars come from last night's tracked sleep. Yours to change."
-msgstr "Sleep stars come from last night's tracked sleep. Yours to change."
-
 #: src/components/Integrations.tsx
 msgid "Slept badly? Today's workout gets lighter. Long run the day before? So does your next leg workout."
 msgstr "Slept badly? Today's workout gets lighter. Long run the day before? So does your next leg workout."

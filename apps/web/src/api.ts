@@ -561,6 +561,15 @@ export async function uploadPhoneStore(id: string, body: HealthUpload): Promise<
   }))
 }
 
+/** POST /integrations/{id}/workout-record — how to save a live workout to the phone's
+ *  health store (switch health_save, part of a membership): its active energy, when the
+ *  athlete's body weight is known. */
+export async function workoutRecord(id: string, start: string, end: string): Promise<{ kind: string; kcal: number | null; minutes: number }> {
+  return json(await apiFetch(`${API_URL}/integrations/${encodeURIComponent(id)}/workout-record`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ start, end }),
+  }))
+}
+
 export async function setAutoSync(id: string, on: boolean): Promise<Integrations> {
   return json<Integrations>(await apiFetch(`${API_URL}/integrations/${encodeURIComponent(id)}/auto-sync`, {
     method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ on }),

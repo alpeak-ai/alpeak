@@ -3791,6 +3791,11 @@ msgstr "Aucun de tes exercices n’utilise de poids."
 msgid "None sent yet."
 msgstr "Aucun pour l’instant."
 
+#. placeholder {0}: provider.name
+#: src/components/Integrations.tsx
+msgid "Not allowed. You can allow it in {0}."
+msgstr "Pas autorisé. Tu peux l’autoriser dans {0}."
+
 #: src/components/Integrations.tsx
 msgid "Not connected"
 msgstr "Non connecté"
@@ -4653,6 +4658,10 @@ msgstr "Enregistrer la note"
 msgid "Save workout"
 msgstr "Enregistrer la séance"
 
+#: src/components/Integrations.tsx
+msgid "Save your Alpeak workouts here"
+msgstr "Enregistrer tes séances Alpeak ici"
+
 #: src/components/GuestSetup.tsx
 msgid "Save your plan"
 msgstr "Garde ton entraînement"
@@ -4668,6 +4677,14 @@ msgstr "Enregistré"
 #: src/components/SessionSheets.tsx
 msgid "Saved offline, will sync"
 msgstr "Enregistré hors ligne, se synchronisera"
+
+#: src/components/LiveWorkout.tsx
+msgid "Saved to Apple Health too."
+msgstr "Aussi enregistrée dans Santé."
+
+#: src/components/LiveWorkout.tsx
+msgid "Saved to Health Connect too."
+msgstr "Aussi enregistrée dans Health Connect."
 
 #: src/components/You.tsx
 msgid "Saved. Rework your programme around it?"
@@ -6396,6 +6413,11 @@ msgstr "séances"
 msgid "Workouts"
 msgstr "Séances"
 
+#. placeholder {0}: provider.name
+#: src/components/Integrations.tsx
+msgid "Workouts are no longer saved to {0}"
+msgstr "Tes séances ne sont plus enregistrées dans {0}"
+
 #: src/components/AdminInsights.tsx
 msgid "Workouts done (7 / 30 days)"
 msgstr "Séances faites (7 / 30 jours)"
@@ -6773,6 +6795,11 @@ msgstr "Tes séances indiquent {0}"
 #: src/components/CalendarLink.tsx
 msgid "Your workouts show up in your calendar, and follow when the coach moves them."
 msgstr "Tes entraînements apparaissent dans ton agenda, et suivent quand le coach les déplace."
+
+#. placeholder {0}: provider.name
+#: src/components/Integrations.tsx
+msgid "Your workouts will be saved to {0}"
+msgstr "Tes séances seront enregistrées dans {0}"
 
 #: src/components/Integrations.tsx
 msgid "Your workouts, sleep and heart rate from Garmin come in by themselves, so the coach plans around how you really train and recover."

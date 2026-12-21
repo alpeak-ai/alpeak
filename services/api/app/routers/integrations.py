@@ -5,11 +5,12 @@ health stores (Apple Health, Health Connect) are connected and fed by the phone 
 from __future__ import annotations
 
 import logging
+from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
-from app import clock, entitlements, i18n
+from app import clock, entitlements, features, i18n
 from app.auth import get_user_id
 from app.coach.schemas import IntegrationOut, IntegrationsOut
 from app.container import get_container
@@ -109,3 +110,43 @@ def upload_phone_store(
                             headers=exc.headers()) from exc
     result = store.upload(user_id, body)
     return HealthUploadOut(workouts=result.workouts, days=result.days, integrations=_listing(user_id))
+
+
+#: Energy of a strength workout, in METs: "resistance training, multiple exercises, 8-15
+#: repetitions at varied resistance" (2024 Adult Compendium of Physical Activities, code
+#: 02054: 3.5 METs). One MET is about 1 kcal per kg of body weight per hour, and is what the
+#: body burns at rest anyway: the health apps count only the energy on top of it (active
+#: energy), so the record carries 3.5 - 1 METs.
+STRENGTH_METS = 3.5
+REST_METS = 1.0
+
+
+class WorkoutRecordIn(BaseModel):
+    start: datetime
+    end: datetime
+
+
+class WorkoutRecordOut(BaseModel):
+    kind: str = "strength"  # the store's workout type: traditional strength training
+    kcal: float | None = None  # active energy, when their body weight is known
+    minutes: int = Field(ge=0)
+
+
+@router.post("/integrations/{provider_id}/workout-record", dependencies=[member(E.sync)],
+             response_model=WorkoutRecordOut)
+def workout_record(provider_id: str, body: WorkoutRecordIn, user_id: str = Depends(get_user_id)) -> WorkoutRecordOut:
+    """A workout done live in Alpeak, as the phone app saves it to Apple Health / Health
+    Connect (switch `health_save`, part of a membership): its type and the energy it used,
+    estimated from its length and their body weight. The phone writes it; nothing is kept here."""
+    _phone_store(provider_id, user_id)
+    c = get_container()
+    if not features.is_on("health_save", user_id, c.repo):
+        raise HTTPException(404, "not available")
+    seconds = (body.end - body.start).total_seconds()
+    if seconds <= 0 or seconds > 6 * 3600:
+        raise HTTPException(422, "a workout lasts between a minute and six hours")
+    from app.models.body import valid_body_mass_kg
+
+    kg = valid_body_mass_kg(getattr(c.repo.get_user_model(user_id), "body_mass_kg", None))
+    kcal = round((STRENGTH_METS - REST_METS) * kg * seconds / 3600) if kg else None
+    return WorkoutRecordOut(kcal=kcal, minutes=round(seconds / 60))

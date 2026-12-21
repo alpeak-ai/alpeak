@@ -41,6 +41,7 @@ MEMBER_ROUTES = {
     ("PUT", "/integrations/{provider_id}/auto-sync"): Entitlement.sync,
     ("POST", "/integrations/{provider_id}/connect"): Entitlement.sync,
     ("POST", "/integrations/{provider_id}/upload"): Entitlement.sync,
+    ("POST", "/integrations/{provider_id}/workout-record"): Entitlement.sync,
 }
 
 

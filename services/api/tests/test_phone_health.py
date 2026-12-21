@@ -242,3 +242,27 @@ def test_recovery_from_the_phone_reaches_the_athlete_state(client):  # noqa: F81
     with acting_as(U):
         snap = cont.phone_health[1].pull_recovery(clock.today())
     assert (snap.sleep_hours, snap.resting_hr) == (7.5, 50)
+
+
+def test_a_live_workout_saved_to_the_phone_store_gets_its_type_and_energy(client, monkeypatch):  # noqa: F811
+    """Switch health_save: the phone app asks how to write a live workout into Apple Health
+    / Health Connect (strength, and active energy from its length and their body weight)."""
+    start = datetime(2026, 12, 21, 18, 0, tzinfo=UTC)
+    body = {"start": start.isoformat(), "end": (start + timedelta(minutes=45)).isoformat()}
+    monkeypatch.setenv("FEATURE_HEALTH_SAVE", "off")
+    assert client.post("/integrations/apple_health/workout-record", json=body).status_code == 404
+    monkeypatch.setenv("FEATURE_HEALTH_SAVE", "on")
+    # Body weight not known yet: the type and length only.
+    r = client.post("/integrations/apple_health/workout-record", json=body)
+    assert r.status_code == 200, r.text
+    assert r.json() == {"kind": "strength", "kcal": None, "minutes": 45}
+    cont = get_container()
+    user = cont.repo.get_user_model(U)
+    user.body_mass_kg = 80.0
+    cont.repo.save_user_model(user)
+    # 2.5 METs on top of rest x 80 kg x 0.75 h = 150 kcal of active energy.
+    assert client.post("/integrations/apple_health/workout-record", json=body).json()["kcal"] == 150
+    # Only the phone stores, and only a real workout length.
+    assert client.post("/integrations/garmin/workout-record", json=body).status_code == 404
+    backwards = {"start": body["end"], "end": body["start"]}
+    assert client.post("/integrations/health_connect/workout-record", json=backwards).status_code == 422

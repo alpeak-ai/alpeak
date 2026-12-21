@@ -3792,6 +3792,11 @@ msgstr "Nessuno dei tuoi esercizi usa pesi."
 msgid "None sent yet."
 msgstr "Ancora nessuna."
 
+#. placeholder {0}: provider.name
+#: src/components/Integrations.tsx
+msgid "Not allowed. You can allow it in {0}."
+msgstr "Non consentito. Puoi consentirlo in {0}."
+
 #: src/components/Integrations.tsx
 msgid "Not connected"
 msgstr "Non collegato"
@@ -4654,6 +4659,10 @@ msgstr "Salva la nota"
 msgid "Save workout"
 msgstr "Salva l’allenamento"
 
+#: src/components/Integrations.tsx
+msgid "Save your Alpeak workouts here"
+msgstr "Salva qui i tuoi allenamenti Alpeak"
+
 #: src/components/GuestSetup.tsx
 msgid "Save your plan"
 msgstr "Salva il tuo programma"
@@ -4669,6 +4678,14 @@ msgstr "Salvato"
 #: src/components/SessionSheets.tsx
 msgid "Saved offline, will sync"
 msgstr "Salvato offline, si sincronizzerà"
+
+#: src/components/LiveWorkout.tsx
+msgid "Saved to Apple Health too."
+msgstr "Salvato anche in Salute."
+
+#: src/components/LiveWorkout.tsx
+msgid "Saved to Health Connect too."
+msgstr "Salvato anche in Connessione Salute."
 
 #: src/components/You.tsx
 msgid "Saved. Rework your programme around it?"
@@ -6397,6 +6414,11 @@ msgstr "allenamenti"
 msgid "Workouts"
 msgstr "Allenamenti"
 
+#. placeholder {0}: provider.name
+#: src/components/Integrations.tsx
+msgid "Workouts are no longer saved to {0}"
+msgstr "Gli allenamenti non vengono più salvati in {0}"
+
 #: src/components/AdminInsights.tsx
 msgid "Workouts done (7 / 30 days)"
 msgstr "Allenamenti fatti (7 / 30 giorni)"
@@ -6774,6 +6796,11 @@ msgstr "I tuoi allenamenti mostrano {0}"
 #: src/components/CalendarLink.tsx
 msgid "Your workouts show up in your calendar, and follow when the coach moves them."
 msgstr "Gli allenamenti compaiono nel tuo calendario e si aggiornano quando il coach li sposta."
+
+#. placeholder {0}: provider.name
+#: src/components/Integrations.tsx
+msgid "Your workouts will be saved to {0}"
+msgstr "I tuoi allenamenti verranno salvati in {0}"
 
 #: src/components/Integrations.tsx
 msgid "Your workouts, sleep and heart rate from Garmin come in by themselves, so the coach plans around how you really train and recover."

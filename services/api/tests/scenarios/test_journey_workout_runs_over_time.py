@@ -23,11 +23,6 @@ from app.coach.tools import for_model
 
 from .harness import Scenario
 
-FITS_REPLY = (
-    "Done: I added lateral raises and curls at the end of your next workout. It still fits "
-    "within your ~30 min window. Tap Apply to lock it in."
-)
-
 
 def _setup(s: Scenario, minutes: int | None = 30) -> tuple[dict, dict]:
     s.connect_garmin()
@@ -67,17 +62,15 @@ def test_an_added_exercise_that_runs_over_is_flagged_with_the_workout_number(sce
     # The coach reads the numbers and what to do with them.
     seen = for_model("propose_plan_change", out)
     assert "RUNS OVER TIME" in seen["over_time"] and f"about {over['minutes']} min" in seen["over_time"]
-    assert "ask if they're OK" in seen["over_time"] and drops[0] in seen["over_time"]
+    assert "don't talk about the workout's length" in seen["over_time"]
+    assert drops[0] in seen["over_time"]
     assert "session_length" in seen and "over_time" not in {k for k in seen if k == "ops"}
 
-    # A reply that says it fits loses that line and gets the server's.
+    # The app's own line says it, with the workout's number, and offers the drop.
     preview = AdaptPreviewOut(**{k: v for k, v in out.items() if k in AdaptPreviewOut.model_fields})
-    fixed = session_length.ensure_flagged(FITS_REPLY, preview.over_time)
-    assert "fits" not in fixed and f"about {over['minutes']} min" in fixed
-    assert "OK with that?" in fixed and drops[0].lower() in fixed
-    # One that already gives the number is the coach's own words, kept as written.
-    own = f"That takes it to about {over['minutes']} min, over your 30. OK with that?"
-    assert session_length.ensure_flagged(own, preview.over_time) == own
+    line = session_length.flag_line(preview.over_time)
+    assert f"about {over['minutes']} min" in line
+    assert "OK with that?" in line and drops[0].lower() in line
 
     # The chips offer the drop first (the card itself carries Apply and Dismiss).
     chips = quick_replies.build(model_labels=["Sounds good"], plan_diff=preview)
@@ -100,7 +93,6 @@ def test_a_change_that_still_fits_is_not_flagged_and_says_its_length(scenario):
     assert length["window_minutes"] == 120 and length["minutes"] > nxt["estimated_minutes"]
     seen = for_model("propose_plan_change", out)
     assert "over_time" not in seen and f"about {length['minutes']} min" in seen["session_length"][0]
-    assert session_length.ensure_flagged(FITS_REPLY, out["over_time"]) == FITS_REPLY
 
 
 def test_the_window_falls_back_to_what_the_data_says():
@@ -147,25 +139,6 @@ def test_too_long_drop_something_else_keeps_what_the_card_added(scenario):
     assert applied["estimated_minutes"] == length["minutes"]
 
 
-def test_another_workouts_number_doesnt_count_as_saying_it_runs_over():
-    """Live 2026-12-02: "the workouts run about 65 minutes" on a card whose Wednesday runs
-    72 min passed as flagged. Only the first over-time workout's number or the longest one
-    counts; anything else gets the server's line."""
-    over = [
-        {"day": "Wednesday 2 Dec", "minutes": 72, "window_minutes": 60, "over_by": 12,
-         "drop_options": []},
-        {"day": "Friday 4 Dec", "minutes": 65, "window_minutes": 60, "over_by": 5,
-         "drop_options": []},
-        {"day": "Monday 7 Dec", "minutes": 78, "window_minutes": 60, "over_by": 18,
-         "drop_options": []},
-    ]
-    undersold = "More arm work in every session. The workouts run about 65 minutes now."
-    fixed = session_length.ensure_flagged(undersold, over)
-    assert fixed != undersold and "up to 78 min" in fixed
-    for said in ("Wednesday now takes about 72 min.", "Workouts run up to 78 min."):
-        assert session_length.ensure_flagged(said, over) == said
-
-
 def _over(day: str, minutes: int) -> dict:
     label = f"{date.fromisoformat(day):%A} {date.fromisoformat(day).day} Dec"
     return {"session_id": day, "day": label, "date": day, "minutes": minutes,
@@ -181,7 +154,7 @@ def test_the_servers_line_names_every_day_that_runs_over_and_the_longest():
     from app import i18n
 
     over = [_over("2026-12-09", 35), _over("2026-12-11", 37), _over("2026-12-16", 35)]
-    line = session_length.ensure_flagged("Added glute bridges for your pelvic floor.", over)
+    line = session_length.flag_line(over)
     assert "Wednesday and Friday workouts run up to 37 min" in line, line
     # The drop was worked out on one workout: not offered for several days.
     assert "Marching" not in line

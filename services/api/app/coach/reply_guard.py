@@ -1,16 +1,12 @@
-"""A chat reply never claims a plan change the athlete can't see (DESIGN.md §7, §8).
+"""What the chat turn tells the model, and the athlete, from what the tools did
+(DESIGN.md §7, §8).
 
-The live failure on 0.9.0: with a proposal still on screen, the athlete wrote "I prefer
-dumbbells or machines over barbells, and a time-based core routine at the end". The coach
-answered "I've updated the proposal…", listed revised Thursday/Saturday sessions and
-ended with "Nothing changes until you tap Apply", but no card came with it: no
-propose_plan_change succeeded that turn. The model wrote the change in prose (copying the
-shape of the server-written replies earlier in the conversation) instead of proposing it,
-so there was nothing to apply.
-
-A proposal exists only as a card. So when a turn ends with a reply that claims a change
-and no proposal came out of it, the model gets one more round to actually propose it;
-if it still doesn't, the reply is replaced by an honest one ("nothing changed").
+A change exists only as a card. The model's reading of the message says whether the
+athlete asked for one; when they did and no card came, the model gets one more round to
+propose it (`ASKED_NUDGE`). A card that fails the checks gets one more round to find a
+version that passes (`BLOCKED_NUDGE`). The reply is never scanned for what it claims: the
+model reads the checks only in plain words (`blocked_why`), and the app writes the lines
+that must be exact itself (the over-time line, app/coach/session_length.py).
 """
 
 from __future__ import annotations
@@ -19,104 +15,6 @@ import re
 
 from app import i18n
 from app.models import effort
-
-# Mentions of the card's Apply button, or of a proposal, are only true with a card.
-# Each pattern reads English, French, German and Italian (the coach writes in the reader's language).
-_APPLY = re.compile(
-    r"\btap(?:ping)?\s+\W*apply\b|\bapply\W*\s+button\b|\bhit\s+\W*apply\b"
-    r"|\b(?:appuy|touch|cliqu|tap)\w*\s+(?:sur\s+)?(?:le\s+bouton\s+)?\W*appliquer\b"
-    r"|\bbouton\s+\W*appliquer\b"
-    r"|\b(?:tipp|klick|drück)\w*\s+(?:auf\s+)?(?:den\s+)?(?:button\s+|knopf\s+)?\W*(?:übernehmen|anwenden)\b"
-    r"|\b(?:übernehmen|anwenden)-?(?:button|knopf)\b"
-    r"|\b(?:tocc|prem|clicc)\w*\s+(?:su\s+)?(?:il\s+(?:pulsante|tasto)\s+)?\W*applica\b"
-    r"|\b(?:pulsante|tasto)\s+\W*applica\b",
-    re.IGNORECASE)
-_PROPOSAL = re.compile(
-    r"\b(?:updated|revised|new)\s+proposal\b"
-    r"|\b(?:updated|revised|changed)\s+(?:the|your|my)\s+proposal\b"
-    r"|\bproposal\s+(?:is|has been)\s+(?:updated|revised|ready)"
-    r"|\b(?:proposal|card)\s+below\b"
-    r"|\bproposed\s+(?:change|session|plan)"
-    r"|\bI(?:['’]ve|\s+have)?\s+(?:proposed|drafted)\b"
-    r"|\b(?:nouvelle\s+proposition|proposition\s+(?:mise\s+à\s+jour|révisée|modifiée|prête))\b"
-    r"|\b(?:mis|revu|modifié|changé)\s+(?:à\s+jour\s+)?(?:la|votre|ta|ma)\s+proposition\b"
-    r"|\b(?:proposition|carte)\s+ci-dessous\b"
-    r"|\bj['’]ai\s+(?:proposé|préparé)\b"
-    r"|\b(?:neuer|überarbeiteter|aktualisierter|geänderter)\s+vorschlag\b"
-    r"|\bvorschlag\s+(?:ist|wurde)\s+(?:jetzt\s+)?(?:aktualisiert|überarbeitet|angepasst|fertig)\b"
-    r"|\b(?:vorschlag|karte)\s+(?:unten|darunter)\b"
-    r"|\bich\s+(?:habe|hab)\s+(?:dir\s+)?(?:\S+\s+){0,3}?(?:vorgeschlagen|entworfen)\b"
-    r"|\b(?:nuova\s+proposta|proposta\s+(?:aggiornata|rivista|modificata|pronta))\b"
-    r"|\b(?:proposta|scheda)\s+(?:qui\s+)?sotto\b"
-    r"|\bti\s+(?:ho\s+)?(?:proposto|preparato)\b",
-    re.IGNORECASE,
-)
-# "I've updated / swapped / added … session" — a change to the plan, said as done.
-_DONE_CHANGE = re.compile(
-    r"\bI(?:['’]ve|\s+have)\s+(?:now\s+|also\s+)?"
-    r"(?:updated|changed|reshaped|swapped|replaced|added|moved|removed|adjusted|rebuilt|"
-    r"revised|reworked|tweaked|modified|switched|scheduled|built)\b"
-    r"[^.\n]{0,100}?\b(?:plan|sessions?|workouts?|exercises?|routine|block|program(?:me)?)\b"
-    r"|\bj['’]ai\s+(?:maintenant\s+|aussi\s+|également\s+)?"
-    r"(?:mis\s+à\s+jour|modifié|changé|remplacé|ajouté|déplacé|retiré|supprimé|ajusté|reconstruit|"
-    r"révisé|retravaillé|adapté|programmé|construit|échangé|raccourci|allégé)\b"
-    r"[^.\n]{0,100}?\b(?:plan|séances?|entraînements?|exercices?|routine|bloc|programme|cycle)\b"
-    # German puts the participle last: "Ich hab dein Workout am Montag angepasst".
-    r"|\b(?:ich\s+(?:habe|hab)|(?:habe|hab)\s+ich)\s+[^.\n]{0,100}?\b(?:plan|trainingsplan|training|workouts?|übungen?|"
-    r"woche|phase)\b[^.\n]{0,80}?\b(?:angepasst|geändert|getauscht|ausgetauscht|ersetzt|hinzugefügt|"
-    r"verschoben|entfernt|gestrichen|umgebaut|umgestellt|aktualisiert|zusammengelegt|gekürzt|"
-    r"eingeplant|erstellt|überarbeitet|leichter gemacht)\b"
-    r"|\bho\s+(?:ora\s+|anche\s+|già\s+)?"
-    r"(?:aggiornato|modificato|cambiato|sostituito|aggiunto|spostato|tolto|rimosso|eliminato|"
-    r"adattato|ricostruito|rivisto|rifatto|programmato|creato|scambiato|accorciato|alleggerito|"
-    r"ridotto|unito)\b"
-    r"[^.\n]{0,100}?\b(?:programma|piano|allenament[oi]|esercizi[o]?|settimana|fase|scheda)\b",
-    re.IGNORECASE,
-)
-# "I'll swap the hinge work out of Monday's session": a change promised for now, which
-# exists only as a card (live eval sore_lower_back, 2026-11-28: no card came with it).
-_WILL_CHANGE = re.compile(
-    r"\bI(?:['’]ll|\s+will)\s+(?:now\s+|also\s+)?"
-    r"(?:swap|replace|remove|take|drop|add|move|switch|change|update|adjust|cut)\b"
-    r"[^.\n?]{0,100}?\b(?:sessions?|workouts?|exercises?|plan)\b(?![^.\n]*\?)"
-    r"|\bje\s+(?:vais\s+(?:maintenant\s+|aussi\s+)?(?:remplacer|retirer|enlever|ajouter|déplacer|"
-    r"changer|mettre\s+à\s+jour|ajuster|supprimer|réduire|échanger|modifier)"
-    r"|(?:remplacerai|retirerai|ajouterai|déplacerai|changerai|ajusterai|supprimerai|modifierai))\b"
-    r"[^.\n?]{0,100}?\b(?:séances?|entraînements?|exercices?|plan)\b(?![^.\n]*\?)"
-    r"|\bich\s+(?:werde\s+(?:jetzt\s+|auch\s+)?[^.\n?]{0,100}?\b(?:workouts?|übungen?|training|plan)\b"
-    r"[^.\n?]{0,60}?\b(?:tauschen|ersetzen|streichen|entfernen|hinzufügen|verschieben|ändern|anpassen|"
-    r"kürzen)\b|(?:tausche|ersetze|streiche|entferne|verschiebe|ändere|passe|kürze|nehme)\b"
-    r"[^.\n?]{0,100}?\b(?:workouts?|übungen?|training|plan)\b)(?![^.\n]*\?)"
-    # German word order puts the verb before "ich": "Am Freitag tausche ich …".
-    r"|\b(?:tausche|ersetze|streiche|entferne|verschiebe|ändere|passe|kürze|nehme)\s+ich\b"
-    r"[^.\n?]{0,100}?\b(?:workouts?|übungen?|training|plan)\b(?![^.\n]*\?)"
-    r"|\b(?:(?:ora\s+)?(?:sostituisco|tolgo|aggiungo|sposto|cambio|aggiorno|adatto|riduco|elimino)"
-    r"|(?:sostituirò|toglierò|aggiungerò|sposterò|cambierò|aggiornerò|adatterò|ridurrò|eliminerò))\b"
-    r"[^.\n?]{0,100}?\b(?:allenament[oi]|esercizi[o]?|programma|piano)\b(?![^.\n]*\?)",
-    re.IGNORECASE,
-)
-
-# An offer that waits on the athlete ("tell me your dates and I'll move your workouts",
-# "if you'd like, I'll add a session") promises nothing for now: no card is owed until they
-# answer. Nudging it got a reply to the app's note instead of to the athlete (live chat
-# 2026-12-05, "I didn't mean to change anything, no new card was coming").
-_CONDITIONAL = re.compile(
-    r"\b(?:if|once|whenever|when\s+you|tell\s+me|let\s+me\s+know|give\s+me|send\s+me"
-    r"|say\s+the\s+word|just\s+say)\b"
-    r"|\b(?:si|quand\s+(?:tu|vous)|dès\s+que|dis[-\s]moi|dites[-\s]moi|donne[-\s]moi"
-    r"|donnez[-\s]moi|envoie[-\s]moi|indique[-\s]moi|indiquez[-\s]moi)\b"
-    r"|\b(?:wenn|falls|sobald|sag\s+mir|sag\s+bescheid|gib\s+mir|schick\s+mir|lass\s+mich\s+wissen)\b"
-    r"|\b(?:se|quando\s+(?:mi|vuoi)|appena|dimmi|fammi\s+sapere|mandami|indicami)\b",
-    re.IGNORECASE,
-)
-_SENTENCE = re.compile(r"[^.!?\n]+[.!?]*")
-
-
-def _promises_now(reply: str) -> bool:
-    """A sentence promising a plan change for now, not an offer that waits on the athlete."""
-    return any(_WILL_CHANGE.search(s) and not _CONDITIONAL.search(s)
-               for s in _SENTENCE.findall(reply))
-
 
 # Tools that really do something during the turn: a reply about them ("I've added your
 # workout from yesterday") is true without a proposal card.
@@ -129,16 +27,6 @@ ACTION_TOOLS = frozenset({"log_session", "log_extra_workout", "clear_limitation"
 TO_ATHLETE = (" Your next message is shown to the athlete as your reply to what they wrote: "
               "don't mention this note or reply to it.")
 
-NUDGE = (
-    "[app] Your reply says the plan changed, but no propose_plan_change succeeded this "
-    "turn, so nothing changed. Call "
-    "propose_plan_change now with that change (find_exercises gives real exercise names). "
-    "If part of it can't be expressed as exercises with sets and reps, "
-    "propose the rest and say plainly what you left out. If you did not mean to change "
-    "anything, answer again without saying that you did."
-    + TO_ATHLETE
-)
-
 #: The athlete asked for a plan change and the reply came with no card and no action.
 ASKED_NUDGE = (
     "[app] The athlete asked you to change their plan, and nothing changed this turn. Call propose_plan_change now with the change they asked for "
@@ -150,50 +38,9 @@ ASKED_NUDGE = (
 )
 
 
-def claims_change(reply: str, acted: set[str] | frozenset[str] = frozenset()) -> bool:
-    """Whether `reply` tells the athlete a plan change was made or proposed.
-
-    `acted` names the tools that succeeded this turn: after a real action (a logged
-    workout, a cleared limitation, a Garmin send), "I've added…" describes that action, so
-    only an explicit Apply / proposal mention still counts."""
-    if _APPLY.search(reply) or _PROPOSAL.search(reply):
-        return True
-    if acted & ACTION_TOOLS:
-        return False
-    return bool(_DONE_CHANGE.search(reply) or _promises_now(reply))
-
-
-def next_step(reply: str, *, has_card: bool, nudged: bool, acted: set[str],
-              card_applicable: bool = True) -> str:
-    """What to do with a prose reply that ends a tool-loop round:
-
-    - "accept": send it (a card came with it, or it claims nothing);
-    - "nudge": ask the model once more to propose the change it described;
-    - "replace": it still claims a change with no card: send `unbacked_reply` instead;
-    - "blocked_nudge" / "blocked_replace": the same for a reply that says "tap Apply" on a
-      card that can't be applied (live run 2026-11-28, timed core finisher);
-    - "apply_nudge": the reply asks them to tap Apply, but the change is saved with it;
-    - "checks_nudge" / "checks_replace": the reply quotes the plan checks or an ISO date."""
-    if has_card and not card_applicable:
-        # The card can't be applied, so the athlete won't see it: one more round to find a
-        # version that works; then a reply that still points at the card, or quotes the
-        # checks, is replaced (users never see the checks' words).
-        if not nudged:
-            return "blocked_nudge"
-        return "blocked_replace" if _APPLY.search(reply) or quotes_checks(reply) else "accept"
-    if has_card and card_applicable and _APPLY.search(reply):
-        # The change is saved with this reply: there is nothing to tap.
-        return "checks_replace" if nudged else "apply_nudge"
-    if quotes_checks(reply):
-        return "checks_replace" if nudged else "checks_nudge"
-    if has_card or not claims_change(reply, acted):
-        return "accept"
-    return "replace" if nudged else "nudge"
-
-
 BLOCKED_NUDGE = (
     "[app] The change failed the plan's checks, so the athlete will not see that card (see "
-    "new_issues in the propose_plan_change result). They came with a problem: solve it. "
+    "blocked_why in the propose_plan_change result). They came with a problem: solve it. "
     "Propose a version that passes and still gives them what they want (another day, also "
     "moving the next workout, fewer sets, a different exercise). If nothing fits, tell them "
     "in one plain sentence why (blocked_why) and offer two concrete options. Never quote the "
@@ -210,56 +57,10 @@ WAY_OUT_NUDGE = (
     "Never say anything changed, and never mention the checks, ids, tools or the app."
     + TO_ATHLETE
 )
-APPLY_NUDGE = (
-    "[app] Your reply asks the athlete to apply or confirm the change, but it is saved "
-    "when you reply: there is nothing to tap. Rewrite it: what you changed, as done, and "
-    "why, in one or two short sentences."
-    + TO_ATHLETE
-)
-
-CHECKS_NUDGE = (
-    "[app] Your reply repeats the plan checks' own words or an ISO date. The athlete must "
-    "never see those. Rewrite it in plain words, in their language: what you changed and, "
-    "in one short sentence, why."
-    + TO_ATHLETE
-)
-
-
-def checks_reply(out: dict | None) -> str:
-    """What replaces a reply that still quotes the checks after one more round."""
-    if out and out.get("applicable") and out.get("adjusted"):
-        return out["adjusted"]
-    if out and not out.get("applicable"):
-        return blocked_reply(out)
-    return i18n._("Done: the card below shows what changed.") if out \
-        else i18n._("Sorry, my answer got lost on the way. Could you ask me that again?")
-
-
-#: The plan checks' own words (app/coach/safety.py) and ISO dates: for the coach model,
-#: never for the athlete (a French reply pasted "chest is trained on
-#: back-to-back days (2026-12-01 and 2026-12-02); allow ~48h recovery").
-_CHECK_WORDS = re.compile(
-    r"safety/coherence|back-to-back days|allow ~?48 ?h|hard sets \(>|/wk ceiling|"
-    r"set increase\)|progress more gradually|in one session is excessive|has no exercises\.|"
-    r"\b\d{4}-\d{2}-\d{2}\b",
-    re.IGNORECASE,
-)
-
-
-def mentions_apply(reply: str) -> bool:
-    """Whether a reply tells the athlete to tap Apply (there is no such button)."""
-    return bool(_APPLY.search(reply))
-
-
-def quotes_checks(reply: str) -> bool:
-    """Whether a reply repeats the plan checks' words or an ISO date."""
-    return bool(_CHECK_WORDS.search(reply))
-
-
 def blocked_reply(out: dict) -> str:
-    """The reply when, after one more round, the coach still points at a card that can't
-    be applied or quotes the checks: why in plain words, in the athlete's language, and
-    what they can say next (the card itself isn't shown)."""
+    """The reply for a card that can't be applied when the coach gave none: why in plain
+    words, in the athlete's language, and what they can say next (the card itself isn't
+    shown)."""
     from app.coach import plan_fix
 
     why = out.get("blocked_why") or plan_fix.blocked_words(out.get("new_issues") or [])
@@ -421,7 +222,22 @@ def athlete_reasons(reasons: list) -> list[str]:
     return [k for k in kept if k]
 
 
-_ISO_DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
+_ISO_DATE = re.compile(r"\b(\d{4}-\d{2}-\d{2})\b")
+
+
+def plain_dates(reply: str) -> str:
+    """ISO dates copied from a tool result ("2026-12-01"), as the reader writes a date."""
+    from datetime import date
+
+    from app.i18n_content import short_date
+
+    def day(m: re.Match[str]) -> str:
+        try:
+            return short_date(date.fromisoformat(m[1]))
+        except ValueError:
+            return m[0]
+
+    return _ISO_DATE.sub(day, reply)
 
 
 # ---------------------------------------------------------------- effort jargon

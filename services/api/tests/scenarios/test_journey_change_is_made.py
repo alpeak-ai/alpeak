@@ -8,7 +8,7 @@ while nothing else has changed it.
 
 from __future__ import annotations
 
-from app.coach import change_commit, pending_proposal, reply_guard
+from app.coach import change_commit, pending_proposal
 from app.coach.orchestrator import _latest_plan
 from app.coach.schemas import AdaptPreviewOut
 from app.models import SINGLE_USER_ID
@@ -108,10 +108,3 @@ def test_a_change_meeting_a_concurrent_write_is_checked_again_and_saved(scenario
     saved = change_commit.commit(repo, s.container.catalog, SINGLE_USER_ID, preview)
     assert saved is not None and saved.applied
     assert sum(_sets(s, tomorrow)) > sum(before)
-
-
-def test_a_reply_that_asks_to_tap_apply_is_rewritten():
-    reply = "I've added a set to tomorrow's first two lifts. Tap **Apply** to lock it in."
-    assert reply_guard.next_step(reply, has_card=True, nudged=False, acted=set()) == "apply_nudge"
-    assert reply_guard.next_step(reply, has_card=True, nudged=True, acted=set()) == "checks_replace"
-    assert "Apply" not in reply_guard.checks_reply({"applicable": True, "ops": [{}]})

@@ -14,30 +14,9 @@ from app.coach import pending_proposal, reply_guard
 from app.models import Plan, UserModel
 
 
-def test_an_offer_that_waits_on_the_athlete_claims_no_change():
-    for offer in (
-        "I can't plan trips, but tell me your dates and I'll move your workouts around them.",
-        "If you'll be away, I'll adjust your plan around it.",
-        "Let me know which days you're gone and I'll move the sessions.",
-        "Dis-moi tes dates et je vais déplacer tes séances.",
-        "Si tu pars, je vais adapter ton plan.",
-    ):
-        assert not reply_guard.claims_change(offer), offer
-
-
-def test_a_change_promised_for_now_still_claims_one():
-    for claim in (
-        "I'll move Friday's workout to Saturday.",
-        "Sure. I'll swap the deadlifts out of Monday's session.",
-        "Got it, tell me how it feels. I'll move Friday's workout to Saturday.",
-        "Je vais déplacer ta séance de vendredi à samedi.",
-    ):
-        assert reply_guard.claims_change(claim), claim
-
-
 def test_every_nudge_says_the_answer_goes_to_the_athlete():
-    for note in (reply_guard.NUDGE, reply_guard.ASKED_NUDGE, reply_guard.BLOCKED_NUDGE, reply_guard.APPLY_NUDGE,
-                 reply_guard.CHECKS_NUDGE, reply_guard.BLANK_NUDGE, reply_guard.EFFORT_NUDGE):
+    for note in (reply_guard.ASKED_NUDGE, reply_guard.BLOCKED_NUDGE, reply_guard.BLANK_NUDGE,
+                 reply_guard.EFFORT_NUDGE):
         assert note.endswith(reply_guard.TO_ATHLETE)
 
 

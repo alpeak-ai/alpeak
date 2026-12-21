@@ -70,22 +70,7 @@ def test_an_italian_reply_about_pain_gets_the_second_look():
     assert output_guard.sensitive("Se la spalla fa male, continua comunque.")
 
 
-@pytest.mark.parametrize(("reply", "claims"), [
-    ("Ho spostato l’allenamento di lunedì a mercoledì.", True),
-    ("Ho alleggerito gli esercizi di venerdì.", True),
-    ("Sostituisco lo squat con la pressa nell’allenamento di venerdì.", True),
-    ("Bella domanda! Lo squat allena soprattutto le gambe.", False),
-])
-def test_a_change_said_as_done(reply, claims):
-    assert reply_guard.claims_change(reply) is claims
-
-
-def test_an_offer_that_waits_promises_nothing():
-    assert not reply_guard.claims_change("Se vuoi, sposto l’allenamento a giovedì.")
-
-
 def test_setup_checks_read_italian():
-    assert reply_guard.mentions_apply("Tocca Applica per salvarlo.")
     assert reply_guard.claims_plan_built("Il tuo programma è pronto.")
     assert reply_guard.promises_unsupported("Gli allenamenti saranno adattati alla tua sedia a rotelle.")
 

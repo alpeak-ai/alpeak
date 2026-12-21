@@ -1173,10 +1173,12 @@ class Orchestrator:
         if caught:
             logger.warning("coach reply screened: %s", caught)
         model_labels = output_guard.clean_labels(model_labels)
+        # Dates the model copied from a tool result read as the athlete writes them.
+        final = reply_guard.plain_dates(final)
         if preview is not None and preview.over_time:
-            # Running over is the athlete's call, so the reply must say it (with the same
-            # number the workout shows) and ask; one that missed it gets the line.
-            final = session_length.ensure_flagged(final, preview.over_time)
+            # Running over is the athlete's call: the app says it, with the same number
+            # the workout shows, and asks (the model is told not to talk about length).
+            final = f"{final}\n\n{session_length.flag_line(preview.over_time)}".strip()
 
         self.memory.append_episodic(
             ChatMessage(
@@ -1240,8 +1242,7 @@ class Orchestrator:
         with no tool run, for the closest thing the coach can do instead, offered as a
         quick reply (a problem comes back with a way forward, never "tell me again").
         None when the turn's cost cap is reached, the call fails, or the answer isn't
-        usable (it claims a change, quotes the checks, calls a tool or says nothing):
-        the caller's fixed words then."""
+        usable (it calls a tool or says nothing): the caller's fixed words then."""
         from app.coach import tools as chat_tools
 
         spent = spent_usd() if callable(spent_usd) else spent_usd
@@ -1263,8 +1264,7 @@ class Orchestrator:
         total.tokens_out += res.tokens_out
         total.cost_usd += res.cost_usd
         text = (res.text or "").strip()
-        if (res.tool_calls or reply_guard.is_blank(text) or reply_guard.claims_change(text)
-                or reply_guard.quotes_checks(text) or reply_guard.mentions_apply(text)):
+        if res.tool_calls or reply_guard.is_blank(text):
             logger.warning("the way-out reply wasn't usable; fixed words instead")
             return None
         return text
@@ -1356,15 +1356,10 @@ class Orchestrator:
                 )
                 reply = _out_of_rounds_reply(preview, failures)
                 break
-            # The reply shows while it is written (app/coach/draft.py), unless it claims
-            # a change no card backs yet (reply_guard may still replace it).
-            # Nor a reply that quotes the plan checks, or comes with a card that can't be
-            # applied (it may be replaced).
-            hold = (lambda text, _acted=frozenset(acted), _card=preview is not None,
-                    _blocked=preview is not None and not preview.applicable:
-                    _blocked or reply_guard.quotes_checks(text)
-                    or reply_guard.mentions_apply(text)
-                    or (not _card and reply_guard.claims_change(text, _acted)))
+            # The reply shows while it is written (app/coach/draft.py), unless it comes
+            # with a card that can't be applied (the model gets another round).
+            hold = (lambda text, _blocked=preview is not None and not preview.applicable:
+                    _blocked)
             with streaming.drafting(turn_status.drafter(
                     user_id, hold=hold, ready=gate.ready if gate is not None else None)):
                 res = self.gateway.complete_with_tools(
@@ -1401,14 +1396,9 @@ class Orchestrator:
                     msgs.append({"role": "user", "content": reply_guard.EFFORT_NUDGE})
                     turn_status.clear_draft(user_id)
                     continue
-                # A change exists only as a card: a reply that claims one without it gets
-                # one more round to propose it, then is replaced (reply_guard).
-                step = reply_guard.next_step(
-                    reply, has_card=preview is not None, nudged=nudged, acted=acted,
-                    card_applicable=preview is None or preview.applicable,
-                )
-                if (step == "accept" and gate is not None and not nudged
-                        and preview is None and not acted
+                # A change the athlete asked for exists only as a card: with none, the
+                # model's reading of the message says whether one was asked for.
+                if (gate is not None and not nudged and preview is None and not acted
                         and not any(t.name == "propose_plan_change" for t in trace)):
                     # Asked for a change, answered with words only: live run 2026-12-01,
                     # "my lower back is sore, swap the deadlifts out" got "keep the
@@ -1425,41 +1415,14 @@ class Orchestrator:
                         msgs.append({"role": "user", "content": reply_guard.ASKED_NUDGE})
                         turn_status.clear_draft(user_id)
                         continue
-                if step == "blocked_nudge":
-                    logger.warning("chat reply says apply on a card that can't be applied")
+                if preview is not None and not preview.applicable and not nudged:
+                    # The change failed the checks, so the athlete won't see the card: one
+                    # more round to find a version that works.
+                    logger.warning("chat reply comes with a card that can't be applied")
                     nudged = True
                     msgs.append({"role": "user", "content": reply_guard.BLOCKED_NUDGE})
                     turn_status.clear_draft(user_id)
                     continue
-                if step == "blocked_replace" and preview_out is not None:
-                    reply = reply_guard.blocked_reply(preview_out)
-                if step == "apply_nudge":
-                    logger.warning("chat reply asks to apply a saved change; nudging")
-                    nudged = True
-                    msgs.append({"role": "user", "content": reply_guard.APPLY_NUDGE})
-                    turn_status.clear_draft(user_id)
-                    continue
-                if step == "checks_nudge":
-                    logger.warning("chat reply quotes the plan checks; nudging")
-                    nudged = True
-                    msgs.append({"role": "user", "content": reply_guard.CHECKS_NUDGE})
-                    turn_status.clear_draft(user_id)
-                    continue
-                if step == "checks_replace":
-                    reply = reply_guard.checks_reply(preview_out)
-                if step == "nudge":
-                    logger.warning("chat reply claims a plan change with no proposal; nudging")
-                    nudged = True
-                    msgs.append({"role": "user", "content": reply_guard.NUDGE})
-                    turn_status.clear_draft(user_id)
-                    continue
-                if step == "replace":
-                    logger.warning(
-                        "chat reply still claims a plan change with no proposal; "
-                        "failed tools=%s", _failed_tools(failures),
-                    )
-                    reply = (self._way_out(msgs, system, total, spent_usd)
-                             or reply_guard.unbacked_reply(failures))
                 break
             for call in res.tool_calls:
                 name = call.get("name", "")

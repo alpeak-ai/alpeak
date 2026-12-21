@@ -61,7 +61,7 @@ def test_a_change_to_every_workout_leads_with_a_short_summary(scenario):
 
 
 def test_the_reply_is_told_not_to_repeat_the_card(scenario):
-    from app.coach import session_length, tools
+    from app.coach import tools
 
     s: Scenario = scenario("steady_intermediate")
     s.declare_intake(session_minutes=45, goals=["build muscle"])
@@ -71,8 +71,5 @@ def test_the_reply_is_told_not_to_repeat_the_card(scenario):
     seen = tools.for_model("propose_plan_change", out)
     assert seen["card_shows"] == out["summary"]
     assert "Don't list days" in seen["reply_length"]
-    longest = max(o["minutes"] for o in out["over_time"])
-    assert f"up to about {longest} min" in seen["over_time"]
-    # A reply that gives the longest workout's minutes has said it runs over.
-    reply = f"More chest and shoulder work, so workouts run up to {longest} min. OK with that?"
-    assert session_length.ensure_flagged(reply, out["over_time"]) == reply
+    # The app writes the over-time line itself (session_length.flag_line).
+    assert "don't talk about the workout's length" in seen["over_time"]

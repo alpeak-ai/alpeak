@@ -14,7 +14,6 @@ still misses it the server adds the line itself (`ensure_flagged`).
 
 from __future__ import annotations
 
-import re
 from datetime import date
 
 from app import i18n
@@ -170,12 +169,12 @@ def for_model(lengths: list[dict], over: list[dict]) -> dict:
         first = over[0]
         drops = first["drop_options"]
         offer = (
-            f" If not, offer to drop {drops[0]['exercise']} (saves about "
+            f" offer to drop {drops[0]['exercise']} (saves about "
             f"{drops[0]['saves_minutes']} min)"
             + (f" or {drops[1]['exercise']} (about {drops[1]['saves_minutes']} min)"
                if len(drops) > 1 else "")
             + " and propose that only once they say so."
-            if drops else " If not, offer to trim sets."
+            if drops else " offer to trim sets."
         )
         if first.get("cardio_stays"):
             offer += (" The cardio at the end keeps its full minutes (part of their fat-loss "
@@ -184,14 +183,15 @@ def for_model(lengths: list[dict], over: list[dict]) -> dict:
         out["over_time"] = (
             f"RUNS OVER TIME: {first['day']} would take about {first['minutes']} min, "
             f"{first['over_by']} min over the athlete's usual {first['window_minutes']}.{more} "
-            "In your reply say that plainly with these numbers (never say it fits or stays "
-            f"within their time) and ask if they're OK with the longer workout.{offer}"
+            "The app adds a line under your reply that says so and asks if they're OK with "
+            "it: don't talk about the workout's length or time yourself. If they later say "
+            f"it's too long:{offer}"
         )
     return out
 
 
 def flag_line(over: list[dict]) -> str:
-    """The server's own sentence for an over-time proposal the reply didn't mention. Every
+    """The server's own sentence under the reply to an over-time proposal. Every
     weekday that runs over is named, with the longest workout: a change to Wednesdays and
     Fridays told as "your Wednesday workout runs about 35 min" left the Fridays at 37
     unsaid (live, 2026-12-06)."""
@@ -218,30 +218,3 @@ def flag_line(over: list[dict]) -> str:
                              exercise=drops[0]["exercise"].lower(),
                              minutes=drops[0]["saves_minutes"])
     return text
-
-
-# A sentence that says the workout fits ("still fits within your ~30 min", "keeps you
-# under 30 minutes", "well within your window").
-_FITS = re.compile(
-    r"[^.!?\n]*\b(fits?|within|under|inside)\b[^.!?\n]*"
-    r"(\d+\s*(-|–)?\s*min|minutes|window|time slot|time frame|timeframe)[^.!?\n]*[.!?]?",
-    re.IGNORECASE,
-)
-
-
-def ensure_flagged(reply: str, over: list[dict]) -> str:
-    """A reply on an over-time proposal must say it runs over. One that already gives the
-    estimate is left alone; otherwise a claim that it fits is cut and the server's line
-    is added."""
-    if not over:
-        return reply
-    # The first workout that runs over (what the coach is told, and the line below) or the
-    # longest one (a change to several workouts is told as "up to 55 min"). Another
-    # workout's number undersells it: "the workouts run about 65 minutes" on a card whose
-    # Wednesday runs 72 (live, 2026-12-02).
-    told = {over[0]["minutes"], max(o["minutes"] for o in over)}
-    if any(re.search(rf"\b{m}\s*(-|–)?\s*min", reply) for m in told):
-        return reply
-    text = _FITS.sub("", reply)
-    text = re.sub(r"[ \t]{2,}", " ", text).strip()
-    return f"{text}\n\n{flag_line(over)}" if text else flag_line(over)

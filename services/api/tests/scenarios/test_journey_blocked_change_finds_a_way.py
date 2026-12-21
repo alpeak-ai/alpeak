@@ -90,7 +90,6 @@ def test_the_move_keeps_tomorrow_and_moves_the_next_workouts(scenario):
     assert "Appliquer" not in seen  # saved with the reply: nothing to tap
     assert all(op["rationale"].startswith("Déplacer la séance ") for op in out["ops"])
     assert not ISO.search(seen) and not any(w in seen for w in CHECK_WORDS), seen
-    assert not reply_guard.quotes_checks(seen)
 
     # Apply: the plan has the change, and no muscle two days in a row that wasn't before.
     before = set(safety.validate_plan(plan, s.container.catalog))

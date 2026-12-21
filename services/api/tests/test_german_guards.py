@@ -55,22 +55,7 @@ def test_a_german_reply_about_pain_gets_the_second_look():
     assert output_guard.sensitive("Wenn die Schulter schmerzt, mach trotzdem weiter.")
 
 
-@pytest.mark.parametrize(("reply", "claims"), [
-    ("Ich hab dein Workout am Montag angepasst: zwei Sätze weniger.", True),
-    ("Dafür hab ich dein Workout leichter gemacht.", True),
-    ("Am Freitag tausche ich die Kniebeugen im Workout gegen Beinpresse.", True),
-    ("Gute Frage! Kniebeugen trainieren vor allem die Beine.", False),
-])
-def test_a_change_said_as_done(reply, claims):
-    assert reply_guard.claims_change(reply) is claims
-
-
-def test_an_offer_that_waits_promises_nothing():
-    assert not reply_guard.claims_change("Wenn du magst, verschiebe ich das Workout auf Donnerstag.")
-
-
 def test_setup_checks_read_german():
-    assert reply_guard.mentions_apply("Tippe auf Übernehmen, um es zu speichern.")
     assert reply_guard.claims_plan_built("Dein Training ist jetzt fertig.")
     assert reply_guard.promises_unsupported("Ich werde die Workouts an deinen Rollstuhl anpassen.")
 

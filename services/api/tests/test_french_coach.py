@@ -42,28 +42,6 @@ def test_the_coach_agrees_with_the_athletes_sex_in_french():
             assert "without gender" in reply_language.prompt_line()
 
 
-@pytest.mark.parametrize("reply", [
-    "J'ai remplacé le squat par la presse à cuisses dans ta séance de lundi.",
-    "J'ai remplacé le squat par la presse à cuisses dans votre séance de lundi.",
-    "J'ai ajouté une séance de bras jeudi à votre plan.",
-    "Je vais retirer les fentes de vos séances.",
-    "Appuyez sur Appliquer pour l'ajouter.",
-    "Voici la proposition mise à jour.",
-])
-def test_a_french_claim_of_a_change_is_seen(reply):
-    assert reply_guard.claims_change(reply)
-
-
-@pytest.mark.parametrize("reply", [
-    "Votre séance de lundi a l'air bien équilibrée.",
-    "Ta séance de lundi a l'air bien équilibrée.",
-    "Voulez-vous que je remplace les fentes ?",
-    "Veux-tu que je remplace les fentes ?",
-])
-def test_french_talk_about_the_plan_is_not_a_claim(reply):
-    assert not reply_guard.claims_change(reply)
-
-
 def test_a_french_built_plan_or_promise_is_seen():
     assert reply_guard.claims_plan_built("C'est fait ! Votre plan est prêt.")
     assert reply_guard.claims_plan_built("J'ai construit votre plan de 8 semaines.")

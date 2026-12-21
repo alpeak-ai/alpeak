@@ -1,7 +1,7 @@
 /* ---------- Coach chat ----------
-   Loaded after styles.css: the chat as today's messaging apps lay it out. The coach's
-   replies read as text across the screen (no bubble), the athlete's own messages are
-   bubbles on the right, cards sit in the reply at full width. Sizes in rem; the messages
+   Loaded after styles.css: the chat as a messaging app lays it out. The coach's words
+   sit in a soft bubble on the left, the athlete's own messages are bubbles on the right,
+   cards sit under the coach's words at full width (a bubble around a card read as clutter). Sizes in rem; the messages
    and the message box take the body size (never below 16px: iOS zooms into smaller boxes). */
 
 .coach .thread { padding: 16px 16px 20px; gap: 6px; }
@@ -15,8 +15,15 @@
   align-self: stretch;
   max-width: 100%;
   background: none; border: 0; border-radius: 0;
-  padding: 0 2px;
+  padding: 0;
 }
+.coach .msg.assistant > .md {
+  width: fit-content; max-width: 88%;
+  padding: 9px 15px;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 20px 20px 20px 6px;
+}
+.coach .msg.assistant.follow > .md { border-top-left-radius: 6px; }
 .coach .msg.user {
   max-width: 82%;
   padding: 9px 15px;
@@ -40,6 +47,7 @@
 
 /* The coach at work: the dots and what it's doing, on the reply's line. */
 .coach .typing { padding: 4px 2px; margin-top: 14px; }
+.coach .drafting { padding: 0; }
 .coach .typing .dots span { background: var(--accent-text); }
 .coach .typing-status { font-size: 0.9375rem; }
 

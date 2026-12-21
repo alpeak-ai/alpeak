@@ -4,7 +4,9 @@ The orchestrator's tool loop keeps one neutral history (DESIGN.md §8):
 
   * ``{"role": "system", "content": str}`` — working context (rolling summary, plan
     summary, retrieved knowledge); may appear anywhere, usually up front;
-  * ``{"role": "user" | "assistant", "content": str}`` — dialogue turns;
+  * ``{"role": "user" | "assistant", "content": str}`` — dialogue turns; a user turn may
+    carry ``"images": [data URL, ...]`` (a photo they sent, read by a model that sees
+    pictures: app/coach/photo_log.py);
   * ``{"role": "assistant", "content": str, "tool_calls": [{"id", "name", "input"}]}`` —
     a model turn that called tools (``input`` is a dict);
   * ``{"role": "tool", "tool_call_id": str, "name": str, "content": str}`` — one tool
@@ -38,6 +40,31 @@ def tool_result_turn(call: dict, content: str) -> dict:
 
 def _text(content) -> str:
     return content if isinstance(content, str) else ("" if content is None else str(content))
+
+
+def data_url(url: str) -> tuple[str, str]:
+    """``data:image/jpeg;base64,AAAA`` → ``("image/jpeg", "AAAA")``."""
+    head, _, data = url.partition(",")
+    return head.removeprefix("data:").split(";")[0] or "image/jpeg", data
+
+
+def images(messages: list[dict]) -> list[str]:
+    """Every picture in the history, in order (for the Google path, which sends them
+    beside the transcript)."""
+    return [u for m in messages for u in m.get("images") or []]
+
+
+def without_images(messages: list[dict]) -> tuple[list[dict], int]:
+    """The history with pictures taken out, and how many there were: what a call
+    holds against the allowance is counted from the text, plus a fixed price a picture."""
+    n = 0
+    out = []
+    for m in messages:
+        if m.get("images"):
+            n += len(m["images"])
+            m = {k: v for k, v in m.items() if k != "images"}
+        out.append(m)
+    return out, n
 
 
 def split_system(messages: list[dict]) -> tuple[list[str], list[dict]]:
@@ -92,8 +119,13 @@ def to_anthropic(messages: list[dict]) -> tuple[list[str], list[dict]]:
                 })
             push("assistant", blocks)
         else:  # user
+            blocks = [
+                {"type": "image", "source": {"type": "base64", "media_type": mt, "data": data}}
+                for mt, data in map(data_url, m.get("images") or [])
+            ]
             if text.strip():
-                push("user", [{"type": "text", "text": text}])
+                blocks.append({"type": "text", "text": text})
+            push("user", blocks)
     return systems, out
 
 
@@ -137,6 +169,11 @@ def to_mistral(messages: list[dict], system: str | None = None) -> list[dict]:
                     for c in calls
                 ]
             out.append(msg)
+        elif m.get("images"):
+            out.append({"role": "user", "content": [
+                {"type": "text", "text": text},
+                *({"type": "image_url", "image_url": {"url": u}} for u in m["images"]),
+            ]})
         else:
             out.append({"role": "user", "content": text})
     return out

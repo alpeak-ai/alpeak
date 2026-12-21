@@ -2549,6 +2549,14 @@ msgstr "Tolto l’allenamento extra di {day}"
 msgid "Moved the extra workout from {day} to {new_day}"
 msgstr "Allenamento extra spostato da {day} a {new_day}"
 
+#: app/coach/photo_log.py
+msgid "Read from the photo:"
+msgstr "Letto dalla foto:"
+
+#: app/coach/photo_log.py
+msgid "No training on the photo ({what})"
+msgstr "Nessun allenamento nella foto ({what})"
+
 #: app/coach/plan_fix.py
 msgid "I can't make that change as it is: it would mean {why}."
 msgstr "Non posso fare questa modifica così com’è: vorrebbe dire {why}."
@@ -3577,6 +3585,14 @@ msgstr "Più impegnativo nei giorni buoni"
 #: app/features.py
 msgid "After a good night with good recovery in their health data, today's workout gets a little harder: one more set on its first exercise."
 msgstr "Dopo una buona notte e un buon recupero nei dati di salute, l’allenamento di oggi diventa un po’ più impegnativo: una serie in più nel primo esercizio."
+
+#: app/features.py
+msgid "Log from a photo"
+msgstr "Registra da una foto"
+
+#: app/features.py
+msgid "A photo of their gym notes or a machine's screen, sent in chat: the coach reads it and logs the workout."
+msgstr "Una foto degli appunti in palestra o dello schermo di una macchina, inviata in chat: il coach la legge e registra l’allenamento."
 
 #: app/i18n.py
 msgctxt "list"

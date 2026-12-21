@@ -470,6 +470,13 @@ h1, h2, h3 { text-wrap: balance; }
 .composer { display: flex; align-items: flex-end; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 4px 4px 4px 16px; }
 .composer textarea { flex: 1; resize: none; border: 0; outline: none; background: none; padding: 9px 0; max-height: 140px; line-height: 1.4; }
 .composer textarea::placeholder { color: var(--dim); }
+/* The camera sits inside the box, on the left, like the send button on the right. */
+.composer.with-photo { padding-left: 4px; }
+.composer-photo-btn { color: var(--muted); }
+.msg-photo { display: block; max-width: 140px; max-height: 180px; border-radius: 12px; margin-bottom: 6px; }
+.composer-photo { position: relative; align-self: flex-start; }
+.composer-photo img { display: block; max-height: 96px; max-width: 160px; border-radius: 12px; border: 1px solid var(--line); }
+.composer-photo .icon-btn { position: absolute; top: -8px; right: -8px; width: 28px; height: 28px; background: var(--surface); border: 1px solid var(--line); border-radius: 50%; }
 
 /* ---------- You ---------- */
 .summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 16px; }

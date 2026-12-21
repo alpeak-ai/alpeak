@@ -46,6 +46,7 @@ const PATHS: Record<string, string> = {
   okcircle: 'M8 12l3 3 5-6M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',
   bandage: 'M4 15l11-11 5 5-11 11zM9 9l6 6M10 13h.01M13 10h.01',
   pencil: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
+  camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z',
 }
 
 export function Icon({ name, size = 20, className }: { name: keyof typeof PATHS | string; size?: number; className?: string }) {

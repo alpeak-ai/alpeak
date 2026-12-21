@@ -17,6 +17,7 @@ Keeping every call here is what makes the model swappable and the cost observabl
 
 from __future__ import annotations
 
+import base64
 import json
 import logging
 import re
@@ -192,10 +193,7 @@ class LLMGateway:
         margin) and a full `max_tokens` reply, at the routed model's list price. Raises
         `UnpricedModelError` for a model with no price."""
         model = model_for(feature, self.settings.llm_provider, tier)
-        prompt = (system or "") + json.dumps(messages, default=str)
-        if tools:
-            prompt += json.dumps(tools, default=str)
-        return pricing.cost_usd(model, reserve_tokens(prompt), max_tokens)
+        return pricing.cost_usd(model, prompt_tokens(system, messages, tools), max_tokens)
 
     def _meter_failed(
         self, exc: Exception, feature: Feature, *, messages: list[dict], system: str | None,
@@ -215,14 +213,11 @@ class LLMGateway:
         try:
             provider = self.settings.llm_provider
             model = model_for(feature, provider, tier)
-            prompt = (system or "") + json.dumps(messages, default=str)
-            if tools:
-                prompt += json.dumps(tools, default=str)
             timed_out = is_timeout(exc)
             # A silent Mistral request gets up to two more copies beside it
             # (streaming.race), each of which may have read the prompt.
             tries = 3 if timed_out and provider in ("mistral", "openai_compatible") else 1
-            tokens_in = reserve_tokens(prompt) * tries
+            tokens_in = prompt_tokens(system, messages, tools) * tries
             tokens_out = max_tokens * tries if timed_out else 0
             self._record_usage(UsageEvent(
                 user_id=current_user_id(), feature=feature, model=model,
@@ -525,8 +520,16 @@ class LLMGateway:
         client = genai.Client(api_key=self.settings.google_api_key)
         extra_system, prompt = wire.to_transcript(messages)
         preamble = "\n\n".join(s for s in [system or "", *extra_system] if s)
+        text = (preamble + "\n\n" if preamble else "") + prompt
+        contents: list = [text]
+        for url in wire.images(messages):
+            mime, data = wire.data_url(url)
+            from google.genai import types  # lazy, as above
+
+            contents.append(types.Part.from_bytes(data=base64.b64decode(data),
+                                                        mime_type=mime))
         resp = client.models.generate_content(
-            model=model, contents=(preamble + "\n\n" if preamble else "") + prompt
+            model=model, contents=contents if len(contents) > 1 else text
         )
         um = getattr(resp, "usage_metadata", None)
         tin = getattr(um, "prompt_token_count", 0) or 0
@@ -720,6 +723,20 @@ def estimate_tokens(text: str) -> int:
     """~4 chars/token rule of thumb. Used for offline visibility and for bounding the
     chat working set (DESIGN.md §8 context discipline)."""
     return max(1, len(text) // 4)
+
+
+#: What a picture is held at: the most a 1540 px image costs on Mistral (about 3,025
+#: tokens, docs.mistral.ai vision page); Claude and Gemini charge less for one that size.
+IMAGE_TOKENS = 3100
+
+
+def prompt_tokens(system: str | None, messages: list[dict], tools: list[dict] | None) -> int:
+    """What a call's prompt is held at before its real count is known."""
+    text_only, pictures = wire.without_images(messages)
+    prompt = (system or "") + json.dumps(text_only, default=str)
+    if tools:
+        prompt += json.dumps(tools, default=str)
+    return reserve_tokens(prompt) + pictures * IMAGE_TOKENS
 
 
 def reserve_tokens(text: str) -> int:

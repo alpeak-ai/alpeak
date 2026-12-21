@@ -6,6 +6,8 @@ import { addDays, focusLabel, fmtDay, isoDay, nextSession, relDay, scheme } from
 import { errMsg } from '../lib/sessionOps'
 import { webHref } from '../lib/links'
 import { creditLine } from '../lib/integrations'
+import { useFeature } from '../lib/features'
+import { shrinkPhoto } from '../lib/photo'
 import { Markdown } from './ui/Markdown'
 import { Icon } from './ui/Icon'
 import { ChangeList, eventName, eventWhen, openAwaySheet, weekChanges } from './EventCards'
@@ -27,6 +29,9 @@ export interface Msg {
   at?: string
   role: 'user' | 'assistant'
   text: string
+  /** The photo they sent with it, shown in this tab only: the server reads it once and
+   *  keeps only what it read (app/coach/photo_log.py). */
+  photo?: string
   /** The plan change the coach made with this reply (saved already: no Apply step), shown
    *  as a card with Undo. */
   planDiff?: AdaptPreview
@@ -128,6 +133,10 @@ export function Coach({ active = true }: { active?: boolean }) {
   const [resuming, setResuming] = useState(() => readPendingSetup() !== null)
   const resumed = useRef(false)
   const [input, setInputState] = useState(readDraft)
+  // A photo of their workout to send with the message (switch "photo_log", lib/photo.ts).
+  const [photo, setPhoto] = useState<string | null>(null)
+  const photoOn = useFeature('photo_log')
+  const photoInput = useRef<HTMLInputElement>(null)
   const setInput = useCallback((text: string) => { setInputState(text); keepDraft(text) }, [])
   const [busy, setBusy] = useState(false)
   // What the wait is for: a typed message (the coach model works on it), a tap, a build.
@@ -268,15 +277,27 @@ export function Coach({ active = true }: { active?: boolean }) {
   /** Send a typed message; the coach's answer, or null when it didn't get one. */
   async function send(override?: string): Promise<ChatResponse | null> {
     const text = (override ?? input).trim()
-    if (!text || busy || paused) return null
+    const sending = override === undefined ? photo : null
+    if ((!text && !sending) || busy || paused) return null
     setInput('')
+    setPhoto(null)
     if (taRef.current) taRef.current.style.height = ''
     setBusy(true)
-    setWaiting('message')
-    setMessages((m) => [...m, { role: 'user', text, at: new Date().toISOString() }])
+    setWaiting(sending ? 'photo' : 'message')
+    const shown = text
+    setMessages((m) => [...m, { role: 'user', text, photo: sending ?? undefined, at: new Date().toISOString() }])
     try {
-      const res = await chat(text, convo)
+      const res = await chat(text, convo, undefined, sending ?? undefined)
+      // Their message comes back as stored, with what was read on the photo: it takes the
+      // place of the one sent, and keeps the photo.
+      if (sending && res.messages?.length) setMessages((m) => m.filter((x) => x.photo !== sending))
       landed(res, text)
+      if (sending) {
+        setMessages((m) => {
+          const k = m.map((x) => x.role === 'user').lastIndexOf(true)
+          return k < 0 ? m : m.map((x, j) => (j === k ? { ...x, photo: sending } : x))
+        })
+      }
       void reloadStatus()
       // "On it": the coach may be writing their weeks in the background now.
       watchWeek()
@@ -292,8 +313,9 @@ export function Coach({ active = true }: { active?: boolean }) {
         if (e instanceof BudgetReachedError) { setBudgetHit(true); setBudgetMsg(e.detail.message ?? '') }
         void reloadStatus()
         // The coach is paused: the text goes back in the box, for when it's back.
-        setMessages((m) => (m.length && m[m.length - 1].role === 'user' && m[m.length - 1].text === text ? m.slice(0, -1) : m))
+        setMessages((m) => (m.length && m[m.length - 1].role === 'user' && m[m.length - 1].text === shown ? m.slice(0, -1) : m))
         setInput(text)
+        setPhoto(sending)
         return null
       }
       // Not sent (no connection, the server failed): it stays in the thread, marked, with
@@ -302,8 +324,10 @@ export function Coach({ active = true }: { active?: boolean }) {
       if (!(e instanceof TypeError)) toast(errMsg(e), 'error')
       // Ask the server again: in reach, nothing pauses; out of reach, it shows as offline.
       void reloadStatus()
+      // A photo that didn't go goes back above the box, to send again.
+      if (sending) setPhoto(sending)
       setMessages((m) => {
-        const k = m.map((x) => x.role === 'user' && x.text === text && !x.id).lastIndexOf(true)
+        const k = m.map((x) => x.role === 'user' && x.text === shown && !x.id).lastIndexOf(true)
         return k < 0 ? m : m.map((x, j) => (j === k ? { ...x, failed: true } : x))
       })
       return null
@@ -606,7 +630,10 @@ export function Coach({ active = true }: { active?: boolean }) {
                     {!(i === recapAt && recap) && <PastRecap text={m.text.split(RECAP_MARK)[1] ?? ''} />}
                   </>
                 : <Markdown text={m.text} />
-              : <p>{m.text}</p>}
+              : <>
+                  {m.photo && <img className="msg-photo" src={m.photo} alt={t`Your photo`} />}
+                  {m.text && <p>{m.text}</p>}
+                </>}
             {i === recapAt && recap && !finishing && (
               <RecapCard
                 recap={recap}
@@ -731,7 +758,27 @@ export function Coach({ active = true }: { active?: boolean }) {
             ))}
           </div>
         )}
-        <div className="composer">
+        {photo && (
+          <div className="composer-photo" data-testid="photo-to-send">
+            <img src={photo} alt={t`Photo to send`} />
+            <button className="icon-btn" onClick={() => setPhoto(null)} aria-label={t`Remove photo`}><Icon name="close" size={16} /></button>
+          </div>
+        )}
+        <div className={`composer${photoOn && !onboarding ? ' with-photo' : ''}`}>
+          {photoOn && !onboarding && (
+            <>
+              <button className="icon-btn composer-photo-btn" onClick={() => photoInput.current?.click()} disabled={busy || paused} aria-label={t`Add a photo of your workout`}>
+                <Icon name="camera" />
+              </button>
+              <input ref={photoInput} type="file" accept="image/*" hidden data-testid="photo-input"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0]
+                  e.target.value = ''
+                  if (!file) return
+                  try { setPhoto(await shrinkPhoto(file)) } catch { toast(t`That photo couldn't be opened.`, 'error') }
+                }} />
+            </>
+          )}
           <textarea
             ref={taRef}
             value={input}
@@ -758,7 +805,7 @@ export function Coach({ active = true }: { active?: boolean }) {
               }
             }}
           />
-          <button className="icon-btn accent composer-send" onClick={() => void send()} disabled={busy || !input.trim() || paused} aria-label={t`Send`}
+          <button className="icon-btn accent composer-send" onClick={() => void send()} disabled={busy || (!input.trim() && !photo) || paused} aria-label={t`Send`}
             // Tapping send keeps the keyboard up, as messaging apps do.
             onPointerDown={(e) => { if (coarse) e.preventDefault() }}>
             <Icon name="send" />
@@ -921,12 +968,13 @@ function RecapCard({ recap, busy, onItem, onEdit, onBuild }: {
   )
 }
 
-type Waiting = 'message' | 'tap' | 'build' | 'week' | null
+type Waiting = 'message' | 'photo' | 'tap' | 'build' | 'week' | null
 
 /** Staged lines for a wait the server says nothing about yet (and for taps, which never
  *  call the model): each holds until the next one's time, in ms from the start. */
 const STAGED: Record<Exclude<Waiting, null>, [number, MessageDescriptor][]> = {
   message: [[0, msg`Reading your message`], [2500, msg`Thinking it over`], [7000, msg`Putting your answer together`]],
+  photo: [[0, msg`Reading your photo`], [4000, msg`Thinking it over`], [9000, msg`Putting your answer together`]],
   tap: [[1200, msg`Noting that`]],
   build: [[0, msg`Building your plan`], [3000, msg`Picking exercises that fit you`], [7000, msg`Setting up your first week`]],
   week: [[0, msg`Reworking your weeks`]],
@@ -964,7 +1012,7 @@ export function useCoachStatus(waiting: Waiting): { line: string | null; draft: 
     let drafting = false
     const tick = window.setInterval(() => setElapsed(Date.now() - start), 500)
     const poll = async () => {
-      while (!stop && waiting === 'message') {
+      while (!stop && (waiting === 'message' || waiting === 'photo')) {
         await new Promise((r) => window.setTimeout(r, drafting ? DRAFT_POLL_MS : PROGRESS_POLL_MS))
         if (stop) break
         try {

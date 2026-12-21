@@ -19,6 +19,7 @@ class Feature(str, Enum):
     plan_generation = "plan_generation"
     adaptation = "adaptation"
     week_writing = "week_writing"
+    photo_reading = "photo_reading"
     crystallization = "crystallization"
     summarization = "summarization"
     embedding = "embedding"

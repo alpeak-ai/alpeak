@@ -202,12 +202,13 @@ export class PlanConflictError extends Error {
 }
 
 /** POST /chat. `onboarding`: a tap on an onboarding question or the recap card, applied
- *  without a model (works with no key); `message` is then the chip's label. */
-export async function chat(message: string, conversationId: string | null, onboarding?: OnboardingInput): Promise<ChatResponse> {
+ *  without a model (works with no key); `message` is then the chip's label. `photo`: a
+ *  photo of their workout (lib/photo.ts), read once on the server and joined to the message. */
+export async function chat(message: string, conversationId: string | null, onboarding?: OnboardingInput, photo?: string): Promise<ChatResponse> {
   const res = await apiFetch(`${API_URL}/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message, conversation_id: conversationId, onboarding: onboarding ?? null }),
+    body: JSON.stringify({ message, conversation_id: conversationId, onboarding: onboarding ?? null, photo: photo ?? null }),
   })
   if (res.status === 409 || res.status === 429) {
     const body = await res.json().catch(() => null)

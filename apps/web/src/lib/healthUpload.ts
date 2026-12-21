@@ -62,10 +62,15 @@ export function localDay(at: string | Date): string {
   return localIso(at).slice(0, 10)
 }
 
+/** The app's own id in the phone's health store: workouts it saved there itself (switch
+ *  health_save) are already logged in Alpeak, so they never come back in as new ones. */
+export const OWN_APP_ID = 'ai.alpeak.app'
+
 export function toWorkouts(workouts: StoreWorkout[]): UploadWorkout[] {
   const out: UploadWorkout[] = []
   const seen = new Set<string>()
   for (const w of workouts) {
+    if (w.sourceId === OWN_APP_ID) continue
     // A record without the store's own id can't be told apart from its next upload.
     const id = w.platformId || `${w.sourceId ?? 'store'}:${w.startDate}`
     if (seen.has(id) || !w.startDate) continue

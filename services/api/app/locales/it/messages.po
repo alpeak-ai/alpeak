@@ -3622,6 +3622,14 @@ msgstr "Promemoria del mattino"
 msgid "On a workout day, a morning notification naming today's workout, and a line on Today from last night's sleep and recovery. Off with Questions from your coach."
 msgstr "Nei giorni di allenamento, una notifica al mattino con l’allenamento del giorno e una riga in “Oggi” sul sonno e il recupero della notte. Si spegne con “Domande dal tuo coach”."
 
+#: app/features.py
+msgid "Save workouts to Apple Health"
+msgstr "Salva gli allenamenti in Salute"
+
+#: app/features.py
+msgid "Workouts done live in Alpeak are saved to Apple Health or Health Connect on their phone, so they show up and count there too. Part of a membership."
+msgstr "Gli allenamenti fatti dal vivo in Alpeak vengono salvati in Salute o Connessione Salute sul loro telefono, così compaiono e contano anche lì. Incluso nell’abbonamento."
+
 #: app/i18n.py
 msgctxt "list"
 msgid "{items} and {last}"

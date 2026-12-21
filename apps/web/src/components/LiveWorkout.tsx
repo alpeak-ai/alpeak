@@ -5,6 +5,8 @@ import { useStore } from '../store'
 import type { ActualEntry, Plan, Prescription, Session, SkipReason } from '../types'
 import { countUse, doneInsteadOptions, getHowTo, moreAfter, sessionBests } from '../api'
 import { localIso } from '../lib/healthUpload'
+import { phoneStore } from '../health'
+import { saveLiveWorkout } from '../healthSave'
 import { SKIP_REASONS, skipReasonLabel, useAfterSkips } from '../lib/skips'
 import type { ExerciseHowTo } from '../types'
 import { afterWorkout, allSessions, isOpen, fmtWork, focusLabel, isTimed, lastActual, lastLoadFor, liftCue } from '../lib/plan'
@@ -539,8 +541,11 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
       const lead = r !== 'queued' ? leadLift() : null
       const fresh = lead ? await reloadPlan() : null
       const next = lead && fresh ? nextWeight(fresh, session, lead.exercise_id) : null
-      toast(r === 'queued' ? t`Saved offline, will sync`
-        : next != null && lead ? t`Workout logged. Next ${lead.display_name}: ${formatNumber(next)} kg.` : t`Workout logged`)
+      // Saved to the phone's health app too, when they turned that on (part of a membership).
+      const inHealth = r !== 'queued' && await saveLiveWorkout(startedAt, endedAt ?? Date.now())
+      const logged = r === 'queued' ? t`Saved offline, will sync`
+        : next != null && lead ? t`Workout logged. Next ${lead.display_name}: ${formatNumber(next)} kg.` : t`Workout logged`
+      toast(inHealth ? `${logged} ${phoneStore() === 'health_connect' ? t`Saved to Health Connect too.` : t`Saved to Apple Health too.`}` : logged)
       onClose()
       if (r !== 'queued') afterWorkoutSaved(entries.map((e) => e.rpe))
       void refreshPending()

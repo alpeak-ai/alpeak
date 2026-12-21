@@ -3791,6 +3791,11 @@ msgstr "None of your exercises use weights."
 msgid "None sent yet."
 msgstr "None sent yet."
 
+#. placeholder {0}: provider.name
+#: src/components/Integrations.tsx
+msgid "Not allowed. You can allow it in {0}."
+msgstr "Not allowed. You can allow it in {0}."
+
 #: src/components/Integrations.tsx
 msgid "Not connected"
 msgstr "Not connected"
@@ -4653,6 +4658,10 @@ msgstr "Save note"
 msgid "Save workout"
 msgstr "Save workout"
 
+#: src/components/Integrations.tsx
+msgid "Save your Alpeak workouts here"
+msgstr "Save your Alpeak workouts here"
+
 #: src/components/GuestSetup.tsx
 msgid "Save your plan"
 msgstr "Save your plan"
@@ -4668,6 +4677,14 @@ msgstr "Saved"
 #: src/components/SessionSheets.tsx
 msgid "Saved offline, will sync"
 msgstr "Saved offline, will sync"
+
+#: src/components/LiveWorkout.tsx
+msgid "Saved to Apple Health too."
+msgstr "Saved to Apple Health too."
+
+#: src/components/LiveWorkout.tsx
+msgid "Saved to Health Connect too."
+msgstr "Saved to Health Connect too."
 
 #: src/components/You.tsx
 msgid "Saved. Rework your programme around it?"
@@ -6396,6 +6413,11 @@ msgstr "workouts"
 msgid "Workouts"
 msgstr "Workouts"
 
+#. placeholder {0}: provider.name
+#: src/components/Integrations.tsx
+msgid "Workouts are no longer saved to {0}"
+msgstr "Workouts are no longer saved to {0}"
+
 #: src/components/AdminInsights.tsx
 msgid "Workouts done (7 / 30 days)"
 msgstr "Workouts done (7 / 30 days)"
@@ -6773,6 +6795,11 @@ msgstr "Your workouts show {0}"
 #: src/components/CalendarLink.tsx
 msgid "Your workouts show up in your calendar, and follow when the coach moves them."
 msgstr "Your workouts show up in your calendar, and follow when the coach moves them."
+
+#. placeholder {0}: provider.name
+#: src/components/Integrations.tsx
+msgid "Your workouts will be saved to {0}"
+msgstr "Your workouts will be saved to {0}"
 
 #: src/components/Integrations.tsx
 msgid "Your workouts, sleep and heart rate from Garmin come in by themselves, so the coach plans around how you really train and recover."

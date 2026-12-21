@@ -2,7 +2,7 @@
  *  (src/lib/healthUpload.ts), and which providers each device shows. Pure functions, run
  *  in the test process: the phone's own reading needs a phone. */
 import { expect, test } from '@playwright/test'
-import { buildUpload, localIso, sleepByDay } from '../src/lib/healthUpload'
+import { OWN_APP_ID, buildUpload, localIso, sleepByDay } from '../src/lib/healthUpload'
 import { forThisDevice } from '../src/lib/devices'
 import type { Integration, Integrations } from '../src/types'
 
@@ -21,6 +21,12 @@ test('a workout keeps the phone\'s local time and its store id', () => {
     id: 'hc-1', start: '2026-11-26T18:00:00+01:00', end: '2026-11-26T18:50:00+01:00',
     sport: 'strengthTraining', calories: 302, origin: 'com.garmin.android.apps.connectmobile',
   }])
+})
+
+test('a workout Alpeak saved to the store itself never comes back as a new one', () => {
+  const at = { workoutType: 'traditionalStrengthTraining', startDate: '2026-11-26T17:00:00Z', endDate: '2026-11-26T17:45:00Z' }
+  const up = buildUpload([{ ...at, sourceId: OWN_APP_ID, platformId: 'hk-own' }, { ...at, sourceId: 'com.apple.health', platformId: 'hk-watch' }], [], [], [])
+  expect(up.workouts.map((w) => w.id)).toEqual(['hk-watch'])
 })
 
 test('a night counts its sleep stages on the morning it ends, once per night', () => {

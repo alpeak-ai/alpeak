@@ -2,6 +2,8 @@ import { intlLocale } from '../i18n'
 import { useEffect, useState } from 'react'
 import { connectPhoneStore, disconnectIntegration, garminConnect, getActivities, setAutoSync, API_URL } from '../api'
 import { askToRead, openStoreSettings, phoneStore, storeAvailable } from '../health'
+import { savingOn, setSaving } from '../healthSave'
+import { useFeature } from '../lib/features'
 import { isNative } from '../native'
 import { capabilityLine, syncFailureReason } from '../lib/integrations'
 import { errMsg } from '../lib/sessionOps'
@@ -235,6 +237,9 @@ function ConnectedSheet({ provider, locked = false, onMembership, onClose, onBac
   const [confirm, setConfirm] = useState(false)
   const [busy, setBusy] = useState(false)
   const [auto, setAuto] = useState(provider.auto_sync !== false)
+  /** Workouts done live in Alpeak saved to this phone's health app (switch health_save). */
+  const canSave = useFeature('health_save') && provider.connect_method === 'phone_app' && phoneStore() === provider.id && !locked
+  const [saving, setSavingOn] = useState(savingOn)
   const syncing = syncJob?.state === 'running'
   const failed = provider.state === 'needs_attention'
   // The last few workouts it brought in: what "Synced" actually means.
@@ -296,6 +301,23 @@ function ConnectedSheet({ provider, locked = false, onMembership, onClose, onBac
                   const on = e.target.checked
                   setAuto(on)
                   try { setIntegrations(await setAutoSync(provider.id, on)) } catch (err) { setAuto(!on); toast(errMsg(err), 'error') }
+                }} />
+            </dd>
+          </div>
+        )}
+        {canSave && (
+          <div>
+            <dt><label htmlFor="health-save"><Trans>Save your Alpeak workouts here</Trans></label></dt>
+            <dd>
+              <input id="health-save" type="checkbox" role="switch" checked={saving}
+                onChange={async (e) => {
+                  const want = e.target.checked
+                  try {
+                    const on = await setSaving(want)
+                    setSavingOn(on)
+                    if (want && !on) toast(t`Not allowed. You can allow it in ${provider.name}.`, 'error')
+                    else toast(on ? t`Your workouts will be saved to ${provider.name}` : t`Workouts are no longer saved to ${provider.name}`)
+                  } catch (err) { toast(errMsg(err), 'error') }
                 }} />
             </dd>
           </div>

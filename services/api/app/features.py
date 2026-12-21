@@ -80,6 +80,12 @@ FEATURES: tuple[Feature, ...] = (
         i18n.N_("On a workout day, a morning notification naming today's workout, and a line on Today from last night's sleep and recovery. Off with Questions from your coach."),
         default="admins",
     ),
+    Feature(
+        "health_save",
+        i18n.N_("Save workouts to Apple Health"),
+        i18n.N_("Workouts done live in Alpeak are saved to Apple Health or Health Connect on their phone, so they show up and count there too. Part of a membership."),
+        default="admins",
+    ),
 )
 
 

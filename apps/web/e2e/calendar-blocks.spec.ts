@@ -48,3 +48,11 @@ test('our own workouts, the past and beyond three weeks are left out', () => {
     { start: '2026-12-16T09:00:00', end: '2026-12-16T10:00:00', kind: 'busy', all_day: false },
   ])
 })
+
+test('calendars left out in Settings send nothing', () => {
+  const blocks = toBlocks([
+    ev('Dentist', at(15, 18), at(15, 19), { calendarId: '1' }),
+    ev('Family dinner', at(16, 18), at(16, 21), { calendarId: '7' }),
+  ], NOW, new Set(['7']))
+  expect(blocks.map((b) => b.start.slice(0, 10))).toEqual(['2026-12-15'])
+})

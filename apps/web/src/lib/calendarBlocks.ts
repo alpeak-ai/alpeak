@@ -27,6 +27,7 @@ export interface PhoneEvent {
   startDate: number
   endDate: number
   isAllDay?: boolean
+  calendarId?: string
   calendarName?: string
 }
 
@@ -80,13 +81,15 @@ function local(ms: number): string {
 }
 
 /** The blocks to send, from `now` to three weeks ahead, earliest first. */
-export function toBlocks(events: PhoneEvent[], now: Date = new Date()): CalendarBlock[] {
+/** `skip`: ids of the phone's calendars the person left out (Settings › Plan around my calendar). */
+export function toBlocks(events: PhoneEvent[], now: Date = new Date(), skip: ReadonlySet<string> = new Set()): CalendarBlock[] {
   const from = now.getTime()
   const until = from + DAYS_AHEAD * 24 * 3600 * 1000
   const out: CalendarBlock[] = []
   for (const e of events) {
     if (!(e.endDate > e.startDate) || e.endDate < from || e.startDate > until) continue
     if (OWN_CALENDARS.test(e.calendarName ?? '') || OWN_TITLE.test(e.title ?? '')) continue
+    if (e.calendarId && skip.has(e.calendarId)) continue
     const allDay = !!e.isAllDay
     const kind = kindOf(e.title ?? '', allDay)
     if (kind === null) continue

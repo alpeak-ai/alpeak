@@ -3879,6 +3879,10 @@ msgstr "Non stai bene da {0}"
 msgid "Off sick today"
 msgstr "Oggi non stai bene"
 
+#: src/components/CalendarAsk.tsx
+msgid "Off. Your coach doesn't look at your calendar."
+msgstr "Disattivato. Il tuo coach non guarda il tuo calendario."
+
 #: src/components/Coach.tsx
 msgid "Offline. Coach unavailable."
 msgstr "Offline. Coach non disponibile."
@@ -5805,6 +5809,10 @@ msgstr "Usa il codice"
 msgid "Use ft / lb"
 msgstr "Usa ft / lb"
 
+#: src/components/CalendarAsk.tsx
+msgid "Use these calendars"
+msgstr "Usa questi calendari"
+
 #: src/components/Admin.tsx
 msgid "Use whole numbers, 0 or more"
 msgstr "Usa numeri interi, 0 o più"
@@ -6425,6 +6433,10 @@ msgstr "Il tuo account è in pausa"
 #: src/components/SetupFlow.tsx
 msgid "Your body"
 msgstr "Il tuo corpo"
+
+#: src/components/CalendarAsk.tsx
+msgid "Your calendar"
+msgstr "Il tuo calendario"
 
 #: src/components/Consent.tsx
 msgid "Your choices"

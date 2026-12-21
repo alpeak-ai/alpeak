@@ -157,19 +157,27 @@ def test_every_line_has_its_french():
 # ------------------------------------------------------------------ good days
 
 def _good_day_plan(cont, done: int = 6):
-    """A plan three weeks in, its first `done` workouts done, and the good-day switch on."""
+    """The current plan, `done` workouts already done in an earlier one, and the good-day
+    switch on."""
     features.set_everyone(cont.repo, recovery_ease.GOOD_DAYS, "on")
-    plan = _plan(cont, days_ago=21)
-    past = [s.id for s in sorted(plan.all_sessions(), key=lambda s: s.date)
-            if s.date < clock.today()][:done]
-    assert len(past) == done
+    earlier = _plan(cont, days_ago=60)
 
     def _done(p):
-        for s in p.all_sessions():
-            if s.id in past:
-                s.status = SessionStatus.done
+        for s in sorted(p.all_sessions(), key=lambda s: s.date)[:done]:
+            s.status = SessionStatus.done
 
-    return plan_service.update_plan(cont.repo, plan.id, _done)
+    plan_service.update_plan(cont.repo, earlier.id, _done)
+    return _plan(cont)
+
+
+def _normal_workout_day(plan):
+    """The next planned workout outside a lighter week (where nothing is pushed), and its day:
+    whatever weekday the tests run on, the next one may open the lighter week."""
+    lighter = {s.id for b in plan.blocks for w in b.weeks if w.is_deload for s in w.sessions}
+    s = next(s for s in sorted(plan.all_sessions(), key=lambda s: s.date)
+             if s.date >= clock.today() and s.status == SessionStatus.planned
+             and s.prescriptions and s.id not in lighter)
+    return s, s.date
 
 
 def _good_night(cont, day: date) -> None:
@@ -180,7 +188,7 @@ def _good_night(cont, day: date) -> None:
 def test_a_good_day_makes_today_a_little_harder_once_and_undo_puts_it_back(client):  # noqa: F811
     cont = get_container()
     plan = _good_day_plan(cont)
-    s, day = _workout_day(plan)
+    s, day = _normal_workout_day(plan)
     before = {p.id: (p.sets, p.intensity_value) for p in s.prescriptions}
     _good_night(cont, day)
 
@@ -208,7 +216,7 @@ def test_a_good_day_makes_today_a_little_harder_once_and_undo_puts_it_back(clien
 def test_a_rough_check_in_after_a_good_day_push_still_eases_it(client):  # noqa: F811
     cont = get_container()
     plan = _good_day_plan(cont)
-    _s, day = _workout_day(plan)
+    _s, day = _normal_workout_day(plan)
     _good_night(cont, day)
     assert recovery_ease.adjust_from_data(cont, U, today=day) is not None
     user = cont.repo.get_user_model(U)
@@ -219,7 +227,7 @@ def test_a_rough_check_in_after_a_good_day_push_still_eases_it(client):  # noqa:
 def test_no_push_in_the_first_workouts(client):  # noqa: F811
     cont = get_container()
     plan = _good_day_plan(cont, done=5)  # one workout short of the rule's minimum
-    _s, day = _workout_day(plan)
+    _s, day = _normal_workout_day(plan)
     _good_night(cont, day)
     assert recovery_ease.adjust_from_data(cont, U, today=day) is None
 
@@ -227,7 +235,7 @@ def test_no_push_in_the_first_workouts(client):  # noqa: F811
 def test_a_good_night_alone_is_not_enough_and_the_switch_off_changes_nothing(client):  # noqa: F811
     cont = get_container()
     plan = _good_day_plan(cont)
-    s, day = _workout_day(plan)
+    s, day = _normal_workout_day(plan)
     _health(cont, day, "sleep_hours", 8.2)
     assert recovery_ease.adjust_from_data(cont, U, today=day) is None
     _health(cont, day, "body_battery", 85, source="garmin")
@@ -239,7 +247,7 @@ def test_a_good_night_alone_is_not_enough_and_the_switch_off_changes_nothing(cli
 def test_no_push_while_sick_in_a_lighter_week_or_after_a_rough_check_in(client):  # noqa: F811
     cont = get_container()
     plan = _good_day_plan(cont)
-    s, day = _workout_day(plan)
+    s, day = _normal_workout_day(plan)
     _good_night(cont, day)
 
     # A rough check-in first: it eases the workout, and the data never pushes it back.
@@ -249,7 +257,7 @@ def test_no_push_while_sick_in_a_lighter_week_or_after_a_rough_check_in(client):
     assert recovery_ease.adjust_from_data(cont, U, today=day) is None
 
     plan = _good_day_plan(cont)
-    s, day = _workout_day(plan)
+    s, day = _normal_workout_day(plan)
     _good_night(cont, day)
 
     def _sick(p):
@@ -272,7 +280,7 @@ def test_no_push_while_sick_in_a_lighter_week_or_after_a_rough_check_in(client):
 def test_a_good_day_never_runs_past_the_time_they_have(client):  # noqa: F811
     cont = get_container()
     plan = _good_day_plan(cont)
-    s, day = _workout_day(plan)
+    s, day = _normal_workout_day(plan)
     user = cont.repo.get_user_model(U)
     # The workout already fills their time, up to the minutes a workout may run over.
     user.session_minutes = s.estimated_minutes - session_length.GRACE_MINUTES

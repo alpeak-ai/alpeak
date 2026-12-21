@@ -418,7 +418,7 @@ TOOLS: list[ToolSpec] = [
         "reps. The server screens every exercise for the athlete, fills numbers you leave "
         "out and validates the whole plan; a change that passes is saved to the plan when "
         "you reply (no confirm step; the athlete can undo it). When `dropped` or "
-        "`new_issues` say what didn't pass, adjust and propose again. Put the whole change "
+        "`blocked_why` say what didn't pass, adjust and propose again. Put the whole change "
         "in one call: a later call this turn replaces it. Never "
         "invent ids. `rationale` is the card's one line of why, to the athlete as 'you', in "
         "their terms (\"You prefer dumbbells, so the barbell lifts become dumbbell ones.\"): "
@@ -1104,7 +1104,7 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
         # Nothing passes: the model looks for another way; the athlete never sees this card.
         out["blocked_why"] = plan_fix.blocked_words(result.new_issues or [])
         out["note"] = (
-            "This change fails the plan checks as asked (new_issues), and the app found no "
+            "This change fails the plan checks as asked (`blocked_why`), and the app found no "
             "version that passes, so the athlete will NOT see this card. Find another way "
             "that still gives them what they want (another day, also moving the next "
             "workout, fewer sets, a different exercise) and call propose_plan_change again. "
@@ -1277,15 +1277,17 @@ def _state_advisories(diff, plan: Plan, catalog: ExerciseCatalog,
 def for_model(name: str, out: dict) -> dict:
     """What the model reads back from a tool call. A proposal's full ops (every
     prescription of every reshaped session) would blow the tool-result budget and cut off
-    `dropped` / `new_issues`, the parts the model needs to correct itself, so it gets the
+    `dropped` / `blocked_why`, the parts the model needs to correct itself, so it gets the
     change in plain lines instead; the card still gets the full ops."""
     if name != "propose_plan_change" or not out.get("ok"):
         return out
     from app.coach import session_length
 
     slim = {k: v for k, v in out.items()
+            # The checks' own words stay out: the model reads them in plain words
+            # (`blocked_why`, `adjusted`), so the athlete never does.
             if k not in ("ops", "plan_id", "version", "loop", "session_length", "over_time",
-                         "summary")}
+                         "summary", "new_issues", "refused_as_asked")}
     slim.update(session_length.for_model(out.get("session_length") or [],
                                          out.get("over_time") or []))
     lines = []
@@ -1305,16 +1307,8 @@ def for_model(name: str, out: dict) -> dict:
         slim["card_shows"] = summary
         slim["reply_length"] = (
             "The card shows what changes, in which workouts and the time, and lists every "
-            "workout. Reply in one or two short sentences: why, then, if it runs over, ask "
-            "if the longer workouts are OK. Don't list days, exercises or minutes per workout."
-        )
-        if over := out.get("over_time"):
-            longest = max(over, key=lambda e: e["minutes"])
-            slim["over_time"] = (
-                f"RUNS OVER TIME: up to about {longest['minutes']} min, over the athlete's usual "
-                f"{longest['window_minutes']}. Say so in one sentence with that number (never say "
-                "it fits) and ask if they're OK with the longer workouts."
-            )
+            "workout. Reply in one or two short sentences: why. Don't list days, exercises "
+            "or minutes per workout.")
     return slim
 
 

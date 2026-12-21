@@ -295,7 +295,7 @@ class TestLiveChatSpine:
         preference is kept as a declared trait."""
         from datetime import timedelta
 
-        from app.coach import reply_guard, tools
+        from app.coach import tools
         from app.coach.orchestrator import _latest_plan
         from app.coach.planner import generate_plan
         from app.container import get_container
@@ -337,9 +337,8 @@ class TestLiveChatSpine:
             "like 8-10 mins"
         )})
         assert r.status_code == 200, r.text
-        body = r.json()
-        if body["plan_diff"] is None:
-            assert not reply_guard.claims_change(body["reply"]), body["reply"]
+        # A change is a card (the reading nudges the model for one): the reply's words
+        # are judged by the evals, not scanned here.
         traits = {t.key: t for t in cont.repo.list_traits(SINGLE_USER_ID)}
         assert traits["preferred_equipment"].value == ["dumbbell", "machine"]
 

@@ -260,7 +260,8 @@ def test_an_unsafe_reshape_comes_back_as_a_version_that_works(scenario):
     fed = json.dumps(tools.for_model("propose_plan_change", out), default=str)
     assert len(fed) < TOOL_RESULT_MAX_CHARS
     back = json.loads(fed)
-    assert back["refused_as_asked"] and back["adjusted"] and back["changes"] and "ops" not in back
+    assert back["adjusted"] and back["changes"] and "ops" not in back
+    assert "refused_as_asked" not in back and "new_issues" not in back  # plain words only
     assert s.plan(plan["id"])["version"] == plan["version"]
 
 

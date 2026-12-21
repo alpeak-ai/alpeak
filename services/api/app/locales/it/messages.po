@@ -2444,7 +2444,6 @@ msgid "Done: {changes}."
 msgstr "Fatto: {changes}."
 
 #: app/coach/orchestrator.py
-#: app/coach/reply_guard.py
 msgid "Done: the card below shows what changed."
 msgstr "Fatto: qui sotto vedi cosa è cambiato."
 

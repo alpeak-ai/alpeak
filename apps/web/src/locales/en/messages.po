@@ -5065,6 +5065,7 @@ msgstr "Sport or activity"
 
 #: src/components/LiveWorkout.tsx
 #: src/components/ProfileCards.tsx
+#: src/lib/watchLink.ts
 msgid "Start"
 msgstr "Start"
 
@@ -6294,6 +6295,7 @@ msgid "Workout details"
 msgstr "Workout details"
 
 #: src/components/LiveWorkout.tsx
+#: src/lib/watchLink.ts
 msgid "Workout done"
 msgstr "Workout done"
 

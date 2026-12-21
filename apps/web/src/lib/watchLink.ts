@@ -79,7 +79,7 @@ function labels() {
     k: 'l',
     rest: t`Rest`, go: t`Go`, menu: [t`Resume`, t`How to`, t`Skip set`, t`Skip exercise`, t`Finish`],
     save: t`Save workout`, keep: t`Keep going`, saved: t`Workout logged`,
-    ready: t`Get ready`, warm: t`Warm-up`,
+    ready: t`Get ready`, warm: t`Warm-up`, done: t`Workout done`, open: t`Start`,
   }
 }
 

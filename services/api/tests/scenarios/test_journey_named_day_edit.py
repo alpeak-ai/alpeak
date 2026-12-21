@@ -45,7 +45,7 @@ def _ctx(s: Scenario, message: str):
         repo=c.repo, catalog=c.catalog, memory=c.memory, user_id=SINGLE_USER_ID,
         conversation_id="main",
         plan_provider=lambda: _latest_plan(c.repo, SINGLE_USER_ID),
-        athlete_words=message, message=message,
+        message=message,
     )
 
 

@@ -181,14 +181,14 @@ def test_an_injury_the_athlete_says_is_better_can_be_cleared(scenario):
     assert any(lr.key == "knee" and lr.status.value == "active"
                for lr in repo.list_learnings(SINGLE_USER_ID))
 
-    out = s.coach_tool("clear_limitation", {"region": "knee"}, message="my knee is fine now")
+    fine = {"region": "knee", "said": "my knee is fine now"}
+    out = s.coach_tool("clear_limitation", fine, message="my knee is fine now")
     assert out["ok"] and out["cleared"] == ["knee"], out
     assert repo.get_user_model(SINGLE_USER_ID).injuries == []
     assert not any(lr.key == "knee" and lr.status.value == "active"
                    for lr in repo.list_learnings(SINGLE_USER_ID))
     assert s.coach_tool("find_exercises", {"pattern": "squat"})["exercises"]
-    assert not s.coach_tool("clear_limitation", {"region": "knee"},
-                            message="my knee is fine now")["ok"]
+    assert not s.coach_tool("clear_limitation", fine, message="my knee is fine now")["ok"]
 
 
 @pytest.mark.parametrize("said", [
@@ -202,12 +202,12 @@ def test_a_pain_report_never_clears_that_limitation(scenario, said):
     s: Scenario = scenario("steady_intermediate")
     s.declare_intake(injuries=["knee"])
     s.build_plan()
-    out = s.coach_tool("clear_limitation", {"region": "knee"}, message=said)
+    out = s.coach_tool("clear_limitation", {"region": "knee", "said": said}, message=said)
     assert not out["ok"] and "stays protected" in out["detail"], out
     assert s.container.repo.get_user_model(SINGLE_USER_ID).injuries == ["knee"]
     # Pain somewhere else, or the knee is fine: clearing works.
-    assert s.coach_tool("clear_limitation", {"region": "knee"},
-                        message="my knee doesn't hurt any more")["ok"]
+    fine = "my knee doesn't hurt any more"
+    assert s.coach_tool("clear_limitation", {"region": "knee", "said": fine}, message=fine)["ok"]
 
 
 def test_a_rough_check_in_lightens_todays_workout_and_undo_puts_it_back(scenario):

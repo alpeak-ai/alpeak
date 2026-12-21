@@ -50,6 +50,7 @@ class TailorChange(BaseModel):
         description="one short line for the athlete saying what this change does, e.g. "
         "'Added a 3-round core finisher' (no ids, no app words)")
     op: adaptation.ShortLoopOp
+    asked_for: list[str] = Field(default_factory=list, description=adaptation.ASKED_FOR_HELP)
 
 
 class TailorReply(BaseModel):
@@ -116,7 +117,7 @@ def tailor(
     if not words.strip() and not notes:
         return Tailored(plan)
 
-    ctx = context(repo, catalog, memory, user, conversation_id, plan.id, words)
+    ctx = context(repo, catalog, memory, user, conversation_id, plan.id)
     seen = chat_tools.for_model("get_plan", chat_tools.execute_tool("get_plan", {}, ctx))
     prompt = (
         f"Today is {clock.today().strftime('%A')} {clock.today().isoformat()}.\n\n"
@@ -153,15 +154,13 @@ def tailor(
 
 
 def context(repo: Repository, catalog: ExerciseCatalog, memory, user: UserModel,
-            conversation_id: str, plan_id: str, athlete_words: str = ""):
+            conversation_id: str, plan_id: str):
     """The tool context the pass proposes through (the plan is re-read on each call)."""
     ctx = chat_tools.ToolContext(
         repo=repo, catalog=catalog, memory=memory, user_id=user.user_id,
         conversation_id=conversation_id,
         plan_provider=lambda: repo.get_plan(plan_id),
     )
-    # An exercise two capability rungs up passes only when the athlete named it.
-    ctx.athlete_words = athlete_words
     return ctx
 
 
@@ -192,9 +191,9 @@ def apply_changes(ctx, repo: Repository, catalog: ExerciseCatalog, user: UserMod
     return out
 
 
-def _propose(ctx, ops: list[dict], rationale: str) -> dict:
-    return chat_tools.execute_tool("propose_plan_change",
-                                   {"ops": ops, "rationale": rationale}, ctx)
+def _propose(ctx, ops: list[dict], change: TailorChange) -> dict:
+    return chat_tools.execute_tool("propose_plan_change", {
+        "ops": ops, "rationale": change.why, "asked_for": change.asked_for}, ctx)
 
 
 def _making_room(proposed: dict, op: adaptation.ShortLoopOp) -> tuple[dict, str] | None:
@@ -222,7 +221,7 @@ def _apply_one(ctx, repo: Repository, catalog: ExerciseCatalog, user: UserModel,
     from app.coach import plan_service
 
     ops = [change.op.model_dump(exclude_none=True)]
-    proposed = _propose(ctx, ops, change.why)
+    proposed = _propose(ctx, ops, change)
     if not (proposed.get("ok") and proposed.get("ops") and proposed.get("applicable")):
         logger.info("tailoring change dropped: %s", proposed.get("rejected_reason")
                     or proposed.get("dropped") or proposed.get("detail"))
@@ -234,7 +233,7 @@ def _apply_one(ctx, repo: Repository, catalog: ExerciseCatalog, user: UserModel,
         # a longer workout is said and theirs to keep).
         room = _making_room(proposed, change.op)
         if room is not None:
-            proposed = _propose(ctx, [*ops, room[0]], change.why)
+            proposed = _propose(ctx, [*ops, room[0]], change)
             made_room = room[1]
         if room is None or not (proposed.get("ok") and proposed.get("applicable")) \
                 or proposed.get("over_time"):

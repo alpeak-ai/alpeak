@@ -33,7 +33,7 @@ def _upper_body_ask(s: Scenario, plan: dict, more: int = 1) -> dict:
         "rationale": "To give the athlete more upper-body work, one more set on chest "
                      "and shoulders in every workout.",
         "ops": ops,
-    }, athlete_words="I want more emphasis on upper body")
+    }, message="I want more emphasis on upper body")
 
 
 def test_a_change_to_every_workout_leads_with_a_short_summary(scenario):

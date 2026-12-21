@@ -250,9 +250,6 @@ class UserModel(Base):
     # review M3): "minor" stops coaching, "medical" / "pregnancy" pause the plan until
     # cleared, "eating" / "self_harm" / "distress" stay in the coach's prompt for a while.
     safety_flags: dict[str, str] = Field(default_factory=dict)
-    # What the coach was told to ask the athlete before acting (key -> ISO time asked;
-    # app/coach/tools.py): only their next plain "yes" answers it.
-    awaiting_confirmation: dict[str, str] = Field(default_factory=dict)
     # What the athlete said that shapes training but has no field (app/coach/coach_notes.py).
     coach_notes: list[CoachNote] = Field(default_factory=list)
     updated_at: datetime = Field(default_factory=utcnow)

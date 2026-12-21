@@ -117,7 +117,7 @@ def test_only_first_person_statements_count(message):
 
 
 # ------------------------------------------------------------------ the rule
-def _screen(experience="intermediate", caps=None, push="moderate", asked=""):
+def _screen(experience="intermediate", caps=None, push="moderate", asked=()):
     user = UserModel(user_id=SINGLE_USER_ID, experience_level=experience,
                      equipment=["barbell", "dumbbell", "machine", "cable", "body only"])
     inputs = PlanningInputs(capabilities=caps or {}, coaching_push=push)
@@ -134,18 +134,18 @@ def test_one_rung_up_is_a_flagged_stretch_two_needs_asking_three_never():
     assert "stretch" in (s.stretch_note(ex("chin_up")) or "")
     assert "only if they ask" in (s.why_not(ex("pull_up")) or "")
     assert "too far" in (s.why_not(ex("one_arm_chin_up")) or "")
-    asked = _screen(caps=BAND, asked="Can I do pull-ups instead?")
+    asked = _screen(caps=BAND, asked=["pull-ups"])
     assert asked.why_not(ex("pull_up")) is None
     assert "asked" in (asked.stretch_note(ex("pull_up")) or "")
     # Asking doesn't make a one-arm chin-up sensible for someone on a band.
     assert asked.why_not(ex("one_arm_chin_up")) is not None
-    assert "too far" in (_screen(caps=BAND, asked="one arm chin up please").why_not(
+    assert "too far" in (_screen(caps=BAND, asked=["one arm chin up"]).why_not(
         ex("one_arm_chin_up")) or "")
 
 
 def test_push_low_holds_back_stretches_unless_asked():
     assert "hold back" in (_screen(caps=BAND, push="low").why_not(ex("chin_up")) or "")
-    assert _screen(caps=BAND, push="low", asked="chin ups?").why_not(ex("chin_up")) is None
+    assert _screen(caps=BAND, push="low", asked=["chin ups"]).why_not(ex("chin_up")) is None
 
 
 def test_no_history_uses_the_experience_entry_rung():

@@ -65,9 +65,9 @@ def test_what_the_athlete_writes_is_never_logged(scenario, log_lines: list[str])
     assert r.status_code == 422
     # The model's tool calls, a good one and two it got wrong, on the athlete's words.
     s.coach_tool("record_exercise_preference",
-                 {"avoid": ["Barbell Back Squat"], "reason": words}, athlete_words=words)
-    s.coach_tool("record_exercise_preference", {"avoid": words}, athlete_words=words)
-    s.coach_tool("propose_plan_change", {"ops": [{"op": words}]}, athlete_words=words)
+                 {"avoid": ["Barbell Back Squat"], "reason": words}, message=words)
+    s.coach_tool("record_exercise_preference", {"avoid": words}, message=words)
+    s.coach_tool("propose_plan_change", {"ops": [{"op": words}]}, message=words)
     # Chat with no model behind it is refused, with the message in hand.
     s.client.post("/chat", json={"message": words})
 

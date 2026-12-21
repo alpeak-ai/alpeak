@@ -561,6 +561,11 @@ class ShortLoopOp(BaseModel):
     rationale: str = ""
 
 
+#: Exercises the athlete asked for by name: a level rule or plan check on them is theirs.
+ASKED_FOR_HELP = ("exercises the athlete asked for by name (or gave the dose for), as you put "
+                  "them in the ops: a level rule or plan check on them is their call")
+
+
 class ShortLoopProposal(BaseModel):
     """The model's structured reply. `is_edit` lets the model say 'this wasn't an edit'
     (e.g. 'no that's it', 'thanks') so we acknowledge instead of changing the plan."""
@@ -571,6 +576,7 @@ class ShortLoopProposal(BaseModel):
     )
     ops: list[ShortLoopOp] = Field(default_factory=list)
     reply: str = Field(default="", description="a short, warm coach reply to the user")
+    asked_for: list[str] = Field(default_factory=list, description=ASKED_FOR_HELP)
     health_concern: str | None = Field(
         default=None,
         description=f"a health red flag in the message: {red_flags.MODEL_KINDS}; null "
@@ -709,7 +715,7 @@ def _resolve_short_loop(
     replaceable: set[str] | None = None,
     replaced: set[str] | None = None,
     state=None,
-    asked: str = "",
+    asked: list[str] | tuple[str, ...] = (),
 ) -> PlanDiff:
     """Dispose: turn the model's proposed ops into a typed, validated `PlanDiff`. We trust only
     ids present in the context and screen every exercise the model picks for the athlete
@@ -1399,7 +1405,7 @@ def propose_short_loop(
         raise HealthConcernError(proposal.health_concern)
     diff = _resolve_short_loop(
         plan, catalog, proposal, context, injuries=injuries, equipment=equipment,
-        user=user, inputs=inputs, asked=message,
+        user=user, inputs=inputs, asked=proposal.asked_for,
     )
     # Carry the model's conversational reply even when it decided nothing needed changing.
     if not diff.ops and proposal.reply:

@@ -193,7 +193,7 @@ def test_a_hold_stops_every_plan_change(scenario):
         f"/plans/{plan_id}/sessions/{session['id']}/reschedule",
         json={"date": (clock.today() + timedelta(days=9)).isoformat()}))
     assert held(s.client.post("/weights", json={"lifts": []}))
-    out = s.coach_tool("propose_plan_change", {"ops": []}, athlete_words="make it harder")
+    out = s.coach_tool("propose_plan_change", {"ops": []}, message="make it harder")
     assert not out["ok"] and out["paused"], out
     # Reading stays open, and so does saying what happened.
     assert s.client.get(f"/plans/{plan_id}").status_code == 200

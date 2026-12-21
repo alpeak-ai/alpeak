@@ -1203,6 +1203,7 @@ export const NO_FIGURE: Record<string, string> = {
   shoulder_rolls: 'a small roll of the shoulders, too small to see',
   hip_circles: 'the hips circle towards the viewer, side and front views cannot show it',
   open_book: 'a twist, side and front views cannot show it',
+  medicine_ball_full_twist: 'a twist, side and front views cannot show it',
   seated_trunk_turns: 'a twist, side and front views cannot show it',
   thread_the_needle: 'a twist, side and front views cannot show it',
   lying_spinal_twist: 'a twist, side and front views cannot show it',

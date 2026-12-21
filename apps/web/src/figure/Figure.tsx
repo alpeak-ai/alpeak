@@ -162,6 +162,8 @@ function HeldProp({ prop: p, body }: { prop: Prop; body: Body }) {
       return <g><circle className="fig-prop" cx={x} cy={y + 9} r={7.5} /><circle className="fig-prop-line" cx={x} cy={y + 1} r={4} strokeWidth={2.5} /></g>
     case 'barbell':
       return <circle className="fig-plate" cx={x} cy={y} r={13} />
+    case 'ball':
+      return <circle className="fig-prop" cx={x} cy={y} r={12} />
     case 'handle':
       return <rect className="fig-prop" x={x - 2.5} y={y - 8} width={5} height={16} rx={2} />
     case 'cable':

@@ -43,6 +43,9 @@ export interface Pose {
   hip: Pt
   /** Hips to neck. */
   torso: number
+  /** How much of the torso's length shows (1 = all; a little more for shoulders lifted in a
+   *  shrug). */
+  torsoS?: number
   /** Neck to head; defaults to the torso's angle. */
   head?: number
   /** N = near side (drawn in front), F = far side (drawn behind, lighter). */
@@ -137,7 +140,7 @@ function limb(base: Pt, l: Limb, l1: number, l2: number): { mid: Pt; end: Pt; sh
 
 /** Joint positions for one pose. `short` is how far any reaching limb falls short. */
 export function solve(p: Pose, view: 'side' | 'front' = 'side'): { body: Body; short: number } {
-  const neck = add(p.hip, p.torso, LEN.torso)
+  const neck = add(p.hip, p.torso, LEN.torso * (p.torsoS ?? 1))
   const head = add(neck, p.head ?? p.torso, LEN.neck + LEN.head)
   // Front view: hips and shoulders sit side by side, square to the torso.
   const side = (pt: Pt, half: number, s: 1 | -1): Pt => (view === 'front' ? add(pt, p.torso + 90 * s, half) : pt)
@@ -180,6 +183,7 @@ export function mix(a: Pose, b: Pose, t: number): Pose {
   return {
     hip: lerpPt(a.hip, b.hip, t),
     torso: lerp(a.torso, b.torso, t),
+    ...(a.torsoS !== undefined || b.torsoS !== undefined ? { torsoS: lerp(a.torsoS ?? 1, b.torsoS ?? 1, t) } : {}),
     head: lerp(a.head ?? a.torso, b.head ?? b.torso, t),
     legN: lerpLimb(a.legN, b.legN, t),
     legF: lerpLimb(a.legF, b.legF, t),

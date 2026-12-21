@@ -64,6 +64,7 @@ const rel = (torso: number, upper: number, fore: number): Limb => A(torso + uppe
 interface Spec {
   hip: Pt
   torso: number
+  torsoS?: number
   head?: number
   legs?: Limb
   legN?: Limb
@@ -82,7 +83,7 @@ function P(s: Spec): Pose {
     return l
   }
   return {
-    hip: s.hip, torso: s.torso, head: s.head,
+    hip: s.hip, torso: s.torso, head: s.head, ...(s.torsoS !== undefined ? { torsoS: s.torsoS } : {}),
     legN: pick(s.legN, s.legs), legF: pick(s.legF, s.legs),
     armN: pick(s.armN, s.arms), armF: pick(s.armF, s.arms),
     footN: s.footN ?? s.foot, footF: s.footF ?? s.foot,
@@ -1206,6 +1207,51 @@ export const NO_FIGURE: Record<string, string> = {
   thread_the_needle: 'a twist, side and front views cannot show it',
   lying_spinal_twist: 'a twist, side and front views cannot show it',
   standing_forward_fold: 'folded in half with the arms hanging, a stick figure reads as a fall',
+  dumbbell_flyes: 'a fly lying down: the arms open out to the sides, which a side view cannot show',
+  incline_dumbbell_flyes: 'a fly lying down: the arms open out to the sides, which a side view cannot show',
+  incline_dumbbell_flyes_with_a_twist: 'a fly lying down: the arms open out to the sides, which a side view cannot show',
+  decline_dumbbell_flyes: 'a fly lying down: the arms open out to the sides, which a side view cannot show',
+  one_arm_flat_bench_dumbbell_flye: 'a fly lying down: the arms open out to the sides, which a side view cannot show',
+  flat_bench_cable_flyes: 'a fly lying down: the arms open out to the sides, which a side view cannot show',
+  incline_cable_flye: 'a fly lying down: the arms open out to the sides, which a side view cannot show',
+  around_the_worlds: 'the arms sweep out to the sides lying down, which a side view cannot show',
+  reverse_flyes: 'bent over, the arms lift out to the sides, which neither a side nor a front view can show',
+  reverse_flyes_with_external_rotation: 'bent over, the arms lift out to the sides, which neither a side nor a front view can show',
+  bent_over_dumbbell_rear_delt_raise_with_head_on_bench: 'bent over, the arms lift out to the sides, which neither a side nor a front view can show',
+  seated_bent_over_rear_delt_raise: 'bent over, the arms lift out to the sides, which neither a side nor a front view can show',
+  dumbbell_lying_rear_lateral_raise: 'bent over, the arms lift out to the sides, which neither a side nor a front view can show',
+  lying_rear_delt_raise: 'bent over, the arms lift out to the sides, which neither a side nor a front view can show',
+  bent_over_low_pulley_side_lateral: 'bent over, the arms lift out to the sides, which neither a side nor a front view can show',
+  cable_russian_twists: 'a twist, side and front views cannot show it',
+  plate_twist: 'a twist, side and front views cannot show it',
+  seated_barbell_twist: 'a twist, side and front views cannot show it',
+  landmine_180_s: 'a twist, side and front views cannot show it',
+  car_drivers: 'a twist, side and front views cannot show it',
+  spell_caster: 'a twist, side and front views cannot show it',
+  pallof_press_with_rotation: 'a twist, side and front views cannot show it',
+  band_pull_apart: 'the arms open from straight in front, toward the viewer, which neither a side nor a front view can show',
+  back_flyes_with_bands: 'the arms open from straight in front, toward the viewer, which neither a side nor a front view can show',
+  cable_rear_delt_fly: 'the arms open from straight in front, toward the viewer, which neither a side nor a front view can show',
+  sled_reverse_flye: 'the arms open from straight in front, toward the viewer, which neither a side nor a front view can show',
+  reverse_machine_flyes: 'the arms open from straight in front, toward the viewer, which neither a side nor a front view can show',
+  cable_wrist_curl: 'only the wrist moves, the figure has no hands',
+  finger_curls: 'only the wrist moves, the figure has no hands',
+  palms_down_dumbbell_wrist_curl_over_a_bench: 'only the wrist moves, the figure has no hands',
+  palms_down_wrist_curl_over_a_bench: 'only the wrist moves, the figure has no hands',
+  palms_up_barbell_wrist_curl_over_a_bench: 'only the wrist moves, the figure has no hands',
+  palms_up_dumbbell_wrist_curl_over_a_bench: 'only the wrist moves, the figure has no hands',
+  seated_dumbbell_palms_down_wrist_curl: 'only the wrist moves, the figure has no hands',
+  seated_dumbbell_palms_up_wrist_curl: 'only the wrist moves, the figure has no hands',
+  seated_one_arm_dumbbell_palms_down_wrist_curl: 'only the wrist moves, the figure has no hands',
+  seated_one_arm_dumbbell_palms_up_wrist_curl: 'only the wrist moves, the figure has no hands',
+  seated_palm_up_barbell_wrist_curl: 'only the wrist moves, the figure has no hands',
+  seated_palms_down_barbell_wrist_curl: 'only the wrist moves, the figure has no hands',
+  seated_two_arm_palms_up_low_pulley_wrist_curl: 'only the wrist moves, the figure has no hands',
+  standing_palms_up_barbell_behind_the_back_wrist_curl: 'only the wrist moves, the figure has no hands',
+  wrist_roller: 'only the wrist moves, the figure has no hands',
+  wrist_rotations_with_straight_bar: 'only the wrist moves, the figure has no hands',
+  dumbbell_lying_pronation: 'the forearm turns on itself, nothing visible moves',
+  dumbbell_lying_supination: 'the forearm turns on itself, nothing visible moves',
 }
 
 /** Shared with variants.ts, which builds the rest of the catalog from these. */

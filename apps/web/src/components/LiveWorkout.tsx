@@ -251,14 +251,9 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
     && lastLoadFor(plan, x.display_name, session.date) == null
   const ctx = useRef<Omit<LiveCtx, 'now'>>({ list, warmSteps, lighterSets: {}, isGuess })
   ctx.current = { list, warmSteps, lighterSets: session.lighter_sets ?? {}, isGuess }
-  /** Each change to the workout gets a new number: a watch press made on an older screen is dropped. */
-  const version = useRef({ live, v: 0 })
-  if (version.current.live !== live) version.current = { live, v: version.current.v + 1 }
-  const watch = useMemo(() => watchView(live, ctx.current, version.current.v, weightStep), [live, list]) // eslint-disable-line react-hooks/exhaustive-deps
   /** One named action on the workout, at the time of the tap. */
   const run = <K extends LiveAction>(k: K, ...a: ArgsOf<K>) =>
     setLive((st) => apply(st, { ...ctx.current, now: Date.now() }, k, ...a))
-  useWatchLink(watch, focusLabel(session.focus), run)
   /** The set just done, while its rest screen shows (for the questions about it). */
   /** Each exercise's how-to, fetched as its rest starts: the coach's one line in the rest. */
   const [tips, setTips] = useState<Record<string, ExerciseHowTo | null>>({})
@@ -282,6 +277,11 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
   /** The whole workout, open over the live screen: what's done, where they are, what's left. */
   const [overview, setOverview] = useState(false)
   const [figures, setFigures] = useState<Record<string, Movement> | null>(null)
+  /** Each change to the workout gets a new number: a watch press made on an older screen is dropped. */
+  const version = useRef({ live, v: 0 })
+  if (version.current.live !== live) version.current = { live, v: version.current.v + 1 }
+  const watch = useMemo(() => watchView(live, ctx.current, version.current.v, weightStep, tips), [live, list, tips]) // eslint-disable-line react-hooks/exhaustive-deps
+  useWatchLink(watch, focusLabel(session.focus), run, figures)
   /** A timed set's countdown, while it runs. */
   /** The ticks and tones already played (`<moment>:<seconds left>`), so each plays once. */
   const cued = useRef<Set<string>>(new Set())

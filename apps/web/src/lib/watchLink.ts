@@ -2,9 +2,10 @@ import { useEffect, useRef } from 'react'
 import { t } from '@lingui/core/macro'
 import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core'
 import { formatNumber } from '../i18n'
-import type { Prescription, SkipReason } from '../types'
+import type { ExerciseHowTo, Prescription, SkipReason } from '../types'
 import { fmtWork, isTimed } from './plan'
 import { SKIP_REASONS, skipReasonLabel } from './skips'
+import { loopLength, poseAt, solve, type Joint, type Movement, type Part } from '../figure/skeleton'
 import { closed, lighterNow, num, position, type ArgsOf, type LiveAction, type LiveCtx, type LiveState } from './liveWorkout'
 
 /** A watch that shows the live workout and sends its button presses back, so the workout can
@@ -41,8 +42,11 @@ export interface WatchView {
   /** A timed set's get-ready ends here. */
   go?: number
   name: string
-  /** For the stick figure (the watch draws it from the phone's movement data). */
+  /** For the stick figure (the watch draws it from the phone's movement data), with the
+   *  coach's one cue and where to feel it, once the phone has them. */
   ex?: string
+  cue?: string
+  feel?: string
   line?: string
   big?: string
   small?: string
@@ -83,7 +87,8 @@ function labels() {
   }
 }
 
-export function watchView(s: LiveState, c: Omit<LiveCtx, 'now'>, v: number, weightStepOf: (p: Prescription, kg: number) => number): WatchView {
+export function watchView(s: LiveState, c: Omit<LiveCtx, 'now'>, v: number, weightStepOf: (p: Prescription, kg: number) => number,
+  tips: Record<string, ExerciseHowTo | null> = {}): WatchView {
   const { cur, p, row } = position(s, { ...c, now: 0 })
   const all = c.list.reduce((n, x) => n + (s.sets[x.id] ?? []).length, 0)
   const doneN = c.list.reduce((n, x) => n + (s.sets[x.id] ?? []).filter(closed).length, 0)
@@ -96,6 +101,8 @@ export function watchView(s: LiveState, c: Omit<LiveCtx, 'now'>, v: number, weig
       nextLabel: t`Next`, next: up ? up.name : c.list[0]?.display_name }
   }
   if (!cur || !p || !row) return { ...base, scr: 'done', name: '' }
+  const tip = tips[p.exercise_id]
+  const how = { cue: tip?.cue ?? undefined, feel: tip?.feel ? t`Feel it in ${tip.feel}.` : undefined }
   const rows = s.sets[p.id] ?? []
   const kg = num(row.kg)
   const timed = isTimed(p)
@@ -115,7 +122,7 @@ export function watchView(s: LiveState, c: Omit<LiveCtx, 'now'>, v: number, weig
         : undefined
     const lastRow = just && s.after ? justRows[s.after.set] : undefined
     return {
-      ...base, scr: 'rest', name: p.display_name, ex: p.exercise_id, end: s.rest.until, tot: s.rest.total,
+      ...base, ...how, scr: 'rest', name: p.display_name, ex: p.exercise_id, end: s.rest.until, tot: s.rest.total,
       last: lastRow?.done ? what(lastRow) : undefined,
       fix: lastRow?.done && just && s.after && !isTimed(just) ? { pid: just.id, set: s.after.set, reps: num(lastRow.reps) ?? 0 } : undefined,
       nextLabel: just && just.id !== p.id ? t`Next exercise` : t`Next set`,
@@ -130,7 +137,7 @@ export function watchView(s: LiveState, c: Omit<LiveCtx, 'now'>, v: number, weig
     : undefined
   if (light) return { ...base, scr: 'lighter', name: p.display_name, ex: p.exercise_id, big: t`${formatNumber(light.kg)} kg × ${light.reps}` }
   return {
-    ...base, scr: timed && s.work ? 'work' : 'set', name: p.display_name, ex: p.exercise_id,
+    ...base, ...how, scr: timed && s.work ? 'work' : 'set', name: p.display_name, ex: p.exercise_id,
     line: t`Set ${cur.set + 1} of ${rows.length}`,
     big: timed ? fmtWork(num(row.reps) ?? 0) : kg != null && row.kg !== '' ? `${formatNumber(kg)} kg` : t`${row.reps} reps`,
     small: !timed && row.kg !== '' ? t`${row.reps} reps` : undefined,
@@ -140,25 +147,50 @@ export function watchView(s: LiveState, c: Omit<LiveCtx, 'now'>, v: number, weig
   }
 }
 
+/** The joints a figure message lists for each frame, in this order (x, y each). */
+const JOINTS: Joint[] = ['hip', 'neck', 'head', 'hipN', 'kneeN', 'ankleN', 'toeN', 'hipF', 'kneeF', 'ankleF', 'toeF',
+  'shoulderN', 'elbowN', 'handN', 'shoulderF', 'elbowF', 'handF']
+const MAX_FRAMES = 16
+
+/** An exercise's stick figure for the watch: the phone's own movement, played through once and
+ *  written down as joint positions at a few frames a second (the watch only draws lines). */
+export function figureMessage(ex: string, m: Movement) {
+  const total = loopLength(m)
+  const n = total > 0 ? Math.min(MAX_FRAMES, Math.max(2, Math.round(total * 6))) : 1
+  const view = m.view ?? 'side'
+  const frames = Array.from({ length: n }, (_, i) => {
+    const body = solve(poseAt(m, (i / n) * total), view).body
+    return JOINTS.flatMap((j) => [Math.round(body[j][0]), Math.round(body[j][1])])
+  })
+  const work: Part[] = m.work
+  return { k: 'f', ex, box: m.box ?? [0, 0, 260, 200], ms: total > 0 ? Math.round((total * 1000) / n) : 0, side: view === 'side', work, frames }
+}
+
 /** Keeps a watch in step with the live workout while the screen is open: sends each new
  *  state (one message at a time, the latest wins) and runs the presses that come back. */
-export function useWatchLink(view: WatchView, title: string, run: <K extends LiveAction>(k: K, ...a: ArgsOf<K>) => void) {
+export function useWatchLink(view: WatchView, title: string, run: <K extends LiveAction>(k: K, ...a: ArgsOf<K>) => void, figures: Record<string, Movement> | null) {
+  const figs = useRef(figures)
+  figs.current = figures
   const latest = useRef(view)
   latest.current = view
   const runRef = useRef(run)
   runRef.current = run
-  const link = useRef<{ busy: boolean; dirty: boolean; seen: Set<string>; push: () => void } | null>(null)
+  const link = useRef<{ busy: boolean; dirty: boolean; seen: Set<string>; sentFigs: Set<string>; push: () => void } | null>(null)
 
   useEffect(() => {
     if (!Capacitor.isPluginAvailable('WatchLink')) return
     let live = true
-    const st = { busy: false, dirty: false, seen: new Set<string>(), push: () => {} }
+    const st = { busy: false, dirty: false, seen: new Set<string>(), sentFigs: new Set<string>(), push: () => {} }
     const send = (m: unknown) => WatchLink.send({ message: JSON.stringify(m) }).catch(() => {})
     st.push = () => {
       if (st.busy) { st.dirty = true; return }
       st.busy = true
-      st.dirty = false
-      void send(latest.current).finally(() => {
+      // The exercise on screen (or next, in a rest) gets its figure first, once per connection.
+      const ex = latest.current.ex
+      const fig = ex && !st.sentFigs.has(ex) ? figs.current?.[ex] : undefined
+      if (ex && fig) st.sentFigs.add(ex)
+      st.dirty = !!fig
+      void send(fig && ex ? figureMessage(ex, fig) : latest.current).finally(() => {
         st.busy = false
         if (live && st.dirty) st.push()
       })
@@ -168,7 +200,7 @@ export function useWatchLink(view: WatchView, title: string, run: <K extends Liv
     void WatchLink.addListener('message', ({ message }) => {
       let m: Partial<Omit<WatchPress, 'k'>> & { k?: string }
       try { m = JSON.parse(message) } catch { return }
-      if (m.k === 'hello') { void send(labels()); st.push(); return }
+      if (m.k === 'hello') { st.sentFigs.clear(); void send(labels()); st.push(); return }
       if (m.k !== 'a' || !m.id || !m.a || st.seen.has(m.id) || !FROM_WATCH.has(m.a)) return
       st.seen.add(m.id)
       if (MOVES.has(m.a) && m.v !== latest.current.v) return
@@ -183,5 +215,5 @@ export function useWatchLink(view: WatchView, title: string, run: <K extends Liv
     }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => { link.current?.push() }, [view.v])
+  useEffect(() => { link.current?.push() }, [view, figures])
 }

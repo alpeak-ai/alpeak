@@ -2109,6 +2109,7 @@ msgstr "Feedback"
 
 #. placeholder {0}: tip.feel
 #: src/components/LiveWorkout.tsx
+#: src/lib/watchLink.ts
 msgid "Feel it in {0}."
 msgstr "Feel it in {0}."
 

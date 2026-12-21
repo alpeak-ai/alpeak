@@ -33,6 +33,7 @@ export function eventMeta(e: PlannedEvent): string {
 /** "Training with no equipment" / "Training with dumbbells". */
 function awayMeta(equipment: string[]): string {
   const has = new Set(equipment)
+  if (has.has('barbell')) return t`Training at a gym`
   if (has.has('bench') && has.has('dumbbell')) return t`Training at a hotel gym`
   if (has.has('dumbbell')) return t`Training with dumbbells`
   if (has.has('bands')) return t`Training with resistance bands`
@@ -312,14 +313,15 @@ export function EventSheet({ onClose, onSave, busy, initial }: {
 }
 
 /** A planned event in the Plan list, between the sessions. */
-export function EventRow({ e, onOpen }: { e: PlannedEvent; onOpen: () => void }) {
+/** `sameDay`: the workout under it is on that one day, so the day isn't said twice. */
+export function EventRow({ e, onOpen, sameDay = false }: { e: PlannedEvent; onOpen: () => void; sameDay?: boolean }) {
   return (
     <div className={`srow event${e.unavailable ? ' away' : ''}`}>
       <button className="srow-main" onClick={onOpen}>
-        <span className="srow-date">
+        <span className="srow-date">{!sameDay && <>
           <span className="dow">{fmtDay(e.date, { weekday: 'short' })}</span>
           <span className="dnum num">{fmtDay(e.date, { day: 'numeric' })}</span>
-        </span>
+        </>}</span>
         <span className="srow-body">
           <span className="srow-title">{eventName(e)}{e.series && <span className="pill"><Trans>Weekly</Trans></span>}</span>
           <span className="srow-sub">{e.end_date && e.end_date > e.date ? `${eventWhen(e)} · ` : ''}{eventMeta(e)}{/* A long list (a sport counted as whole-body) says nothing: left off. */}{!e.unavailable && e.muscles.length && e.muscles.length <= 3 ? ` · ${e.muscles.map(muscleName).join(', ')}` : ''}</span>

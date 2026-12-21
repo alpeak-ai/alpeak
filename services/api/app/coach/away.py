@@ -259,6 +259,8 @@ def kit_words(equipment: list[str]) -> str:
     have = set(equipment)
     if have == {BODY_ONLY}:
         return i18n._("with no equipment")
+    if have == set(KITS["full_gym"]):
+        return i18n._("at a gym")
     if have == set(KITS["hotel_gym"]):
         return i18n._("at a hotel gym")
     if have == set(KITS["dumbbells"]):

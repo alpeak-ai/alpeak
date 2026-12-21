@@ -42,6 +42,7 @@ from app.models import (
     Plan,
     PlanDiff,
     PlannedEvent,
+    Prescription,
     Session,
     SessionStatus,
 )
@@ -58,7 +59,9 @@ MAX_WEEKS = 12
 KEEP_NOTES_DAYS = 60
 MAX_NOTES = 30
 
-Kit = Literal["nothing", "dumbbells", "bands", "kettlebell", "hotel_gym"]
+#: Kept equal to away.KITS (tests/test_week_writer_base.py): a kit the model can't name gets
+#: written as another one (a full gym came out as no equipment).
+Kit = Literal["nothing", "dumbbells", "bands", "kettlebell", "hotel_gym", "full_gym"]
 
 
 class WriterDay(BaseModel):
@@ -66,10 +69,11 @@ class WriterDay(BaseModel):
                       "stretch of them")
     until: str | None = Field(default=None, description="for a stretch of days of the same "
                               "kind: ISO date of its last day (included)")
-    kind: Literal["off", "equipment", "short", "sport"] = Field(
+    kind: Literal["off", "equipment", "short", "sport", "usual"] = Field(
         description="off: can't train that day; equipment: training with other equipment "
-        "than usual (away, at home); short: less time than usual for a workout; sport: "
-        "another sport or activity that day (climbing, a match, a long ride)")
+        "than usual (away, at home, a full gym); short: less time than usual for a workout; "
+        "sport: another sport or activity that day (climbing, a match, a long ride); usual: "
+        "a day inside a stretch that is back to normal (their usual equipment and time)")
     intensity: Literal["easy", "moderate", "hard"] = Field(
         default="moderate", description="for kind sport")
     minutes: int | None = Field(default=None, description="for kind sport, if said")
@@ -196,7 +200,11 @@ def write(repo: Repository, catalog: ExerciseCatalog, gateway, plan: Plan, said:
         last = min(through + timedelta(days=6 - through.weekday()),
                    first + timedelta(days=7 * MAX_WEEKS - 1))
     notes = _notes(plan, said, today, _legacy(plan, first, last, today))
+    plan = plan.model_copy(deep=True)
     pool = _pool(plan, first, last, today)
+    programme = _programme(plan, pool)
+    for sid, rx in programme.items():
+        pool[sid].base_prescriptions = rx
     ctx = days._context(repo, catalog, plan)
     calendar = calendar_lines(repo, plan, first, last, today)
     reviewed = not review
@@ -248,9 +256,9 @@ def write(repo: Repository, catalog: ExerciseCatalog, gateway, plan: Plan, said:
         p.events = [e for e in p.events
                     if e.series or not _inside(e, first, last)] + written
         for s in p.all_sessions():
-            if s.id in pool and s.base_date is None:
-                s.base_date = s.date
-                s.base_prescriptions = [q.model_copy(deep=True) for q in s.prescriptions]
+            if s.id in pool:
+                s.base_date = s.base_date or s.date
+                s.base_prescriptions = [q.model_copy(deep=True) for q in programme[s.id]]
         p.version += 1
         from app.models import utcnow
         p.updated_at = utcnow()
@@ -297,6 +305,40 @@ def _pool(plan: Plan, first: date, last: date, today: date) -> dict[str, Session
         if s.status in (SessionStatus.planned, SessionStatus.synced) or (
                 s.status == SessionStatus.skipped and s.base_date is not None):
             out[s.id] = s
+    return out
+
+
+def _programme(plan: Plan, pool: dict[str, Session]) -> dict[str, list[Prescription]]:
+    """Each workout's programme version (its exercises before any day changed them), which
+    the writer builds every day's version from:
+    * on a day with no other equipment and no time limit, what it holds now: only a change
+      to the programme itself (a swap, the plan following their likes, a coach edit,
+      progression) made it what it is, so nothing the writer didn't touch goes back to the
+      copy it kept from an earlier week;
+    * on a day the writer fitted before, the copy it kept then;
+    * on a day fitted before the writer (a trip saved by the day records), the version that
+      day record kept (`PlannedEvent.originals`): taking its current exercises would make
+      the trip's no-equipment version the programme for good."""
+    fitted: set[date] = set()
+    kept: dict[str, list[Prescription]] = {}
+    for e in plan.events:
+        if e.series or e.unavailable or (e.equipment is None and not e.max_minutes):
+            continue
+        for sid, rx in e.originals.items():
+            kept.setdefault(sid, rx)
+        d = e.date
+        while d <= (e.end_date or e.date):
+            fitted.add(d)
+            d += timedelta(days=1)
+    out: dict[str, list[Prescription]] = {}
+    for sid, s in pool.items():
+        if s.date in fitted and s.base_prescriptions is not None:
+            out[sid] = s.base_prescriptions
+        elif s.date in fitted and sid in kept:
+            out[sid] = kept[sid]
+        else:
+            out[sid] = s.prescriptions
+        out[sid] = [q.model_copy(deep=True) for q in out[sid]]
     return out
 
 
@@ -417,7 +459,8 @@ def _ask(gateway, plan: Plan, notes: list[DayNote], pool: dict[str, Session], fi
         "a workout included; one said from now (\"the next 3 days\", \"until Thursday\") "
         "starts today. Every day they named is in days, even one with no workout on it. A "
         "single day named inside a stretch is its own entry (the stretch keeps its other "
-        "days). A trip runs without a gap from the day they leave to the day they're back: "
+        "days); a day back to normal inside one (home that day, their own gym) is kind "
+        "usual. A trip runs without a gap from the day they leave to the day they're back: "
         "when they place it by a later stretch, the days between leaving and that stretch "
         "belong to the trip too. Travel days belong to the trip they start or end (same kind "
         "as the trip), not days off, unless they say they can't train that day. Resolve "
@@ -588,6 +631,8 @@ def _events(out: WriterOut, first: date, last: date, plan: Plan | None = None
             merged.append((d, d, x))
     out_events: list[PlannedEvent] = []
     for a, b, x in merged:
+        if x.kind == "usual":
+            continue
         if x.kind == "sport":
             if a in weekly:
                 continue

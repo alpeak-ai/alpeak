@@ -6,7 +6,7 @@ import { API_URL } from './env'
 import type { Locator } from '@playwright/test'
 import { expect, onboard, tab, test, type Page, skipLighter, startWorkout } from './fixtures'
 
-type Rx = { display_name: string; guess_kg?: number | null; start_kg?: number | null; work_seconds?: number | null; load_per?: string | null; superset_group?: string | null }
+type Rx = { display_name: string; rep_low?: number | null; sets?: number; guess_kg?: number | null; start_kg?: number | null; work_seconds?: number | null; load_per?: string | null; superset_group?: string | null }
 type PlanShape = { blocks: { weeks: { sessions: { date: string; prescriptions: Rx[] }[] }[] }[] }
 const sessionsOf = (plan: PlanShape) =>
   plan.blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions)).sort((a, b) => a.date.localeCompare(b.date))
@@ -580,4 +580,61 @@ test('a workout done without the live screen is asked how it felt, from Today', 
   await expect(page.getByRole('button', { name: 'How did it feel?' })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Edit log' })).toBeVisible()
   expect(await loggedFor(page, name)).toMatchObject({ rpe: 10 })
+})
+
+/** The workout's first exercise with a weight and at least `sets` sets, opened on screen. */
+async function weightedLift(page: Page, sets: number) {
+  const i = first.prescriptions.findIndex((p) => !p.work_seconds && (p.guess_kg ?? p.start_kg) != null && (p.sets ?? 0) >= sets && !p.superset_group)
+  test.skip(i < 0, `no weighted exercise with ${sets} sets in this workout`)
+  await startWorkout(page)
+  const live = page.getByTestId('live-workout')
+  await live.getByRole('group', { name: 'Exercises' }).getByRole('button').nth(i).click()
+  await skipLighter(page)
+  await expect(live.getByRole('heading', { level: 1 })).toHaveText(first.prescriptions[i].display_name)
+  return { live, rx: first.prescriptions[i] }
+}
+
+test('a weight that looks mistyped asks before it is logged; the athlete decides', async ({ page }) => {
+  const { live } = await weightedLift(page, 3)
+  const kg = live.getByRole('textbox', { name: /^kg/ })
+  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await nextSet(page)
+  const done = Number(await kg.inputValue())
+  // Ten times the set before: a slipped digit, asked about instead of logged.
+  await kg.fill(String(done * 10))
+  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  const ask = page.getByTestId('live-odd')
+  await expect(ask).toContainText(`${done * 10} kg instead of ${done} kg, is that right?`)
+  await expect(page.getByTestId('live-rest')).toHaveCount(0)
+  // "Change it": back to the box, nothing logged.
+  await ask.getByRole('button', { name: 'Change the weight' }).click()
+  await expect(ask).toHaveCount(0)
+  await expect(kg).toBeFocused()
+  await kg.fill(String(done))
+  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await expect(page.getByTestId('live-rest')).toBeVisible()
+  await nextSet(page)
+  // "Yes, that's right": they really went that heavy, so it is logged as typed.
+  await kg.fill(String(done * 10))
+  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await page.getByTestId('live-odd').getByRole('button', { name: `Yes, log ${done * 10} kg` }).click()
+  await expect(page.getByTestId('live-odd')).toHaveCount(0)
+  await expect(live.getByTestId('live-done-sets').or(page.getByTestId('live-rest')).or(page.getByTestId('live-summary')).first()).toBeVisible()
+})
+
+test('a set that falls short of the reps gets a longer rest, and says so', async ({ page }) => {
+  const { live, rx } = await weightedLift(page, 3)
+  test.skip(!rx.rep_low || rx.rep_low < 3, 'no rep target to fall short of')
+  // As planned: the usual rest, no line about it.
+  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  const rest = page.getByTestId('live-rest')
+  await expect(rest).toBeVisible()
+  await expect(rest).not.toContainText('more rest after a hard set')
+  await nextSet(page)
+  // Two reps short of the plan's lowest: more rest.
+  await repsBox(live).fill(String(rx.rep_low! - 2))
+  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await expect(rest.getByTestId('live-coach')).toHaveText('2 reps short of the plan, so 60 s more rest.')
+  // One hard set isn't the new target: the next set keeps the plan's reps.
+  await expect(rest.getByTestId('live-next')).not.toContainText(`× ${rx.rep_low! - 2}`)
 })

@@ -202,6 +202,14 @@ msgstr "{0} kg × {1}"
 msgid "{0} kg × {reps}"
 msgstr "{0} kg × {reps}"
 
+#. placeholder {0}: formatNumber(num(row.kg) ?? 0)
+#. placeholder {1}: formatNumber(num(s0.kg) ?? 0)
+#. placeholder {1}: formatNumber(was.kg ?? 0)
+#: src/components/LiveWorkout.tsx
+#: src/components/LogReview.tsx
+msgid "{0} kg instead of {1} kg, is that right?"
+msgstr "{0} kg au lieu de {1} kg, c’est bien ça ?"
+
 #. placeholder {0}: Math.round(s.seconds / 60)
 #. placeholder {0}: a.minutes
 #. placeholder {0}: s.seconds / 60
@@ -248,6 +256,14 @@ msgstr "{0} sur 5"
 #: src/lib/watchLink.ts
 msgid "{0} reps"
 msgstr "{0} répétitions"
+
+#. placeholder {0}: row.reps
+#. placeholder {1}: s0.reps
+#. placeholder {1}: was.reps ?? 0
+#: src/components/LiveWorkout.tsx
+#: src/components/LogReview.tsx
+msgid "{0} reps instead of {1}, is that right?"
+msgstr "{0} répétitions au lieu de {1}, c’est bien ça ?"
 
 #. placeholder {0}: s.seconds
 #: src/components/WarmUp.tsx
@@ -552,6 +568,10 @@ msgstr "{setCount} sur {0}"
 msgid "{sets, plural, one {# set} other {# sets}}"
 msgstr "{sets, plural, one {# série} other {# séries}}"
 
+#: src/components/LiveWorkout.tsx
+msgid "{short, plural, one {# rep short of the plan, so {added} s more rest.} other {# reps short of the plan, so {added} s more rest.}}"
+msgstr "{short, plural, one {# répétition de moins que prévu, alors {added} s de repos en plus.} other {# répétitions de moins que prévu, alors {added} s de repos en plus.}}"
+
 #: src/components/AdminVersions.tsx
 msgid "{stuck, plural, one {# person still on app {oldest}} other {# people still on app {oldest}}}"
 msgstr "{stuck, plural, one {# personne encore sur l’application {oldest}} other {# personnes encore sur l’application {oldest}}}"
@@ -698,6 +718,10 @@ msgstr "Une salle complète : tous les exercices sont possibles."
 #: src/components/WhySheet.tsx
 msgid "A hard limit the plan never crosses, whatever else changes."
 msgstr "Une limite stricte que ton entraînement ne franchit jamais, quoi qu’il arrive."
+
+#: src/components/LiveWorkout.tsx
+msgid "A heavy weight, so {added} s more rest."
+msgstr "Le poids était lourd, alors {added} s de repos en plus."
 
 #: src/components/SummitSheet.tsx
 msgid "A lighter week, so your body can catch up."
@@ -1350,6 +1374,16 @@ msgstr "Modifier ou résilier dans Google Play"
 msgid "Change or cancel in the App Store"
 msgstr "Modifier ou résilier dans l’App Store"
 
+#: src/components/LiveWorkout.tsx
+#: src/components/LogReview.tsx
+msgid "Change the reps"
+msgstr "Corriger les répétitions"
+
+#: src/components/LiveWorkout.tsx
+#: src/components/LogReview.tsx
+msgid "Change the weight"
+msgstr "Corriger le poids"
+
 #: src/components/SessionSheets.tsx
 msgid "Changed"
 msgstr "Modifiée"
@@ -1381,6 +1415,11 @@ msgstr "Vérifier à nouveau"
 #: src/components/Today.tsx
 msgid "Check in"
 msgstr "Faire le point"
+
+#: src/components/LiveWorkout.tsx
+#: src/components/LogReview.tsx
+msgid "Check the number"
+msgstr "Vérifier le chiffre"
 
 #: src/components/GuestSetup.tsx
 msgid "Check your connection and try again."
@@ -6406,6 +6445,16 @@ msgstr "Poignet"
 #: src/lib/traits.ts
 msgid "Yes"
 msgstr "Oui"
+
+#: src/components/LiveWorkout.tsx
+#: src/components/LogReview.tsx
+msgid "Yes, log {repsNow} reps"
+msgstr "Oui, noter {repsNow} répétitions"
+
+#: src/components/LiveWorkout.tsx
+#: src/components/LogReview.tsx
+msgid "Yes, log {weightNow} kg"
+msgstr "Oui, noter {weightNow} kg"
 
 #: src/components/SetupFlow.tsx
 msgid "Yes, something"

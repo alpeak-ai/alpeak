@@ -357,7 +357,7 @@ test('a set can be skipped: the next one is on screen, asking why once, and the 
   await startWorkout(page)
   const live = page.getByTestId('live-workout')
   const name = (await live.getByRole('heading', { level: 1 }).textContent())!
-  await live.getByRole('button', { name: 'Skip', exact: true }).click()
+  await live.getByRole('button', { name: 'Skip set', exact: true }).click()
   // Nothing was done, so no rest: straight to the next set.
   await expect(page.getByTestId('live-rest')).toHaveCount(0)
   await expect(live.getByText(/^Set 2 of/)).toBeVisible()

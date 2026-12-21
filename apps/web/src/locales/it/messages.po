@@ -1829,8 +1829,8 @@ msgid "Dismiss"
 msgstr "Chiudi"
 
 #: src/components/TakenSheet.tsx
-msgid "Do it later"
-msgstr "Più tardi"
+msgid "Do it at the end"
+msgstr "Farlo alla fine"
 
 #: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
@@ -2002,6 +2002,11 @@ msgstr "Attrezzatura"
 #: src/lib/skips.ts
 msgid "Equipment taken"
 msgstr "Attrezzo occupato"
+
+#: src/components/LiveWorkout.tsx
+#: src/components/TakenSheet.tsx
+msgid "Equipment taken?"
+msgstr "Attrezzo occupato?"
 
 #: src/components/ProfileCards.tsx
 msgid "Evening"
@@ -4862,7 +4867,6 @@ msgstr "Iscrizione {0}"
 msgid "Signing you in…"
 msgstr "Accesso in corso…"
 
-#: src/components/LiveWorkout.tsx
 #: src/components/ProfileCards.tsx
 #: src/components/Tour.tsx
 msgid "Skip"
@@ -4879,6 +4883,10 @@ msgstr "Salta esercizio"
 #: src/components/Welcome.tsx
 msgid "Skip for now"
 msgstr "Salta per ora"
+
+#: src/components/LiveWorkout.tsx
+msgid "Skip set"
+msgstr "Salta la serie"
 
 #: src/components/LiveWorkout.tsx
 msgid "Skip warm-up"
@@ -5231,11 +5239,6 @@ msgstr "La sincronizzazione con Garmin e le app di salute fa parte dell’abbona
 #: src/components/Integrations.tsx
 msgid "Syncing…"
 msgstr "Sincronizzazione…"
-
-#: src/components/LiveWorkout.tsx
-#: src/components/TakenSheet.tsx
-msgid "Taken?"
-msgstr "Occupato?"
 
 #: src/components/LiveWorkout.tsx
 msgid "Talk to your coach"

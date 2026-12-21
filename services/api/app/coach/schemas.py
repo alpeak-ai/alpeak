@@ -12,7 +12,7 @@ from app.coach.onboarding import Question as OnboardingQuestion
 from app.coach.onboarding import Recap as OnboardingRecap
 from app.coach.quick_replies import QuickReply
 from app.knowledge.chat_context import ChatCitation
-from app.models import ChatMessage, Plan, PlannedEvent, PlanningInputs, ProfileTrait, Session
+from app.models import ChatMessage, Plan, PlanningInputs, ProfileTrait, Session
 from app.models.structured_profile import StructuredProfile
 
 #: The longest message the coach takes (about 1,000 tokens):
@@ -298,10 +298,11 @@ class AdaptPreviewOut(BaseModel):
     # Version the preview was computed against; the client passes it back on apply so the
     # server can refuse (409) if a concurrent writer moved the plan in between.
     expected_version: int | None = None
-    # Planned events (DESIGN.md §9): the event this card is about and the weeks written
-    # around it, as one option (`ops` above = its ops).
+    # Weeks written around what the athlete said about their days (app/coach/week_writer.py):
+    # the day they're about, and each workout they change ({session_id, date, focus, lines,
+    # tag}), as the card lists them.
     event: dict | None = None
-    options: list[RescheduleOptionOut] = Field(default_factory=list)
+    changes: list[dict] = Field(default_factory=list)
     note: str | None = None
     # Sessions the change makes run past the athlete's usual workout length, with the
     # estimate the workout shows and what to drop to fit (app/coach/session_length.py).
@@ -316,21 +317,6 @@ class AdaptPreviewOut(BaseModel):
     #: The plan checks' issues the athlete heard about and went ahead with ("keep
     #: Wednesday anyway"): the save accepts these and nothing else. Server-side only.
     accepted: list[str] = Field(default_factory=list, exclude=True)
-
-
-class RescheduleOptionOut(BaseModel):
-    kind: str  # move | ease | skip | keep
-    label: str
-    summary: list[str] = Field(default_factory=list)
-    ops: list[dict] = Field(default_factory=list)
-    recommended: bool = False
-    score: dict = Field(default_factory=dict)
-    # What it does to each workout ({session_id, date, focus, lines, tag}), for the card
-    # shown after Apply.
-    changes: list[dict] = Field(default_factory=list)
-    # Plan-check warnings this way goes past because it follows what the athlete said:
-    # sent back with the apply (AdaptApplyRequest.accepted).
-    accepted: list[str] = Field(default_factory=list)
 
 
 MAX_APPLY_OPS = 80
@@ -348,7 +334,7 @@ class AdaptApplyRequest(BaseModel):
     rationale: str = Field(default="", max_length=2000)
     ops: list[dict] = Field(default_factory=list, max_length=MAX_APPLY_OPS)
     expected_version: int | None = None
-    # Plan-check warnings the card's way goes past (RescheduleOptionOut.accepted): the
+    # Plan-check warnings the card's way goes past (AdaptPreviewOut.accepted): the
     # athlete's own plan, their call (AGENTS.md rule 12).
     accepted: list[Annotated[str, Field(max_length=400)]] = Field(
         default_factory=list, max_length=40)
@@ -547,14 +533,10 @@ class PlannedEventIn(BaseModel):
 
 
 class PlannedEventOut(BaseModel):
-    """The plan with the event on it, and the card of ways to fit the week around it."""
+    """The plan as it is now: the week writer takes the event in the background and the
+    coach posts the week it wrote in the chat when it's done (app/coach/week_jobs.py)."""
 
     plan: Plan
-    added: list[PlannedEvent] = Field(default_factory=list)
-    preview: AdaptPreviewOut
-    #: The week writer took it, in the background: the coach posts the week it wrote in
-    #: the chat when it's done (app/coach/week_jobs.py).
-    queued: bool = False
 
 
 class RescheduleRequest(BaseModel):

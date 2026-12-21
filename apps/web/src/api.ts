@@ -448,7 +448,6 @@ export async function adaptApply(
       scope: preview.scope,
       rationale: preview.rationale,
       ops: preview.ops,
-      accepted: preview.accepted ?? [],
       expected_version: expectedVersion ?? preview.expected_version ?? null,
     }),
   })
@@ -635,7 +634,7 @@ export async function rescheduleSession(
 }
 
 /** Slide all sessions from `fromWeek` onward by `days` days. */
-/** Save a planned event; returns the plan and the card of ways to fit the week around it. */
+/** Hand a planned event to the coach, who writes the weeks around it in the background. */
 export async function addEvent(planId: string, body: PlannedEventIn): Promise<PlannedEventOut> {
   const res = await apiFetch(`${API_URL}/plans/${planId}/events`, {
     method: 'POST',
@@ -643,19 +642,6 @@ export async function addEvent(planId: string, body: PlannedEventIn): Promise<Pl
     body: JSON.stringify(body),
   })
   return json<PlannedEventOut>(res)
-}
-
-/** The ways to fit the plan around an event already on it (recomputed now). */
-export async function eventOptions(planId: string, eventId: string): Promise<AdaptPreview> {
-  const res = await apiFetch(`${API_URL}/plans/${planId}/events/${eventId}/options`)
-  return json<AdaptPreview>(res)
-}
-
-/** Fit the plan around an event already on it, the best way saved at once (Undo on the
- *  answer's `expected_version`): a day off is never left with a workout on it. */
-export async function fitEvent(planId: string, eventId: string): Promise<AdaptPreview> {
-  const res = await apiFetch(`${API_URL}/plans/${planId}/events/${eventId}/fit`, { method: 'POST' })
-  return json<AdaptPreview>(res)
 }
 
 /** Remove a planned event (`series`: every week of a weekly one). */

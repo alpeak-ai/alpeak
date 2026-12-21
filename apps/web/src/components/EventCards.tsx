@@ -3,7 +3,6 @@ import type { AdaptPreview, AwayKit, ChangedWorkout, EventIntensity, PlannedEven
 import { fmtDay, focusLabel, isoDay } from '../lib/plan'
 import { muscleName } from '../lib/muscles'
 import { Sheet } from './ui/Sheet'
-import { Icon } from './ui/Icon'
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 
@@ -54,20 +53,6 @@ export function isDayRecord(e: PlannedEvent): boolean {
   return e.unavailable || e.equipment != null || !!e.max_minutes
 }
 
-const CARD_KEY = 'alpeak.openEventCard'
-/** Open the Plan on an event's "Fit the week around it" card (from Today's day sheet). */
-export function openEventCard(eventId: string) {
-  try { sessionStorage.setItem(CARD_KEY, eventId) } catch { /* private mode */ }
-}
-
-export function takeEventCardRequest(): string | null {
-  try {
-    const id = sessionStorage.getItem(CARD_KEY)
-    sessionStorage.removeItem(CARD_KEY)
-    return id
-  } catch { return null }
-}
-
 const AWAY_KEY = 'alpeak.openAway'
 export function openAwaySheet(from?: string, until?: string) {
   try { sessionStorage.setItem(AWAY_KEY, JSON.stringify({ from, until })) } catch { /* private mode */ }
@@ -90,9 +75,6 @@ function intensityWord(i: string): string {
   return ({ easy: t`easy`, moderate: t`moderate`, hard: t`hard` } as Record<string, string>)[i] ?? i
 }
 
-/** The card for a planned event: the ways to fit the week around it, best first. The way
- *  that is in the plan (`picked`: the best one, saved straight away) is lit; tapping
- *  another one switches to it, and Undo puts the week back as it was. */
 /** What a change did, workout by workout: "Tue 8 Dec · Full body" then one line per
  *  exercise ("Seated cable row: 2 sets instead of 3, a bit easier"). */
 export function ChangeList({ changes }: { changes: ChangedWorkout[] }) {
@@ -108,107 +90,10 @@ export function ChangeList({ changes }: { changes: ChangedWorkout[] }) {
   )
 }
 
-export function OptionsCard({ preview, picked, onPick, busy, conflict, onUndo, onClose, onApply, done, undone }: {
-  preview: AdaptPreview
-  /** The option in the plan now; null when none is (undone, or nothing saved yet). */
-  picked: number | null
-  onPick: (i: number) => void
-  busy: boolean
-  conflict?: boolean
-  onUndo?: () => void
-  onClose?: () => void
-  /** Done with the card: the picked way stays in the plan (shown as "Apply"). */
-  onApply?: () => void
-  /** After Apply: the card says it's done and what changed, workout by workout. */
-  done?: boolean
-  /** After Apply, then Undo. */
-  undone?: boolean
-}) {
-  const options = preview.options ?? []
-  const ev = preview.event
-  const inPlan = picked !== null && (options[picked]?.ops.length ?? 0) > 0
-  if (done && picked !== null && options[picked]) {
-    const o = options[picked]
-    const kept = !undone
-    return (
-      <div className="diff" data-testid="event-done-card">
-        <div className="diff-head">
-          <Icon name={kept ? 'check' : 'sync'} size={16} /> {kept ? t`Plan updated` : t`Undone`}
-          {onUndo && kept && (
-            <button className="btn ghost small diff-undo" disabled={busy} onClick={onUndo}><Trans>Undo</Trans></button>
-          )}
-        </div>
-        {/* A label that only repeats the reply above (a week written as a whole) is left out. */}
-        <p className="diff-why">{o.label !== preview.rationale && <strong>{o.label}</strong>}{ev ? `${o.label !== preview.rationale ? ' · ' : ''}${eventName(ev)}, ${eventWhen(ev)}` : ''}</p>
-        {kept && o.changes?.length ? <ChangeList changes={o.changes} /> : null}
-        {onClose && (
-          <div className="row-end">
-            <button className="btn ghost small" onClick={onClose}><Trans>Close</Trans></button>
-          </div>
-        )}
-      </div>
-    )
-  }
-  return (
-    <div className="diff" data-testid="event-options-card">
-      <div className="diff-head">
-        <Icon name="plan" size={16} /> {ev?.equipment ? (ev.activity && ev.activity !== 'Away' ? t`Away: ${ev.activity}` : t`Away`) : ev ? eventName(ev) : t`Fit the week`}
-        {onUndo && picked !== null && options[picked]?.ops.length > 0 && (
-          <button className="btn ghost small diff-undo" disabled={busy} onClick={onUndo}><Trans>Undo</Trans></button>
-        )}
-      </div>
-      {ev && <p className="diff-why">{eventWhen(ev)}{ev.equipment ? '' : ` · ${eventMeta(ev)}`}{ev.series ? ' · ' + t`every week` : ''}</p>}
-      {ev?.equipment ? (
-        <>
-          <p className="diff-why">{preview.note}</p>
-          {options[0]?.summary.length ? (
-            <ul className="away-days">{options[0].summary.map((line) => <li key={line}>{line}</li>)}</ul>
-          ) : null}
-        </>
-      ) : options.length === 0 ? (
-        <p className="diff-why">{preview.note}</p>
-      ) : (
-        <ul className="options" role="radiogroup" aria-label={t`Ways to fit the week`}>
-          {options.map((o, j) => (
-            <li key={j}>
-              <button
-                role="radio"
-                aria-checked={picked === j}
-                className={`option${picked === j ? ' on' : ''}`}
-                disabled={busy}
-                onClick={() => onPick(j)}
-              >
-                <span className="option-dot" aria-hidden />
-                <span className="option-body">
-                  <span className="option-title">
-                    {o.label}
-                    {o.recommended && <span className="pill accent"><Trans>Best</Trans></span>}
-                  </span>
-                  <span className="option-sub">{o.summary.join(' · ')}</span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      {conflict && <p className="error-text"><Trans>The plan changed since this card. Ask again.</Trans></p>}
-      {inPlan && onApply ? (
-        <div className="row-end">
-          <button className="btn primary small" disabled={busy} onClick={onApply} data-testid="event-apply"><Trans>Apply</Trans></button>
-        </div>
-      ) : onClose && (
-        <div className="row-end">
-          <button className="btn ghost small" onClick={onClose}><Trans>Close</Trans></button>
-        </div>
-      )}
-    </div>
-  )
-}
-
-/** The preview with the picked option's ops, ready for /adapt/apply. */
-export function withOption(preview: AdaptPreview, picked: number): AdaptPreview {
-  const o = preview.options?.[picked]
-  return o ? { ...preview, ops: o.ops, accepted: o.accepted ?? [] } : preview
+/** The workouts a written week changes, as its card lists them (a card saved before
+ *  2026-12-21 kept them on its one option). */
+export function weekChanges(p: AdaptPreview): ChangedWorkout[] {
+  return p.changes?.length ? p.changes : (p.options?.find((o) => o.recommended) ?? p.options?.[0])?.changes ?? []
 }
 
 const INTENSITY: EventIntensity[] = ['easy', 'moderate', 'hard']

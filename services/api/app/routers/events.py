@@ -9,15 +9,12 @@ write them (keyless install, allowance used up), nothing is saved and the answer
 
 from __future__ import annotations
 
-from datetime import date
-
 from fastapi import APIRouter, Depends, HTTPException
 
 from app import clock, i18n
 from app.auth import get_user_id, plan_not_on_hold
-from app.coach import away, change_commit, event_service, events, week_jobs, week_writer
-from app.coach.schemas import AdaptPreviewOut, PlannedEventIn, PlannedEventOut
-from app.coach.turn_limits import TurnRefusedError
+from app.coach import away, event_service, events, week_jobs, week_writer
+from app.coach.schemas import PlannedEventIn, PlannedEventOut
 from app.container import get_container
 from app.data.repository import PlanVersionConflict
 from app.entitlements import Entitlement as E
@@ -27,8 +24,6 @@ from app.models import Plan, PlannedEvent
 # Free unless a route says otherwise (app.entitlements).
 router = APIRouter(dependencies=[free(E.your_plan)])
 
-#: Said on the Plan screen when the week writer takes it (the result comes in the chat).
-ON_IT = i18n.N_("On it: your plan updates in a moment.")
 #: The week writer couldn't write the weeks (nothing was saved).
 GAVE_UP = i18n.N_("Your week couldn't be reworked around that just now, so nothing has "
                   "changed. Try again in a moment.")
@@ -38,22 +33,6 @@ def _writer_or_503(user_id: str) -> None:
     c = get_container()
     if not week_writer.available(c.repo, c.gateway, user_id):
         raise HTTPException(503, i18n._(GAVE_UP))
-
-
-def _write(user_id: str, plan: Plan, said: str, through: date | None = None, *,
-           add: list[PlannedEvent] | None = None, drop: set[str] | None = None):
-    """The week writer's answer for the Plan screen and Today. Errors as HTTP answers."""
-    c = get_container()
-    try:
-        return event_service.write_days(c.repo, c.catalog, c.gateway, c.turns, user_id, plan,
-                                        said, through=through, add=add, drop=drop)
-    except event_service.GaveUp as e:
-        raise HTTPException(503, i18n._(GAVE_UP)) from e
-    except TurnRefusedError as e:
-        raise HTTPException(status_code=e.status_code, detail=e.detail(),
-                            headers=e.headers()) from e
-    except PlanVersionConflict as e:
-        raise HTTPException(409, {"reason": "version_conflict"}) from e
 
 
 def _plan(plan_id: str, user_id: str) -> Plan:
@@ -97,37 +76,7 @@ def add_event(plan_id: str, req: PlannedEventIn, user_id: str = Depends(get_user
         user_id=user_id, plan_id=plan_id, said=week_writer.note_for(event, weekly=weekly),
         locale=i18n.current(), through=event.end_date or event.date,
         add=events.weekly_copies(plan, event) if weekly else []))
-    return PlannedEventOut(plan=plan, queued=True, preview=AdaptPreviewOut(
-        plan_id=plan.id, loop="short", scope="session", rationale=i18n._(ON_IT),
-        ops=[], applicable=False, expected_version=plan.version, note=i18n._(ON_IT)))
-
-
-@router.get("/plans/{plan_id}/events/{event_id}/options", dependencies=[member(E.adapting)], response_model=AdaptPreviewOut)
-def event_options(plan_id: str, event_id: str, user_id: str = Depends(get_user_id)
-                  ) -> AdaptPreviewOut:
-    """The weeks written again around an event already on it."""
-    plan = _plan(plan_id, user_id)
-    event = next((e for e in plan.events if e.id == event_id), None)
-    if event is None:
-        raise HTTPException(404, "event not found")
-    w = _write(user_id, plan, "", event.end_date or event.date)
-    return event_service.preview_out(w.plan, w.reschedule)
-
-
-@router.post("/plans/{plan_id}/events/{event_id}/fit", dependencies=[member(E.adapting)], response_model=AdaptPreviewOut)
-def event_fit(plan_id: str, event_id: str, user_id: str = Depends(get_user_id)
-              ) -> AdaptPreviewOut:
-    """Fit the plan around an event already on it and save the best way at once (Undo on
-    the card): a day off that still has a workout on it is never left like that."""
-    c = get_container()
-    plan = _plan(plan_id, user_id)
-    event = next((e for e in plan.events if e.id == event_id), None)
-    if event is None:
-        raise HTTPException(404, "event not found")
-    w = _write(user_id, plan, "", event.end_date or event.date)
-    preview = event_service.preview_out(w.plan, w.reschedule)
-    return (change_commit.commit(c.repo, c.catalog, user_id, preview, before=w.before)
-            or preview) if preview.ops else preview
+    return PlannedEventOut(plan=plan)
 
 
 @router.delete("/plans/{plan_id}/events/{event_id}", dependencies=[free(E.your_edits)], response_model=Plan)

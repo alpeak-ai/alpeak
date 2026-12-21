@@ -122,7 +122,7 @@ def _write(c, job: Job) -> None:
         except PlanVersionConflict:
             continue
         event_service.keep_weekly(c.repo, job.user_id, plan, w.plan, job.add, job.drop)
-        preview = event_service.preview_out(w.plan, w.reschedule)
+        preview = event_service.preview_out(w)
         saved = change_commit.commit(c.repo, c.catalog, job.user_id, preview,
                                      before=w.before) if preview.ops else None
         if preview.ops and saved is None:

@@ -1022,10 +1022,6 @@ msgstr "Calendario di Apple o Outlook"
 msgid "Apple sign-in didn't go through. Try again, or use your email."
 msgstr "L’accesso con Apple non è andato a buon fine. Riprova, o usa la tua email."
 
-#: src/components/EventCards.tsx
-msgid "Apply"
-msgstr "Applica"
-
 #: src/components/Consent.tsx
 msgid "Apps you connect"
 msgstr "App che colleghi"
@@ -1077,11 +1073,6 @@ msgstr "Fuori casa"
 #: src/components/Today.tsx
 msgid "Away or busy"
 msgstr "Fuori casa o molti impegni"
-
-#. placeholder {0}: ev.activity
-#: src/components/EventCards.tsx
-msgid "Away: {0}"
-msgstr "Fuori casa: {0}"
 
 #: src/components/Admin.tsx
 #: src/components/Coach.tsx
@@ -1185,10 +1176,6 @@ msgstr "In ritardo"
 #: src/components/ProfileCards.tsx
 msgid "Bench"
 msgstr "Panca"
-
-#: src/components/EventCards.tsx
-msgid "Best"
-msgstr "Migliore"
 
 #. placeholder {0}: setWords(l.best)
 #: src/components/Progress.tsx
@@ -1436,7 +1423,6 @@ msgstr "Cancella"
 msgid "Clears after 4 days, or as soon as you say it's fine."
 msgstr "Si toglie da solo dopo 4 giorni, o appena mi dici che è passato."
 
-#: src/components/EventCards.tsx
 #: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
 #: src/components/Plan.tsx
@@ -1918,10 +1904,6 @@ msgstr "Scarica i miei dati"
 msgid "Drop"
 msgstr "Togli"
 
-#: src/components/Today.tsx
-msgid "Dropped: you can't train that day"
-msgstr "Tolto: quel giorno non puoi allenarti"
-
 #: src/components/EventCards.tsx
 #: src/components/ProfileCards.tsx
 msgid "Dumbbells"
@@ -2050,10 +2032,6 @@ msgstr "Impegno tolto"
 #: src/components/SetupFlow.tsx
 msgid "Every muscle about twice a week."
 msgstr "Ogni muscolo circa due volte a settimana."
-
-#: src/components/EventCards.tsx
-msgid "every week"
-msgstr "ogni settimana"
 
 #: src/components/EventCards.tsx
 msgid "Every week"
@@ -2197,14 +2175,6 @@ msgstr "Prima settimana fatta!"
 #: src/components/Admin.tsx
 msgid "First workout reminder"
 msgstr "Promemoria primo allenamento"
-
-#: src/components/EventCards.tsx
-msgid "Fit the week"
-msgstr "Adatta la settimana"
-
-#: src/components/Plan.tsx
-msgid "Fit the week around it"
-msgstr "Adatta la settimana"
 
 #: src/components/WhySheet.tsx
 msgid "Fitting your time"
@@ -3925,10 +3895,6 @@ msgstr "Offline. Coach non disponibile."
 msgid "Offline. Showing the saved plan; logs are queued."
 msgstr "Offline. Vedi il programma salvato; gli allenamenti segnati si sincronizzeranno appena torni online."
 
-#: src/components/Today.tsx
-msgid "OK"
-msgstr "OK"
-
 #: src/components/CalendarLink.tsx
 msgid "On"
 msgstr "Sì"
@@ -4247,9 +4213,7 @@ msgid "Plan tab"
 msgstr "Pagina Programma"
 
 #: src/components/Coach.tsx
-#: src/components/EventCards.tsx
 #: src/components/Plan.tsx
-#: src/components/Today.tsx
 #: src/store.tsx
 msgid "Plan updated"
 msgstr "Programma aggiornato"
@@ -5469,10 +5433,6 @@ msgstr "Il ragionamento completo, con le ricerche quando le chiedi."
 msgid "The hardest one you can do with good form."
 msgstr "La più difficile che riesci a fare con una buona tecnica."
 
-#: src/components/EventCards.tsx
-msgid "The plan changed since this card. Ask again."
-msgstr "Il programma è cambiato nel frattempo. Chiedi di nuovo."
-
 #. placeholder {0}: fmtDay(session.date)
 #: src/components/SessionSheets.tsx
 msgid "The sets you entered for {0} are removed from your history and profile. What your watch recorded stays."
@@ -5763,7 +5723,6 @@ msgstr "Attiva le notifiche"
 
 #: src/components/Activities.tsx
 #: src/components/Coach.tsx
-#: src/components/EventCards.tsx
 #: src/components/LifeCard.tsx
 #: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx
@@ -5774,15 +5733,9 @@ msgstr "Attiva le notifiche"
 msgid "Undo"
 msgstr "Annulla"
 
-#: src/components/Today.tsx
-msgid "Undo these changes"
-msgstr "Annulla queste modifiche"
-
 #: src/components/Coach.tsx
-#: src/components/EventCards.tsx
 #: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx
-#: src/components/Today.tsx
 #: src/components/You.tsx
 #: src/lib/doneInstead.ts
 #: src/store.tsx
@@ -5925,10 +5878,6 @@ msgstr "Riscaldamento"
 #: src/components/WarmUp.tsx
 msgid "Warm-up · {0} min"
 msgstr "Riscaldamento · {0} min"
-
-#: src/components/EventCards.tsx
-msgid "Ways to fit the week"
-msgstr "Come adattare la settimana"
 
 #: src/components/Membership.tsx
 msgid "Ways to pay"
@@ -6673,11 +6622,6 @@ msgstr "I tuoi allenamenti"
 #: src/components/Welcome.tsx
 msgid "Your workouts and recovery come in on their own. The coach uses them to set up your training."
 msgstr "Allenamenti e dati sul recupero vengono importati in automatico. Il coach li usa per impostare il tuo allenamento."
-
-#. placeholder {0}: eventName(e)
-#: src/components/Today.tsx
-msgid "Your workouts around {0} ({when})"
-msgstr "I tuoi allenamenti nei giorni di {0} ({when})"
 
 #. placeholder {0}: ladder.rung_names[measured.rung] ?? measured.rung_name
 #: src/components/ProfileCards.tsx

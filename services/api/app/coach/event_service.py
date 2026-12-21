@@ -1,4 +1,4 @@
-"""Recording planned events and offering the ways to fit the plan around them (DESIGN.md §9
+"""Recording planned events and writing the weeks around them (DESIGN.md §9
 planned events). Shared by the API (`/plans/{id}/events`) and the coach's `plan_event` tool.
 
 What the athlete says about their days goes to the week writer (app/coach/week_writer.py),
@@ -13,7 +13,7 @@ from datetime import date
 
 from app import clock
 from app.coach import events, plan_service, week_writer
-from app.coach.schemas import AdaptPreviewOut, RescheduleOptionOut
+from app.coach.schemas import AdaptPreviewOut
 from app.data.exercise_db import ExerciseCatalog
 from app.data.repository import Repository
 from app.models import (
@@ -123,24 +123,17 @@ def forget_recurring(repo: Repository, user_id: str, series: str) -> None:
     repo.save_trait(existing.model_copy(update={"value": value, "last_seen": utcnow()}))
 
 
-def preview_out(plan: Plan, r: week_writer.Reschedule) -> AdaptPreviewOut:
-    """The written weeks as the card the client applies."""
-    best = next((o for o in r.options if o.recommended), None)
+def preview_out(w: week_writer.Written) -> AdaptPreviewOut:
+    """The written weeks as the change card: what changed, workout by workout, with Undo."""
     return AdaptPreviewOut(
-        plan_id=plan.id,
+        plan_id=w.plan.id,
         loop="short",
-        scope="block" if r.event.series else "session",
-        rationale=r.rationale or r.note,
-        ops=[op.model_dump(mode="json") for op in best.ops] if best is not None else [],
+        scope="block" if w.event.series else "session",
+        rationale=w.summary,
+        ops=[op.model_dump(mode="json") for op in w.ops],
         applicable=True,
-        expected_version=plan.version,
-        accepted=list(best.accepted) if best is not None else [],
-        event=r.event.model_dump(mode="json"),
-        options=[RescheduleOptionOut(
-            kind=o.kind, label=o.label, summary=o.summary,
-            ops=[op.model_dump(mode="json") for op in o.ops], recommended=o.recommended,
-            changes=[c.model_dump(mode="json") for c in o.changes],
-            accepted=list(o.accepted),
-        ) for o in r.options],
-        note=r.note,
+        expected_version=w.plan.version,
+        accepted=w.accepted,
+        event=w.event.model_dump(mode="json"),
+        changes=[c.model_dump(mode="json") for c in w.changes],
     )

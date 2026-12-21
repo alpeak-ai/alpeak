@@ -36,8 +36,6 @@ MEMBER_ROUTES = {
     ("POST", "/plans/{plan_id}/taste-rework"): Entitlement.adapting,
     ("POST", "/crystallize"): Entitlement.learning,
     ("POST", "/plans/{plan_id}/events"): Entitlement.adapting,
-    ("GET", "/plans/{plan_id}/events/{event_id}/options"): Entitlement.adapting,
-    ("POST", "/plans/{plan_id}/events/{event_id}/fit"): Entitlement.adapting,
     ("PUT", "/me/calendar/blocks"): Entitlement.adapting,
     ("POST", "/sync/jobs"): Entitlement.sync,
     ("PUT", "/integrations/{provider_id}/auto-sync"): Entitlement.sync,

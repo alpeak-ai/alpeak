@@ -264,20 +264,6 @@ export interface PlannedEventIn {
 export type AwayKit = 'nothing' | 'dumbbells' | 'hotel_gym' | 'bands'
 
 
-/** One way to fit the plan around an event, scored; apply it with its own ops. */
-export interface RescheduleOption {
-  kind: 'move' | 'ease' | 'skip' | 'keep' | 'away'
-  label: string
-  summary: string[]
-  ops: Record<string, unknown>[]
-  recommended: boolean
-  score: Record<string, number>
-  /** What it does to each workout (its day after the change, its focus, plain lines). */
-  changes?: ChangedWorkout[]
-  /** Plan checks this option knowingly passes (the days leave no other way); sent back on apply. */
-  accepted?: string[]
-}
-
 /** One workout a change touches, as a card lists it. */
 export interface ChangedWorkout {
   session_id: string
@@ -298,12 +284,9 @@ export interface SessionChange {
   at: string
 }
 
+/** The coach writes the weeks in the background: the result comes in the chat. */
 export interface PlannedEventOut {
   plan: Plan
-  added: PlannedEvent[]
-  preview: AdaptPreview
-  /** The coach writes the weeks in the background: the result comes in the chat. */
-  queued?: boolean
 }
 
 export interface Usage {
@@ -554,12 +537,11 @@ export interface AdaptPreview {
   blocked_why?: string
   /** Plan version the preview was computed against; sent back on apply (compare-and-set). */
   expected_version: number | null
-  /** A planned-event card: the event and the ways to fit the plan around it, best first
-   *  (`ops` above are the recommended option's). */
+  /** Weeks written around their days: the day it's about, and each workout they change. */
   event?: PlannedEvent | null
-  options?: RescheduleOption[]
-  /** The picked option's knowingly passed checks, sent back on apply. */
-  accepted?: string[]
+  changes?: ChangedWorkout[]
+  /** Cards saved before 2026-12-21 kept the changes on one option. */
+  options?: { recommended?: boolean; changes?: ChangedWorkout[] }[]
   note?: string | null
   /** Sessions the change makes run past the athlete's usual workout length. */
   over_time?: OverTime[]

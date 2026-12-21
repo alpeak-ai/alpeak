@@ -32,8 +32,7 @@ class Scripted:
 
 
 def _commit(c, written):
-    [option] = written.reschedule.options
-    after = adaptation.apply_diff(written.plan, PlanDiff(ops=option.ops), c.catalog)
+    after = adaptation.apply_diff(written.plan, PlanDiff(ops=written.ops), c.catalog)
     return c.repo.save_plan(after)
 
 
@@ -121,7 +120,7 @@ def test_moving_a_trip_workout_to_a_gym_day_gives_its_gym_version_and_leaves_the
         summary="x"))
     written = week_writer.write(c.repo, c.catalog, gw, plan, "Doing it today, full gym",
                                 today=today)
-    assert not any(o.session_id == later.id for o in written.reschedule.options[0].ops)
+    assert not any(o.session_id == later.id for o in written.ops)
     plan = _commit(c, written)
     moved = next(x for x in plan.all_sessions() if x.id == s.id)
     assert moved.date == move_to
@@ -156,7 +155,7 @@ def test_undo_puts_back_the_notes_days_and_kept_versions_too(client):  # noqa: F
         summary="x"))
     w = week_writer.write(c.repo, c.catalog, gw, plan, "No equipment this week", today=today)
     saved = change_commit.commit(c.repo, c.catalog, plan.user_id,
-                                 event_service.preview_out(w.plan, w.reschedule),
+                                 event_service.preview_out(w),
                                  before=w.before)
     assert saved is not None
     change_commit.undo(c.repo, plan.user_id, plan.id, saved.expected_version)

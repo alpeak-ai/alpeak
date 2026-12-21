@@ -775,6 +775,11 @@ msgstr "Ajouter « {typed} »"
 msgid "Add an event"
 msgstr "Ajouter un événement"
 
+#: src/components/LiveWorkout.tsx
+#: src/components/MoreSheet.tsx
+msgid "Add an exercise"
+msgstr "Ajouter un exercice"
+
 #: src/components/Today.tsx
 msgid "Add another workout with the coach"
 msgstr "Ajouter une autre séance avec le coach"
@@ -2384,6 +2389,10 @@ msgstr "goblet squat"
 msgid "Going by your workouts"
 msgstr "D’après tes séances"
 
+#: src/components/MoreSheet.tsx
+msgid "Good after this workout"
+msgstr "Idéal après cette séance"
+
 #: src/components/LiveWorkout.tsx
 msgid "Good start. Next time, we build on these numbers."
 msgstr "Beau début. La prochaine fois, on repart de ces chiffres."
@@ -3604,6 +3613,7 @@ msgid "No equipment is fine: bodyweight moves that get harder as you do."
 msgstr "Sans matériel, aucun souci : des exercices au poids du corps qui se corsent à mesure que tu progresses."
 
 #: src/components/DoneInsteadSheet.tsx
+#: src/components/MoreSheet.tsx
 msgid "No exercise by that name."
 msgstr "Aucun exercice à ce nom."
 
@@ -4579,6 +4589,7 @@ msgid "Say what you can do"
 msgstr "Dis ce que tu sais faire"
 
 #: src/components/DoneInsteadSheet.tsx
+#: src/components/MoreSheet.tsx
 msgid "Search exercises"
 msgstr "Chercher un exercice"
 

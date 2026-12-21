@@ -505,6 +505,9 @@ export interface ActualEntry {
   exercise_id?: string | null
   /** Liked doing it, or not; left out: not said. */
   liked?: boolean | null
+  /** Done on top of the plan ("Add an exercise" once the workout is done): the workout
+   *  takes it, `exercise_id` says which. */
+  added?: boolean
 }
 
 /** Why a set was skipped (one tap in the live workout). */

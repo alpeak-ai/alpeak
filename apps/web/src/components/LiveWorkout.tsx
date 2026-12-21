@@ -3,7 +3,7 @@ import { plural, t } from '@lingui/core/macro'
 import { formatNumber, parseDecimal } from '../i18n'
 import { useStore } from '../store'
 import type { ActualEntry, Plan, Prescription, Session, SkipReason } from '../types'
-import { countUse, doneInsteadOptions, getHowTo, sessionBests } from '../api'
+import { countUse, doneInsteadOptions, getHowTo, moreAfter, sessionBests } from '../api'
 import { localIso } from '../lib/healthUpload'
 import { SKIP_REASONS, skipReasonLabel, useAfterSkips } from '../lib/skips'
 import type { ExerciseHowTo } from '../types'
@@ -20,6 +20,7 @@ import { Icon } from './ui/Icon'
 import { afterWorkoutSaved } from './Feedback'
 import { DoneInsteadSheet } from './DoneInsteadSheet'
 import { TakenSheet } from './TakenSheet'
+import { MoreSheet } from './MoreSheet'
 import { asDone, useAfterInstead, useAfterTaste, type Instead } from '../lib/doneInstead'
 import { LikeAsk } from './LikeAsk'
 import { climbMoment } from '../lib/climb'
@@ -71,6 +72,10 @@ interface Saved {
   later?: string[]
   /** Swap choices per exercise, fetched as the workout started (for a gym with no signal). */
   swaps?: Record<string, Instead[]>
+  /** Exercises added once the workout was done ("Add an exercise"), in the order added. */
+  added?: Prescription[]
+  /** Exercises that ended the workout before one was added: the summary still asks how they felt. */
+  endedOn?: string[]
 }
 
 type Work = { start: number; until: number; lead: boolean }
@@ -190,6 +195,15 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
   const [liked, setLiked] = useState<Record<string, boolean>>(() => savedWorkout(planned.id)?.liked ?? {})
   /** The exercise whose name was tapped: "which exercise did you do?" is open for it. */
   const [picking, setPicking] = useState<string | null>(null)
+  /** Done on top of the plan: added once the workout was done, done like the others. */
+  const [added, setAdded] = useState<Prescription[]>(() => savedWorkout(planned.id)?.added ?? [])
+  /** "Add an exercise" is open: 'new' to add one, or the added exercise it changes. */
+  const [moreFor, setMoreFor] = useState<string | null>(null)
+  /** The exercises that ended the workout before more was added: their "how did it feel"
+   *  was on the summary, never in a rest, so the summary keeps asking it. */
+  const [endedOn, setEndedOn] = useState<string[]>(() => savedWorkout(planned.id)?.endedOn ?? [])
+  /** What "Add an exercise" offers, fetched as the workout starts (a gym with no signal). */
+  const [morePicks, setMorePicks] = useState<Prescription[] | null>(null)
   // The workout as done: an exercise picked in place of a planned one shows (and is
   // logged) as that one, with its own weights.
   const session = useMemo(() => Object.keys(instead).length
@@ -198,7 +212,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
   // Easy steady cardio after the lifting (a brisk walk) is not a set to step through: the
   // summary offers it once the workout is done.
   const { main: inOrder, after: afterList } = useMemo(() => afterWorkout(session), [session])
-  const list = useMemo(() => withLater(inOrder, later), [inOrder, later])
+  const list = useMemo(() => withLater([...inOrder, ...added], later), [inOrder, added, later])
   const byId = useMemo(() => new Map(list.map((p) => [p.id, p])), [list])
   const resumed = useMemo(() => savedWorkout(session.id), [session.id])
   useEffect(() => { if (!resumed) countUse('live_workout_started') }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -320,8 +334,8 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
     return () => { live = false }
   }, [])
   useEffect(() => {
-    store({ sessionId: session.id, startedAt, sets, feel, weight, skipWhy, step, restUntil: rest?.until ?? null, restTotal: rest?.total, work, warm, warmUntil, lighter, afterDone, instead, liked, later, swaps })
-  }, [session.id, startedAt, sets, feel, weight, skipWhy, step, rest, work, warm, warmUntil, lighter, afterDone, instead, liked, later, swaps])
+    store({ sessionId: session.id, startedAt, sets, feel, weight, skipWhy, step, restUntil: rest?.until ?? null, restTotal: rest?.total, work, warm, warmUntil, lighter, afterDone, instead, liked, later, swaps, added, endedOn })
+  }, [session.id, startedAt, sets, feel, weight, skipWhy, step, rest, work, warm, warmUntil, lighter, afterDone, instead, liked, later, swaps, added, endedOn])
   // "Taken?" must work in a gym with no signal: each exercise's swap choices are fetched
   // while the workout starts, and kept with it.
   useEffect(() => {
@@ -331,6 +345,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
       if (swaps[x.id]) continue
       doneInsteadOptions(plan.id, planned.id, x.id).then((o) => live && o.length && setSwaps((cur) => ({ ...cur, [x.id]: o })))
     }
+    moreAfter(plan.id, planned.id).then((o) => live && o.length && setMorePicks(o))
     return () => { live = false }
   }, [offline, plan?.id, planned.id]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
@@ -412,6 +427,11 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
       shown={byId.get(takenWas.id)?.exercise_id ?? takenWas.exercise_id} canLater={canLater}
       onLater={() => doLater(takenWas.id)} onPick={(x) => pickInstead(takenWas.id, x)} onClose={() => setTaken(null)} />
   }
+  if (moreFor && plan) {
+    overlay = <MoreSheet planId={plan.id} sessionId={planned.id} picks={morePicks}
+      taken={new Set(list.map((x) => x.exercise_id))}
+      onPick={(x) => addMore(x, moreFor === 'new' ? null : moreFor)} onClose={() => setMoreFor(null)} />
+  }
 
   const doneSets = list.reduce((n, x) => n + (sets[x.id] ?? []).filter((r) => r.done).length, 0)
   const allSets = list.reduce((n, x) => n + (sets[x.id] ?? []).length, 0)
@@ -423,6 +443,8 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
   // Today's workout just changed under it (the coach): its sets catch up next render.
   if (!row) return null
   const timed = isTimed(p)
+  /** Added once the workout was done: tapping its name picks another one in its place. */
+  const isAdded = added.some((x) => x.id === p.id)
   /** A long timed set (a few minutes on the bike) is counted in minutes, not seconds. */
   const inMinutes = timed && (p.work_seconds ?? 0) >= LONG_SECONDS
   const showKg = !timed && (row.kg !== '' || p.needs_weight === true)
@@ -638,13 +660,39 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
     setSets((cur) => ({ ...cur, [pid]: (cur[pid] ?? fresh).map((r, i) => closed(r) ? r : { ...r, kg: fresh[Math.min(i, fresh.length - 1)].kg }) }))
   }
 
+  /** "Add an exercise": the workout carries on with it (or with it in place of `was`, an
+   *  added one changed before it was done), its first set on screen. */
+  function addMore(x: Prescription, was: string | null) {
+    const nextAdded = was ? added.map((y) => (y.id === was ? x : y)) : [...added, x]
+    const ended = lastDone()
+    if (!was && ended && !endedOn.includes(ended.id)) setEndedOn([...endedOn, ended.id])
+    const nextSets = { ...sets, [x.id]: firstSets(x, plan ? lastLoadFor(plan, x.display_name, session.date) : null) }
+    if (was) delete nextSets[was]
+    setAdded(nextAdded)
+    setSets(nextSets)
+    setRest(null)
+    setAfter(null)
+    setWork(null)
+    setStep(Math.max(0, stepsOf(withLater([...inOrder, ...nextAdded], later), nextSets).findIndex((s) => s.pid === x.id)))
+    resume()
+  }
+
+  /** The last exercise with a set done: the one the summary asks about. */
+  function lastDone(): Prescription | undefined {
+    return [...list].reverse().find((x) => (sets[x.id] ?? []).some((r) => r.done))
+  }
+
   /** What is saved: per exercise, the sets done and the heaviest one's reps and weight. */
   function entriesOf(): ActualEntry[] {
+    const addedIds = new Set(added.map((x) => x.id))
     return list.flatMap((x) => {
       const doneRows = (sets[x.id] ?? []).filter((r) => r.done)
+      // An added exercise not done after all is simply not saved.
+      if (addedIds.has(x.id) && !doneRows.length) return []
       const skipped = (sets[x.id] ?? []).filter((r) => r.skipped && !r.done).length
       const why = skipped ? skipWhy[x.id] ?? null : null
       const skips = { ...(skipped ? { skipped_sets: skipped, skip_reason: why } : {}), ...doneInstead(x),
+        ...(addedIds.has(x.id) ? { added: true, exercise_id: x.exercise_id } : {}),
         ...(liked[x.id] != null ? { liked: liked[x.id] } : {}) }
       if (!doneRows.length) return skipped ? [{ prescription_id: x.id, sets: 0, ...skips }] : []
       const top = doneRows.reduce((a, b) => ((num(b.kg) ?? 0) > (num(a.kg) ?? 0) ? b : a))
@@ -854,7 +902,10 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
     const allFirst = starting.length > 0 && starting.length === list.filter((x) => (sets[x.id] ?? []).some((r) => r.done) && !isTimed(x)).length
     const easy = list.filter((x) => feel[x.id] === 'easy').map((x) => x.display_name)
     const hard = list.filter((x) => feel[x.id] === 'hard').map((x) => x.display_name)
-    const last = [...list].reverse().find((x) => (sets[x.id] ?? []).some((r) => r.done))
+    const last = lastDone()
+    // How it felt: the exercise that ended the workout, and any that ended it before more
+    // was added (asked here, never in a rest).
+    const asks = list.filter((x) => (x.id === last?.id || endedOn.includes(x.id)) && !feel[x.id])
     return withOverlay(
       <div className="live-screen" role="dialog" aria-modal="true" aria-label={t`Workout done`} data-testid="live-summary">
         <div className="live-top">
@@ -896,7 +947,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
               <span>{milestone}</span>
             </p>
           )}
-          {last && !feel[last.id] && feelAsk(last)}
+          {asks.map((x) => <div key={x.id}>{feelAsk(x)}</div>)}
           {afterList.length > 0 && (
             <section className="live-after" aria-label={t`To finish`} data-testid="live-after">
               <h2>{t`To finish`}</h2>
@@ -924,6 +975,10 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
           </p>
         </div>
         <div className="live-foot">
+          {/* Always in reach, however long the summary: feeling good, keep going. */}
+          <button className="live-more" onClick={() => setMoreFor('new')} disabled={busy} data-testid="live-more">
+            <Icon name="plus" size={16} />{t`Add an exercise`}
+          </button>
           <button className="live-cta" disabled={busy || doneSets === 0} onClick={() => void save()}>
             {busy ? t`Saving…` : t`Save workout`}
           </button>
@@ -1112,13 +1167,13 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
       <div className="live-body" key={`${p.id}-${cur.set}`}>
         {movement && <button className="live-fig" onClick={() => setHowTo(p)} aria-label={t`How to do ${p.display_name}`}><Figure movement={movement} bare /></button>}
         <h1 className="live-name">
-          <button className="live-name-pick" onClick={() => setPicking(p.id)} aria-label={t`${p.display_name}, change exercise`} data-testid="live-exercise-name">
+          <button className="live-name-pick" onClick={() => (isAdded ? setMoreFor(p.id) : setPicking(p.id))} aria-label={t`${p.display_name}, change exercise`} data-testid="live-exercise-name">
             {p.display_name}<span className="live-name-icon" aria-hidden="true"><Icon name="down" size={20} /></span>
           </button>
         </h1>
         {p.planned_display_name && <p className="live-instead">{t`Instead of ${p.planned_display_name}`}</p>}
         <p className="live-cue">{liftCue(p)} · <button className="live-link" onClick={() => setHowTo(p)}>{t`How to`}</button>
-          {!running && p.needs_station && <> · <button className="live-link" data-testid="live-taken" onClick={() => setTaken(p.id)}>{t`Equipment taken?`}</button></>}</p>
+          {!running && p.needs_station && <> · <button className="live-link" data-testid="live-taken" onClick={() => (isAdded ? setMoreFor(p.id) : setTaken(p.id))}>{t`Equipment taken?`}</button></>}</p>
         <p className="live-setno">
           {t`Set ${cur.set + 1} of ${rows.length}`}
           {partner ? ` · ${t`back to back with ${partner.display_name}`}` : ''}

@@ -2871,7 +2871,7 @@ def _assemble(
     goal = plan_goal_words(user.goals[0] if user.goals else "strength")
     shape = (i18n._("push, pull and legs") if ppl
              else i18n._("upper and lower body") if splits_upper_lower(days)
-             else i18n._("whole body"))
+             else i18n._("full body"))
     plan = Plan(
         user_id=user.user_id,
         lighter_weekdays=sorted(constraints.lighter_days),

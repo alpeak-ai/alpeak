@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { t } from '@lingui/core/macro'
 import type { Plan } from '../types'
-import { planWeeks, weekStart } from '../lib/plan'
+import { fmtDay, planWeeks, weekMonday, weekStart } from '../lib/plan'
 import { climbed, effort, toTheTop } from '../lib/climb'
 
 const W = 320
@@ -139,12 +139,18 @@ export function Ridge({ plan, today, onWeek, onSummit, onWeekMark }: {
       })}
       <span className="ridge-you" style={{ left: `${(now.x / W) * 100}%`, top: `${now.y}px` }} aria-hidden="true" />
       <figcaption className="ridge-weeks" style={{ paddingRight: `${((W - PEAK) / W) * 100}%` }}>
-        {weeks.map(({ week, ordinal }, i) => (
-          <button key={ordinal} className={`${i === at ? 'now' : ''}${week.is_deload ? ' light' : ''}`}
-            onClick={() => onWeek(ordinal)} aria-label={week.is_deload ? t`Week ${i + 1}, lighter week` : t`Week ${i + 1}`}>
-            {i + 1}
-          </button>
-        ))}
+        {weeks.map(({ week, ordinal }, i) => {
+          // Each week by the date it starts, as the list below names it ("Week of 4 Jan"),
+          // so a point on the climb maps to its row (a lead-in week sits at the foot).
+          const monday = weekMonday(week)
+          const day = monday ? fmtDay(monday, { day: 'numeric', month: 'short' }) : String(i + 1)
+          return (
+            <button key={ordinal} className={`${i === at ? 'now' : ''}${week.is_deload ? ' light' : ''}`}
+              onClick={() => onWeek(ordinal)} aria-label={week.is_deload ? t`Week of ${day}, lighter week` : t`Week of ${day}`}>
+              {day}
+            </button>
+          )
+        })}
       </figcaption>
     </figure>
   )

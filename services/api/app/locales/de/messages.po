@@ -2664,7 +2664,8 @@ msgid "upper and lower body"
 msgstr "Ober- und Unterkörper"
 
 #: app/coach/planner.py
-msgid "whole body"
+#: app/i18n_content.py
+msgid "full body"
 msgstr "Ganzkörper"
 
 #: app/coach/planner.py
@@ -3693,10 +3694,6 @@ msgstr "Tai-Chi"
 #: app/i18n_content.py
 msgid "qi gong"
 msgstr "Qigong"
-
-#: app/i18n_content.py
-msgid "full body"
-msgstr "Ganzkörper"
 
 #: app/i18n_content.py
 msgid "upper body"

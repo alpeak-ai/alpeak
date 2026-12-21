@@ -6052,11 +6052,6 @@ msgstr "Settimana"
 msgid "Week {0}"
 msgstr "Settimana {0}"
 
-#. placeholder {0}: i + 1
-#: src/components/Ridge.tsx
-msgid "Week {0}, lighter week"
-msgstr "Settimana {0}, più leggera"
-
 #: src/components/SummitSheet.tsx
 msgid "Week {n}"
 msgstr "Settimana {n}"
@@ -6065,9 +6060,14 @@ msgstr "Settimana {n}"
 msgid "Week {n} done!"
 msgstr "Settimana {n} fatta!"
 
+#: src/components/Ridge.tsx
 #: src/lib/plan.ts
 msgid "Week of {day}"
 msgstr "Settimana del {day}"
+
+#: src/components/Ridge.tsx
+msgid "Week of {day}, lighter week"
+msgstr "Settimana del {day}, più leggera"
 
 #. placeholder {0}: timeRange(v.weekdays)
 #: src/components/ProfileCards.tsx

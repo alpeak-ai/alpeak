@@ -129,12 +129,6 @@ msgid "{0} · {1} · no training"
 msgstr "{0} · {1} · pas d’entraînement"
 
 #. placeholder {0}: p.display_name
-#. placeholder {1}: lighterSets.length
-#: src/components/LiveWorkout.tsx
-msgid "{0} · lighter set {lighterN} of {1}"
-msgstr "{0} · série légère {lighterN} sur {1}"
-
-#. placeholder {0}: p.display_name
 #. placeholder {1}: cur.set + 1
 #. placeholder {2}: rows.length
 #: src/components/LiveWorkout.tsx
@@ -3079,15 +3073,6 @@ msgstr "plus léger"
 msgid "Lighter"
 msgstr "Plus léger"
 
-#. placeholder {0}: lighterSets.length
-#: src/components/LiveWorkout.tsx
-msgid "Lighter set {n} of {0}"
-msgstr "Série légère {n} sur {0}"
-
-#: src/components/SessionSheets.tsx
-msgid "Lighter sets first: {lighterSets}"
-msgstr "D’abord des séries légères : {lighterSets}"
-
 #: src/components/Forecast.tsx
 #: src/components/Plan.tsx
 #: src/components/WhySheet.tsx
@@ -4915,12 +4900,16 @@ msgid "Skip for now"
 msgstr "Passer pour l’instant"
 
 #: src/components/LiveWorkout.tsx
-msgid "Skip lighter sets"
-msgstr "Passer les séries légères"
-
-#: src/components/LiveWorkout.tsx
 msgid "Skip warm-up"
 msgstr "Passer l’échauffement"
+
+#: src/components/LiveWorkout.tsx
+msgid "Skip warm-up set"
+msgstr "Passer la série d’échauffement"
+
+#: src/components/LiveWorkout.tsx
+msgid "Skip warm-up sets"
+msgstr "Passer les séries d’échauffement"
 
 #: src/components/SessionSheets.tsx
 msgid "Skip workout"
@@ -5877,6 +5866,22 @@ msgstr "Échauffement"
 #: src/components/WarmUp.tsx
 msgid "Warm-up · {0} min"
 msgstr "Échauffement · {0} min"
+
+#: src/components/WarmUp.tsx
+msgid "Warm-up set"
+msgstr "Série d’échauffement"
+
+#: src/components/WarmUp.tsx
+msgid "Warm-up set {n} of {total}"
+msgstr "Série d’échauffement {n} sur {total}"
+
+#: src/components/SessionSheets.tsx
+msgid "Warm-up set: {lighterSets}"
+msgstr "Série d’échauffement : {lighterSets}"
+
+#: src/components/SessionSheets.tsx
+msgid "Warm-up sets: {lighterSets}"
+msgstr "Séries d’échauffement : {lighterSets}"
 
 #: src/components/Membership.tsx
 msgid "Ways to pay"

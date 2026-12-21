@@ -1137,8 +1137,7 @@ def _fit_warm_up(session: Session, constraints: _Constraints,
                  catalog: ExerciseCatalog) -> Session:
     """The warm-up counts inside the workout length (warmup.general.v1). Over the window,
     it gives time back before the workout loses a lift: first down to the shortest it can
-    be, then without the easy cardio, then with lighter sets only before heavy lifts; those
-    go only once the fewest lifts are left (they matter more than an accessory)."""
+    be, then without the easy cardio; the warm-up sets before heavy lifts go only once the fewest lifts are left (they matter more than an accessory)."""
     window, style = constraints.window, session.warm_up_style
     if not window or style is None or session.estimated_minutes <= window:
         return session
@@ -1166,8 +1165,7 @@ def _warm_up_cuts(style: WarmUpStyle, *, at_floor: bool) -> list[dict[str, objec
     """What the warm-up gives back, in order, when the workout runs over its window."""
     from app.models import warm_up
 
-    cuts: list[dict[str, object]] = [{"minutes": warm_up.shortest_minutes(style)}, {"moves_only": True},
-                                      {"lighter": "heavy"}]
+    cuts: list[dict[str, object]] = [{"minutes": warm_up.shortest_minutes(style)}, {"moves_only": True}]
     if at_floor:
         cuts.append({"lighter": "none"})
     return cuts

@@ -53,13 +53,14 @@ def test_after_birth_starts_with_breathing_unless_the_workout_ends_with_it():
     assert warm_up.BREATHING not in {s.exercise_id for s in ends.warm_up.steps}
 
 
-def test_heavy_first_lift_climbs_in_three_sets_and_a_new_region_gets_one():
+def test_heavy_first_lift_climbs_in_three_sets_and_moderate_sets_get_none():
     squat = _presc("barbell_back_squat", rep_low=4, rep_high=6, start_kg=80)
     bench = _presc("barbell_bench_press", start_kg=50)
     lunge = _presc("barbell_lunge", rep_low=4, rep_high=6, start_kg=40)
     sets = _session(squat, bench, lunge).lighter_sets
     assert [(x.kg, x.reps) for x in sets[squat.id]] == [(32.5, 8), (47.5, 5), (65.0, 3)]
-    assert [(x.kg, x.reps) for x in sets[bench.id]] == [(30.0, 5)]
+    # a new region, but sets of more reps: a warm-up set makes no difference there
+    assert bench.id not in sets
     # heavy, but the legs are already warm from the squat: one set
     assert [(x.kg, x.reps) for x in sets[lunge.id]] == [(25.0, 5)]
 
@@ -69,10 +70,9 @@ def test_lighter_sets_never_go_below_the_bar_and_can_be_cut_back():
     # 40% and 60% of 30 kg both round up to the empty bar: one set at 20, then 25
     assert [x.kg for x in _session(light).lighter_sets[light.id]] == [20.0, 25.0]
     squat = _presc("barbell_back_squat", rep_low=4, rep_high=6, start_kg=80)
-    bench = _presc("barbell_bench_press", start_kg=50)
-    heavy_only = _session(squat, bench, lighter="heavy").lighter_sets
+    heavy_only = _session(squat, lighter="heavy").lighter_sets
     assert list(heavy_only) == [squat.id]
-    assert _session(squat, bench, lighter="none").lighter_sets == {}
+    assert _session(squat, lighter="none").lighter_sets == {}
 
 
 def test_the_warm_up_counts_in_the_workout_length():

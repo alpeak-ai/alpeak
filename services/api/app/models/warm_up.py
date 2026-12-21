@@ -7,9 +7,10 @@ match the day's lifts and weights, whatever changed since the plan was built:
   lifts (`warmup.general.v1`), fitted to the person (`warmup.who.v1`): longer and with
   something to hold from 60, breathing first after birth, low impact at a high body weight,
   seated moves for someone who trains seated, and shorter for experienced lifters;
-- **lighter sets** before a lift (`warmup.lighter_sets.v1`): three climbing to the working
-  weight before a heavy lift (6 reps or fewer), one before the first lift of a new body
-  region, none on smaller exercises, bodyweight or timed work. They never count toward
+- **warm-up sets** before a heavy lift (6 reps or fewer, `warmup.lighter_sets.v1`): three
+  climbing to the working weight where nothing has warmed that part of the body yet, one
+  after another lift on it; none before sets of more reps (they make no difference there),
+  smaller exercises, bodyweight or timed work. They never count toward
   weekly sets, progress or starting weights.
 
 What the planner knows about the person is kept on the session (`WarmUpStyle`); the coach
@@ -253,14 +254,11 @@ def lighter_sets(session: Session, catalog: ExerciseCatalog | None = None) -> di
         if not working:
             continue
         top = p.rep_high or p.rep_low or 0
-        heavy = bool(top) and top <= heavy_max
+        if not top or top > heavy_max:
+            continue  # before sets of more reps they make no difference (Enes 2025)
         # The full climb only where nothing has warmed this part of the body yet; a heavy
         # lift after another on the same part gets the one set.
-        scheme = rule["heavy"] if heavy and first_here else (
-            rule["first_of_region"] if heavy or (first_here and style.lighter == "all")
-            else None)
-        if not scheme:
-            continue
+        scheme = rule["heavy"] if first_here else rule["first_of_region"]
         sets = steps_to(float(working), scheme, _increment(p),
                         bar if ex.equipment == "barbell" else 0.0)
         if sets:
@@ -303,7 +301,7 @@ def seconds(session: Session, prescriptions: list[Prescription] | None = None) -
 
 
 def lighter_sets_why(session: Session, catalog: ExerciseCatalog | None = None) -> dict[str, Why]:
-    """A plain reason per lift with lighter sets ("Lighter sets first (20, 40, 60 kg)…")."""
+    """A plain reason per lift with lighter sets ("Warm-up sets first (20, 40, 60 kg)…")."""
     catalog = catalog or _catalog()
     rule = _rule("warmup.lighter_sets.v1")
     out: dict[str, Why] = {}

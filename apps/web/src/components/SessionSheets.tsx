@@ -276,8 +276,9 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
                 const cue = ownCue(p)
                 const lighter = session.status !== 'done' ? session.lighter_sets?.[p.id] : undefined
                 const lighterSets = lighter?.length ? lighterLine(lighter) : null
+                // On its own line: next to the rest, the rest read as the one between warm-up sets.
+                const warmUpSets = lighterSets ? (lighter?.length === 1 ? t`Warm-up set: ${lighterSets}` : t`Warm-up sets: ${lighterSets}`) : null
                 const meta = [
-                  lighterSets ? t`Lighter sets first: ${lighterSets}` : null,
                   !superset ? restLine(block, after) : null,
                   p.tempo ? t`tempo ${p.tempo}` : null,
                   prev != null && prev !== p.start_kg ? t`last ${prev} kg` : null,
@@ -299,6 +300,7 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
                             way fitness apps lay it out. */}
                         <span className="wo-scheme num" data-testid="wo-scheme">{[...scheme(p).split(' · '), effortOf(p)].filter(Boolean).map((part, i) => <Fragment key={i}>{i > 0 && ' · '}<span className="nowrap">{part}</span></Fragment>)}</span>
                         {cue && <span className="wo-cue">{cue}</span>}
+                        {warmUpSets && <span className="wo-meta num">{warmUpSets}</span>}
                         {meta.length > 0 && <span className="wo-meta num">{meta.join(' · ')}</span>}
                         {p.notes && <span className="wo-meta">{p.notes}</span>}
                       </span>

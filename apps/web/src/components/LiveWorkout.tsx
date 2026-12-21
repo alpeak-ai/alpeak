@@ -14,7 +14,7 @@ import { Figure } from '../figure/Figure'
 import { CHEER } from '../figure/cheer'
 import type { Movement } from '../figure/skeleton'
 import { HowToSheet } from './HowToSheet'
-import { stepTime } from './WarmUp'
+import { stepTime, warmUpSetNo } from './WarmUp'
 import { Sheet } from './ui/Sheet'
 import { Icon } from './ui/Icon'
 import { afterWorkoutSaved } from './Feedback'
@@ -1054,7 +1054,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
                   numbers aren't taken for this exercise's next set. */}
               <span className="live-next-label">{justDone && justDone.id !== p.id ? t`Next exercise` : t`Next set`}</span>
               <b>{lighterNow
-                ? t`${p.display_name} · lighter set ${lighterN} of ${lighterSets.length}`
+                ? `${p.display_name} · ${warmUpSetNo(lighterN, lighterSets.length)}`
                 : t`${p.display_name} · set ${cur.set + 1} of ${rows.length}`}</b>
               <span>{nextWords}</span>
               {hint && <span className="live-next-hint" data-testid="live-next-hint">{t`Tap to see how`}</span>}
@@ -1085,12 +1085,12 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
         <div className="live-body" key={`${p.id}-lighter-${n}`}>
           {movement && <button className="live-fig" onClick={() => setHowTo(p)} aria-label={t`How to do ${p.display_name}`}><Figure movement={movement} bare /></button>}
           <h1 className="live-name">{p.display_name}</h1>
-          <p className="live-setno">{t`Lighter set ${n} of ${lighterSets.length}`}</p>
+          <p className="live-setno">{warmUpSetNo(n, lighterSets.length)}</p>
           <p className="live-lighter num" data-testid="live-lighter-load">{t`${formatNumber(lighterNow.kg)} kg × ${lighterNow.reps}`}</p>
         </div>
         <div className="live-foot">
           <button className="live-cta" onClick={doneLighter}>{t({ context: 'live set button', message: 'Done' })}</button>
-          <button className="flow-link small center" onClick={() => setLighter((l) => ({ ...l, [p.id]: -1 }))}>{t`Skip lighter sets`}</button>
+          <button className="flow-link small center" onClick={() => setLighter((l) => ({ ...l, [p.id]: -1 }))}>{lighterSets.length === 1 ? t`Skip warm-up set` : t`Skip warm-up sets`}</button>
         </div>
       </div>
     )

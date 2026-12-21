@@ -49,8 +49,10 @@ export interface WatchView {
   /** The weight on screen as a number, and one step up or down (the phone's own steps). */
   kg?: number
   step?: number
-  /** Rest: what was just done, and what comes next. */
+  /** Rest: what was just done (and which set it was, with its reps, for Up/Down to fix them),
+   *  and what comes next. */
   last?: string
+  fix?: { pid: string; set: number; reps: number }
   nextLabel?: string
   next?: string
   nextWhat?: string
@@ -115,6 +117,7 @@ export function watchView(s: LiveState, c: Omit<LiveCtx, 'now'>, v: number, weig
     return {
       ...base, scr: 'rest', name: p.display_name, ex: p.exercise_id, end: s.rest.until, tot: s.rest.total,
       last: lastRow?.done ? what(lastRow) : undefined,
+      fix: lastRow?.done && just && s.after && !isTimed(just) ? { pid: just.id, set: s.after.set, reps: num(lastRow.reps) ?? 0 } : undefined,
       nextLabel: just && just.id !== p.id ? t`Next exercise` : t`Next set`,
       next: t`${p.display_name} · set ${cur.set + 1} of ${rows.length}`,
       nextWhat: light ? t`${formatNumber(light.kg)} kg × ${light.reps}` : what(row),

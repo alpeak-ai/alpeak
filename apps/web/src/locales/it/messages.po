@@ -130,12 +130,6 @@ msgid "{0} · {1} · no training"
 msgstr "{0} · {1} · niente allenamento"
 
 #. placeholder {0}: p.display_name
-#. placeholder {1}: lighterSets.length
-#: src/components/LiveWorkout.tsx
-msgid "{0} · lighter set {lighterN} of {1}"
-msgstr "{0} · serie leggera {lighterN} di {1}"
-
-#. placeholder {0}: p.display_name
 #. placeholder {1}: cur.set + 1
 #. placeholder {2}: rows.length
 #: src/components/LiveWorkout.tsx
@@ -3080,15 +3074,6 @@ msgstr "più leggero"
 msgid "Lighter"
 msgstr "Più leggero"
 
-#. placeholder {0}: lighterSets.length
-#: src/components/LiveWorkout.tsx
-msgid "Lighter set {n} of {0}"
-msgstr "Serie leggera {n} di {0}"
-
-#: src/components/SessionSheets.tsx
-msgid "Lighter sets first: {lighterSets}"
-msgstr "Prima le serie leggere: {lighterSets}"
-
 #: src/components/Forecast.tsx
 #: src/components/Plan.tsx
 #: src/components/WhySheet.tsx
@@ -4916,12 +4901,16 @@ msgid "Skip for now"
 msgstr "Salta per ora"
 
 #: src/components/LiveWorkout.tsx
-msgid "Skip lighter sets"
-msgstr "Salta le serie leggere"
-
-#: src/components/LiveWorkout.tsx
 msgid "Skip warm-up"
 msgstr "Salta il riscaldamento"
+
+#: src/components/LiveWorkout.tsx
+msgid "Skip warm-up set"
+msgstr "Salta la serie di riscaldamento"
+
+#: src/components/LiveWorkout.tsx
+msgid "Skip warm-up sets"
+msgstr "Salta le serie di riscaldamento"
 
 #: src/components/SessionSheets.tsx
 msgid "Skip workout"
@@ -5878,6 +5867,22 @@ msgstr "Riscaldamento"
 #: src/components/WarmUp.tsx
 msgid "Warm-up · {0} min"
 msgstr "Riscaldamento · {0} min"
+
+#: src/components/WarmUp.tsx
+msgid "Warm-up set"
+msgstr "Serie di riscaldamento"
+
+#: src/components/WarmUp.tsx
+msgid "Warm-up set {n} of {total}"
+msgstr "Serie di riscaldamento {n} di {total}"
+
+#: src/components/SessionSheets.tsx
+msgid "Warm-up set: {lighterSets}"
+msgstr "Serie di riscaldamento: {lighterSets}"
+
+#: src/components/SessionSheets.tsx
+msgid "Warm-up sets: {lighterSets}"
+msgstr "Serie di riscaldamento: {lighterSets}"
 
 #: src/components/Membership.tsx
 msgid "Ways to pay"

@@ -5258,13 +5258,13 @@ msgstr "{minutes} Minuten Aufwärmübungen für die heutigen Übungen, direkt vo
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Lighter sets first ({sets}), so the heavy ones go well."
-msgstr "Zuerst leichtere Sätze ({sets}), damit die schweren gut laufen."
+msgid "Warm-up sets first ({sets}), so the heavy ones go well."
+msgstr "Zuerst Aufwärmsätze ({sets}), damit die schweren gut laufen."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "One lighter set first ({sets}) to get the feel of the weight."
-msgstr "Zuerst ein leichterer Satz ({sets}), um ein Gefühl für das Gewicht zu bekommen."
+msgid "One warm-up set first ({sets}) to get the feel of the weight."
+msgstr "Zuerst ein Aufwärmsatz ({sets}), um ein Gefühl für das Gewicht zu bekommen."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"

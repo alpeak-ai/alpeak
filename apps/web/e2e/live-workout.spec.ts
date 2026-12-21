@@ -479,7 +479,7 @@ test('the warm-up runs one move at a time before the lifts, and lighter sets com
   const sets = today.lighter_sets[today.prescriptions[0].id] ?? []
   if (sets.length) {
     const lighter = page.getByTestId('live-lighter')
-    await expect(lighter.getByText(`Lighter set 1 of ${sets.length}`)).toBeVisible()
+    await expect(lighter.getByText(sets.length === 1 ? 'Warm-up set' : `Warm-up set 1 of ${sets.length}`, { exact: true })).toBeVisible()
     await expect(lighter.getByTestId('live-lighter-load')).toHaveText(`${sets[0].kg} kg × ${sets[0].reps}`)
     await lighter.getByRole('button', { name: 'Done', exact: true }).click()
     await expect(page.getByTestId('live-rest')).toBeVisible()

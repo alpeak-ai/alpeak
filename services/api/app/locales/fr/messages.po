@@ -5258,13 +5258,13 @@ msgstr "{minutes} min de mouvements qui préparent les exercices du jour, juste 
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Lighter sets first ({sets}), so the heavy ones go well."
-msgstr "D’abord des séries plus légères ({sets}), pour que les lourdes se passent bien."
+msgid "Warm-up sets first ({sets}), so the heavy ones go well."
+msgstr "D’abord des séries d’échauffement ({sets}), pour que les lourdes se passent bien."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "One lighter set first ({sets}) to get the feel of the weight."
-msgstr "Une série plus légère d’abord ({sets}), pour sentir le poids."
+msgid "One warm-up set first ({sets}) to get the feel of the weight."
+msgstr "Une série d’échauffement d’abord ({sets}), pour sentir le poids."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"

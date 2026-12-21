@@ -133,6 +133,7 @@ msgstr "{0} · {1} · kein Training"
 #. placeholder {1}: cur.set + 1
 #. placeholder {2}: rows.length
 #: src/components/LiveWorkout.tsx
+#: src/lib/watchLink.ts
 msgid "{0} · set {1} of {2}"
 msgstr "{0} · Satz {1} von {2}"
 
@@ -186,13 +187,14 @@ msgstr "{0}: {kg} kg mehr seit {since}."
 msgid "{0} kg"
 msgstr "{0} kg"
 
+#. placeholder {0}: formatNumber(light.kg)
 #. placeholder {0}: formatNumber(lighterNow.kg)
 #. placeholder {0}: formatNumber(num(nRow.kg) ?? 0)
-#. placeholder {0}: formatNumber(num(r.kg) ?? 0)
+#. placeholder {1}: light.reps
 #. placeholder {1}: lighterNow.reps
 #. placeholder {1}: nRow.reps
-#. placeholder {1}: r.reps
 #: src/components/LiveWorkout.tsx
+#: src/lib/watchLink.ts
 msgid "{0} kg × {1}"
 msgstr "{0} kg × {1}"
 
@@ -244,6 +246,7 @@ msgstr "{0} von 5"
 #: src/components/KnownWeights.tsx
 #: src/components/LiveWorkout.tsx
 #: src/components/ProfileCards.tsx
+#: src/lib/watchLink.ts
 msgid "{0} reps"
 msgstr "{0} Wdh."
 
@@ -254,6 +257,7 @@ msgstr "{0} s"
 
 #. placeholder {0}: p.display_name
 #: src/components/LiveWorkout.tsx
+#: src/lib/watchLink.ts
 msgid "{0}, at an easy pace"
 msgstr "{0}, in ruhigem Tempo"
 
@@ -731,6 +735,7 @@ msgstr "Etwa {0} Minuten Training."
 
 #: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
+#: src/lib/watchLink.ts
 msgid "About right"
 msgstr "Passt genau"
 
@@ -1939,6 +1944,7 @@ msgid "Easy pace"
 msgstr "Lockeres Tempo"
 
 #: src/components/LiveWorkout.tsx
+#: src/lib/watchLink.ts
 msgid "Easy to finish"
 msgstr "Lockerer Ausklang"
 
@@ -2104,6 +2110,7 @@ msgstr "Feedback"
 
 #. placeholder {0}: tip.feel
 #: src/components/LiveWorkout.tsx
+#: src/lib/watchLink.ts
 msgid "Feel it in {0}."
 msgstr "Zielmuskeln: {0}."
 
@@ -2149,6 +2156,7 @@ msgstr "Feinjustieren"
 
 #: src/components/LiveWorkout.tsx
 #: src/components/SetupFlow.tsx
+#: src/lib/watchLink.ts
 msgid "Finish"
 msgstr "Beenden"
 
@@ -2289,6 +2297,7 @@ msgid "Get a notification when your coach changes your week or has a question fo
 msgstr "Erhalte eine Mitteilung, wenn dein Coach deine Woche ändert oder eine Frage an dich hat, und wenn es in Alpeak etwas Neues gibt."
 
 #: src/components/LiveWorkout.tsx
+#: src/lib/watchLink.ts
 msgid "Get ready"
 msgstr "Mach dich bereit"
 
@@ -2366,6 +2375,7 @@ msgid "glutes"
 msgstr "Gesäß"
 
 #: src/components/LiveWorkout.tsx
+#: src/lib/watchLink.ts
 msgid "Go"
 msgstr "Los"
 
@@ -2570,10 +2580,12 @@ msgstr "Wie geht’s dir?"
 msgid "How coaches usually do it. No study tests this choice directly."
 msgstr "So machen es Coaches üblicherweise. Genau diese Entscheidung hat noch keine Studie direkt untersucht."
 
+#. placeholder {0}: just.display_name
 #. placeholder {0}: p.display_name
 #. placeholder {0}: x.display_name
 #: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
+#: src/lib/watchLink.ts
 msgid "How did {0} feel?"
 msgstr "Wie war {0}?"
 
@@ -2650,6 +2662,7 @@ msgstr "So sieht die Bewegung aus"
 
 #: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
+#: src/lib/watchLink.ts
 msgid "How to"
 msgstr "So geht’s"
 
@@ -2668,6 +2681,7 @@ msgid "How to split the week"
 msgstr "Wie die Woche aufgeteilt wird"
 
 #: src/components/LiveWorkout.tsx
+#: src/lib/watchLink.ts
 msgid "How was that weight?"
 msgstr "Wie war das Gewicht?"
 
@@ -2906,6 +2920,10 @@ msgstr "Behalten"
 #: src/components/ProfileCards.tsx
 msgid "Keep at least one kind of equipment"
 msgstr "Behalte mindestens eine Art von Ausrüstung"
+
+#: src/lib/watchLink.ts
+msgid "Keep going"
+msgstr "Weitermachen"
 
 #: src/components/ProfileCards.tsx
 msgid "Keep in mind"
@@ -3543,6 +3561,7 @@ msgstr ""
 #: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
 #: src/components/Tour.tsx
+#: src/lib/watchLink.ts
 msgid "Next"
 msgstr "Weiter"
 
@@ -3551,10 +3570,12 @@ msgid "Next · {rel}"
 msgstr "Als Nächstes · {rel}"
 
 #: src/components/LiveWorkout.tsx
+#: src/lib/watchLink.ts
 msgid "Next exercise"
 msgstr "Nächste Übung"
 
 #: src/components/LiveWorkout.tsx
+#: src/lib/watchLink.ts
 msgid "Next set"
 msgstr "Nächster Satz"
 
@@ -4452,6 +4473,7 @@ msgstr "Widerstandsbänder"
 
 #: src/components/LiveWorkout.tsx
 #: src/components/WhySheet.tsx
+#: src/lib/watchLink.ts
 msgid "Rest"
 msgstr "Pause"
 
@@ -4484,6 +4506,10 @@ msgstr "Ruh dich aus. Deine Workouts pausieren, bis es dir besser geht. Bei Fieb
 msgid "Resting HR"
 msgstr "Ruhepuls"
 
+#: src/lib/watchLink.ts
+msgid "Resume"
+msgstr "Fortsetzen"
+
 #: src/components/Today.tsx
 msgctxt "workout card button"
 msgid "Resume"
@@ -4512,6 +4538,7 @@ msgid "Reworking your weeks"
 msgstr "Ich plane deine Wochen um"
 
 #: src/components/LiveWorkout.tsx
+#: src/lib/watchLink.ts
 msgid "Right"
 msgstr "Rechts"
 
@@ -4576,6 +4603,7 @@ msgstr "Notiz speichern"
 
 #: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
+#: src/lib/watchLink.ts
 msgid "Save workout"
 msgstr "Workout speichern"
 
@@ -4745,6 +4773,7 @@ msgstr ""
 #. placeholder {0}: cur.set + 1
 #. placeholder {1}: rows.length
 #: src/components/LiveWorkout.tsx
+#: src/lib/watchLink.ts
 msgid "Set {0} of {1}"
 msgstr "Satz {0} von {1}"
 
@@ -4920,6 +4949,7 @@ msgid "Skip and finish"
 msgstr "Überspringen und fertig"
 
 #: src/components/LiveWorkout.tsx
+#: src/lib/watchLink.ts
 msgid "Skip exercise"
 msgstr "Übung überspringen"
 
@@ -4928,6 +4958,7 @@ msgid "Skip for now"
 msgstr "Erst mal überspringen"
 
 #: src/components/LiveWorkout.tsx
+#: src/lib/watchLink.ts
 msgid "Skip set"
 msgstr "Satz überspringen"
 
@@ -5036,6 +5067,7 @@ msgstr "Sport oder Aktivität"
 
 #: src/components/LiveWorkout.tsx
 #: src/components/ProfileCards.tsx
+#: src/lib/watchLink.ts
 msgid "Start"
 msgstr "Starten"
 
@@ -5575,6 +5607,7 @@ msgstr "Morgen"
 
 #: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
+#: src/lib/watchLink.ts
 msgid "Too easy"
 msgstr "Zu leicht"
 
@@ -5586,6 +5619,7 @@ msgstr "Zu leicht? Versuch {0}"
 #: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
 #: src/lib/skips.ts
+#: src/lib/watchLink.ts
 msgid "Too hard"
 msgstr "Zu schwer"
 
@@ -5595,10 +5629,12 @@ msgid "Too hard? Try {0}"
 msgstr "Zu schwer? Versuch {0}"
 
 #: src/components/LiveWorkout.tsx
+#: src/lib/watchLink.ts
 msgid "Too heavy"
 msgstr "Zu schwer"
 
 #: src/components/LiveWorkout.tsx
+#: src/lib/watchLink.ts
 msgid "Too light"
 msgstr "Zu leicht"
 
@@ -5893,6 +5929,7 @@ msgstr "Warten auf Zugang"
 
 #: src/components/LiveWorkout.tsx
 #: src/components/WarmUp.tsx
+#: src/lib/watchLink.ts
 msgid "Warm-up"
 msgstr "Aufwärmen"
 
@@ -6185,6 +6222,7 @@ msgstr "Warum (optional)"
 #. placeholder {0}: whyOf.display_name
 #: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
+#: src/lib/watchLink.ts
 msgid "Why skip {0}?"
 msgstr "Warum {0} überspringen?"
 
@@ -6259,6 +6297,7 @@ msgid "Workout details"
 msgstr "Workout-Details"
 
 #: src/components/LiveWorkout.tsx
+#: src/lib/watchLink.ts
 msgid "Workout done"
 msgstr "Workout geschafft"
 
@@ -6273,6 +6312,7 @@ msgstr "Workout-Dauer"
 
 #: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
+#: src/lib/watchLink.ts
 msgid "Workout logged"
 msgstr "Workout eingetragen"
 

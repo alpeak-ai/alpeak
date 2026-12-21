@@ -28,6 +28,7 @@ import { ClimbMomentCard } from './ClimbMoment'
 import { useWakeLock } from '../lib/wakeLock'
 import { go as goCue, stop as stopCue, tick, unlockSound } from '../lib/cue'
 import { SoundsRow } from './SoundsRow'
+import { useWatchLink, watchView } from '../lib/watchLink'
 import { LEFT, apply, closed, firstSets, num, stepsOf, type Feel, type Fit, type ArgsOf, type LiveAction, type LiveCtx, type LiveState, type SetRow, type Step, type Work } from '../lib/liveWorkout'
 
 interface Saved {
@@ -276,6 +277,11 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
   /** The whole workout, open over the live screen: what's done, where they are, what's left. */
   const [overview, setOverview] = useState(false)
   const [figures, setFigures] = useState<Record<string, Movement> | null>(null)
+  /** Each change to the workout gets a new number: a watch press made on an older screen is dropped. */
+  const version = useRef({ live, v: 0 })
+  if (version.current.live !== live) version.current = { live, v: version.current.v + 1 }
+  const watch = useMemo(() => watchView(live, ctx.current, version.current.v, weightStep, tips), [live, list, tips]) // eslint-disable-line react-hooks/exhaustive-deps
+  useWatchLink(watch, focusLabel(session.focus), run, figures)
   /** A timed set's countdown, while it runs. */
   /** The ticks and tones already played (`<moment>:<seconds left>`), so each plays once. */
   const cued = useRef<Set<string>>(new Set())

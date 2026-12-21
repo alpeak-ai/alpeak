@@ -339,8 +339,8 @@ class WarmUpStyle(Base):
     shortened: bool = False
     #: No warm-up for this workout (the athlete said so).
     skip: bool = False
-    #: Which lifts get lighter sets: all that the rule gives them to, only the heavy ones,
-    #: or none (a short workout with no time left for them).
+    #: Whether heavy lifts get warm-up sets ("none": a short workout with no time left for
+    #: them). "heavy" is kept for plans saved when lighter moderate lifts got one too.
     lighter: Literal["all", "heavy", "none"] = "all"
 
 

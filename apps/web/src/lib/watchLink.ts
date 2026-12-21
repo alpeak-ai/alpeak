@@ -58,6 +58,8 @@ export interface WatchView {
   last?: string
   fix?: { pid: string; set: number; reps: number }
   nextLabel?: string
+  /** The rest leads to another exercise (the watch shows its figure). */
+  newEx?: boolean
   next?: string
   nextWhat?: string
   /** A question over the screen, its choices, and the action each one runs. */
@@ -126,6 +128,7 @@ export function watchView(s: LiveState, c: Omit<LiveCtx, 'now'>, v: number, weig
       last: lastRow?.done ? what(lastRow) : undefined,
       fix: lastRow?.done && just && s.after && !isTimed(just) ? { pid: just.id, set: s.after.set, reps: num(lastRow.reps) ?? 0 } : undefined,
       nextLabel: just && just.id !== p.id ? t`Next exercise` : t`Next set`,
+      newEx: !!just && just.id !== p.id,
       next: t`${p.display_name} · set ${cur.set + 1} of ${rows.length}`,
       nextWhat: light ? t`${formatNumber(light.kg)} kg × ${light.reps}` : what(row),
       ask,

@@ -11,7 +11,7 @@ from app.coach.schemas import PlanReportOut
 from app.container import get_container
 from app.entitlements import Entitlement as E
 from app.entitlements import free
-from app.models import Plan
+from app.models import Plan, Prescription
 
 # Free unless a route says otherwise (app.entitlements).
 router = APIRouter(dependencies=[free(E.your_plan)])
@@ -239,6 +239,29 @@ def swap_options(plan_id: str, session_id: str, prescription_id: str,
     reason = exercise_swap.why_none(c.repo, c.catalog, plan, session_id, prescription_id) \
         if not found and not done else None
     return SwapOptionsOut(options=[_option(e, slot, user) for e in found], none_reason=reason)
+
+
+@router.get("/plans/{plan_id}/sessions/{session_id}/more", response_model=list[Prescription])
+def more_after(plan_id: str, session_id: str, q: str = Query(default="", max_length=100),
+               user_id: str = Depends(get_user_id)) -> list[Prescription]:
+    """Exercises to add once the workout is done and the athlete wants more
+    (app.coach.ad_hoc.more_after), each ready to do: sets, reps, rest, weight to start at.
+    With `q`, any exercise of the catalog whose name holds the words. Read-only: what they
+    do is saved with the workout's log."""
+    from app.coach import ad_hoc
+    from app.coach.profile import ProfileService
+    from app.routers.profile import search_exercises
+
+    c = get_container()
+    plan = _owned(plan_id, user_id)
+    session = plan.find_session(session_id)
+    if session is None:
+        raise HTTPException(404, "session not found")
+    query = [e for e in (c.catalog.get(h.id) for h in search_exercises(q, 12, user_id))
+             if e is not None] if q.strip() else None
+    return ad_hoc.more_after(plan, session, c.repo.get_user_model(user_id), c.catalog,
+                             inputs=ProfileService(c.repo).get_planning_inputs(user_id),
+                             query=query)
 
 
 @router.post(_SWAP_PATH, dependencies=[free(E.your_edits)], response_model=SwapOut)

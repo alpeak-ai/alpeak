@@ -1118,6 +1118,25 @@
       "note": "Coaching practice, not a study in the rule book: jumps and Olympic lifts need speed and skill, so they come right after the lead lift while the athlete is fresh; planks, crunches and carries come after the lifts, so a tired trunk never has to brace a loaded squat or deadlift. In paired sets, core work is the partner of last resort for the same reason."
     },
     {
+      "id": "selection.more_after.v1",
+      "domain": "selection",
+      "title": "More after the workout: smaller exercises and core work that leave tomorrow alone",
+      "basis": "convention",
+      "status": "active",
+      "then": {
+        "patterns": [
+          "core"
+        ]
+      },
+      "claims": [
+        "volume_hypertrophy_dose_response"
+      ],
+      "used_by": [
+        "ad_hoc.more_after"
+      ],
+      "note": "Coaching practice: when the athlete feels good at the end and wants more, a few smaller exercises or core work add useful sets (more weekly sets, more growth) while tiring the body least. The picks are the smaller exercises the planner adds when a workout has time left (time.exercise_count.v1), the workout's own kind of day first, and always one core move. One per group, the one already in their plan first; none for a job the workout already did, none for a muscle the next day's workout trains, so the plan ahead stays as planned."
+    },
+    {
       "id": "selection.trunk_every_full_day.v1",
       "domain": "selection",
       "title": "Core work in every whole-body workout",

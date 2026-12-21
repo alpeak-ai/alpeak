@@ -118,20 +118,26 @@ def log_session(
         )
         for e in req.entries
     }
-    done_instead = {}
+    done_instead, added = {}, {}
     for e in req.entries:
         if e.exercise_id is None:
+            if e.added:
+                raise HTTPException(422, "an added exercise needs its exercise_id")
             continue
         ex = c.catalog.get(e.exercise_id)
         if ex is None:
             raise HTTPException(422, "unknown exercise")
-        done_instead[e.prescription_id] = ex
+        (added if e.added else done_instead)[e.prescription_id] = ex
     session: Session | None = None
+    logged = entries
 
     def _mut(p) -> None:
-        nonlocal session
-        session = log_service.log_session(p, session_id, entries, mark_done=req.mark_done,
-                                         warm_up=req.warm_up, done_instead=done_instead)
+        nonlocal session, logged
+        # A fresh copy each try: logging re-keys exercises added on top to their new slots.
+        logged = dict(entries)
+        session = log_service.log_session(p, session_id, logged, mark_done=req.mark_done,
+                                         warm_up=req.warm_up, done_instead=done_instead,
+                                         added=added)
 
     try:
         plan_service.update_plan(c.repo, plan_id, _mut)
@@ -143,7 +149,7 @@ def log_session(
         ) from exc
     except log_service.LogError as exc:
         raise HTTPException(404, str(exc)) from exc
-    _feed_profile_from_log(c, user_id, session, entries, plan_id,
+    _feed_profile_from_log(c, user_id, session, logged, plan_id,
                            local_start=_local_start(req.started_at))
     if req.warm_up == "skipped":
         _shorten_skipped_warm_ups(c, user_id, plan_id)
@@ -449,7 +455,12 @@ def session_bests(
     session = log_service.find_session(plan, session_id)
     if session is None:
         raise HTTPException(404, "session not found")
+    # Named for the exercise really done: another one in a slot, or one added on top.
     names = {p.id: p.display_name for p in session.prescriptions}
+    for e in req.entries:
+        ex = c.catalog.get(e.exercise_id) if e.exercise_id else None
+        if ex is not None:
+            names[e.prescription_id] = ex.name
     done = {e.prescription_id: (names[e.prescription_id], e.reps, e.weight_kg)
             for e in req.entries if e.prescription_id in names and e.duration_seconds is None}
     from app.coach import milestones

@@ -600,3 +600,80 @@ def logged_session(
     )
     rest.assign_rests(session, catalog, None)
     return session, actuals, unresolved
+
+
+# --------------------------------------------------------------------- more after the workout
+_MORE_AFTER = planner.BOOK.rule("selection.more_after.v1")
+MORE_AFTER_LIMIT = 5
+
+
+def more_after(
+    plan: Plan,
+    session: Session,
+    user: UserModel,
+    catalog: ExerciseCatalog,
+    *,
+    inputs: PlanningInputs | None = None,
+    query: list[Exercise] | None = None,
+) -> list[Prescription]:
+    """Exercises to add once the workout is done and the athlete feels like more
+    (selection.more_after.v1), each with its sets, reps, rest and weight to start at.
+
+    Without a `query`: the smaller exercises the planner adds when a workout has time
+    left (time.exercise_count.v1's groups, the workout's own kind of day first), then core
+    work: they tire the body least. One per group, inside the athlete's equipment,
+    injuries and dislikes, the one already in their plan first; none for a job the workout
+    already did, none for a muscle the next day's workout trains, so tomorrow stays as
+    planned. With a `query` (exercises found by name): those, dosed the same way; what
+    they pick is theirs to do."""
+    from app.coach import start_loads
+    from app.data.exercise_db import fits
+
+    constraints = planner._constraints_for(user, inputs)
+    goal = user.goals[0] if user.goals else None
+    if query is None:
+        kit = planner.implied_kit(user.equipment, inputs)
+        in_workout = {p.exercise_id for p in session.prescriptions}
+        tomorrow = {m for s in _nearby(plan, session.date, 0, 1) if s.date > session.date
+                    for p in s.prescriptions if (ex := catalog.get(p.exercise_id))
+                    for m in ex.primary_muscles}
+        in_plan = {p.exercise_id for s in plan.all_sessions() for p in s.prescriptions}
+        day = FOCUS_DAY_TYPES.get(session.focus, session.focus)
+        fill = planner._FILL
+        groups = [*fill.get(day, []), *(g for k in fill for g in fill[k])]
+        groups = [g for i, g in enumerate(groups) if g not in groups[:i]]
+        core = [e.id for pattern in _MORE_AFTER.then["patterns"]
+                for e in catalog.by_pattern(MovementPattern(pattern), kit)]
+
+        def pick(ids: list[str]) -> Exercise | None:
+            ok = [ex for i in ids if (ex := catalog.get(i)) is not None
+                  and ex.id not in in_workout and fits(ex, kit) and constraints.allows(ex)
+                  and not set(ex.primary_muscles) & tomorrow]
+            return min(ok, key=lambda e: e.id not in in_plan) if ok else None
+
+        smaller: list[Exercise] = []
+        for g in groups:
+            ex = pick(g) if not set(g) & in_workout else None
+            # One per muscle: no hammer curl after the biceps curl.
+            if ex and not any(set(ex.primary_muscles) & set(o.primary_muscles) for o in smaller):
+                smaller.append(ex)
+        trunk = [ex for ex in [pick(core)] if ex]
+        # Core work always has a place.
+        picks = [*smaller[:MORE_AFTER_LIMIT - 1], *trunk, *smaller[MORE_AFTER_LIMIT - 1:]]
+        picks = picks[:MORE_AFTER_LIMIT]
+    else:
+        picks = query
+    params = planner.params_for(goal)
+    out: list[Prescription] = []
+    for ex in picks:
+        presc = planner._prescribe(ex, params, is_deload=False, power=False)
+        load = planner._starting_load(ex, presc, constraints)
+        if load:
+            planner.set_start(presc, ex, load, constraints)
+        else:
+            presc.first_guess_kg = start_loads.first_guess(presc, user)
+        out.append(presc)
+    # Rests as in any workout: worked out on the exercises together.
+    rest.assign_rests(Session(date=session.date, focus=session.focus, prescriptions=out),
+                      catalog, goal)
+    return out

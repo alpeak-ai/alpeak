@@ -1,5 +1,5 @@
 """A strong model writes the weeks from the programme and what the athlete said about their
-days (switch `week_writer`, side by side with the day records of app/coach/days.py).
+days: the one way the plan follows what they say about their days.
 
 Nothing is edited step by step and nothing has to be "put back": each time the athlete says
 something about their days, the model gets the programme as it was built (each workout's
@@ -32,7 +32,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from app import clock, i18n
-from app.coach import adaptation, away, days, events, reply_language, rescheduler, safety
+from app.coach import adaptation, away, days, events, reply_language, safety
 from app.data.exercise_db import ExerciseCatalog
 from app.data.repository import Repository
 from app.models import (
@@ -46,6 +46,7 @@ from app.models import (
     Session,
     SessionStatus,
 )
+from app.models.common import Base
 from app.models.plan import session_seconds
 from app.models.usage import Feature
 
@@ -99,10 +100,53 @@ class WriterOut(BaseModel):
                          "their week now looks like, in plain words, in their language")
 
 
+class ChangedWorkout(Base):
+    """One workout the written weeks change, as the card lists it: its day after the
+    change, its focus and what changes in it (change_log lines)."""
+
+    session_id: str
+    date: date
+    focus: str
+    lines: list[str] = Field(default_factory=list)
+    tag: str = "changed"
+
+
+class Option(Base):
+    """The written weeks as an applicable diff."""
+
+    kind: str
+    label: str
+    summary: list[str] = Field(default_factory=list)
+    # What it does to each workout, in the order of the days.
+    changes: list[ChangedWorkout] = Field(default_factory=list)
+    ops: list[DiffOp] = Field(default_factory=list)
+    recommended: bool = False
+    # Plan-check warnings the weeks knowingly go past, because they follow what the athlete
+    # said (fewer sets on a short day, a day off): the save accepts these only.
+    accepted: list[str] = Field(default_factory=list)
+
+
+class Reschedule(Base):
+    event: PlannedEvent
+    options: list[Option] = Field(default_factory=list)
+    # Plain words for the card / reply: what the weeks now look like.
+    note: str = ""
+    rationale: str = ""
+
+
+def changed_workouts(after: Plan, ops: list[DiffOp]) -> list[ChangedWorkout]:
+    """The workouts `ops` changed in `after`, with what changed (their change marks)."""
+    ids = {op.session_id for op in ops if op.session_id}
+    out = [ChangedWorkout(session_id=s.id, date=s.date, focus=s.focus, lines=s.change.lines,
+                          tag=s.change.tag)
+           for s in after.all_sessions() if s.id in ids and s.change is not None]
+    return sorted(out, key=lambda c: c.date)
+
+
 @dataclass
 class Written:
     plan: Plan
-    reschedule: rescheduler.Reschedule
+    reschedule: Reschedule
     summary: str
     ask_equipment: bool
 
@@ -117,8 +161,8 @@ class WriterGaveUp(Exception):
 
 
 def available(repo: Repository, gateway, user_id: str) -> bool:
-    """The model can answer (keyless installs and tests use the day records of
-    app/coach/days.py)."""
+    """The model can answer (not on a keyless install, nor when their allowance is used
+    up): nothing writes their weeks otherwise."""
     return (gateway is not None
             and not getattr(gateway, "is_offline", lambda _f: True)(Feature.week_writing))
 
@@ -205,7 +249,7 @@ def write(repo: Repository, catalog: ExerciseCatalog, gateway, plan: Plan, said:
     programme = _programme(plan, pool)
     for sid, rx in programme.items():
         pool[sid].base_prescriptions = rx
-    ctx = days._context(repo, catalog, plan)
+    ctx = days.context(repo, catalog, plan)
     calendar = calendar_lines(repo, plan, first, last, today)
     reviewed = not review
     # Up to ATTEMPTS answers: a retry gets the checks' own words. It runs in the background
@@ -270,16 +314,12 @@ def write(repo: Repository, catalog: ExerciseCatalog, gateway, plan: Plan, said:
                                            accepted=allowed)
     focus = written[0] if written else events.make_event(
         activity="busy", iso=today.isoformat(), unavailable=True, today=today)
-    rs = rescheduler.Reschedule(event=focus)
+    rs = Reschedule(event=focus)
     if ops:
-        rs.options = [rescheduler.Option(
+        rs.options = [Option(
             kind="writer", label=out.summary.strip(), ops=ops, recommended=True,
             accepted=sorted(allowed),
-            changes=rescheduler.changed_workouts(result.plan, ops) if result.applied else [],
-            score=days._score(saved, ops))]
-        rs.fits = False
-    else:
-        rs.fits = True
+            changes=changed_workouts(result.plan, ops) if result.applied else [])]
     rs.note = rs.rationale = out.summary.strip()
     return Written(plan=saved, reschedule=rs, summary=out.summary.strip(),
                    ask_equipment=out.ask_equipment)
@@ -315,17 +355,11 @@ def _programme(plan: Plan, pool: dict[str, Session]) -> dict[str, list[Prescript
       to the programme itself (a swap, the plan following their likes, a coach edit,
       progression) made it what it is, so nothing the writer didn't touch goes back to the
       copy it kept from an earlier week;
-    * on a day the writer fitted before, the copy it kept then;
-    * on a day fitted before the writer (a trip saved by the day records), the version that
-      day record kept (`PlannedEvent.originals`): taking its current exercises would make
-      the trip's no-equipment version the programme for good."""
+    * on a day fitted before, the copy kept then (`Session.base_prescriptions`)."""
     fitted: set[date] = set()
-    kept: dict[str, list[Prescription]] = {}
     for e in plan.events:
         if e.series or e.unavailable or (e.equipment is None and not e.max_minutes):
             continue
-        for sid, rx in e.originals.items():
-            kept.setdefault(sid, rx)
         d = e.date
         while d <= (e.end_date or e.date):
             fitted.add(d)
@@ -334,8 +368,6 @@ def _programme(plan: Plan, pool: dict[str, Session]) -> dict[str, list[Prescript
     for sid, s in pool.items():
         if s.date in fitted and s.base_prescriptions is not None:
             out[sid] = s.base_prescriptions
-        elif s.date in fitted and sid in kept:
-            out[sid] = kept[sid]
         else:
             out[sid] = s.prescriptions
         out[sid] = [q.model_copy(deep=True) for q in out[sid]]

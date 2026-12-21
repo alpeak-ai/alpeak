@@ -33,7 +33,7 @@ def test_a_day_off_then_bands_puts_the_workout_back_in_its_bands_version(client)
     plan = _api_plan(4)
     today, first, last, pool = _window(plan)
     s = _first_open(pool)
-    ctx = days._context(c.repo, c.catalog, plan)
+    ctx = days.context(c.repo, c.catalog, plan)
     # "Friday is off": skipped.
     off = WriterOut(days=[WriterDay(date=s.date.isoformat(), kind="off")],
                     workouts=[WriterWorkout(id=x.id, date=None if x.id == s.id
@@ -98,7 +98,7 @@ def test_a_short_day_trims_the_workout_from_its_programme_version(client):  # no
                               for x in pool.values()], summary="x")
     placed, _ = week_writer._placed(out, pool, first, last, today)
     ops = week_writer._ops(plan, pool, placed, week_writer._events(out, first, last),
-                           c.catalog, days._context(c.repo, c.catalog, plan))
+                           c.catalog, days.context(c.repo, c.catalog, plan))
     [op] = [o for o in ops if o.session_id == s.id]
     assert op.op == DiffOpType.set_exercises
     shorter = s.model_copy(update={"prescriptions": op.new_prescriptions})
@@ -114,7 +114,7 @@ def test_the_switch_is_off_without_a_working_model(client):  # noqa: F811
     plan = _api_plan(4)
     ctx = ToolContext(repo=c.repo, catalog=c.catalog, memory=None, user_id=SINGLE_USER_ID,
                       conversation_id="main", plan_provider=lambda: plan, gateway=c.gateway)
-    # Keyless tests run offline: the day records path answers.
+    # Keyless tests run offline: nothing writes the weeks.
     assert _writer_on(ctx) is False
 
 
@@ -188,21 +188,6 @@ def test_a_day_named_inside_a_stretch_is_that_day_whatever_the_order():
             (sat, None, True), (sat + timedelta(days=1), sat + timedelta(days=6), False)]
 
 
-def test_what_they_will_have_on_their_days_goes_to_the_writer_unasked():
-    """With the writer, "I'll have dumbbells there" or "I can train Friday, bands only"
-    is about their days even when the app never asked; their own named edit still goes."""
-    from app.coach.tools import _is_about_days
-    from app.models import Plan
-
-    plan = Plan(user_id="u", title="p", start_date=clock.today(), weeks=[])
-    for said in ("Actually I can train on Friday, but only with resistance bands.",
-                 "wait i have a pair of light dumbbells out there. can you redo it with those"):
-        assert _is_about_days(said, plan, writer=True)
-        assert not _is_about_days(said, plan)
-    assert not _is_about_days("Swap squats for something with my dumbbells", plan,
-                              writer=True)
-
-
 def test_short_days_all_week_never_make_the_next_week_a_jump(client):  # noqa: F811
     """Every workout of a week cut to 20 minutes: the full workouts the week after are
     the programme coming back, not more work (nightly short_on_time gave up on
@@ -224,7 +209,7 @@ def test_short_days_all_week_never_make_the_next_week_a_jump(client):  # noqa: F
     placed, _ = week_writer._placed(out, pool, first, last, today)
     written = week_writer._events(out, first, last)
     ops = week_writer._ops(plan, pool, placed, written, c.catalog,
-                           days._context(c.repo, c.catalog, plan))
+                           days.context(c.repo, c.catalog, plan))
     probe = plan.model_copy(deep=True)
     probe.events = written
     after = adaptation.apply_diff(probe, PlanDiff(ops=ops), c.catalog)

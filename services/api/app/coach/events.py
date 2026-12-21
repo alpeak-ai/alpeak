@@ -3,7 +3,7 @@
 A `PlannedEvent` on the plan is a sport ("bouldering Wednesday, 90 min, hard"), or a stretch
 the athlete can't train (`unavailable`: travel, illness). It loads the muscles the sport map
 names (`athlete_state.sport_muscles`, the same one Garmin activities are read with), so the
-rescheduler (`app/coach/rescheduler.py`) keeps lifting for them 48 h away.
+weeks written around it (app/coach/week_writer.py) keep lifting for them 48 h away.
 
 A recurring event ("I boulder every Wednesday") is two things: a declared schedule trait
 (`recurring_events`) the planner builds the next block around, and weekly copies on the
@@ -23,7 +23,7 @@ from typing import Any
 from app import clock, i18n
 from app.coach import ad_hoc
 from app.coach.athlete_state import MIN_LOADING_MINUTES, sport_known, sport_muscles
-from app.models import EventIntensity, Plan, PlannedEvent, ProfileTrait, SessionStatus
+from app.models import EventIntensity, Plan, PlannedEvent, ProfileTrait
 from app.models.common import new_id
 from app.rulebook import get as rulebook
 
@@ -39,7 +39,6 @@ UPCOMING_DAYS = 14
 #: Longest stretch one event may cover (a holiday is two weeks at most here).
 MAX_EVENT_DAYS = 14
 #: Note on a stretch away whose equipment the athlete hasn't said yet (they were asked).
-KIT_ASKED = "equipment asked"
 WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
 
 #: Muscle words the athlete or the coach may name → catalog muscles.
@@ -99,21 +98,6 @@ def muscles_for(activity: str, minutes: int | None, named: list[str] | None = No
     return sorted(out)
 
 
-def refresh_muscles(events_: list[PlannedEvent]) -> list[PlannedEvent]:
-    """Fill in the muscles of sports saved with none (saved before the sport map knew their
-    name, e.g. a sport named in French): read again with today's map, in place. Returns
-    the events that changed (empty: nothing to save)."""
-    changed: list[PlannedEvent] = []
-    for e in events_:
-        if e.muscles or e.unavailable or e.equipment is not None:
-            continue
-        found = muscles_for(e.activity, e.minutes, None, e.intensity)
-        if found:
-            e.muscles = found
-            changed.append(e)
-    return changed
-
-
 def label(event: PlannedEvent) -> str:
     """'bouldering' / 'away' — how the event reads in a sentence."""
     if event.unavailable:
@@ -170,19 +154,6 @@ def _generic_name(name: str) -> str:
 
 
 #: French elision in front of a vowel ("de escalade" → "d’escalade").
-_ELIDE = re.compile(r"\bde ([aeiouéèêàâîôûAEIOUÉÈÊÀÂÎÔÛ])")
-
-
-def in_sentence(event: PlannedEvent) -> str:
-    """How a planned sport reads inside a sentence, in the reader's language: "climbing"
-    in English, « ta séance d’escalade » in French (the activity is in the athlete's own
-    words, so it carries no article of its own). A stretch away keeps its label."""
-    name = label(event)
-    if event.unavailable or event.equipment is not None or event.max_minutes:
-        return _generic_name(name)
-    name = _reader_name(name)
-    return _ELIDE.sub(r"d’\1", i18n.pgettext("planned sport in a sentence", "{activity}",
-                                               activity=name))
 
 
 def shown(event: PlannedEvent) -> str:
@@ -255,12 +226,10 @@ def make_event(
     peak: bool = False,
     equipment: list[str] | None = None,
     max_minutes: int | None = None,
-    said: str = "",
     today: date,
 ) -> PlannedEvent:
     """An event from what the athlete said: the day as they said it ('wednesday', 'next
-    friday') or an ISO date; the weekday wins when both disagree. `said` is the athlete's
-    own message: a stretch of days (away or can't train) runs at least as long as it says."""
+    friday') or an ISO date; the weekday wins when both disagree."""
     activity = (activity or "").strip() or ("away" if unavailable else "event")
     try:
         start, _ = ad_hoc.resolve_op_day(day or None, iso or None, today)
@@ -273,12 +242,6 @@ def make_event(
         end = _end_day(end_day, start)
         if end < start:
             end = None
-    if said and (unavailable or equipment is not None or max_minutes):
-        # The athlete's own words, read in code, decide the length when they give one
-        # ("for 3 days", "until the 27th"): the model's reading can be off either way.
-        heard = stretch_end_in(said, start)
-        if heard is not None:
-            end = heard if heard > start else None
     if end is not None and (end - start).days >= MAX_EVENT_DAYS:
         raise EventError(f"an event covers at most {MAX_EVENT_DAYS} days")
     if minutes is not None and minutes <= 0:
@@ -319,16 +282,6 @@ _FOLLOWING = re.compile(
     r"|\bla\s+semaine\s+qui\s+suit\b"
     r"|\b(?:die\s+)?woche\s+danach\b|\bubernachste\s+woche\b"
     r"|\bsettimana\s+(?:dopo|successiva)\b")
-#: "This weekend" / « ce week-end »: Saturday and Sunday.
-_WEEKEND = re.compile(r"\bweek-?ends?\b")
-_DAY_NAMES = {*WEEKDAYS, "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi",
-              "dimanche", "montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag",
-              "sonntag", "lunedi", "martedi", "mercoledi", "giovedi", "venerdi", "sabato",
-              "domenica"}
-#: "All next week" is that one week, Monday to Sunday (not the week after it too).
-_NEXT_WEEK = re.compile(r"\bnext\s+week\b|\bsemaine\s+prochaine\b|\bprochaine\s+semaine\b"
-                        r"|\bnachste(?:n)?\s+woche\b|\bkommende(?:n)?\s+woche\b"
-                        r"|\bsettimana\s+prossima\b|\bprossima\s+settimana\b")
 _SPAN = re.compile(r"\b(\d+|[a-z]+)\s+(?:of\s+)?(days?|weeks?|jours?|semaines?|tage?n?|wochen?|giorni|giorno|settimane|settimana)\b")
 _WEEK_WORDS = ("week", "semaine", "woche", "settiman")
 
@@ -363,68 +316,8 @@ def _end_day(text: str, start: date) -> date:
     return start + timedelta(days=(wd - start.weekday()) % 7)
 
 
-def end_of(text: str, start: date) -> date | None:
-    """`_end_day`, or None when it can't tell."""
-    try:
-        return _end_day(text, start)
-    except EventError:
-        return None
-
-
-_UNTIL = re.compile(r"\b(?:until|till|til|through|back on|back the|jusqu['’]?\s*(?:au|a|le)?|retour le"
-                    r"|bis(?:\s+zum|\s+am)?|zuruck am|fino\s+al|fino\s+a|torno\s+il|rientro\s+il)\b(.*)")
-
-
-def stretch_end_in(text: str, start: date) -> date | None:
-    """The last day of a stretch as the athlete's own message puts it, or None when it
-    says no length: "until 27/12" / "back on the 27th", "the week after" (to the end of
-    the week after the start's), "for two weeks", "10 days". The model's reading of the
-    message can come out shorter than what was said; this is the athlete's words read in
-    code. A weekday alone is not read here (it is often the start, not the end)."""
-    folded = "".join(ch for ch in unicodedata.normalize("NFKD", (text or "").lower())
-                     if not unicodedata.combining(ch))
-    if (m := _UNTIL.search(folded)) is not None:
-        found = ad_hoc._on_calendar(m.group(1), start, past=False)
-        if found is not None and found >= start:
-            return found
-    if _FOLLOWING.search(folded):
-        return ad_hoc.monday(start) + timedelta(days=13)
-    if (m := _SPAN.search(folded)) is not None:
-        n = int(m.group(1)) if m.group(1).isdigit() else _NUMBER_WORDS.get(m.group(1))
-        if n:
-            days = n * 7 if m.group(2).startswith(_WEEK_WORDS) else n
-            return start + timedelta(days=days - 1)
-    if _WEEKEND.search(folded) and start.weekday() >= 4:
-        # A weekend runs to its Sunday (live run: "away this weekend, can't train" was
-        # saved as the Saturday alone).
-        return start + timedelta(days=6 - start.weekday())
-    if _NEXT_WEEK.search(folded) and not any(w.strip(".,!?") in _DAY_NAMES
-                                             for w in folded.split()):
-        # "All next week" with no day named: to that week's Sunday ("Monday to Thursday
-        # next week" names its end, the model's reading of it stands).
-        return ad_hoc.monday(start) + timedelta(days=6)
-    return None
-
-
 def overlaps(a: PlannedEvent, b: PlannedEvent) -> bool:
     return a.date <= (b.end_date or b.date) and b.date <= (a.end_date or a.date)
-
-
-def outside(event: PlannedEvent, cut: PlannedEvent) -> list[PlannedEvent]:
-    """The parts of `event` on days `cut` doesn't cover (none, one or two): what the
-    athlete said before still holds on the days the newer message doesn't name."""
-    end, cut_end = event.end_date or event.date, cut.end_date or cut.date
-    parts: list[PlannedEvent] = []
-    if event.date < cut.date:
-        last = cut.date - timedelta(days=1)
-        parts.append(event.model_copy(update={
-            "id": new_id(), "end_date": last if last > event.date else None, "originals": {}}))
-    if end > cut_end:
-        first = cut_end + timedelta(days=1)
-        parts.append(event.model_copy(update={
-            "id": new_id(), "date": first, "end_date": end if end > first else None,
-            "originals": {}}))
-    return parts
 
 
 def plan_days(plan: Plan) -> tuple[date, date] | None:
@@ -526,20 +419,11 @@ def upcoming(plan: Plan | None, today: date, days: int = UPCOMING_DAYS) -> list[
             if max(e.end_date or e.date, e.date) >= today and e.date <= horizon]
 
 
-def unavailable_days(plan: Plan) -> set[date]:
-    return {d for e in plan.events if e.unavailable for d in e.days()}
-
-
 def loading_near(plan: Plan, day: date, *, hours: int = 48) -> list[PlannedEvent]:
     """Sport events that load muscles less than `hours` from a session on `day`."""
     reach = hours // 24 - 1 if hours >= 24 else 0
     return [e for e in plan.events if e.muscles and not e.unavailable
             and any(abs((d - day).days) <= reach for d in e.days())]
-
-
-def open_sessions_on(plan: Plan, days: set[date]) -> list[str]:
-    return [s.id for s in plan.all_sessions()
-            if s.date in days and s.status in (SessionStatus.planned, SessionStatus.synced)]
 
 
 # ------------------------------------------------------------------ recurring trait

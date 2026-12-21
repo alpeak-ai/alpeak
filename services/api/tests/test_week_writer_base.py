@@ -14,10 +14,10 @@ from typing import get_args
 import pytest
 
 from app import clock
-from app.coach import adaptation, away, week_writer
+from app.coach import adaptation, away, novelty, week_writer
+from app.coach.profile import ProfileService
 from app.coach.week_writer import Kit, WriterDay, WriterOut, WriterWorkout
-from app.models import DiffOp, DiffOpType, PlanDiff
-from tests.test_away_mode import _apply
+from app.models import DiffOp, DiffOpType, Plan, PlanDiff
 from tests.test_planned_events import _api_plan, catalog, client  # noqa: F401  (fixtures)
 
 
@@ -41,7 +41,7 @@ def test_every_kit_the_app_knows_can_be_written():
     assert set(get_args(Kit)) == set(away.KITS)
 
 
-@pytest.mark.parametrize("trip_by", ["writer", "day_records"])
+@pytest.mark.parametrize("trip_by", ["writer", "saved_before_the_writer"])
 @pytest.mark.parametrize("today_is", [
     WriterDay(date="", kind="equipment", equipment=["full_gym"], label="Full gym"),
     WriterDay(date="", kind="usual"),
@@ -67,7 +67,7 @@ def test_moving_a_trip_workout_to_a_gym_day_gives_its_gym_version_and_leaves_the
     gw = Scripted()
 
     # 1. "I'm travelling this week, no equipment": written by the writer, or saved before
-    #    it by the day records (which keep the workouts' versions on the trip).
+    #    it (with the workouts' programme versions kept on the trip).
     if trip_by == "writer":
         gw.answers.append(WriterOut(days=[trip], workouts=[
             WriterWorkout(id=x.id, date=x.date.isoformat()) for x in pool.values()],
@@ -75,14 +75,27 @@ def test_moving_a_trip_workout_to_a_gym_day_gives_its_gym_version_and_leaves_the
         plan = _commit(c, week_writer.write(c.repo, c.catalog, gw, plan,
                                             "No equipment this week", today=today))
     else:
-        r = client.post(f"/plans/{plan.id}/events", json={
-            "activity": "Travel", "date": today.isoformat(), "end_date": sunday.isoformat(),
-            "kit": "nothing"})
-        assert r.status_code == 200, r.text
-        _apply(client, plan.id, r.json()["preview"])
-        saved = c.repo.get_plan(plan.id)
-        assert saved is not None
-        plan = saved
+        # Saved before the writer: the trip's workouts in their no-equipment version, the
+        # programme versions kept on the event (`originals`, read into each workout's
+        # programme version when the plan loads).
+        user = c.repo.get_user_model(plan.user_id)
+        inputs = ProfileService(c.repo).get_planning_inputs(plan.user_id)
+        raw = plan.model_dump(mode="json")
+        kept = {}
+        for w in raw["blocks"][0]["weeks"]:
+            for x in w["sessions"]:
+                if x["id"] in pool and today.isoformat() <= x["date"] <= sunday.isoformat():
+                    session = next(y for y in plan.all_sessions() if y.id == x["id"])
+                    new = away.adapt_session(session, c.catalog, [away.BODY_ONLY], user,
+                                             inputs, novelty.history_for([], user, c.catalog),
+                                             rationale="Away")
+                    if new:
+                        kept[x["id"]] = x["prescriptions"]
+                        x["prescriptions"] = [p.model_dump(mode="json") for p in new]
+        raw["events"] = [{"date": today.isoformat(), "end_date": sunday.isoformat(),
+                          "activity": "Travel", "equipment": [away.BODY_ONLY],
+                          "originals": kept}]
+        plan = c.repo.save_plan(Plan.model_validate(raw))
     on_trip = next(x for x in plan.all_sessions() if x.id == s.id)
     assert [(p.exercise_id, p.sets) for p in on_trip.prescriptions] != gym_version
 

@@ -18,7 +18,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import i18n
-from app.coach.orchestrator import _event_reply, _out_of_rounds_reply, _schedule_reply
+from app.coach.orchestrator import _out_of_rounds_reply, _schedule_reply
 from tests.test_tenancy import OWNER, two_user_client
 
 PREVIEW = {
@@ -56,18 +56,6 @@ def test_a_change_that_cant_be_made_is_said_in_french():
         assert stuck.startswith("Désolé, je n’ai pas réussi")
         assert stuck.endswith("\nQuick replies: " + i18n._("Show me the plan") + " | " + i18n._("Never mind"))
         assert "Show me the plan" not in stuck
-
-
-def test_the_event_reply_is_in_french():
-    out = {"described": "escalade mar. 1 déc.", "weeks": 3, "options": [
-        {"label": "Déplacer le bas du corps de mardi à mercredi", "recommended": True},
-        {"label": "Sauter le haut du corps de lundi", "recommended": False},
-    ]}
-    with i18n.use("fr"):
-        reply = _event_reply(out, "")
-    assert reply.startswith("C’est noté : **escalade mar. 1 déc.**. Je l’ai ajouté à chacune des 3 semaines")
-    assert "J’ai réorganisé ta semaine en conséquence : déplacer le bas du corps" in reply
-    assert "Si une autre solution t’arrange mieux" in reply
 
 
 @pytest.fixture

@@ -5,7 +5,7 @@ say", PR 6).
 plan brief, PR 4). The plan keeps the weekdays (`Plan.lighter_weekdays`), so the paths that
 change the plan later keep the promise without asking the model:
 
-- a session moved **onto** a lighter weekday (the rescheduler around an event, a move in
+- a session moved **onto** a lighter weekday (the weeks written around their days, a move in
   chat) is lightened the same way;
 - a session moved **off** one gets back the sets it lost;
 - an extra session added on a lighter weekday is built lighter.

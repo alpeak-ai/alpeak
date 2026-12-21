@@ -504,10 +504,6 @@ msgstr "{nDone} serie su {total} fatte"
 msgid "{newer} is ready, reopen Alpeak to get it"
 msgstr "{newer} è pronta: riapri Alpeak per averla"
 
-#: src/components/SessionSheets.tsx
-msgid "{otherLabel} instead"
-msgstr "In alternativa: {otherLabel}"
-
 #: src/components/Today.tsx
 msgid "{pendingLogs, plural, one {# workout waiting to sync} other {# workouts waiting to sync}}"
 msgstr "{pendingLogs, plural, one {# allenamento da sincronizzare} other {# allenamenti da sincronizzare}}"
@@ -1840,14 +1836,6 @@ msgstr "Più tardi"
 #: src/components/Today.tsx
 msgid "Do it today"
 msgstr "Fallo oggi"
-
-#: src/components/SessionSheets.tsx
-msgid "Do it today anyway"
-msgstr "Fallo comunque oggi"
-
-#: src/components/SessionSheets.tsx
-msgid "Do it today?"
-msgstr "Farlo oggi?"
 
 #: src/components/Today.tsx
 msgid "done"
@@ -3390,14 +3378,6 @@ msgstr "Motivazione"
 #: src/components/SessionSheets.tsx
 msgid "Move"
 msgstr "Sposta"
-
-#: src/components/SessionSheets.tsx
-msgid "Move it anyway"
-msgstr "Spostalo comunque"
-
-#: src/components/SessionSheets.tsx
-msgid "Move it to {day}?"
-msgstr "Spostarlo a {day}?"
 
 #: src/components/SessionSheets.tsx
 msgid "Move to another day"

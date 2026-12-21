@@ -10,14 +10,14 @@ The athlete picked the day, so the workout goes there or nowhere:
   workouts of those weeks: that is applied, and the athlete reads which ones moved;
 * a workout done before its week (next Tuesday's on Saturday) has the ones after it move
   up a training day, so no week is left short (`move_up`);
-* a fix that would put the workout on another day is not applied (they picked the day):
-  they read why that day doesn't work and, when there is one, the nearest day that does.
-* that is a warning, not a wall: when all the checks found is the rhythm of the week
-  (the same muscles two days running, a heavy week, a fast build-up), they may do it
-  anyway. The workout goes on their day and the rest of the plan makes up for it: a later
-  workout now the day after one training the same muscles moves on a day when a free day
-  makes it clean, or else is a little lighter on those muscles. Only the issues they were
-  warned about are accepted (`Move.accepted`), so nothing else slips through.
+* when all the checks found is the rhythm of the week (the same muscles two days running,
+  a heavy week, a fast build-up), it is a heads-up, not a wall: the workout goes on their
+  day, the rest of the plan makes up for it (a later workout now the day after one training
+  the same muscles moves on a day when a free day makes it clean, or else is a little
+  lighter on those muscles), and the note says in one sentence what is left. Only those
+  issues are accepted (`Move.accepted`), so nothing else slips through.
+* a move the coach picks itself (`asked` false, app/coach/missed_week.py) gets no such
+  leeway: it passes the checks or is refused.
 
 What stays refused: a workout already done, a day in the past, a day outside the plan, a
 day that already has a logged workout, and anything while a health flag pauses the plan
@@ -46,20 +46,14 @@ _OPEN = (SessionStatus.planned, SessionStatus.synced)
 
 class MoveRefused(Exception):
     """The workout can't go to that day as the plan stands; the message is the athlete's
-    sentence. `warning` set: a heads-up they may override ("Do it anyway"), in one
-    sentence; `other_day`: the nearest day that works, when there is one."""
-
-    def __init__(self, message: str, *, warning: str = "", other_day: date | None = None):
-        super().__init__(message)
-        self.warning = warning
-        self.other_day = other_day
+    sentence."""
 
 
 @dataclass
 class Move:
     diff: PlanDiff  # the change to apply (validated against `plan` as given)
     note: str  # what else changed, in plain words; "" when only the workout moved
-    #: The issues the athlete was warned about and went ahead with (pass to the apply).
+    #: The issues the heads-up in `note` is about (pass to the apply).
     accepted: list[str] = field(default_factory=list)
 
 
@@ -83,10 +77,10 @@ def _op(plan: Plan, session_id: str, day: date) -> DiffOp:
 
 
 def plan_move(plan: Plan, session_id: str, day: date, catalog: ExerciseCatalog, *,
-              today: date, anyway: bool = False) -> Move:
-    """The change that puts workout `session_id` on `day`, or MoveRefused. With `anyway`
-    (the athlete saw the warning and went ahead), a move refused only over the rhythm of
-    the week goes through, the rest of the plan making up for it.
+              today: date, asked: bool = False) -> Move:
+    """The change that puts workout `session_id` on `day`, or MoveRefused. `asked`: the
+    athlete picked the day, so a move refused only over the rhythm of the week goes
+    through, the rest of the plan making up for it, with a heads-up in the note.
     Raises LookupError for a workout that isn't in the plan."""
     session = next((s for s in plan.all_sessions() if s.id == session_id), None)
     if session is None:
@@ -124,19 +118,10 @@ def plan_move(plan: Plan, session_id: str, day: date, catalog: ExerciseCatalog, 
         moved = [_moves(a, b) for a, b in fix.moved]
         return Move(diff=fix.diff, note=" ".join([swapped, *moved]).strip())
     issues = list(result.new_issues or [])
-    soft = bool(issues) and all(getattr(i, "kind", None) in OVERRIDABLE for i in issues)
-    if anyway and soft:
+    if asked and issues and all(getattr(i, "kind", None) in OVERRIDABLE for i in issues):
         return _anyway(plan, diff, session_id, catalog, today=today)
-    words = i18n._("{day} doesn't work: it would mean {why}.", day=_day(day),
-                   why=plan_fix.why(issues))
-    to = None
-    if fix is not None and fix.kind == "other_day":
-        to = next((op.new_date for op in fix.diff.ops
-                   if op.session_id == session_id and op.new_date), None)
-        if to is not None:
-            words = f"{plan_fix.sentence(words)} " + i18n._("{day} works.", day=_day(to))
-    warning = plan_fix.sentence(i18n._("It would mean {why}.", why=plan_fix.why(issues))) if soft else ""
-    raise MoveRefused(plan_fix.sentence(words), warning=warning, other_day=to)
+    raise MoveRefused(plan_fix.sentence(i18n._(
+        "{day} doesn't work: it would mean {why}.", day=_day(day), why=plan_fix.why(issues))))
 
 
 def _new_issues(plan: Plan, base: set[str], ops: list[DiffOp], catalog: ExerciseCatalog,
@@ -150,7 +135,7 @@ def _new_issues(plan: Plan, base: set[str], ops: list[DiffOp], catalog: Exercise
 
 def _anyway(plan: Plan, diff: PlanDiff, session_id: str, catalog: ExerciseCatalog, *,
             today: date) -> Move:
-    """The move the athlete insisted on, with later workouts making up for it: each open
+    """The move the athlete asked for, with later workouts making up for it: each open
     workout after it that now trains the same muscles the day after another moves on up
     to `MAX_SHIFT` days when that leaves it clean and breaks nothing new, or else does one
     set fewer of the lifts for those muscles. The workout itself stays as it is: they
@@ -204,7 +189,9 @@ def _anyway(plan: Plan, diff: PlanDiff, session_id: str, catalog: ExerciseCatalo
     if final is None or any(i.kind not in OVERRIDABLE for i in final):
         ops = list(diff.ops)  # making up for it broke something else: the plain move
         final = _new_issues(plan, base, ops, catalog, today) or []
-    return Move(diff=PlanDiff(ops=ops, scope="session"), note=_note(plan, ops, session_id),
+    note = " ".join(filter(None, [_note(plan, ops, session_id), plan_fix.sentence(
+        i18n._("Heads-up: this means {why}. Go by how you feel.", why=plan_fix.why(final))) if final else ""]))
+    return Move(diff=PlanDiff(ops=ops, scope="session"), note=note,
                 accepted=[str(i) for i in final])
 
 

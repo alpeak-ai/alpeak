@@ -2997,10 +2997,6 @@ msgid "If not, I can drop the {exercise} (saves about {minutes} min)."
 msgstr "Altrimenti posso togliere {exercise} (risparmi circa {minutes} min)."
 
 #: app/coach/session_move.py
-msgid "{day} doesn't work: it would mean {why}."
-msgstr "Non va bene {day}: vorrebbe dire {why}."
-
-#: app/coach/session_move.py
 msgid "The {day} workout moves to {new_day}."
 msgstr "L’allenamento di {day} si sposta a {new_day}."
 
@@ -3014,8 +3010,8 @@ msgid "Your plan just changed. Try again."
 msgstr "Il tuo programma è appena cambiato. Riprova."
 
 #: app/coach/session_move.py
-msgid "It would mean {why}."
-msgstr "Vorrebbe dire {why}."
+msgid "{day} doesn't work: it would mean {why}."
+msgstr "Non va bene {day}: vorrebbe dire {why}."
 
 #: app/coach/session_move.py
 msgid "The {day} workout is a little lighter."
@@ -3026,16 +3022,17 @@ msgid "That day is outside your current plan."
 msgstr "Quel giorno è fuori dal tuo programma attuale."
 
 #: app/coach/session_move.py
-msgid "{day} works."
-msgstr "Va bene {day}."
-
-#: app/coach/session_move.py
 msgid "You already have a workout on {day}."
 msgstr "Hai già un allenamento {day}."
 
 #: app/coach/session_move.py
 msgid "One set fewer to recover from the day before"
 msgstr "Una serie in meno per recuperare dal giorno prima"
+
+#: app/coach/session_move.py
+#: app/coach/tools.py
+msgid "Heads-up: this means {why}. Go by how you feel."
+msgstr "Da sapere: vuol dire {why}. Regolati in base a come ti senti."
 
 #: app/coach/setup_turn.py
 msgid "I couldn't match that to one of the answers, so pick the closest one."

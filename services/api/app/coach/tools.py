@@ -157,10 +157,11 @@ class ProposePlanChangeArgs(BaseModel):
     rationale: str = Field(default="", description=(
         "one short line to the athlete ('you'): why, in their terms; no app internals"))
     reply: str = ""
-    anyway: bool = Field(default=False, description=(
-        "true only when you told the athlete why the day they asked for doesn't fit and "
-        "they still want it ('keep Wednesday anyway'): one move lands on their day, later "
-        "workouts make up for it"))
+    as_asked: bool = Field(default=False, description=(
+        "true when the athlete named this change themselves (the day a workout moves to, "
+        "the exercise, the sets); false when they left how to you ('make Thursday harder'). "
+        "Their own change goes in even when it strains the week, with a heads-up; your own "
+        "picks must pass the plan checks"))
     days: list[date] = Field(default_factory=list, description=(
         "the days whose workouts the athlete asked to change, as YYYY-MM-DD (today, "
         "tomorrow, a weekday they named, now or in their last messages); empty when they "
@@ -918,26 +919,6 @@ def _repair_ids(ops: list, plan: Plan) -> None:
                 spec.prescription_id = fix(spec.prescription_id, prescs)
 
 
-def _asked_for_unbalanced(result: adaptation.DiffResult, ctx: ToolContext,
-                          asked: list[str]) -> list:
-    """The `pattern_gap` issues a refused change has only because of an exercise the
-    athlete asked for by name (their choice, `asked_for`), when nothing else refused it."""
-    from app.coach.safety import Issue
-
-    issues = list(result.new_issues or [])
-    gaps = [i for i in issues if isinstance(i, Issue) and i.kind == "pattern_gap"]
-    if result.applied or not gaps or len(gaps) != len(issues):
-        return []
-
-    def names(i: Issue) -> list[str]:
-        ex = ctx.catalog.get(i.exercise)
-        return [n for n in (i.name, ex.name if ex is not None else "") if n]
-
-    wanted = {_plain(a) for a in asked}
-    named = [i for i in gaps if any(_plain(n) in wanted for n in names(i))]
-    return named if len(named) == len(gaps) else []
-
-
 def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
     """Resolve the model's ops into a typed PlanDiff, validate on a copy (no persist),
     and return the preview + expected_version for the version-checked apply."""
@@ -1016,22 +997,24 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
     # Apply to a copy + full validator run — the single verdict (DESIGN §4). NOT persisted.
     # A past workout never logged was missed: it trained nothing (safety._recovery_issues).
     result = adaptation.validate_and_apply(plan, diff, ctx.catalog, today=clock.today())
-    # The athlete heard why their day doesn't fit and still wants it: their call, like
-    # "Do it anyway" in the app (app/coach/session_move.py).
-    insisted = (_anyway_move(plan, diff, result, ctx.catalog)
-                if parsed.anyway and diff.ops and not result.applied and not result.conflict
-                else None)
-    if insisted is not None:
-        diff, result = insisted.diff, adaptation.validate_and_apply(
-            plan, insisted.diff, ctx.catalog, today=clock.today(), accepted=insisted.accepted)
-    # Two lifts for one movement and none for another (change.balanced_patterns.v1) binds
-    # the coach's own picks; an exercise the athlete asked for by name is their call: it
-    # goes in, and the reply says what the workout lost.
-    unbalanced = _asked_for_unbalanced(result, ctx, parsed.asked_for) if diff.ops else []
-    if unbalanced:
-        result = adaptation.validate_and_apply(plan, diff, ctx.catalog, today=clock.today(),
-                                               accepted=[*(insisted.accepted if insisted else []),
-                                                         *unbalanced])
+    # What the athlete asked for as it is goes in when all it strains is the rhythm of the
+    # week or the balance of a workout: a heads-up, never a refusal (app/coach/session_move.py
+    # does the same for a move picked in the app). The coach's own picks still bind.
+    heads_up, accepted = "", []
+    if parsed.as_asked and diff.ops and not result.applied and not result.conflict:
+        issues = list(result.new_issues or [])
+        if issues and all(getattr(i, "kind", None) in _THEIR_CALL for i in issues):
+            moved = _their_move(plan, diff, result, ctx.catalog)
+            accepted = moved.accepted if moved is not None else [str(i) for i in issues]
+            if moved is not None:
+                diff = moved.diff
+            result = adaptation.validate_and_apply(plan, diff, ctx.catalog,
+                                                   today=clock.today(), accepted=accepted)
+            if result.applied:
+                from app.coach import plan_fix
+
+                heads_up = (moved.note if moved is not None else plan_fix.sentence(
+                    i18n._("Heads-up: this means {why}. Go by how you feel.", why=plan_fix.why(issues))))
     # Refused as asked: the closest version that passes, never the checks' words
     # ("move today's workout to tomorrow" came back as a blocked card).
     fix = None
@@ -1093,20 +1076,13 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
 
     out["summary"] = card_summary.lines(
         out["ops"], lengths, card_summary.upcoming_workouts(plan, clock.today()))
-    if insisted is not None and result.applied:
-        out["accepted"] = insisted.accepted
-        out["note"] += (" The athlete chose this day after hearing why it doesn't fit, so "
-                        "it is on their day; don't warn again." + (
-                            " Later workouts make up for it (`made_up`): say so in one "
-                            "short sentence." if insisted.note else ""))
-        if insisted.note:
-            out["made_up"] = insisted.note
-    if unbalanced and result.applied:
-        out["unbalanced"] = [str(i) for i in unbalanced]
-        out["note"] += (" The athlete asked for this exercise, so it is in, but the workout "
-                        "now has two exercises for one movement and none for another "
-                        "(`unbalanced`): say so in one short plain sentence, as a heads-up, "
-                        "not a warning they must answer.")
+    if accepted and result.applied:
+        out["accepted"] = accepted
+    if heads_up:
+        out["heads_up"] = heads_up
+        out["note"] += (" The athlete asked for this as it is, so it is in; `heads_up` says, in "
+                        "their language, what else moved and what it strains: say it in one "
+                        "short plain sentence, as a heads-up, not a question.")
     if moved_up is not None:
         out["note"] += (f" The workouts after it each move up a training day so no week is "
                         f"left short ({moved_up.moved} moved): say so in one short sentence "
@@ -1120,8 +1096,8 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
         out["note"] += (f" {fix.note} Tell the athlete in one or two plain sentences what is "
                         "different from what they asked and why (`adjusted` says it in their "
                         "language); never quote the plan checks, their numbers or ISO dates."
-                        + (" If they then still want the day they asked for, propose that "
-                           "move again with anyway=true." if fix.kind == "other_day" else ""))
+                        + (" If they then name the day they want themselves, propose that "
+                           "move again with as_asked=true." if fix.kind == "other_day" else ""))
     elif diff.ops and not result.applied and not result.conflict:
         from app.coach import plan_fix
 
@@ -1164,21 +1140,25 @@ def _remember_stretches(ops: list, ctx: ToolContext) -> None:
         ctx.repo.save_user_model(fresh)
 
 
-def _anyway_move(plan: Plan, diff, refused, catalog):
-    """One move the athlete insists on after a warning, with the later workouts making up
-    for it (`session_move.Move`), or None: more than one move, other changes in it, or a
-    refusal that isn't only the rhythm of the week."""
+#: What an athlete's own change may strain, with a heads-up (`as_asked`): the rhythm of the
+#: week (app/coach/session_move.py) and the balance of a workout. Every other check stands.
+_THEIR_CALL = frozenset({"recovery", "weekly", "jump", "pattern_gap"})
+
+
+def _their_move(plan: Plan, diff, refused, catalog):
+    """A change that is one move the athlete asked for, with the later workouts making up
+    for it (`session_move.Move`), or None for any other change."""
     from app.coach import session_move
     from app.models import DiffOpType
 
-    issues = list(refused.new_issues or [])
     if (len(diff.ops) != 1 or diff.ops[0].op != DiffOpType.move_session
-            or not diff.ops[0].session_id or not diff.ops[0].new_date or not issues
-            or any(getattr(i, "kind", None) not in session_move.OVERRIDABLE for i in issues)):
+            or not diff.ops[0].session_id or not diff.ops[0].new_date
+            or any(getattr(i, "kind", None) not in session_move.OVERRIDABLE
+                   for i in refused.new_issues or [])):
         return None
     try:
         return session_move.plan_move(plan, diff.ops[0].session_id, diff.ops[0].new_date,
-                                      catalog, today=clock.today(), anyway=True)
+                                      catalog, today=clock.today(), asked=True)
     except (session_move.MoveRefused, LookupError):
         return None
 

@@ -271,8 +271,8 @@ def validate_and_apply(plan: Plan, diff: PlanDiff, catalog: ExerciseCatalog, *,
     """Apply the diff to a copy, re-validate, and accept only if it introduces no *new* hard
     safety issue (DESIGN §7: a local edit can't blow up the week's volume/recovery). Issues
     already present in the base plan don't count against the diff, nor do `accepted` ones:
-    the exact issues the athlete was warned about and chose to go ahead with ("Do it
-    anyway", app/coach/session_move.py)."""
+    the exact issues a change the athlete asked for strains, told as a heads-up
+    (app/coach/session_move.py, tools.py `as_asked`)."""
     before = set(safety.validate_plan(plan, catalog, today=today))
     candidate = apply_diff(plan, diff, catalog)
     lost = lost_sessions(plan, candidate)

@@ -314,8 +314,8 @@ class AdaptPreviewOut(BaseModel):
     #: 2026-12-05). `expected_version` is then the plan's version after it, and
     #: POST /plans/{id}/undo puts the plan back while nothing else changed it.
     applied: bool = False
-    #: The plan checks' issues the athlete heard about and went ahead with ("keep
-    #: Wednesday anyway"): the save accepts these and nothing else. Server-side only.
+    #: The plan checks' issues the athlete's own change strains, told as a heads-up
+    #: (tools.py `as_asked`): the save accepts these and nothing else. Server-side only.
     accepted: list[str] = Field(default_factory=list, exclude=True)
 
 
@@ -334,10 +334,6 @@ class AdaptApplyRequest(BaseModel):
     rationale: str = Field(default="", max_length=2000)
     ops: list[dict] = Field(default_factory=list, max_length=MAX_APPLY_OPS)
     expected_version: int | None = None
-    # Plan-check warnings the card's way goes past (AdaptPreviewOut.accepted): the
-    # athlete's own plan, their call (AGENTS.md rule 12).
-    accepted: list[Annotated[str, Field(max_length=400)]] = Field(
-        default_factory=list, max_length=40)
 
 
 class LearningOut(BaseModel):
@@ -543,8 +539,6 @@ class RescheduleRequest(BaseModel):
     """Move a session to a new date."""
 
     new_date: date_
-    #: The athlete saw the warning ("same muscles two days in a row") and goes ahead.
-    anyway: bool = False
 
 
 class MoveOut(BaseModel):

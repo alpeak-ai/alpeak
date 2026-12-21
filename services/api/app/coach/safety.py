@@ -588,7 +588,7 @@ def pattern_gaps(before: Plan, after: Plan, catalog: ExerciseCatalog) -> list[Is
     another it had (two rows, no pulldown): the workout loses its balance while keeping
     its length. Only workouts the change touched, still to do; adding a second lift of a
     movement without taking one away passes. Binds Alpeak's own choices: an exercise the
-    athlete asked for goes in with a heads-up (tools._asked_for_unbalanced)."""
+    athlete asked for goes in with a heads-up (tools.py `as_asked`)."""
     from collections import Counter
 
     def patterns(session) -> Counter:

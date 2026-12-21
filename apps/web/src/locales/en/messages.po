@@ -2906,9 +2906,17 @@ msgstr "Keep at least one kind of equipment"
 msgid "Keep in mind"
 msgstr "Keep in mind"
 
+#: src/components/Today.tsx
+msgid "Keep my usual workout"
+msgstr "Keep my usual workout"
+
 #: src/components/Admin.tsx
 msgid "Keep the push address private: anyone who has it can send data in your members' names."
 msgstr "Keep the push address private: anyone who has it can send data in your members' names."
+
+#: src/components/Today.tsx
+msgid "Keeping your usual workout"
+msgstr "Keeping your usual workout"
 
 #: src/components/ProfileCards.tsx
 msgid "Kettlebells"
@@ -5712,7 +5720,6 @@ msgstr "Turn on notifications"
 #: src/components/LifeCard.tsx
 #: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx
-#: src/components/Today.tsx
 #: src/components/You.tsx
 #: src/lib/doneInstead.ts
 #: src/store.tsx

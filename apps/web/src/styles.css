@@ -1608,7 +1608,8 @@ h1, h2, h3 { text-wrap: balance; }
   60% { transform: scale(1.01); box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 0%, transparent); }
   100% { transform: scale(1); box-shadow: 0 0 0 0 transparent; }
 }
-.eased-note { display: flex; gap: 12px; align-items: baseline; justify-content: space-between; margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft, var(--surface-2)); font-size: 0.9688rem; animation: eased-in .5s .35s both ease-out; }
+/* The line, then its way back under it ("Keep my usual workout" is too long to sit beside it) */
+.eased-note { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft, var(--surface-2)); font-size: 0.9688rem; animation: eased-in .5s .35s both ease-out; }
 .eased-note .link { white-space: nowrap; }
 @keyframes eased-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .upnext.reshaped, .eased-note { animation: none; } }

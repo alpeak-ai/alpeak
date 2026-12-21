@@ -2907,9 +2907,17 @@ msgstr "Seleziona almeno un tipo di attrezzatura"
 msgid "Keep in mind"
 msgstr "Da tenere presente"
 
+#: src/components/Today.tsx
+msgid "Keep my usual workout"
+msgstr "Tieni il mio allenamento abituale"
+
 #: src/components/Admin.tsx
 msgid "Keep the push address private: anyone who has it can send data in your members' names."
 msgstr "Tieni privato l’indirizzo push: chiunque lo abbia può mandare dati a nome dei tuoi membri."
+
+#: src/components/Today.tsx
+msgid "Keeping your usual workout"
+msgstr "Tieni il tuo allenamento abituale"
 
 #: src/components/ProfileCards.tsx
 msgid "Kettlebells"
@@ -5713,7 +5721,6 @@ msgstr "Attiva le notifiche"
 #: src/components/LifeCard.tsx
 #: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx
-#: src/components/Today.tsx
 #: src/components/You.tsx
 #: src/lib/doneInstead.ts
 #: src/store.tsx

@@ -39,7 +39,8 @@ test('a short night eases today\'s workout on its own, and the check-in knows th
     .toHaveAttribute('aria-checked', 'true')
   await page.getByRole('button', { name: 'Cancel' }).click()
 
-  await note.getByRole('button', { name: 'Undo' }).click()
+  await note.getByRole('button', { name: 'Keep my usual workout' }).click()
+  await expect(page.getByText('Keeping your usual workout')).toBeVisible()
   await expect(note).toHaveCount(0)
 })
 
@@ -79,7 +80,8 @@ test('a good night and good recovery make today\'s workout a little harder, with
   await tab(page, 'Today').click()
   const note = page.getByTestId('eased-note')
   await expect(note).toContainText('You slept 8h00 and recovered well, so today\'s workout is a little harder')
-  await note.getByRole('button', { name: 'Undo' }).click()
+  await note.getByRole('button', { name: 'Keep my usual workout' }).click()
+  await expect(page.getByText('Keeping your usual workout')).toBeVisible()
   await expect(note).toHaveCount(0)
   await page.request.put(`${API_URL}/debug/features/good_days`, { data: { mode: null } })
 })

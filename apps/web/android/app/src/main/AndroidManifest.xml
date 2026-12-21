@@ -48,6 +48,8 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Live workout buzzes (src/lib/cue.ts): the WebView ignores navigator.vibrate without it. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Notifications from the coach (src/push.ts): asked for in the app, Android 13+. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- The coach reads the calendar to plan around it (src/calendar.ts); it never writes. -->

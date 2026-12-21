@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { plural, t } from '@lingui/core/macro'
-import { formatNumber, parseDecimal } from '../i18n'
+import { formatNumber } from '../i18n'
 import { useStore } from '../store'
 import type { ActualEntry, Plan, Prescription, Session, SkipReason } from '../types'
 import { countUse, doneInsteadOptions, getHowTo, moreAfter, sessionBests } from '../api'
@@ -9,7 +9,7 @@ import { SKIP_REASONS, skipReasonLabel, useAfterSkips } from '../lib/skips'
 import type { ExerciseHowTo } from '../types'
 import { afterWorkout, allSessions, isOpen, fmtWork, focusLabel, isTimed, lastActual, lastLoadFor, liftCue } from '../lib/plan'
 import { errMsg, patchSession, saveLog } from '../lib/sessionOps'
-import { fitStep, weightStep } from '../lib/weights'
+import { weightStep } from '../lib/weights'
 import { Figure } from '../figure/Figure'
 import { CHEER } from '../figure/cheer'
 import type { Movement } from '../figure/skeleton'
@@ -28,20 +28,7 @@ import { ClimbMomentCard } from './ClimbMoment'
 import { useWakeLock } from '../lib/wakeLock'
 import { go as goCue, stop as stopCue, tick, unlockSound } from '../lib/cue'
 import { SoundsRow } from './SoundsRow'
-
-/** One set: what to lift (kg) and how many reps (seconds for timed work). */
-type SetRow = { kg: string; reps: string; done: boolean; skipped?: boolean }
-/** A set is behind them: done, or skipped. */
-const closed = (r?: SetRow) => !!r && (r.done || !!r.skipped)
-/** How an exercise felt, asked after its last set: the reps left in the tank it stands for
- *  (stored as effort, 10 − left), which the next workouts' weights are set from. */
-type Feel = 'easy' | 'right' | 'hard'
-const LEFT: Record<Feel, number> = { easy: 4, right: 2, hard: 0 }
-/** How a first-guess weight felt on the first set: the sets after it move a step. */
-type Fit = 'light' | 'right' | 'heavy'
-/** One step of the workout: a set of one exercise, in the order they are done (an
- *  exercise's sets in a row; two done back to back alternate, round by round). */
-type Step = { pid: string; set: number }
+import { LEFT, apply, closed, firstSets, num, stepsOf, type Feel, type Fit, type ArgsOf, type LiveAction, type LiveCtx, type LiveState, type SetRow, type Step, type Work } from '../lib/liveWorkout'
 
 interface Saved {
   sessionId: string
@@ -78,11 +65,6 @@ interface Saved {
   endedOn?: string[]
 }
 
-type Work = { start: number; until: number; lead: boolean }
-
-/** Seconds to get in place before a timed set started by a tap (or straight after another
- *  exercise); a rest's last three ticks already count down when it ends by itself. */
-const LEAD_MS = 3000
 /** A timed set this long or longer is counted in minutes (a few minutes on the bike). */
 const LONG_SECONDS = 120
 
@@ -121,19 +103,11 @@ function store(s: Saved | null) {
   try { if (s) localStorage.setItem(KEY, JSON.stringify(s)); else localStorage.removeItem(KEY) } catch { /* private mode */ }
 }
 
-/** A typed number, or null when the box is empty or not a number. */
-const num = (v: string) => {
-  const n = parseDecimal(v)
-  return Number.isNaN(n) ? null : n
-}
-
 const fmtClock = (ms: number) => {
   const s = Math.max(0, Math.ceil(ms / 1000))
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 }
 
-/** The sets in the order they are done: each exercise's sets in a row, and exercises done
- *  back to back alternate set by set (A1, B1, A2, B2…). */
 /** The workout's exercises with those moved to the end ("Do it later") last, in the order
  *  they were moved. Two done back to back move together. */
 export function withLater(list: Prescription[], later: string[]): Prescription[] {
@@ -159,22 +133,6 @@ export function nextWeight(plan: Plan, done: Session, exerciseId: string): numbe
   return null
 }
 
-function stepsOf(list: Prescription[], sets: Record<string, SetRow[]>): Step[] {
-  const out: Step[] = []
-  for (let i = 0; i < list.length; i++) {
-    const p = list[i]
-    const pair = p.superset_group && list[i + 1]?.superset_group === p.superset_group ? [p, list[i + 1]] : null
-    if (pair) {
-      const rounds = Math.max(...pair.map((x) => sets[x.id]?.length ?? x.sets))
-      for (let r = 0; r < rounds; r++) for (const x of pair) if (r < (sets[x.id]?.length ?? x.sets)) out.push({ pid: x.id, set: r })
-      i++
-    } else {
-      for (let r = 0; r < (sets[p.id]?.length ?? p.sets); r++) out.push({ pid: p.id, set: r })
-    }
-  }
-  return out
-}
-
 /** The workout, live, in the gym, one set at a time: the set to do now with its weight and
  *  reps filled in and one Done; then the whole screen is the rest, with what comes next.
  *  How it felt is one tap after an exercise's last set, and the summary saves it as the
@@ -188,9 +146,6 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
   const [swaps, setSwaps] = useState<Record<string, Instead[]>>(() => savedWorkout(planned.id)?.swaps ?? {})
   /** The exercise whose "Taken?" is open. */
   const [taken, setTaken] = useState<string | null>(null)
-  /** Short hard efforts ended the workout: a few easy minutes before the summary, so it
-   *  ends on a good note (people remember a workout by how it ended). */
-  const [easy, setEasy] = useState<{ until: number; total: number } | null>(null)
   const [instead, setInstead] = useState<Record<string, Instead>>(() => savedWorkout(planned.id)?.instead ?? {})
   const [liked, setLiked] = useState<Record<string, boolean>>(() => savedWorkout(planned.id)?.liked ?? {})
   /** The exercise whose name was tapped: "which exercise did you do?" is open for it. */
@@ -243,7 +198,8 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
   // sets, one not started takes the new numbers, one in progress keeps what's done and
   // gets the new count.
   useEffect(() => {
-    setSets((cur) => {
+    setLive((st) => {
+      const cur = st.sets
       let changed = false
       const out: Record<string, SetRow[]> = { ...cur }
       for (const x of list) {
@@ -259,34 +215,51 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
           changed = true
         }
       }
-      return changed ? out : cur
+      return changed ? { ...st, sets: out } : st
     })
   }, [list]) // eslint-disable-line react-hooks/exhaustive-deps
-  const [startedAt, setStartedAt] = useState(() => resumed?.startedAt ?? Date.now())
-  const [sets, setSets] = useState<Record<string, SetRow[]>>(() => resumed?.sets ?? Object.fromEntries(list.map((p) => [p.id, firstSets(p, plan ? lastLoadFor(plan, p.display_name, session.date) : null)])))
-  const [feel, setFeel] = useState<Record<string, Feel>>(() => resumed?.feel ?? {})
-  const [weight, setWeight] = useState<Record<string, Fit>>(() => resumed?.weight ?? {})
-  const [skipWhy, setSkipWhy] = useState<Record<string, SkipReason>>(() => resumed?.skipWhy ?? {})
-  const [afterDone, setAfterDone] = useState<Record<string, boolean>>(() => resumed?.afterDone ?? {})
-  /** The exercise just skipped: the next screen asks why (one tap, never in the way). */
-  const [askWhy, setAskWhy] = useState<string | null>(null)
-  const steps = useMemo(() => stepsOf(list, sets), [list, sets])
-  const [step, setStep] = useState(() => {
-    if (resumed?.step != null) return resumed.step
-    const open = steps.findIndex((s) => !closed(sets[s.pid]?.[s.set]))
-    return open < 0 ? 0 : open
+  const warmSteps = session.warm_up?.steps ?? []
+  /** The workout as it goes: one state, moved on only by the named actions in lib/liveWorkout
+   *  (the buttons here, and any remote such as a watch). */
+  const [live, setLive] = useState<LiveState>(() => {
+    const sets = resumed?.sets ?? Object.fromEntries(list.map((p) => [p.id, firstSets(p, plan ? lastLoadFor(plan, p.display_name, session.date) : null)]))
+    const open = stepsOf(list, sets).findIndex((s) => !closed(sets[s.pid]?.[s.set]))
+    return {
+      startedAt: resumed?.startedAt ?? Date.now(),
+      endedAt: null,
+      sets,
+      step: resumed?.step ?? (open < 0 ? 0 : open),
+      rest: resumed?.restUntil ? { until: resumed.restUntil, total: resumed.restTotal ?? 60 } : null,
+      after: null,
+      work: resumed?.work ?? null,
+      easy: null,
+      warm: resumed?.warm ?? (warmSteps.length ? 0 : 'done'),
+      warmUntil: resumed ? resumed.warmUntil ?? null : warmSteps.length ? Date.now() + warmSteps[0].seconds * 1000 : null,
+      lighter: resumed?.lighter ?? {},
+      askWhy: null,
+      feel: resumed?.feel ?? {},
+      weight: resumed?.weight ?? {},
+      skipWhy: resumed?.skipWhy ?? {},
+    }
   })
-  const [rest, setRest] = useState<{ until: number; total: number } | null>(() =>
-    resumed?.restUntil ? { until: resumed.restUntil, total: resumed.restTotal ?? 60 } : null)
+  const { startedAt, endedAt, sets, step, rest, after, work, easy, warm, warmUntil, lighter, askWhy, feel, weight, skipWhy } = live
+  const [afterDone, setAfterDone] = useState<Record<string, boolean>>(() => resumed?.afterDone ?? {})
+  const steps = useMemo(() => stepsOf(list, sets), [list, sets])
+  /** Nothing known about this lift: the weight filled in is the coach's first guess. */
+  const isGuess = (x: Prescription) => !!plan && !isTimed(x) && x.guess_kg != null && x.start_kg == null && !lastActual(x)
+    && lastLoadFor(plan, x.display_name, session.date) == null
+  const ctx = useRef<Omit<LiveCtx, 'now'>>({ list, warmSteps, lighterSets: {}, isGuess })
+  ctx.current = { list, warmSteps, lighterSets: session.lighter_sets ?? {}, isGuess }
+  /** One named action on the workout, at the time of the tap. */
+  const run = <K extends LiveAction>(k: K, ...a: ArgsOf<K>) =>
+    setLive((st) => apply(st, { ...ctx.current, now: Date.now() }, k, ...a))
   /** The set just done, while its rest screen shows (for the questions about it). */
-  const [after, setAfter] = useState<Step | null>(null)
   /** Each exercise's how-to, fetched as its rest starts: the coach's one line in the rest. */
   const [tips, setTips] = useState<Record<string, ExerciseHowTo | null>>({})
   /** The set of each exercise the coach said "more than last time" about (once each). */
   const cheered = useRef<Map<string, number>>(new Map())
   const [now, setNow] = useState(Date.now())
   /** When the workout ended (the summary is on screen): its clock stops there. */
-  const [endedAt, setEndedAt] = useState<number | null>(null)
   const summary = endedAt != null
   /** The summary's new bests (prescription ids); null until known, or when it can't ask. */
   const [bests, setBests] = useState<string[] | null>(null)
@@ -304,20 +277,10 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
   const [overview, setOverview] = useState(false)
   const [figures, setFigures] = useState<Record<string, Movement> | null>(null)
   /** A timed set's countdown, while it runs. */
-  const [work, setWork] = useState<Work | null>(() => resumed?.work ?? null)
   /** The ticks and tones already played (`<moment>:<seconds left>`), so each plays once. */
   const cued = useRef<Set<string>>(new Set())
-  /** What the timers do when they run out, set on each render (they need this render's sets). */
-  const onTime = useRef<{ restOver: () => void; workOver: () => void; warmOver: () => void }>({ restOver: () => {}, workOver: () => {}, warmOver: () => {} })
   /** The rest is still asking something unanswered: it waits for the answer before moving on. */
   const asking = useRef(false)
-  const warmSteps = session.warm_up?.steps ?? []
-  /** The warm-up step on screen, or how the warm-up ended ('done' too when there is none). */
-  const [warm, setWarm] = useState<number | 'done' | 'skipped'>(() => resumed?.warm ?? (warmSteps.length ? 0 : 'done'))
-  const [warmUntil, setWarmUntil] = useState<number | null>(() =>
-    resumed ? resumed.warmUntil ?? null : warmSteps.length ? Date.now() + warmSteps[0].seconds * 1000 : null)
-  /** Lighter sets done before each lift's first working set (-1: skipped); never logged. */
-  const [lighter, setLighter] = useState<Record<string, number>>(() => resumed?.lighter ?? {})
   const inWarmUp = typeof warm === 'number' && !!warmSteps[warm]
 
   // The screen stays on from the first set to the end: it is never touched mid-set.
@@ -383,15 +346,15 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
   // Time's up: the rest moves on to the next set by itself (once its question is answered),
   // and a timed set counts as done, with the rest after it starting.
   useEffect(() => {
-    if (summary) return
     // Reading the next exercise's how-to holds the rest too: closing it moves on if time is up.
-    if (howTo || overview || coachOverWorkout) return
-    // A warm-up step's time up: the next one starts by itself.
-    if (inWarmUp) { if (warmUntil && now >= warmUntil) onTime.current.warmOver(); return }
-    if (easy) { if (now >= easy.until) { setEasy(null); finish() } return }
-    if (rest && now >= rest.until && !asking.current) onTime.current.restOver()
-    else if (!rest && work && now >= work.until) onTime.current.workOver()
+    if (summary || howTo || overview || coachOverWorkout) return
+    // On the screen's clock, so the zero shows (and sounds) before the next screen.
+    setLive((st) => apply(st, { ...ctx.current, now }, 'tick', asking.current))
   }, [rest, work, now, summary, howTo, overview, coachOverWorkout, inWarmUp, warmUntil, easy]) // eslint-disable-line react-hooks/exhaustive-deps
+  // The workout ended: any buzz stops with it.
+  useEffect(() => {
+    if (summary) try { navigator.vibrate?.(0) } catch { /* not supported */ }
+  }, [summary])
 
   // The summary asks which of today's sets are new bests, as they will be saved.
   useEffect(() => {
@@ -456,167 +419,12 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
   const lighterDone = lighter[p.id] ?? 0
   const lighterNow = cur.set === 0 && !closed(row) && lighterDone >= 0 && lighterDone < lighterSets.length
     ? lighterSets[lighterDone] : null
-  onTime.current = {
-    restOver: () => leaveRest(true),
-    workOver: () => { if (work) done(work.until) },
-    warmOver: () => nextWarm(),
-  }
 
-  /** Nothing known about this lift: the weight filled in is the coach's first guess. */
-  const isGuess = (x: Prescription) => !isTimed(x) && x.guess_kg != null && x.start_kg == null && !lastActual(x)
-    && lastLoadFor(plan, x.display_name, session.date) == null
-
-  const edit = (f: 'kg' | 'reps', v: string) =>
-    setSets((s) => ({ ...s, [p.id]: s[p.id].map((r, k) => (k === cur.set ? { ...r, [f]: v.replace(/[^\d.,]/g, '') } : r)) }))
-  const bump = (f: 'kg' | 'reps', by: number) => {
-    const n = Math.max(0, Math.round(((num(row[f]) ?? 0) + by) * 10) / 10)
-    edit(f, n ? String(n) : '')
-  }
+  const edit = (f: 'kg' | 'reps', v: string) => run('edit', f, v)
+  const bump = (f: 'kg' | 'reps', by: number) => run('bump', f, by)
   /** The minutes box of a long timed set: shown in minutes, kept in seconds. */
   const minutesShown = (secs: string) => { const n = num(secs); return n == null ? '' : formatNumber(Math.round(n / 6) / 10) }
   const editMinutes = (v: string) => { const n = num(v.replace(/[^\d.,]/g, '')); edit('reps', n == null ? '' : String(Math.round(n * 60))) }
-
-  /** The first step from `from` whose set isn't done yet, or -1. */
-  const nextOpen = (s: Record<string, SetRow[]>, from: number) => {
-    const all = stepsOf(list, s)
-    for (let i = from; i < all.length; i++) if (!closed(s[all[i].pid]?.[all[i].set])) return i
-    for (let i = 0; i < from; i++) if (!closed(s[all[i].pid]?.[all[i].set])) return i
-    return -1
-  }
-
-  /** A timed set's countdown, from now: right away, or after a short get-ready. */
-  function startWork(s: Step, all: Record<string, SetRow[]>, lead: boolean) {
-    const x = byId.get(s.pid)
-    const secs = num(all[s.pid]?.[s.set]?.reps ?? '') ?? 0
-    if (!x || !isTimed(x) || secs <= 0) return
-    const start = Date.now() + (lead ? LEAD_MS : 0)
-    setWork({ start, until: start + secs * 1000, lead })
-  }
-
-  /** Off the rest to the set it showed as next; a timed one starts counting. `byItself`:
-   *  the rest ran out (its last ticks were the get-ready), not tapped away. */
-  function leaveRest(byItself: boolean) {
-    setRest(null)
-    setAfter(null)
-    const s = steps[step]
-    if (s) startWork(s, sets, !byItself)
-  }
-
-  /** The workout ends here: the clock stops, and so do the rest and any timed set, their
-   *  sounds and buzzes; the screen may dim again. */
-  function finish() {
-    setRest(null)
-    setWork(null)
-    try { navigator.vibrate?.(0) } catch { /* not supported */ }
-    setEndedAt(Date.now())
-  }
-
-  /** Back from the summary: the workout carries on, and the time on the summary doesn't count. */
-  function resume() {
-    if (endedAt != null) setStartedAt((s) => s + Date.now() - endedAt)
-    setEndedAt(null)
-  }
-
-  /** This set is done (`at`: when it ended, if not now; `seconds`: how long a timed set
-   *  stopped early really lasted). */
-  function done(at?: number, seconds?: number) {
-    setWork(null)
-    setAskWhy(null)
-    // This set is done; its numbers carry to the sets of this exercise still to do.
-    const thisRow = seconds != null ? { ...row, reps: String(seconds) } : row
-    const next = { ...sets, [p.id]: rows.map((r, k) => (k === cur.set ? { ...thisRow, done: true, skipped: false } : k > cur.set && !closed(r) ? { ...r, kg: row.kg, reps: row.reps } : r)) }
-    setSets(next)
-    const to = nextOpen(next, step + 1)
-    const lastOfExercise = next[p.id].every(closed)
-    if (to < 0) {
-      // Every set done: the last exercise's question is on the summary.
-      setAfter(null)
-      // The last thing was short hard efforts: a few easy minutes first, not the summary
-      // straight after the hardest moment.
-      const easySecs = p.rest_seconds ?? 0
-      if (isTimed(p) && p.sets > 1 && easySecs > 0) {
-        setWork(null)
-        setEasy({ until: Date.now() + easySecs * 1000, total: easySecs })
-        return
-      }
-      finish()
-      return
-    }
-    const nextStep = stepsOf(list, next)[to]
-    const partnerNext = !!p.superset_group && byId.get(nextStep.pid)?.superset_group === p.superset_group && nextStep.pid !== p.id
-    const secs = partnerNext ? (p.rest_after_seconds ?? 0) : (p.rest_seconds ?? 0)
-    setStep(to)
-    const asks = lastOfExercise || (cur.set === 0 && isGuess(p) && !weight[p.id] && next[p.id].some((r) => !closed(r)))
-    if (secs > 0 || asks) {
-      setAfter(cur)
-      setRest({ until: (at ?? Date.now()) + secs * 1000, total: Math.max(1, secs) })
-    } else {
-      // No rest (the next exercise of a circuit): a timed one starts after a get-ready.
-      startWork(nextStep, next, true)
-    }
-  }
-
-  /** Skip this set, or (`whole`) every set of this exercise still to do: nothing was done, so
-   *  no rest; the next set is on screen, which asks why once. */
-  function skip(whole = false) {
-    setWork(null)
-    const next = { ...sets, [p.id]: rows.map((r, k) => (k === cur.set || (whole && !closed(r)) ? { ...r, skipped: true } : r)) }
-    setSets(next)
-    if (!skipWhy[p.id]) setAskWhy(p.id)
-    const to = nextOpen(next, step + 1)
-    if (to < 0) { finish(); return }
-    setStep(to)
-    const s = stepsOf(list, next)[to]
-    // Into a circuit's timed station: it starts after a get-ready, like after Done.
-    if (s.pid !== p.id) startWork(s, next, true)
-  }
-
-  function doneLighter() {
-    if (!lighterNow) return
-    setLighter((l) => ({ ...l, [p.id]: lighterDone + 1 }))
-    const secs = lighterNow.rest_seconds ?? 0
-    if (secs > 0) {
-      setAfter(null)
-      setRest({ until: Date.now() + secs * 1000, total: secs })
-    }
-  }
-
-  /** The next warm-up step, or the workout once the last one is done (or `skip`ped). */
-  function nextWarm(skip = false) {
-    if (typeof warm !== 'number') return
-    const to = warm + 1
-    if (skip || to >= warmSteps.length) {
-      setWarm(skip ? 'skipped' : 'done')
-      setWarmUntil(null)
-      // A timed first set starts after a get-ready, as after a rest.
-      if (!lighterNow && steps[step]) startWork(steps[step], sets, true)
-      return
-    }
-    setWarm(to)
-    setWarmUntil(Date.now() + warmSteps[to].seconds * 1000)
-  }
-
-  /** An answer during the rest: a moment to see it taken before the rest moves on. */
-  function answered() {
-    setRest((r) => r && { ...r, until: Math.max(r.until, Date.now() + 1200) })
-  }
-
-  function fit(pid: string, f: Fit) {
-    setWeight((w) => ({ ...w, [pid]: f }))
-    answered()
-    if (f === 'right') return
-    const x = byId.get(pid)!
-    const first = num(sets[pid]?.[0]?.kg ?? '') ?? 0
-    const by = fitStep(x, first) * (f === 'light' ? 1 : -1)
-    setSets((s) => ({
-      ...s,
-      [pid]: s[pid].map((r) => {
-        if (r.done) return r
-        const kg = Math.max(0, (num(r.kg) ?? 0) + by)
-        return { ...r, kg: kg ? String(kg) : '' }
-      }),
-    }))
-  }
 
   /** "Taken?" > Do it later: the exercise (with its back-to-back partner) moves to the end
    *  of the workout and comes back by itself; the next exercise still to do is on screen. */
@@ -625,17 +433,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
     const order = stepsOf(withLater(inOrder, next), sets)
     const j = order.findIndex((s) => !closed(sets[s.pid]?.[s.set]))
     setLater(next)
-    setStep(j < 0 ? 0 : j)
-  }
-
-  /** Jump to an exercise: its first set still to do. */
-  function goTo(pid: string) {
-    const i = steps.findIndex((s) => s.pid === pid && !closed(sets[pid]?.[s.set]))
-    const j = i >= 0 ? i : steps.findIndex((s) => s.pid === pid)
-    setRest(null)
-    setAfter(null)
-    setWork(null)
-    setStep(j)
+    setLive((st) => ({ ...st, step: j < 0 ? 0 : j }))
   }
 
   /** The exercise done in the slot, when another one was picked in place of the plan's. */
@@ -657,7 +455,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
       return out
     })
     const fresh = firstSets({ ...as, actuals: back ? as.actuals : [] }, plan ? lastLoadFor(plan, as.display_name, session.date) : null)
-    setSets((cur) => ({ ...cur, [pid]: (cur[pid] ?? fresh).map((r, i) => closed(r) ? r : { ...r, kg: fresh[Math.min(i, fresh.length - 1)].kg }) }))
+    setLive((st) => ({ ...st, sets: { ...st.sets, [pid]: (st.sets[pid] ?? fresh).map((r, i) => closed(r) ? r : { ...r, kg: fresh[Math.min(i, fresh.length - 1)].kg }) } }))
   }
 
   /** "Add an exercise": the workout carries on with it (or with it in place of `was`, an
@@ -669,12 +467,9 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
     const nextSets = { ...sets, [x.id]: firstSets(x, plan ? lastLoadFor(plan, x.display_name, session.date) : null) }
     if (was) delete nextSets[was]
     setAdded(nextAdded)
-    setSets(nextSets)
-    setRest(null)
-    setAfter(null)
-    setWork(null)
-    setStep(Math.max(0, stepsOf(withLater([...inOrder, ...nextAdded], later), nextSets).findIndex((s) => s.pid === x.id)))
-    resume()
+    const at = Math.max(0, stepsOf(withLater([...inOrder, ...nextAdded], later), nextSets).findIndex((s) => s.pid === x.id))
+    setLive((st) => ({ ...st, sets: nextSets, rest: null, after: null, work: null, step: at }))
+    run('resume')
   }
 
   /** The last exercise with a set done: the one the summary asks about. */
@@ -773,7 +568,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
             const total = rs.length
             return (
               <li key={x.id} className={state}>
-                <button onClick={() => { setOverview(false); if (!now_) goTo(x.id) }} aria-current={now_ ? 'step' : undefined}>
+                <button onClick={() => { setOverview(false); if (!now_) run('goTo', x.id) }} aria-current={now_ ? 'step' : undefined}>
                   <span className="live-overview-mark" aria-hidden="true">
                     {state === 'done' ? <Icon name="check" size={14} /> : null}
                   </span>
@@ -820,7 +615,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
       {list.map((x, i) => (
         <button key={x.id} aria-label={x.display_name} aria-current={i === exIndex ? 'step' : undefined}
           className={`${i === exIndex ? 'on' : ''}${(sets[x.id] ?? []).every(closed) ? ' done' : ''}`}
-          onClick={() => goTo(x.id)} />
+          onClick={() => run('goTo', x.id)} />
       ))}
     </div>
   )
@@ -831,7 +626,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
       <div className="live-ask-row" role="radiogroup">
         {(['easy', 'right', 'hard'] as Feel[]).map((f) => (
           <button key={f} role="radio" aria-checked={feel[x.id] === f} className={feel[x.id] === f ? 'on' : ''}
-            onClick={() => { setFeel((v) => ({ ...v, [x.id]: f })); if (rest) answered() }}>
+            onClick={() => run('feel', x.id, f)}>
             {{ easy: t`Too easy`, right: t`About right`, hard: t`Too hard` }[f]}
           </button>
         ))}
@@ -878,8 +673,8 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
           </div>
         </div>
         <div className="live-foot">
-          <button className="live-cta" onClick={() => nextWarm()}>{upcoming ? t`Next` : t`Start workout`}</button>
-          <button className="flow-link small center" onClick={() => nextWarm(true)}>{t`Skip warm-up`}</button>
+          <button className="live-cta" onClick={() => run('nextWarm')}>{upcoming ? t`Next` : t`Start workout`}</button>
+          <button className="flow-link small center" onClick={() => run('nextWarm', true)}>{t`Skip warm-up`}</button>
         </div>
       </div>
     )
@@ -909,7 +704,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
     return withOverlay(
       <div className="live-screen" role="dialog" aria-modal="true" aria-label={t`Workout done`} data-testid="live-summary">
         <div className="live-top">
-          <button className="live-round" aria-label={t`Back`} onClick={resume}><Icon name="back" /></button>
+          <button className="live-round" aria-label={t`Back`} onClick={() => run('resume')}><Icon name="back" /></button>
           <span className="live-title"><span className="live-name">{focusLabel(session.focus)}</span></span>
           <span className="live-round placeholder" />
         </div>
@@ -1035,7 +830,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
           <p className="live-cue">{t`${p.display_name}, at an easy pace`}</p>
         </div>
         <div className="live-foot">
-          <button className="live-cta light" onClick={() => { setEasy(null); finish() }}>{t`Finish`}</button>
+          <button className="live-cta light" onClick={() => run('finish')}>{t`Finish`}</button>
         </div>
       </div>
     )
@@ -1064,16 +859,16 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
           <button className="live-round" aria-label={t`Close`} onClick={onClose}><Icon name="close" /></button>
           {title}
           {chat}
-          <button className="live-pill" onClick={() => finish()}>{t`Finish`}</button>
+          <button className="live-pill" onClick={() => run('finish')}>{t`Finish`}</button>
         </div>
         <div className="live-body live-rest-body">
           {askFit && justDone && (
             <section className="live-ask" aria-label={t`How was that weight?`} data-testid="live-fit">
               <h2>{t`How was that weight?`}</h2>
               <div className="live-ask-row">
-                <button onClick={() => fit(justDone.id, 'light')}>{t`Too light`}</button>
-                <button onClick={() => fit(justDone.id, 'right')}>{t`Right`}</button>
-                <button onClick={() => fit(justDone.id, 'heavy')}>{t`Too heavy`}</button>
+                <button onClick={() => run('fit', justDone.id, 'light')}>{t`Too light`}</button>
+                <button onClick={() => run('fit', justDone.id, 'right')}>{t`Right`}</button>
+                <button onClick={() => run('fit', justDone.id, 'heavy')}>{t`Too heavy`}</button>
               </div>
             </section>
           )}
@@ -1092,8 +887,8 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
           )}
           {rest.total > 1 && (
             <div className="live-adjust">
-              <button onClick={() => setRest({ ...rest, until: rest.until - 15000 })} aria-label={t`15 seconds less`}>−15 s</button>
-              <button onClick={() => { setRest({ ...rest, until: Math.max(Date.now(), rest.until) + 15000 }) }} aria-label={t`15 seconds more`}>+15 s</button>
+              <button onClick={() => run('moveRest', -15)} aria-label={t`15 seconds less`}>−15 s</button>
+              <button onClick={() => run('moveRest', 15)} aria-label={t`15 seconds more`}>+15 s</button>
             </div>
           )}
           {line && (
@@ -1121,7 +916,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
           </button>
         </div>
         <div className="live-foot">
-          <button className="live-cta light" onClick={() => leaveRest(false)}>{t`Start next set`}</button>
+          <button className="live-cta light" onClick={() => run('leaveRest')}>{t`Start next set`}</button>
         </div>
       </div>
     )
@@ -1135,7 +930,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
         <div className="live-top">
           <button className="live-round" aria-label={t`Close`} onClick={onClose}><Icon name="close" /></button>
           {title}
-          <button className="live-pill" onClick={() => finish()}>{t`Finish`}</button>
+          <button className="live-pill" onClick={() => run('finish')}>{t`Finish`}</button>
         </div>
         {dots}
         <div className="live-body" key={`${p.id}-lighter-${n}`}>
@@ -1145,8 +940,8 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
           <p className="live-lighter num" data-testid="live-lighter-load">{t`${formatNumber(lighterNow.kg)} kg × ${lighterNow.reps}`}</p>
         </div>
         <div className="live-foot">
-          <button className="live-cta" onClick={doneLighter}>{t({ context: 'live set button', message: 'Done' })}</button>
-          <button className="flow-link small center" onClick={() => setLighter((l) => ({ ...l, [p.id]: -1 }))}>{lighterSets.length === 1 ? t`Skip warm-up set` : t`Skip warm-up sets`}</button>
+          <button className="live-cta" onClick={() => run('doneLighter')}>{t({ context: 'live set button', message: 'Done' })}</button>
+          <button className="flow-link small center" onClick={() => run('skipLighter')}>{lighterSets.length === 1 ? t`Skip warm-up set` : t`Skip warm-up sets`}</button>
         </div>
       </div>
     )
@@ -1161,7 +956,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
         <button className="live-round" aria-label={t`Close`} onClick={onClose}><Icon name="close" /></button>
         {title}
         {chat}
-        <button className="live-pill" onClick={() => finish()}>{t`Finish`}</button>
+        <button className="live-pill" onClick={() => run('finish')}>{t`Finish`}</button>
       </div>
       {dots}
       <div className="live-body" key={`${p.id}-${cur.set}`}>
@@ -1177,7 +972,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
         <p className="live-setno">
           {t`Set ${cur.set + 1} of ${rows.length}`}
           {partner ? ` · ${t`back to back with ${partner.display_name}`}` : ''}
-          {openHere > 1 && !running && <> · <button className="live-link" onClick={() => skip(true)}>{t`Skip exercise`}</button></>}
+          {openHere > 1 && !running && <> · <button className="live-link" onClick={() => run('skip', true)}>{t`Skip exercise`}</button></>}
         </p>
         {timed && work ? (() => {
           const lead = now < work.start
@@ -1248,7 +1043,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
             <h2>{t`Why skip ${whyOf.display_name}?`}</h2>
             <div className="live-why-row">
               {SKIP_REASONS.map((w) => (
-                <button key={w} onClick={() => { setSkipWhy((v) => ({ ...v, [whyOf.id]: w })); setAskWhy(null) }}>
+                <button key={w} onClick={() => run('skipReason', whyOf.id, w)}>
                   {skipReasonLabel(w)}
                 </button>
               ))}
@@ -1256,29 +1051,14 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
           </section>
         )}
         <div className="live-foot-row">
-          {!running && <button className="live-skip" onClick={() => skip()}>{t`Skip set`}</button>}
+          {!running && <button className="live-skip" onClick={() => run('skip')}>{t`Skip set`}</button>}
           {timed && !work
-            ? <button className="live-cta" onClick={() => startWork(cur, sets, true)} disabled={!(num(row.reps) ?? 0)}>{t`Start`}</button>
-            : <button className="live-cta" onClick={() => {
-                // A timed set stopped early counts the seconds really done; still getting ready, it's not started.
-                if (!work) done()
-                else if (now < work.start) setWork(null)
-                else done(undefined, Math.max(1, Math.round((Date.now() - work.start) / 1000)))
-              }}>{t({ context: 'live set button', message: 'Done' })}</button>}
+            ? <button className="live-cta" onClick={() => run('startTimed')} disabled={!(num(row.reps) ?? 0)}>{t`Start`}</button>
+            : <button className="live-cta" onClick={() => run('done')}>{t({ context: 'live set button', message: 'Done' })}</button>}
         </div>
       </div>
     </div>
   )
-}
-
-/** The sets to start from: the planned count, each with the weight to lift (what they
- *  lifted last time, else the coach's starting weight, else a first guess) and the top of
- *  the rep range. */
-function firstSets(p: Prescription, prev: number | null): SetRow[] {
-  const a = lastActual(p)
-  const kg = a?.weight_kg ?? prev ?? p.start_kg ?? (isTimed(p) ? null : p.guess_kg) ?? null
-  const reps = isTimed(p) ? (a?.duration_seconds ?? p.work_seconds ?? null) : (a?.reps ?? p.rep_high ?? p.rep_low ?? null)
-  return Array.from({ length: Math.max(1, p.sets) }, () => ({ kg: kg != null ? String(kg) : '', reps: reps != null ? String(reps) : '', done: false }))
 }
 
 /** The coach's one line at the end: what it heard, in plain words. How it felt is saved

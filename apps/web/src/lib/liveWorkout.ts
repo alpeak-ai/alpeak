@@ -1,0 +1,330 @@
+import { parseDecimal } from '../i18n'
+import type { LighterSet, Prescription, SkipReason, WarmUpStep } from '../types'
+import { isTimed, lastActual } from './plan'
+import { fitStep } from './weights'
+
+/** The workout in progress as one state, and the named actions that move it on. The live
+ *  screen's buttons call these actions, and so can any other remote (a watch), so the
+ *  workout moves the same way whichever one was tapped. Actions are pure: state in, state out. */
+
+/** One set: what to lift (kg) and how many reps (seconds for timed work). */
+export type SetRow = { kg: string; reps: string; done: boolean; skipped?: boolean }
+/** A set is behind them: done, or skipped. */
+export const closed = (r?: SetRow) => !!r && (r.done || !!r.skipped)
+/** How an exercise felt, asked after its last set: the reps left in the tank it stands for
+ *  (stored as effort, 10 − left), which the next workouts' weights are set from. */
+export type Feel = 'easy' | 'right' | 'hard'
+export const LEFT: Record<Feel, number> = { easy: 4, right: 2, hard: 0 }
+/** How a first-guess weight felt on the first set: the sets after it move a step. */
+export type Fit = 'light' | 'right' | 'heavy'
+/** One step of the workout: a set of one exercise, in the order they are done (an
+ *  exercise's sets in a row; two done back to back alternate, round by round). */
+export type Step = { pid: string; set: number }
+/** A timed set running: counting from `start` (after a short get-ready) to `until`. */
+export type Work = { start: number; until: number; lead: boolean }
+/** A countdown (ms since epoch), with its full length in seconds for the ring. */
+export type Timer = { until: number; total: number }
+
+export interface LiveState {
+  startedAt: number
+  /** When the workout ended (the summary is on screen): its clock stops there. */
+  endedAt: number | null
+  sets: Record<string, SetRow[]>
+  /** The step on screen. */
+  step: number
+  rest: Timer | null
+  /** The set just done, while its rest screen shows (for the questions about it). */
+  after: Step | null
+  work: Work | null
+  /** Short hard efforts ended the workout: a few easy minutes before the summary. */
+  easy: Timer | null
+  /** The warm-up step on screen, or how the warm-up ended ('done' too when there is none). */
+  warm: number | 'done' | 'skipped'
+  warmUntil: number | null
+  /** Lighter sets done before each lift's first working set (-1: skipped); never logged. */
+  lighter: Record<string, number>
+  /** The exercise just skipped: the next screen asks why (one tap, never in the way). */
+  askWhy: string | null
+  feel: Record<string, Feel>
+  weight: Record<string, Fit>
+  /** Why an exercise's sets were skipped, when they said. */
+  skipWhy: Record<string, SkipReason>
+}
+
+/** What the actions read from the workout around the state, and the time of the tap. */
+export interface LiveCtx {
+  /** The exercises in the order they are done. */
+  list: Prescription[]
+  warmSteps: WarmUpStep[]
+  lighterSets: Record<string, LighterSet[]>
+  /** Nothing known about this lift: the weight filled in is the coach's first guess. */
+  isGuess: (x: Prescription) => boolean
+  now: number
+}
+
+/** Seconds to get in place before a timed set started by a tap (or straight after another
+ *  exercise); a rest's last three ticks already count down when it ends by itself. */
+const LEAD_MS = 3000
+
+/** A typed number, or null when the box is empty or not a number. */
+export const num = (v: string) => {
+  const n = parseDecimal(v)
+  return Number.isNaN(n) ? null : n
+}
+
+/** The sets in the order they are done: each exercise's sets in a row, and exercises done
+ *  back to back alternate set by set (A1, B1, A2, B2…). */
+export function stepsOf(list: Prescription[], sets: Record<string, SetRow[]>): Step[] {
+  const out: Step[] = []
+  for (let i = 0; i < list.length; i++) {
+    const p = list[i]
+    const pair = p.superset_group && list[i + 1]?.superset_group === p.superset_group ? [p, list[i + 1]] : null
+    if (pair) {
+      const rounds = Math.max(...pair.map((x) => sets[x.id]?.length ?? x.sets))
+      for (let r = 0; r < rounds; r++) for (const x of pair) if (r < (sets[x.id]?.length ?? x.sets)) out.push({ pid: x.id, set: r })
+      i++
+    } else {
+      for (let r = 0; r < (sets[p.id]?.length ?? p.sets); r++) out.push({ pid: p.id, set: r })
+    }
+  }
+  return out
+}
+
+/** The first step from `from` whose set isn't done yet (wrapping round), or -1. */
+export function nextOpen(list: Prescription[], s: Record<string, SetRow[]>, from: number): number {
+  const all = stepsOf(list, s)
+  for (let i = from; i < all.length; i++) if (!closed(s[all[i].pid]?.[all[i].set])) return i
+  for (let i = 0; i < from; i++) if (!closed(s[all[i].pid]?.[all[i].set])) return i
+  return -1
+}
+
+/** The sets to start from: the planned count, each with the weight to lift (what they
+ *  lifted last time, else the coach's starting weight, else a first guess) and the top of
+ *  the rep range. */
+export function firstSets(p: Prescription, prev: number | null): SetRow[] {
+  const a = lastActual(p)
+  const kg = a?.weight_kg ?? prev ?? p.start_kg ?? (isTimed(p) ? null : p.guess_kg) ?? null
+  const reps = isTimed(p) ? (a?.duration_seconds ?? p.work_seconds ?? null) : (a?.reps ?? p.rep_high ?? p.rep_low ?? null)
+  return Array.from({ length: Math.max(1, p.sets) }, () => ({ kg: kg != null ? String(kg) : '', reps: reps != null ? String(reps) : '', done: false }))
+}
+
+/** Where the workout is: the step on screen, its exercise and its set row. */
+export function position(s: LiveState, c: LiveCtx) {
+  const steps = stepsOf(c.list, s.sets)
+  const cur = steps[Math.min(s.step, steps.length - 1)]
+  const p = cur ? c.list.find((x) => x.id === cur.pid) : undefined
+  const row = cur ? s.sets[cur.pid]?.[cur.set] : undefined
+  return { steps, cur, p, row }
+}
+
+/** The lighter set to do now, before this lift's first working set (never logged). */
+export function lighterNow(s: LiveState, c: LiveCtx): LighterSet | null {
+  const { cur, p, row } = position(s, c)
+  if (!cur || !p || cur.set !== 0 || closed(row)) return null
+  const done = s.lighter[p.id] ?? 0
+  const list = c.lighterSets[p.id] ?? []
+  return done >= 0 && done < list.length ? list[done] : null
+}
+
+/** A timed set's countdown, from now: right away, or after a short get-ready. */
+function startWork(s: LiveState, c: LiveCtx, at: Step | undefined, lead: boolean): LiveState {
+  const x = at && c.list.find((q) => q.id === at.pid)
+  const secs = at ? num(s.sets[at.pid]?.[at.set]?.reps ?? '') ?? 0 : 0
+  if (!at || !x || !isTimed(x) || secs <= 0) return s
+  const start = c.now + (lead ? LEAD_MS : 0)
+  return { ...s, work: { start, until: start + secs * 1000, lead } }
+}
+
+/** The workout ends here: the clock stops, and so do the rest, any timed set and the easy minutes. */
+function finish(s: LiveState, c: LiveCtx): LiveState {
+  return { ...s, rest: null, work: null, easy: null, endedAt: c.now }
+}
+
+/** Back from the summary: the workout carries on, and the time on the summary doesn't count. */
+function resume(s: LiveState, c: LiveCtx): LiveState {
+  if (s.endedAt == null) return s
+  return { ...s, startedAt: s.startedAt + c.now - s.endedAt, endedAt: null }
+}
+
+/** This set is done (`at`: when it ended, if not now; `seconds`: how long a timed set
+ *  stopped early really lasted). */
+function done(s: LiveState, c: LiveCtx, at?: number, seconds?: number): LiveState {
+  const { cur, p, row } = position(s, c)
+  if (!cur || !p || !row) return s
+  const rows = s.sets[p.id]
+  // This set is done; its numbers carry to the sets of this exercise still to do.
+  const thisRow = seconds != null ? { ...row, reps: String(seconds) } : row
+  const sets = { ...s.sets, [p.id]: rows.map((r, k) => (k === cur.set ? { ...thisRow, done: true, skipped: false } : k > cur.set && !closed(r) ? { ...r, kg: row.kg, reps: row.reps } : r)) }
+  let out: LiveState = { ...s, sets, work: null, askWhy: null }
+  const to = nextOpen(c.list, sets, s.step + 1)
+  if (to < 0) {
+    // Every set done: the last exercise's question is on the summary.
+    out = { ...out, after: null }
+    // The last thing was short hard efforts: a few easy minutes first, not the summary
+    // straight after the hardest moment.
+    const easySecs = p.rest_seconds ?? 0
+    if (isTimed(p) && p.sets > 1 && easySecs > 0) return { ...out, easy: { until: c.now + easySecs * 1000, total: easySecs } }
+    return finish(out, c)
+  }
+  const nextStep = stepsOf(c.list, sets)[to]
+  const partnerNext = !!p.superset_group && c.list.find((q) => q.id === nextStep.pid)?.superset_group === p.superset_group && nextStep.pid !== p.id
+  const secs = partnerNext ? (p.rest_after_seconds ?? 0) : (p.rest_seconds ?? 0)
+  out = { ...out, step: to }
+  const lastOfExercise = sets[p.id].every(closed)
+  const asks = lastOfExercise || (cur.set === 0 && c.isGuess(p) && !s.weight[p.id] && sets[p.id].some((r) => !closed(r)))
+  if (secs > 0 || asks) return { ...out, after: cur, rest: { until: (at ?? c.now) + secs * 1000, total: Math.max(1, secs) } }
+  // No rest (the next exercise of a circuit): a timed one starts after a get-ready.
+  return startWork(out, c, nextStep, true)
+}
+
+/** The Done button: a set done; a timed set stopped early counts the seconds really done,
+ *  and one still getting ready is simply not started. */
+function tapDone(s: LiveState, c: LiveCtx): LiveState {
+  if (!s.work) return done(s, c)
+  if (c.now < s.work.start) return { ...s, work: null }
+  return done(s, c, undefined, Math.max(1, Math.round((c.now - s.work.start) / 1000)))
+}
+
+/** Skip this set, or (`whole`) every set of this exercise still to do: nothing was done, so
+ *  no rest; the next set is on screen, which asks why once. */
+function skip(s: LiveState, c: LiveCtx, whole = false): LiveState {
+  const { cur, p } = position(s, c)
+  if (!cur || !p) return s
+  const sets = { ...s.sets, [p.id]: s.sets[p.id].map((r, k) => (k === cur.set || (whole && !closed(r)) ? { ...r, skipped: true } : r)) }
+  let out: LiveState = { ...s, sets, work: null, askWhy: s.skipWhy[p.id] ? s.askWhy : p.id }
+  const to = nextOpen(c.list, sets, s.step + 1)
+  if (to < 0) return finish(out, c)
+  out = { ...out, step: to }
+  const next = stepsOf(c.list, sets)[to]
+  // Into a circuit's timed station: it starts after a get-ready, like after Done.
+  return next.pid !== p.id ? startWork(out, c, next, true) : out
+}
+
+/** Why the exercise was skipped (one tap under the next set). */
+function skipReason(s: LiveState, _c: LiveCtx, pid: string, why: SkipReason): LiveState {
+  return { ...s, skipWhy: { ...s.skipWhy, [pid]: why }, askWhy: null }
+}
+
+/** Off the rest to the set it showed as next; a timed one starts counting. `byItself`:
+ *  the rest ran out (its last ticks were the get-ready), not tapped away. */
+function leaveRest(s: LiveState, c: LiveCtx, byItself = false): LiveState {
+  const out = { ...s, rest: null, after: null }
+  return startWork(out, c, stepsOf(c.list, s.sets)[s.step], !byItself)
+}
+
+/** The rest, 15 seconds shorter or longer (`by`, in seconds). */
+function moveRest(s: LiveState, c: LiveCtx, by: number): LiveState {
+  if (!s.rest) return s
+  return { ...s, rest: { ...s.rest, until: (by > 0 ? Math.max(c.now, s.rest.until) : s.rest.until) + by * 1000 } }
+}
+
+/** The weight or reps typed in for the set on screen. */
+function edit(s: LiveState, c: LiveCtx, f: 'kg' | 'reps', v: string): LiveState {
+  const { cur, p } = position(s, c)
+  if (!cur || !p) return s
+  return { ...s, sets: { ...s.sets, [p.id]: s.sets[p.id].map((r, k) => (k === cur.set ? { ...r, [f]: v.replace(/[^\d.,]/g, '') } : r)) } }
+}
+
+/** The weight or reps of the set on screen, a step up or down (`by`). */
+function bump(s: LiveState, c: LiveCtx, f: 'kg' | 'reps', by: number): LiveState {
+  const { row } = position(s, c)
+  if (!row) return s
+  const n = Math.max(0, Math.round(((num(row[f]) ?? 0) + by) * 10) / 10)
+  return edit(s, c, f, n ? String(n) : '')
+}
+
+/** A lighter set done: its short rest, if it has one. */
+function doneLighter(s: LiveState, c: LiveCtx): LiveState {
+  const l = lighterNow(s, c)
+  const { p } = position(s, c)
+  if (!l || !p) return s
+  const out = { ...s, lighter: { ...s.lighter, [p.id]: (s.lighter[p.id] ?? 0) + 1 } }
+  const secs = l.rest_seconds ?? 0
+  return secs > 0 ? { ...out, after: null, rest: { until: c.now + secs * 1000, total: secs } } : out
+}
+
+/** This lift's lighter sets, skipped. */
+function skipLighter(s: LiveState, c: LiveCtx): LiveState {
+  const { p } = position(s, c)
+  return p ? { ...s, lighter: { ...s.lighter, [p.id]: -1 } } : s
+}
+
+/** The next warm-up step, or the workout once the last one is done (or `skip`ped). */
+function nextWarm(s: LiveState, c: LiveCtx, skipIt = false): LiveState {
+  if (typeof s.warm !== 'number') return s
+  const to = s.warm + 1
+  if (skipIt || to >= c.warmSteps.length) {
+    const out: LiveState = { ...s, warm: skipIt ? 'skipped' : 'done', warmUntil: null }
+    // A timed first set starts after a get-ready, as after a rest.
+    return lighterNow(out, c) ? out : startWork(out, c, stepsOf(c.list, s.sets)[s.step], true)
+  }
+  return { ...s, warm: to, warmUntil: c.now + c.warmSteps[to].seconds * 1000 }
+}
+
+/** An answer during the rest: a moment to see it taken before the rest moves on. */
+function answered(s: LiveState, c: LiveCtx): LiveState {
+  return s.rest ? { ...s, rest: { ...s.rest, until: Math.max(s.rest.until, c.now + 1200) } } : s
+}
+
+/** How an exercise felt. */
+function feel(s: LiveState, c: LiveCtx, pid: string, f: Feel): LiveState {
+  return answered({ ...s, feel: { ...s.feel, [pid]: f } }, c)
+}
+
+/** How a first-guess weight felt: the sets still to do move a step. */
+function fit(s: LiveState, c: LiveCtx, pid: string, f: Fit): LiveState {
+  const out = answered({ ...s, weight: { ...s.weight, [pid]: f } }, c)
+  const x = c.list.find((q) => q.id === pid)
+  if (f === 'right' || !x) return out
+  const first = num(s.sets[pid]?.[0]?.kg ?? '') ?? 0
+  const by = fitStep(x, first) * (f === 'light' ? 1 : -1)
+  return {
+    ...out,
+    sets: {
+      ...out.sets,
+      [pid]: out.sets[pid].map((r) => {
+        if (r.done) return r
+        const kg = Math.max(0, (num(r.kg) ?? 0) + by)
+        return { ...r, kg: kg ? String(kg) : '' }
+      }),
+    },
+  }
+}
+
+/** Jump to an exercise: its first set still to do. */
+function goTo(s: LiveState, c: LiveCtx, pid: string): LiveState {
+  const steps = stepsOf(c.list, s.sets)
+  const i = steps.findIndex((x) => x.pid === pid && !closed(s.sets[pid]?.[x.set]))
+  const j = i >= 0 ? i : steps.findIndex((x) => x.pid === pid)
+  return { ...s, rest: null, after: null, work: null, step: Math.max(0, j) }
+}
+
+/** Start the timed set on screen (after a get-ready). */
+function startTimed(s: LiveState, c: LiveCtx): LiveState {
+  return startWork(s, c, position(s, c).cur, true)
+}
+
+/** The time ran out on whatever is counting down: the next warm-up step, the summary after
+ *  the easy minutes, the next set after a rest (unless `asking`: its question waits for an
+ *  answer), or a timed set done. */
+function tick(s: LiveState, c: LiveCtx, asking: boolean): LiveState {
+  if (s.endedAt != null) return s
+  if (typeof s.warm === 'number' && c.warmSteps[s.warm]) return s.warmUntil && c.now >= s.warmUntil ? nextWarm(s, c) : s
+  if (s.easy) return c.now >= s.easy.until ? finish(s, c) : s
+  if (s.rest) return c.now >= s.rest.until && !asking ? leaveRest(s, c, true) : s
+  if (s.work && c.now >= s.work.until) return done(s, c, s.work.until)
+  return s
+}
+
+/** Every action, by name: what the phone's buttons and a watch's taps both call. */
+export const actions = {
+  done: tapDone, skip, skipReason, leaveRest, moveRest, finish, resume, edit, bump,
+  doneLighter, skipLighter, nextWarm, feel, fit, goTo, startTimed, tick,
+}
+export type LiveAction = keyof typeof actions
+export type ArgsOf<K extends LiveAction> = (typeof actions)[K] extends (s: LiveState, c: LiveCtx, ...a: infer A) => LiveState ? A : never
+
+/** Runs one named action on the state. */
+export function apply<K extends LiveAction>(s: LiveState, c: LiveCtx, k: K, ...a: ArgsOf<K>): LiveState {
+  return (actions[k] as unknown as (s: LiveState, c: LiveCtx, ...a: ArgsOf<K>) => LiveState)(s, c, ...a)
+}

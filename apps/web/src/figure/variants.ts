@@ -1752,9 +1752,94 @@ function battleRopes(): Movement {
 /** A still position: one key frame, drawn without playback. */
 const still = (pose: Pose, o: Partial<Movement> = {}): Movement => ({ work: [], ...o, frames: [pose] })
 
+// ---------- A second angle (drawn beside the first, in step with it) ----------
+
+/** An arm at angle `a` showing fraction `s` of its length (the rest points at the viewer). */
+const shown = (a: number, s: number): Limb => ({ a: [a, a], s: [Math.max(0.25, s), Math.max(0.25, s)] })
+const sinD = (d: number) => Math.sin(rad(d))
+const FRONT_STAND = { hip: [130, 88] as Pt, legN: A(186, 180), legF: A(174, 180) }
+const FRONT_SEAT = { hip: [130, 124] as Pt, legN: { a: [186, 180], s: [0.25, 1] } as Limb, legF: { a: [174, 180], s: [0.25, 1] } as Limb }
+/** Seen from above, the legs of someone bent over or lying face down point away. */
+const LEGS_AWAY = { legN: { a: [186, 180], s: [0.3, 0.3] } as Limb, legF: { a: [174, 180], s: [0.3, 0.3] } as Limb }
+/** The same arc as `fly()` (wide to together, s from 0 to 1), drawn from the side: the arms
+ *  move toward the viewer, so they show `len(e)` of their length, e going 0 to 90. */
+const sideArc = (body: Omit<Parameters<typeof P>[0], 'arms' | 'armN' | 'armF'>, a: number, len: (e: number) => number, oneArm = false) =>
+  sweep((s) => P({ ...body, armN: shown(a, len(s * 90)), armF: oneArm ? shown(a, len(0)) : shown(a, len(s * 90)) }), 4, 1.0, 1.4)
+const keepFarArm = (m: Pick<Movement, 'frames'>) => ({ frames: m.frames.map((f) => ({ ...f, armF: m.frames[0].armF })) })
+type Pair = [Movement, Movement]
+
+/** Fly lying on a bench (tilted for incline/decline): from the side the arms come up from
+ *  pointing at the viewer; from above they open out and meet over the chest. */
+function lyingFly(tilt: number, props: Prop[], oneArm = false): Pair {
+  const b = onBench(tilt)
+  const side = sideArc({ hip: b.hip, torso: b.torso, legs: b.legs }, tilt, (e) => sinD(e), oneArm)
+  const above = fly({ upper: [-10, 0], fore: [16, 0] }, FLY_CHEST, FRONT_STAND)
+  return [
+    { box: tilt > 0 ? [0, 0, 260, 196] : MID, work: ['torso'], planted: tilt >= 0 ? ['ankleN'] : [], props: [...b.props, ...props], ...side, ghost: 0 },
+    { view: 'front', turn: -90, box: [0, 10, 260, 180], work: ['torso'], props: [{ kind: 'box', x: 112, y: 4, w: 36, h: 100 }, ...props], ...above, ...(oneArm ? keepFarArm(above) : {}) },
+  ]
+}
+/** Bent over (or lying face down): the arms rise from hanging to out at the sides. From
+ *  above, head the same way as in the side view. */
+function bentFly(body: { hip: Pt; torso: number; legs: Limb }, props: Prop[], o: { oneArm?: boolean; bench?: Prop } = {}): Pair {
+  const side = sideArc(body, 180, (e) => sinD(e), o.oneArm)
+  const above = fly({ upper: [0, 0], fore: [0, 0] }, { upper: [-74, 0], fore: [-80, 0] }, { hip: [130, 100], ...LEGS_AWAY })
+  return [
+    { work: ['upperArms', 'torso'], props: [...(o.bench ? [o.bench] : []), ...props], ...side, ghost: 0 },
+    { view: 'front', turn: 90, box: [0, 10, 260, 180], work: ['upperArms', 'torso'], props, ...above, ...(o.oneArm ? keepFarArm(above) : {}) },
+  ]
+}
+/** Arms straight out in front, pulled apart to the sides (band, cables, machine). */
+function pullApart(props: Prop[] = [], seated = false): Pair {
+  const side = sideArc(seated ? { hip: SEAT, torso: 0, ...SEAT_FEET } : { ...STAND }, 90, (e) => sinD(90 - e))
+  return [
+    { work: ['upperArms', 'torso'], props: [...(seated ? [CHAIR] : []), ...props], ...side, ghost: 4 },
+    { view: 'front', work: ['upperArms', 'torso'], props, ...fly({ upper: [80, 4], fore: [86, 6] }, { upper: [0, 0], fore: [0, 0] }, seated ? FRONT_SEAT : FRONT_STAND), ghost: 4 },
+  ]
+}
+/** Lying, the arms sweep from the thighs out to the sides and overhead (around the worlds). */
+function aroundTheWorld(): Pair {
+  const body = { hip: [149, 133] as Pt, torso: 270, legs: R(184, G) }
+  const side = sweep((s) => P({ ...body, arms: s < 0.5 ? shown(90, Math.cos(rad(s * 180))) : shown(-90, -Math.cos(rad(s * 180))) }), 4, 1.4, 1.4)
+  const above = sweep((s) => P({ ...FRONT_STAND, torso: 0, armN: A(180 + s * 180, 180 + s * 180), armF: A(180 - s * 180, 180 - s * 180) }), 4, 1.4, 1.4)
+  const props: Prop[] = both('dumbbell')
+  return [
+    { box: MID, work: ['torso', 'upperArms'], props: [{ kind: 'bench', x: 58, y: 140, w: 118 }, ...props], ...side, ghost: 0 },
+    { view: 'front', turn: -90, box: [-24, 0, 304, 200], work: ['torso', 'upperArms'], props: [{ kind: 'box', x: 112, y: 4, w: 36, h: 100 }, ...props], ...above, ghost: 0 },
+  ]
+}
+const BENT = { hip: [100, 104] as Pt, torso: 78, legs: R(112, G) }
+const SEATED_BENT = { hip: SEAT, torso: 70, ...SEAT_FEET }
+const FACE_DOWN = { hip: [110, 98] as Pt, torso: 90, legs: A(270, 270), foot: 180 }
+const FACE_DOWN_BENCH: Prop = { kind: 'bench', x: 60, y: 105, w: 140 }
+/** Exercises that get a second angle, main figure first. */
+const PAIRS: Record<string, Pair> = {
+  dumbbell_flyes: lyingFly(0, both('dumbbell')),
+  incline_dumbbell_flyes: lyingFly(30, both('dumbbell')),
+  incline_dumbbell_flyes_with_a_twist: lyingFly(30, both('dumbbell')),
+  decline_dumbbell_flyes: lyingFly(-20, both('dumbbell')),
+  one_arm_flat_bench_dumbbell_flye: lyingFly(0, one('dumbbell'), true),
+  flat_bench_cable_flyes: lyingFly(0, both('handle')),
+  incline_cable_flye: lyingFly(30, both('handle')),
+  around_the_worlds: aroundTheWorld(),
+  reverse_flyes: bentFly(BENT, both('dumbbell')),
+  reverse_flyes_with_external_rotation: bentFly(BENT, both('dumbbell')),
+  bent_over_dumbbell_rear_delt_raise_with_head_on_bench: bentFly(BENT, both('dumbbell')),
+  seated_bent_over_rear_delt_raise: bentFly(SEATED_BENT, both('dumbbell'), { bench: CHAIR }),
+  dumbbell_lying_rear_lateral_raise: bentFly(FACE_DOWN, both('dumbbell'), { bench: FACE_DOWN_BENCH }),
+  lying_rear_delt_raise: bentFly(FACE_DOWN, both('dumbbell'), { bench: FACE_DOWN_BENCH }),
+  bent_over_low_pulley_side_lateral: bentFly(BENT, one('handle'), { oneArm: true }),
+  band_pull_apart: pullApart(),
+  back_flyes_with_bands: pullApart(),
+  cable_rear_delt_fly: pullApart(both('handle')),
+  sled_reverse_flye: pullApart(both('handle')),
+  reverse_machine_flyes: pullApart(both('handle'), true),
+}
+
 const CABLE_LOW: Prop[] = [{ kind: 'post', x: 222, top: 150 }, { kind: 'cable', from: [219, 166], hand: 'N' }, ...one('handle')]
 
 export const VARIANTS: Record<string, Movement> = {
+  ...Object.fromEntries(Object.entries(PAIRS).map(([id, [main]]) => [id, main])),
   // Squats
   barbell_squat: backSquat(),
   barbell_full_squat: backSquat({ depth: 'full' }),
@@ -2459,68 +2544,27 @@ export const VARIANTS: Record<string, Movement> = {
 }
 
 
-// ---------- A second angle (shown beside the first, in step with it) ----------
-
-/** An arm (or leg) at angle `a` showing fraction `s` of its length. */
-const shown = (a: number, s: number): Limb => ({ a: [a, a], s: [Math.max(0.25, s), Math.max(0.25, s)] })
-const sinD = (d: number) => Math.sin(rad(d))
-const FRONT_STAND = { hip: [130, 88] as Pt, legN: A(186, 180), legF: A(174, 180) }
-/** Seen from above, the legs of someone bent over point down, away from the viewer. */
-const LEGS_BELOW = { legN: { a: [186, 180], s: [0.3, 0.3] } as Limb, legF: { a: [174, 180], s: [0.3, 0.3] } as Limb }
-/** The same arc as `fly()` (front view, wide to together), drawn from the side: the arms
- *  open toward the viewer, so they show `len(e)` of their length at the arc's angle e. */
-const arcFromSide = (body: Omit<Parameters<typeof P>[0], 'arms'>, a: number, len: (e: number) => number) =>
-  sweep((s) => P({ ...body, arms: shown(a, len(s * 90)) }), 4, 1.0, 1.4)
-
-/** Exercises a single view can't show (the arms open toward the viewer): a second view
- *  plays beside the first, with the same timing. */
-export const SECOND_ANGLE: Record<string, Movement> = {}
-const LYING_BENCH = { hip: [149, 133] as Pt, torso: 270, legs: R(184, G) }
-VARIANTS.dumbbell_flyes = {
-  box: MID, work: ['torso'], planted: ['ankleN'],
-  props: [{ kind: 'bench', x: 58, y: 140, w: 118 }, ...both('dumbbell')],
-  // Wide (arms level, pointing at the viewer) to together (straight up).
-  ...arcFromSide(LYING_BENCH, 0, (e) => sinD(e)), ghost: 0,
-}
-SECOND_ANGLE.dumbbell_flyes = {
-  view: 'front', turn: -90, box: [0, 10, 260, 180], work: ['torso'],
-  props: [{ kind: 'box', x: 112, y: 4, w: 36, h: 100 }, ...both('dumbbell')],
-  ...fly({ upper: [-10, 0], fore: [16, 0] }, FLY_CHEST, FRONT_STAND),
-}
-VARIANTS.band_pull_apart = {
-  work: ['upperArms', 'torso'], planted: ['ankleN'],
-  // Together in front (s = 0) to wide: out at the sides the arms point at the viewer.
-  ...arcFromSide({ ...STAND }, 90, (e) => sinD(90 - e)), ghost: 4,
-}
-SECOND_ANGLE.band_pull_apart = {
-  view: 'front', work: ['upperArms', 'torso'],
-  ...fly({ upper: [80, 4], fore: [86, 6] }, { upper: [0, 0], fore: [0, 0] }, FRONT_STAND), ghost: 4,
-}
-const BENT = { hip: [100, 104] as Pt, torso: 78, legs: R(112, G) }
-VARIANTS.reverse_flyes = {
-  work: ['upperArms', 'torso'], planted: ['ankleN'], props: both('dumbbell'),
-  // Arms hanging (s = 0 is wide, as in fly()): out at the sides they point at the viewer.
-  ...arcFromSide(BENT, 180, (e) => sinD(e)), ghost: 0,
-}
-SECOND_ANGLE.reverse_flyes = {
-  view: 'front', turn: 90, box: [0, 10, 260, 180], work: ['upperArms', 'torso'], props: both('dumbbell'),
-  ...fly({ upper: [0, 0], fore: [0, 0] }, { upper: [-74, 0], fore: [-80, 0] }, { hip: [130, 100], ...LEGS_BELOW }),
-}
-SECOND_ANGLE.dumbbell_shoulder_press = {
-  view: 'front', box: TALL, work: ['upperArms'], props: both('dumbbell'),
-  move: MOVEMENTS.dumbbell_shoulder_press.move, hold: MOVEMENTS.dumbbell_shoulder_press.hold,
-  frames: [
-    P({ ...FRONT_STAND, torso: 0, armN: A(225, 345), armF: A(135, 15) }),
-    P({ ...FRONT_STAND, torso: 0, armN: A(345, 355), armF: A(15, 5) }),
-  ],
-}
-SECOND_ANGLE.goblet_squat = {
-  view: 'front', work: ['thighs'], props: [{ kind: 'kettlebell', hand: 'N' }],
-  move: MOVEMENTS.goblet_squat.move, hold: MOVEMENTS.goblet_squat.hold,
-  frames: [
-    P({ hip: [130, 88], torso: 0, legN: R(120, G, 1), legF: R(140, G, -1), armN: A(200, 40), armF: A(160, 320) }),
-    P({ hip: [130, 136], torso: 0, legN: R(110, G, 1), legF: R(150, G, -1), armN: A(200, 40), armF: A(160, 320) }),
-  ],
+/** A second view, played beside the main figure with the same timing: for moves where the
+ *  arms open toward the viewer, and where the front shows what the side hides (knee and
+ *  elbow width). */
+export const SECOND_ANGLE: Record<string, Movement> = {
+  ...Object.fromEntries(Object.entries(PAIRS).map(([id, [, second]]) => [id, second])),
+  dumbbell_shoulder_press: {
+    view: 'front', box: TALL, work: ['upperArms'], props: both('dumbbell'),
+    move: MOVEMENTS.dumbbell_shoulder_press.move, hold: MOVEMENTS.dumbbell_shoulder_press.hold,
+    frames: [
+      P({ ...FRONT_STAND, torso: 0, armN: A(225, 345), armF: A(135, 15) }),
+      P({ ...FRONT_STAND, torso: 0, armN: A(345, 355), armF: A(15, 5) }),
+    ],
+  },
+  goblet_squat: {
+    view: 'front', work: ['thighs'], props: [{ kind: 'kettlebell', hand: 'N' }],
+    move: MOVEMENTS.goblet_squat.move, hold: MOVEMENTS.goblet_squat.hold,
+    frames: [
+      P({ hip: [130, 88], torso: 0, legN: R(120, G, 1), legF: R(140, G, -1), armN: A(200, 40), armF: A(160, 320) }),
+      P({ hip: [130, 136], torso: 0, legN: R(110, G, 1), legF: R(150, G, -1), armN: A(200, 40), armF: A(160, 320) }),
+    ],
+  },
 }
 
 /** Every figure the app can show: the hand-drawn ones and their variants. */

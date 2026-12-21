@@ -110,6 +110,12 @@ export interface Movement {
 }
 
 const rad = (d: number) => (d * Math.PI) / 180
+/** Centre a `turn`ed drawing turns around, and where a point of it ends up on screen. */
+export const TURN_CENTER: Pt = [DEFAULT_BOX[0] + DEFAULT_BOX[2] / 2, DEFAULT_BOX[1] + DEFAULT_BOX[3] / 2]
+export function turnPoint(p: Pt, turn: number): Pt {
+  const [cx, cy] = TURN_CENTER, c = Math.cos(rad(turn)), s = Math.sin(rad(turn))
+  return [cx + (p[0] - cx) * c - (p[1] - cy) * s, cy + (p[0] - cx) * s + (p[1] - cy) * c]
+}
 const dir = (a: number): Pt => [Math.sin(rad(a)), -Math.cos(rad(a))]
 const add = (p: Pt, a: number, len: number): Pt => {
   const [dx, dy] = dir(a)

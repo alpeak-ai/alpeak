@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { t } from '@lingui/core/macro'
-import { DEFAULT_BOX, FLOOR, LEN, loopLength, poseAt, solve, type Body, type Movement, type Part, type Prop, type Pt } from './skeleton'
+import { DEFAULT_BOX, FLOOR, LEN, TURN_CENTER, loopLength, poseAt, solve, type Body, type Movement, type Part, type Prop, type Pt } from './skeleton'
 
 /** The moving figure on an exercise's how-to: plays on a loop, with pause and slow.
  *  When the phone asks for less motion it starts paused on the deepest position. */
@@ -54,7 +54,7 @@ function Drawing({ movement, time, still, bare = false }: { movement: Movement; 
   const { body } = solve(poseAt(movement, time), view)
   const ghostAt = movement.ghost === undefined ? (movement.frames.length === 2 ? 1 : null) : movement.ghost
   const ghost = ghostAt === null || still ? null : solve(movement.frames[ghostAt], view).body
-  const [cx, cy] = [DEFAULT_BOX[0] + DEFAULT_BOX[2] / 2, DEFAULT_BOX[1] + DEFAULT_BOX[3] / 2]
+  const [cx, cy] = TURN_CENTER
   return (
     <svg viewBox={box.join(' ')} style={{ aspectRatio: `${box[2]} / ${box[3]}` }} preserveAspectRatio="xMidYMid meet" role={bare ? undefined : 'img'} aria-hidden={bare || undefined} aria-label={bare ? undefined : t`How the movement looks`}>
       {!movement.turn && <line className="fig-floor" x1={box[0] + 8} y1={FLOOR} x2={box[0] + box[2] - 8} y2={FLOOR} />}

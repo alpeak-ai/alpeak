@@ -1,6 +1,6 @@
 /** Checks that keep every figure physically sensible: run by e2e/figure.spec.ts over every
  *  movement, so a typo in a joint angle can't show someone a broken knee. */
-import { DEFAULT_BOX, FLOOR, loopLength, poseAt, solve, type Joint, type Movement, type Pt } from './skeleton'
+import { DEFAULT_BOX, FLOOR, loopLength, poseAt, solve, turnPoint, type Joint, type Movement, type Pt } from './skeleton'
 
 const norm = (a: number) => ((((a + 180) % 360) + 360) % 360) - 180
 const angle = (p: Pt, q: Pt) => (Math.atan2(q[0] - p[0], -(q[1] - p[1])) * 180) / Math.PI
@@ -26,8 +26,10 @@ export function problems(m: Movement): string[] {
     const { body, short } = s
     worst = Math.max(worst, short)
     for (const [name, p] of Object.entries(body) as [Joint, Pt][]) {
-      if (p[1] > FLOOR + 1) out.add(`${name} goes through the floor`)
-      if (p[0] < box[0] || p[0] > box[0] + box[2] || p[1] < box[1] || p[1] > box[1] + box[3]) out.add(`${name} leaves the picture`)
+      // Seen from above (`turn`) there is no floor, and the picture is turned.
+      if (!m.turn && p[1] > FLOOR + 1) out.add(`${name} goes through the floor`)
+      const [x, y] = m.turn ? turnPoint(p, m.turn) : p
+      if (x < box[0] || x > box[0] + box[2] || y < box[1] || y > box[1] + box[3]) out.add(`${name} leaves the picture`)
     }
     for (const side of ['N', 'F'] as const) {
       const hip = body[`hip${side}`], knee = body[`knee${side}`], ankle = body[`ankle${side}`]

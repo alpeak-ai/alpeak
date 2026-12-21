@@ -1014,7 +1014,7 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
                 from app.coach import plan_fix
 
                 heads_up = (moved.note if moved is not None else plan_fix.sentence(
-                    i18n._("Heads-up: this means {why}.", why=plan_fix.why(issues))))
+                    i18n._("Heads-up: this means {why}. Go by how you feel.", why=plan_fix.why(issues))))
     # Refused as asked: the closest version that passes, never the checks' words
     # ("move today's workout to tomorrow" came back as a blocked card).
     fix = None

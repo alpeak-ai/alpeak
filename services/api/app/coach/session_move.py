@@ -190,7 +190,7 @@ def _anyway(plan: Plan, diff: PlanDiff, session_id: str, catalog: ExerciseCatalo
         ops = list(diff.ops)  # making up for it broke something else: the plain move
         final = _new_issues(plan, base, ops, catalog, today) or []
     note = " ".join(filter(None, [_note(plan, ops, session_id), plan_fix.sentence(
-        i18n._("Heads-up: this means {why}.", why=plan_fix.why(final))) if final else ""]))
+        i18n._("Heads-up: this means {why}. Go by how you feel.", why=plan_fix.why(final))) if final else ""]))
     return Move(diff=PlanDiff(ops=ops, scope="session"), note=note,
                 accepted=[str(i) for i in final])
 

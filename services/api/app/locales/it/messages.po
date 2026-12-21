@@ -3031,8 +3031,8 @@ msgstr "Una serie in meno per recuperare dal giorno prima"
 
 #: app/coach/session_move.py
 #: app/coach/tools.py
-msgid "Heads-up: this means {why}."
-msgstr "Da sapere: vuol dire {why}."
+msgid "Heads-up: this means {why}. Go by how you feel."
+msgstr "Da sapere: vuol dire {why}. Regolati in base a come ti senti."
 
 #: app/coach/setup_turn.py
 msgid "I couldn't match that to one of the answers, so pick the closest one."

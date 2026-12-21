@@ -11,6 +11,10 @@ A notification is news about their own training, never a nudge. So:
   notification (app/news.py). No streaks, reminders to log or offers.
 * **Three switches** in Settings: changes to their week (`week`), questions from the
   coach (`question`) and new features (`news`). The phone's own permission comes first.
+* **The morning nudge** (`morning`, app/coach/morning.py, behind its feature switch): on
+  a workout day, at `WEEK_AT`, the day's workout by name. Under "Questions from your
+  coach"; outside the week's share, never on top of other news sent or waiting that
+  day, and only that day.
 * **At most `WEEKLY_CAP` a week and `DAILY_CAP` a day**: past it, the news waits in the
   app (it is always in the chat and on Today). A reply they are waiting for doesn't count.
   News of a feature goes last: it never takes the day's place from the coach's news.
@@ -33,6 +37,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import threading
 import time
 from datetime import UTC, datetime, timedelta
@@ -54,7 +59,8 @@ logger = logging.getLogger(__name__)
 WEEK = "week"
 QUESTION = "question"
 NEWS = "news"
-KINDS = (WEEK, QUESTION, NEWS)
+MORNING = "morning"
+KINDS = (WEEK, QUESTION, NEWS, MORNING)
 
 WEEKLY_CAP = 2
 DAILY_CAP = 1
@@ -187,17 +193,21 @@ def _aware(d: datetime) -> datetime:
     return d if d.tzinfo else d.replace(tzinfo=UTC)
 
 
+def _sent_today(user: UserModel, now: datetime, zone: ZoneInfo) -> int:
+    today = now.astimezone(zone).date()
+    return sum(1 for s in user.push_sent if _aware(s).astimezone(zone).date() == today)
+
+
 def capped(user: UserModel, now: datetime, zone: ZoneInfo) -> bool:
     """Has the week's or the day's share gone out already?"""
     sent = [_aware(s) for s in user.push_sent]
     if sum(1 for s in sent if now - s < timedelta(days=7)) >= WEEKLY_CAP:
         return True
-    today = now.astimezone(zone).date()
-    return sum(1 for s in sent if s.astimezone(zone).date() == today) >= DAILY_CAP
+    return _sent_today(user, now, zone) >= DAILY_CAP
 
 
 def switch_on(user: UserModel, kind: str) -> bool:
-    if kind == QUESTION:
+    if kind in (QUESTION, MORNING):
         return user.push_questions
     if kind == NEWS:
         return user.push_news
@@ -205,7 +215,7 @@ def switch_on(user: UserModel, kind: str) -> bool:
 
 
 def _hour(kind: str) -> dtime:
-    return WEEK_AT if kind == WEEK else QUESTION_AT
+    return WEEK_AT if kind in (WEEK, MORNING) else QUESTION_AT
 
 
 # ------------------------------------------------------------------ queue and send
@@ -221,7 +231,8 @@ def queue(settings: Settings, repo: Repository, user_id: str, kind: str, text: s
     the person's record itself, so a caller's older copy is never written back."""
     if kind not in KINDS:
         raise ValueError(f"unknown kind {kind!r}")
-    text = " ".join(text.split())
+    # Line breaks and runs of spaces go; a no-break space (French "\u00a0:") stays.
+    text = re.sub(r"[ \t\r\n]+", " ", text).strip()
     user = repo.get_user_model(user_id)
     if not text or not switch_on(user, kind) or not _allowed(settings, repo, user):
         return False
@@ -263,8 +274,9 @@ def flush(settings: Settings, repo: Repository, user: UserModel,
     keep: list[PendingPush] = []
     sent = 0
     changed = False
-    # The coach's news first: a feature's news only takes a place nobody else needs.
-    for p in sorted(user.push_outbox, key=lambda p: p.kind == NEWS):
+    # The coach's news first: a feature's news only takes a place nobody else needs, and
+    # the morning nudge goes last, only on a day nothing else did.
+    for p in sorted(user.push_outbox, key=lambda p: (p.kind == MORNING, p.kind == NEWS)):
         if _aware(p.not_before) > now:
             keep.append(p)
             continue
@@ -275,6 +287,17 @@ def flush(settings: Settings, repo: Repository, user: UserModel,
         if quiet(now.astimezone(zone)):  # the loop came late: wait for the morning
             p.not_before = next_slot(now, zone, _hour(p.kind))
             keep.append(p)
+            continue
+        if p.kind == MORNING:
+            # Only the day it was for, and never on top of the coach's other news.
+            local = now.astimezone(zone).date()
+            if local != _aware(p.queued_at).astimezone(zone).date() or sent \
+                    or _sent_today(user, now, zone) or any(
+                        q.kind != MORNING and _aware(q.not_before).astimezone(zone).date() == local
+                        for q in keep):
+                continue
+            if deliver(settings, user, p.text, p.route):
+                sent += 1
             continue
         if capped(user, now, zone):
             continue  # it stays in the app; never sent late

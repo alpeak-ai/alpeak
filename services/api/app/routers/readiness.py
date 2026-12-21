@@ -95,19 +95,24 @@ class SyncedSleepOut(BaseModel):
     sleep_hours: float | None = None
     #: The Sleep row's stars for those hours (the check-in's 1-5, more = better).
     sleep_stars: int | None = None
+    #: Today's morning line from last night's data (app/coach/morning.py), or None.
+    morning: str | None = None
 
 
 @router.get("/readiness/synced", response_model=SyncedSleepOut)
 def synced_sleep(user_id: str = Depends(get_user_id)) -> SyncedSleepOut:
     """Last night's sleep as synced (phone health app, Garmin), so the check-in doesn't ask
     for what the data already shows."""
-    from app.coach import recovery_ease
+    from app.coach import morning, recovery_ease
 
     c = get_container()
-    hours = recovery_ease.last_night_hours(c, user_id, clock.today())
+    today = clock.today()
+    line = morning.line(c, user_id, today)
+    hours = recovery_ease.last_night_hours(c, user_id, today)
     if hours is None:
-        return SyncedSleepOut()
-    return SyncedSleepOut(sleep_hours=round(hours, 2), sleep_stars=recovery_ease.sleep_stars(hours))
+        return SyncedSleepOut(morning=line)
+    return SyncedSleepOut(sleep_hours=round(hours, 2), sleep_stars=recovery_ease.sleep_stars(hours),
+                          morning=line)
 
 
 class HistoryNoteOut(BaseModel):

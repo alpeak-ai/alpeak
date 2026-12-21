@@ -1713,6 +1713,26 @@ msgstr "Hai saltato l’allenamento di {day}: l’ho spostato a {new_day}."
 msgid "Undo"
 msgstr "Annulla"
 
+#: app/coach/morning.py
+msgid "You slept {slept} and recovered well. How do you feel?"
+msgstr "Hai dormito {slept} e hai recuperato bene. Come ti senti?"
+
+#: app/coach/morning.py
+msgid "You've recovered well. How do you feel?"
+msgstr "Hai recuperato bene. Come ti senti?"
+
+#: app/coach/morning.py
+msgid "You slept {slept}. How do you feel?"
+msgstr "Hai dormito {slept}. Come ti senti?"
+
+#: app/coach/morning.py
+msgid "{focus} today, about {minutes} minutes."
+msgstr "Oggi: {focus}, circa {minutes} minuti."
+
+#: app/coach/morning.py
+msgid "{focus} today."
+msgstr "Oggi: {focus}."
+
 #: app/coach/move_up.py
 msgid "Your next workouts move up so every week stays full."
 msgstr "I prossimi allenamenti vengono anticipati, così ogni settimana resta completa."
@@ -3593,6 +3613,14 @@ msgstr "Registra da una foto"
 #: app/features.py
 msgid "A photo of their gym notes or a machine's screen, sent in chat: the coach reads it and logs the workout."
 msgstr "Una foto degli appunti in palestra o dello schermo di una macchina, inviata in chat: il coach la legge e registra l’allenamento."
+
+#: app/features.py
+msgid "Morning nudge"
+msgstr "Promemoria del mattino"
+
+#: app/features.py
+msgid "On a workout day, a morning notification naming today's workout, and a line on Today from last night's sleep and recovery. Off with Questions from your coach."
+msgstr "Nei giorni di allenamento, una notifica al mattino con l’allenamento del giorno e una riga in “Oggi” sul sonno e il recupero della notte. Si spegne con “Domande dal tuo coach”."
 
 #: app/i18n.py
 msgctxt "list"

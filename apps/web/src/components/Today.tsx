@@ -748,19 +748,21 @@ function Readiness({ onEased }: { onEased: (e: Eased) => void }) {
   const [vals, setVals] = useState<Record<string, number | null>>({})
   const [busy, setBusy] = useState(false)
   const [open, setOpen] = useState(false)
-  // Last night's sleep from their health data: the Sleep row comes filled in (still theirs to change).
+  // Last night's sleep from their health data, shown next to the Sleep row: the stars stay theirs to give.
   const [slept, setSlept] = useState<number | null>(null)
+  // The coach's morning line from last night's data, in place of the question.
+  const [morning, setMorning] = useState<string | null>(null)
   const SCALES = scales()
   useEffect(() => {
-    if (!open) return
+    if (readiness || offline) return
     let live = true
     getSyncedSleep().then((r) => {
-      if (!live || r.sleep_stars == null || r.sleep_hours == null) return
+      if (!live) return
+      setMorning(r.morning ?? null)
       setSlept(r.sleep_hours)
-      setVals((v) => (v.sleep == null ? { ...v, sleep: r.sleep_stars } : v))
     }).catch(() => {})
     return () => { live = false }
-  }, [open])
+  }, [readiness, offline])
 
   // Checked in: nothing more to show (a rough day's change to the workout says so on
   // its card, with Undo).
@@ -770,7 +772,7 @@ function Readiness({ onEased }: { onEased: (e: Eased) => void }) {
     return (
       <section className="card compact">
         <div className="readiness-done">
-          <span className="grow"><Trans>How do you feel today?</Trans></span>
+          <span className="grow">{morning ?? <Trans>How do you feel today?</Trans>}</span>
           <button className="btn small" onClick={() => setOpen(true)}><Trans>Check in</Trans></button>
         </div>
       </section>
@@ -800,9 +802,12 @@ function Readiness({ onEased }: { onEased: (e: Eased) => void }) {
   }
 
   const any = SCALE_DEFS.some((s) => vals[s.key] != null)
+  // What saving can do, said once: a rough day makes today's workout lighter (readiness_ease).
+  const workoutToday = !!plan && allSessions(plan).some((s) => s.date === isoDay() && s.status === 'planned' && s.prescriptions.length > 0)
   return (
     <section className="card">
       <div className="card-head"><h3><Trans>How do you feel?</Trans></h3></div>
+      {workoutToday && <p className="muted small-note"><Trans>Feeling rough? Today's workout gets a little lighter.</Trans></p>}
       <div className="scales">
         {SCALES.map((s) => (
           <div className="scale" key={s.key}>

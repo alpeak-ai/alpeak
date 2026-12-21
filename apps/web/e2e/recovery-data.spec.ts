@@ -1,6 +1,6 @@
 /** Sleep and recovery data do the work on Today: a short night
  *  synced from the phone's health app makes today's workout lighter on its own, the card
- *  says why with Undo, and the check-in's Sleep row comes filled in. The baseline numbers
+ *  says why with Undo, and the check-in's Sleep row shows the night's hours. The baseline numbers
  *  (HRV, resting heart rate) leave Today. Real upload, real sync, real easing. */
 import { API_URL, TODAY } from './env'
 import { expect, onboard, tab, test } from './fixtures'
@@ -32,11 +32,10 @@ test('a short night eases today\'s workout on its own, and the check-in knows th
   const note = page.getByTestId('eased-note')
   await expect(note).toContainText('Short night (5h30), so today\'s workout is a little lighter')
 
-  // The check-in: last night's sleep is in, as stars and hours.
+  // The check-in shows last night's hours; the stars stay theirs to give.
   await page.getByRole('button', { name: 'Check in' }).click()
   await expect(page.getByText('· 5h30')).toBeVisible()
-  await expect(page.getByRole('radiogroup', { name: 'Sleep' }).getByRole('radio', { name: '2 stars' }))
-    .toHaveAttribute('aria-checked', 'true')
+  await expect(page.getByRole('radiogroup', { name: 'Sleep' }).getByRole('radio', { checked: true })).toHaveCount(0)
   await page.getByRole('button', { name: 'Cancel' }).click()
 
   await note.getByRole('button', { name: 'Keep my usual workout' }).click()
@@ -84,4 +83,34 @@ test('a good night and good recovery make today\'s workout a little harder, with
   await expect(page.getByText('Keeping your usual workout')).toBeVisible()
   await expect(note).toHaveCount(0)
   await page.request.put(`${API_URL}/debug/features/good_days`, { data: { mode: null } })
+})
+
+test('the morning nudge: last night and today\'s workout in place of the check-in question', async ({ page }) => {
+  const nudge = async (mode: 'on' | null) =>
+    expect((await page.request.put(`${API_URL}/debug/features/morning_nudge`, { data: { mode } })).ok()).toBeTruthy()
+  await nudge('on')
+  try {
+    await onboard(page)
+    const plan: PlanShape = (await (await page.request.get(`${API_URL}/plans`)).json())[0]
+    const first = sessionsOf(plan).find((s) => s.status === 'planned') as S
+    if (first.date !== today()) {
+      expect((await page.request.post(`${API_URL}/plans/${plan.id}/sessions/${first.id}/move`,
+        { data: { new_date: today() } })).ok()).toBeTruthy()
+    }
+    await page.request.post(`${API_URL}/integrations/health_connect/connect`)
+    await page.request.post(`${API_URL}/integrations/health_connect/upload`,
+      { data: { days: [{ day: today(), sleep_hours: 7.33 }] } })
+    expect((await page.request.post(`${API_URL}/sync/jobs?kind=sync&plan_id=${plan.id}&days=14`)).status()).toBe(202)
+    await expect.poll(async () => (await (await page.request.get(`${API_URL}/sync/jobs/latest`)).json()).state)
+      .not.toBe('running')
+
+    await page.reload()
+    await tab(page, 'Today').click()
+    await expect(page.getByText('You slept 7h20. How do you feel?')).toBeVisible()
+    await expect(page.getByText('How do you feel today?')).toHaveCount(0)
+    await page.getByRole('button', { name: 'Check in' }).click()
+    await expect(page.getByText('· 7h20')).toBeVisible()
+  } finally {
+    await nudge(null)
+  }
 })

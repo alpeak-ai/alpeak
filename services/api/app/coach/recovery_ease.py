@@ -118,12 +118,12 @@ def _lifts(session: Session, catalog: ExerciseCatalog) -> list:
     return out
 
 
-def _eased_already(user: UserModel, session: Session) -> bool:
+def adjusted_already(user: UserModel, session: Session) -> bool:
     return session.id in user.readiness_eased or session.id in user.readiness_pushed or any(
         w.rule in (RULE, PUSH_RULE) or w.rule in _OTHER_EASINGS for w in session.why)
 
 
-def _health(c: Container, user_id: str, today: date) -> list[Observation]:
+def health_data(c: Container, user_id: str, today: date) -> list[Observation]:
     from app.data.dedupe import effective_observations
     from app.data.observation import ObservationQuery
     from app.models import ObservationKind
@@ -144,9 +144,9 @@ def adjust_from_data(c: Container, user_id: str, *, today: date | None = None) -
     plan = plans[-1]
     session = todays_workout(plan, today)
     user = c.repo.get_user_model(user_id)
-    if session is None or _eased_already(user, session) or not _lifts(session, c.catalog):
+    if session is None or adjusted_already(user, session) or not _lifts(session, c.catalog):
         return None
-    health = _health(c, user_id, today)
+    health = health_data(c, user_id, today)
     if not health:
         return None
     rec = athlete_state.recovery_on(c.repo, user, health, today)
@@ -168,7 +168,7 @@ def adjust_from_data(c: Container, user_id: str, *, today: date | None = None) -
 
     def _ease(p: Plan) -> None:
         s = next((x for x in p.all_sessions() if x.id == session_id), None)
-        if s is None or s.status != SessionStatus.planned or _eased_already(user, s):
+        if s is None or s.status != SessionStatus.planned or adjusted_already(user, s):
             return
         changed = False
         for pr in _lifts(s, c.catalog):
@@ -228,6 +228,13 @@ def fresh_signs(rec: athlete_state.Recovery) -> tuple[bool, int]:
     return good_night, count
 
 
+def recovered(rec: athlete_state.Recovery) -> bool:
+    """A good night and enough other signs of being recovered: a good day (`PUSH_RULE`)."""
+    good_night, count = fresh_signs(rec)
+    return rec.status != "stretched" and good_night and count >= int(
+        rulebook.get().rule(PUSH_RULE).then["fresh_signs_from"])
+
+
 def _lighter_now(plan: Plan, session: Session) -> bool:
     """A lighter week, a sick or busy stretch, or a workout eased back in: no push."""
     if plan.sick_since is not None or plan.keep is not None:
@@ -248,8 +255,7 @@ def _push(c: Container, user: UserModel, plan: Plan, session: Session,
     """One more set on the first exercise when the data says it's a good day."""
     rule = rulebook.get().rule(PUSH_RULE)
     then = rule.then
-    good_night, count = fresh_signs(rec)
-    if rec.status == "stretched" or not good_night or count < int(then["fresh_signs_from"]):
+    if not recovered(rec):
         return None
     if _lighter_now(plan, session) or _workouts_done(c, user.user_id) < int(then["min_done"]):
         return None
@@ -262,7 +268,7 @@ def _push(c: Container, user: UserModel, plan: Plan, session: Session,
 
     def _harder(p: Plan) -> None:
         s = next((x for x in p.all_sessions() if x.id == session_id), None)
-        if s is None or s.status != SessionStatus.planned or _eased_already(user, s):
+        if s is None or s.status != SessionStatus.planned or adjusted_already(user, s):
             return
         lifts = _lifts(s, c.catalog)
         if not lifts or lifts[0].sets + extra > max_sets:
@@ -316,7 +322,7 @@ def sleep_stars(hours: float) -> int:
 def last_night_hours(c: Container, user_id: str, today: date) -> float | None:
     """Last night's hours of sleep from the health data (one value a day, best source
     first, `effective_observations`), or None."""
-    health = _health(c, user_id, today)
+    health = health_data(c, user_id, today)
     nights = [o for o in health if athlete_state.metric_of(o) == "sleep_hours"
               and 0 <= (today - o.day).days <= 1
               and isinstance(o.payload.get("value"), (int, float))]

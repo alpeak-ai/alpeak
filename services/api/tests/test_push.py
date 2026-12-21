@@ -335,3 +335,43 @@ def test_the_daily_pass_queues_a_moved_workout_for_the_morning(google):
         (waiting,) = c.repo.get_user_model(BOB).push_outbox
         assert waiting.kind == push.WEEK and waiting.route == "/today"
         assert waiting.text.startswith(f"{i18n.day_name(ss[1].date)}'s workout is now ")
+
+
+def test_the_morning_nudge_goes_at_8_outside_the_share_and_never_on_top_of_news(google):
+    settings, repo = _settings(google), _repo()
+    # Two notifications this week already: the morning one still goes, and counts for nothing.
+    user = repo.get_user_model("u1")
+    user.push_sent = [_at(8, 9), _at(9, 9)]
+    repo.save_user_model(user)
+    assert push.queue(settings, repo, "u1", push.MORNING, "Upper body today.", route="/today",
+                      now=_at(10, 6))
+    assert push.flush(settings, repo, repo.get_user_model("u1"), _at(10, 7, 59)) == 0
+    assert push.flush(settings, repo, repo.get_user_model("u1"), _at(10, 8, 1)) == 1
+    assert google.sent[-1]["notification"]["body"] == "Upper body today."
+    assert google.sent[-1]["data"] == {"route": "/today"}
+    assert len(repo.get_user_model("u1").push_sent) == 2
+
+    # The coach's news the same day takes the place: the morning one is dropped.
+    repo = _repo()
+    push.queue(settings, repo, "u1", push.MORNING, "Legs today.", now=_at(11, 6))
+    push.queue(settings, repo, "u1", push.WEEK, "Friday's workout is now today.", now=_at(11, 6))
+    assert push.flush(settings, repo, repo.get_user_model("u1"), _at(11, 8, 1)) == 1
+    assert google.sent[-1]["notification"]["body"] == "Friday's workout is now today."
+    assert not repo.get_user_model("u1").push_outbox
+    # A question waiting for later that day: no morning one either.
+    push.queue(settings, repo, "u1", push.QUESTION, "First week done. How did it feel?", now=_at(12, 6))
+    push.queue(settings, repo, "u1", push.MORNING, "Legs today.", now=_at(12, 6))
+    assert push.flush(settings, repo, repo.get_user_model("u1"), _at(12, 8, 1)) == 0
+    assert [p.kind for p in repo.get_user_model("u1").push_outbox] == [push.QUESTION]
+
+    # Only the day it was for: a server back late at night doesn't send it tomorrow.
+    repo = _repo()
+    push.queue(settings, repo, "u1", push.MORNING, "Legs today.", now=_at(13, 6))
+    assert push.flush(settings, repo, repo.get_user_model("u1"), _at(14, 8, 1)) == 0
+    assert not repo.get_user_model("u1").push_outbox
+
+    # Off with "Questions from your coach".
+    user = repo.get_user_model("u1")
+    user.push_questions = False
+    repo.save_user_model(user)
+    assert not push.queue(settings, repo, "u1", push.MORNING, "Legs today.", now=_at(15, 6))

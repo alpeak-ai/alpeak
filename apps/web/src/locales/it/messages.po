@@ -2126,6 +2126,10 @@ msgstr "Sto bene"
 msgid "Feeling healthier: steady work that keeps you strong without wearing you out."
 msgstr "Stare meglio: un lavoro costante che ti mantiene forte senza sfinirti."
 
+#: src/components/Today.tsx
+msgid "Feeling rough? Today's workout gets a little lighter."
+msgstr "Non sei in forma? L’allenamento di oggi diventa un po’ più leggero."
+
 #: src/components/ProfileCards.tsx
 msgid "Female"
 msgstr "Donna"
@@ -4345,6 +4349,10 @@ msgstr "Preparo la risposta"
 #: src/lib/muscles.ts
 msgid "quads"
 msgstr "quadricipiti"
+
+#: src/components/You.tsx
+msgid "Questions and morning notes from your coach"
+msgstr "Domande e promemoria del mattino dal tuo coach"
 
 #: src/components/You.tsx
 msgid "Questions from your coach"

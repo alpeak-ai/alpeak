@@ -148,6 +148,7 @@ class BackgroundScheduler:
             self._run_daily_pull()
             self._run_push_top_up()
             self._run_recovery_ease(today=today)
+            self._run_morning(today=today)
             self._mark(last_pull_day=today)
         # At most one synthesis check a day (after the pull, so new observations are in);
         # the cadence inside decides whether it actually runs. Marked before running so a
@@ -191,6 +192,14 @@ class BackgroundScheduler:
             lambda uid: recovery_ease.adjust_from_data(c, uid, today=day)
             if entitlements.has(c.repo, uid, c.settings, E.adapting) else None,
             user_id)
+
+    def _run_morning(self, user_id: str | None = None, *, today: date | None = None) -> None:
+        """After the morning pull: on a workout day, the morning notification
+        (app/coach/morning.py, behind its feature switch)."""
+        from app.coach import morning
+
+        day = today or clock.today()
+        self._for_each_user(lambda uid: morning.queue_push(self.container, uid, day), user_id)
 
     def _run_check_ins(self, user_id: str | None = None, *, today: date | None = None) -> None:
         day = today or clock.today()

@@ -188,7 +188,7 @@ class BackgroundScheduler:
         day = today or clock.today()
         c = self.container
         self._for_each_user(
-            lambda uid: recovery_ease.ease_from_data(c, uid, today=day)
+            lambda uid: recovery_ease.adjust_from_data(c, uid, today=day)
             if entitlements.has(c.repo, uid, c.settings, E.adapting) else None,
             user_id)
 

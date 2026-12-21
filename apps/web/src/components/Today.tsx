@@ -708,9 +708,11 @@ function HistoryNote() {
   )
 }
 
-/** Today's workout as last night's sleep and recovery data left it, with Undo. */
+/** Today's workout as last night's sleep and recovery data left it (lighter after a rough
+ *  night, a little harder on a good day), with Undo. */
+const FROM_DATA = ['readiness.ease_from_data.v1', 'readiness.push_from_data.v1']
 function recoveryEased(s: Session, planId: string): Eased | null {
-  const w = s.why?.find((x) => x.rule === 'readiness.ease_from_data.v1')
+  const w = s.why?.find((x) => FROM_DATA.includes(x.rule))
   const version = Number(w?.facts?.version)
   return w && Number.isFinite(version) ? { note: w.text, planId, version, at: 0 } : null
 }

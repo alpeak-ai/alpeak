@@ -3570,6 +3570,14 @@ msgstr "Malattia o periodi impegnativi"
 msgid "“I'm sick” keeps everything quiet until they're better, then eases them back in. “Busy for a few weeks” drops to a couple of short workouts a week until they go back to full training."
 msgstr "“Non sto bene” mette tutto in pausa finché la persona non sta meglio, poi la fa riprendere con calma. “Qualche settimana impegnativa” passa a due allenamenti brevi a settimana finché non torna all’allenamento completo."
 
+#: app/features.py
+msgid "Harder on good days"
+msgstr "Più impegnativo nei giorni buoni"
+
+#: app/features.py
+msgid "After a good night with good recovery in their health data, today's workout gets a little harder: one more set on its first exercise."
+msgstr "Dopo una buona notte e un buon recupero nei dati di salute, l’allenamento di oggi diventa un po’ più impegnativo: una serie in più nel primo esercizio."
+
 #: app/i18n.py
 msgctxt "list"
 msgid "{items} and {last}"
@@ -5241,6 +5249,16 @@ msgstr "Hai dormito poco ({slept}) e non hai recuperato del tutto, quindi l’al
 msgctxt "rulebook"
 msgid "Short night and you haven't fully recovered, so today's workout is lighter: one set fewer on each exercise, and one more rep in reserve."
 msgstr "Hai dormito poco e non hai recuperato del tutto, quindi l’allenamento di oggi è più leggero: una serie in meno per ogni esercizio, e una ripetizione in più in riserva."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "You slept {slept} and recovered well, so today's workout is a little harder: one more set of {exercise}."
+msgstr "Hai dormito {slept} e hai recuperato bene, quindi l’allenamento di oggi è un po’ più impegnativo: una serie in più di {exercise}."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "You slept well and recovered well, so today's workout is a little harder: one more set of {exercise}."
+msgstr "Hai dormito bene e hai recuperato bene, quindi l’allenamento di oggi è un po’ più impegnativo: una serie in più di {exercise}."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"

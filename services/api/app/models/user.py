@@ -208,6 +208,8 @@ class UserModel(Base):
     # Workouts a rough check-in already eased (app/coach/readiness_ease.py): editing the
     # check-in later never eases the same workout twice.
     readiness_eased: list[str] = Field(default_factory=list)
+    # Workouts a good day made a little harder (app/coach/recovery_ease.py): once each.
+    readiness_pushed: list[str] = Field(default_factory=list)
     # The first sync that brought strength history, once it set starting weights from it
     # (app/coach/history_note.py): Today says so once, until they close it.
     history_note: dict[str, Any] | None = None

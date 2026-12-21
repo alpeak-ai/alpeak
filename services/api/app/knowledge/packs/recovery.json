@@ -385,7 +385,8 @@
         "effect": "trends over several days, not single readings",
         "rules": [
           "recovery.hrv_trend.v1",
-          "readiness.ease_from_data.v1"
+          "readiness.ease_from_data.v1",
+          "readiness.push_from_data.v1"
         ]
       }
     },

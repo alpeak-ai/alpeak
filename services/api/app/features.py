@@ -62,6 +62,12 @@ FEATURES: tuple[Feature, ...] = (
         i18n.N_("“I'm sick” keeps everything quiet until they're better, then eases them back in. “Busy for a few weeks” drops to a couple of short workouts a week until they go back to full training."),
         default="admins",
     ),
+    Feature(
+        "good_days",
+        i18n.N_("Harder on good days"),
+        i18n.N_("After a good night with good recovery in their health data, today's workout gets a little harder: one more set on its first exercise."),
+        default="admins",
+    ),
 )
 
 

@@ -1,4 +1,5 @@
-"""Sleep and recovery data ease today's workout on their own (rule readiness.ease_from_data.v1).
+"""Sleep and recovery data adjust today's workout on their own: lighter after a rough night
+(rule readiness.ease_from_data.v1), a little harder on a good day (readiness.push_from_data.v1).
 
 The check-in on Today ("How do you feel?") already makes a rough day's workout lighter
 (`readiness_ease`). This does the same from the person's synced health data, whatever
@@ -12,7 +13,14 @@ check-in and with the easing after a run or a match (at most one automatic chang
 workout), is saved like any coach change (Undo puts it back, `change_commit.undo`), and
 the workout's Why says what happened, which is the line Today shows on the workout card.
 
-Behind the feature switch `recovery_data`; off, nothing here runs.
+A good day works the other way (feature switch `good_days`): a good night and at least
+one more sign of being recovered (HRV at or above their usual, a high Body Battery or
+training readiness, a resting heart rate at or under their usual), and nothing rough
+anywhere (no rough sign, check-in or sore spot). Then the first exercise (the main one)
+gets one more set, if the workout still fits their time; effort stays the same, so nobody
+is pushed closer to failure. Not in their first workouts, a lighter week, a sick or busy
+stretch, or a workout already eased: being pushed on those would be wrong.
+Same "once per workout", same Undo, same line on Today.
 """
 
 from __future__ import annotations
@@ -22,8 +30,9 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import TYPE_CHECKING
 
-from app import clock, i18n, i18n_content, rulebook
-from app.coach import athlete_state, pending_proposal, plan_service
+from app import clock, features, i18n, i18n_content, rulebook
+from app.coach import athlete_state, pending_proposal, plan_service, session_length
+from app.coach.life_stretch import KEEP_RULE, SICK_RULE
 from app.coach.readiness_ease import todays_workout
 from app.data.repository import PlanVersionConflict
 from app.models import IntensityType, SessionStatus
@@ -36,6 +45,9 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 RULE = "readiness.ease_from_data.v1"
+PUSH_RULE = "readiness.push_from_data.v1"
+#: The feature switch for the good-day push.
+GOOD_DAYS = "good_days"
 #: The other automatic easings a workout can carry: one per workout in all.
 _OTHER_EASINGS = frozenset({"events.ease_after_sport.v1"})
 _FINISHERS = frozenset({"cardio", "mobility", "balance"})
@@ -107,8 +119,8 @@ def _lifts(session: Session, catalog: ExerciseCatalog) -> list:
 
 
 def _eased_already(user: UserModel, session: Session) -> bool:
-    return session.id in user.readiness_eased or any(
-        w.rule == RULE or w.rule in _OTHER_EASINGS for w in session.why)
+    return session.id in user.readiness_eased or session.id in user.readiness_pushed or any(
+        w.rule in (RULE, PUSH_RULE) or w.rule in _OTHER_EASINGS for w in session.why)
 
 
 def _health(c: Container, user_id: str, today: date) -> list[Observation]:
@@ -121,10 +133,10 @@ def _health(c: Container, user_id: str, today: date) -> list[Observation]:
     return [o for o in observations if o.kind == ObservationKind.health]
 
 
-def ease_from_data(c: Container, user_id: str, *, today: date | None = None) -> str | None:
-    """Ease today's workout when last night's data says it's a rough day. Returns the line
-    the workout card shows, or None when nothing changed (no data, a fine
-    night, no workout today, or it was eased already)."""
+def adjust_from_data(c: Container, user_id: str, *, today: date | None = None) -> str | None:
+    """Ease today's workout when last night's data says it's a rough day, or push it a
+    little on a good day. Returns the line the workout card shows, or None when nothing
+    changed (no data, an ordinary night, no workout today, or it was adjusted already)."""
     today = today or clock.today()
     plans = c.repo.list_plans(user_id)
     if not plans:
@@ -137,9 +149,12 @@ def ease_from_data(c: Container, user_id: str, *, today: date | None = None) -> 
     health = _health(c, user_id, today)
     if not health:
         return None
-    signs = signs_from(athlete_state.recovery_on(c.repo, user, health, today))
+    rec = athlete_state.recovery_on(c.repo, user, health, today)
+    signs = signs_from(rec)
     if signs.count == 0:
-        return None
+        if not features.is_on(GOOD_DAYS, user_id, c.repo):
+            return None
+        return _push(c, user, plan, session, rec, today)
     rule = rulebook.get().rule(RULE)
     extra, min_sets = float(rule.then["extra_rir"]), int(rule.then["min_sets"])
     fewer = signs.count >= _fewer_from()
@@ -183,6 +198,103 @@ def ease_from_data(c: Container, user_id: str, *, today: date | None = None) -> 
     user.readiness_eased = [*user.readiness_eased, session_id][-20:]
     c.repo.save_user_model(user)
     logger.info("recovery data eased today's workout (%s)", case)
+    return note
+
+
+def fresh_signs(rec: athlete_state.Recovery) -> tuple[bool, int]:
+    """(a good night, how many signs say recovered), counted in groups like `signs_from`:
+    the good night once, HRV, Body Battery or training readiness, resting heart rate."""
+    then = rulebook.get().rule(PUSH_RULE).then
+    m = rec.metrics
+
+    def num(key: str) -> float | None:
+        v = m.get(key)
+        return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+
+    hours, score = num("sleep_hours_last_night"), num("sleep_score")
+    good_night = (hours is not None and hours >= float(then["good_sleep_hours"])) or (
+        score is not None and score >= float(then["good_sleep_score"]))
+    count = int(good_night)
+    z = num("hrv_vs_baseline_sd")
+    if z is not None and z >= 0:
+        count += 1
+    bb, ready = num("body_battery"), num("garmin_training_readiness")
+    if (bb is not None and bb >= float(then["high_body_battery"])) or (
+            ready is not None and ready >= float(then["high_readiness"])):
+        count += 1
+    rhr, base = num("resting_hr"), num("resting_hr_baseline")
+    if rhr is not None and base is not None and rhr <= base:
+        count += 1
+    return good_night, count
+
+
+def _lighter_now(plan: Plan, session: Session) -> bool:
+    """A lighter week, a sick or busy stretch, or a workout eased back in: no push."""
+    if plan.sick_since is not None or plan.keep is not None:
+        return True
+    if any(w.rule in (SICK_RULE, KEEP_RULE) for w in session.why):
+        return True
+    return any(s.id == session.id for b in plan.blocks for w in b.weeks if w.is_deload
+               for s in w.sessions)
+
+
+def _workouts_done(c: Container, user_id: str) -> int:
+    return sum(s.status == SessionStatus.done
+               for p in c.repo.list_plans(user_id) for s in p.all_sessions())
+
+
+def _push(c: Container, user: UserModel, plan: Plan, session: Session,
+          rec: athlete_state.Recovery, today: date) -> str | None:
+    """One more set on the first exercise when the data says it's a good day."""
+    rule = rulebook.get().rule(PUSH_RULE)
+    then = rule.then
+    good_night, count = fresh_signs(rec)
+    if rec.status == "stretched" or not good_night or count < int(then["fresh_signs_from"]):
+        return None
+    if _lighter_now(plan, session) or _workouts_done(c, user.user_id) < int(then["min_done"]):
+        return None
+    extra, max_sets = int(then["extra_sets"]), int(then["max_sets"])
+    window = session_length.window_minutes(user)
+    hours = last_night_hours(c, user.user_id, today)
+    facts = {"slept": slept(hours)} if hours else {}
+    case = "sleep" if facts else "sleep_unknown"
+    session_id = session.id
+
+    def _harder(p: Plan) -> None:
+        s = next((x for x in p.all_sessions() if x.id == session_id), None)
+        if s is None or s.status != SessionStatus.planned or _eased_already(user, s):
+            return
+        lifts = _lifts(s, c.catalog)
+        if not lifts or lifts[0].sets + extra > max_sets:
+            return
+        first = lifts[0]
+        first.sets += extra
+        if window is not None and session_length.is_over(s.estimated_minutes, window):
+            first.sets -= extra  # no time for it: the workout stays as it was
+            return
+        p.version += 1
+        # Named in their language: the line says which exercise, not "your first one".
+        with i18n.use(user.locale):
+            name = i18n_content.exercise_name(first.exercise_id, first.display_name)
+        s.why.append(rule.trace(case, kind="load", version=p.version, exercise=name, **facts))
+
+    before = plan
+    try:
+        after = plan_service.update_plan(c.repo, plan.id, _harder)
+    except PlanVersionConflict:
+        return None
+    s = next((x for x in after.all_sessions() if x.id == session_id), None)
+    trace = next((w for w in (s.why if s else []) if w.rule == PUSH_RULE), None)
+    if trace is None:
+        return None
+    with i18n.use(user.locale):
+        note = i18n_content.why_text(trace)
+    pending_proposal.applied(user, plan.id, [note], before=before, after_version=after.version)
+    # Its own record, not `readiness_eased`: a rough check-in later the same day still eases
+    # it, and an Undo stays undone.
+    user.readiness_pushed = [*user.readiness_pushed, session_id][-20:]
+    c.repo.save_user_model(user)
+    logger.info("recovery data pushed today's workout (%s)", case)
     return note
 
 

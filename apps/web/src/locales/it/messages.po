@@ -2267,7 +2267,7 @@ msgstr "Dal"
 
 #: src/figure/Figure.tsx
 msgid "From above"
-msgstr "Dall'alto"
+msgstr "Dall’alto"
 
 #: src/components/AdminInsights.tsx
 msgid "from Settings"

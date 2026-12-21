@@ -90,4 +90,32 @@ def test_a_workout_away_works_with_what_is_there(client, kit, allowed, kept):
     used = {c.catalog.get(p.exercise_id).equipment for p in new}
     assert used <= allowed and (kept is None or kept in used)
     assert all(fits(c.catalog.get(p.exercise_id), away.equipment_for(kit)) for p in new)
-    assert sum(p.sets for p in new) == sum(p.sets for p in s.prescriptions)
+    # Sets of an exercise that can't be done there go to a similar one, never past 4 sets.
+    before = {p.exercise_id: p.sets for p in s.prescriptions}
+    assert sum(p.sets for p in new) <= sum(before.values())
+    assert all(p.sets <= max(away.MAX_HOST_SETS, max(before.values())) for p in new)
+
+
+
+def test_an_exercise_takes_over_sets_only_up_to_four():
+    """On a trip, an exercise that can't be done hands its sets to a similar one there,
+    which stops at 4: Thib's row came back at 6 sets after a no-equipment trip (a row and
+    a pull-up, 3 sets each, on one exercise)."""
+    from datetime import date
+
+    from app.coach import novelty
+    from app.coach.planner import generate_plan
+    from app.data.exercise_db import get_catalog
+
+    catalog = get_catalog()
+    user = UserModel(days_per_week=3, goals=["hypertrophy"],
+                     equipment=["barbell", "dumbbell", "cable", "machine", "body only"])
+    plan = generate_plan(user, catalog, weeks=4, start=date(2026, 1, 5))
+    hosts = []
+    for s in plan.all_sessions()[:3]:
+        for kit in ("nothing", "bands", "dumbbells", "hotel_gym"):
+            new = away.adapt_session(s, catalog, away.equipment_for(kit), user, None,
+                                     novelty.history_for([], user, catalog), rationale="away")
+            hosts += [p for p in new or [] if len(p.stands_for) > 1]
+    assert hosts, "a trip workout where one exercise takes over another's sets"
+    assert all(p.sets <= 4 for p in hosts)

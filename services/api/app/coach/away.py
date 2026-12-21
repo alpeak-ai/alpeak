@@ -117,6 +117,12 @@ def _replacement(presc: Prescription, catalog: ExerciseCatalog, equipment: list[
     return (pool[0] if pool else None), True
 
 
+#: The most sets an exercise reaches by taking over those of one that can't be done there:
+#: beyond 4 sets of one exercise in a workout the extra adds little and tires, and a short
+#: trip loses almost nothing without them (owner's pick, 2026-12-21).
+MAX_HOST_SETS = 4
+
+
 def adapt_session(session, catalog: ExerciseCatalog, equipment: list[str], user, inputs,
                   history: novelty.History, *, rationale: str
                   ) -> list[Prescription] | None:
@@ -149,9 +155,9 @@ def adapt_session(session, catalog: ExerciseCatalog, equipment: list[str], user,
                     or _family(c) == _family(old))
 
             host = next((q for q in out if q.stands_for and _hosts(q)
-                         and q.sets + p.sets <= safety.MAX_SETS_PER_SESSION), None)
+                         and q.sets < MAX_HOST_SETS), None)
             if host is not None:
-                host.sets += p.sets
+                host.sets = min(MAX_HOST_SETS, host.sets + p.sets)
                 for ex_id, sets in (p.stands_for or {p.exercise_id: p.sets}).items():
                     host.stands_for[ex_id] = host.stands_for.get(ex_id, 0) + sets
             continue

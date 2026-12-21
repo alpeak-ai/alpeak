@@ -10,7 +10,7 @@ from datetime import date, timedelta
 import pytest
 
 from app import i18n
-from app.coach import adaptation, change_log, events, planner, rescheduler
+from app.coach import adaptation, change_log, planner
 from app.data.exercise_db import get_catalog
 from app.models import ChangeItem, Session, SessionStatus, UserModel
 from app.models.diff import DiffOp, DiffOpType, PlanDiff
@@ -83,29 +83,6 @@ def test_a_lighter_exercise_reads_as_one_plain_line():
     assert change_log.tag([item]) == "lighter"
     with i18n.use("fr"):
         assert change_log.line(item) == "Seated Cable Row : 2 séries au lieu de 3, un peu plus facile"
-
-
-def test_an_events_options_list_what_changes_in_each_workout(catalog):
-    user = UserModel(days_per_week=3, goals=["hypertrophy"], equipment=GEAR)
-    plan = planner.generate_plan(user, catalog, weeks=4, start=MONDAY - timedelta(days=5))
-    for s in plan.all_sessions():  # Tue / Thu / Sat
-        s.date += timedelta(days=1)
-    ev = events.make_event(activity="climbing", iso=(MONDAY + timedelta(days=9)).isoformat(),
-                           minutes=60, intensity="moderate", today=MONDAY)
-    r = rescheduler.options(plan, ev, catalog, today=MONDAY)
-    assert r.options
-    for o in r.options:
-        if o.ops:
-            assert o.changes, o.label
-            assert {c.session_id for c in o.changes} == {op.session_id for op in o.ops}
-            assert all(c.lines for c in o.changes)
-    best = r.options[0]
-    assert all(c.tag == "lighter" for c in best.changes)
-    with i18n.use("fr"):
-        fr = rescheduler.options(plan, ev, catalog, today=MONDAY).options[0]
-    for c in fr.changes:
-        for line in c.lines:
-            assert "sets" not in line and "easier" not in line, line
 
 
 def test_a_change_saved_outside_the_plan_checks_still_says_what_it_did(plan):

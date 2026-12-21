@@ -690,7 +690,7 @@ class PlannedEvent(Base):
     """A commitment ahead that the plan works around (DESIGN.md §9 planned events): a
     sport ("bouldering Wednesday", 90 min, hard), or a stretch the athlete can't train
     (`unavailable`: travel, illness, a wedding). `muscles` are the ones it loads (the same
-    sport map `athlete_state` reads Garmin activities with); the rescheduler keeps lifting
+    sport map `athlete_state` reads Garmin activities with); the written weeks keep lifting
     for them 48 h away. `series` ties together the weekly copies of a recurring event
     (one id per "every Wednesday"); the recurring pattern itself is a declared schedule
     trait the planner builds the next block around (`recurring_events`)."""
@@ -715,9 +715,6 @@ class PlannedEvent(Base):
     # Short on time those days (app/coach/days.py): the longest a workout may take, in
     # minutes. None = their usual time.
     max_minutes: int | None = None
-    # The workouts as they were before the away stretch changed them (session id ->
-    # prescriptions), so taking the event off puts them back.
-    originals: dict[str, list[Prescription]] = Field(default_factory=dict)
     created_at: datetime = Field(default_factory=utcnow)
 
     def days(self) -> list[date_]:
@@ -771,6 +768,30 @@ class Plan(Base):
     # A busy stretch keeping what they've built (app/coach/life_stretch.py). None: full
     # training.
     keep: KeepStretch | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def _originals_to_base(cls, data: Any) -> Any:
+        """Plans saved before the week writer kept a trip's workouts as they were on the
+        event (`originals`): those become the workouts' programme version, the one copy
+        the writer writes from."""
+        if not isinstance(data, dict):
+            return data
+        kept: dict[str, list] = {}
+        for e in data.get("events") or []:
+            if isinstance(e, dict) and isinstance(e.get("originals"), dict):
+                for sid, rx in e.pop("originals").items():
+                    kept.setdefault(sid, rx)
+        if not kept:
+            return data
+        for b in data.get("blocks") or []:
+            for w in (b.get("weeks") or []) if isinstance(b, dict) else []:
+                for x in (w.get("sessions") or []) if isinstance(w, dict) else []:
+                    if isinstance(x, dict) and x.get("id") in kept \
+                            and x.get("base_prescriptions") is None:
+                        x["base_prescriptions"] = kept[x["id"]]
+                        x.setdefault("base_date", x.get("date"))
+        return data
 
     def all_sessions(self) -> list[Session]:
         """The workouts (not the mobility sessions: `mobility_sessions`)."""

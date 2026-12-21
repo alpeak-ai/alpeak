@@ -1,11 +1,9 @@
 """The coach works around the athlete's phone calendar (app/coach/calendar_read.py).
 
-Pins: only plain blocks come in (no titles); a block over the usual training time on a
-workout day moves the week, saved with Undo, said in one line in their language; a day
-travelling does too; a trip (two days or more) is never acted on, only returned so the coach
-can ask; a meeting outside the usual time, or on a rest day, changes nothing; each clash
-is acted on once, so Undo sticks; the switch off answers 404; stopping drops the blocks.
-No mocks: real API, real repository, real planner and rescheduler.
+Pins: only plain blocks come in (no titles); a trip (two days or more) is never acted on,
+only returned so the coach can ask; the switch off answers 404; stopping drops the blocks.
+(The weeks written around the calendar: tests/test_calendar_writer.py.)
+No mocks: real API, real repository, real planner.
 """
 
 from __future__ import annotations
@@ -17,7 +15,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import clock
-from app.models import SINGLE_USER_ID, ProfileTrait, SessionStatus, TraitSource, UserModel
+from app.models import SINGLE_USER_ID, ProfileTrait, TraitSource, UserModel
 from app.models.user import ExperienceLevel
 
 BASE_ENV = {
@@ -84,63 +82,6 @@ def _first_workout(plan):
 
 def _put(client, blocks):
     return client.put("/me/calendar/blocks", json={"blocks": blocks})
-
-
-def test_a_busy_evening_on_a_workout_day_moves_the_week_with_undo(client):
-    cont, plan = _plan(window=EVENING)
-    first = _first_workout(plan)
-    r = _put(client, [{"start": _at(first.date, 17, 30), "end": _at(first.date, 21), "kind": "busy"}])
-    assert r.status_code == 200, r.text
-    out = r.json()
-    assert "Your calendar is full on" in out["note"] and out["undo_version"]
-    assert out["plan_id"] == plan.id
-
-    after = cont.repo.get_plan(plan.id)
-    moved = next(s for s in after.all_sessions() if s.id == first.id)
-    assert moved.date != first.date or moved.status != SessionStatus.planned
-    assert any(e.date == first.date and e.unavailable for e in after.events)
-
-    # The same calendar again changes nothing more (acted on once).
-    again = _put(client, [{"start": _at(first.date, 17, 30), "end": _at(first.date, 21), "kind": "busy"}])
-    assert again.json()["note"] == ""
-
-    # Undo puts the week back, and the next refresh doesn't redo it.
-    from app.coach import change_commit
-
-    change_commit.undo(cont.repo, SINGLE_USER_ID, plan.id, out["undo_version"])
-    _put(client, [{"start": _at(first.date, 17, 30), "end": _at(first.date, 21), "kind": "busy"}])
-    back = next(s for s in cont.repo.get_plan(plan.id).all_sessions() if s.id == first.id)
-    assert back.date == first.date
-
-
-def test_meetings_outside_the_usual_time_or_on_rest_days_change_nothing(client):
-    cont, plan = _plan(window=EVENING)
-    first = _first_workout(plan)
-    days = {s.date for s in plan.all_sessions()}
-    rest = next(first.date + timedelta(days=i) for i in range(1, 7)
-                if first.date + timedelta(days=i) not in days)
-    r = _put(client, [
-        {"start": _at(first.date, 9), "end": _at(first.date, 12), "kind": "busy"},
-        {"start": _at(rest, 18), "end": _at(rest, 20), "kind": "busy"},
-    ])
-    assert r.json()["note"] == ""
-    assert cont.repo.get_plan(plan.id).version == plan.version
-
-
-def test_without_a_usual_time_only_a_full_day_counts(client):
-    _cont, plan = _plan()
-    first = _first_workout(plan)
-    assert _put(client, [{"start": _at(first.date, 18), "end": _at(first.date, 20), "kind": "busy"}]
-                ).json()["note"] == ""
-    r = _put(client, [{"start": _at(first.date, 8), "end": _at(first.date, 19), "kind": "busy"}])
-    assert "Your calendar is full on" in r.json()["note"]
-
-
-def test_a_day_travelling_moves_the_week_in_french(client):
-    _cont, plan = _plan(locale="fr")
-    first = _first_workout(plan)
-    r = _put(client, [{"start": _at(first.date, 7), "end": _at(first.date, 11), "kind": "travel"}])
-    assert "Tu voyages" in r.json()["note"]
 
 
 def test_a_trip_is_asked_about_never_acted_on(client):

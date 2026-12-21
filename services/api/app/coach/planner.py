@@ -2325,8 +2325,8 @@ def _event_schedules(
     """Weekday sets for `days` sessions, best first, around the athlete's weekly events:
     never on a day they can't train, few sets for a sport's muscles within 48 h of it (the
     week wraps: Sunday is next to Monday), not on a hard sport's day, and as close to
-    `base` (their own days, else the standard spread) as that allows. Scored with the
-    rescheduler's weights (events.option_score.v2)."""
+    `base` (their own days, else the standard spread) as that allows. Scored with
+    events.option_score.v2."""
     from itertools import combinations
 
     spacing = BOOK.rule("events.spacing.v1")

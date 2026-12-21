@@ -15,10 +15,8 @@ when the athlete stops it. From them:
   of it at once, and a second call reviews the answer before the code checks
   (app/coach/week_jobs.py). The result comes in the chat with Undo, and as a notification.
   Nothing that changes nothing for training (a short meeting at another hour) costs a call.
-* Without it (no model on a self-hosted server, or the writer isn't theirs yet): a planned
-  workout that clashes puts an "unavailable" day (or a sport day) on the plan and the
-  rescheduler's best way around it is saved, every clash at once, as one change with one
-  Undo. Each clash is acted on once (`UserModel.calendar_handled`).
+* Without it (no model on a self-hosted server, allowance used up) the blocks are only
+  kept: the weeks are written around them the next time the model can answer.
 * A trip (two days or more travelling) is never acted on from the calendar: what they'll
   have there can't be read from it, so the coach asks, once per trip (check_ins "trip"),
   and their answer is what counts.
@@ -32,21 +30,16 @@ from typing import Literal
 
 from pydantic import Field
 
-from app import i18n, i18n_content
 from app.coach import (
     calendar_feed,
     check_ins,
-    event_service,
-    events,
-    pending_proposal,
-    plan_service,
     training_time,
     week_jobs,
     week_writer,
 )
 from app.data.exercise_db import ExerciseCatalog
-from app.data.repository import PlanVersionConflict, Repository
-from app.models import CalendarBlock, Plan, PlanDiff, PlannedEvent, SessionStatus, UserModel
+from app.data.repository import Repository
+from app.models import CalendarBlock, UserModel
 from app.models.common import Base
 
 logger = logging.getLogger(__name__)
@@ -59,12 +52,6 @@ FULL_DAY_MINUTES = 9 * 60
 _DAY_START, _DAY_END = 6 * 60, 22 * 60
 
 Kind = Literal["busy", "travel", "sport"]
-
-
-class Clash(Base):
-    day: date
-    kind: Kind
-    key: str
 
 
 class Trip(Base):
@@ -144,51 +131,6 @@ def trips(blocks: list[CalendarBlock]) -> list[Trip]:
     return out
 
 
-def clashes(plan: Plan, blocks: list[CalendarBlock], window: object, today: date
-            ) -> list[Clash]:
-    """The planned workouts ahead the calendar leaves no room for, earliest first. Days
-    on a trip are left out (the coach asks about those)."""
-    on_trip = {d for t in trips(blocks) for d in _span(t.start, t.end)}
-    taken = {e.date for e in plan.events}
-    out: list[Clash] = []
-    for s in sorted(plan.all_sessions(), key=lambda s: s.date):
-        day = s.date
-        if (s.status != SessionStatus.planned or day < today or day in on_trip
-                or day > today + timedelta(days=DAYS_AHEAD)):
-            continue
-        hit = _clash_on(blocks, day, window, taken)
-        if hit is not None:
-            out.append(Clash(day=day, kind=hit, key=f"{hit}:{day.isoformat()}"))
-    return out
-
-
-def _span(a: date, b: date) -> list[date]:
-    return [a + timedelta(days=i) for i in range((b - a).days + 1)]
-
-
-def _clash_on(blocks: list[CalendarBlock], day: date, window: object,
-              taken: set[date]) -> Kind | None:
-    todays = [b for b in blocks if day in _days(b)]
-    if not todays:
-        return None
-    if any(b.kind == "travel" for b in todays):
-        return "travel"
-    usual = training_time.start_on(window, day)
-    if usual is not None:
-        lo, hi = usual
-        if any(b.kind == "busy" and not b.all_day and _minutes_on(b, day, lo, hi) > 0
-               for b in todays):
-            return "busy"
-    else:
-        busy = sum(_minutes_on(b, day, _DAY_START, _DAY_END)
-                   for b in todays if b.kind == "busy" and not b.all_day)
-        if busy >= FULL_DAY_MINUTES:
-            return "busy"
-    if day not in taken and any(b.kind == "sport" for b in todays):
-        return "sport"
-    return None
-
-
 # ------------------------------------------------------------------ acting on them
 
 
@@ -228,8 +170,7 @@ def react(repo: Repository, catalog: ExerciseCatalog, user: UserModel, blocks: l
     With the week writer (app/coach/week_writer.py) able to answer for them: when what the
     calendar says for training changed since last time, the weeks are written again in the
     background around all of it at once, with a review pass (app/coach/week_jobs.py); the
-    answer says so. Without it (no model, or the writer isn't theirs): every clash not
-    acted on yet, at once, as one change with one Undo."""
+    answer says so. Without it the blocks are only kept."""
     user.calendar_blocks = keep(blocks, today)
     out = Reacted(trips=trips(user.calendar_blocks))
     plans = repo.list_plans(user.user_id)
@@ -250,7 +191,7 @@ def react(repo: Repository, catalog: ExerciseCatalog, user: UserModel, blocks: l
             out.working = True
             out.plan_id = plan.id
     else:
-        _act_on_all(repo, catalog, user, plan, today, window, out)
+        repo.save_user_model(user)
     if out.trips:
         plan = repo.get_plan(plan.id) or plan
         check_ins.ask(repo, catalog, user, plan, today, only="trip")
@@ -264,76 +205,6 @@ def _key_day(key: str) -> date:
         return date.min
 
 
-def _act_on_all(repo: Repository, catalog: ExerciseCatalog, user: UserModel, plan: Plan,
-                today: date, window: object, out: Reacted) -> None:
-    """Every clash not acted on yet, one after the other on the plan, saved as one change:
-    one note and one Undo back to the plan before the first."""
-    done = set(user.calendar_handled)
-    todo = [c for c in clashes(plan, user.calendar_blocks, window, today) if c.key not in done]
-    before = plan  # Undo puts back the plan as it was before the first of them
-    notes: list[str] = []
-    for clash in todo:
-        user.calendar_handled = [*user.calendar_handled, clash.key][-60:]
-        acted = _act(repo, catalog, user, plan, clash, user.calendar_blocks, today)
-        plan = repo.get_plan(plan.id) or plan
-        if acted is None:
-            continue
-        notes.append(acted[0])
-        out.plan_version = acted[1]
-    if notes:
-        with i18n.use(user.locale):
-            out.note = notes[0] if len(notes) == 1 else i18n.ngettext(
-                "I moved your week around {n} day in your calendar.",
-                "I moved your week around {n} days in your calendar.", len(notes))
-        out.plan_id = plan.id
-        out.undo_version = out.plan_version
-        pending_proposal.applied(user, plan.id, notes, before=before,
-                                 after_version=out.plan_version)
-    repo.save_user_model(user)
-
-
 def usual_window(repo: Repository, user_id: str) -> object:
     t = next((t for t in repo.list_traits(user_id) if t.key == "preferred_training_time"), None)
     return t.value if t is not None else None
-
-
-def _event(clash: Clash, blocks: list[CalendarBlock], today: date) -> PlannedEvent:
-    if clash.kind == "sport":
-        minutes = max((_minutes_on(b, clash.day, 0, 24 * 60) for b in blocks
-                       if b.kind == "sport" and clash.day in _days(b)), default=0)
-        return events.make_event(activity="sport", iso=clash.day.isoformat(),
-                                 minutes=min(minutes, 240) or None, note="calendar",
-                                 today=today)
-    return events.make_event(activity="busy", iso=clash.day.isoformat(), unavailable=True,
-                             note="calendar", today=today)
-
-
-def _act(repo: Repository, catalog: ExerciseCatalog, user: UserModel, plan: Plan,
-         clash: Clash, blocks: list[CalendarBlock], today: date) -> tuple[str, int] | None:
-    try:
-        event = _event(clash, blocks, today)
-        rec = event_service.record(repo, catalog, plan.id, event, today=today)
-    except (events.EventError, PlanVersionConflict) as exc:
-        logger.info("calendar clash not put on the plan: %s", exc)
-        return None
-    best = next((o for o in rec.reschedule.options if o.recommended), None)
-    if best is None or best.kind == "keep" or not best.ops:
-        return None
-    with i18n.use(user.locale):
-        note = _note(clash)
-    diff = PlanDiff(ops=best.ops, scope="week", rationale=note)
-    result = plan_service.apply_diff_versioned(repo, catalog, rec.plan.id, diff,
-                                               expected_version=rec.plan.version, today=today)
-    if not result.applied:
-        logger.info("calendar change fails the plan checks: %s", result.rejected_reason)
-        return None
-    return note, result.plan.version
-
-
-def _note(clash: Clash) -> str:
-    day = i18n_content.short_date(clash.day)
-    if clash.kind == "travel":
-        return i18n._("You're travelling on {day}, so I moved your week around it.", day=day)
-    if clash.kind == "sport":
-        return i18n._("You have sport on {day}, so I made room for it in your week.", day=day)
-    return i18n._("Your calendar is full on {day} when you usually train, so I moved your week around it.", day=day)

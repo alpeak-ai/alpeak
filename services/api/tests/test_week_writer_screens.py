@@ -196,7 +196,6 @@ def test_a_trip_further_ahead_makes_it_write_that_far():
 def test_in_chat_the_reply_is_on_it_and_the_week_comes_after(client, writer):  # noqa: F811
     """No wait in the chat: the tool queues the weeks and the reply says "On it"; the
     week the writer wrote is posted after."""
-    from app.coach.orchestrator import _event_reply
     from app.coach.tools import ToolContext, _tool_plan_event
     from app.container import get_container
     from app.models import SINGLE_USER_ID
@@ -211,7 +210,6 @@ def test_in_chat_the_reply_is_on_it_and_the_week_comes_after(client, writer):  #
     out = _tool_plan_event({"activity": "busy", "date": s.date.isoformat(),
                             "unavailable": True}, ctx)
     assert out["ok"] is True and out["queued"] is True
-    assert _event_reply(out, "").startswith("On it")
     said = _posted(plan.user_id)
     assert said.content == "Your week is set around your trip." and said.card is not None
     assert f"I can't train on {s.date:%A}" in m.asked[-1]

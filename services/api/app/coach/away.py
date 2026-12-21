@@ -6,11 +6,8 @@ exercises change to ones that work with what is there. On the first day back the
 workouts are simply the next ones: nothing to undo.
 
 An away stretch is a `PlannedEvent` with `equipment` set (what they will have; `body only`
-for nothing at all). It is a fact, saved straight away like any event; what it does to the
-workouts is the event's one option (`options`), a `set_exercises` change on every open
-workout in those days, saved and undone like every coach change. The workouts as they were
-are kept on the event (`originals`), so taking the event off puts them back
-(`restore_ops`), as long as a workout still has the away exercises.
+for nothing at all), written by the week writer (app/coach/week_writer.py), which takes
+each workout's version for that equipment from `adapt_session`.
 
 The choice of each replacement is the planner's (`planner.alternatives_for`): the same
 job (same main muscle, push for push), inside the athlete's level, injuries and dislikes, with the away
@@ -22,15 +19,10 @@ equipment, so a replacement starts without one.
 
 from __future__ import annotations
 
-import re
-import unicodedata
-from datetime import date
-
-from app import clock, i18n, i18n_content
+from app import i18n
 from app.coach import novelty, planner, safety
 from app.data.exercise_db import ExerciseCatalog, fits
-from app.data.repository import Repository
-from app.models import DiffOp, DiffOpType, Plan, PlannedEvent, Prescription, SessionStatus
+from app.models import PlannedEvent, Prescription
 
 BODY_ONLY = "body only"
 
@@ -76,77 +68,18 @@ def equipment_for(kit: str | list[str] | None) -> list[str]:
     return [BODY_ONLY]
 
 
-def kit_named(kit: str, words: str) -> bool:
-    """Whether the athlete's own `words` name the kit the coach picked (or any kit, for an
-    empty pick). Equipment is never assumed: "limited equipment" names none."""
-    text = (words or "").lower()
-    key = kit.strip().lower() if kit.strip().lower() in KITS else next(
-        (k for k, ws in _KIT_WORDS.items() if any(w in kit.lower() for w in ws)), None)
-    keys = [key] if key else list(_KIT_WORDS)
-    return any(w in text for k in keys for w in _KIT_WORDS[k])
-
-
-_EQUIPMENT_TALK = ("equipment", "kit", "gear", "materiel", "dumbbell", "haltere", "band",
-                   "elastique", "kettlebell", "hotel gym", "gym", "salle de sport",
-                   "bodyweight", "body weight", "poids du corps", "ausrustung", "gerate",
-                   "hantel", "kurzhantel", "fitnessstudio", "eigengewicht", "korpergewicht",
-                   "attrezz", "manubri", "elastic", "palestra", "corpo libero")
-#: Words saying they want their workouts kept going while away ("can you adapt my
-#: workouts?", "keep training", « adapter mes séances »).
-_KEEP_TRAINING = re.compile(
-    r"\b(?:adapt|adjust|change|fit|rework)\w*\s+(?:my\s+|the\s+)?(?:workouts?|training|sessions?)"
-    r"|\b(?:keep|still|continue)\s+(?:on\s+)?(?:training|working out|to train|train)"
-    r"|\btrain\s+(?:there|while)"
-    r"|\badapt\w*\s+(?:mes\s+|les\s+)?(?:seances|entrainements?)"
-    r"|\bcontinuer\s+(?:a\s+)?(?:m['’]?\s*)?entrain|\bgarder\s+le\s+rythme"
-    r"|\b(?:workouts?|training|trainings)\s+(?:\S+\s+){0,2}?(?:anpassen|umbauen|umplanen)"
-    r"|\b(?:weiter\s+)?trainieren\s+(?:dort|vor ort|im urlaub|unterwegs)|\bweiter\s*trainieren"
-    r"|\bdranbleiben"
-    r"|\badatt\w*\s+(?:i\s+(?:miei\s+)?|gli\s+)?allenamenti"
-    r"|\bcontinuare\s+ad?\s+allenarmi|\ballenarmi\s+(?:li|la|in vacanza|in viaggio)"
-    r"|\bnon\s+perdere\s+il\s+ritmo")
-_NO_TRAINING = re.compile(
-    r"\b(?:can['’]?t|cannot|won['’]?t|will not|unable to|not going to|no)\s+"
-    r"(?:be able to\s+)?(?:train|training|work ?out|exercise|sport)"
-    r"|\bpas\s+(?:pouvoir\s+|m['’]?\s*)?(?:m['’]?\s*)?entrain|\bpas\s+d['’]?\s*entrainement"
-    r"|\bpas\s+de\s+sport"
-    r"|\b(?:kann|konnen|werde)\s+(?:\S+\s+){0,3}?(?:nicht|kaum)\s+(?:\S+\s+){0,2}?trainieren"
-    r"|\bkein(?:e|en)?\s+(?:training|sport|workouts?)\b"
-    r"|\bnon\s+(?:\S+\s+){0,2}?(?:potro|posso|riusciro|riesco)\s+(?:\S+\s+){0,1}?allenarmi"
-    r"|\bniente\s+(?:allenamenti|allenamento|sport|palestra)\b")
-
-
-def trains_there(words: str) -> bool:
-    """Whether the athlete's words say they'll train while away: they talk about the
-    equipment they'll have ("very limited equipment", "only dumbbells") or ask to keep their
-    workouts going ("can you adapt my workouts?"), and don't say they can't train. A stretch the coach read as "can't train" is then away mode instead."""
-    text = "".join(c for c in unicodedata.normalize("NFKD", (words or "").lower())
-                   if not unicodedata.combining(c))
-    return ((any(re.search(rf"\b{re.escape(w)}", text) for w in _EQUIPMENT_TALK)
-             or _KEEP_TRAINING.search(text) is not None)
-            and _NO_TRAINING.search(text) is None)
-
-
-def says_no_training(words: str) -> bool:
-    """Whether the athlete's words say they can't train ("I can't work out on the 19th",
-    « je ne pourrai pas m'entraîner »)."""
-    text = "".join(c for c in unicodedata.normalize("NFKD", (words or "").lower())
-                   if not unicodedata.combining(c))
-    return _NO_TRAINING.search(text) is not None
-
-
 #: What the athlete can tap when they didn't say what they'll have (kit, label).
 KIT_CHOICES = ("nothing", "dumbbells", "bands", "hotel_gym")
 
 
+def kit_label(kit: str) -> str:
+    """A kit choice as a quick reply, in the reader's language."""
+    return {"nothing": i18n._("No equipment"), "dumbbells": i18n._("Dumbbells"),
+            "bands": i18n._("Resistance bands"), "hotel_gym": i18n._("Hotel gym")}.get(kit, kit)
+
+
 def is_away(event: PlannedEvent) -> bool:
     return event.equipment is not None and not event.unavailable
-
-
-def _open_sessions(plan: Plan, event: PlannedEvent, today: date):
-    return [s for s in plan.all_sessions()
-            if event.covers(s.date) and s.date >= today
-            and s.status in (SessionStatus.planned, SessionStatus.synced)]
 
 
 _NOT_A_STAND_IN = frozenset({"cardio", "plyometrics", "stretching", "mobility", "warm_up"})
@@ -268,90 +201,3 @@ def kit_words(equipment: list[str]) -> str:
     if have == set(KITS["bands"]):
         return i18n._("with resistance bands")
     return i18n._("with what you'll have")
-
-
-def options(repo: Repository, catalog: ExerciseCatalog, plan: Plan, event: PlannedEvent, *,
-            today: date | None = None):
-    """The away stretch's one option: every open workout in those days with exercises
-    for the away equipment. Also records on `event.originals` what each changed workout
-    was (the caller saves the event)."""
-    from app.coach import adaptation
-    from app.coach.profile import ProfileService
-    from app.coach.rescheduler import Option, OptionScore, Reschedule, changed_workouts
-    from app.models import PlanDiff
-
-    today = today or clock.today()
-    equipment = list(event.equipment or [BODY_ONLY])
-    user = repo.get_user_model(plan.user_id)
-    others = [p for p in repo.list_plans(plan.user_id) if p.id != plan.id]
-    history = novelty.history_for(others, user, catalog)
-    inputs = ProfileService(repo).get_planning_inputs(plan.user_id)
-    kit = kit_words(equipment)
-    rationale = i18n._("Away, {kit}.", kit=kit)
-    ops: list[DiffOp] = []
-    summary: list[str] = []
-    planned = 0
-    for s in _open_sessions(plan, event, today):
-        planned += sum(p.sets for p in s.prescriptions)
-        new = adapt_session(s, catalog, equipment, user, inputs, history,
-                            rationale=rationale)
-        if new is None:
-            continue
-        event.originals.setdefault(s.id, [p.model_copy(deep=True) for p in s.prescriptions])
-        ops.append(DiffOp(op=DiffOpType.set_exercises, session_id=s.id,
-                          new_prescriptions=new, rationale=rationale))
-        names = ", ".join(i18n_content.exercise_name(p.exercise_id, p.display_name)
-                          for p in new[:3])
-        summary.append(i18n._("{day}: {names}", day=i18n.day_name(s.date), names=names))
-    out = Reschedule(event=event)
-    if not ops:
-        out.fits = True
-        out.note = i18n._("Your workouts in those days already work {kit}.", kit=kit)
-        return out
-    kept = sum(p.sets for op in ops for p in op.new_prescriptions or [])
-    out.rationale = rationale
-    out.note = i18n._("Your workouts in those days now work {kit}. The usual ones are back "
-                      "after.", kit=kit)
-    tried = adaptation.validate_and_apply(plan, PlanDiff(ops=ops), catalog, today=today)
-    if not tried.applied:
-        # Alpeak's own picks follow its own rules: each workout that can't take its away
-        # version within them is dropped instead, so the card always applies.
-        kept_ops: list[DiffOp] = []
-        for op in ops:
-            trial = adaptation.validate_and_apply(plan, PlanDiff(ops=[*kept_ops, op]), catalog,
-                                                  today=today)
-            kept_ops.append(op if trial.applied else DiffOp(
-                op=DiffOpType.set_session_status, session_id=op.session_id,
-                new_status="skipped", rationale=rationale))
-        ops = kept_ops
-        tried = adaptation.validate_and_apply(plan, PlanDiff(ops=ops), catalog, today=today)
-    out.options = [Option(
-        kind="away", label=i18n._("Workouts {kit}", kit=kit), summary=summary, ops=ops,
-        changes=changed_workouts(tried.plan, ops) if tried.applied else [],
-        recommended=True,
-        score=OptionScore(total=1.0, volume_kept=(kept / planned) if planned else 1.0,
-                          sets_kept=kept, sets_planned=planned, close_sets=0.0, same_day=0,
-                          moved=0, days_shifted=0, skipped=0, eased=0),
-    )]
-    return out
-
-
-def restore_ops(plan: Plan, event: PlannedEvent, *, today: date | None = None
-                ) -> list[DiffOp]:
-    """Put back the workouts the away stretch changed, where they still have the away
-    exercises and are still to do."""
-    today = today or clock.today()
-    ops: list[DiffOp] = []
-    by_id = {s.id: s for s in plan.all_sessions()}
-    for sid, original in event.originals.items():
-        s = by_id.get(sid)
-        if s is None or s.date < today or s.status not in (SessionStatus.planned,
-                                                           SessionStatus.synced):
-            continue
-        if ([(p.exercise_id, p.sets) for p in s.prescriptions]
-                == [(p.exercise_id, p.sets) for p in original]):
-            continue
-        ops.append(DiffOp(op=DiffOpType.set_exercises, session_id=sid,
-                          new_prescriptions=[p.model_copy(deep=True) for p in original],
-                          rationale=i18n._("Back to your usual workout.")))
-    return ops

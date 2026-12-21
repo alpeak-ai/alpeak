@@ -1,13 +1,10 @@
 """Planned events (DESIGN.md §9): commitments ahead the plan works around.
 
-`POST /plans/{id}/events` saves the event (a fact, saved straight away) and returns the
-rescheduler's card: 2-3 scored ways to fit the week around it, recommended first, each an
-applicable diff for `POST /plans/{id}/adapt/apply`. Nothing in the plan moves until one is
-applied.
-
-With the week writer on (switch `week_writer`, app/coach/week_writer.py) a one-off day goes
-to it as the newest note about their days, as if said in chat: the card is the weeks it
-wrote. When it can't write them, nothing is saved and the answer says so (503).
+What the athlete says about their days on the Plan screen or Today goes to the week writer
+(app/coach/week_writer.py) as the newest note about their days, as if said in chat: it
+writes the weeks in the background and the coach posts them with Undo. When no model can
+write them (keyless install, allowance used up), nothing is saved and the answer says so
+(503).
 """
 
 from __future__ import annotations
@@ -37,10 +34,15 @@ GAVE_UP = i18n.N_("Your week couldn't be reworked around that just now, so nothi
                   "changed. Try again in a moment.")
 
 
+def _writer_or_503(user_id: str) -> None:
+    c = get_container()
+    if not week_writer.available(c.repo, c.gateway, user_id):
+        raise HTTPException(503, i18n._(GAVE_UP))
+
+
 def _write(user_id: str, plan: Plan, said: str, through: date | None = None, *,
            add: list[PlannedEvent] | None = None, drop: set[str] | None = None):
-    """The week writer's answer for the Plan screen and Today (None: the day records
-    answer instead). Errors as HTTP answers."""
+    """The week writer's answer for the Plan screen and Today. Errors as HTTP answers."""
     c = get_container()
     try:
         return event_service.write_days(c.repo, c.catalog, c.gateway, c.turns, user_id, plan,
@@ -70,7 +72,7 @@ def list_events(plan_id: str, user_id: str = Depends(get_user_id)) -> list[Plann
 def add_event(plan_id: str, req: PlannedEventIn, user_id: str = Depends(get_user_id),
     _hold: None = Depends(plan_not_on_hold)
               ) -> PlannedEventOut:
-    """Save an event and return the ways to fit the plan around it."""
+    """Hand what they said about a day to the week writer (the result comes in the chat)."""
     c = get_container()
     plan = _plan(plan_id, user_id)
     today = clock.today()
@@ -87,41 +89,29 @@ def add_event(plan_id: str, req: PlannedEventIn, user_id: str = Depends(get_user
         raise HTTPException(422, str(e)) from e
     weekly = req.every_week and not (away.is_away(event) or event.unavailable
                                      or event.max_minutes)
-    if week_writer.available(c.repo, c.gateway, user_id):
-        # The week writer, in the background (app/coach/week_jobs.py): the sheet's answer is
-        # the newest note about their days (a weekly sport goes on with the weeks written
-        # around it); the coach posts the week it wrote in the chat when it's done.
-        week_jobs.start(c, week_jobs.Job(
-            user_id=user_id, plan_id=plan_id, said=week_writer.note_for(event, weekly=weekly),
-            locale=i18n.current(), through=event.end_date or event.date,
-            add=events.weekly_copies(plan, event) if weekly else []))
-        return PlannedEventOut(plan=plan, queued=True, preview=AdaptPreviewOut(
-            plan_id=plan.id, loop="short", scope="session", rationale=i18n._(ON_IT),
-            ops=[], applicable=False, expected_version=plan.version, note=i18n._(ON_IT)))
-    try:
-        rec = event_service.record(c.repo, c.catalog, plan_id, event,
-                                   every_week=req.every_week, today=today)
-    except PlanVersionConflict as e:
-        raise HTTPException(409, {"reason": "version_conflict"}) from e
-    except events.EventError as e:  # the plan is full of events
-        raise HTTPException(422, str(e)) from e
-    return PlannedEventOut(plan=rec.plan, added=rec.added,
-                           preview=event_service.preview_out(rec.plan, rec.reschedule))
+    _writer_or_503(user_id)
+    # The week writer, in the background (app/coach/week_jobs.py): the sheet's answer is the
+    # newest note about their days (a weekly sport goes on with the weeks written around
+    # it); the coach posts the week it wrote in the chat when it's done.
+    week_jobs.start(c, week_jobs.Job(
+        user_id=user_id, plan_id=plan_id, said=week_writer.note_for(event, weekly=weekly),
+        locale=i18n.current(), through=event.end_date or event.date,
+        add=events.weekly_copies(plan, event) if weekly else []))
+    return PlannedEventOut(plan=plan, queued=True, preview=AdaptPreviewOut(
+        plan_id=plan.id, loop="short", scope="session", rationale=i18n._(ON_IT),
+        ops=[], applicable=False, expected_version=plan.version, note=i18n._(ON_IT)))
 
 
 @router.get("/plans/{plan_id}/events/{event_id}/options", dependencies=[member(E.adapting)], response_model=AdaptPreviewOut)
 def event_options(plan_id: str, event_id: str, user_id: str = Depends(get_user_id)
                   ) -> AdaptPreviewOut:
-    """The ways to fit the plan around an event already on it (recomputed now)."""
-    c = get_container()
+    """The weeks written again around an event already on it."""
     plan = _plan(plan_id, user_id)
     event = next((e for e in plan.events if e.id == event_id), None)
     if event is None:
         raise HTTPException(404, "event not found")
-    if w := _write(user_id, plan, "", event.end_date or event.date):
-        return event_service.preview_out(w.plan, w.reschedule)
-    plan, reschedule = event_service.options(c.repo, c.catalog, plan, event)
-    return event_service.preview_out(plan, reschedule)
+    w = _write(user_id, plan, "", event.end_date or event.date)
+    return event_service.preview_out(w.plan, w.reschedule)
 
 
 @router.post("/plans/{plan_id}/events/{event_id}/fit", dependencies=[member(E.adapting)], response_model=AdaptPreviewOut)
@@ -134,47 +124,35 @@ def event_fit(plan_id: str, event_id: str, user_id: str = Depends(get_user_id)
     event = next((e for e in plan.events if e.id == event_id), None)
     if event is None:
         raise HTTPException(404, "event not found")
-    if w := _write(user_id, plan, "", event.end_date or event.date):
-        preview = event_service.preview_out(w.plan, w.reschedule)
-        return (change_commit.commit(c.repo, c.catalog, user_id, preview, before=w.before)
-                or preview) if preview.ops else preview
-    try:
-        return event_service.fit_now(c.repo, c.catalog, user_id, plan, event)
-    except PlanVersionConflict as e:
-        raise HTTPException(409, {"reason": "version_conflict"}) from e
+    w = _write(user_id, plan, "", event.end_date or event.date)
+    preview = event_service.preview_out(w.plan, w.reschedule)
+    return (change_commit.commit(c.repo, c.catalog, user_id, preview, before=w.before)
+            or preview) if preview.ops else preview
 
 
 @router.delete("/plans/{plan_id}/events/{event_id}", dependencies=[free(E.your_edits)], response_model=Plan)
 def delete_event(plan_id: str, event_id: str, series: bool = False,
                  user_id: str = Depends(get_user_id)) -> Plan:
     """Take an event off the plan (`series=true`: every week of a weekly one, and the next
-    block stops planning around it). Sessions already moved for it stay where they are."""
+    block stops planning around it); the weeks are written again without it."""
     c = get_container()
     plan = _plan(plan_id, user_id)
     event = next((e for e in plan.events if e.id == event_id), None)
     if event is None:
         raise HTTPException(404, "event not found")
-    if week_writer.available(c.repo, c.gateway, user_id) and (
-            event.series or event.note == "written"):
-        # Off the plan now; the weeks are written again in the background with the newest
-        # note taking it back (the workouts come back as the programme had them), and the
-        # coach posts the week in the chat.
-        reach = max(((e.end_date or e.date) for e in plan.events
-                     if event.series and e.series == event.series), default=event.date)
-        try:
-            plan, _ = event_service.remove(c.repo, plan_id, event_id, series=series,
-                                           catalog=c.catalog)
-        except PlanVersionConflict as e:
-            raise HTTPException(409, {"reason": "version_conflict"}) from e
-        weekly = series and bool(event.series)
-        week_jobs.start(c, week_jobs.Job(
-            user_id=user_id, plan_id=plan_id, locale=i18n.current(),
-            said=week_writer.note_for(event, removed=True, weekly=weekly),
-            through=reach if weekly else event.end_date or event.date))
-        return plan
+    _writer_or_503(user_id)
+    # Off the plan now; the weeks are written again in the background with the newest note
+    # taking it back (the workouts come back as the programme had them), and the coach
+    # posts the week in the chat.
+    reach = max(((e.end_date or e.date) for e in plan.events
+                 if event.series and e.series == event.series), default=event.date)
     try:
-        plan, _ = event_service.remove(c.repo, plan_id, event_id, series=series,
-                                       catalog=c.catalog)
+        plan, _ = event_service.remove(c.repo, plan_id, event_id, series=series)
     except PlanVersionConflict as e:
         raise HTTPException(409, {"reason": "version_conflict"}) from e
+    weekly = series and bool(event.series)
+    week_jobs.start(c, week_jobs.Job(
+        user_id=user_id, plan_id=plan_id, locale=i18n.current(),
+        said=week_writer.note_for(event, removed=True, weekly=weekly),
+        through=reach if weekly else event.end_date or event.date))
     return plan

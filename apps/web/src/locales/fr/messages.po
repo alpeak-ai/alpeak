@@ -2264,9 +2264,21 @@ msgstr "Français"
 msgid "From"
 msgstr "De"
 
+#: src/figure/Figure.tsx
+msgid "From above"
+msgstr "Vu de dessus"
+
 #: src/components/AdminInsights.tsx
 msgid "from Settings"
 msgstr "depuis Réglages"
+
+#: src/figure/Figure.tsx
+msgid "From the front"
+msgstr "De face"
+
+#: src/figure/Figure.tsx
+msgid "From the side"
+msgstr "De profil"
 
 #. placeholder {0}: daysAgo(w.since)
 #: src/components/Admin.tsx

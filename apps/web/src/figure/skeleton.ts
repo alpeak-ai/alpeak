@@ -74,8 +74,8 @@ export type Prop =
   | { kind: 'cable' | 'band'; from: Pt; hand: 'N' | 'F' }
   /** A plate under the near foot (leg press). */
   | { kind: 'footplate' }
-  /** Fixed things: a bench or box (top at y), a wall (x), a bar to hang from, a post. */
-  | { kind: 'bench' | 'box'; x: number; y: number; w: number }
+  /** Fixed things: a bench or box (top at y; a box goes down to the floor unless h is set), a wall (x), a bar to hang from, a post. */
+  | { kind: 'bench' | 'box'; x: number; y: number; w: number; h?: number }
   | { kind: 'wall'; x: number }
   | { kind: 'bar'; at: Pt }
   | { kind: 'post'; x: number; top: number }
@@ -86,6 +86,9 @@ export type Prop =
 
 export interface Movement {
   view?: 'side' | 'front'
+  /** Degrees the whole drawing is turned: a front view turned 90 (or -90) is the body seen
+   *  from above, lying or bent over, head pointing the way it does in the side view. */
+  turn?: number
   /** The part of the drawing shown: x, y, width, height. Defaults to DEFAULT_BOX; a taller
    *  box (arms overhead) is scaled down to fit the same frame. */
   box?: [number, number, number, number]

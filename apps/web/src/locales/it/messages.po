@@ -2265,9 +2265,21 @@ msgstr "Francese"
 msgid "From"
 msgstr "Dal"
 
+#: src/figure/Figure.tsx
+msgid "From above"
+msgstr "Dall'alto"
+
 #: src/components/AdminInsights.tsx
 msgid "from Settings"
 msgstr "dalle Impostazioni"
+
+#: src/figure/Figure.tsx
+msgid "From the front"
+msgstr "Di fronte"
+
+#: src/figure/Figure.tsx
+msgid "From the side"
+msgstr "Di lato"
 
 #. placeholder {0}: daysAgo(w.since)
 #: src/components/Admin.tsx

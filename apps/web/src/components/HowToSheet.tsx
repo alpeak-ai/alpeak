@@ -14,11 +14,16 @@ export function HowToSheet({ exerciseId, name, onClose, onBack, children }: { ex
   const [howTo, setHowTo] = useState<ExerciseHowTo | null>(null)
   const [failed, setFailed] = useState(false)
   const [movement, setMovement] = useState<Movement | null>(null)
+  const [second, setSecond] = useState<Movement | undefined>()
   useEffect(() => {
     let live = true
     getHowTo(exerciseId).then((h) => live && setHowTo(h)).catch(() => live && setFailed(true))
     // The figures load on demand, so the main bundle stays small.
-    import('../figure/variants').then((m) => live && setMovement(m.FIGURES[exerciseId] ?? null)).catch(() => {})
+    import('../figure/variants').then((m) => {
+      if (!live) return
+      setMovement(m.FIGURES[exerciseId] ?? null)
+      setSecond(m.SECOND_ANGLE[exerciseId])
+    }).catch(() => {})
     return () => { live = false }
   }, [exerciseId])
   return (
@@ -30,7 +35,7 @@ export function HowToSheet({ exerciseId, name, onClose, onBack, children }: { ex
           <div className="skeleton" style={{ height: 160, borderRadius: 12 }} />
         ) : (
           <>
-            {movement && <Figure movement={movement} />}
+            {movement && <Figure movement={movement} second={second} />}
             <ol className="how-to-steps">
               {howTo.steps.map((s) => <li key={s}>{s}</li>)}
             </ol>

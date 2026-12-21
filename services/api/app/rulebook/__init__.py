@@ -137,7 +137,10 @@ class Rule(BaseModel):
             template = template.get(variant or "default") or template.get("default")
         if not template:
             raise KeyError(f"rule {self.id} has no why text for variant {variant!r}")
-        return template.format(**shown(facts))
+        from app import i18n
+
+        with i18n.use(i18n.SOURCE):  # the saved English text, whoever reads it
+            return template.format(**shown(facts))
 
     def said(self, variant: str | None = None, **facts: FactValue) -> str:
         """`text`, in the reader's language (the template's translation, context
@@ -187,9 +190,11 @@ def bare_reserve(facts: Mapping[str, object]) -> dict[str, object]:
 
 
 def _show(value: FactValue) -> str:
-    """Facts as they read in a sentence: 1.0 RIR is "1", 150 s of rest is "2:30"."""
-    if isinstance(value, float) and value.is_integer():
-        return str(int(value))
+    """Facts as they read in a sentence: 1.0 RIR is "1", 52.5 kg is "52,5" in French."""
+    if isinstance(value, float):
+        from app import i18n
+
+        return i18n.number(value)
     return str(value)
 
 

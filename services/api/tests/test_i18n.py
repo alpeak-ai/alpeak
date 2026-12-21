@@ -219,3 +219,22 @@ def test_a_date_reads_the_way_each_language_writes_it() -> None:
         assert day_month(first) == "1° febbraio" and day_month(eighth) == "8 febbraio"
     with i18n.use("de"):
         assert day_month(first) == "1. Februar" and day_month(eighth) == "8. Februar"
+
+
+def test_a_decimal_number_reads_the_way_each_language_writes_it() -> None:
+    """Weights in server text take the reader's decimal mark ("Essaie 52,5 kg" in French,
+    seen next to the app's own "32,5 kg"), in sentences and in rule-book lines, while the
+    saved English text keeps its point."""
+    from app import rulebook
+    from app.i18n_content import why_text
+
+    with i18n.use("en"):
+        assert i18n._("Try {kg} kg", kg=52.5) == "Try 52.5 kg"
+        assert i18n.number(16.0) == "16"
+    for lang in ("fr", "de", "it"):
+        with i18n.use(lang):
+            assert "52,5" in i18n._("Try {kg} kg", kg=52.5)
+    rule = rulebook.get().rule("forecast.band.v1")
+    with i18n.use("fr"):
+        w = rule.trace(half_width=7.5)
+        assert "7.5" in w.text and "7,5" in why_text(w)

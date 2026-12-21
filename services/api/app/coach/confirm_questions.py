@@ -78,7 +78,7 @@ def _times(n: Any) -> str:
         return _("once")
     if count == 2:
         return _("twice")
-    return _("{n} times", n=f"{count:g}")
+    return _("{n} times", n=float(count))
 
 
 def _when(slot: str) -> str:

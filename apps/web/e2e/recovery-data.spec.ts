@@ -39,6 +39,49 @@ test('a short night eases today\'s workout on its own, and the check-in knows th
     .toHaveAttribute('aria-checked', 'true')
   await page.getByRole('button', { name: 'Cancel' }).click()
 
-  await note.getByRole('button', { name: 'Undo' }).click()
+  await note.getByRole('button', { name: 'Keep my usual workout' }).click()
+  await expect(page.getByText('Keeping your usual workout')).toBeVisible()
   await expect(note).toHaveCount(0)
+})
+
+test('a good night and good recovery make today\'s workout a little harder, with Undo', async ({ page }) => {
+  expect((await page.request.put(`${API_URL}/debug/features/good_days`, { data: { mode: 'on' } })).ok())
+    .toBeTruthy()
+  await onboard(page)
+  const planOf = async (): Promise<PlanShape> => (await (await page.request.get(`${API_URL}/plans`)).json())[0]
+  let plan = await planOf()
+  const first = sessionsOf(plan).find((s) => s.status === 'planned') as S
+  if (first.date !== today()) {
+    expect((await page.request.post(`${API_URL}/plans/${plan.id}/sessions/${first.id}/move`,
+      { data: { new_date: today() } })).ok()).toBeTruthy()
+  }
+  // Not in the first workouts: six others are done.
+  for (let n = 0; n < 6; n++) {
+    plan = await planOf()
+    const next = sessionsOf(plan).find((s) => s.status === 'planned' && s.id !== first.id) as S
+    expect((await page.request.post(`${API_URL}/plans/${plan.id}/sessions/${next.id}/log`,
+      { data: { entries: [] } })).ok()).toBeTruthy()
+  }
+  // Eight hours of sleep and a resting heart rate under its usual.
+  const day = (back: number) => {
+    const d = new Date(`${today()}T12:00:00Z`)
+    d.setUTCDate(d.getUTCDate() - back)
+    return d.toISOString().slice(0, 10)
+  }
+  const days = Array.from({ length: 10 }, (_, i) => ({ day: day(10 - i), resting_hr: 60 }))
+  await page.request.post(`${API_URL}/integrations/health_connect/connect`)
+  await page.request.post(`${API_URL}/integrations/health_connect/upload`,
+    { data: { days: [...days, { day: today(), sleep_hours: 8, resting_hr: 57 }] } })
+  expect((await page.request.post(`${API_URL}/sync/jobs?kind=sync&plan_id=${plan.id}&days=14`)).status()).toBe(202)
+  await expect.poll(async () => (await (await page.request.get(`${API_URL}/sync/jobs/latest`)).json()).state)
+    .not.toBe('running')
+
+  await page.reload()
+  await tab(page, 'Today').click()
+  const note = page.getByTestId('eased-note')
+  await expect(note).toContainText('You slept 8h00 and recovered well, so today\'s workout is a little harder')
+  await note.getByRole('button', { name: 'Keep my usual workout' }).click()
+  await expect(page.getByText('Keeping your usual workout')).toBeVisible()
+  await expect(note).toHaveCount(0)
+  await page.request.put(`${API_URL}/debug/features/good_days`, { data: { mode: null } })
 })

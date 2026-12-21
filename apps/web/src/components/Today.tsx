@@ -299,7 +299,7 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, count
   const undo = (e: Eased) => {
     setUndoing(true)
     undoChange(e.planId, e.version)
-      .then((p) => { replacePlan(p); onUndone?.() })
+      .then((p) => { replacePlan(p); onUndone?.(); toast(t`Keeping your usual workout`) })
       .catch((err) => toast(errMsg(err), 'error'))
       .finally(() => setUndoing(false))
   }
@@ -322,7 +322,7 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, count
       {lighter && (
         <p className="eased-note" data-testid="eased-note">
           <span>{lighter.note}</span>
-          <button className="link" disabled={undoing} onClick={() => undo(lighter)}><Trans>Undo</Trans></button>
+          <button className="link" disabled={undoing} onClick={() => undo(lighter)}><Trans>Keep my usual workout</Trans></button>
         </p>
       )}
       {/* Only when the card can't already say what to lift: a first-guess weight is in
@@ -708,9 +708,11 @@ function HistoryNote() {
   )
 }
 
-/** Today's workout as last night's sleep and recovery data left it, with Undo. */
+/** Today's workout as last night's sleep and recovery data left it (lighter after a rough
+ *  night, a little harder on a good day), with Undo. */
+const FROM_DATA = ['readiness.ease_from_data.v1', 'readiness.push_from_data.v1']
 function recoveryEased(s: Session, planId: string): Eased | null {
-  const w = s.why?.find((x) => x.rule === 'readiness.ease_from_data.v1')
+  const w = s.why?.find((x) => FROM_DATA.includes(x.rule))
   const version = Number(w?.facts?.version)
   return w && Number.isFinite(version) ? { note: w.text, planId, version, at: 0 } : null
 }

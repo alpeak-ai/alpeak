@@ -3570,6 +3570,14 @@ msgstr "Krank oder viel los"
 msgid "“I'm sick” keeps everything quiet until they're better, then eases them back in. “Busy for a few weeks” drops to a couple of short workouts a week until they go back to full training."
 msgstr "„Ich bin krank“ pausiert alles, bis es der Person besser geht, und lässt sie dann sanft wieder einsteigen. „Ein paar volle Wochen“ geht auf zwei kurze Workouts pro Woche, bis sie zum vollen Training zurückkehrt."
 
+#: app/features.py
+msgid "Harder on good days"
+msgstr "Härter an guten Tagen"
+
+#: app/features.py
+msgid "After a good night with good recovery in their health data, today's workout gets a little harder: one more set on its first exercise."
+msgstr "Nach einer guten Nacht und guter Erholung in den Gesundheitsdaten wird das heutige Workout etwas härter: ein Satz mehr bei der ersten Übung."
+
 #: app/i18n.py
 msgctxt "list"
 msgid "{items} and {last}"
@@ -5241,6 +5249,16 @@ msgstr "Kurze Nacht ({slept}) und noch nicht ganz erholt, deshalb ist das heutig
 msgctxt "rulebook"
 msgid "Short night and you haven't fully recovered, so today's workout is lighter: one set fewer on each exercise, and one more rep in reserve."
 msgstr "Kurze Nacht und noch nicht ganz erholt, deshalb ist das heutige Workout leichter: Bei jeder Übung ein Satz weniger, und eine Wiederholung mehr in Reserve."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "You slept {slept} and recovered well, so today's workout is a little harder: one more set of {exercise}."
+msgstr "Du hast {slept} geschlafen und dich gut erholt, deshalb ist das heutige Workout etwas härter: ein Satz mehr bei {exercise}."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "You slept well and recovered well, so today's workout is a little harder: one more set of {exercise}."
+msgstr "Du hast gut geschlafen und dich gut erholt, deshalb ist das heutige Workout etwas härter: ein Satz mehr bei {exercise}."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"

@@ -9,8 +9,15 @@ from __future__ import annotations
 
 from datetime import UTC, date, datetime, timedelta
 
-from app import clock, i18n
-from app.coach import change_commit, check_ins, readiness_ease, recovery_ease
+from app import clock, features, i18n
+from app.coach import (
+    change_commit,
+    check_ins,
+    plan_service,
+    readiness_ease,
+    recovery_ease,
+    session_length,
+)
 from app.container import get_container
 from app.models import Observation, ObservationKind, SessionStatus
 from app.models.readiness import ReadinessEntry
@@ -48,7 +55,7 @@ def test_a_short_night_eases_today_once_says_why_and_undo_puts_it_back(client): 
     before = {p.id: (p.sets, p.intensity_value) for p in s.prescriptions}
     _health(cont, day, "sleep_hours", 5.67)
 
-    note = recovery_ease.ease_from_data(cont, U, today=day)
+    note = recovery_ease.adjust_from_data(cont, U, today=day)
     assert note is not None and note.startswith("Short night (5h40)")
     after = _session(cont, plan.id, s.id)
     lifts = {p.id for p in recovery_ease._lifts(after, cont.catalog)}
@@ -63,7 +70,7 @@ def test_a_short_night_eases_today_once_says_why_and_undo_puts_it_back(client): 
     assert trace.variant == "sleep" and trace.facts["slept"] == "5h40"
 
     # Once per workout, and the check-in won't ease it a second time.
-    assert recovery_ease.ease_from_data(cont, U, today=day) is None
+    assert recovery_ease.adjust_from_data(cont, U, today=day) is None
     user = cont.repo.get_user_model(U)
     entry = ReadinessEntry(user_id=U, day=day, sleep=1, energy=1)
     assert readiness_ease.ease_today(cont.repo, cont.catalog, user, entry, day) is None
@@ -85,7 +92,7 @@ def test_two_signs_also_take_a_set_and_the_line_is_in_french(client):  # noqa: F
     _health(cont, day, "sleep_hours", 5.0, source="garmin")
     _health(cont, day, "body_battery", 18, source="garmin")
 
-    note = recovery_ease.ease_from_data(cont, U, today=day)
+    note = recovery_ease.adjust_from_data(cont, U, today=day)
     assert note is not None and note.startswith("Nuit courte (5h00)")
     after = _session(cont, plan.id, s.id)
     min_sets = 2
@@ -98,10 +105,10 @@ def test_a_fine_night_or_no_data_changes_nothing(client):  # noqa: F811
     cont = get_container()
     plan = _plan(cont)
     s, day = _workout_day(plan)
-    assert recovery_ease.ease_from_data(cont, U, today=day) is None  # no data
+    assert recovery_ease.adjust_from_data(cont, U, today=day) is None  # no data
     _health(cont, day - timedelta(days=5), "sleep_hours", 4.0)  # an old night doesn't count
     _health(cont, day, "sleep_hours", 7.8)
-    assert recovery_ease.ease_from_data(cont, U, today=day) is None
+    assert recovery_ease.adjust_from_data(cont, U, today=day) is None
 
     assert all(w.rule != RULE for w in _session(cont, plan.id, s.id).why)
 
@@ -111,7 +118,7 @@ def test_low_recovery_without_sleep_reads_as_not_fully_recovered(client):  # noq
     plan = _plan(cont)
     _s, day = _workout_day(plan)
     _health(cont, day, "body_battery", 12, source="garmin")
-    note = recovery_ease.ease_from_data(cont, U, today=day)
+    note = recovery_ease.adjust_from_data(cont, U, today=day)
     assert note is not None and note.startswith("You haven't fully recovered yet")
 
 
@@ -139,8 +146,146 @@ def test_the_low_recovery_check_in_waits_for_a_lasting_streak(client):  # noqa: 
 def test_every_line_has_its_french():
     from app import rulebook
 
-    rule = rulebook.get().rule(RULE)
-    assert isinstance(rule.why, dict)
-    with i18n.use("fr"):
-        for template in rule.why.values():
-            assert i18n.pgettext("rulebook", template) != template
+    for rule_id in (RULE, recovery_ease.PUSH_RULE):
+        rule = rulebook.get().rule(rule_id)
+        assert isinstance(rule.why, dict)
+        with i18n.use("fr"):
+            for template in rule.why.values():
+                assert i18n.pgettext("rulebook", template) != template
+
+
+# ------------------------------------------------------------------ good days
+
+def _good_day_plan(cont, done: int = 6):
+    """The current plan, `done` workouts already done in an earlier one, and the good-day
+    switch on."""
+    features.set_everyone(cont.repo, recovery_ease.GOOD_DAYS, "on")
+    earlier = _plan(cont, days_ago=60)
+
+    def _done(p):
+        for s in sorted(p.all_sessions(), key=lambda s: s.date)[:done]:
+            s.status = SessionStatus.done
+
+    plan_service.update_plan(cont.repo, earlier.id, _done)
+    return _plan(cont)
+
+
+def _normal_workout_day(plan):
+    """The next planned workout outside a lighter week (where nothing is pushed), and its day:
+    whatever weekday the tests run on, the next one may open the lighter week."""
+    lighter = {s.id for b in plan.blocks for w in b.weeks if w.is_deload for s in w.sessions}
+    s = next(s for s in sorted(plan.all_sessions(), key=lambda s: s.date)
+             if s.date >= clock.today() and s.status == SessionStatus.planned
+             and s.prescriptions and s.id not in lighter)
+    return s, s.date
+
+
+def _good_night(cont, day: date) -> None:
+    _health(cont, day, "sleep_hours", 7.83, source="garmin")
+    _health(cont, day, "body_battery", 82, source="garmin")
+
+
+def test_a_good_day_makes_today_a_little_harder_once_and_undo_puts_it_back(client):  # noqa: F811
+    cont = get_container()
+    plan = _good_day_plan(cont)
+    s, day = _normal_workout_day(plan)
+    before = {p.id: (p.sets, p.intensity_value) for p in s.prescriptions}
+    _good_night(cont, day)
+
+    note = recovery_ease.adjust_from_data(cont, U, today=day)
+    assert note is not None and note.startswith("You slept 7h50 and recovered well")
+    assert note.endswith(f"one more set of {recovery_ease._lifts(s, cont.catalog)[0].display_name}.")
+    after = _session(cont, plan.id, s.id)
+    first = recovery_ease._lifts(after, cont.catalog)[0]
+    for p in after.prescriptions:
+        sets, rir = before[p.id]
+        assert p.intensity_value == rir  # effort stays: nobody is pushed nearer failure
+        assert p.sets == (sets + 1 if p.id == first.id else sets)
+    trace = next(w for w in after.why if w.rule == recovery_ease.PUSH_RULE)
+    assert trace.variant == "sleep"
+
+    # Once per workout, and never again once undone.
+    assert recovery_ease.adjust_from_data(cont, U, today=day) is None
+    restored = change_commit.undo(cont.repo, U, plan.id, int(trace.facts["version"]))
+    back = next(x for x in restored.all_sessions() if x.id == s.id)
+    assert all(w.rule != recovery_ease.PUSH_RULE for w in back.why)
+    assert {p.id: (p.sets, p.intensity_value) for p in back.prescriptions} == before
+    assert recovery_ease.adjust_from_data(cont, U, today=day) is None
+
+
+def test_a_rough_check_in_after_a_good_day_push_still_eases_it(client):  # noqa: F811
+    cont = get_container()
+    plan = _good_day_plan(cont)
+    _s, day = _normal_workout_day(plan)
+    _good_night(cont, day)
+    assert recovery_ease.adjust_from_data(cont, U, today=day) is not None
+    user = cont.repo.get_user_model(U)
+    entry = ReadinessEntry(user_id=U, day=day, sleep=1, energy=1)
+    assert readiness_ease.ease_today(cont.repo, cont.catalog, user, entry, day) is not None
+
+
+def test_no_push_in_the_first_workouts(client):  # noqa: F811
+    cont = get_container()
+    plan = _good_day_plan(cont, done=5)  # one workout short of the rule's minimum
+    _s, day = _normal_workout_day(plan)
+    _good_night(cont, day)
+    assert recovery_ease.adjust_from_data(cont, U, today=day) is None
+
+
+def test_a_good_night_alone_is_not_enough_and_the_switch_off_changes_nothing(client):  # noqa: F811
+    cont = get_container()
+    plan = _good_day_plan(cont)
+    s, day = _normal_workout_day(plan)
+    _health(cont, day, "sleep_hours", 8.2)
+    assert recovery_ease.adjust_from_data(cont, U, today=day) is None
+    _health(cont, day, "body_battery", 85, source="garmin")
+    features.set_everyone(cont.repo, recovery_ease.GOOD_DAYS, "off")
+    assert recovery_ease.adjust_from_data(cont, U, today=day) is None
+    assert all(w.rule != recovery_ease.PUSH_RULE for w in _session(cont, plan.id, s.id).why)
+
+
+def test_no_push_while_sick_in_a_lighter_week_or_after_a_rough_check_in(client):  # noqa: F811
+    cont = get_container()
+    plan = _good_day_plan(cont)
+    s, day = _normal_workout_day(plan)
+    _good_night(cont, day)
+
+    # A rough check-in first: it eases the workout, and the data never pushes it back.
+    user = cont.repo.get_user_model(U)
+    readiness_ease.ease_today(cont.repo, cont.catalog, user,
+                              ReadinessEntry(user_id=U, day=day, sleep=2), day)
+    assert recovery_ease.adjust_from_data(cont, U, today=day) is None
+
+    plan = _good_day_plan(cont)
+    s, day = _normal_workout_day(plan)
+    _good_night(cont, day)
+
+    def _sick(p):
+        p.sick_since = day - timedelta(days=1)
+
+    plan_service.update_plan(cont.repo, plan.id, _sick)
+    assert recovery_ease.adjust_from_data(cont, U, today=day) is None
+
+    def _lighter_week(p):
+        p.sick_since = None
+        for b in p.blocks:
+            for w in b.weeks:
+                if any(x.id == s.id for x in w.sessions):
+                    w.is_deload = True
+
+    plan_service.update_plan(cont.repo, plan.id, _lighter_week)
+    assert recovery_ease.adjust_from_data(cont, U, today=day) is None
+
+
+def test_a_good_day_never_runs_past_the_time_they_have(client):  # noqa: F811
+    cont = get_container()
+    plan = _good_day_plan(cont)
+    s, day = _normal_workout_day(plan)
+    user = cont.repo.get_user_model(U)
+    # The workout already fills their time, up to the minutes a workout may run over.
+    user.session_minutes = s.estimated_minutes - session_length.GRACE_MINUTES
+    cont.repo.save_user_model(user)
+    _good_night(cont, day)
+    assert recovery_ease.adjust_from_data(cont, U, today=day) is None
+    assert [p.sets for p in _session(cont, plan.id, s.id).prescriptions] == \
+        [p.sets for p in s.prescriptions]

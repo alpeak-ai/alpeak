@@ -303,7 +303,7 @@ def seconds(session: Session, prescriptions: list[Prescription] | None = None) -
 
 
 def lighter_sets_why(session: Session, catalog: ExerciseCatalog | None = None) -> dict[str, Why]:
-    """A plain reason per lift with lighter sets ("Lighter sets first (20, 40, 60 kg)…")."""
+    """A plain reason per lift with lighter sets ("Warm-up sets first (20, 40, 60 kg)…")."""
     catalog = catalog or _catalog()
     rule = _rule("warmup.lighter_sets.v1")
     out: dict[str, Why] = {}

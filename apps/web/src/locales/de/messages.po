@@ -130,12 +130,6 @@ msgid "{0} · {1} · no training"
 msgstr "{0} · {1} · kein Training"
 
 #. placeholder {0}: p.display_name
-#. placeholder {1}: lighterSets.length
-#: src/components/LiveWorkout.tsx
-msgid "{0} · lighter set {lighterN} of {1}"
-msgstr "{0} · leichter Satz {lighterN} von {1}"
-
-#. placeholder {0}: p.display_name
 #. placeholder {1}: cur.set + 1
 #. placeholder {2}: rows.length
 #: src/components/LiveWorkout.tsx
@@ -3080,15 +3074,6 @@ msgstr "leichter"
 msgid "Lighter"
 msgstr "Leichter"
 
-#. placeholder {0}: lighterSets.length
-#: src/components/LiveWorkout.tsx
-msgid "Lighter set {n} of {0}"
-msgstr "Leichter Satz {n} von {0}"
-
-#: src/components/SessionSheets.tsx
-msgid "Lighter sets first: {lighterSets}"
-msgstr "Zuerst leichtere Sätze: {lighterSets}"
-
 #: src/components/Forecast.tsx
 #: src/components/Plan.tsx
 #: src/components/WhySheet.tsx
@@ -4916,12 +4901,16 @@ msgid "Skip for now"
 msgstr "Erst mal überspringen"
 
 #: src/components/LiveWorkout.tsx
-msgid "Skip lighter sets"
-msgstr "Leichtere Sätze überspringen"
-
-#: src/components/LiveWorkout.tsx
 msgid "Skip warm-up"
 msgstr "Aufwärmen überspringen"
+
+#: src/components/LiveWorkout.tsx
+msgid "Skip warm-up set"
+msgstr "Aufwärmsatz überspringen"
+
+#: src/components/LiveWorkout.tsx
+msgid "Skip warm-up sets"
+msgstr "Aufwärmsätze überspringen"
 
 #: src/components/SessionSheets.tsx
 msgid "Skip workout"
@@ -5878,6 +5867,22 @@ msgstr "Aufwärmen"
 #: src/components/WarmUp.tsx
 msgid "Warm-up · {0} min"
 msgstr "Aufwärmen · {0} Min."
+
+#: src/components/WarmUp.tsx
+msgid "Warm-up set"
+msgstr "Aufwärmsatz"
+
+#: src/components/WarmUp.tsx
+msgid "Warm-up set {n} of {total}"
+msgstr "Aufwärmsatz {n} von {total}"
+
+#: src/components/SessionSheets.tsx
+msgid "Warm-up set: {lighterSets}"
+msgstr "Aufwärmsatz: {lighterSets}"
+
+#: src/components/SessionSheets.tsx
+msgid "Warm-up sets: {lighterSets}"
+msgstr "Aufwärmsätze: {lighterSets}"
 
 #: src/components/Membership.tsx
 msgid "Ways to pay"

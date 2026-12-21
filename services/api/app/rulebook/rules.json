@@ -3426,7 +3426,7 @@
     {
       "id": "warmup.lighter_sets.v1",
       "domain": "warmup",
-      "title": "Lighter sets before a lift, by how heavy it is",
+      "title": "Warm-up sets before an exercise, by how heavy it is",
       "basis": "evidence",
       "status": "active",
       "then": {
@@ -3470,8 +3470,8 @@
         ]
       },
       "why": {
-        "heavy": "Lighter sets first ({sets}), so the heavy ones go well.",
-        "first_of_region": "One lighter set first ({sets}) to get the feel of the weight."
+        "heavy": "Warm-up sets first ({sets}), so the heavy ones go well.",
+        "first_of_region": "One warm-up set first ({sets}) to get the feel of the weight."
       },
       "claims": [
         "warmup_sets_heavy_loads"

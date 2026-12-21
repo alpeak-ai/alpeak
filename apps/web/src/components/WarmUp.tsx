@@ -21,9 +21,15 @@ export function warmUpLine(w: WarmUp): string {
   return w.steps.map((s) => s.name).join(', ')
 }
 
-/** Lighter sets in one line: "32.5 × 8 · 47.5 × 5 · 65 × 3". */
+/** Warm-up sets in one line: "32.5 kg × 8 · 47.5 kg × 5 · 65 kg × 3". */
 export function lighterLine(sets: LighterSet[]): string {
-  return sets.map((s) => `${formatNumber(s.kg)} × ${s.reps}`).join(' · ')
+  return sets.map((s) => `${formatNumber(s.kg)} kg × ${s.reps}`).join(' · ')
+}
+
+/** Which warm-up set this is. Called "warm-up set" as fitness apps do: "lighter set 1 of 1"
+ *  read as the exercise cut to one set on a day the workout was made lighter. */
+export function warmUpSetNo(n: number, total: number): string {
+  return total === 1 ? t`Warm-up set` : t`Warm-up set ${n} of ${total}`
 }
 
 /** The warm-up's row at the top of the workout list; opens the steps. */

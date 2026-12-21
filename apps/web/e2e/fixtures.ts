@@ -197,7 +197,7 @@ export async function pickLanguage(page: Page, language: 'Français' | 'English'
 /** Past the lighter sets of the lift on screen, if it has any (they are never logged). */
 export async function skipLighter(page: Page): Promise<void> {
   const lighter = page.getByTestId('live-lighter')
-  if (await lighter.isVisible()) await lighter.getByRole('button', { name: 'Skip lighter sets' }).click()
+  if (await lighter.isVisible()) await lighter.getByRole('button', { name: /^Skip warm-up sets?$/ }).click()
 }
 
 /** "Start workout", past the warm-up and the first lift's lighter sets: the first working set. */

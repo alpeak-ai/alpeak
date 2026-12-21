@@ -277,7 +277,7 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
                 const lighter = session.status !== 'done' ? session.lighter_sets?.[p.id] : undefined
                 const lighterSets = lighter?.length ? lighterLine(lighter) : null
                 const meta = [
-                  lighterSets ? t`Lighter sets first: ${lighterSets}` : null,
+                  lighterSets ? (lighter?.length === 1 ? t`Warm-up set: ${lighterSets}` : t`Warm-up sets: ${lighterSets}`) : null,
                   !superset ? restLine(block, after) : null,
                   p.tempo ? t`tempo ${p.tempo}` : null,
                   prev != null && prev !== p.start_kg ? t`last ${prev} kg` : null,

@@ -24,7 +24,7 @@ async function firstWorkoutOn(page: Page, date: string): Promise<{ plan: PlanSha
   const plan: PlanShape = (await (await page.request.get(`${API_URL}/plans`)).json())[0]
   const first = firstSession(plan)
   if (first.date !== date) {
-    const res = await page.request.post(`${API_URL}/plans/${plan.id}/sessions/${first.id}/move`, { data: { new_date: date, anyway: true } })
+    const res = await page.request.post(`${API_URL}/plans/${plan.id}/sessions/${first.id}/move`, { data: { new_date: date } })
     expect(res.ok()).toBe(true)
   }
   return { plan, first }

@@ -1,10 +1,10 @@
-"""A move the plan checks warn about is the athlete's call: "Do it anyway".
+"""A move the plan checks warn about is the athlete's call: a heads-up, never a wall.
 
 Moving tomorrow's full-body workout to today, the day after one, trains the same muscles
-two days running. The athlete reads that, and the nearest day that works, and may still do
-it: the workout goes on their day, and the later workouts make up for it (one moves on a
-day when that gives the rest back, or is a little lighter). Only the rhythm of the week
-can be overridden; a done workout, a past day or a day outside the plan stay refused.
+two days running. The workout goes on their day, the later workouts make up for it (one
+moves on a day when that gives the rest back, or is a little lighter), and the note says
+what is left. Only the rhythm of the week goes past the checks; a done workout, a past day
+or a day outside the plan stay refused. A move the coach picks itself gets no leeway.
 Fixed dates: the app takes `today` as a parameter.
 """
 
@@ -62,24 +62,24 @@ def _back_to_back(plan: Plan, catalog) -> tuple[Plan, object, date]:
     return plan, second, today
 
 
-def test_the_warning_says_why_and_offers_the_day_that_works(catalog):
+def test_a_move_the_coach_picks_itself_stays_refused(catalog):
     plan, later, today = _back_to_back(_plan(catalog), catalog)
 
     with pytest.raises(session_move.MoveRefused) as refused:
         session_move.plan_move(plan, later.id, today, catalog, today=today)
 
-    assert refused.value.warning.startswith("It would mean training the same muscles")
-    assert refused.value.other_day is not None and refused.value.other_day > today
+    assert "training the same muscles" in str(refused.value)
 
 
-def test_do_it_anyway_puts_it_on_the_day_picked(catalog):
+def test_the_day_they_picked_goes_with_a_heads_up(catalog):
     plan, later, today = _back_to_back(_plan(catalog), catalog)
 
-    move = session_move.plan_move(plan, later.id, today, catalog, today=today, anyway=True)
+    move = session_move.plan_move(plan, later.id, today, catalog, today=today, asked=True)
     after = _apply(plan, move, catalog, today)
 
     assert _on(after, later.id) == today
     assert move.accepted
+    assert "Heads-up: this means training the same muscles" in move.note
     assert {s.id for s in after.all_sessions()} == {s.id for s in plan.all_sessions()}
     # Only what they were warned about: the same muscles on back-to-back days.
     new = set(safety.validate_plan(after, catalog, today=today)) - set(
@@ -102,7 +102,7 @@ def test_the_workout_after_it_moves_on_or_eases_to_get_its_rest(catalog):
 
     with pytest.raises(session_move.MoveRefused):
         session_move.plan_move(plan, first.id, day, catalog, today=today)
-    move = session_move.plan_move(plan, first.id, day, catalog, today=today, anyway=True)
+    move = session_move.plan_move(plan, first.id, day, catalog, today=today, asked=True)
     after = _apply(plan, move, catalog, today)
 
     assert _on(after, first.id) == day
@@ -114,22 +114,22 @@ def test_the_workout_after_it_moves_on_or_eases_to_get_its_rest(catalog):
     assert move.note
 
 
-def test_what_isn_t_the_week_s_rhythm_stays_refused_with_no_anyway(catalog):
+def test_what_isn_t_the_week_s_rhythm_stays_refused(catalog):
     plan = _plan(catalog)
     first, second = _week(plan, 1)[:2]
     first.status = SessionStatus.done
     for sid, day in ((first.id, second.date + timedelta(days=1)),
                      (second.id, second.date - timedelta(days=7))):
         with pytest.raises(session_move.MoveRefused) as refused:
-            session_move.plan_move(plan, sid, day, catalog, today=second.date, anyway=True)
-        assert refused.value.warning == ""
+            session_move.plan_move(plan, sid, day, catalog, today=second.date, asked=True)
+        assert "Heads-up" not in str(refused.value)
 
 
 @pytest.mark.parametrize("days", [3, 4])
-def test_every_workout_to_every_day_goes_with_anyway_or_says_why_not(catalog, days):
+def test_every_workout_to_every_day_goes_there_or_says_why_not(catalog, days):
     """Any planned workout of week 2, to any day from today to the end of the week after,
-    with "Do it anyway": it lands there, nothing lost, nothing new but the rhythm of the
-    week; or the athlete reads why not (and is never offered "anyway" for it)."""
+    picked by the athlete: it lands there, nothing lost, nothing new but the rhythm of the
+    week; or the athlete reads why not."""
     plan = _plan(catalog, days)
     start = MONDAY + timedelta(days=7)
     ids = {s.id for s in plan.all_sessions()}
@@ -141,9 +141,8 @@ def test_every_workout_to_every_day_goes_with_anyway_or_says_why_not(catalog, da
             for day in (today + timedelta(days=k) for k in range(10)):
                 try:
                     move = session_move.plan_move(plan, s.id, day, catalog, today=today,
-                                                  anyway=True)
+                                                  asked=True)
                 except session_move.MoveRefused as exc:
-                    assert not exc.warning
                     assert not re.search(r"\d{4}-\d{2}-\d{2}", str(exc)), str(exc)
                     continue
                 after = _apply(plan, move, catalog, today)

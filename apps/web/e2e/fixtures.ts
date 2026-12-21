@@ -218,7 +218,7 @@ export async function workoutToday(page: Page): Promise<void> {
     .sort((a: { date: string }, b: { date: string }) => a.date.localeCompare(b.date))
   if (sessions[0].date === TODAY) return
   const res = await page.request.post(`${API_URL}/plans/${plan.id}/sessions/${sessions[0].id}/move`,
-    { data: { new_date: TODAY, anyway: true } })
+    { data: { new_date: TODAY } })
   expect(res.ok(), `moving the first workout to today: ${res.status()}`).toBeTruthy()
   await page.reload()
 }

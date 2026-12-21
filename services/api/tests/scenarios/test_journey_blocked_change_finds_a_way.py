@@ -304,10 +304,10 @@ def test_a_change_never_saved_is_forgotten_by_the_next_turn(scenario):
     assert user.pending_proposal is None
 
 
-def test_the_athlete_keeps_the_day_asked_for_anyway(scenario):
-    """Told tomorrow doesn't fit and offered another day, the athlete still wants tomorrow
-    ("garde demain quand même"): the move goes on their day, the save accepts exactly
-    what they were warned about, and nothing they read quotes the checks."""
+def test_the_athlete_keeps_the_day_they_named(scenario):
+    """The athlete names tomorrow, which strains the rhythm of the week ("garde demain
+    quand même"): the move goes on their day with a heads-up, the save accepts exactly
+    that, and nothing they read quotes the checks."""
     from app.coach import change_commit
     from app.coach.schemas import AdaptPreviewOut
 
@@ -318,7 +318,7 @@ def test_the_athlete_keeps_the_day_asked_for_anyway(scenario):
     tomorrow = clock.today() + timedelta(days=1)
     insist = "Non, garde demain quand même"
     with i18n.use("fr"):
-        out = s.coach_tool("propose_plan_change", {"anyway": True, "ops": [
+        out = s.coach_tool("propose_plan_change", {"as_asked": True, "ops": [
             {"action": "move", "session_id": today_id, "day": "tomorrow"}]},
             message=insist)
 
@@ -326,7 +326,7 @@ def test_the_athlete_keeps_the_day_asked_for_anyway(scenario):
     moves = {op["session_id"]: date.fromisoformat(op["new_date"]) for op in out["ops"]
              if op["op"] == "move_session"}
     assert moves[today_id] == tomorrow
-    assert out["accepted"] and "adjusted" not in out
+    assert out["accepted"] and out["heads_up"] and "adjusted" not in out
     seen = _athlete_sees(out)
     assert not ISO.search(seen) and not any(w in seen for w in CHECK_WORDS), seen
 
@@ -338,15 +338,15 @@ def test_the_athlete_keeps_the_day_asked_for_anyway(scenario):
     assert after[today_id] == tomorrow
 
 
-def test_anyway_never_overrides_more_than_one_move(scenario):
-    """`anyway` is for one move the athlete insists on; a change that isn't one move
-    gets the usual way round (plan_fix), nothing accepted."""
+def test_the_coachs_own_pick_of_a_day_gets_the_way_round(scenario):
+    """A day the coach picked itself (`as_asked` false) binds: plan_fix finds the way
+    round, nothing is accepted."""
     s: Scenario = scenario("steady_intermediate")
     s.declare_intake()
-    _, today_id, _ = today_then_day_after(s)
+    plan_id, today_id, after_id = today_then_day_after(s)
+    _done_ahead(s, plan_id, after_id, skip_next=True)
     with i18n.use("fr"):
-        out = s.coach_tool("propose_plan_change", {"anyway": True, "ops": [
-            {"action": "move", "session_id": today_id, "day": "tomorrow"},
-            {"action": "skip_session", "session_id": today_id}]},
+        out = s.coach_tool("propose_plan_change", {"ops": [
+            {"action": "move", "session_id": today_id, "day": "tomorrow"}]},
             message=ASKED)
-    assert not out.get("accepted")
+    assert not out.get("accepted") and not out.get("heads_up")

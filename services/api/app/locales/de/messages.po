@@ -2997,10 +2997,6 @@ msgid "If not, I can drop the {exercise} (saves about {minutes} min)."
 msgstr "Wenn nicht, kann ich {exercise} weglassen (spart etwa {minutes} Min.)."
 
 #: app/coach/session_move.py
-msgid "{day} doesn't work: it would mean {why}."
-msgstr "{day} geht nicht, denn das würde bedeuten: {why}."
-
-#: app/coach/session_move.py
 msgid "The {day} workout moves to {new_day}."
 msgstr "Das Workout vom {day} wird auf {new_day} verschoben."
 
@@ -3014,8 +3010,8 @@ msgid "Your plan just changed. Try again."
 msgstr "Dein Training hat sich gerade geändert. Versuch es noch mal."
 
 #: app/coach/session_move.py
-msgid "It would mean {why}."
-msgstr "Das würde bedeuten: {why}."
+msgid "{day} doesn't work: it would mean {why}."
+msgstr "{day} geht nicht, denn das würde bedeuten: {why}."
 
 #: app/coach/session_move.py
 msgid "The {day} workout is a little lighter."
@@ -3026,16 +3022,17 @@ msgid "That day is outside your current plan."
 msgstr "Dieser Tag liegt außerhalb deiner aktuellen Phase."
 
 #: app/coach/session_move.py
-msgid "{day} works."
-msgstr "{day} passt."
-
-#: app/coach/session_move.py
 msgid "You already have a workout on {day}."
 msgstr "Am {day} hast du schon ein Workout."
 
 #: app/coach/session_move.py
 msgid "One set fewer to recover from the day before"
 msgstr "Ein Satz weniger, damit du dich vom Vortag erholst"
+
+#: app/coach/session_move.py
+#: app/coach/tools.py
+msgid "Heads-up: this means {why}."
+msgstr "Gut zu wissen, das bedeutet: {why}."
 
 #: app/coach/setup_turn.py
 msgid "I couldn't match that to one of the answers, so pick the closest one."

@@ -17,7 +17,7 @@ test('a short night eases today\'s workout on its own, and the check-in knows th
   const first = sessionsOf(plan).find((s) => s.status === 'planned') as S
   if (first.date !== today()) {
     const moved = await page.request.post(`${API_URL}/plans/${plan.id}/sessions/${first.id}/move`,
-      { data: { new_date: today(), anyway: true } })
+      { data: { new_date: today() } })
     expect(moved.ok()).toBeTruthy()
   }
   await page.request.post(`${API_URL}/integrations/health_connect/connect`)

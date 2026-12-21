@@ -304,7 +304,7 @@ def set_status(
     return session  # type: ignore[return-value]
 
 
-def _move(c, plan_id: str, session_id: str, new_date, user_id: str, *, anyway: bool = False
+def _move(c, plan_id: str, session_id: str, new_date, user_id: str
           ) -> tuple[Plan, str, int | None]:
     """Put a workout on the day the athlete picked, the rest of the plan following
     (app/coach/session_move.py). Returns the stored plan, what else moved, and when other
@@ -324,15 +324,11 @@ def _move(c, plan_id: str, session_id: str, new_date, user_id: str, *, anyway: b
         return _move_mobility(c, plan_id, session_id, new_date, today), "", None
     try:
         move = session_move.plan_move(plan, session_id, new_date, c.catalog, today=today,
-                                      anyway=anyway)
+                                      asked=True)
     except LookupError as exc:
         raise HTTPException(404, "session not found") from exc
     except session_move.MoveRefused as exc:
-        # `warning` set: the athlete may still do it ("Do it anyway" sends `anyway`).
-        raise HTTPException(422, {
-            "reason": "move_refused", "message": str(exc), "warning": exc.warning,
-            "other_day": exc.other_day.isoformat() if exc.other_day else None,
-        }) from exc
+        raise HTTPException(422, {"reason": "move_refused", "message": str(exc)}) from exc
     if not move.diff.ops:
         return plan, "", None
     try:
@@ -351,7 +347,7 @@ def _move(c, plan_id: str, session_id: str, new_date, user_id: str, *, anyway: b
                                   "message": plan_fix.blocked_words(result.new_issues or [])})
     if len(move.diff.ops) < 2 and not move.accepted:
         return result.plan, move.note, None
-    # Other workouts moved too (or it went ahead past a warning): saved like a coach change, so one tap puts it all back.
+    # Other workouts moved too (or it went ahead with a heads-up): saved like a coach change, so one tap puts it all back.
     from app.coach import pending_proposal
 
     user = c.repo.get_user_model(user_id)
@@ -412,13 +408,13 @@ def move_session(
 ) -> MoveOut:
     """Put a workout on the day the athlete picked ("Do it today", "Move to another day").
     A planned workout on that day trades days with it; when the plan checks refuse the move
-    as it is, other workouts of those weeks move too and `note` says which. A day that
-    can't work is refused (422) with the reason and, when there is one, a day that does;
-    when only the rhythm of the week is in the way, `warning` says so and the same call
-    with `anyway` puts it there, the later workouts making up for it."""
+    as it is, other workouts of those weeks move too and `note` says which. When only the
+    rhythm of the week is in the way, it goes there anyway, the later workouts making up
+    for it, and `note` gives the heads-up. A day that can't be (past, done, outside the
+    plan) is refused (422) with the reason."""
     c = get_container()
     _load_owned_plan(c, plan_id, user_id)
-    plan, note, undo = _move(c, plan_id, session_id, req.new_date, user_id, anyway=req.anyway)
+    plan, note, undo = _move(c, plan_id, session_id, req.new_date, user_id)
     return MoveOut(plan=plan, note=note, undo_version=undo)
 
 

@@ -66,7 +66,7 @@ test('a workout missed in the last few days is offered for today, not left behin
   expect(sessionsOf(stored).find((s) => s.id === missed.id)?.date).toBe(today)
 })
 
-test('a day the plan warns about can still be picked: do it anyway, or the day that works', async ({ page }) => {
+test('a day that strains the week is still the athlete\'s pick: it moves, with a heads-up', async ({ page }) => {
   await onboard(page)
   const plan: PlanShape = (await (await page.request.get(`${API_URL}/plans`)).json())[0]
   const all = sessionsOf(plan)
@@ -86,13 +86,8 @@ test('a day the plan warns about can still be picked: do it anyway, or the day t
 
   await page.getByRole('button', { name: 'Do it today' }).click()
 
-  // A heads-up, not an error: why, then the athlete's call.
-  const sheet = page.getByRole('dialog', { name: 'Do it today?' })
-  await expect(sheet.getByTestId('move-warning')).toHaveText(/^It would mean training the same muscles two days in a row/)
-  await expect(sheet.getByRole('button', { name: / instead$/ })).toBeVisible()
-  await sheet.getByRole('button', { name: 'Do it today anyway' }).click()
-
-  await expect(page.getByText(/^Moved to today/)).toBeVisible()
+  // No question first: it moves, and the toast says what it strains.
+  await expect(page.getByText(/^Moved to today.*Heads-up: this means training the same muscles two days in a row/)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible()
   const stored: PlanShape = await (await page.request.get(`${API_URL}/plans/${plan.id}`)).json()
   expect(sessionsOf(stored).find((s) => s.id === next.id)?.date).toBe(today)

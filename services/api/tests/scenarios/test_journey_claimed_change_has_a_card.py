@@ -138,20 +138,6 @@ def test_a_reply_that_quotes_the_checks_is_rewritten():
         assert not reply_guard.quotes_checks(fine), fine
 
 
-def test_a_card_that_leaves_out_a_named_step_gets_one_more_round():
-    """Live run 2026-11-28 (PR 4): "…1 min russian twist, 30s pause, 1 min plank, 3 rounds"
-    came back as leg raises + twists, with the workout's 40 s plank left where it was. The
-    tool said so (`named_but_unchanged`); the model answered anyway. Now it gets one more
-    round before the athlete sees the card, and only one."""
-    said = "Done: the finisher is on Monday."
-    kw = {"has_card": True, "acted": set(), "card_applicable": True}
-    assert reply_guard.next_step(said, nudged=False, left_out=True, **kw) == "left_out_nudge"
-    assert reply_guard.next_step(said, nudged=True, left_out=True, **kw) == "accept"
-    assert reply_guard.next_step(said, nudged=False, left_out=False, **kw) == "accept"
-    nudge = reply_guard.left_out_nudge(["Plank: the athlete named it in this message."])
-    assert "Plank" in nudge and "propose_plan_change" in nudge
-
-
 def test_a_change_promised_for_now_needs_a_card_too():
     """Live eval sore_lower_back (2026-11-28): "I'll swap the hinge work out of Monday's
     session." with no card under it."""

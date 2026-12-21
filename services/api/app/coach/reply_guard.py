@@ -164,7 +164,7 @@ def claims_change(reply: str, acted: set[str] | frozenset[str] = frozenset()) ->
 
 
 def next_step(reply: str, *, has_card: bool, nudged: bool, acted: set[str],
-              card_applicable: bool = True, left_out: bool = False) -> str:
+              card_applicable: bool = True) -> str:
     """What to do with a prose reply that ends a tool-loop round:
 
     - "accept": send it (a card came with it, or it claims nothing);
@@ -173,8 +173,6 @@ def next_step(reply: str, *, has_card: bool, nudged: bool, acted: set[str],
     - "blocked_nudge" / "blocked_replace": the same for a reply that says "tap Apply" on a
       card that can't be applied (live run 2026-11-28, timed core finisher);
     - "apply_nudge": the reply asks them to tap Apply, but the change is saved with it;
-    - "left_out_nudge": the card leaves out a step the athlete named in this message
-      (`named_but_unchanged`): one more round to include it, then the card stands;
     - "checks_nudge" / "checks_replace": the reply quotes the plan checks or an ISO date."""
     if has_card and not card_applicable:
         # The card can't be applied, so the athlete won't see it: one more round to find a
@@ -183,8 +181,6 @@ def next_step(reply: str, *, has_card: bool, nudged: bool, acted: set[str],
         if not nudged:
             return "blocked_nudge"
         return "blocked_replace" if _APPLY.search(reply) or quotes_checks(reply) else "accept"
-    if has_card and card_applicable and left_out and not nudged:
-        return "left_out_nudge"
     if has_card and card_applicable and _APPLY.search(reply):
         # The change is saved with this reply: there is nothing to tap.
         return "checks_replace" if nudged else "apply_nudge"
@@ -258,13 +254,6 @@ def mentions_apply(reply: str) -> bool:
 def quotes_checks(reply: str) -> bool:
     """Whether a reply repeats the plan checks' words or an ISO date."""
     return bool(_CHECK_WORDS.search(reply))
-
-
-def left_out_nudge(lines: list[str]) -> str:
-    """The extra round for a card that leaves out a step the athlete named."""
-    return ("[app] Before this change is saved: it leaves out something they named "
-            "in this message. " + " ".join(lines) + " Call propose_plan_change again with "
-            "the whole change they described, then answer." + TO_ATHLETE)
 
 
 def blocked_reply(out: dict) -> str:

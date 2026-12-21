@@ -10,43 +10,14 @@ rather not do doesn't stay in a session the coach reshapes.
 
 from __future__ import annotations
 
-from datetime import date, timedelta
-
-import pytest
+from datetime import timedelta
 
 from app import clock
-from app.coach import day_check, plan_service
+from app.coach import plan_service
 from app.coach.orchestrator import _latest_plan
 from app.models import SINGLE_USER_ID
 
 from .harness import Scenario, lay_out_days
-
-TUESDAY = date(2026, 12, 1)
-
-
-@pytest.mark.parametrize(("message", "days"), [
-    ("I just want to push harder tomorrow on upper body", {TUESDAY + timedelta(days=1)}),
-    ("I'd like to extra upper body tomorrow", {TUESDAY + timedelta(days=1)}),
-    ("Make today's workout shorter", {TUESDAY}),
-    ("Can I train tonight instead?", {TUESDAY}),
-    ("More arms on Friday please", {date(2026, 12, 4)}),
-    ("Make Monday lighter", {date(2026, 12, 7)}),
-    ("next wednesday can be harder", {date(2026, 12, 9)}),
-    ("Plus de bras demain stp", {TUESDAY + timedelta(days=1)}),
-    ("Allège la séance d'aujourd'hui", {TUESDAY}),
-    ("vendredi prochain plus court", {date(2026, 12, 11)}),
-    ("the day after tomorrow, more legs", {TUESDAY + timedelta(days=2)}),
-    # A day in a sentence about the past isn't the day to change.
-    ("Monday was rough. Make the next one lighter", set()),
-    ("I skipped Wednesday, add some arms", set()),
-    ("More arms please", set()),
-    # A day they take back isn't the day to change.
-    ("Sorry, I meant Sunday, not tomorrow", {date(2026, 12, 6)}),
-    ("Do it on Friday instead of tomorrow", {date(2026, 12, 4)}),
-    ("Pas demain, vendredi", {date(2026, 12, 4)}),
-])
-def test_named_days_reads_the_day_the_athlete_points_at(message, days):
-    assert day_check.named_days(message, TUESDAY) == days
 
 
 def _tomorrow_and_later(s: Scenario) -> tuple[str, str]:
@@ -78,10 +49,15 @@ def _ctx(s: Scenario, message: str):
     )
 
 
+def _tomorrow() -> list[str]:
+    """`days` as the coach gives it for "tomorrow"."""
+    return [(clock.today() + timedelta(days=1)).isoformat()]
+
+
 def _more_sets(s: Scenario, session_id: str, skip: str | None = None) -> dict:
     session = next(x for x in s.sessions(s.plan(_latest_plan(
         s.container.repo, SINGLE_USER_ID).id)) if x["id"] == session_id)
-    return {"ops": [
+    return {"days": _tomorrow(), "ops": [
         {"action": "adjust", "session_id": session_id, "prescription_id": p["id"],
          "sets": p["sets"] + 1}
         for p in session["prescriptions"][:2] if p["display_name"] != skip
@@ -124,25 +100,12 @@ def test_a_named_day_change_spread_to_other_days_is_kept_to_that_day(scenario):
 
     s: Scenario = scenario("steady_intermediate")
     tomorrow, later = _tomorrow_and_later(s)
-    both = {"ops": _more_sets(s, tomorrow)["ops"] + _more_sets(s, later)["ops"]}
+    both = {"days": _tomorrow(),
+            "ops": _more_sets(s, tomorrow)["ops"] + _more_sets(s, later)["ops"]}
     out = tools.execute_tool("propose_plan_change", both, _ctx(s, "Make tomorrow harder"))
     assert out["ok"] and out["applicable"], out
     assert {op["session_id"] for op in out["ops"]} == {tomorrow}, out
     assert any("kept to" in d and "the day the athlete named" in d for d in out["dropped"])
-
-
-def test_a_yes_to_the_coachs_question_keeps_the_day_asked_about(scenario):
-    """"Tomorrow's workout feels long" ... "Yes, cut it down a bit": the yes names no day,
-    but the request is still about tomorrow."""
-    from app.coach import tools
-
-    s: Scenario = scenario("steady_intermediate")
-    tomorrow, later = _tomorrow_and_later(s)
-    both = {"ops": _more_sets(s, tomorrow)["ops"] + _more_sets(s, later)["ops"]}
-    ctx = _ctx(s, "Yes, cut it down a bit")
-    ctx.athlete_words = "Tomorrow's workout feels long Yes, cut it down a bit"
-    out = tools.execute_tool("propose_plan_change", both, ctx)
-    assert {op["session_id"] for op in out["ops"]} == {tomorrow}, out
 
 
 def test_a_named_day_change_for_every_week_is_taken_as_asked(scenario):
@@ -150,7 +113,8 @@ def test_a_named_day_change_for_every_week_is_taken_as_asked(scenario):
 
     s: Scenario = scenario("steady_intermediate")
     tomorrow, later = _tomorrow_and_later(s)
-    both = {"ops": _more_sets(s, tomorrow)["ops"] + _more_sets(s, later)["ops"]}
+    both = {"days": _tomorrow(), "every_week": True,
+            "ops": _more_sets(s, tomorrow)["ops"] + _more_sets(s, later)["ops"]}
     out = tools.execute_tool("propose_plan_change", both,
                              _ctx(s, "Make tomorrow harder, and every week from now on"))
     assert out["ok"] and out["applicable"], out
@@ -161,7 +125,7 @@ def test_a_change_without_a_named_day_is_not_checked(scenario):
 
     s: Scenario = scenario("steady_intermediate")
     _, later = _tomorrow_and_later(s)
-    out = tools.execute_tool("propose_plan_change", _more_sets(s, later),
+    out = tools.execute_tool("propose_plan_change", {**_more_sets(s, later), "days": []},
                              _ctx(s, "A bit more volume please"))
     assert out["ok"] and out["applicable"], out
 
@@ -195,9 +159,8 @@ def test_a_reshaped_session_does_not_keep_an_exercise_they_would_rather_skip(sce
     assert out["ok"] is False and out["disliked_kept"], out
     assert disliked in out["detail"]
 
-    # Asked for by name, it stays.
-    out = tools.execute_tool("propose_plan_change", _more_sets(s, tomorrow, skip=disliked),
-                             _ctx(s, f"Push harder tomorrow, more {disliked.lower()} too"))
+    # Proposed again (they asked for it), it stays.
+    out = tools.execute_tool("propose_plan_change", _more_sets(s, tomorrow, skip=disliked), ctx)
     assert out["ok"] and out["applicable"], out
 
 

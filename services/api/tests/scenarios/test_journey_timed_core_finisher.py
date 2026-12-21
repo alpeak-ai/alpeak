@@ -228,58 +228,6 @@ def test_timing_carries_over_and_can_be_retuned(scenario):
     assert o["new_prescriptions"][-1]["rep_low"] == 10
 
 
-ASK = ("Add a core finisher at the end of my next workout: 1 min leg raises, 30s pause, "
-       "1 min russian twist, 30s pause, 1 min plank, 3 rounds")
-
-
-def test_a_named_step_the_workout_already_has_moves_into_the_finisher(scenario):
-    """Live runs 2026-11-28: the coach added leg raises and twists only, because the
-    workout already had a 40 s plank, and kept doing so after the tool result and an extra
-    round told it. The athlete listed a 1 min plank in the finisher, so code moves the
-    workout's plank into it at the finisher's dose."""
-    s: Scenario = scenario("steady_intermediate")
-    s.connect_garmin()
-    s.declare_intake(session_minutes=90)
-    plan = s.build_plan()
-    today = clock.today().isoformat()
-    session = next(x for x in s.sessions(plan) if x["date"] >= today)
-    assert any(p["display_name"] == "Plank" for p in session["prescriptions"])
-
-    finisher = _finisher(session)
-    finisher["exercises"] = finisher["exercises"][:2]  # no plank
-    out = s.coach_tool("propose_plan_change", {"ops": [finisher]}, message=ASK)
-    assert out["ok"] and out["applicable"], out
-    assert "named_but_unchanged" not in out
-    (op,) = out["ops"]
-    new = op["new_prescriptions"]
-    assert [p["display_name"] for p in new[-3:]] == [n for n, _ in CIRCUIT]
-    assert [p["display_name"] for p in new].count("Plank") == 1
-    for p in new[-3:]:
-        assert (p["work_seconds"], p["sets"], p["superset_group"]) == (60, 3, "C")
-    assert [p["rest_after_seconds"] for p in new[-3:-1]] == [30, 30]
-    assert new[-1]["rest_seconds"] == 30 and new[-1]["rest_after_seconds"] is None
-    assert "moved Plank into it (3×60s)" in op["rationale"]
-
-    # Not named in this message: nothing is moved into the finisher.
-    out = s.coach_tool("propose_plan_change", {"ops": [finisher]},
-                       message="Add 1 min leg raises and 1 min russian twists, 3 rounds")
-    (op,) = out["ops"]
-    assert op["new_prescriptions"][-1]["display_name"] == "Russian Twist"
-    assert "moved" not in op["rationale"]
-
-
-def test_an_ordinary_add_is_not_second_guessed(scenario):
-    """Only a timed block is checked: "add curls after my bench" leaves bench alone."""
-    s: Scenario = scenario("steady_intermediate")
-    _, session = _setup(s)
-    named = session["prescriptions"][0]["display_name"]
-    out = s.coach_tool("propose_plan_change", {"ops": [{
-        "action": "add_exercise", "session_id": session["id"],
-        "exercises": [{"exercise": "Dumbbell Bicep Curl", "sets": 3}],
-    }]}, message=f"add some curls after the {named}")
-    assert out["ok"] and "named_but_unchanged" not in out, out
-
-
 @pytest.mark.parametrize("nth", [0, 1, 2, 3, 4])
 def test_a_finisher_fits_any_upcoming_workout(scenario, nth):
     """Live run 2026-11-28: a finisher on a week-2 workout came back not applicable

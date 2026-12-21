@@ -804,9 +804,12 @@ function Readiness({ onEased }: { onEased: (e: Eased) => void }) {
   }
 
   const any = SCALE_DEFS.some((s) => vals[s.key] != null)
+  // What saving can do, said once: a rough day makes today's workout lighter (readiness_ease).
+  const workoutToday = !!plan && allSessions(plan).some((s) => s.date === isoDay() && s.status === 'planned' && s.prescriptions.length > 0)
   return (
     <section className="card">
       <div className="card-head"><h3><Trans>How do you feel?</Trans></h3></div>
+      {workoutToday && <p className="muted small-note"><Trans>Feeling rough? Today's workout gets a little lighter.</Trans></p>}
       <div className="scales">
         {SCALES.map((s) => (
           <div className="scale" key={s.key}>
@@ -831,6 +834,7 @@ function Readiness({ onEased }: { onEased: (e: Eased) => void }) {
           </div>
         ))}
       </div>
+      {slept != null && <p className="muted small-note"><Trans>Sleep stars come from last night's tracked sleep. Yours to change.</Trans></p>}
       <div className="row-end">
         <button className="btn ghost" onClick={() => setOpen(false)}><Trans>Cancel</Trans></button>
         <button className="btn primary" disabled={!any || busy} onClick={() => void save()}>{busy ? t`Saving…` : t`Save`}</button>

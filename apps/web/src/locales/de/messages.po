@@ -2119,6 +2119,10 @@ msgstr "Mir geht’s gut"
 msgid "Feeling healthier: steady work that keeps you strong without wearing you out."
 msgstr "Gesünder fühlen: gleichmäßiges Training, das dich stark hält, ohne dich auszulaugen."
 
+#: src/components/Today.tsx
+msgid "Feeling rough? Today's workout gets a little lighter."
+msgstr "Nicht fit? Dann wird dein heutiges Workout etwas leichter."
+
 #: src/components/ProfileCards.tsx
 msgid "Female"
 msgstr "Weiblich"
@@ -4974,6 +4978,10 @@ msgstr "Schlaf"
 #: src/lib/integrations.ts
 msgid "Sleep & recovery"
 msgstr "Schlaf und Erholung"
+
+#: src/components/Today.tsx
+msgid "Sleep stars come from last night's tracked sleep. Yours to change."
+msgstr "Die Schlaf-Sterne kommen aus deiner erfassten Nacht. Du kannst sie ändern."
 
 #: src/components/Integrations.tsx
 msgid "Slept badly? Today's workout gets lighter. Long run the day before? So does your next leg workout."

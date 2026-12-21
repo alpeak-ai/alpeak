@@ -37,10 +37,13 @@ class UndoError(Exception):
 
 
 def commit(repo: Repository, catalog: ExerciseCatalog, user_id: str,
-           preview: AdaptPreviewOut) -> AdaptPreviewOut | None:
+           preview: AdaptPreviewOut, *, before: Plan | None = None
+           ) -> AdaptPreviewOut | None:
     """Save the change `preview` shows. Returns the preview marked applied (with the new
     plan version), or None when it could not be saved (it fails the checks on the plan
-    as it is now, or the plan is gone): nothing was written then."""
+    as it is now, or the plan is gone): nothing was written then. `before`: what Undo
+    puts back when the change began with saves of its own (the week writer saves the
+    athlete's notes and days first); else the plan as it is just before the ops."""
     try:
         diff = PlanDiff.model_validate(
             {"ops": preview.ops, "scope": preview.scope, "rationale": preview.rationale})
@@ -50,10 +53,12 @@ def commit(repo: Repository, catalog: ExerciseCatalog, user_id: str,
     if not diff.ops:
         return None
     expected = preview.expected_version
+    given = before
     for _ in range(2):
-        before = repo.get_plan(preview.plan_id)
-        if before is None or before.user_id != user_id:
+        now = repo.get_plan(preview.plan_id)
+        if now is None or now.user_id != user_id:
             return None
+        before = given or now
         try:
             result = plan_service.apply_diff_versioned(
                 repo, catalog, preview.plan_id, diff, expected_version=expected,
@@ -63,8 +68,10 @@ def commit(repo: Repository, catalog: ExerciseCatalog, user_id: str,
             return None
         if result.conflict:
             # Something else wrote the plan during the turn (a sync, a logged workout):
-            # the change is checked again on the plan as it is now.
+            # the change is checked again on the plan as it is now (Undo then puts back
+            # that plan: the older one would also undo what was written meanwhile).
             expected = None
+            given = None
             continue
         if not result.applied:
             logger.info("coach change fails the checks on the current plan: %s",

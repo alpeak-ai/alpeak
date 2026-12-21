@@ -105,6 +105,9 @@ class Written:
     reschedule: rescheduler.Reschedule
     summary: str
     ask_equipment: bool
+    #: The plan before anything was saved: what Undo puts back (the notes, days and kept
+    #: programme versions saved here are part of the change, not of the plan before it).
+    before: Plan
 
 
 #: Answers it gets: the first, then retries with the checks' words (live runs 2026-12-15:
@@ -187,6 +190,7 @@ def write(repo: Repository, catalog: ExerciseCatalog, gateway, plan: Plan, said:
     from app.coach import plan_service
 
     today = today or clock.today()
+    before = plan.model_copy(deep=True)
     add, drop = list(add or []), set(drop or ())
     gone = [e for e in plan.events if e.id in drop]
     if add or drop:
@@ -282,7 +286,7 @@ def write(repo: Repository, catalog: ExerciseCatalog, gateway, plan: Plan, said:
         rs.fits = True
     rs.note = rs.rationale = out.summary.strip()
     return Written(plan=saved, reschedule=rs, summary=out.summary.strip(),
-                   ask_equipment=out.ask_equipment)
+                   ask_equipment=out.ask_equipment, before=before)
 
 
 def _notes(plan: Plan, said: str, today: date, legacy: list[DayNote] | None = None

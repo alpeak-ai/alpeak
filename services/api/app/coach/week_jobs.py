@@ -123,8 +123,8 @@ def _write(c, job: Job) -> None:
             continue
         event_service.keep_weekly(c.repo, job.user_id, plan, w.plan, job.add, job.drop)
         preview = event_service.preview_out(w.plan, w.reschedule)
-        saved = change_commit.commit(c.repo, c.catalog, job.user_id, preview) \
-            if preview.ops else None
+        saved = change_commit.commit(c.repo, c.catalog, job.user_id, preview,
+                                     before=w.before) if preview.ops else None
         if preview.ops and saved is None:
             continue  # it no longer saves on the plan as it is now: written again
         if job.calendar and saved is None:

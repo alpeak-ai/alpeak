@@ -11,6 +11,7 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass, field
 from datetime import date
+from typing import TYPE_CHECKING
 
 from app import clock, i18n
 from app.coach import away, days, events, plan_service, rescheduler
@@ -27,6 +28,9 @@ from app.models import (
 )
 from app.models.common import utcnow
 from app.models.diff import DiffOp, DiffOpType, PlanDiff
+
+if TYPE_CHECKING:
+    from app.coach.week_writer import Written
 
 logger = logging.getLogger(__name__)
 
@@ -98,7 +102,7 @@ class GaveUp(Exception):
 def write_days(repo: Repository, catalog: ExerciseCatalog, gateway, turns, user_id: str,
                plan: Plan, said: str, *, through: date | None = None,
                today: date | None = None, add: list[PlannedEvent] | None = None,
-               drop: set[str] | None = None) -> tuple[Plan, rescheduler.Reschedule] | None:
+               drop: set[str] | None = None) -> Written | None:
     """The weeks written again by the week writer (app/coach/week_writer.py) with `said` as
     the newest note about their days: the plan with its notes and days saved, and the card
     (not applied yet). None when the writer isn't theirs or the model can't answer now
@@ -122,7 +126,7 @@ def write_days(repo: Repository, catalog: ExerciseCatalog, gateway, turns, user_
     except LLMNotConfiguredError:
         return None
     keep_weekly(repo, user_id, plan, w.plan, add, drop)
-    return w.plan, w.reschedule
+    return w
 
 
 def keep_weekly(repo: Repository, user_id: str, before: Plan, after: Plan,

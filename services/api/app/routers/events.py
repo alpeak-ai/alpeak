@@ -118,8 +118,8 @@ def event_options(plan_id: str, event_id: str, user_id: str = Depends(get_user_i
     event = next((e for e in plan.events if e.id == event_id), None)
     if event is None:
         raise HTTPException(404, "event not found")
-    if out := _write(user_id, plan, "", event.end_date or event.date):
-        return event_service.preview_out(*out)
+    if w := _write(user_id, plan, "", event.end_date or event.date):
+        return event_service.preview_out(w.plan, w.reschedule)
     plan, reschedule = event_service.options(c.repo, c.catalog, plan, event)
     return event_service.preview_out(plan, reschedule)
 
@@ -134,10 +134,10 @@ def event_fit(plan_id: str, event_id: str, user_id: str = Depends(get_user_id)
     event = next((e for e in plan.events if e.id == event_id), None)
     if event is None:
         raise HTTPException(404, "event not found")
-    if out := _write(user_id, plan, "", event.end_date or event.date):
-        preview = event_service.preview_out(*out)
-        return (change_commit.commit(c.repo, c.catalog, user_id, preview) or preview
-                ) if preview.ops else preview
+    if w := _write(user_id, plan, "", event.end_date or event.date):
+        preview = event_service.preview_out(w.plan, w.reschedule)
+        return (change_commit.commit(c.repo, c.catalog, user_id, preview, before=w.before)
+                or preview) if preview.ops else preview
     try:
         return event_service.fit_now(c.repo, c.catalog, user_id, plan, event)
     except PlanVersionConflict as e:

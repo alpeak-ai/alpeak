@@ -67,6 +67,8 @@ function beep(freq: number, ms: number, delay = 0) {
   } catch { /* no sound on this device */ }
 }
 
+/** Android's app needs the VIBRATE permission (AndroidManifest.xml) for this to reach the
+ *  phone; iPhone has no vibrate in web views. */
 function buzz(pattern: number | number[]) {
   try { navigator.vibrate?.(pattern) } catch { /* not supported */ }
 }
@@ -74,7 +76,8 @@ function buzz(pattern: number | number[]) {
 /** One of the last three seconds. */
 export function tick() {
   if (soundOn()) beep(TICK, 90)
-  buzz(40)
+  // Long enough to feel with the phone on a bench or in a pocket (40 ms barely registers).
+  buzz(80)
 }
 
 /** Time's up, start: the next set, or a timed set after its get-ready. */

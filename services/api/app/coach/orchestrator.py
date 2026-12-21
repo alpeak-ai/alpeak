@@ -1408,7 +1408,6 @@ class Orchestrator:
         total = UsageOut(feature=Feature.chat.value)
         preview: AdaptPreviewOut | None = None
         # The latest card's steps the athlete named but the change left as they were.
-        left_out: list[str] = []
         preview_out: dict | None = None
         logged: list[dict] = []
         event_out: dict | None = None
@@ -1486,7 +1485,6 @@ class Orchestrator:
                 step = reply_guard.next_step(
                     reply, has_card=preview is not None, nudged=nudged, acted=acted,
                     card_applicable=preview is None or preview.applicable,
-                    left_out=bool(left_out),
                 )
                 if (step == "accept" and gate is not None and not nudged
                         and preview is None and not acted
@@ -1506,13 +1504,6 @@ class Orchestrator:
                         msgs.append({"role": "user", "content": reply_guard.ASKED_NUDGE})
                         turn_status.clear_draft(user_id)
                         continue
-                if step == "left_out_nudge":
-                    logger.warning("chat card leaves out a named step; nudging")
-                    nudged = True
-                    msgs.append({"role": "user",
-                                 "content": reply_guard.left_out_nudge(left_out)})
-                    turn_status.clear_draft(user_id)
-                    continue
                 if step == "blocked_nudge":
                     logger.warning("chat reply says apply on a card that can't be applied")
                     nudged = True
@@ -1578,7 +1569,6 @@ class Orchestrator:
                         **{k: v for k, v in out.items() if k in AdaptPreviewOut.model_fields}
                     )
                     preview_out = out
-                    left_out = list(out.get("named_but_unchanged") or [])
                 if name == "plan_event" and out.get("ok"):
                     event_out = out
                 if name == "log_extra_workout" and out.get("ok"):
@@ -1666,7 +1656,7 @@ class Orchestrator:
             "trained elsewhere is recorded with its tool first; an injury they say is better is "
             "cleared (clear_limitation), one that still hurts stays protected. When a result "
             "comes back "
-            "with `dropped`, `new_issues` or `named_but_unchanged`, adjust and propose again.\n"
+            "with `dropped` or `new_issues`, adjust and propose again.\n"
             "4. Say only what is true. Numbers, dates, lengths and reasons come from the "
             "context and tool results (get_training_history, get_forecast, explain's "
             "`reasons`, a workout's min), never from a guess; never say a change was made, "

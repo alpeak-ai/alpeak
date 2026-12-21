@@ -24,7 +24,6 @@ from __future__ import annotations
 
 import json
 import logging
-import re
 from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Literal
@@ -254,7 +253,6 @@ def write(repo: Repository, catalog: ExerciseCatalog, gateway, plan: Plan, said:
             problems = "your answer couldn't be read as the JSON asked for"
             continue
         placed, wrong = _placed(out, pool, first, last, today)
-        wrong += _that_day_problems(out, said)
         written = _events(out, first, last, plan)
         ops = _ops(plan, pool, placed, written, catalog, ctx)
         # Checked against the weeks as written: its own days and sports, not the old ones.
@@ -562,38 +560,6 @@ def _each_day(out: WriterOut) -> list[tuple[date, WriterDay]]:
             by_day[d] = x
             d += timedelta(days=1)
     return sorted(by_day.items(), key=lambda r: r[0])
-
-
-#: "that Saturday", "ce samedi-là", "quel sabato": a weekday named after another day,
-#: which puts it in that day's week ("ce samedi" alone is this Saturday).
-_THAT_DAY = re.compile(r"\bthat\s+(?P<a>[a-z]+)|\bce\s+(?P<b>[a-z]+)-la\b|\bquel\s+(?P<c>[a-z]+)")
-
-
-def _that_day_problems(out: WriterOut, said: str) -> list[str]:
-    """The newest note's "that <weekday>" must land in the week of a day it follows (the
-    prompt's rule, checked in code: twice the model put "flying out that Saturday" a week
-    before the climbing day it followed). Only checked when the answer has other dated
-    days to anchor it."""
-    from app.coach.ad_hoc import _WEEKDAYS
-    from app.coach.day_check import _fold
-
-    words = [m.group("a") or m.group("b") or m.group("c")
-             for m in _THAT_DAY.finditer(_fold(said))]
-    wanted = {_WEEKDAYS[w] for w in words if w in _WEEKDAYS}
-    if not wanted:
-        return []
-    rows = _each_day(out)
-    problems: list[str] = []
-    for wd in sorted(wanted):
-        named = [d for d, _ in rows if d.weekday() == wd]
-        others = {d - timedelta(days=d.weekday()) for d, _ in rows if d.weekday() != wd}
-        if named and others and not any(d - timedelta(days=d.weekday()) in others
-                                        for d in named):
-            problems.append(
-                f"\"{_fold(said)[:80]}\": a weekday named after another day (\"that "
-                f"<day>\") is in the same Monday-to-Sunday week as the day it follows, "
-                f"not {named[0].isoformat()}")
-    return problems
 
 
 def _placed(out: WriterOut, pool: dict[str, Session], first: date, last: date, today: date

@@ -12,7 +12,6 @@ from app import i18n
 from app.coach import (
     ad_hoc,
     away,
-    day_check,
     output_guard,
     red_flags,
     reply_guard,
@@ -100,13 +99,6 @@ def test_setup_checks_read_italian():
 ])
 def test_days_said_in_italian(said, day):
     assert ad_hoc.resolve_day(said, TODAY) == day
-
-
-def test_the_day_an_italian_message_names():
-    assert day_check.named_days("Puoi rendere più leggero l’allenamento di venerdì?", TODAY) == {
-        date(2026, 12, 18)}
-    assert day_check.named_days("Lunedì ho saltato l’allenamento.", TODAY) == set()
-    assert day_check.named_days("Sposta a venerdì, non giovedì", TODAY) == {date(2026, 12, 18)}
 
 
 def test_away_equipment_words():

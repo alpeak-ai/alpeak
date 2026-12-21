@@ -162,6 +162,12 @@ class ProposePlanChangeArgs(BaseModel):
         "true only when you told the athlete why the day they asked for doesn't fit and "
         "they still want it ('keep Wednesday anyway'): one move lands on their day, later "
         "workouts make up for it"))
+    days: list[date] = Field(default_factory=list, description=(
+        "the days whose workouts the athlete asked to change, as YYYY-MM-DD (today, "
+        "tomorrow, a weekday they named, now or in their last messages); empty when they "
+        "named none"))
+    every_week: bool = Field(default=False, description=(
+        "true when they asked for it every week or from now on, not only on those days"))
 
 
 class ExplainArgs(BaseModel):
@@ -385,6 +391,10 @@ TOOLS: list[ToolSpec] = [
         # Field descriptions carry the details (set_exercises lists, timed work, circuits,
         # apply_to, day): each rule is said once, since every call sends all of it.
         "Propose a change to the plan; you decide what the sessions should contain. "
+        "Only what the athlete asked for: when they ask for a change without saying what, "
+        "or for an extra workout without a day, ask in one short line first. When they "
+        "list the steps of a block, put each in with the dose they gave, even one the "
+        "workout already has elsewhere. "
         "Actions: set_exercises reshapes one session (use it for any change of emphasis: "
         "\"more arms\", \"shorter\", \"no machines\", \"heavier\"); add_exercise; adjust; "
         "remove; swap (swap_to = catalog name); ease / harder (RIR by one); skip_session; "
@@ -532,7 +542,6 @@ class ToolContext:
     health_concern: str | None = None
     # The once-per-turn checks on a proposed edit (app/coach/day_check.py) already spoke.
     day_checked: bool = False
-    extra_day_asked: bool = False
     dislikes_checked: bool = False
     # plan_event saved days this turn: the week is already fitted around them in one pass.
     days_fitted: bool = False
@@ -676,48 +685,6 @@ def take_open_questions(repo: Repository, user_id: str) -> frozenset[str]:
         user.awaiting_confirmation = {}
         repo.save_user_model(user)
     return keys
-
-
-# Words a bare "change my plan" is made of, in English, French, German and Italian. A message made only of
-# these asks for a change without saying which one; any other word (a day, an exercise,
-# "shorter", "more arms", "variety") says what they want.
-_BARE_WORDS = """
-can could would will you please pls plz i i'd id i'm im want wanna like to need change changes
-changed modify update adjust switch tweak redo rework rethink mix shake up my the a an
-this that it its plan plans program programme routine workouts workout training schedule
-something things stuff bit little some different new else hey hi hello coach let's lets
-us me give make do just again around now maybe kind of for so ok okay
-changer change changez modifie modifier modifiez mets ajuste ajuster refais revois mon ma
-mes le la les plan programme entraînement entraînements entrainement entrainements séance
-séances seance seances peux pouvez pourrais pourriez tu vous s'il te plaît plait stp svp
-je j'aimerais j'voudrais voudrais veux aimerais un une peu quelque chose autre différent
-différente nouveau nouvelle bonjour salut coach
-ändern ändere änderst anpassen pass passe an umbauen bau baue um mach mache neu
-kannst du könntest bitte ich möchte würde will gern gerne mein meine meinen den die das dem
-ein eine einen plan trainingsplan training workout workouts etwas was anderes andere
-anders neues neuer hallo hi hey servus mal ein bisschen bisschen
-cambia cambiare cambiami modifica modificare modificami aggiorna rifai rivedi sistema
-il lo la i gli le mio mia miei mie programma piano allenamento allenamenti scheda
-puoi potresti per favore perfavore vorrei voglio mi ti qualcosa altro diverso diversa
-nuovo nuova un una po' po ciao ehi coach
-"""
-_BARE_CHANGE = frozenset(_BARE_WORDS.split())
-_CHANGE_LIST = """
-change changes changed modify update adjust switch tweak redo rework rethink
-different changer modifie modifier modifiez ajuste ajuster refais revois différent différente
-ändern ändere änderst anpassen umbauen anders anderes andere
-cambia cambiare cambiami modifica modificare modificami rifai rivedi diverso diversa
-"""
-_CHANGE_WORDS = frozenset(_CHANGE_LIST.split())
-
-
-def says_nothing_to_change(message: str | None) -> bool:
-    """The message asks for a plan change and says nothing about what ("Change my plan",
-    "can you update my workouts?", "change mon programme stp")."""
-    words = re.findall(r"[\w'’]+", (message or "").lower().replace("’", "'"))
-    if not words or len(words) > 12:
-        return False
-    return any(w in _CHANGE_WORDS for w in words) and all(w in _BARE_CHANGE for w in words)
 
 
 def _ask_first(ctx: ToolContext, key: str) -> None:
@@ -1123,24 +1090,6 @@ def _repair_ids(ops: list, plan: Plan) -> None:
                 spec.prescription_id = fix(spec.prescription_id, prescs)
 
 
-def _extra_without_a_day(args: dict, ctx: ToolContext) -> str | None:
-    """Once per turn: an extra workout when neither the athlete nor the coach's last
-    message named a day. The athlete decides when they train, so the coach asks."""
-    from app.coach import day_check
-
-    ops = args.get("ops") if isinstance(args, dict) else None
-    if ctx.extra_day_asked or not ctx.message or not isinstance(ops, list) or not any(
-            isinstance(op, dict) and op.get("action") == "add_session" for op in ops):
-        return None
-    words = f"{ctx.message} {ctx.athlete_words} {ctx.coach_words}"
-    if day_check.named_days(words, clock.today()) or day_check.names_a_weekday(words):
-        return None
-    ctx.extra_day_asked = True
-    return ("not proposed: the athlete didn't say which day the extra workout goes on. "
-            "Ask them in one short line which day suits them (you may suggest one), and "
-            "propose it once they say.")
-
-
 def _asked_for_unbalanced(result: adaptation.DiffResult, ctx: ToolContext) -> list:
     """The `pattern_gap` issues a refused change has only because of an exercise the
     athlete named in this message (their choice), when nothing else refused it."""
@@ -1168,16 +1117,6 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
         return {"ok": False, "detail": "no active plan yet"}
     from app.coach import session_edit
 
-    if says_nothing_to_change(ctx.message):
-        # "Change my plan" names no change: a card built from it is a guess at what they
-        # want (coach eval change_my_plan: a full rework, with exercises they never do).
-        return {"ok": False, "needs_detail": True, "detail": (
-            "not proposed: the athlete asked for a change without saying what. Ask them in "
-            "one short line what they'd like different (for example the exercises, the "
-            "days, how long or how hard the workouts are) and propose nothing until they "
-            "say. Don't guess and don't list a new plan.")}
-    if (note := _extra_without_a_day(args, ctx)) is not None:
-        return {"ok": False, "needs_detail": True, "detail": note}
     if ctx.days_fitted:
         # The weeks are being written from this message (app/coach/week_jobs.py): an edit
         # on top would be undone by them.
@@ -1235,15 +1174,14 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
         diff.rationale = card_words.reason(output_guard.clean(parsed.rationale))
     for op in diff.ops:
         op.rationale = output_guard.clean(op.rationale)
-    _fold_named_into_block(base, diff, ctx.message, ctx.catalog,
-                           user.goals[0] if user.goals else None)
     from app.coach import day_check
 
-    if ctx.message and (kept := day_check.keep_to_named(
-            ctx.message, diff, base, context or {}, earlier=ctx.athlete_words)) is not None:
+    named = {d for d in parsed.days if d >= clock.today()}
+    if (kept := day_check.keep_to_named(diff, base, named, every_week=parsed.every_week)
+            ) is not None:
         notes.append(kept)
     if (told := _edit_checks(ctx, diff, base, context or {}, user, inputs,
-                             injuries)) is not None:
+                             injuries, named)) is not None:
         return told
     diff.ops = _without_moves_in_place(diff.ops, base, notes)
     # Apply to a copy + full validator run — the single verdict (DESIGN §4). NOT persisted.
@@ -1368,11 +1306,6 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
             "If nothing fits, say plainly why (`blocked_why` says it in their language) and "
             "offer two concrete options. Never quote the checks, their numbers or ISO dates."
         )
-    if diff.ops and (left := _named_but_untouched(base, diff, ctx.message)):
-        # The athlete named it in this message, and the change leaves it as it was
-        # (live 2026-11-28: "…1 min plank" came back without the plank, because the
-        # workout already had a 40 s one). For the model to check, not the athlete.
-        out["named_but_unchanged"] = left
     if diff.ops and result.applied:
         pending_proposal.remember(user, out)
         ctx.repo.save_user_model(user)
@@ -1440,22 +1373,21 @@ def _without_moves_in_place(ops: list, base: Plan, notes: list[str]) -> list:
 
 
 def _edit_checks(ctx: ToolContext, diff, base: Plan, context: dict, user, inputs,
-                 injuries: tuple[str, ...]) -> dict | None:
+                 injuries: tuple[str, ...], named: set) -> dict | None:
     """Once per turn each: an edit to another day than the one the athlete named, or one
     that keeps an exercise they'd rather not do, goes back to the model to propose again
     (app/coach/day_check.py). Nothing is shown to the athlete."""
     from app.coach import day_check
 
-    if not ctx.message or not diff.ops:
+    if not diff.ops:
         return None
     if not ctx.day_checked and (
-            note := day_check.wrong_day(ctx.message, diff, base, context,
-                                        earlier=ctx.athlete_words)) is not None:
+            note := day_check.wrong_day(diff, base, context, named)) is not None:
         ctx.day_checked = True
         return {"ok": False, "wrong_day": True, "detail": note}
     if not ctx.dislikes_checked:
         screen = session_edit.Screen.for_user(user, injuries=injuries, inputs=inputs)
-        note = day_check.disliked_kept(ctx.message, diff, screen.constraints.avoid_names,
+        note = day_check.disliked_kept(diff, screen.constraints.avoid_names,
                                        list(user.preferred_exercises or []))
         if note is not None:
             ctx.dislikes_checked = True
@@ -1482,117 +1414,6 @@ def _adds_load(op) -> bool:
     if op.op == DiffOpType.adjust_intensity:
         return (op.intensity_delta or 0) < 0
     return op.op == DiffOpType.swap_exercise
-
-
-def _dose(p) -> str:
-    """"3×40s" or "3×8-12": what the athlete would see for a prescription."""
-    if p.work_seconds:
-        return f"{p.sets}×{p.work_seconds}s"
-    reps = (f"{p.rep_low}-{p.rep_high}" if p.rep_low and p.rep_high and p.rep_low != p.rep_high
-            else str(p.rep_low or p.rep_high or ""))
-    return f"{p.sets}×{reps}".rstrip("×")
-
-
-def _fold_named_into_block(plan: Plan, diff, message: str, catalog: ExerciseCatalog,
-                           goal: str | None) -> None:
-    """A timed step the athlete listed in their circuit that the workout already has
-    elsewhere moves into the circuit, at the circuit's dose (live runs 2026-11-28: "…1 min
-    plank, 3 rounds" twice came back with the workout's 40 s plank left where it was, even
-    after the model was told). Only when every new step shares one dose, so the
-    athlete's dose for it is known, and only for timed work."""
-    from app.coach import rest, session_edit
-    from app.models import DiffOpType
-
-    said = session_edit._ref_words(message or "")
-    if not said:
-        return
-    sessions = {s.id: s for s in plan.all_sessions()}
-    for op in diff.ops:
-        session = sessions.get(op.session_id or "")
-        if op.op != DiffOpType.set_exercises or session is None or not op.new_prescriptions:
-            continue
-        old = {p.id for p in session.prescriptions}
-        added = [p for p in op.new_prescriptions if p.id not in old]
-        timed = [p for p in added if p.work_seconds and p.superset_group]
-        letters = {p.superset_group for p in timed}
-        if len(timed) < 2 or len(letters) != 1:
-            continue
-        doses = {(p.work_seconds, p.sets) for p in timed}
-        if len(doses) != 1:
-            continue
-        (work, sets), (letter,) = next(iter(doses)), letters
-        names = {p.display_name.lower() for p in added}
-        moved: list[str] = []
-        ps = list(op.new_prescriptions)
-        for p in session.prescriptions:
-            words = session_edit._ref_words(p.display_name)
-            now = next((x for x in ps if x.id == p.id), None)
-            if (now is None or not p.work_seconds or not words or not words <= said
-                    or p.display_name.lower() in names or now.superset_group == letter
-                    or now.work_seconds != p.work_seconds or now.sets != p.sets):
-                continue
-            ps.remove(now)
-            last = max(i for i, x in enumerate(ps) if x.superset_group == letter)
-            ps.insert(last + 1, now.model_copy(update={
-                "superset_group": letter, "work_seconds": work, "sets": sets,
-                "rest_override_seconds": timed[-1].rest_override_seconds,
-            }))
-            moved.append(p.display_name)
-        if not moved:
-            continue
-        reshaped = session.model_copy(update={"prescriptions": ps})
-        rest.assign_rests(reshaped, catalog, goal)
-        op.new_prescriptions = reshaped.prescriptions
-        note = f"moved {', '.join(moved)} into it ({sets}×{work}s)"
-        op.rationale = f"{op.rationale}; {note}" if op.rationale else note
-
-
-def _named_but_untouched(plan: Plan, diff, message: str) -> list[str]:
-    """Exercises the athlete named in `message` that sit in a workout this change adds a
-    timed block to, and that the change leaves as they were. Each line says where it
-    stays, so the model can include it when the ask was for it to be part of the change."""
-    from app.coach import session_edit
-    from app.models import DiffOpType
-
-    said = session_edit._ref_words(message or "")
-    if not said:
-        return []
-    sessions = {s.id: s for s in plan.all_sessions()}
-    out: list[str] = []
-    for op in diff.ops:
-        # Only a timed block (a finisher, a circuit): the ask lists its steps, and one
-        # already in the workout is easy to leave out. Other adds rarely re-list.
-        if op.op != DiffOpType.set_exercises or not any(
-                p.work_seconds for p in op.new_prescriptions or []):
-            continue
-        session = sessions.get(op.session_id or "")
-        if session is None:
-            continue
-        old = {p.id: p for p in session.prescriptions}
-        after = {p.id: p for p in op.new_prescriptions or []}
-        added = [p for p in op.new_prescriptions or [] if p.id not in old]
-        if not any(p.work_seconds for p in added):
-            continue  # no new timed block: an edit of what was there
-        block = {p.superset_group for p in added if p.work_seconds and p.superset_group}
-        added_names = {p.display_name.lower() for p in added}
-        for p in session.prescriptions:
-            words = session_edit._ref_words(p.display_name)
-            if not words or not words <= said or p.display_name.lower() in added_names:
-                continue
-            now = after.get(p.id)
-            if now is None or (
-                    (now.superset_group and now.superset_group in block)
-                    or _dose(now) != _dose(p)):
-                continue  # taken out, moved into the block or re-dosed: addressed
-            dose = _dose(p)
-            line = (f"{p.display_name}: the athlete named it in this message, and it stays "
-                    f"as it was ({dose}"
-                    + (f", in superset {p.superset_group}" if p.superset_group else "")
-                    + "). If they asked for it as part of this change, add it with the "
-                    "dose they gave.")
-            if line not in out:
-                out.append(line)
-    return out
 
 
 def _state_advisories(diff, plan: Plan, catalog: ExerciseCatalog,

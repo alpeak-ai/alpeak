@@ -24,6 +24,7 @@ import { muscleName } from '../lib/muscles'
 import { errMsg } from '../lib/sessionOps'
 import { syncFailureReason } from '../lib/integrations'
 import { LogSheet, SessionMenu, alreadyDone, WorkoutSheet, canDoToday, needsWeight, useMoveWorkout } from './SessionSheets'
+import { useAsks } from '../lib/asks'
 import { savedWorkout } from './LiveWorkout'
 import { KnownWeightsSheet } from './KnownWeights'
 import { Icon } from './ui/Icon'
@@ -293,6 +294,7 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, count
   const isToday = s === today
   const done = s.status === 'done'
   const weekday = fmtDay(s.date, { weekday: 'long' })
+  const asks = useAsks()
   const rel = relDay(s.date)
   const tomorrow = s.date === addDays(isoDay(), 1)
   const label = !done && savedWorkout(s.id) ? t({ context: 'workout started, not finished', message: 'In progress' })
@@ -362,7 +364,7 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, count
             <button className="btn secondary" onClick={() => onOpen(s)}><Trans>Details</Trans></button>
             {/* Done with nothing said about how it felt (the watch recorded it, or "done as
                 prescribed"): asked here, in the same review as a log after the fact. */}
-            {isToday && (done && !s.prescriptions.some((p) => p.actuals.some((x) => x.rpe != null || x.skipped_sets))
+            {isToday && (done && asks && !s.prescriptions.some((p) => p.actuals.some((x) => x.rpe != null || x.skipped_sets))
               ? <button className="btn primary" onClick={() => onLog(s)}>{t({ context: 'workout card button', message: 'How did it feel?' })}</button>
               : <button className="btn secondary" onClick={() => onLog(s)}>{t({ context: 'workout card button', message: 'Edit log' })}</button>)}
             {!isToday && (canDoToday(s, offline) || (s === pickUp && !offline)) && (

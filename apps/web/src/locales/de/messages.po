@@ -4437,6 +4437,10 @@ msgstr "Ich formuliere meine Antwort"
 msgid "quads"
 msgstr "Quadrizeps"
 
+#: src/components/WorkoutRows.tsx
+msgid "Questions after sets"
+msgstr ""
+
 #: src/components/You.tsx
 msgid "Questions and morning notes from your coach"
 msgstr "Fragen und Morgen-Erinnerungen von deinem Coach"
@@ -6474,7 +6478,7 @@ msgstr "Workout an {to} gesendet"
 msgid "Workout skipped"
 msgstr "Workout übersprungen"
 
-#: src/components/SoundsRow.tsx
+#: src/components/WorkoutRows.tsx
 msgid "Workout sounds"
 msgstr "Workout-Töne"
 

@@ -513,7 +513,7 @@ msgstr "Compte de {name} supprimé"
 
 #: src/components/LiveWorkout.tsx
 msgid "{nDone} of {total} sets done"
-msgstr "{nDone} séries sur {total} faites"
+msgstr "Séries faites : {nDone} sur {total}"
 
 #: src/components/You.tsx
 msgid "{newer} is ready, reopen Alpeak to get it"
@@ -4436,6 +4436,10 @@ msgstr "Préparation de ta réponse"
 msgid "quads"
 msgstr "quadriceps"
 
+#: src/components/WorkoutRows.tsx
+msgid "Questions after sets"
+msgstr "Questions après les séries"
+
 #: src/components/You.tsx
 msgid "Questions and morning notes from your coach"
 msgstr "Questions et rappels du matin de ton coach"
@@ -6473,7 +6477,7 @@ msgstr "Séance envoyée vers {to}"
 msgid "Workout skipped"
 msgstr "Séance sautée"
 
-#: src/components/SoundsRow.tsx
+#: src/components/WorkoutRows.tsx
 msgid "Workout sounds"
 msgstr "Sons pendant la séance"
 

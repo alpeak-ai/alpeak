@@ -70,6 +70,8 @@ export interface LiveCtx {
   lighterSets: Record<string, LighterSet[]>
   /** Nothing known about this lift: the weight filled in is the coach's first guess. */
   isGuess: (x: Prescription) => boolean
+  /** Asks how a weight or an exercise felt (a setting). */
+  asks: boolean
   now: number
 }
 
@@ -189,7 +191,7 @@ function done(s: LiveState, c: LiveCtx, at?: number, seconds?: number): LiveStat
   const secs = planned + extra
   out = { ...out, step: to }
   const lastOfExercise = sets[p.id].every(closed)
-  const asks = lastOfExercise || (cur.set === 0 && c.isGuess(p) && !s.weight[p.id] && sets[p.id].some((r) => !closed(r)))
+  const asks = c.asks && (lastOfExercise || (cur.set === 0 && c.isGuess(p) && !s.weight[p.id] && sets[p.id].some((r) => !closed(r))))
   if (secs > 0 || asks) return { ...out, after: cur, rest: { until: (at ?? c.now) + secs * 1000, total: Math.max(1, secs), ...(extra ? { added: extra, short } : {}) } }
   // No rest (the next exercise of a circuit): a timed one starts after a get-ready.
   return startWork(out, c, nextStep, true)

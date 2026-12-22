@@ -124,6 +124,8 @@ function subject(s: LiveState, c: Omit<LiveCtx, 'now'>): string {
 export function playPresses(s: LiveState, c: Omit<LiveCtx, 'now'>, presses: WatchPress[], now: number): LiveState {
   for (const x of presses) {
     if (!FROM_WATCH.has(x.a)) continue
+    // Made in an earlier go at the same workout, thrown away since (its times are whole seconds).
+    if ((x.t + 1) * 1000 < s.startedAt) continue
     const here = subject(s, c)
     // Done names its set: the rest or the lighter sets before it may still be on here.
     if (!ANYWHERE.has(x.a) && x.on !== here && !(x.a === 'done' && here.startsWith(`${x.on}:`))) continue
@@ -159,8 +161,8 @@ export function watchView(s: LiveState, c: Omit<LiveCtx, 'now'>, w: string, weig
   if (s.rest) {
     const just = s.after ? c.list.find((x) => x.id === s.after?.pid) : undefined
     const justRows = just ? s.sets[just.id] ?? [] : []
-    const askFit = !!just && s.after?.set === 0 && c.isGuess(just) && !s.weight[just.id] && justRows.some((r) => !closed(r))
-    const askFeel = !!just && justRows.every(closed) && justRows.some((r) => r.done) && !s.feel[just.id]
+    const askFit = c.asks && !!just && s.after?.set === 0 && c.isGuess(just) && !s.weight[just.id] && justRows.some((r) => !closed(r))
+    const askFeel = c.asks && !!just && justRows.every(closed) && justRows.some((r) => r.done) && !s.feel[just.id]
     const ask = askFit && just
       ? { q: t`How was that weight?`, opts: [t`Too light`, t`Right`, t`Too heavy`], act: 'fit' as const, args: ['light', 'right', 'heavy'].map((f) => [just.id, f]),
           kg: num(row.kg) != null ? [1, 0, -1].map((by) => Math.max(0, num(row.kg)! + by * fitStep(just, num(justRows[0].kg) ?? 0))) : undefined,
@@ -285,6 +287,7 @@ function howToMessage(ex: string, m: Movement, tip: ExerciseHowTo | null) {
 export interface WatchWorkout {
   view: WatchView
   title: string
+  asks: boolean
   /** On the phone's screen (else a watch goes on with it alone). */
   open: boolean
   /** The screens to come. */
@@ -328,8 +331,8 @@ export function useWatchLink(workout: WatchWorkout) {
     let from = ''
     const sentFigs = new Set<string>()
     const send = () => {
-      const { view, ahead, figures, tips } = latest.current
-      const now = JSON.stringify(view)
+      const { view, asks, ahead, figures, tips } = latest.current
+      const now = JSON.stringify([view, asks])
       if (!live || busy || running || (!owed && now === shown)) return
       const id = idOf(view)
       if (!owed && due && id === due.to && Date.now() >= due.end) return
@@ -392,7 +395,7 @@ export function useWatchLink(workout: WatchWorkout) {
     }
   }, [])
 
-  useEffect(() => { push.current?.() }, [workout.view])
+  useEffect(() => { push.current?.() }, [workout.view, workout.asks])
 }
 
 /** With no workout in progress here: a watch that asks is told so, with today's workout, which

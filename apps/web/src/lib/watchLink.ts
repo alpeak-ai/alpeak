@@ -27,7 +27,10 @@ import { apply, closed, HARD_SET_REST, lighterNow, num, position, repsText, type
  *  a locked phone's timers stop.
  *
  *  With the whole workout on it, the watch runs alone when the phone is closed or away. Each
- *  press says which set it was for and when, so the phone plays them all when it is back. */
+ *  press says which set it was for and when, so the phone plays them all when it is back.
+ *
+ *  The coming workouts are on the watch before they start (`useWatchIdle`), so it can also
+ *  start one alone: the phone picks it up from the watch's presses, whenever they come. */
 
 interface WatchLinkPlugin {
   /** The workout starts: open the watch app (`open`), and keep the link alive while the phone is locked. */
@@ -90,10 +93,11 @@ export interface WatchView {
 /** One press from the watch: an action by name, what it was made on and when (seconds since
  *  epoch). Their numbers only go up. */
 type WatchPress = { id: number; on: string; t: number; a: LiveAction; args?: unknown[] }
-/** From the watch: its app opened; it's ready for more of what it lacks (the answer to both
- *  names their number in `re`); start today's workout (idle only); or the presses not answered yet, oldest first, on the
- *  workout `w`. */
-type FromWatch = { k: 'hello' | 'more' | 'start'; id: number } | { k: 'a'; w: string; p: WatchPress[] }
+/** From the watch: its app opened; it's ready for more of what it lacks (`want`: that part of
+ *  the coming workouts); or the presses not answered yet, oldest first (none yet: it just
+ *  started), on the workout `w` begun at `t0`. The answer names their number in `re`. */
+type FromWatch = { k: 'hello' | 'more'; id: number; want?: string } | WatchPresses
+type WatchPresses = { k: 'a'; id: number; w: string; t0: number; p: WatchPress[] }
 
 const FROM_WATCH = new Set<LiveAction>(['done', 'skip', 'leaveRest', 'nextWarm', 'doneLighter', 'skipLighter', 'startTimed',
   'finish', 'edit', 'editSet', 'fit', 'feel', 'skipReason'])
@@ -124,8 +128,6 @@ function subject(s: LiveState, c: Omit<LiveCtx, 'now'>): string {
 export function playPresses(s: LiveState, c: Omit<LiveCtx, 'now'>, presses: WatchPress[], now: number): LiveState {
   for (const x of presses) {
     if (!FROM_WATCH.has(x.a)) continue
-    // Made in an earlier go at the same workout, thrown away since (its times are whole seconds).
-    if ((x.t + 1) * 1000 < s.startedAt) continue
     const here = subject(s, c)
     // Done names its set: the rest or the lighter sets before it may still be on here.
     if (!ANYWHERE.has(x.a) && x.on !== here && !(x.a === 'done' && here.startsWith(`${x.on}:`))) continue
@@ -241,6 +243,19 @@ export function screensAhead(s: LiveState, c: Omit<LiveCtx, 'now'>, weightStepOf
 type PathMessage = { after: string; tail: boolean; items: Record<string, unknown>[] }
 const PATH_ITEMS = 12
 
+/** Screens as written in a message: each as what changed since the last one of its kind
+ *  (`x`: what it lacks). */
+function written(screens: NextScreen[]) {
+  const last: Record<string, Record<string, unknown>> = {}
+  return screens.map((v) => {
+    const all = JSON.parse(JSON.stringify(v)) as Record<string, unknown>
+    const was = last[v.scr] ?? {}
+    last[v.scr] = all
+    const gone = Object.keys(was).filter((k) => !(k in all))
+    return { ...Object.fromEntries(Object.entries(all).filter(([k, x]) => k === 'scr' || JSON.stringify(x) !== JSON.stringify(was[k]))), ...(gone.length ? { x: gone } : {}) }
+  })
+}
+
 /** The next piece of `want` that differs from what the watch has, and what it has then. */
 export function pathPiece(current: string, want: NextScreen[], has: NextScreen[]): { message: PathMessage; has: NextScreen[] } | null {
   const same = (i: number) => !!want[i] && !!has[i] && JSON.stringify(want[i]) === JSON.stringify(has[i])
@@ -250,15 +265,7 @@ export function pathPiece(current: string, want: NextScreen[], has: NextScreen[]
   const tail = has.length === want.length
   let end = Math.min(want.length, i + PATH_ITEMS)
   if (tail) while (end > i + 1 && same(end - 1)) end--
-  // Each screen is written as what changed since the last one of its kind (`x`: what it lacks).
-  const last: Record<string, Record<string, unknown>> = {}
-  const items = want.slice(i, end).map((v) => {
-    const all = JSON.parse(JSON.stringify(v)) as Record<string, unknown>
-    const was = last[v.scr] ?? {}
-    last[v.scr] = all
-    const gone = Object.keys(was).filter((k) => !(k in all))
-    return { ...Object.fromEntries(Object.entries(all).filter(([k, x]) => k === 'scr' || JSON.stringify(x) !== JSON.stringify(was[k]))), ...(gone.length ? { x: gone } : {}) }
-  })
+  const items = written(want.slice(i, end))
   return { message: { after: i ? idOf(want[i - 1]) : current, tail, items }, has: [...want.slice(0, end), ...(tail ? has.slice(end) : [])] }
 }
 
@@ -292,8 +299,9 @@ export interface WatchWorkout {
   open: boolean
   /** The screens to come. */
   ahead: () => NextScreen[]
-  /** Runs presses from the watch, and remembers the last one (`got`) with the workout. */
-  play: (presses: WatchPress[], got: number) => void
+  /** Runs presses from the watch, on a workout it `began` then, and remembers the last one
+   *  (`got`) with the workout. */
+  play: (presses: WatchPress[], got: number | undefined, began: number) => void
   /** The last press run before this screen opened, if any. */
   got?: number
   /** This person's watch says nothing: its app isn't open. */
@@ -333,7 +341,7 @@ export function useWatchLink(workout: WatchWorkout) {
     const send = () => {
       const { view, asks, ahead, figures, tips } = latest.current
       const now = JSON.stringify([view, asks])
-      if (!live || busy || running || (!owed && now === shown)) return
+      if (!live || busy || running || (!owed && now === shown) || elsewhere()) return
       const id = idOf(view)
       if (!owed && due && id === due.to && Date.now() >= due.end) return
       if (id !== from) {
@@ -348,7 +356,7 @@ export function useWatchLink(workout: WatchWorkout) {
       const figs = [...new Set([view.ex, ...want.map((x) => x.ex)])].filter((ex): ex is string => !!ex && !sentFigs.has(ex) && !!figures?.[ex] && tips[ex] !== undefined)
       const fig = piece ? undefined : figs[0]
       const more = figs.length > (fig ? 1 : 0) || (!!piece && !!pathPiece(id, want, piece.has))
-      const message = JSON.stringify({ ...view, got, re, l: withLabels ? labels() : undefined, path: piece?.message,
+      const message = JSON.stringify({ ...view, at: Math.floor(Date.now() / 1000), got, re, over: overOf(view.w), l: withLabels ? labels() : undefined, path: piece?.message,
         fig: fig && howToMessage(fig, figures![fig], tips[fig]), more })
       busy = true
       owed = false
@@ -368,28 +376,50 @@ export function useWatchLink(workout: WatchWorkout) {
       })
     }
     push.current = send
+    /** Presses run on this workout; for another one, they wait until this one is over. */
+    const take = (m: WatchPresses) => {
+      if (m.w !== latest.current.view.w) { if (!isOver(m)) keep(m); return }
+      const fresh = m.p.filter((x) => x.id > (got ?? 0))
+      got = Math.max(got ?? 0, lastId(m)) || undefined
+      if (!isOver(m)) latest.current.play(fresh, got, m.t0)
+    }
+    /** The watch has gone on to a workout begun after this one (still to be saved here). */
+    const elsewhere = () => readKept().some((k) => k.w !== latest.current.view.w && k.t0 > latest.current.view.t0)
     const quiet = open && readWatch() ? setTimeout(() => latest.current.silent(), 15_000) : 0
+    // The watch asks "Open?" only when its app isn't open: an open one answers in a moment (it
+    // is given longer when it has just spoken).
+    const start = (open: boolean) => { void WatchLink.start({ title: latest.current.title, open }).catch(() => {}) }
+    const ask = open ? setTimeout(() => start(true), !readWatch() ? 0 : Date.now() - heardAt > OPEN_MS ? 4000 : 8000) : 0
     const unhear = hear(WatchLink, (m) => {
       clearTimeout(quiet)
-      if (m.k !== 'a') re = m.id
+      clearTimeout(ask)
+      re = m.id
       if (m.k === 'hello') { sentFigs.clear(); labelled = false; has = [] }
-      else if (m.k === 'a' && Array.isArray(m.p) && m.p.length) {
-        // Sent again when the answer was lost: only the ones after the last one run.
-        const fresh = m.p.filter((x) => x.id > (got ?? 0))
-        got = Math.max(got ?? 0, m.p[m.p.length - 1].id)
-        running = true
-        // Another workout's presses (kept on the watch since) are answered, not run.
-        if (fresh.length && m.w === latest.current.view.w) latest.current.play(fresh, got)
-        running = false
+      else if (m.k === 'a') { running = true; take(m); running = false }
+      if ((m.k === 'a' && m.w !== latest.current.view.w) || elsewhere()) {
+        void WatchLink.send({ message: JSON.stringify({ k: 'kept', re }) }).catch(() => {})
+        return
       }
       owed = true
       send()
     })
-    void WatchLink.start({ title: latest.current.title, open }).catch(() => {})
+    // Back on the phone's screen: the watch hears at once, not when it next asks.
+    const seen = () => { if (!document.hidden) { owed = true; send() } }
+    document.addEventListener('visibilitychange', seen)
+    start(false)
+    const kept = readKept().find((k) => k.w === latest.current.view.w)
+    if (kept) {
+      // Nothing goes out before they are in (React can't draw them at once from here).
+      running = true
+      re = kept.id
+      queueMicrotask(() => { if (live) { take(kept); drop(kept); running = false; owed = true; send() } })
+    }
     return () => {
       live = false
       push.current = null
       clearTimeout(quiet)
+      clearTimeout(ask)
+      document.removeEventListener('visibilitychange', seen)
       unhear()
       void WatchLink.stop().catch(() => {})
     }
@@ -398,27 +428,119 @@ export function useWatchLink(workout: WatchWorkout) {
   useEffect(() => { push.current?.() }, [workout.view, workout.asks])
 }
 
-/** With no workout in progress here: a watch that asks is told so, with today's workout, which
- *  it can start (`pickUp`: unless one was left halfway, which goes on). `tell`: one just ended
- *  here, and the watch hears at once. */
-export function useWatchIdle(idle: boolean, o: { today: { w: string; name: string } | null; start: () => void; pickUp: () => boolean; tell: boolean }) {
+/** The last workout that ended here (saved or thrown away): a watch still on it, or with
+ *  presses from it, lets go. */
+type Over = { w: string; t0: number }
+const OVER_KEY = 'alpeak.watch.over'
+const read = <T,>(key: string): T | null => { try { return JSON.parse(localStorage.getItem(key) ?? 'null') as T | null } catch { return null } }
+export function watchOver(w: string, t0: number) {
+  try { localStorage.setItem(OVER_KEY, JSON.stringify({ w, t0 })) } catch { /* private mode */ }
+}
+const overOf = (w: string) => { const o = read<Over>(OVER_KEY); return o?.w === w ? o.t0 : undefined }
+const isOver = (m: WatchPresses) => m.t0 <= (overOf(m.w) ?? -1)
+
+/** Presses for workouts that aren't open here yet: they wait on this device for them. */
+const KEPT_KEY = 'alpeak.watch.kept'
+const readKept = () => read<WatchPresses[]>(KEPT_KEY) ?? []
+const sameGo = (a: WatchPresses, b: WatchPresses) => a.w === b.w && a.t0 === b.t0
+const lastId = (m: WatchPresses) => m.p[m.p.length - 1]?.id ?? 0
+function drop(m: WatchPresses, instead: WatchPresses[] = []) {
+  try { localStorage.setItem(KEPT_KEY, JSON.stringify([...readKept().filter((k) => !sameGo(k, m)), ...instead])) } catch { /* private mode */ }
+}
+function keep(m: WatchPresses) {
+  const was = readKept().find((k) => sameGo(k, m))
+  drop(m, [{ ...m, p: was ? [...was.p, ...m.p.filter((x) => x.id > lastId(was))] : m.p }])
+}
+
+/** The coming workouts as a watch holds them: each one's screens from its start, in parts it
+ *  asks for by name (`p`; a part that changes gets another name), and the how-tos (`figs`). */
+export interface WatchPlan {
+  /** Not there when there is none to give. */
+  plan?: { w: string; d: string; day: string; name: string; p: string[] }[]
+  figs?: Record<string, string>
+  parts: Record<string, unknown>
+}
+/** A short name for a part, from what is in it. */
+function nameOf(x: unknown): string {
+  let h = 5381
+  for (const c of JSON.stringify(x)) h = (Math.imul(h, 33) ^ c.charCodeAt(0)) >>> 0
+  return h.toString(36)
+}
+export function watchPlan(workouts: { w: string; d: string; day: string; name: string; start: LiveState; ctx: Omit<LiveCtx, 'now'> }[], weightStepOf: StepOf,
+  figures: Record<string, Movement> | null, tips: Record<string, ExerciseHowTo | null>): WatchPlan {
+  const parts: Record<string, unknown> = {}
+  const part = (x: unknown) => { const n = nameOf(x); parts[n] = x; return n }
+  const figs: Record<string, string> = {}
+  const plan = workouts.map(({ start, ctx, ...about }) => {
+    const { k: _k, w: _w, t0: _t0, ...first } = watchView(start, ctx, '', weightStepOf)
+    const screens = [first, ...screensAhead(start, ctx, weightStepOf)]
+    for (const { ex } of screens) if (ex && !figs[ex] && figures?.[ex] && tips[ex] !== undefined) figs[ex] = part(howToMessage(ex, figures[ex], tips[ex]))
+    const p: string[] = []
+    for (let i = 0; i < screens.length; i += PATH_ITEMS) p.push(part(written(screens.slice(i, i + PATH_ITEMS))))
+    return { ...about, p }
+  })
+  return { plan, figs, parts }
+}
+
+/** With no workout in progress here: a watch is told so, and given the coming workouts, so it
+ *  can start one with or without the phone. Presses on a workout that isn't open here open it
+ *  (`begin`: false when it can't be done any more, null when that isn't known yet). `pickUp`:
+ *  one was left halfway here, and goes on. `ready`: the plan has been fetched; `coming`
+ *  is null while it is put together. */
+export function useWatchIdle(idle: boolean, o: { ready: boolean; coming: WatchPlan | null; begin: (w: string, now: boolean) => boolean | null; pickUp: () => boolean; onWatch: () => void }) {
   const latest = useRef(o)
   latest.current = o
+  const tell = useRef<(() => void) | null>(null)
   useEffect(() => {
     const WatchLink = idle ? watchLink() : null
     if (!WatchLink) return
-    const say = (re?: number) => {
-      WatchLink.send({ message: JSON.stringify({ k: 'idle', re, ...latest.current.today }) }).catch(() => { /* it asks again */ })
+    let turn = 0
+    let soon: ReturnType<typeof setTimeout> | undefined
+    /** The latest thing said goes until it is sent (the link takes a moment to come up). */
+    const say = (m: object, tries = 5) => {
+      const mine = ++turn
+      const go = (left: number) => {
+        WatchLink.send({ message: JSON.stringify(m) }).catch(() => { if (left > 1) setTimeout(() => { if (mine === turn) go(left - 1) }, 2000) })
+      }
+      go(tries)
+    }
+    const news = (re?: number, over = read<Over>(OVER_KEY) ?? undefined) => {
+      const { plan, figs } = latest.current.coming ?? {}
+      say({ k: 'idle', re, over, l: labels(), plan, figs })
+    }
+    tell.current = () => {
+      for (const kept of readKept()) {
+        const can = isOver(kept) ? false : latest.current.begin(kept.w, false)
+        if (can) return
+        if (can === false) drop(kept)
+      }
+      if (latest.current.pickUp()) return
+      // Once for all that changes in a moment: messages that cross can freeze a watch.
+      clearTimeout(soon)
+      soon = setTimeout(() => { if (latest.current.coming) news() }, 300)
     }
     const unhear = hear(WatchLink, (m) => {
+      latest.current.onWatch()
+      clearTimeout(soon)
+      if (m.k === 'a') {
+        const can = isOver(m) ? false : latest.current.begin(m.w, !m.p.length && Date.now() - m.t0 < 15_000)
+        if (can) keep(m)
+        else news(m.id, can === false ? { w: m.w, t0: m.t0 } : undefined)
+        return
+      }
       if (latest.current.pickUp()) return
-      if (m.k === 'start' && latest.current.today) latest.current.start()
-      else say(m.k === 'a' ? m.p[m.p.length - 1]?.id : m.id)
+      const part = m.want ? latest.current.coming?.parts[m.want] : undefined
+      if (part) say({ k: 'part', re: m.id, name: m.want, part })
+      else news(m.id)
     })
+    const seen = () => { if (!document.hidden) tell.current?.() }
+    document.addEventListener('visibilitychange', seen)
     void WatchLink.listen?.().catch(() => {})
-    if (latest.current.tell && heard) say()
-    return unhear
+    return () => { turn++; clearTimeout(soon); tell.current = null; document.removeEventListener('visibilitychange', seen); unhear() }
   }, [idle])
+  // As the app opens, a workout ends or the plan changes, the watch hears without asking.
+  const now = JSON.stringify([o.coming?.plan, o.coming?.figs])
+  useEffect(() => { tell.current?.() }, [idle, o.ready, now])
 }
 
 /** Hears the watch's messages; returns how to stop. */
@@ -428,17 +550,19 @@ function hear(link: WatchLinkPlugin, f: (m: FromWatch) => void) {
   void link.addListener('message', ({ message }) => {
     let m: FromWatch
     try { m = JSON.parse(message) } catch { return }
-    heard = true
+    heardAt = Date.now()
     try { localStorage.setItem(WATCH_KEY, '1') } catch { /* private mode */ }
     if (live) f(m)
   }).then((h) => { if (live) handle = h; else void h.remove() })
   return () => { live = false; void handle?.remove() }
 }
-/** A watch has spoken since the app opened; and ever, on this phone. */
-let heard = false
+/** When a watch last spoke, since the app opened; and if one ever did, on this phone. */
+let heardAt = 0
+/** An open watch app speaks at least this often. */
+const OPEN_MS = 35_000
 const WATCH_KEY = 'alpeak.watch'
-const readWatch = () => { try { return localStorage.getItem(WATCH_KEY) === '1' } catch { return false } }
+export const readWatch = () => { try { return localStorage.getItem(WATCH_KEY) === '1' } catch { return false } }
 
 /** Is there a link to a watch (the store app's)? And a watch that follows the workout on it? */
 export const hasWatchLink = () => watchLink() != null
-export const watchFollows = () => hasWatchLink() && heard
+export const watchFollows = () => hasWatchLink() && heardAt > 0

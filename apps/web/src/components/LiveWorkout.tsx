@@ -10,7 +10,7 @@ import { phoneStore } from '../health'
 import { saveLiveWorkout } from '../healthSave'
 import { SKIP_REASONS, skipReasonLabel, useAfterSkips } from '../lib/skips'
 import type { ExerciseHowTo } from '../types'
-import { afterWorkout, allSessions, isOpen, fmtWork, focusLabel, isTimed, lastActual, lastLoadFor, liftCue } from '../lib/plan'
+import { afterWorkout, allSessions, isOpen, fmtWork, focusLabel, isTimed, lastLoadFor, liftCue } from '../lib/plan'
 import { errMsg, patchSession, saveLog } from '../lib/sessionOps'
 import { useBack } from '../lib/back'
 import { weightStep } from '../lib/weights'
@@ -34,10 +34,10 @@ import { useWakeLock } from '../lib/wakeLock'
 import { go as goCue, setDone, soundOn, stop as stopCue, tick, unlockSound, workoutSaved } from '../lib/cue'
 import { useAsks } from '../lib/asks'
 import { WorkoutRows } from './WorkoutRows'
-import { hasWatchLink, playPresses, screensAhead, useWatchLink, watchView } from '../lib/watchLink'
+import { hasWatchLink, playPresses, screensAhead, useWatchLink, watchFollows, watchOver, watchView } from '../lib/watchLink'
 import { workoutPhone, type LockRest } from '../lib/workoutPhone'
 import { useFeature } from '../lib/features'
-import { LEFT, apply, closed, firstSets, lighterNow as lighterSetNow, num, repsText, stepsOf, type Feel, type Fit, type ArgsOf, type LiveAction, type LiveCtx, type LiveState, type SetRow, type Step, type Work } from '../lib/liveWorkout'
+import { LEFT, apply, closed, ctxFor, firstSets, lighterNow as lighterSetNow, num, repsText, startOf, stepsOf, type Feel, type Fit, type ArgsOf, type LiveAction, type LiveCtx, type LiveState, type SetRow, type Step, type Work } from '../lib/liveWorkout'
 
 interface Saved {
   sessionId: string
@@ -244,35 +244,31 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
   /** The workout as it goes: one state, moved on only by the named actions in lib/liveWorkout
    *  (the buttons here, and any remote such as a watch). */
   const [live, setLive] = useState<LiveState>(() => {
-    const sets = resumed?.sets ?? Object.fromEntries(list.map((p) => [p.id, firstSets(p, plan ? lastLoadFor(plan, p.display_name, session.date) : null)]))
+    const start = startOf(plan, session, list, resumed?.startedAt ?? Date.now())
+    if (!resumed) return start
+    const { sets } = resumed
     const open = stepsOf(list, sets).findIndex((s) => !closed(sets[s.pid]?.[s.set]))
     return {
-      startedAt: resumed?.startedAt ?? Date.now(),
-      endedAt: null,
+      ...start,
       sets,
-      step: resumed?.step ?? (open < 0 ? 0 : open),
-      rest: resumed?.restUntil ? { until: resumed.restUntil, total: resumed.restTotal ?? 60 } : null,
-      after: null,
-      work: resumed?.work ?? null,
-      easy: null,
-      warm: resumed?.warm ?? (warmSteps.length ? 0 : 'done'),
-      warmUntil: resumed ? resumed.warmUntil ?? null : warmSteps.length ? Date.now() + warmSteps[0].seconds * 1000 : null,
-      lighter: resumed?.lighter ?? {},
-      askWhy: null,
-      feel: resumed?.feel ?? {},
-      weight: resumed?.weight ?? {},
-      skipWhy: resumed?.skipWhy ?? {},
+      step: resumed.step ?? (open < 0 ? 0 : open),
+      rest: resumed.restUntil ? { until: resumed.restUntil, total: resumed.restTotal ?? 60 } : null,
+      work: resumed.work ?? null,
+      warm: resumed.warm ?? start.warm,
+      warmUntil: resumed.warmUntil ?? null,
+      lighter: resumed.lighter ?? {},
+      feel: resumed.feel ?? {},
+      weight: resumed.weight ?? {},
+      skipWhy: resumed.skipWhy ?? {},
     }
   })
   const { startedAt, endedAt, sets, step, rest, after, work, easy, warm, warmUntil, lighter, askWhy, feel, weight, skipWhy } = live
   const [afterDone, setAfterDone] = useState<Record<string, boolean>>(() => resumed?.afterDone ?? {})
   const steps = useMemo(() => stepsOf(list, sets), [list, sets])
-  /** Nothing known about this lift: the weight filled in is the coach's first guess. */
-  const isGuess = (x: Prescription) => !!plan && !isTimed(x) && x.guess_kg != null && x.start_kg == null && !lastActual(x)
-    && lastLoadFor(plan, x.display_name, session.date) == null
   const asks = useAsks()
-  const ctx = useRef<Omit<LiveCtx, 'now'>>({ list, warmSteps, lighterSets: {}, isGuess, asks })
-  ctx.current = { list, warmSteps, lighterSets: session.lighter_sets ?? {}, isGuess, asks }
+  const ctx = useRef<Omit<LiveCtx, 'now'>>(null!)
+  ctx.current = ctxFor(plan, session, list, asks)
+  const { isGuess } = ctx.current
   /** One named action on the workout, at the time of the tap. */
   const run = <K extends LiveAction>(k: K, ...a: ArgsOf<K>) => {
     if (k === 'done') setDone()
@@ -316,11 +312,15 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
     view: watch, asks, open: !hidden, title: focusLabel(session.focus), figures, tips, got: resumed?.watchGot,
     ahead: () => screensAhead(liveNow.current, ctx.current, weightStep),
     silent: () => toast(t`Open Alpeak on your watch to do your sets from there.`, 'info'),
-    play: (presses, got) => {
+    play: (presses, got, began) => {
       watchGot.current = got
       if (presses.some((x) => x.a === 'done')) setDone()
       // Drawn at once: the answer to the watch goes out without waiting for a timer.
-      flushSync(() => setLive((st) => playPresses(st, ctx.current, presses, Date.now())))
+      flushSync(() => setLive((st) => {
+        // Started on the watch alone: with no set done here, its start is the workout's.
+        const mine = began == null || began === st.startedAt || Object.values(st.sets).some((rows) => rows.some(closed))
+        return playPresses(mine ? st : startOf(plan, session, list, began), ctx.current, presses, Date.now())
+      }))
     },
   })
   // The watch shows the how-to of any exercise with the phone away: they are fetched as the workout starts.
@@ -387,12 +387,13 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
     return () => { live = false }
   }, [nextExercise, offline, tips])
 
-  // The rest counts down on the phone's lock screen too, with the set that comes next.
+  // The rest counts down on the phone's lock screen too, with the set that comes next. Not with
+  // a watch on the workout: it has the countdown, and buzzes again for the phone's notifications.
   const onLock = useFeature('lock_screen_rest')
   const nextUp = upNext ? byId.get(upNext.pid) : undefined
   const nextSet = nextUp ? sets[nextUp.id]?.[upNext.set] : undefined
   const nextLighter = lighterSetNow(live, { ...ctx.current, now })
-  const lockRest = onLock && workoutPhone && rest && rest.total > 1 && !summary && !hidden && nextUp && nextSet
+  const lockRest = onLock && workoutPhone && !watchFollows() && rest && rest.total > 1 && !summary && !hidden && nextUp && nextSet
     ? JSON.stringify({
       until: rest.until, total: rest.total, rest: t`Rest`, go: t`Go`, channel: t`Rest timer`, sound: soundOn(), name: nextUp.display_name,
       detail: nextLighter
@@ -607,6 +608,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
       replacePlan(patchSession(plan, session.id, { status: 'done' }))
       workoutSaved()
       store(null)
+      watchOver(planned.id, startedAt)
       // The toast says what today changed: the next workout's
       // weight for the first lift done today (set by the server from these sets).
       const lead = r !== 'queued' ? leadLift() : null
@@ -634,6 +636,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
 
   function discard() {
     store(null)
+    watchOver(planned.id, startedAt)
     onClose()
   }
 

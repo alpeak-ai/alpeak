@@ -20,10 +20,10 @@ from app.models import SINGLE_USER_ID
 from .harness import Scenario, lay_out_days
 
 
-def _tomorrow_and_later(s: Scenario) -> tuple[str, str]:
+def _tomorrow_and_later(s: Scenario, **intake) -> tuple[str, str]:
     """A plan with a workout tomorrow and the next one a few days on (the shape of Thib's
     week). Returns (tomorrow's session id, the later session id)."""
-    s.declare_intake()
+    s.declare_intake(**intake)
     plan = s.build_plan(started_weeks_ago=1)
     today = clock.today()
     ids: list[str] = []

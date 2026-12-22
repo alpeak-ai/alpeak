@@ -42,7 +42,7 @@ def test_an_exercise_the_athlete_names_goes_in_with_a_heads_up(scenario):
     from app.coach import tools
 
     s: Scenario = scenario("steady_intermediate")
-    _tomorrow_and_later(s)
+    _tomorrow_and_later(s, goals=["build muscle"])  # long enough for a row and a pulldown
     session, pulldown, row = _pulldown_and_new_row(s)
     words = f"Swap the {pulldown.display_name} for {row.name} please"
     out = tools.execute_tool("propose_plan_change",
@@ -57,7 +57,7 @@ def test_the_coachs_own_pick_follows_the_rule(scenario):
     from app.coach import tools
 
     s: Scenario = scenario("steady_intermediate")
-    _tomorrow_and_later(s)
+    _tomorrow_and_later(s, goals=["build muscle"])  # long enough for a row and a pulldown
     session, pulldown, row = _pulldown_and_new_row(s)
     out = tools.execute_tool("propose_plan_change", _swap(session, pulldown, row),
                              _ctx(s, "Change up my back exercises a bit"))

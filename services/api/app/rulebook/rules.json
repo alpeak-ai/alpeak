@@ -397,12 +397,16 @@
       "when": {
         "intensity": "bodyweight"
       },
-      "then": {},
+      "then": {
+        "rep_low": 6,
+        "rep_high": 12
+      },
       "why": "Bodyweight: no weight to pick, so add reps up to the top number, then move to a harder version.",
       "claims": [],
       "used_by": [
         "planner._prescribe"
-      ]
+      ],
+      "note": "There is no weight to add on a bodyweight exercise, so a strength plan's 4-6 reps would only be an easy set: it gets at least this range, then a harder version."
     },
     {
       "id": "dose.guessed_level.v1",
@@ -1025,16 +1029,36 @@
       "status": "active",
       "then": {
         "full": [
-          "squat",
-          "hinge",
-          "horizontal_push",
-          "horizontal_pull",
-          "vertical_pull",
-          "vertical_push",
-          "lunge",
-          "core",
-          "isolation",
-          "carry"
+          [
+            "squat",
+            "horizontal_push",
+            "horizontal_pull",
+            "hinge",
+            "vertical_push",
+            "vertical_pull",
+            "lunge",
+            "isolation"
+          ],
+          [
+            "hinge",
+            "vertical_push",
+            "vertical_pull",
+            "squat",
+            "horizontal_push",
+            "horizontal_pull",
+            "lunge",
+            "isolation"
+          ],
+          [
+            "horizontal_push",
+            "squat",
+            "horizontal_pull",
+            "hinge",
+            "vertical_pull",
+            "vertical_push",
+            "lunge",
+            "isolation"
+          ]
         ],
         "upper": [
           "horizontal_push",
@@ -1071,7 +1095,7 @@
       "used_by": [
         "planner.PATTERN_PRIORITY"
       ],
-      "note": "Multi-joint patterns before single-joint ones; full-body days rotate the order so each pattern leads some day."
+      "note": "Multi-joint patterns before single-joint ones. A week's whole-body workouts each have their own order (`full`): legs, a push and a pull come first, so even a workout of three exercises trains all three, then the other half of the legs (a squat day gets a hinge and a hinge day a squat), then the other push and pull. The lead changes from one workout to the next. Until 2026-12-22 one list was rotated by a slot a day: the second and third workouts pulled twice and trained the legs once, so a week had 18 sets for the lats and 3 for the hamstrings, and a short workout could have no pull at all."
     },
     {
       "id": "selection.big_lifts_first.v1",
@@ -1148,21 +1172,7 @@
           "rotation",
           "carry"
         ],
-        "min_exercises": 5,
-        "spare_first": [
-          "lunge",
-          "isolation"
-        ],
-        "spare_with_partner": [
-          [
-            "vertical_pull",
-            "horizontal_pull"
-          ],
-          [
-            "vertical_push",
-            "horizontal_push"
-          ]
-        ]
+        "min_exercises": 5
       },
       "why": "Every full-body workout keeps one exercise for your core, so it gets trained a few times a week like your other muscles.",
       "claims": [
@@ -1172,7 +1182,7 @@
       "used_by": [
         "planner._build_session"
       ],
-      "note": "Core sat 8th in the full-body order, so a 5-7 exercise day never reached it and most full-body weeks had no core at all. When the day's slots hold no trunk work, the trunk exercise takes the slot the day can best spare: extra leg work or a smaller exercise (`spare_first`), a movement another full-body day of the week also trains (each movement has one keeper day, the one with it nearest the front, which never gives it up), else a vertical pull or press whose horizontal partner works the same muscles that day (`spare_with_partner`); never the day's lead lift, its squat or hinge, or a pattern the athlete is behind on. 3 workouts a week give 6-9 core sets. A day with fewer than 5 slots keeps its big lifts. Upper/lower weeks already get core on lower days."
+      "note": "The trunk exercise takes the last of the first `min_exercises` places: after legs, a push, a pull and the other half of the legs, before the second push and pull. 3 workouts a week give 9 core sets. A day with fewer than 5 exercises keeps its big lifts. Upper/lower weeks already get core on lower days."
     },
     {
       "id": "selection.main_lift_first.v1",
@@ -1195,19 +1205,7 @@
       "title": "Legs in every whole-body workout",
       "basis": "convention",
       "status": "active",
-      "then": {
-        "odd_day": [
-          "squat",
-          "hinge",
-          "lunge"
-        ],
-        "even_day": [
-          "hinge",
-          "squat",
-          "lunge"
-        ],
-        "position": 1
-      },
+      "then": {},
       "why": "{pattern} keeps your legs in this full-body workout: every full-body day trains a squat or a deadlift-style exercise, alternating, so the week covers both.",
       "claims": [
         "frequency_hypertrophy_twice",
@@ -1216,7 +1214,7 @@
       "used_by": [
         "planner._build_session"
       ],
-      "note": "The rotating pattern order alone left the third of three full-body days with no squat or hinge. The first workable pattern of the day's list is placed second (after the day's lead), so a short session keeps it."
+      "note": "Each whole-body workout's order (selection.pattern_order.v1) has a squat, hinge or single-leg exercise among its first three. A sore knee keeps the hinge as the main one; its knee-friendly squats come as extra leg work."
     },
     {
       "id": "selection.undertrained_lead.v1",
@@ -1277,12 +1275,89 @@
           "plyometrics": 3,
           "strongman": 3
         },
-        "default_rank": 2
+        "default_rank": 2,
+        "picks": {
+          "squat": [
+            "barbell_back_squat",
+            "leg_press",
+            "goblet_squat",
+            "dumbbell_squat",
+            "squats_with_bands",
+            "bodyweight_squat"
+          ],
+          "hinge": [
+            "romanian_deadlift",
+            "hip_thrust",
+            "stiff_legged_dumbbell_deadlift",
+            "pull_through",
+            "band_good_morning",
+            "bodyweight_good_morning",
+            "butt_lift_bridge"
+          ],
+          "lunge": [
+            "bulgarian_split_squat",
+            "reverse_lunge",
+            "step_up",
+            "walking_lunge"
+          ],
+          "horizontal_push": [
+            "barbell_bench_press",
+            "dumbbell_bench_press",
+            "machine_chest_press",
+            "push_up",
+            "kneeling_push_up",
+            "incline_push_up",
+            "seated_band_chest_press"
+          ],
+          "horizontal_pull": [
+            "barbell_row",
+            "seated_cable_row",
+            "chest_supported_db_row",
+            "seated_machine_row",
+            "one_arm_dumbbell_row",
+            "bent_over_two_dumbbell_row",
+            "band_row"
+          ],
+          "vertical_pull": [
+            "pull_up",
+            "lat_pulldown",
+            "close_grip_front_lat_pulldown"
+          ],
+          "vertical_push": [
+            "overhead_press",
+            "dumbbell_shoulder_press",
+            "leverage_shoulder_press",
+            "standing_dumbbell_press",
+            "shoulder_press_with_bands"
+          ]
+        },
+        "strength_picks": {
+          "squat": [
+            "barbell_back_squat",
+            "leg_press"
+          ],
+          "hinge": [
+            "romanian_deadlift",
+            "barbell_deadlift",
+            "hip_thrust"
+          ],
+          "horizontal_push": [
+            "barbell_bench_press"
+          ],
+          "horizontal_pull": [
+            "barbell_row",
+            "seated_cable_row"
+          ],
+          "vertical_push": [
+            "overhead_press"
+          ]
+        }
       },
       "claims": [],
       "used_by": [
         "planner._selection_rank"
-      ]
+      ],
+      "note": "Coaching practice: the catalog holds hundreds of exercises, and what a new plan picks on its own for the main movements is the well-known version, in this order as the athlete's equipment and level allow, one after the other across the week. With weights at hand it isn't the version without any (pull-ups and core work aside). Other exercises still come in when the athlete does them, asks for them or swaps to them, and when none of these can be done. A plan for getting stronger repeats the main lifts themselves more often and includes the deadlift (`strength_picks`)."
     },
     {
       "id": "selection.capability.v1",
@@ -1387,12 +1462,15 @@
     {
       "id": "selection.easy_to_pair.v1",
       "domain": "selection",
-      "title": "Losing fat: exercises that are quick to set up and pair well",
+      "title": "Paired exercises: quick to set up, easy to go between",
       "basis": "convention",
       "status": "active",
       "then": {
         "goals": [
-          "fat_loss"
+          "fat_loss",
+          "fitness",
+          "health",
+          "after_birth"
         ],
         "later": [
           "barbell"
@@ -1405,8 +1483,7 @@
           ],
           "hinge": [
             "stiff_legged_dumbbell_deadlift",
-            "pull_through",
-            "leverage_deadlift"
+            "pull_through"
           ],
           "lunge": [
             "reverse_lunge",
@@ -1431,7 +1508,7 @@
           "vertical_push": [
             "dumbbell_shoulder_press",
             "cable_shoulder_press",
-            "alternating_cable_shoulder_press"
+            "leverage_shoulder_press"
           ]
         }
       },
@@ -1637,16 +1714,19 @@
     {
       "id": "time.paired_sets.v1",
       "domain": "time",
-      "title": "Losing fat on limited time: every exercise paired with one for another body part",
+      "title": "On limited time: every exercise paired with one for another body part",
       "basis": "evidence",
       "status": "active",
       "then": {
         "goals": [
-          "fat_loss"
+          "fat_loss",
+          "fitness",
+          "health",
+          "after_birth"
         ]
       },
       "why": "Done back to back with an exercise for another body part, then a short rest: more work fits in your time, which leaves minutes for the cardio at the end.",
-      "note": "Pairs a legs exercise with an upper-body one (or core), so one muscle group rests while the other works; the main lift still comes first, on its own when it is a barbell squat or hinge. For fat loss, the lifting keeps muscle while the weight comes off, and the time it saves goes to the cardio at the end. The review behind it advises against pairing heavy free-weight lifts, so a fat-loss plan picks exercises that are quick to set up (selection.easy_to_pair.v1). Other goals pair only the last two exercises (time.superset_accessories.v1).",
+      "note": "Pairs a legs exercise with an upper-body one (or core), so one muscle group rests while the other works; the main lift still comes first, on its own when it is a barbell squat or hinge. For fat loss, the lifting keeps muscle while the weight comes off, and the time it saves goes to the cardio at the end. The review behind it advises against pairing heavy free-weight lifts, so these plans pick exercises that are quick to set up (selection.easy_to_pair.v1). Getting fitter, feeling healthier and coming back after a birth share the time with cardio too, so their workouts are paired the same way since 2026-12-22: a 30-minute workout trained three or four movements, now six. Goals of muscle and strength pair only the last two exercises (time.superset_accessories.v1).",
       "claims": [
         "time_efficient_supersets",
         "obesity_exercise_training"
@@ -2335,12 +2415,12 @@
           "horizontal_pull": 0.55,
           "vertical_pull": 0.6,
           "carry": 0.6,
-          "core": 0.15,
+          "core": 0.3,
           "calves": 0.8,
           "traps": 0.8,
           "isolation_lower": 0.45,
           "isolation_upper": 0.25,
-          "isolation_small": 0.1
+          "isolation_small": 0.18
         },
         "equipment": {
           "barbell": {
@@ -2361,7 +2441,8 @@
             "lower": 1.6
           },
           "cable": {
-            "factor": 1.0
+            "factor": 1.0,
+            "lower": 0.5
           }
         },
         "one_side": 0.5,
@@ -2453,7 +2534,7 @@
       "why": {
         "default": "First guess: {kg} kg. If your first set feels too light or too heavy, change it; your next workouts start from the weights you use."
       },
-      "note": "With no history, no weight you gave and no logged sets, a weighted lift still gets a number to start from, worked out for the person: an estimated best single = a share of body weight for an adult man starting out, by kind of lift (share_of_body_weight; multi-joint lifts by movement pattern, single-joint ones by the body part), times the equipment (one dumbbell or kettlebell is about 0.4 of the barbell load; a leg-press sled carries about 1.6 times a barbell squat; one arm or one leg on a bar, machine or cable about half), scaled to body size as body mass^0.67 (strength grows with muscle cross-section, not with mass itself: Jaric 2002, Sports Med 32(10):615-631), then by sex (women's strength relative to body size is closer to men's in the legs than the upper body: about 52% vs 66% in absolute terms, Miller et al. 1993, Eur J Appl Physiol 66(3):254-262; Nuzzo 2023 narrative review, J Strength Cond Res 37(2):494-536), training level and age; a beginner starting from a low base (selection.start_below_entry.v1) a little lower again. Missing answers fall back to default_body_mass_kg and the 'unknown' sex row. That best single becomes a weight the way a known one does (Epley at the bottom of the rep range plus the reps in reserve, load.e1rm_start.v1), under_by a little lighter, in a weight the equipment comes in: 2.5 kg on bars, machines and cables, 1 kg dumbbell steps below 10 kg then 2 kg, kettlebell sizes; never under an empty bar or the lightest stack plate, never over the heaviest dumbbell the person has. Untrained people left to choose tend to pick about half their best single, too light to get stronger (Glass and Stanton 1998, Med Sci Sports Exerc 30(5) suppl., abstract 1218), so the guess aims at the prescribed effort rather than a token weight. The shares, equipment factors and level steps are coaching convention (common strength standards for people new to lifting), not one measured norm. It is shown as a guess, never as a measurement: the first set corrects it in the workout, and the logged sets set the next workouts' weights (load.e1rm_start.v1).",
+      "note": "With no history, no weight you gave and no logged sets, a weighted lift still gets a number to start from, worked out for the person: an estimated best single = a share of body weight for an adult man starting out, by kind of lift (share_of_body_weight; multi-joint lifts by movement pattern, single-joint ones by the body part), times the equipment (one dumbbell or kettlebell is about 0.4 of the barbell load; a leg-press sled carries about 1.6 times a barbell squat; a cable pull-through is far lighter than a barbell deadlift, about half; one arm or one leg on a bar, machine or cable about half), scaled to body size as body mass^0.67 (strength grows with muscle cross-section, not with mass itself: Jaric 2002, Sports Med 32(10):615-631), then by sex (women's strength relative to body size is closer to men's in the legs than the upper body: about 52% vs 66% in absolute terms, Miller et al. 1993, Eur J Appl Physiol 66(3):254-262; Nuzzo 2023 narrative review, J Strength Cond Res 37(2):494-536), training level and age; a beginner starting from a low base (selection.start_below_entry.v1) a little lower again. Missing answers fall back to default_body_mass_kg and the 'unknown' sex row. That best single becomes a weight the way a known one does (Epley at the bottom of the rep range plus the reps in reserve, load.e1rm_start.v1), under_by a little lighter, in a weight the equipment comes in: 2.5 kg on bars, machines and cables, 1 kg dumbbell steps below 10 kg then 2 kg, kettlebell sizes; never under an empty bar or the lightest stack plate, never over the heaviest dumbbell the person has. Untrained people left to choose tend to pick about half their best single, too light to get stronger (Glass and Stanton 1998, Med Sci Sports Exerc 30(5) suppl., abstract 1218), so the guess aims at the prescribed effort rather than a token weight. The shares, equipment factors and level steps are coaching convention (common strength standards for people new to lifting), not one measured norm. It is shown as a guess, never as a measurement: the first set corrects it in the workout, and the logged sets set the next workouts' weights (load.e1rm_start.v1).",
       "claims": [],
       "used_by": [
         "start_loads.first_guess",

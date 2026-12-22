@@ -48,7 +48,8 @@ def _problems(session) -> list[str]:
     tiers = [_tier(ex) for _, ex in lifts]
     if 3 in tiers and any(t != 3 for t in tiers[tiers.index(3):]):
         out.append(f"{session.date}: a lift after core work in {names}")
-    rounds, groups = [], set()
+    # A pair counts as its first lift, the lead's too (a leg press paired with a leg curl).
+    rounds, groups = [], {p.superset_group for p, _ in lifts[:1]}
     for p, ex in lifts[1:]:
         g = p.superset_group
         if g and g in groups:

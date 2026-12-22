@@ -38,6 +38,11 @@ def _patterns(s: Scenario, session: dict) -> set[str]:
     return out
 
 
+def _lifts(s: Scenario, session: dict) -> int:
+    patterns = [s.exercise(p["exercise_id"]).movement_pattern for p in session["prescriptions"]]
+    return sum(p is not None and p.value != "other" for p in patterns)
+
+
 def _regular_weeks(s: Scenario, plan: dict) -> list[dict]:
     return [w for w in s.weeks(plan) if not w["is_deload"] and len(w["sessions"]) > 1]
 
@@ -64,8 +69,10 @@ def test_every_week_covers_both_squat_and_hinge(scenario, name):
     for week in _regular_weeks(s, plan):
         got = set().union(*(_patterns(s, ses) for ses in week["sessions"]))
         assert LOWER_MAIN <= got, f"week {week['index']}: missing {LOWER_MAIN - got}"
-        # Neither pattern is a one-off when the week has room for both twice.
-        full = [ses for ses in week["sessions"] if ses["focus"] == "full_body"]
+        # Neither pattern is a one-off when the week has room for both twice: a workout of
+        # three lifts is one for the legs, a push and a pull (selection.pattern_order.v1).
+        full = [ses for ses in week["sessions"]
+                if ses["focus"] == "full_body" and _lifts(s, ses) > 3]
         if len(full) >= 3:
             for pattern in LOWER_MAIN:
                 n = sum(pattern in _patterns(s, ses) for ses in full)

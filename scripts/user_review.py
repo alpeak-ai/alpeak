@@ -124,10 +124,10 @@ def check(body: str, changed: list[str]) -> list[str]:
                 "paste its result there."
             )
         ]
-    if re.search(r"^Not needed:[ \t]*\S{3,}", text, FLAGS):
+    if re.search(r"^Not needed:[ \t]*\S.{2,}", text, FLAGS):
         return []
     problems = []
-    if not re.search(r"^Situation:[ \t]*\S{3,}", text, FLAGS):
+    if not re.search(r"^Situation:[ \t]*\S.{2,}", text, FLAGS):
         problems.append('The "User review" section needs a "Situation:" line.')
     verdict = re.search(r"^Verdict:[ \t]*(\w+)", text, FLAGS)
     if not verdict or verdict.group(1).lower() not in VERDICTS:
@@ -135,7 +135,7 @@ def check(body: str, changed: list[str]) -> list[str]:
             'The "User review" section needs "Verdict: clear", "Verdict: fixed" or '
             '"Verdict: raised" (or "Not needed: <why>" when nothing on screen changes).'
         )
-    elif verdict.group(1).lower() == "raised" and not re.search(r"^Raised:[ \t]*\S{3,}", text, FLAGS):
+    elif verdict.group(1).lower() == "raised" and not re.search(r"^Raised:[ \t]*\S.{2,}", text, FLAGS):
         problems.append('"Verdict: raised" needs a "Raised:" line saying what is left open.')
     return problems
 

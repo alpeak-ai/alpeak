@@ -82,6 +82,8 @@ def test_not_needed_with_a_reason_passes():
     body = "## User review\n\nNot needed: renames a prop, nothing on screen changes.\n"
     assert ur.check(body, SCREEN) == []
     assert ur.check("## User review\n\nNot needed:\n", SCREEN)
+    # A reason may start with a short word.
+    assert ur.check("## User review\n\nNot needed: no screen changes.\n", SCREEN) == []
 
 
 def test_prompt_hides_file_names_and_gives_only_the_situation(tmp_path):

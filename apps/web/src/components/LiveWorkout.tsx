@@ -34,7 +34,9 @@ import { useWakeLock } from '../lib/wakeLock'
 import { go as goCue, setDone, stop as stopCue, tick, unlockSound, workoutSaved } from '../lib/cue'
 import { SoundsRow } from './SoundsRow'
 import { hasWatchLink, playPresses, screensAhead, useWatchLink, watchView } from '../lib/watchLink'
-import { LEFT, apply, closed, firstSets, num, repsText, stepsOf, type Feel, type Fit, type ArgsOf, type LiveAction, type LiveCtx, type LiveState, type SetRow, type Step, type Work } from '../lib/liveWorkout'
+import { workoutPhone, type LockRest } from '../lib/workoutPhone'
+import { useFeature } from '../lib/features'
+import { LEFT, apply, closed, firstSets, lighterNow as lighterSetNow, num, repsText, stepsOf, type Feel, type Fit, type ArgsOf, type LiveAction, type LiveCtx, type LiveState, type SetRow, type Step, type Work } from '../lib/liveWorkout'
 
 interface Saved {
   sessionId: string
@@ -382,6 +384,26 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
       .catch(() => live && setTips((x) => ({ ...x, [nextExercise]: null })))
     return () => { live = false }
   }, [nextExercise, offline, tips])
+
+  // The rest counts down on the iPhone's lock screen too, with the set that comes next.
+  const onLock = useFeature('lock_screen_rest')
+  const nextUp = upNext ? byId.get(upNext.pid) : undefined
+  const nextSet = nextUp ? sets[nextUp.id]?.[upNext.set] : undefined
+  const nextLighter = lighterSetNow(live, { ...ctx.current, now })
+  const lockRest = onLock && workoutPhone && rest && rest.total > 1 && !summary && !hidden && nextUp && nextSet
+    ? JSON.stringify({
+      until: rest.until, total: rest.total, rest: t`Rest`, go: t`Go`, name: nextUp.display_name,
+      detail: nextLighter
+        ? `${t`Warm-up set`} · ${t`${formatNumber(nextLighter.kg)} kg × ${nextLighter.reps}`}`
+        : `${t`Set ${upNext.set + 1} of ${(sets[nextUp.id] ?? []).length}`} · ${setWords(nextSet, isTimed(nextUp))}`,
+    }) : null
+  const lockShown = useRef(false)
+  useEffect(() => {
+    if (lockRest) void workoutPhone?.showRest(JSON.parse(lockRest) as LockRest).catch(() => { /* older app */ })
+    else if (lockShown.current) void workoutPhone?.endRest().catch(() => {})
+    lockShown.current = !!lockRest
+  }, [lockRest])
+  useEffect(() => () => { if (lockShown.current) void workoutPhone?.endRest().catch(() => {}) }, [])
 
   // The last three seconds of a rest, a get-ready or a timed set tick; zero plays "go", or
   // "stop" at the end of a timed set. A moment long past (the app was in the background)

@@ -3643,6 +3643,14 @@ msgstr "Salva gli allenamenti in Salute"
 msgid "Workouts done live in Alpeak are saved to Apple Health or Health Connect on their phone, so they show up and count there too. Part of a membership."
 msgstr "Gli allenamenti fatti dal vivo in Alpeak vengono salvati in Salute o Connessione Salute sul loro telefono, così compaiono e contano anche lì. Incluso nell’abbonamento."
 
+#: app/features.py
+msgid "Rest timer on the lock screen"
+msgstr "Il recupero sulla schermata di blocco"
+
+#: app/features.py
+msgid "On iPhone, the rest between two sets counts down on the lock screen and in the Dynamic Island, with the next set under it."
+msgstr "Su iPhone il recupero tra due serie scorre sulla schermata di blocco e nella Dynamic Island, con la serie successiva subito sotto."
+
 #: app/i18n.py
 msgctxt "list"
 msgid "{items} and {last}"

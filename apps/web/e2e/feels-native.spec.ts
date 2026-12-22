@@ -147,7 +147,7 @@ test('the iPhone app keeps the screen on and plays the workout sounds itself', a
     w.asked = asked
     w.CapacitorCustomPlatform = { name: 'ios' }
     w.Capacitor = {
-      PluginHeaders: [{ name: 'WorkoutPhone', methods: [{ name: 'keepAwake', rtype: 'promise' }, { name: 'play', rtype: 'promise' }] }],
+      PluginHeaders: [{ name: 'WorkoutPhone', methods: [{ name: 'keepAwake', rtype: 'promise' }, { name: 'play', rtype: 'promise' }, { name: 'showRest', rtype: 'promise' }, { name: 'endRest', rtype: 'promise' }] }],
       nativePromise: async (plugin: string, method: string, options: unknown) => { if (plugin === 'WorkoutPhone') asked.push({ method, options }) },
     }
   })
@@ -157,6 +157,14 @@ test('the iPhone app keeps the screen on and plays the workout sounds itself', a
 
   await startWorkout(page)
   await expect.poll(() => asked('keepAwake')).toEqual([{ on: true }])
+
+  // The rest goes on the lock screen with the set that comes next, and leaves with it.
+  const live = page.getByTestId('live-workout')
+  const name = await live.locator('.live-name').innerText()
+  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await expect.poll(async () => (await asked('showRest')).at(-1)).toMatchObject({ rest: 'Rest', go: 'Go', name: name.trim(), detail: expect.stringMatching(/^Set 2 of \d+ · /) })
+  await page.getByTestId('live-rest').getByRole('button', { name: 'Start next set' }).click()
+  await expect.poll(async () => (await asked('endRest')).length).toBe(1)
   await page.getByTestId('live-workout').getByRole('button', { name: 'Close' }).first().click()
   await expect.poll(() => asked('keepAwake')).toEqual([{ on: true }, { on: false }])
 

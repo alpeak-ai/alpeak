@@ -6,9 +6,14 @@ import { nativePlatform } from '../native'
 
 export interface Tone { freq: number; ms: number; delay: number }
 
+/** The rest on the lock screen: when it is over (ms), its length (s), and its words. */
+export interface LockRest { until: number; total: number; rest: string; go: string; name: string; detail: string }
+
 interface WorkoutPhonePlugin {
   keepAwake(o: { on: boolean }): Promise<void>
   play(o: { tones: Tone[] }): Promise<void>
+  showRest(o: LockRest): Promise<void>
+  endRest(): Promise<void>
 }
 
 export const workoutPhone = nativePlatform === 'ios' ? registerPlugin<WorkoutPhonePlugin>('WorkoutPhone') : null

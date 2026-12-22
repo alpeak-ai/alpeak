@@ -66,6 +66,19 @@ export function takeAwayRequest(): AwayRequest | null {
     return JSON.parse(raw) as AwayRequest
   } catch { return null }
 }
+const DAY_KEY = 'alpeak.openDay'
+/** Today opens this day's sheet next time it shows (a coach chip: "See Monday's workout"). */
+export function openDaySheet(day: string) {
+  try { sessionStorage.setItem(DAY_KEY, day) } catch { /* private mode */ }
+}
+/** The day asked for, once (cleared when read). */
+export function takeDayRequest(): string | null {
+  try {
+    const day = sessionStorage.getItem(DAY_KEY)
+    sessionStorage.removeItem(DAY_KEY)
+    return day
+  } catch { return null }
+}
 function kitLabel(k: AwayKit): string {
   return ({ nothing: t`No equipment`, dumbbells: t`Dumbbells`, hotel_gym: t`Hotel gym`, bands: t`Resistance bands` } as Record<AwayKit, string>)[k]
 }

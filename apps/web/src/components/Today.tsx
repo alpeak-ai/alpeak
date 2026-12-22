@@ -4,7 +4,7 @@ import { CalendarAsk } from './CalendarAsk'
 import { WhatsNew } from './WhatsNew'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
-import { deleteEvent, getHistoryNote, setSessionStatus, getSyncedSleep, markHistoryNoteSeen, saveReadiness, undoChange } from '../api'
+import { deleteEvent, getHistoryNote, redoChange, setSessionStatus, getSyncedSleep, markHistoryNoteSeen, saveReadiness, undoChange } from '../api'
 import { trialNudge } from '../lib/membership'
 import { useMembership } from './Membership'
 import { syncQueue } from '../offlineQueue'
@@ -26,7 +26,7 @@ import { LiveWorkout, savedWorkout } from './LiveWorkout'
 import { KnownWeightsSheet } from './KnownWeights'
 import { Icon } from './ui/Icon'
 import { Sheet } from './ui/Sheet'
-import { eventCovers, eventMeta, eventName, isDayRecord, openAwaySheet } from './EventCards'
+import { eventCovers, eventMeta, eventName, isDayRecord, openAwaySheet, takeDayRequest } from './EventCards'
 import { ProgressLink } from './Progress'
 import { MakeItYours } from './MakeItYours'
 import { LifeCard, isSick, useLifeActions } from './LifeCard'
@@ -69,6 +69,8 @@ export function Today() {
   const [menuFor, setMenuFor] = useState<Session | null>(null)
   const [detailFor, setDetailFor] = useState<Session | null>(null)
   const [dayFor, setDayFor] = useState<string | null>(null)
+  // A day asked for from elsewhere (the coach's "See Monday's workout"): opened once the plan is in.
+  const [dayAsk, setDayAsk] = useState<string | null>(() => takeDayRequest())
   const [activityFor, setActivityFor] = useState<Activity | null>(null)
   const activities = usePlanActivities(plan)
   // A rough check-in just made today's workout lighter: the card says what changed, with Undo.
@@ -124,6 +126,10 @@ export function Today() {
     if (on.length === 1 && !(plan.events ?? []).some((e) => e.date === d) && !outside.some((a) => a.day === d)) setDetailFor(on[0])
     else setDayFor(d)
   }
+  if (dayAsk) {
+    setDayAsk(null)
+    openDay(dayAsk)
+  }
 
   const sickNow = life.on && isSick(plan)
   // Nothing logged or skipped yet: the plan is new and its first workout leads the screen.
@@ -142,6 +148,7 @@ export function Today() {
       eased={eased}
       counted={countedFrom(activities)}
       onUndone={() => setEased(null)}
+      onRestored={setEased}
       onLog={(s) => setLogFor(s)}
       onStart={(s) => setLiveFor(s)}
       onMenu={(s) => setMenuFor(s)}
@@ -255,7 +262,7 @@ function sessionMeta(s: Session): string {
 /** Today's workout as a rough check-in left it (app/coach/readiness_ease.py). */
 interface Eased { note: string; planId: string; version: number; at: number }
 
-function UpNext({ today, next, pickUp = null, first = false, eased = null, counted, onUndone, onLog, onStart, onMenu, onOpen }: {
+function UpNext({ today, next, pickUp = null, first = false, eased = null, counted, onUndone, onRestored, onLog, onStart, onMenu, onOpen }: {
   today: Session | null; next: Session | null
   /** A workout from the last few days that didn't happen, offered for today instead. */
   pickUp?: Session | null
@@ -265,6 +272,8 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, count
   /** Plan workouts counted from a watch or phone workout, by id. */
   counted?: Map<string, Activity>
   onUndone?: () => void
+  /** The toast's Undo took "Keep my usual workout" back: the changed workout is on again. */
+  onRestored?: (e: Eased) => void
   onLog: (s: Session) => void; onStart: (s: Session) => void; onMenu: (s: Session) => void; onOpen: (s: Session) => void
 }) {
   const { offline, replacePlan, toast, plan } = useStore()
@@ -306,7 +315,16 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, count
   const undo = (e: Eased) => {
     setUndoing(true)
     undoChange(e.planId, e.version)
-      .then((p) => { replacePlan(p); onUndone?.(); toast(t`Keeping your usual workout`) })
+      .then((p) => {
+        replacePlan(p)
+        onUndone?.()
+        toast(t`Keeping your usual workout`, 'ok', {
+          label: t`Undo`,
+          run: () => void redoChange(e.planId)
+            .then((back) => { replacePlan(back); onRestored?.({ ...e, version: back.version, at: Date.now() }) })
+            .catch((err: unknown) => toast(errMsg(err), 'error')),
+        })
+      })
       .catch((err) => toast(errMsg(err), 'error'))
       .finally(() => setUndoing(false))
   }
@@ -737,12 +755,12 @@ function afterSport(s: Session): string | null {
  *  5 on Soreness and Stress read as a good day and was stored as their worst). The stored
  *  scales are unchanged: soreness and stress are 1 = none, so those two are flipped. */
 const SCALE_DEFS = [
-  { key: 'sleep', label: msg`Sleep`, flip: false },
-  { key: 'energy', label: msg`Energy`, flip: false },
-  { key: 'soreness', label: msg`Muscles feel fresh`, flip: true },
-  { key: 'stress', label: msg`Calm`, flip: true },
+  { key: 'sleep', label: msg`Sleep`, low: msg({ message: 'Bad', context: 'check-in scale end' }), high: msg({ message: 'Great', context: 'check-in scale end' }), flip: false },
+  { key: 'energy', label: msg`Energy`, low: msg({ message: 'Low', context: 'check-in scale end' }), high: msg({ message: 'High', context: 'check-in scale end' }), flip: false },
+  { key: 'soreness', label: msg`Muscles`, low: msg({ message: 'Sore', context: 'check-in scale end' }), high: msg({ message: 'Fresh', context: 'check-in scale end' }), flip: true },
+  { key: 'stress', label: msg`Stress`, low: msg({ message: 'Stressed', context: 'check-in scale end' }), high: msg({ message: 'Calm', context: 'check-in scale end' }), flip: true },
 ] as const
-const scales = () => SCALE_DEFS.map((s) => ({ ...s, label: i18n._(s.label) }))
+const scales = () => SCALE_DEFS.map((s) => ({ ...s, label: i18n._(s.label), low: i18n._(s.low), high: i18n._(s.high) }))
 /** Hours of sleep as people say them, to the nearest 5 minutes: 5.67 → "5h40". */
 function sleptLabel(hours: number): string {
   const m = 5 * Math.round(hours * 12)
@@ -819,22 +837,26 @@ function Readiness({ onEased }: { onEased: (e: Eased) => void }) {
         {SCALES.map((s) => (
           <div className="scale" key={s.key}>
             <span className="scale-label">{s.label}{s.key === 'sleep' && slept != null && <span className="muted"> · {sleptLabel(slept)}</span>}</span>
-            <div className="stars" role="radiogroup" aria-label={s.label}>
-              {[1, 2, 3, 4, 5].map((n) => {
-                const now = stars(s.flip, vals[s.key])
-                return (
-                  <button
-                    key={n}
-                    role="radio"
-                    aria-checked={now === n}
-                    aria-label={plural(n, { one: '# star', other: '# stars' })}
-                    className={`star${now != null && n <= now ? ' on' : ''}`}
-                    onClick={() => setVals((v) => ({ ...v, [s.key]: now === n ? null : (s.flip ? 6 - n : n) }))}
-                  >
-                    ★
-                  </button>
-                )
-              })}
+            <div className="scale-input">
+              <div className="stars" role="radiogroup" aria-label={s.label}>
+                {[1, 2, 3, 4, 5].map((n) => {
+                  const now = stars(s.flip, vals[s.key])
+                  return (
+                    <button
+                      key={n}
+                      role="radio"
+                      aria-checked={now === n}
+                      aria-label={plural(n, { one: '# star', other: '# stars' })}
+                      className={`star${now != null && n <= now ? ' on' : ''}`}
+                      onClick={() => setVals((v) => ({ ...v, [s.key]: now === n ? null : (s.flip ? 6 - n : n) }))}
+                    >
+                      ★
+                    </button>
+                  )
+                })}
+              </div>
+              {/* Which end is which, in words: nobody guesses whether 5 means good. */}
+              <div className="scale-ends" aria-hidden="true"><span>{s.low}</span><span>{s.high}</span></div>
             </div>
           </div>
         ))}

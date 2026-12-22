@@ -99,3 +99,23 @@ def test_the_note_is_in_french_for_a_french_member(catalog):
                                                                       energy=1), today.date)
     assert eased is not None and "séance" in eased.note
     assert "allégée\u00a0: " in eased.note  # French spacing before the colon
+
+
+def test_keeping_the_usual_workout_can_be_taken_back_once(catalog):
+    """The toast after "Keep my usual workout" has its own Undo (change_commit.redo): the
+    lighter version comes back, with its own Undo again; a stale redo is refused."""
+    repo, user, plan, today = _setup(catalog)
+    eased = readiness_ease.ease_today(repo, catalog, user, _check_in(user, today.date, sleep=2,
+                                                                      energy=4), today.date)
+    assert eased is not None
+    lighter = [(p.sets, p.intensity_value) for p in _session(repo, plan.id, today.id).prescriptions]
+    usual = [(p.sets, p.intensity_value) for p in today.prescriptions]
+    change_commit.undo(repo, user.user_id, plan.id, eased.undo_version)
+    again = change_commit.redo(repo, user.user_id, plan.id)
+    assert [(p.sets, p.intensity_value) for p in next(
+        s for s in again.all_sessions() if s.id == today.id).prescriptions] == lighter
+    with pytest.raises(change_commit.UndoError):
+        change_commit.redo(repo, user.user_id, plan.id)  # nothing undone any more
+    back = change_commit.undo(repo, user.user_id, plan.id, again.version)
+    assert [(p.sets, p.intensity_value) for p in next(
+        s for s in back.all_sessions() if s.id == today.id).prescriptions] == usual

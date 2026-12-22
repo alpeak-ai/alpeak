@@ -1172,6 +1172,11 @@ msgstr "Anteil Hintergrund"
 msgid "Background share must be between 1 and 100%"
 msgstr "Der Anteil Hintergrund muss zwischen 1 und 100 % liegen"
 
+#: src/components/Today.tsx
+msgctxt "check-in scale end"
+msgid "Bad"
+msgstr "Schlecht"
+
 #: src/components/ProfileCards.tsx
 msgid "Balanced"
 msgstr "Ausgewogen"
@@ -1312,6 +1317,7 @@ msgid "Cables"
 msgstr "Kabelzug"
 
 #: src/components/Today.tsx
+msgctxt "check-in scale end"
 msgid "Calm"
 msgstr "Entspannt"
 
@@ -1927,6 +1933,10 @@ msgstr "statt {0} gemacht"
 msgid "Done today"
 msgstr "Heute erledigt"
 
+#: src/components/SessionSheets.tsx
+msgid "Done: {didLine}"
+msgstr "Gemacht: {didLine}"
+
 #: src/components/You.tsx
 msgid "Download everything the app keeps about you: your profile, plans, workouts, health data and your chat with the coach, as one file."
 msgstr "Lade alles herunter, was die App über dich speichert: dein Profil, dein Training, deine Workouts, Gesundheitsdaten und deinen Chat mit dem Coach – als eine Datei."
@@ -2260,6 +2270,11 @@ msgstr "Kostenlos testen bis {until}. Danach wird nichts automatisch abgebucht."
 msgid "French"
 msgstr "Französisch"
 
+#: src/components/Today.tsx
+msgctxt "check-in scale end"
+msgid "Fresh"
+msgstr "Frisch"
+
 #: src/components/EventCards.tsx
 #: src/components/GiftPage.tsx
 msgid "From"
@@ -2479,6 +2494,11 @@ msgstr "Google Kalender"
 msgid "Google sign-in didn't go through. Try again, or use your email."
 msgstr "Die Anmeldung mit Google hat nicht geklappt. Versuch es noch mal oder melde dich mit deiner E-Mail an."
 
+#: src/components/Today.tsx
+msgctxt "check-in scale end"
+msgid "Great"
+msgstr "Super"
+
 #: src/components/ProfileCards.tsx
 #: src/lib/traits.ts
 msgid "h"
@@ -2586,6 +2606,11 @@ msgstr "Workouts ausblenden"
 #: src/components/ProfileCards.tsx
 msgid "High"
 msgstr "Hoch"
+
+#: src/components/Today.tsx
+msgctxt "check-in scale end"
+msgid "High"
+msgstr "Voller Energie"
 
 #: src/components/WhySheet.tsx
 msgid "high certainty"
@@ -3288,6 +3313,11 @@ msgstr "Viel Abwechslung"
 msgid "Low"
 msgstr "Niedrig"
 
+#: src/components/Today.tsx
+msgctxt "check-in scale end"
+msgid "Low"
+msgstr "Schlapp"
+
 #: src/components/WhySheet.tsx
 msgid "low certainty"
 msgstr "geringe Sicherheit"
@@ -3507,8 +3537,8 @@ msgid "ms"
 msgstr "ms"
 
 #: src/components/Today.tsx
-msgid "Muscles feel fresh"
-msgstr "Muskeln fühlen sich frisch an"
+msgid "Muscles"
+msgstr "Muskeln"
 
 #: src/components/AdminTestAccounts.tsx
 msgid "Name (optional)"
@@ -5122,6 +5152,11 @@ msgstr "Etwas ist schiefgelaufen. Versuch es noch mal."
 msgid "Sore"
 msgstr "Muskelkater"
 
+#: src/components/Today.tsx
+msgctxt "check-in scale end"
+msgid "Sore"
+msgstr "Muskelkater"
+
 #: src/components/ProfileCards.tsx
 msgid "Sore right now"
 msgstr "Gerade Muskelkater"
@@ -5293,9 +5328,15 @@ msgstr "Beanspruchung"
 msgid "Strength"
 msgstr "Kraft"
 
+#: src/components/Today.tsx
 #: src/lib/traits.ts
 msgid "Stress"
 msgstr "Stress"
+
+#: src/components/Today.tsx
+msgctxt "check-in scale end"
+msgid "Stressed"
+msgstr "Gestresst"
 
 #: src/lib/plan.ts
 msgid "Stretching"
@@ -5853,11 +5894,16 @@ msgstr "Etwas anderes ausprobieren"
 msgid "Turn on notifications"
 msgstr "Mitteilungen einschalten"
 
+#: src/components/Coach.tsx
+msgid "Type, or send a photo"
+msgstr "Schreib oder schick ein Foto"
+
 #: src/components/Activities.tsx
 #: src/components/Coach.tsx
 #: src/components/LifeCard.tsx
 #: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx
+#: src/components/Today.tsx
 #: src/components/You.tsx
 #: src/lib/doneInstead.ts
 #: src/store.tsx

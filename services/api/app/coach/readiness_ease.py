@@ -92,9 +92,9 @@ def _note(entry: ReadinessEntry, signs: int, fewer: bool, warm_up: int = 0) -> s
     else:
         lead = i18n._("Rough day, so today's workout is a little lighter")
     if fewer:
-        rest = i18n._("one set fewer on each exercise, and one more rep in reserve.")
+        rest = i18n._("one set fewer on each exercise, and you stop each set one rep earlier.")
     else:
-        rest = i18n._("one more rep in reserve on each exercise.")
+        rest = i18n._("you stop each set one rep earlier.")
     note = i18n._("{lead}: {rest}", lead=lead, rest=rest)
     if warm_up:
         note += " " + i18n._("And {minutes} more minutes of warm-up.", minutes=warm_up)

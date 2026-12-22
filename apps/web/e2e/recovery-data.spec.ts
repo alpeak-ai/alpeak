@@ -38,8 +38,18 @@ test('a short night eases today\'s workout on its own, and the check-in knows th
   await expect(page.getByRole('radiogroup', { name: 'Sleep' }).getByRole('radio', { checked: true })).toHaveCount(0)
   await page.getByRole('button', { name: 'Cancel' }).click()
 
+  // The words at each end say which way the stars go.
+  await page.getByRole('button', { name: 'Check in' }).click()
+  for (const end of ['Bad', 'Great', 'Sore', 'Fresh', 'Stressed']) await expect(page.getByText(end, { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Cancel' }).click()
+
   await note.getByRole('button', { name: 'Keep my usual workout' }).click()
   await expect(page.getByText('Keeping your usual workout')).toBeVisible()
+  await expect(note).toHaveCount(0)
+  // Changed their mind: the toast's Undo brings the lighter workout back, Undo and all.
+  await page.locator('.toast').getByRole('button', { name: 'Undo' }).click()
+  await expect(note).toContainText('Short night (5h30)')
+  await note.getByRole('button', { name: 'Keep my usual workout' }).click()
   await expect(note).toHaveCount(0)
 })
 

@@ -473,6 +473,17 @@ export async function undoChange(planId: string, version?: number | null): Promi
   return json<Plan>(res)
 }
 
+/** POST /plans/{id}/redo — take the last Undo back: the change is in the plan again (409
+ *  when the plan changed since). The returned plan's version is the one a new Undo takes. */
+export async function redoChange(planId: string): Promise<Plan> {
+  const res = await apiFetch(`${API_URL}/plans/${planId}/redo`, { method: 'POST' })
+  if (res.status === 409) {
+    const body = await res.json().catch(() => null)
+    throw new UndoRefusedError(body?.detail?.message ?? t`Your plan has changed since. Ask your coach to change it back.`)
+  }
+  return json<Plan>(res)
+}
+
 export class UndoRefusedError extends Error {}
 
 /** After a Profile change to what they like: how many exercises a rework of the workouts

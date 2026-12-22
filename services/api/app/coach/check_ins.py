@@ -624,7 +624,7 @@ def adapt(plan: Plan, catalog: ExerciseCatalog, answer: dict[str, str], today: d
     if answer.get("feeling") == "worn_out":
         ops = fewer_sets(soon) + effort(soon, 1)
         return ops, i18n._("A lighter week to recover: for the next 7 days, one set fewer on "
-                           "each exercise, and one more rep in reserve.") if ops else ""
+                           "each exercise, and you stop each set one rep earlier.") if ops else ""
     if answer.get("feeling") == "run_down" or answer.get("cause") in ("sleep", "stress",
                                                                        "illness"):
         ops = [op for s in soon for op in fewer_sets([s])[:1]]

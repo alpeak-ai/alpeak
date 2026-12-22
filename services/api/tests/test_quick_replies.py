@@ -154,3 +154,35 @@ class TestWiring:
         assert qr.TRAILER_INSTRUCTION in prefix
         # …and what the model writes back in that format is what split_trailer parses.
         assert qr.split_trailer("ok\nQuick replies: a | b")[1] == ["a", "b"]
+
+
+def test_a_logged_workout_gets_its_way_there():
+    """A reply that logged a workout (log_session / log_extra_workout) carries the chip that
+    opens that day on Today, named the way people say the day."""
+    from datetime import date, timedelta
+
+    from app import clock, i18n
+    from app.coach import orchestrator
+
+    today = clock.today()
+    assert qr.logged_reply(today, today).label == "See today's workout"
+    assert qr.logged_reply(today - timedelta(days=1), today).label == "See yesterday's workout"
+    earlier = today - timedelta(days=3)
+    chip = qr.logged_reply(earlier, today)
+    assert chip.label == f"See {i18n.day_name(earlier)}'s workout"
+    assert (chip.action, chip.day) == ("open_day", earlier.isoformat())
+    with i18n.use("fr"):
+        assert qr.logged_reply(today, today).label != "See today's workout"
+
+    # First among the chips, before the model's own suggestions.
+    built = qr.build(model_labels=["Thanks"], logged=chip)
+    assert built[0] == chip and built[1].label == "Thanks"
+
+    # The turn's log tool sets the day; nothing logged, no chip.
+    token = orchestrator._LOGGED_DAY.set(earlier.isoformat())
+    try:
+        assert orchestrator._logged_chip() == chip
+    finally:
+        orchestrator._LOGGED_DAY.reset(token)
+    assert orchestrator._logged_chip() is None
+    assert date.fromisoformat(chip.day or "") == earlier

@@ -2849,9 +2849,9 @@ def _assemble(
         if is_deload:
             note = i18n._("Lighter week: fewer sets, keep your technique sharp")
         elif is_ramp:
-            note = i18n._("Ramp-up week after your break: lighter main exercises, and one more rep in reserve")
+            note = i18n._("Ramp-up week after your break: lighter main exercises, and you stop each set one rep earlier")
         elif age_easy:
-            note = i18n._("Easy start: one more rep in reserve while you settle in")
+            note = i18n._("Easy start: you stop each set one rep earlier while you settle in")
         built_weeks.append(Week(index=w + 1, is_deload=is_deload, sessions=sessions, note=note))
 
     mobility_why = _add_mobility(built_weeks, block_start, schedule, constraints, catalog, user,

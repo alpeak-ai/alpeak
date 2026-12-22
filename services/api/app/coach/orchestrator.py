@@ -31,6 +31,7 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from contextvars import ContextVar, copy_context
 from dataclasses import dataclass, field
+from datetime import date
 from typing import Any
 
 from app import clock, i18n, i18n_content, rulebook
@@ -103,8 +104,8 @@ SCIENCE_CORE = (
     "bring up a goal they don't have: no fat loss, weight or dieting talk unless their "
     "goal is fat loss or they raised it themselves. "
     "Talk to the athlete in the words mainstream fitness apps use: sets and reps spelled "
-    "out ('3 sets of 6-12 reps'), effort as reps in reserve ('2-3 reps in reserve', 'one "
-    "more rep in reserve'), never the abbreviations 'RIR', 'RPE', 'RM', '1RM', 'e1RM', nor "
+    "out ('3 sets of 6-12 reps'), effort as reps in reserve ('2-3 reps in reserve'), an easier "
+    "effort as 'stop each set one rep earlier', never the abbreviations 'RIR', 'RPE', 'RM', '1RM', 'e1RM', nor "
     "'reps in the tank', 'failure' ('to failure', 'short of failure'), 'hypertrophy' or "
     "'volume landmarks', even where the research notes, rules or the athlete use them: "
     "say how many reps in reserve instead; 'workout', not 'session' or "
@@ -272,6 +273,18 @@ _INTAKE_READ: ContextVar[_IntakeRead | None] = ContextVar("intake_read", default
 # The taps under a red flag the model reported mid-turn (set in the tool loop, read
 # where the chat reply is built).
 _HOLD_CHIPS: ContextVar[tuple[str, ...]] = ContextVar("hold_chips", default=())
+# The day of a workout logged this turn (log_session / log_extra_workout): its chip.
+_LOGGED_DAY: ContextVar[str | None] = ContextVar("logged_day", default=None)
+
+
+def _logged_chip() -> quick_replies.QuickReply | None:
+    """"See Monday's workout" under a reply that logged one (`_LOGGED_DAY`)."""
+    raw = _LOGGED_DAY.get()
+    try:
+        day = date.fromisoformat(str(raw)[:10]) if raw else None
+    except ValueError:
+        return None
+    return quick_replies.logged_reply(day, clock.today()) if day else None
 
 
 def _setup_flag_lines(flags) -> str:
@@ -1131,6 +1144,7 @@ class Orchestrator:
 
         plan_id = plan.id
         _HOLD_CHIPS.set(())
+        _LOGGED_DAY.set(None)
         with timing.step("tools"):
             final, preview, usage, trace, reasons = self._tool_loop(
                 user, user_id, conversation_id, message, plan, flags, body_parts,
@@ -1207,7 +1221,8 @@ class Orchestrator:
                 # the card, so Undo takes it away too.
                 [quick_replies.QuickReply(label=c, card=preview is not None) for c in held]
                 if (held := _HOLD_CHIPS.get())
-                else quick_replies.build(model_labels=model_labels, plan_diff=preview)),
+                else quick_replies.build(model_labels=model_labels, plan_diff=preview,
+                                         logged=_logged_chip())),
             tool_calls=trace,
             reasons=reasons,
         )
@@ -1457,6 +1472,8 @@ class Orchestrator:
                     event_out = out
                 if name == "log_extra_workout" and out.get("ok"):
                     logged.append(out)
+                if name in ("log_session", "log_extra_workout") and out.get("ok"):
+                    _LOGGED_DAY.set(out.get("date") or (out.get("session") or {}).get("date"))
                 if name == "explain" and out.get("plan"):
                     explained += explain.rule_ids(out["plan"])
                 if not out.get("ok") or (name == "propose_plan_change" and not out.get("ops")):

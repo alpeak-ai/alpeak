@@ -645,3 +645,31 @@ test('a set that falls short of the reps gets a longer rest, and says so', async
   // One hard set isn't the new target: the next set keeps the plan's reps.
   await expect(rest.getByTestId('live-next')).not.toContainText(`× ${rx.rep_low! - 2}`)
 })
+
+test('the weight filled in is the one the coach says to start with, not last time’s', async ({ page }) => {
+  type P = Rx & { id: string; guess_kg?: number | null }
+  type S = { id: string; date: string; status: string; prescriptions: P[] }
+  const planNow = async () => (await (await page.request.get(`${API_URL}/plans`)).json()).at(-1)
+  const plan = await planNow()
+  const [one] = sessionsOf(plan) as unknown as S[]
+  // Light and easy for every lift, so the coach asks for more next time.
+  const LAST = 10
+  const entries = one.prescriptions.filter((p) => p.guess_kg != null && !p.work_seconds)
+    .map((p) => ({ prescription_id: p.id, sets: 3, reps: 15, weight_kg: LAST, rpe: 6 }))
+  expect((await page.request.post(`${API_URL}/plans/${plan.id}/sessions/${one.id}/log`, { data: { entries } })).ok()).toBeTruthy()
+  const lifted = one.prescriptions.filter((p) => entries.some((e) => e.prescription_id === p.id)).map((p) => p.display_name)
+  const next = (sessionsOf(await planNow()) as unknown as S[]).find((s) => s.status !== 'done'
+    && s.prescriptions.some((p) => lifted.includes(p.display_name) && p.start_kg != null && p.start_kg !== LAST))
+  expect(next, 'a later workout with a weight set from this one').toBeTruthy()
+  const i = next!.prescriptions.findIndex((p) => lifted.includes(p.display_name) && p.start_kg != null && p.start_kg !== LAST)
+  const rx = next!.prescriptions[i]
+
+  await page.clock.setFixedTime(new Date(`${next!.date}T09:00:00+01:00`))
+  await page.reload()
+  await startWorkout(page)
+  const live = page.getByTestId('live-workout')
+  await live.getByRole('group', { name: 'Exercises' }).getByRole('button').nth(i).click()
+  await skipLighter(page)
+  await expect(live.getByRole('heading', { level: 1 })).toHaveText(rx.display_name)
+  await expect(live.getByRole('textbox', { name: /^kg/ })).toHaveValue(String(rx.start_kg))
+})

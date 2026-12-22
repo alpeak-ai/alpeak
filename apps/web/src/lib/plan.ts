@@ -214,6 +214,12 @@ export function lastLoadFor(plan: Plan, displayName: string, beforeDate: string)
   return best?.kg ?? null
 }
 
+/** The weight to fill in for an exercise: the coach's, which the screen tells them to start
+ *  with, else what they lifted last time, else a first guess. */
+export function loadToLift(p: Prescription, prev: number | null): number | null {
+  return p.start_kg ?? prev ?? (isTimed(p) ? null : p.guess_kg) ?? null
+}
+
 /** 150 → "2:30", 45 → "0:45". */
 export function fmtRest(seconds: number): string {
   const s = Math.round(seconds)

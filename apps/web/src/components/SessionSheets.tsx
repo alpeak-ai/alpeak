@@ -384,7 +384,7 @@ export function SessionMenu({ session, onClose, onLog, onDetails }: { session: S
   async function asPrescribed() {
     if (!plan) return
     const loads: Record<string, number | null> = {}
-    for (const p of session.prescriptions) loads[p.id] = lastLoadFor(plan, p.display_name, session.date) ?? p.start_kg ?? null
+    for (const p of session.prescriptions) loads[p.id] = p.start_kg ?? lastLoadFor(plan, p.display_name, session.date)
     replacePlan(patchSession(plan, session.id, { status: 'done' }))
     try {
       const r = await saveLog(planId, session, asPrescribedEntries(session, loads), offline)

@@ -1,4 +1,4 @@
-import { i18n, intlLocale } from '../i18n'
+import { formatNumber, i18n, intlLocale } from '../i18n'
 import { PushAsk } from './PushAsk'
 import { CalendarAsk } from './CalendarAsk'
 import { WhatsNew } from './WhatsNew'
@@ -564,7 +564,7 @@ export function ExerciseList({ session, onOpen }: { session: Session; onOpen?: (
     <ul className={`ex-list${onOpen ? ' tappable' : ''}`} {...open}>
       {afterWorkout(session).main.map((p) => {
         const a = lastActual(p)
-        const prev = plan && !a ? lastLoadFor(plan, p.display_name, session.date) : null
+        const kg = a ? null : p.start_kg ?? (plan ? lastLoadFor(plan, p.display_name, session.date) : null)
         return (
           <li key={p.id} className={p.superset_group ? 'paired' : undefined} title={p.superset_group ? t`Done back to back` : undefined}>
             <span className="ex-stack">
@@ -578,7 +578,7 @@ export function ExerciseList({ session, onOpen }: { session: Session; onOpen?: (
                 ) : (
                   <>
                     {scheme(p)}
-                    {prev != null && <> · {prev} kg</>}
+                    {kg != null && <> · {formatNumber(kg)} kg</>}
                   </>
                 )}
               </span>

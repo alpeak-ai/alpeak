@@ -1,6 +1,6 @@
 import { parseDecimal } from '../i18n'
-import type { LighterSet, Prescription, SkipReason, WarmUpStep } from '../types'
-import { isTimed, lastActual, loadToLift, repRange, repsToDo } from './plan'
+import type { LighterSet, Plan, Prescription, Session, SkipReason, WarmUpStep } from '../types'
+import { isTimed, lastActual, lastLoadFor, loadToLift, repRange, repsToDo } from './plan'
 import { fitStep } from './weights'
 
 /** The workout in progress as one state, and the named actions that move it on. The live
@@ -118,6 +118,26 @@ export function firstSets(p: Prescription, prev: number | null): SetRow[] {
   const reps = isTimed(p) ? (a?.duration_seconds ?? p.work_seconds ?? null) : (a?.reps ?? repsToDo(p, prev))
   const range = !a && !isTimed(p) && p.rep_low && p.rep_high && p.rep_high !== p.rep_low ? { range: repRange(p) } : {}
   return Array.from({ length: Math.max(1, p.sets) }, () => ({ kg: kg != null ? String(kg) : '', reps: reps != null ? String(reps) : '', ...range, done: false }))
+}
+
+/** What the actions read for a session: its exercises in the order done, and what is known of them. */
+export function ctxFor(plan: Plan | null, session: Session, list: Prescription[], asks: boolean): Omit<LiveCtx, 'now'> {
+  return {
+    list, asks, warmSteps: session.warm_up?.steps ?? [], lighterSets: session.lighter_sets ?? {},
+    isGuess: (x) => !!plan && !isTimed(x) && x.guess_kg != null && x.start_kg == null && !lastActual(x)
+      && lastLoadFor(plan, x.display_name, session.date) == null,
+  }
+}
+
+/** A session's workout as it starts, at `startedAt`. */
+export function startOf(plan: Plan | null, session: Session, list: Prescription[], startedAt: number): LiveState {
+  const warm = session.warm_up?.steps ?? []
+  return {
+    startedAt, endedAt: null, step: 0, rest: null, after: null, work: null, easy: null,
+    sets: Object.fromEntries(list.map((p) => [p.id, firstSets(p, plan ? lastLoadFor(plan, p.display_name, session.date) : null)])),
+    warm: warm.length ? 0 : 'done', warmUntil: warm.length ? startedAt + warm[0].seconds * 1000 : null,
+    lighter: {}, askWhy: null, feel: {}, weight: {}, skipWhy: {},
+  }
 }
 
 /** Where the workout is: the step on screen, its exercise and its set row. */

@@ -3,7 +3,7 @@
  *  the workout. The link is slow and can lose a message, so the phone must recover. */
 import { expect, onboard, test, workoutToday, type Page } from './fixtures'
 
-type View = { k: string; v: number; scr: string; name?: string }
+type View = { k: string; v: number; scr: string; name?: string; then?: View & { a: string; at: number } }
 type Watch = { sent: View[]; failNext: number; press: (a: string, args: unknown[], v: number) => void }
 
 /** The stand-in: takes a message after 100 ms (or loses it while `failNext` > 0) and keeps
@@ -57,6 +57,9 @@ test('the watch is sent the screen, and its presses move the workout on', async 
   const set = (await lastView(page))!
   expect(set.scr).toBe('set')
   await expect(page.getByTestId('live-workout')).toBeVisible()
+
+  // The screen comes with the one LAP leads to, so the watch can show it at once.
+  expect(set.then).toMatchObject({ scr: 'rest', a: 'done', v: set.v + 1 })
 
   // Done on the watch: the phone rests, and so does the watch.
   await press(page, 'done', set.v)

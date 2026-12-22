@@ -6,7 +6,7 @@ import type { ExerciseHowTo, Prescription, SkipReason } from '../types'
 import { fmtWork, isTimed } from './plan'
 import { SKIP_REASONS, skipReasonLabel } from './skips'
 import { loopLength, poseAt, solve, type Joint, type Movement, type Part } from '../figure/skeleton'
-import { closed, lighterNow, num, position, type ArgsOf, type LiveAction, type LiveCtx, type LiveState } from './liveWorkout'
+import { apply, closed, lighterNow, num, position, type ArgsOf, type LiveAction, type LiveCtx, type LiveState } from './liveWorkout'
 
 /** A watch that shows the live workout and sends its button presses back, so the workout can
  *  be followed and moved on from the wrist with the phone in a bag. Brand-neutral: the store
@@ -72,6 +72,10 @@ export interface WatchView {
   ask?: { q: string; opts: string[]; act: LiveAction; args: unknown[][] }
   /** Share of the sets behind them, 0 to 1. */
   prog: number
+  /** The screen the watch's main button (LAP) leads to, worked out on the phone at `at`: the
+   *  watch shows it the moment LAP is pressed (its times moved to that moment) instead of
+   *  waiting ~2 s for the phone's answer, which then replaces it. */
+  then?: WatchView & { at: number; a: LiveAction }
 }
 
 /** One press from the watch: an action by name, the state it saw, and an id so a resend is
@@ -154,6 +158,32 @@ export function watchView(s: LiveState, c: Omit<LiveCtx, 'now'>, v: number, weig
     end: s.work?.until, go: s.work?.start, tot: timed ? num(row.reps) ?? undefined : undefined,
     ask: why,
   }
+}
+
+/** What LAP runs on a screen (garmin/app WorkoutDelegate.onBack does the same); none while a
+ *  question is up (LAP answers it). */
+function lapAction(w: WatchView): LiveAction | null {
+  if (w.ask) return null
+  switch (w.scr) {
+    case 'warm': return 'nextWarm'
+    case 'lighter': return 'doneLighter'
+    case 'rest': return 'leaveRest'
+    case 'easy': return 'finish'
+    case 'work': return 'done'
+    case 'set': return w.tot != null && w.kg == null ? 'startTimed' : 'done'
+    default: return null
+  }
+}
+
+/** The watch's screen, with the one LAP leads to (actions are pure, so the phone can run
+ *  LAP's ahead of time on a copy). */
+export function watchViewAhead(s: LiveState, c: Omit<LiveCtx, 'now'>, v: number, weightStepOf: (p: Prescription, kg: number) => number,
+  tips: Record<string, ExerciseHowTo | null>, now: number): WatchView {
+  const view = watchView(s, c, v, weightStepOf, tips)
+  const a = lapAction(view)
+  if (!a) return view
+  const after = (apply as (s: LiveState, c: LiveCtx, k: LiveAction) => LiveState)(s, { ...c, now }, a)
+  return after === s ? view : { ...view, then: { ...watchView(after, c, v + 1, weightStepOf, tips), at: now, a } }
 }
 
 /** The joints a figure message lists for each frame, in this order (x, y each). */

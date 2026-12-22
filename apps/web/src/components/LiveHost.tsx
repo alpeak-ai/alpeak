@@ -1,7 +1,13 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { getHowTo } from '../api'
+import type { Movement } from '../figure/skeleton'
+import { useAsks } from '../lib/asks'
+import { ctxFor, startOf } from '../lib/liveWorkout'
+import { afterWorkout, allSessions, findSession, fmtDay, focusLabel, isOpen, isoDay } from '../lib/plan'
+import { hasWatchLink, readWatch, useWatchIdle, watchFollows, watchPlan } from '../lib/watchLink'
+import { weightStep } from '../lib/weights'
+import type { ExerciseHowTo, Plan } from '../types'
 import { useStore } from '../store'
-import { findSession, focusLabel, isOpen, isoDay, todaySession } from '../lib/plan'
-import { hasWatchLink, useWatchIdle, watchFollows } from '../lib/watchLink'
 import { LiveWorkout, savedWorkout } from './LiveWorkout'
 
 /** The live workout, over any tab. Tucked away (its chevron) it stays running underneath when
@@ -9,25 +15,26 @@ import { LiveWorkout, savedWorkout } from './LiveWorkout'
  *  device for Resume. */
 export function LiveHost() {
   const { plan, planLoaded, live, setLive } = useStore()
-  const today = plan ? todaySession(plan, isoDay()) : null
-  /** Today's workout left halfway: a watch may have gone on with it, so it picks up out of
+  /** A workout left halfway today: a watch may have gone on with it, so it picks up out of
    *  sight, as the app opens or once the watch speaks. */
   const pickUp = () => {
-    const id = savedWorkout()?.sessionId
-    const session = plan && id ? findSession(plan, id) : undefined
-    if (!session || !isOpen(session) || session.date !== isoDay()) return false
+    const saved = savedWorkout()
+    const session = plan && saved ? findSession(plan, saved.sessionId) : undefined
+    if (!saved || !session || !isOpen(session) || (session.date !== isoDay() && isoDay(new Date(saved.startedAt)) !== isoDay())) return false
     setLive({ session, shown: false })
     return true
   }
-  useEffect(() => { if (plan && !live && hasWatchLink()) pickUp() }, [!!plan]) // eslint-disable-line react-hooks/exhaustive-deps
-  // Nothing in progress: a watch is told so, and can start today's workout.
-  const ended = useRef(false)
-  if (live) ended.current = true
-  useWatchIdle(!live && (!!plan || planLoaded), {
-    pickUp,
-    today: today && isOpen(today) ? { w: today.id, name: focusLabel(today.focus) } : null,
-    start: () => { if (today) setLive({ session: today, shown: true }) },
-    tell: ended.current,
+  const idle = !live && (!!plan || planLoaded)
+  const { coming, onWatch } = useComing(plan, idle)
+  useWatchIdle(idle, {
+    ready: planLoaded, coming, onWatch, pickUp,
+    begin: (w, now) => {
+      const session = plan ? findSession(plan, w) : undefined
+      if (!plan || (!session && !planLoaded)) return null
+      if (!session || !isOpen(session)) return false
+      setLive({ session, shown: now })
+      return true
+    },
   })
   if (!live) return null
   const { session, shown } = live
@@ -35,4 +42,32 @@ export function LiveHost() {
   return <LiveWorkout key={session.id} session={(plan && findSession(plan, session.id)) || session} hidden={!shown}
     onShow={() => setLive({ session, shown: true })}
     onClose={() => setLive(watchFollows() && savedWorkout(session.id) ? { session, shown: false } : null)} />
+}
+
+/** How many coming workouts a watch holds. */
+const COMING = 7
+
+/** The coming workouts, ready for a watch (only for someone who uses one). */
+function useComing(plan: Plan | null, idle: boolean) {
+  const asks = useAsks()
+  const [known, setKnown] = useState(readWatch)
+  const on = idle && (known || readWatch()) && hasWatchLink()
+  const sessions = useMemo(() => on && plan ? allSessions(plan).filter((s) => isOpen(s) && s.date >= isoDay()).slice(0, COMING) : [], [on, plan])
+  const [figures, setFigures] = useState<Record<string, Movement> | null>(null)
+  const [tips, setTips] = useState<Record<string, ExerciseHowTo | null>>({})
+  const wanted = [...new Set(sessions.flatMap((s) => [...(s.warm_up?.steps ?? []), ...s.prescriptions].map((x) => x.exercise_id)))].filter((ex) => !(ex in tips)).join()
+  useEffect(() => {
+    if (!wanted) return
+    let live = true
+    void import('../figure/variants').then((m) => live && setFigures(m.FIGURES)).catch(() => {})
+    void Promise.all(wanted.split(',').map((ex) => getHowTo(ex).then((h) => [ex, h] as const, () => [ex, null] as const)))
+      .then((all) => { if (live) setTips((x) => ({ ...x, ...Object.fromEntries(all) })) })
+    return () => { live = false }
+  }, [wanted])
+  // All of it or nothing: a watch lets go of what isn't in it.
+  const coming = useMemo(() => !on || !plan ? { parts: {} } : wanted || (sessions.length > 0 && !figures) ? null : watchPlan(sessions.map((s) => {
+    const { main } = afterWorkout(s)
+    return { w: s.id, d: s.date, day: fmtDay(s.date), name: focusLabel(s.focus), start: startOf(plan, s, main, 0), ctx: ctxFor(plan, s, main, asks) }
+  }), weightStep, figures, tips), [on, wanted, sessions, plan, asks, figures, tips])
+  return { coming, onWatch: () => setKnown(true) }
 }

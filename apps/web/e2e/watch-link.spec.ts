@@ -4,9 +4,9 @@
 import { expect, onboard, test, workoutToday, type Page } from './fixtures'
 
 type Screen = { scr: string; on: string; name?: string; kg?: number; last?: string; end?: number; go?: number }
-type View = Screen & { k: string; w: string; got?: number; l?: object; fig?: { ex: string }; path?: { after: string; tail: boolean; items: (Partial<Screen> & { scr: string; x?: string[] })[] }; more?: boolean }
+type View = Screen & { k: string; w: string; t0: number; got?: number; l?: object; fig?: { ex: string }; path?: { after: string; tail: boolean; items: (Partial<Screen> & { scr: string; x?: string[] })[] }; more?: boolean }
 type Press = { a: string; args?: unknown[]; on: string; id?: number; t?: number }
-type Watch = { sent: View[]; failNext: number; press: (p: Press[]) => void; say: (m: object) => void }
+type Watch = { sent: View[]; starts: boolean[]; failNext: number; press: (p: Press[]) => void; say: (m: object) => void }
 
 /** The stand-in: takes a message after 100 ms (or loses it while `failNext` > 0) and keeps
  *  everything it got; `press` sends a press the way the watch app does. */
@@ -18,11 +18,16 @@ async function standInWatch(page: Page) {
     const say = (m: object) => { const message = JSON.stringify(m); [...listeners].forEach((f) => f({ message })) }
     const w = {
       sent: [] as View[], failNext: 0, say,
-      press: (p: Press[]) => say({ k: 'a', w: w.sent.at(-1)!.w, p: p.map((x) => ({ id: ++n, t: Math.floor(Date.now() / 1000), args: [], ...x })) }),
+      starts: [] as boolean[],
+      press: (p: Press[]) => {
+        const { w: id, t0 } = w.sent.filter((m) => m.k === 's').at(-1)!
+        const all = p.map((x) => ({ id: ++n, t: Math.floor(Date.now() / 1000), args: [], ...x }))
+        say({ k: 'a', id: all.at(-1)!.id, w: id, t0, p: all })
+      },
     }
     ;(window as unknown as { watch: typeof w }).watch = w
     ;(window as unknown as { alpeakWatchLink: unknown }).alpeakWatchLink = {
-      start: async () => { setTimeout(() => listeners.forEach((f) => f({ message: '{"k":"hello","id":1}' })), 50) },
+      start: async ({ open }: { open: boolean }) => { w.starts.push(open); setTimeout(() => listeners.forEach((f) => f({ message: '{"k":"hello","id":1}' })), 50) },
       stop: async () => {},
       send: ({ message }: { message: string }) => new Promise<void>((ok, fail) => setTimeout(() => {
         if (w.failNext > 0) { w.failNext--; fail(new Error('not sent')); return }
@@ -157,20 +162,79 @@ test('the watch goes on with the workout closed on the phone: every press counts
   await expect(page.getByTestId('live-unsaved')).toBeVisible()
 })
 
-test('watch first: it is told of today\'s workout, starts it on the phone, and hears when it is over', async ({ page }) => {
-  const heard = () => page.evaluate(() => (window as unknown as { watch: Watch }).watch.sent.at(-1) ?? {})
-  const say = (m: object) => page.evaluate((m) => (window as unknown as { watch: Watch }).watch.say(m), m)
+type Coming = { k: string; re?: number; over?: { w: string; t0: number }; plan?: { w: string; name: string; day: string; p: string[] }[]; figs?: Record<string, string>; part?: View[] }
+const heard = (page: Page) => page.evaluate(() => (window as unknown as { watch: Watch }).watch.sent.at(-1) ?? {}) as Promise<Coming>
+const say = (page: Page, m: object) => page.evaluate((m) => (window as unknown as { watch: Watch }).watch.say(m), m)
+/** What the watch holds of the coming workouts, once the phone has it ready. */
+async function coming(page: Page) {
   await expect(page.getByRole('button', { name: 'Start workout' })).toBeVisible()
-  await say({ k: 'hello', id: 1 })
-  await expect.poll(heard).toMatchObject({ k: 'idle', re: 1, name: expect.any(String) })
-  await say({ k: 'start', id: 2 })
+  await say(page, { k: 'hello', id: 1 })
+  await expect.poll(async () => (await heard(page)).plan?.length ?? 0, { timeout: 15_000 }).toBeGreaterThan(0)
+  return await heard(page) as Required<Coming>
+}
+
+test('the coming workouts are on the watch before they start: the same screens the live one has', async ({ page }) => {
+  const { plan, figs } = await coming(page)
+  expect(plan.length).toBeGreaterThan(1)
+  expect(plan[0]).toMatchObject({ name: expect.any(String), day: expect.any(String) })
+  // It asks for each part by its name; one is small enough for the link.
+  const part = async (want: string, id: number) => {
+    await say(page, { k: 'more', id, want })
+    await expect.poll(async () => await heard(page)).toMatchObject({ k: 'part', re: id, name: want })
+    const m = await heard(page)
+    expect(JSON.stringify(m).length).toBeLessThan(6000)
+    return m.part!
+  }
+  const items: View[] = []
+  for (const [i, name] of plan[0].p.entries()) items.push(...screensOf([{ path: { after: '', tail: false, items: await part(name, 10 + i) } } as unknown as View]) as View[])
+  expect(await part(Object.values(figs)[0], 50)).toMatchObject({ ex: Object.keys(figs)[0] })
+
+  // The app opened again tells the watch by itself, with the same names: nothing to fetch twice.
+  await page.reload()
+  await expect.poll(async () => (await heard(page)).plan).toEqual(plan)
+
+  const live = screensOf(await startWithAll(page))
+  expect(items.slice(1)).toEqual(live)
+})
+
+test('a workout done on the watch with the phone away: the phone picks it up, finished, to save it', async ({ page }) => {
+  const { plan: [first] } = await coming(page)
+  await page.evaluate(() => { (window as unknown as { watch: Watch }).watch.sent.length = 0 })
+  const t0 = await page.evaluate(() => Date.now() - 40 * 60_000)
+  const t = Math.floor(t0 / 1000)
+  await say(page, { k: 'a', id: 900, w: first.w, t0, p: [{ id: 890, on: 'warm:0', t: t + 20, a: 'nextWarm', args: [true] }, { id: 900, on: 'end', t: t + 1800, a: 'finish', args: [] }] })
+  await expect(page.getByTestId('live-summary')).toBeVisible()
+  await expect.poll(async () => await lastView(page)).toMatchObject({ scr: 'done', w: first.w, t0, got: 900, re: 900 })
+
+  // The next one started on the watch meanwhile waits for this one, and is not lost.
+  await say(page, { k: 'a', id: 950, w: 'another', t0: t0 + 35 * 60_000, p: [] })
+  await expect.poll(async () => await heard(page)).toMatchObject({ k: 'kept', re: 950 })
+
+  // Thrown away here: the same presses again are answered with "over", and open nothing.
+  await page.getByRole('button', { name: 'Discard this workout' }).click()
+  await expect.poll(async () => await heard(page)).toMatchObject({ k: 'idle', over: { w: first.w, t0 } })
+  await say(page, { k: 'a', id: 960, w: first.w, t0, p: [{ id: 900, on: 'end', t: t + 1800, a: 'finish', args: [] }] })
+  await expect.poll(async () => await heard(page)).toMatchObject({ k: 'idle', re: 960, over: { w: first.w, t0 } })
+  await expect(page.getByTestId('live-summary')).toHaveCount(0)
+})
+
+test('the watch is asked to open the app only when it does not answer', async ({ page }) => {
+  await coming(page)
+  await page.getByRole('button', { name: 'Start workout' }).click()
+  await page.waitForTimeout(9000)
+  expect(await page.evaluate(() => (window as unknown as { watch: Watch }).watch.starts)).toEqual([false])
+})
+
+test('watch first: started there, it opens on the phone, and the watch hears when it is over', async ({ page }) => {
+  const { plan: [first] } = await coming(page)
+  await say(page, { k: 'a', id: 2, w: first.w, t0: await page.evaluate(() => Date.now()), p: [] })
   await expect(page.locator('[data-testid^="live-"]').first()).toBeVisible()
   await expect.poll(async () => (await lastView(page))?.on).toBeTruthy()
 
   // Thrown away on the phone: the watch hears it without asking.
   await press(page, 'finish', (await lastView(page))!.on)
   await page.getByRole('button', { name: 'Discard this workout' }).click()
-  await expect.poll(heard).toMatchObject({ k: 'idle' })
+  await expect.poll(async () => await heard(page)).toMatchObject({ k: 'idle' })
 })
 
 test('a watch that says nothing: the phone says to open its app there', async ({ page }) => {
@@ -231,7 +295,9 @@ test('a press from an earlier go at the workout, thrown away since, changes noth
   await startWithAll(page)
   const { on } = (await lastView(page))!
   const count = (await views(page)).length
-  await pressAll(page, [{ a: 'finish', on, t: Math.floor(Date.now() / 1000) - 600 }])
+  await page.evaluate(({ w, t0 }) => localStorage.setItem('alpeak.watch.over', JSON.stringify({ w, t0: t0 - 1000 })), (await lastView(page))!)
+  const { w, t0 } = (await lastView(page))!
+  await say(page, { k: 'a', id: 500, w, t0: t0 - 1000, p: [{ id: 500, on, t: Math.floor(Date.now() / 1000), a: 'finish', args: [] }] })
   const v = await answer(page, count)
   expect(v.on).toBe(on)
   // Answered all the same, so the watch lets go of it.

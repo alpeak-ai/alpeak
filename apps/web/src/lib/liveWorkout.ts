@@ -8,7 +8,8 @@ import { fitStep } from './weights'
  *  workout moves the same way whichever one was tapped. Actions are pure: state in, state out. */
 
 /** One set: what to lift (kg) and how many reps (seconds for timed work). `range`: the reps
- *  asked for ("6–12"), shown until they say how many they did; Done alone logs `reps`. */
+ *  asked for ("6–12"), shown until they say how many they did, which the phone's Done asks;
+ *  a watch's Done logs `reps`, and shows it to fix during the rest. */
 export type SetRow = { kg: string; reps: string; range?: string; done: boolean; skipped?: boolean }
 /** A set's reps, as shown. */
 export const repsText = (r: Pick<SetRow, 'reps' | 'range'>): string => r.range ?? r.reps

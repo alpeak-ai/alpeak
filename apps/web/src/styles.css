@@ -1573,6 +1573,9 @@ h1, h2, h3 { text-wrap: balance; }
 .live-why h2 { font-size: 1.0625rem; font-weight: 700; margin: 0; }
 .live-why-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .live-why-row button { height: 40px; padding: 0 14px; border-radius: 20px; background: var(--surface-2); color: var(--fg); font-size: 0.9688rem; font-weight: 600; }
+.live-why-row.reps { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.live-why-row.reps button { height: 52px; padding: 0; border-radius: 16px; font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+.live-why-row.reps .other { font-size: 0.9375rem; }
 .live-cta:disabled { opacity: 0.5; }
 /* The rest: the whole screen, a ring counting down, and what comes next */
 .live-screen.rest { background: var(--accent); color: var(--accent-fg); }

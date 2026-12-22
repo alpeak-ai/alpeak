@@ -2,7 +2,7 @@
  *  few that fit (or any found by name); the workout carries on with it, and it is saved
  *  with the workout. */
 import { API_URL } from './env'
-import { expect, onboard, startWorkout, tab, test } from './fixtures'
+import { expect, onboard, startWorkout, tab, test, setDone } from './fixtures'
 
 type Rx = { id: string; exercise_id: string; display_name: string; added_in_log?: boolean; actuals: unknown[] }
 type PlanShape = { blocks: { weeks: { sessions: { id: string; date: string; status: string; prescriptions: Rx[] }[] }[] }[] }
@@ -19,7 +19,7 @@ test('workout done: add an exercise, do it, saved with the workout', async ({ pa
   await tab(page, 'Today').click()
   await startWorkout(page)
   const live = page.getByTestId('live-workout')
-  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await setDone(page)
   await page.getByRole('button', { name: 'Finish' }).click()
 
   const summary = page.getByTestId('live-summary')
@@ -34,7 +34,7 @@ test('workout done: add an exercise, do it, saved with the workout', async ({ pa
   // The workout carries on with it: its first set on screen.
   await expect(summary).toHaveCount(0)
   await expect(live.getByRole('heading', { level: 1 })).toHaveText(picked)
-  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await setDone(page)
   await page.getByRole('button', { name: 'Finish' }).click()
   // How it felt: still asked for what ended the workout before, and for the added one.
   await expect(summary.getByTestId('live-feel')).toHaveCount(2)

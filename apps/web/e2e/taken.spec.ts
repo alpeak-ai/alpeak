@@ -3,7 +3,7 @@
  *  swap choices, fetched as the workout started, with a weight to start from. */
 import { API_URL } from './env'
 import type { Page } from '@playwright/test'
-import { expect, onboard, skipLighter, startWorkout, tab, test } from './fixtures'
+import { expect, onboard, skipLighter, startWorkout, tab, test, setDone } from './fixtures'
 
 type PlanShape = { blocks: { weeks: { sessions: { id: string; date: string }[] }[] }[] }
 
@@ -75,7 +75,7 @@ test('the saved workout says the next weight for the first lift', async ({ page 
   await startWorkout(page)
   const live = page.getByTestId('live-workout')
   const name = (await live.getByRole('heading', { level: 1 }).textContent())!
-  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await setDone(page)
   await page.getByRole('button', { name: 'Finish' }).click()
   await page.getByTestId('live-summary').getByRole('button', { name: 'Save workout' }).click()
   await expect(page.getByText(new RegExp(`^Workout logged\\. Next ${name}: [\\d.,]+ kg\\.$`))).toBeVisible()

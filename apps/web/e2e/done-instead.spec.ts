@@ -2,7 +2,7 @@
  *  workout, picks what was really done (the swap choices first, any exercise by name), and
  *  the log keeps it under that exercise. */
 import { API_URL } from './env'
-import { expect, onboard, startWorkout, tab, test, type Page } from './fixtures'
+import { expect, onboard, startWorkout, tab, test, type Page, setDone } from './fixtures'
 
 type Rx = { id: string; exercise_id: string; display_name: string; planned_exercise_id?: string | null; actuals: unknown[] }
 type PlanShape = { blocks: { weeks: { sessions: { id: string; date: string; status: string; prescriptions: Rx[] }[] }[] }[] }
@@ -74,7 +74,7 @@ test('in the live workout: tap the name, pick another one, logged as it', async 
   await expect(heading).toHaveText(picked)
   await expect(live.getByText(`Instead of ${planned}`)).toBeVisible()
 
-  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await setDone(page)
   await page.getByRole('button', { name: 'Finish' }).click()
   await page.getByTestId('live-summary').getByRole('button', { name: 'Save workout' }).click()
   await expect(page.getByTestId('live-summary')).toHaveCount(0)

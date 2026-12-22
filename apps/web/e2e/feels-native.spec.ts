@@ -1,6 +1,6 @@
 /** What people expect of any phone app: one step out at a time, tabs that keep their place,
  *  a page that stays put behind a sheet. */
-import { expect, onboard, startWorkout, tab, test, workoutToday } from './fixtures'
+import { expect, onboard, startWorkout, tab, test, workoutToday, setDone } from './fixtures'
 
 test('a tab keeps its place, and tapping it again goes to its top', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 500 })
@@ -161,7 +161,7 @@ for (const platform of ['ios', 'android']) test(`the ${platform} app keeps the s
   // The rest goes on the lock screen with the set that comes next, and leaves with it.
   const live = page.getByTestId('live-workout')
   const name = await live.locator('.live-name').innerText()
-  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await setDone(page)
   await expect.poll(async () => (await asked('showRest')).at(-1)).toMatchObject({ rest: 'Rest', go: 'Go', name: name.trim(), detail: expect.stringMatching(/^Set 2 of \d+ · /), channel: 'Rest timer', sound: true })
   await page.getByTestId('live-rest').getByRole('button', { name: 'Start next set' }).click()
   await expect.poll(async () => (await asked('endRest')).length).toBe(1)

@@ -3,7 +3,7 @@
 import type { APIRequestContext } from '@playwright/test'
 
 import { API_URL } from './env'
-import { expect, onboard, startWorkout, tab, test } from './fixtures'
+import { expect, onboard, startWorkout, tab, test, setDone } from './fixtures'
 
 type PlanShape = { id: string; blocks: { weeks: { index: number; sessions: { id: string; date: string }[] }[] }[] }
 
@@ -62,7 +62,7 @@ test('a finished workout stands on the mountain, with the dot where it takes the
   await expect(page.getByTestId('peak')).toContainText(`2 of ${all.length} workouts done`)
   await tab(page, 'Today').click()
   await startWorkout(page)
-  await page.getByTestId('live-workout').getByRole('button', { name: 'Done', exact: true }).click()
+  await setDone(page)
   await page.getByRole('button', { name: 'Finish' }).click()
   const summary = page.getByTestId('live-summary')
   // One set of many: it says so, and counts all the same.
@@ -97,7 +97,7 @@ test('off: Today, Plan and the workout summary stay as they were', async ({ page
   await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible()
   await expect(page.locator('.upnext')).toBeVisible()
   await startWorkout(page)
-  await page.getByTestId('live-workout').getByRole('button', { name: 'Done', exact: true }).click()
+  await setDone(page)
   await page.getByRole('button', { name: 'Finish' }).click()
   const summary = page.getByTestId('live-summary')
   // The figure celebrates: arms up, then a jump (its hips leave their standing height).

@@ -2,17 +2,19 @@ import type { ReactNode } from 'react'
 import { plural, t } from '@lingui/core/macro'
 import type { ClimbMoment as Moment } from '../lib/climb'
 
-/** What a moment on the climb says: a real "well done", in a few words, and what comes next. */
-export function momentWords(m: Moment): { title: string; line: string; next?: string } {
+/** What a moment on the climb says: what they reached, and the numbers. Facts only, no pep
+ *  talk. */
+export function momentWords(m: Moment): { title: string; line: string } {
+  const { done, left } = m
+  const sofar = () => [
+    plural(done, { one: '# workout done', other: '# workouts done' }),
+    plural(left, { one: '# to go', other: '# to go' }),
+  ].join(' · ')
   switch (m.kind) {
     case 'top':
       return {
         title: t`You made it to the top!`,
-        line: plural(m.weeks, {
-          one: `${m.done} workouts, from the first to the last. # week of showing up for yourself. Take a moment and enjoy the view.`,
-          other: `${m.done} workouts, from the first to the last. # weeks of showing up for yourself. Take a moment and enjoy the view.`,
-        }),
-        next: t`Your next climb starts higher, because you do.`,
+        line: plural(m.weeks, { one: `${done} workouts in # week.`, other: `${done} workouts in # weeks.` }),
       }
     case 'last_stretch':
       return {
@@ -20,12 +22,9 @@ export function momentWords(m: Moment): { title: string; line: string; next?: st
         line: plural(m.left, { one: 'The top is right there: # workout to go.', other: 'The top is right there: # workouts to go.' }),
       }
     case 'halfway':
-      return {
-        title: t`Halfway up!`,
-        line: plural(m.done, { one: '# workout behind you, and every one of them counts.', other: '# workouts behind you, and every one of them counts.' }),
-      }
+      return { title: t`Halfway up!`, line: sofar() }
     case 'first_week':
-      return { title: t`First week done!`, line: t`Starting is the hardest part, and you've done it.` }
+      return { title: t`First week done!`, line: sofar() }
   }
 }
 
@@ -33,7 +32,6 @@ export function momentWords(m: Moment): { title: string; line: string; next?: st
  *  that's known. */
 export function ClimbMomentCard({ m, next, children }: { m: Moment; next?: string; children?: ReactNode }) {
   const w = momentWords(m)
-  const after = next ?? w.next
   return (
     <section className={`climb-moment ${m.kind}`} data-testid="climb-moment">
       <svg viewBox="0 0 64 36" className="climb-moment-peak" aria-hidden="true">
@@ -43,7 +41,7 @@ export function ClimbMomentCard({ m, next, children }: { m: Moment; next?: strin
       </svg>
       <h2>{w.title}</h2>
       <p>{w.line}</p>
-      {after && <p className="climb-moment-next">{after}</p>}
+      {next && <p className="climb-moment-next">{next}</p>}
       {children}
     </section>
   )

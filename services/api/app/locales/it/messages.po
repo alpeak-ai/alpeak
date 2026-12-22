@@ -3643,6 +3643,14 @@ msgstr "Salva gli allenamenti in Salute"
 msgid "Workouts done live in Alpeak are saved to Apple Health or Health Connect on their phone, so they show up and count there too. Part of a membership."
 msgstr "Gli allenamenti fatti dal vivo in Alpeak vengono salvati in Salute o Connessione Salute sul loro telefono, così compaiono e contano anche lì. Incluso nell’abbonamento."
 
+#: app/features.py
+msgid "New look"
+msgstr "Nuovo look"
+
+#: app/features.py
+msgid "Today opens on a picture of the mountain: the light follows the time of day, and the way up shows how far they are in their plan."
+msgstr "“Oggi” si apre con la montagna: la luce segue l’ora del giorno e la salita mostra a che punto sono del loro programma."
+
 #: app/i18n.py
 msgctxt "list"
 msgid "{items} and {last}"

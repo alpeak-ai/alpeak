@@ -86,6 +86,12 @@ FEATURES: tuple[Feature, ...] = (
         i18n.N_("Workouts done live in Alpeak are saved to Apple Health or Health Connect on their phone, so they show up and count there too. Part of a membership."),
         default="admins",
     ),
+    Feature(
+        "new_look",
+        i18n.N_("New look"),
+        i18n.N_("Today opens on a picture of the mountain: the light follows the time of day, and the way up shows how far they are in their plan."),
+        default="admins",
+    ),
 )
 
 

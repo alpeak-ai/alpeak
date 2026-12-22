@@ -28,3 +28,8 @@ paths = ["apps/web/public/email/hero-*.jpg"]
 origin = "own"
 what = "Picture in the joining emails (app.coach.join_mail): a coach chat and week drawn for them in our own styles (headings in Bricolage Grotesque, already approved below), English, French, German and Italian."
 
+
+[[asset]]
+paths = ["apps/web/src/assets/peak-*.webp"]
+origin = "own"
+what = "The mountain on Today at four times of day: drawn by our own program from a height formula, no photo or map data."

@@ -6,8 +6,10 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
 import { deleteEvent, getHistoryNote, redoChange, setSessionStatus, getSyncedSleep, markHistoryNoteSeen, saveReadiness, undoChange } from '../api'
 import { trialNudge } from '../lib/membership'
-import { planOver } from '../lib/climb'
+import { planOver, planProgress } from '../lib/climb'
+import { useFeatureState } from '../lib/features'
 import { NextPlan } from './NextPlan'
+import { Peak } from './Peak'
 import { useMembership } from './Membership'
 import { syncQueue } from '../offlineQueue'
 import { Browser } from '@capacitor/browser'
@@ -65,7 +67,9 @@ function SetupCard({ onOpen }: { onOpen: () => void }) {
 }
 
 export function Today() {
-  const { plan, planLoaded, setTab, setCoachDraft, setCoachStarter, setLive } = useStore()
+  const { plan, planLoaded, setTab, setCoachDraft, setCoachStarter, live, setLive } = useStore()
+  // The mountain over the screen, or the plain cards; undefined until the switch is known.
+  const mountain = useFeatureState('new_look')
   const today = isoDay()
   const [logFor, setLogFor] = useState<Session | null>(null)
   const [menuFor, setMenuFor] = useState<Session | null>(null)
@@ -149,6 +153,7 @@ export function Today() {
       pickUp={pickUp}
       first={!started}
       eased={eased}
+      onPeak={mountain}
       counted={countedFrom(activities)}
       onUndone={() => setEased(null)}
       onRestored={setEased}
@@ -159,20 +164,26 @@ export function Today() {
     />
   )
 
-  return (
-    <div className="screen">
-      <header className="screen-head">
-        <p className="eyebrow">{dateLine}</p>
-        <h1><Trans>Today</Trans></h1>
-        {cw?.week.is_deload && !over && <p className="sub"><Trans>Lighter week: fewer sets, fresher by next week.</Trans></p>}
-      </header>
+  const lighterWeek = !!cw?.week.is_deload && !over && <p className="sub"><Trans>Lighter week: fewer sets, fresher by next week.</Trans></p>
+  // The switch isn't known yet (first time on this device): neither look flashes first.
+  if (mountain === undefined) return <div className="screen" aria-busy="true" />
 
+  const climb = planProgress(plan)
+  const climbing = !sickNow && !over
+  const onClimb = !!ts && isOpen(ts) && climb.open.includes(ts.id)
+  const { done, total: planned } = climb
+  const workout = done + 1
+  const place = !climbing ? null : onClimb ? t`Workout ${workout} of ${planned}` : done > 0 ? t`${done} of ${planned} done` : null
+
+  // Everything under the workout.
+  const rest = (
+    <>
       <Attention />
 
       {/* What matters today, first: the workout, then how they feel (a rough day eases it). */}
 
       {/* Sick: getting better comes first, in place of the workout (app/coach/life_stretch.py). */}
-      {sickNow ? <LifeCard /> : upNext}
+      {sickNow ? <LifeCard /> : !mountain && upNext}
       {over && !sickNow && <NextPlan plan={plan} />}
       {!sickNow && <LifeCard />}
 
@@ -208,6 +219,35 @@ export function Today() {
       </WeekCard>
 
       {!yoursFirst && yours}
+    </>
+  )
+
+  return (
+    <div className="screen">
+      {mountain ? (
+        <>
+          <Peak
+            climbed={climb.total ? climb.done / climb.total : 0}
+            label={place}
+            onLabel={() => setTab('plan')}
+            covered={!!live?.shown}
+            head={<><p className="eyebrow">{dateLine}</p><h1 className="sr-only"><Trans>Today</Trans></h1></>}
+          >
+            {lighterWeek}
+            {!sickNow && upNext}
+          </Peak>
+          <div className="peak-sheet">{rest}</div>
+        </>
+      ) : (
+        <>
+          <header className="screen-head">
+            <p className="eyebrow">{dateLine}</p>
+            <h1><Trans>Today</Trans></h1>
+            {lighterWeek}
+          </header>
+          {rest}
+        </>
+      )}
 
       {dayFor && (
         <DaySheet
@@ -264,13 +304,15 @@ function sessionMeta(s: Session): string {
 /** Today's workout as a rough check-in left it (app/coach/readiness_ease.py). */
 interface Eased { note: string; planId: string; version: number; at: number }
 
-function UpNext({ today, next, pickUp = null, first = false, eased = null, counted, onUndone, onRestored, onLog, onStart, onMenu, onOpen }: {
+function UpNext({ today, next, pickUp = null, first = false, eased = null, onPeak = false, counted, onUndone, onRestored, onLog, onStart, onMenu, onOpen }: {
   today: Session | null; next: Session | null
   /** A workout from the last few days that didn't happen, offered for today instead. */
   pickUp?: Session | null
   /** The plan's first workout: "Your first workout: today / tomorrow / Wednesday". */
   first?: boolean
   eased?: Eased | null
+  /** Drawn on the mountain (Peak.tsx): the screen already says "Today". */
+  onPeak?: boolean
   /** Plan workouts counted from a watch or phone workout, by id. */
   counted?: Map<string, Activity>
   onUndone?: () => void
@@ -284,6 +326,7 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, count
   const [moving, setMoving] = useState(false)
   const [undoing, setUndoing] = useState(false)
   const move = useMoveWorkout()
+  const asks = useAsks()
   const card = useRef<HTMLElement>(null)
   // The check-in sits below this card: bring the workout into view as it changes.
   useEffect(() => {
@@ -294,7 +337,6 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, count
   const isToday = s === today
   const done = s.status === 'done'
   const weekday = fmtDay(s.date, { weekday: 'long' })
-  const asks = useAsks()
   const rel = relDay(s.date)
   const tomorrow = s.date === addDays(isoDay(), 1)
   const label = !done && savedWorkout(s.id) ? t({ context: 'workout started, not finished', message: 'In progress' })
@@ -302,8 +344,12 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, count
     : first && !done
     ? (isToday ? t`Your first workout: today` : tomorrow ? t`Your first workout: tomorrow` : t`Your first workout: ${weekday}`)
     : isToday ? (done ? t`Done today` : t`Today`) : t`Next · ${rel}`
+  const plainToday = isToday && !done && !first && !savedWorkout(s.id)
   const focus = focusLabel(s.focus)
   const loggedCount = s.prescriptions.filter((p) => p.actuals.length).length
+  const via = loggedCount === 0 ? counted?.get(s.id) : undefined
+  const logged = via ? viaLine(via) : onPeak && loggedCount === 0 ? null
+    : plural(loggedCount, { one: '# exercise logged', other: '# exercises logged' })
   // Eased on its own by last night's sleep and recovery data (app/coach/recovery_ease.py):
   // the same line and Undo as a rough check-in's.
   const fromData = isToday && !done && planId ? recoveryEased(s, planId) : null
@@ -328,11 +374,12 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, count
     <section ref={card} key={lighter?.at} className={`card upnext${isToday && !done ? ' live' : ''}${done ? ' done' : ''}${lighter ? ' reshaped' : ''}`}>
       <div className="upnext-row">
         <button className="upnext-main" onClick={() => onOpen(s)} aria-label={t`${focus} details`}>
-          <p className="hero-label">{label}{s === pickUp && <span className="pill"><Trans>Missed</Trans></span>}{s.status === 'synced' && <span className="pill"><Trans>Sent</Trans></span>}</p>
-          <h2 className="upnext-title">{focusLabel(s.focus)}</h2>
-          <p className="muted">
-            {done ? (loggedCount === 0 && counted?.get(s.id) ? viaLine(counted.get(s.id) as Activity) : plural(loggedCount, { one: '# exercise logged', other: '# exercises logged' })) : sessionMeta(s)}
+          <p className="hero-label">{!(onPeak && plainToday) && label}{s === pickUp && <span className="pill"><Trans>Missed</Trans></span>}{s.status === 'synced' && <span className="pill"><Trans>Sent</Trans></span>}</p>
+          <h2 className="upnext-title">{onPeak && done ? t`Nice work` : focus}</h2>
+          <p className="muted upnext-meta">
+            {onPeak && done ? [focus, logged].filter(Boolean).join(' · ') : done ? logged : sessionMeta(s)}
             {offline && isToday && !done ? t` · offline, logs will sync` : ''}
+            {onPeak && <Icon name="chevron" size={18} />}
           </p>
           {s.load_note && !done && <p className="muted small-note">{s.load_note}</p>}
           {!done && afterSport(s) && <p className="muted small-note">{afterSport(s)}</p>}
@@ -656,7 +703,7 @@ function WeekCard({ sessions, stretches = [], events = [], today, onDay, active,
   const week = sessions.filter((s) => s.date >= start && s.date <= days[6])
   const { done, planned } = weekCounts(sessions, start)
   return (
-    <section className="card" aria-label={next ? t`Next week` : t`This week`}>
+    <section className="card flat" aria-label={next ? t`Next week` : t`This week`}>
       <div className="card-head">
         <h3>{next ? t`Next week` : t`This week`}</h3>
         <span className="muted num">
@@ -791,7 +838,7 @@ function Readiness({ onEased }: { onEased: (e: Eased) => void }) {
   if (offline) return null
   if (!open) {
     return (
-      <section className="card compact">
+      <section className="card compact flat">
         <div className="readiness-done">
           <span className="grow">{morning ?? <Trans>How do you feel today?</Trans>}</span>
           <button className="btn small" onClick={() => setOpen(true)}><Trans>Check in</Trans></button>
@@ -826,7 +873,7 @@ function Readiness({ onEased }: { onEased: (e: Eased) => void }) {
   // What saving can do, said once: a rough day makes today's workout lighter (readiness_ease).
   const workoutToday = !!plan && allSessions(plan).some((s) => s.date === isoDay() && s.status === 'planned' && s.prescriptions.length > 0)
   return (
-    <section className="card">
+    <section className="card flat">
       <div className="card-head"><h3><Trans>How do you feel?</Trans></h3></div>
       {workoutToday && <p className="muted small-note"><Trans>Feeling rough? Today's workout gets a little lighter.</Trans></p>}
       <div className="scales">

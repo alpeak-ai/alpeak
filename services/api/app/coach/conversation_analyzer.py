@@ -243,7 +243,9 @@ repeat the message back.
 """ + HEARD_RULES + """"health_concern": answer it for every message. """ + _HEALTH_RULES + """
 "plan_request": "new_plan" only when they want a whole new plan from scratch ("start
 over", "give me a completely new plan"); "change_plan" when they want something in their
-training plan changed, even if they say "rebuild Thursday" or mention "a plan"; else "none"
+training plan changed, even if they say "rebuild Thursday" or mention "a plan", and when
+they tell you about days ahead the plan must work around (a day they can't train, a trip,
+less time), whether or not a workout falls on them; else "none"
 (an ask about anything other than their training is "none", whatever words it uses).
 "outside_training": true only when the whole message asks the coach for something that
 has nothing to do with their training, body, health, recovery, sleep, eating for training,

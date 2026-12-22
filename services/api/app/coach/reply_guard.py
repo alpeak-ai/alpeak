@@ -29,7 +29,8 @@ TO_ATHLETE = (" Your next message is shown to the athlete as your reply to what 
 
 #: The athlete asked for a plan change and the reply came with no card and no action.
 ASKED_NUDGE = (
-    "[app] The athlete asked you to change their plan, and nothing changed this turn. Call propose_plan_change now with the change they asked for "
+    "[app] The athlete asked you to change their plan, and nothing changed this turn. Call propose_plan_change now with the change they asked for, "
+    "or plan_event for days ahead they told you about (it saves them even with no workout on them) "
     "(find_exercises gives real exercise names; keep any sore or hurt area out of it). "
     "If you need one detail from them first, ask one short question instead. If it can't "
     "be done as asked, propose the closest change that works and say why in one line. "

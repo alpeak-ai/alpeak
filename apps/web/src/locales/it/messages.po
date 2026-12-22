@@ -4437,6 +4437,10 @@ msgstr "Preparo la risposta"
 msgid "quads"
 msgstr "quadricipiti"
 
+#: src/components/WorkoutRows.tsx
+msgid "Questions after sets"
+msgstr ""
+
 #: src/components/You.tsx
 msgid "Questions and morning notes from your coach"
 msgstr "Domande e promemoria del mattino dal tuo coach"
@@ -6481,7 +6485,7 @@ msgstr "Allenamento inviato a {to}"
 msgid "Workout skipped"
 msgstr "Allenamento saltato"
 
-#: src/components/SoundsRow.tsx
+#: src/components/WorkoutRows.tsx
 msgid "Workout sounds"
 msgstr "Suoni dell’allenamento"
 

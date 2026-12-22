@@ -226,3 +226,23 @@ test('with the phone locked (its timers stopped), presses still get their answer
   await press(page, 'leaveRest', rest.on)
   expect(await lastView(page)).toMatchObject({ on: rest.on, scr: 'set' })
 })
+
+test('a press from an earlier go at the workout, thrown away since, changes nothing', async ({ page }) => {
+  await startWithAll(page)
+  const { on } = (await lastView(page))!
+  const count = (await views(page)).length
+  await pressAll(page, [{ a: 'finish', on, t: Math.floor(Date.now() / 1000) - 600 }])
+  const v = await answer(page, count)
+  expect(v.on).toBe(on)
+  // Answered all the same, so the watch lets go of it.
+  expect(v.got).toBeTruthy()
+  await expect(page.getByTestId('live-summary')).toHaveCount(0)
+})
+
+test('with the questions turned off, the watch asks nothing either', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('alpeak.asks', 'off'))
+  await page.reload()
+  const path = screensOf(await startWithAll(page))
+  expect(path.length).toBeGreaterThan(5)
+  expect(path.filter((v) => 'ask' in v)).toEqual([])
+})

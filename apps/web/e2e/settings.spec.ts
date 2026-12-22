@@ -13,6 +13,7 @@ test('settings rows sit in short groups, in order', async ({ page }) => {
   await expect(group('Training').getByRole('button')).toHaveText([/^Reset plan/])
   await expect(group('Preferences').getByRole('button', { name: /^Appearance/ })).toBeVisible()
   await expect(group('Preferences').getByRole('switch', { name: /^Workout sounds/ })).toBeVisible()
+  await expect(group('Preferences').getByRole('switch', { name: 'Questions after sets' })).toBeVisible()
   await expect(group('Help').getByRole('button', { name: 'Show me around' })).toBeVisible()
   await expect(group('Account').getByRole('button')).toHaveText([/^Your data/, /^Start over/])
   // Admin stays one row of its own, after every group.

@@ -32,7 +32,8 @@ import { climbMoment } from '../lib/climb'
 import { ClimbMomentCard } from './ClimbMoment'
 import { useWakeLock } from '../lib/wakeLock'
 import { go as goCue, setDone, soundOn, stop as stopCue, tick, unlockSound, workoutSaved } from '../lib/cue'
-import { SoundsRow } from './SoundsRow'
+import { useAsks } from '../lib/asks'
+import { WorkoutRows } from './WorkoutRows'
 import { hasWatchLink, playPresses, screensAhead, useWatchLink, watchView } from '../lib/watchLink'
 import { workoutPhone, type LockRest } from '../lib/workoutPhone'
 import { useFeature } from '../lib/features'
@@ -269,8 +270,9 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
   /** Nothing known about this lift: the weight filled in is the coach's first guess. */
   const isGuess = (x: Prescription) => !!plan && !isTimed(x) && x.guess_kg != null && x.start_kg == null && !lastActual(x)
     && lastLoadFor(plan, x.display_name, session.date) == null
-  const ctx = useRef<Omit<LiveCtx, 'now'>>({ list, warmSteps, lighterSets: {}, isGuess })
-  ctx.current = { list, warmSteps, lighterSets: session.lighter_sets ?? {}, isGuess }
+  const asks = useAsks()
+  const ctx = useRef<Omit<LiveCtx, 'now'>>({ list, warmSteps, lighterSets: {}, isGuess, asks })
+  ctx.current = { list, warmSteps, lighterSets: session.lighter_sets ?? {}, isGuess, asks }
   /** One named action on the workout, at the time of the tap. */
   const run = <K extends LiveAction>(k: K, ...a: ArgsOf<K>) => {
     if (k === 'done') setDone()
@@ -306,12 +308,12 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
   const [sure, setSure] = useState<string[]>([])
   const [figures, setFigures] = useState<Record<string, Movement> | null>(null)
   /** A watch follows the workout, and can run it alone: its presses come back here. */
-  const watch = useMemo(() => watchView(live, ctx.current, planned.id, weightStep), [live, list]) // eslint-disable-line react-hooks/exhaustive-deps
+  const watch = useMemo(() => watchView(live, ctx.current, planned.id, weightStep), [live, list, asks]) // eslint-disable-line react-hooks/exhaustive-deps
   const watchGot = useRef(resumed?.watchGot)
   const liveNow = useRef(live)
   liveNow.current = live
   useWatchLink({
-    view: watch, open: !hidden, title: focusLabel(session.focus), figures, tips, got: resumed?.watchGot,
+    view: watch, asks, open: !hidden, title: focusLabel(session.focus), figures, tips, got: resumed?.watchGot,
     ahead: () => screensAhead(liveNow.current, ctx.current, weightStep),
     silent: () => toast(t`Open Alpeak on your watch to do your sets from there.`, 'info'),
     play: (presses, got) => {
@@ -639,7 +641,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
 
   if (overview) {
     overlay = (
-      <Sheet title={focusLabel(session.focus)} onClose={() => setOverview(false)} footer={<SoundsRow />}>
+      <Sheet title={focusLabel(session.focus)} onClose={() => setOverview(false)} footer={<WorkoutRows />}>
         <ol className="live-overview" data-testid="live-overview">
           {list.map((x) => {
             const rs = sets[x.id] ?? []
@@ -788,7 +790,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
     const last = lastDone()
     // How it felt: the exercise that ended the workout, and any that ended it before more
     // was added (asked here, never in a rest).
-    const asks = list.filter((x) => (x.id === last?.id || endedOn.includes(x.id)) && !feel[x.id])
+    const toAsk = !asks ? [] : list.filter((x) => (x.id === last?.id || endedOn.includes(x.id)) && !feel[x.id])
     return withOverlay(
       <div className="live-screen" role="dialog" aria-modal="true" aria-label={t`Workout done`} data-testid="live-summary">
         <div className="live-top">
@@ -816,7 +818,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
           )}
           {moment && <ClimbMomentCard m={moment} />}
           {/* Before the lists: answers under the fold read as a question with none. */}
-          {asks.map((x) => <div key={x.id}>{feelAsk(x)}</div>)}
+          {toAsk.map((x) => <div key={x.id}>{feelAsk(x)}</div>)}
           {starting.length > 0 && (
             <section className="live-start" aria-label={t`Your starting line`} data-testid="live-start">
               <h2>{t`Your starting line`}</h2>
@@ -936,8 +938,8 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
     const left = rest.until - now
     const frac = Math.max(0, Math.min(1, left / (rest.total * 1000)))
     const justDone = after ? byId.get(after.pid) : undefined
-    const askFit = !!justDone && after?.set === 0 && isGuess(justDone) && !weight[justDone.id] && (sets[justDone.id] ?? []).some((r) => !closed(r))
-    const askFeel = !!justDone && (sets[justDone.id] ?? []).every(closed) && (sets[justDone.id] ?? []).some((r) => r.done)
+    const askFit = asks && !!justDone && after?.set === 0 && isGuess(justDone) && !weight[justDone.id] && (sets[justDone.id] ?? []).some((r) => !closed(r))
+    const askFeel = asks && !!justDone && (sets[justDone.id] ?? []).every(closed) && (sets[justDone.id] ?? []).some((r) => r.done)
     asking.current = askFit || (askFeel && !!justDone && !feel[justDone.id])
     const nRow = rows[cur.set]
     const nextWords = lighterNow

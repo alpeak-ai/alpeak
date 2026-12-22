@@ -42,6 +42,18 @@ name: Rest on the lock screen
             visible: "Skip warm-up"
           commands:
             - tapOn: "Skip warm-up"
+      # Lighter sets before the first one, with no rest between them.
+      - extendedWaitUntil:
+          visible: "Skip warm-up sets?|Done"
+          timeout: 20000
+      - runFlow:
+          when:
+            visible: "Skip warm-up sets?"
+          commands:
+            - tapOn: "Skip warm-up sets?"
+            - extendedWaitUntil:
+                notVisible: "Skip warm-up sets?"
+                timeout: 10000
       - extendedWaitUntil:
           visible: "Done"
           timeout: 20000
@@ -55,7 +67,7 @@ name: Rest on the lock screen
           start: 50%, 1%
           end: 50%, 70%
       - extendedWaitUntil:
-          visible: "Set 2 of .*|Warm-up set .*"
+          visible: "Set 2 of .*"
           timeout: 15000
       - takeScreenshot: 31-rest-in-notifications
       - extendedWaitUntil:

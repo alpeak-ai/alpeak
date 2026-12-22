@@ -18,6 +18,7 @@ import { Welcome } from './components/Welcome'
 import { Tour } from './components/Tour'
 import { readPendingSetup } from './pendingSetup'
 import { countUse, redeemGift } from './api'
+import { LiveHost } from './components/LiveHost'
 import { FeedbackHost } from './components/Feedback'
 import { takeGiftCode } from './components/GiftPage'
 
@@ -104,6 +105,7 @@ function Shell() {
       <main className={tab === 'coach' ? 'main coach-main' : 'main'}>
         {tab === 'today' && <Today />}
         {tab === 'plan' && <Plan />}
+        <LiveHost />
         {/* Coach stays mounted so the thread and scroll position survive tab switches. */}
         {/* Over the live workout too (its chat button), which stays open underneath. */}
         <div className={`coach-host${coachOverWorkout ? ' over' : ''}`} hidden={tab !== 'coach' && !coachOverWorkout}>

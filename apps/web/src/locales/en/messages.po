@@ -2436,7 +2436,6 @@ msgid "glutes"
 msgstr "glutes"
 
 #: src/components/LiveWorkout.tsx
-#: src/lib/watchLink.ts
 msgid "Go"
 msgstr "Go"
 
@@ -2879,6 +2878,11 @@ msgstr "In Garmin's developer portal, use this as the app's redirect address:"
 #: src/components/NoveltyCard.tsx
 msgid "in place of {0}"
 msgstr "in place of {0}"
+
+#: src/components/Today.tsx
+msgctxt "workout started, not finished"
+msgid "In progress"
+msgstr "In progress"
 
 #: src/components/Consent.tsx
 msgid "In Settings → Your data you can stop the app using your data, download all of it, or delete your account. Deleting removes your data and your sign-in. We keep only your plan type, usage counts, a note that you withdrew your agreement and a scrambled fingerprint of your email, so a new free trial can't be started with it. Deleting also cancels a membership bought on the website; one bought in the phone app can only be cancelled in the App Store or Google Play. Stripe, Apple and Google keep the record of your payments as tax law requires. Encrypted backup copies are kept for up to six months, then they are gone too. Want something corrected? Just write to us. You also have the right to contact your local data protection authority."
@@ -4052,6 +4056,10 @@ msgstr "Only people you let in can join"
 msgid "Only what it needs to coach you: your goals, profile and training plan, the workouts you log or import, health data from apps you connect (like heart rate and sleep), readiness check-ins, your chat with the coach, and the email you sign in with. If you pay, also which membership you have, never your card details. If you tell us what you think of Alpeak, we keep your answer with your account."
 msgstr "Only what it needs to coach you: your goals, profile and training plan, the workouts you log or import, health data from apps you connect (like heart rate and sleep), readiness check-ins, your chat with the coach, and the email you sign in with. If you pay, also which membership you have, never your card details. If you tell us what you think of Alpeak, we keep your answer with your account."
 
+#: src/components/LiveWorkout.tsx
+msgid "Open Alpeak on your watch to do your sets from there."
+msgstr "Open Alpeak on your watch to do your sets from there."
+
 #: src/components/AdminVersions.tsx
 msgid "Open App Store Connect"
 msgstr "Open App Store Connect"
@@ -4685,7 +4693,6 @@ msgstr "Save note"
 
 #: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
-#: src/lib/watchLink.ts
 msgid "Save workout"
 msgstr "Save workout"
 
@@ -5170,7 +5177,6 @@ msgstr "Sport or activity"
 
 #: src/components/LiveWorkout.tsx
 #: src/components/ProfileCards.tsx
-#: src/lib/watchLink.ts
 msgid "Start"
 msgstr "Start"
 
@@ -6426,7 +6432,6 @@ msgstr "Workout length"
 
 #: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
-#: src/lib/watchLink.ts
 msgid "Workout logged"
 msgstr "Workout logged"
 
@@ -6562,6 +6567,10 @@ msgstr "You answer the setup questions again and get a new plan. Your logged wor
 #: src/components/Consent.tsx
 msgid "You can't use the app with this account right now. If you think that's a mistake, write to {0}."
 msgstr "You can't use the app with this account right now. If you think that's a mistake, write to {0}."
+
+#: src/components/LiveWorkout.tsx
+msgid "You finished on your watch. Save it here to add it to your week."
+msgstr "You finished on your watch. Save it here to add it to your week."
 
 #: src/components/AdminTestAccounts.tsx
 msgid "You get an email address and a code to give a store reviewer or a tester: the email as the username, the code as the password. No mailbox needed. The code works until you delete the account. It starts on the free trial, like anyone new."

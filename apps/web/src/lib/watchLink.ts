@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react'
-import { flushSync } from 'react-dom'
 import { t } from '@lingui/core/macro'
 import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core'
 import { formatNumber } from '../i18n'
@@ -7,7 +6,8 @@ import type { ExerciseHowTo, Prescription, SkipReason } from '../types'
 import { fmtWork, isTimed } from './plan'
 import { SKIP_REASONS, skipReasonLabel } from './skips'
 import { loopLength, poseAt, solve, type Joint, type Movement, type Part } from '../figure/skeleton'
-import { apply, closed, lighterNow, num, position, repsText, type ArgsOf, type LiveAction, type LiveCtx, type LiveState, type SetRow } from './liveWorkout'
+import { fitStep } from './weights'
+import { apply, closed, HARD_SET_REST, lighterNow, num, position, repsText, type LiveAction, type LiveCtx, type LiveState, type SetRow } from './liveWorkout'
 
 /** A watch that shows the live workout and sends its button presses back, so the workout can
  *  be followed and moved on from the wrist with the phone in a bag. Brand-neutral: the store
@@ -21,13 +21,19 @@ import { apply, closed, lighterNow, num, position, repsText, type ArgsOf, type L
  *  The link is slow (~2 s there and back) and drops messages, and a Garmin watch app can
  *  freeze when messages cross on it (Garmin bug CIQQA-4866). So the two take turns: the watch
  *  sends its presses in one message, the phone answers with one message holding everything
- *  (the screen, and what the watch lacks: its words, a stick figure). The watch sends a press
- *  again until an answer names it (`got`). Nothing on the way from a press to its answer
- *  waits for a timer: a locked phone's timers stop. */
+ *  (the screen, and some of what the watch still lacks: its words, the screens to come, stick
+ *  figures; it asks for `more` until it has it all). The watch sends a press again until an
+ *  answer names it (`got`). Nothing on the way from a press to its answer waits for a timer:
+ *  a locked phone's timers stop.
+ *
+ *  With the whole workout on it, the watch runs alone when the phone is closed or away. Each
+ *  press says which set it was for and when, so the phone plays them all when it is back. */
 
 interface WatchLinkPlugin {
-  /** The workout starts: open the watch app, and keep the link alive while the phone is locked. */
-  start(o: { title: string }): Promise<void>
+  /** The workout starts: open the watch app (`open`), and keep the link alive while the phone is locked. */
+  start(o: { title: string; open: boolean }): Promise<void>
+  /** Hears a watch app that opens, with no workout in progress. */
+  listen?(): Promise<void>
   send(o: { message: string }): Promise<void>
   /** The workout is over (saved or thrown away) or the screen closed. */
   stop(): Promise<void>
@@ -44,9 +50,10 @@ function watchLink(): WatchLinkPlugin | null {
 /** What the watch shows now. Times are ms since epoch (both clocks follow the phone's). */
 export interface WatchView {
   k: 's'
-  /** Goes up with every new screen (screenKey), not with a value changed on it: a press made
-   *  on an older screen is dropped. */
-  v: number
+  /** The workout (its planned session), and what the screen is about: a warm-up step, or a
+   *  set of an exercise. A press says it back, so it only counts for what it was made on. */
+  w: string
+  on: string
   scr: 'warm' | 'set' | 'work' | 'lighter' | 'rest' | 'easy' | 'done'
   /** The workout clock's start, and the countdown on screen (end, full length in seconds). */
   t0: number
@@ -55,17 +62,15 @@ export interface WatchView {
   /** A timed set's get-ready ends here. */
   go?: number
   name: string
-  /** For the stick figure (the watch draws it from the phone's movement data), with the
-   *  coach's one cue and where to feel it, once the phone has them. */
+  /** For its stick figure and how-to lines (howToMessage). */
   ex?: string
-  cue?: string
-  feel?: string
   line?: string
   big?: string
   small?: string
   /** The weight on screen as a number, and one step up or down (the phone's own steps). */
   kg?: number
   step?: number
+  reps?: string
   /** Rest: what was just done (and which set it was, with its reps, for Up/Down to fix them),
    *  and what comes next. */
   last?: string
@@ -75,50 +80,67 @@ export interface WatchView {
   newEx?: boolean
   next?: string
   nextWhat?: string
-  /** A question over the screen, its choices, and the action each one runs. */
-  ask?: { q: string; opts: string[]; act: LiveAction; args: unknown[][] }
+  /** A question over the screen, its choices, the action each one runs, the weight each gives
+   *  the next sets, and the seconds each adds to the rest. */
+  ask?: { q: string; opts: string[]; act: LiveAction; args: unknown[][]; kg?: number[]; rest?: number[] }
   /** Share of the sets behind them, 0 to 1. */
   prog: number
-  /** The screen the watch's main button (LAP) leads to, worked out on the phone at `at`: the
-   *  watch shows it the moment LAP is pressed (its times moved to that moment) instead of
-   *  waiting ~2 s for the phone's answer, which then replaces it. */
-  then?: WatchView & { at: number; a: LiveAction }
 }
 
-/** One press from the watch: an action by name, the state it saw, and an id so a resend is
- *  run once. */
-type WatchPress = { id: string; v: number; a: LiveAction; args?: unknown[] }
-/** From the watch: its app opened, or the presses not answered yet, oldest first. */
-type FromWatch = { k: 'hello' } | { k: 'a'; p: WatchPress[] }
+/** One press from the watch: an action by name, what it was made on and when (seconds since
+ *  epoch). Their numbers only go up. */
+type WatchPress = { id: number; on: string; t: number; a: LiveAction; args?: unknown[] }
+/** From the watch: its app opened; it's ready for more of what it lacks (the answer to both
+ *  names their number in `re`); start today's workout (idle only); or the presses not answered yet, oldest first, on the
+ *  workout `w`. */
+type FromWatch = { k: 'hello' | 'more' | 'start'; id: number } | { k: 'a'; w: string; p: WatchPress[] }
 
-/** Presses that move the workout on: dropped if the watch saw an older screen, so a press
- *  that crossed a change on the phone can't skip a set nobody meant to skip. The others set a
- *  value (a weight, an answer) or end the workout, and mean the same whenever they arrive. */
-const MOVES = new Set<LiveAction>(['done', 'skip', 'leaveRest', 'nextWarm', 'doneLighter', 'skipLighter', 'resume', 'startTimed'])
-const FROM_WATCH = new Set<LiveAction>([...MOVES, 'finish', 'edit', 'editSet', 'fit', 'feel', 'skipReason', 'moveRest'])
-
-/** Which screen the workout is on: the same while only values on it change. */
-export function screenKey(s: LiveState, c: Omit<LiveCtx, 'now'>): string {
-  const { cur, p } = position(s, { ...c, now: 0 })
-  return JSON.stringify([s.endedAt != null, s.warm, cur, p?.exercise_id, s.lighter, !!s.rest, !!s.work, !!s.easy])
-}
+const FROM_WATCH = new Set<LiveAction>(['done', 'skip', 'leaveRest', 'nextWarm', 'doneLighter', 'skipLighter', 'startTimed',
+  'finish', 'edit', 'editSet', 'fit', 'feel', 'skipReason'])
+/** Presses that name what they change themselves, or end the workout: they mean the same
+ *  whenever they arrive. The others only count on the screen they were made on. */
+const ANYWHERE = new Set<LiveAction>(['finish', 'editSet', 'fit', 'feel', 'skipReason'])
 
 /** The words the watch shows on its own screens (its menu, the finish question), once per
  *  connection. */
 function labels() {
   return {
-    rest: t`Rest`, go: t`Go`, menu: [t`Resume`, t`How to`, t`Skip set`, t`Skip exercise`, t`Finish`],
-    save: t`Save workout`, keep: t`Keep going`, saved: t`Workout logged`,
-    ready: t`Get ready`, warm: t`Warm-up`, done: t`Workout done`, open: t`Start`,
+    rest: t`Rest`, menu: [t`Resume`, t`How to`, t`Skip set`, t`Skip exercise`, t`Finish`], keep: t`Keep going`,
+    ready: t`Get ready`, warm: t`Warm-up`, done: t`Workout done`, dot: formatNumber(0.5).slice(1, 2),
   }
 }
 
-export function watchView(s: LiveState, c: Omit<LiveCtx, 'now'>, v: number, weightStepOf: (p: Prescription, kg: number) => number,
-  tips: Record<string, ExerciseHowTo | null> = {}): WatchView {
+/** The set (or warm-up step) a screen is about. */
+function subject(s: LiveState, c: Omit<LiveCtx, 'now'>): string {
+  if (s.endedAt != null) return 'end'
+  if (typeof s.warm === 'number' && c.warmSteps[s.warm]) return `warm:${s.warm}`
+  const { cur, p } = position(s, { ...c, now: 0 })
+  if (!cur || !p) return 'end'
+  return `${cur.pid}:${cur.set}${!s.rest && lighterNow(s, { ...c, now: 0 }) ? `:${s.lighter[p.id] ?? 0}` : ''}`
+}
+
+/** Plays presses from the watch on the workout, each at the time it was made. One made on a
+ *  screen the phone has left is dropped, so it can't skip a set nobody meant to skip. */
+export function playPresses(s: LiveState, c: Omit<LiveCtx, 'now'>, presses: WatchPress[], now: number): LiveState {
+  for (const x of presses) {
+    if (!FROM_WATCH.has(x.a)) continue
+    const here = subject(s, c)
+    // Done names its set: the rest or the lighter sets before it may still be on here.
+    if (!ANYWHERE.has(x.a) && x.on !== here && !(x.a === 'done' && here.startsWith(`${x.on}:`))) continue
+    if (x.a === 'leaveRest' && !s.rest) continue
+    if (x.a === 'startTimed' && (s.work || s.rest)) continue
+    s = (apply as (s: LiveState, c: LiveCtx, k: LiveAction, ...a: unknown[]) => LiveState)(s, { ...c, now: Math.min(x.t * 1000, now) }, x.a, ...(x.args ?? []))
+  }
+  return s
+}
+
+type StepOf = (p: Prescription, kg: number) => number
+
+export function watchView(s: LiveState, c: Omit<LiveCtx, 'now'>, w: string, weightStepOf: StepOf): WatchView {
   const { cur, p, row } = position(s, { ...c, now: 0 })
   const all = c.list.reduce((n, x) => n + (s.sets[x.id] ?? []).length, 0)
   const doneN = c.list.reduce((n, x) => n + (s.sets[x.id] ?? []).filter(closed).length, 0)
-  const base = { k: 's' as const, v, t0: s.startedAt, prog: all ? doneN / all : 0 }
+  const base = { k: 's' as const, w, on: subject(s, c), t0: s.startedAt, prog: all ? Math.round((doneN / all) * 1000) / 1000 : 0 }
   if (s.endedAt != null) return { ...base, scr: 'done', name: '' }
   if (typeof s.warm === 'number' && c.warmSteps[s.warm]) {
     const ws = c.warmSteps[s.warm]
@@ -127,8 +149,6 @@ export function watchView(s: LiveState, c: Omit<LiveCtx, 'now'>, v: number, weig
       nextLabel: t`Next`, next: up ? up.name : c.list[0]?.display_name }
   }
   if (!cur || !p || !row) return { ...base, scr: 'done', name: '' }
-  const tip = tips[p.exercise_id]
-  const how = { cue: tip?.cue ?? undefined, feel: tip?.feel ? t`Feel it in ${tip.feel}.` : undefined }
   const rows = s.sets[p.id] ?? []
   const kg = num(row.kg)
   const timed = isTimed(p)
@@ -142,18 +162,21 @@ export function watchView(s: LiveState, c: Omit<LiveCtx, 'now'>, v: number, weig
     const askFit = !!just && s.after?.set === 0 && c.isGuess(just) && !s.weight[just.id] && justRows.some((r) => !closed(r))
     const askFeel = !!just && justRows.every(closed) && justRows.some((r) => r.done) && !s.feel[just.id]
     const ask = askFit && just
-      ? { q: t`How was that weight?`, opts: [t`Too light`, t`Right`, t`Too heavy`], act: 'fit' as const, args: ['light', 'right', 'heavy'].map((f) => [just.id, f]) }
+      ? { q: t`How was that weight?`, opts: [t`Too light`, t`Right`, t`Too heavy`], act: 'fit' as const, args: ['light', 'right', 'heavy'].map((f) => [just.id, f]),
+          kg: num(row.kg) != null ? [1, 0, -1].map((by) => Math.max(0, num(row.kg)! + by * fitStep(just, num(justRows[0].kg) ?? 0))) : undefined,
+          rest: [0, 0, s.rest.added ? 0 : HARD_SET_REST] }
       : askFeel && just
         ? { q: t`How did ${just.display_name} feel?`, opts: [t`Too easy`, t`About right`, t`Too hard`], act: 'feel' as const, args: ['easy', 'right', 'hard'].map((f) => [just.id, f]) }
         : undefined
     const lastRow = just && s.after ? justRows[s.after.set] : undefined
     return {
-      ...base, ...how, scr: 'rest', name: p.display_name, ex: p.exercise_id, end: s.rest.until, tot: s.rest.total,
+      ...base, scr: 'rest', name: p.display_name, ex: p.exercise_id, end: s.rest.until, tot: s.rest.total,
       last: lastRow?.done ? what(lastRow) : undefined,
       fix: lastRow?.done && just && s.after && !isTimed(just) ? { pid: just.id, set: s.after.set, reps: num(lastRow.reps) ?? 0 } : undefined,
       nextLabel: just && just.id !== p.id ? t`Next exercise` : t`Next set`,
       newEx: !!just && just.id !== p.id,
       next: just && just.id !== p.id ? p.display_name : t`Set ${cur.set + 1} of ${rows.length}`,
+      reps: light || timed ? undefined : row.reps,
       nextWhat: light ? t`${formatNumber(light.kg)} kg × ${light.reps}` : what(row),
       ask,
     }
@@ -164,11 +187,11 @@ export function watchView(s: LiveState, c: Omit<LiveCtx, 'now'>, v: number, weig
     : undefined
   if (light) return { ...base, scr: 'lighter', name: p.display_name, ex: p.exercise_id, big: t`${formatNumber(light.kg)} kg × ${light.reps}` }
   return {
-    ...base, ...how, scr: timed && s.work ? 'work' : 'set', name: p.display_name, ex: p.exercise_id,
+    ...base, scr: timed && s.work ? 'work' : 'set', name: p.display_name, ex: p.exercise_id,
     line: t`Set ${cur.set + 1} of ${rows.length}`,
     big: timed ? fmtWork(num(row.reps) ?? 0) : kg != null && row.kg !== '' ? `${formatNumber(kg)} kg` : t`${repsText(row)} reps`,
     small: !timed && row.kg !== '' ? t`${repsText(row)} reps` : undefined,
-    kg: !timed && kg != null ? kg : undefined, step: !timed && kg != null ? weightStepOf(p, kg) : undefined,
+    kg: !timed && kg != null ? kg : undefined, step: !timed && kg != null ? weightStepOf(p, kg) : undefined, reps: timed ? undefined : row.reps,
     end: s.work?.until, go: s.work?.start, tot: timed ? num(row.reps) ?? undefined : undefined,
     ask: why,
   }
@@ -188,15 +211,53 @@ function lapAction(w: WatchView): LiveAction | null {
   }
 }
 
-/** The watch's screen, with the one LAP leads to (actions are pure, so the phone can run
- *  LAP's ahead of time on a copy). */
-export function watchViewAhead(s: LiveState, c: Omit<LiveCtx, 'now'>, v: number, weightStepOf: (p: Prescription, kg: number) => number,
-  tips: Record<string, ExerciseHowTo | null>, now: number): WatchView {
-  const view = watchView(s, c, v, weightStepOf, tips)
-  const a = lapAction(view)
-  if (!a) return view
-  const after = (apply as (s: LiveState, c: LiveCtx, k: LiveAction) => LiveState)(s, { ...c, now }, a)
-  return after === s ? view : { ...view, then: { ...watchView(after, c, v + 1, weightStepOf, tips), at: now, a } }
+/** A screen to come. Its times count from the moment it comes up. */
+export type NextScreen = Omit<WatchView, 'k' | 'w' | 't0'>
+const idOf = (v: { scr: string; on: string }) => `${v.scr} ${v.on}`
+
+/** Every screen from here to the end of the workout, as LAP leads from one to the next
+ *  (actions are pure, so the phone can run them ahead of time on a copy). */
+export function screensAhead(s: LiveState, c: Omit<LiveCtx, 'now'>, weightStepOf: StepOf): NextScreen[] {
+  const out: NextScreen[] = []
+  let now = 0
+  for (let i = 0; i < 300; i++) {
+    const a = lapAction(watchView(s, c, '', weightStepOf))
+    if (!a) break
+    // A timed set is done once its time is up.
+    if (s.work) now = s.work.until
+    const next = (apply as (s: LiveState, c: LiveCtx, k: LiveAction) => LiveState)(s, { ...c, now }, a)
+    if (next === s) break
+    s = next
+    const { k: _k, w: _w, t0: _t0, ...v } = watchView(s, c, '', weightStepOf)
+    out.push({ ...v, end: v.end != null ? v.end - now : undefined, go: v.go != null ? v.go - now : undefined })
+  }
+  return out
+}
+
+/** Screens the watch lacks: they replace what it has after the screen `after`; what comes
+ *  behind them stays if `tail`. */
+type PathMessage = { after: string; tail: boolean; items: Record<string, unknown>[] }
+const PATH_ITEMS = 12
+
+/** The next piece of `want` that differs from what the watch has, and what it has then. */
+export function pathPiece(current: string, want: NextScreen[], has: NextScreen[]): { message: PathMessage; has: NextScreen[] } | null {
+  const same = (i: number) => !!want[i] && !!has[i] && JSON.stringify(want[i]) === JSON.stringify(has[i])
+  let i = 0
+  while (i < want.length && same(i)) i++
+  if (i === want.length && has.length === want.length) return null
+  const tail = has.length === want.length
+  let end = Math.min(want.length, i + PATH_ITEMS)
+  if (tail) while (end > i + 1 && same(end - 1)) end--
+  // Each screen is written as what changed since the last one of its kind (`x`: what it lacks).
+  const last: Record<string, Record<string, unknown>> = {}
+  const items = want.slice(i, end).map((v) => {
+    const all = JSON.parse(JSON.stringify(v)) as Record<string, unknown>
+    const was = last[v.scr] ?? {}
+    last[v.scr] = all
+    const gone = Object.keys(was).filter((k) => !(k in all))
+    return { ...Object.fromEntries(Object.entries(all).filter(([k, x]) => k === 'scr' || JSON.stringify(x) !== JSON.stringify(was[k]))), ...(gone.length ? { x: gone } : {}) }
+  })
+  return { message: { after: i ? idOf(want[i - 1]) : current, tail, items }, has: [...want.slice(0, end), ...(tail ? has.slice(end) : [])] }
 }
 
 /** The joints a figure message lists for each frame, in this order (x, y each). */
@@ -205,8 +266,9 @@ const JOINTS: Joint[] = ['hip', 'neck', 'head', 'hipN', 'kneeN', 'ankleN', 'toeN
 const MAX_FRAMES = 16
 
 /** An exercise's stick figure for the watch: the phone's own movement, played through once and
- *  written down as joint positions at a few frames a second (the watch only draws lines). */
-export function figureMessage(ex: string, m: Movement) {
+ *  written down as joint positions at a few frames a second (the watch only draws lines),
+ *  with the coach's one cue and where to feel it. */
+function howToMessage(ex: string, m: Movement, tip: ExerciseHowTo | null) {
   const total = loopLength(m)
   const n = total > 0 ? Math.min(MAX_FRAMES, Math.max(2, Math.round(total * 6))) : 1
   const view = m.view ?? 'side'
@@ -215,53 +277,85 @@ export function figureMessage(ex: string, m: Movement) {
     return JOINTS.flatMap((j) => [Math.round(body[j][0]), Math.round(body[j][1])])
   })
   const work: Part[] = m.work
-  return { ex, box: m.box ?? [0, 0, 260, 200], ms: total > 0 ? Math.round((total * 1000) / n) : 0, side: view === 'side', work, frames }
+  return { ex, box: m.box ?? [0, 0, 260, 200], ms: total > 0 ? Math.round((total * 1000) / n) : 0, side: view === 'side', work, frames,
+    cue: tip?.cue ?? undefined, feel: tip?.feel ? t`Feel it in ${tip.feel}.` : undefined }
 }
 
-/** What makes a screen worth sending by itself: not the how-to lines (they come a moment
- *  later and go along with the next message), nor `then`, which follows from the rest. */
-const gist = (view: WatchView) => JSON.stringify({ ...view, cue: undefined, feel: undefined, then: undefined })
+/** The live workout, as the link needs it. */
+export interface WatchWorkout {
+  view: WatchView
+  title: string
+  /** On the phone's screen (else a watch goes on with it alone). */
+  open: boolean
+  /** The screens to come. */
+  ahead: () => NextScreen[]
+  /** Runs presses from the watch, and remembers the last one (`got`) with the workout. */
+  play: (presses: WatchPress[], got: number) => void
+  /** The last press run before this screen opened, if any. */
+  got?: number
+  /** This person's watch says nothing: its app isn't open. */
+  silent: () => void
+  figures: Record<string, Movement> | null
+  tips: Record<string, ExerciseHowTo | null>
+}
 
 /** Keeps a watch in step with the live workout while the screen is open: sends each new
  *  state (one message at a time, the latest wins) and runs the presses that come back. */
-export function useWatchLink(view: WatchView, title: string, run: <K extends LiveAction>(k: K, ...a: ArgsOf<K>) => void, figures: Record<string, Movement> | null) {
-  const figs = useRef(figures)
-  figs.current = figures
-  const latest = useRef(view)
-  latest.current = view
-  const runRef = useRef(run)
-  runRef.current = run
+export function useWatchLink(workout: WatchWorkout) {
+  const latest = useRef(workout)
+  latest.current = workout
   const push = useRef<(() => void) | null>(null)
 
   useEffect(() => {
     const WatchLink = watchLink()
     if (!WatchLink) return
     let live = true
+    const { open } = latest.current
     let busy = false
-    /** Presses are being run: one answer goes once all of them are. */
+    /** Presses are being run: one answer goes once they are. */
     let running = false
-    /** A press or a hello wants an answer, even with nothing new to show. */
+    /** The watch waits for an answer, even with nothing new to show. */
     let owed = false
+    let re: number | undefined
     let shown = ''
-    let got: string | undefined
+    /** The countdown on the watch's screen, and where it leads: the watch gets there by itself
+     *  and says so, so that its message and the phone's don't cross. */
+    let due: { end: number; to: string } | null = null
+    let got = latest.current.got
     let labelled = false
-    const seen = new Set<string>()
+    /** The screens to come that the watch has, from the one it shows. */
+    let has: NextScreen[] = []
+    let from = ''
     const sentFigs = new Set<string>()
     const send = () => {
-      if (!live || busy || running || (!owed && gist(latest.current) === shown)) return
-      const view = latest.current
-      const now = gist(view)
+      const { view, ahead, figures, tips } = latest.current
+      const now = JSON.stringify(view)
+      if (!live || busy || running || (!owed && now === shown)) return
+      const id = idOf(view)
+      if (!owed && due && id === due.to && Date.now() >= due.end) return
+      if (id !== from) {
+        const at = has.findIndex((x) => idOf(x) === id)
+        has = at >= 0 ? has.slice(at + 1) : []
+        from = id
+      }
+      const want = ahead()
+      const piece = pathPiece(id, want, has)
       const withLabels = !labelled
-      const newFigs = [...new Set([view.ex, view.then?.ex])].filter((ex): ex is string => !!ex && !sentFigs.has(ex) && !!figs.current?.[ex])
-      const message = JSON.stringify({ ...view, got, l: withLabels ? labels() : undefined,
-        figs: newFigs.length ? newFigs.map((ex) => figureMessage(ex, figs.current![ex])) : undefined })
+      // Then the figures, one a message, in the order the exercises come.
+      const figs = [...new Set([view.ex, ...want.map((x) => x.ex)])].filter((ex): ex is string => !!ex && !sentFigs.has(ex) && !!figures?.[ex] && tips[ex] !== undefined)
+      const fig = piece ? undefined : figs[0]
+      const more = figs.length > (fig ? 1 : 0) || (!!piece && !!pathPiece(id, want, piece.has))
+      const message = JSON.stringify({ ...view, got, re, l: withLabels ? labels() : undefined, path: piece?.message,
+        fig: fig && howToMessage(fig, figures![fig], tips[fig]), more })
       busy = true
       owed = false
       WatchLink.send({ message }).then(() => {
         busy = false
         shown = now
+        due = view.end != null && want[0] ? { end: view.end, to: idOf(want[0]) } : null
         if (withLabels) labelled = true
-        newFigs.forEach((ex) => sentFigs.add(ex))
+        if (piece) has = piece.has
+        if (fig) sentFigs.add(fig)
         send()
       }, () => {
         // Lost: the latest state goes again in a moment (sooner if the watch asks again).
@@ -271,36 +365,77 @@ export function useWatchLink(view: WatchView, title: string, run: <K extends Liv
       })
     }
     push.current = send
-    let handle: PluginListenerHandle | null = null
-    void WatchLink.addListener('message', ({ message }) => {
-      let m: FromWatch
-      try { m = JSON.parse(message) } catch { return }
-      if (m.k === 'hello') { sentFigs.clear(); labelled = false }
-      else if (m.k !== 'a' || !Array.isArray(m.p)) return
-      else {
+    const quiet = open && readWatch() ? setTimeout(() => latest.current.silent(), 15_000) : 0
+    const unhear = hear(WatchLink, (m) => {
+      clearTimeout(quiet)
+      if (m.k !== 'a') re = m.id
+      if (m.k === 'hello') { sentFigs.clear(); labelled = false; has = [] }
+      else if (m.k === 'a' && Array.isArray(m.p) && m.p.length) {
+        // Sent again when the answer was lost: only the ones after the last one run.
+        const fresh = m.p.filter((x) => x.id > (got ?? 0))
+        got = Math.max(got ?? 0, m.p[m.p.length - 1].id)
         running = true
-        for (const x of m.p) {
-          if (!x.id || seen.has(x.id)) continue
-          seen.add(x.id)
-          got = x.id
-          // Pressed on a screen the phone has left: dropped, the answer says where the phone is.
-          if (!FROM_WATCH.has(x.a) || (MOVES.has(x.a) && x.v !== latest.current.v)) continue
-          // Drawn at once, so the next press and the answer see it.
-          flushSync(() => (runRef.current as (k: LiveAction, ...a: unknown[]) => void)(x.a, ...(x.args ?? [])))
-        }
+        // Another workout's presses (kept on the watch since) are answered, not run.
+        if (fresh.length && m.w === latest.current.view.w) latest.current.play(fresh, got)
         running = false
       }
       owed = true
       send()
-    }).then((h) => { if (live) handle = h; else void h.remove() })
-    void WatchLink.start({ title }).catch(() => {})
+    })
+    void WatchLink.start({ title: latest.current.title, open }).catch(() => {})
     return () => {
       live = false
       push.current = null
-      void handle?.remove()
+      clearTimeout(quiet)
+      unhear()
       void WatchLink.stop().catch(() => {})
     }
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [])
 
-  useEffect(() => { push.current?.() }, [view])
+  useEffect(() => { push.current?.() }, [workout.view])
 }
+
+/** With no workout in progress here: a watch that asks is told so, with today's workout, which
+ *  it can start (`pickUp`: unless one was left halfway, which goes on). `tell`: one just ended
+ *  here, and the watch hears at once. */
+export function useWatchIdle(idle: boolean, o: { today: { w: string; name: string } | null; start: () => void; pickUp: () => boolean; tell: boolean }) {
+  const latest = useRef(o)
+  latest.current = o
+  useEffect(() => {
+    const WatchLink = idle ? watchLink() : null
+    if (!WatchLink) return
+    const say = (re?: number) => {
+      WatchLink.send({ message: JSON.stringify({ k: 'idle', re, ...latest.current.today }) }).catch(() => { /* it asks again */ })
+    }
+    const unhear = hear(WatchLink, (m) => {
+      if (latest.current.pickUp()) return
+      if (m.k === 'start' && latest.current.today) latest.current.start()
+      else say(m.k === 'a' ? m.p[m.p.length - 1]?.id : m.id)
+    })
+    void WatchLink.listen?.().catch(() => {})
+    if (latest.current.tell && heard) say()
+    return unhear
+  }, [idle])
+}
+
+/** Hears the watch's messages; returns how to stop. */
+function hear(link: WatchLinkPlugin, f: (m: FromWatch) => void) {
+  let handle: PluginListenerHandle | null = null
+  let live = true
+  void link.addListener('message', ({ message }) => {
+    let m: FromWatch
+    try { m = JSON.parse(message) } catch { return }
+    heard = true
+    try { localStorage.setItem(WATCH_KEY, '1') } catch { /* private mode */ }
+    if (live) f(m)
+  }).then((h) => { if (live) handle = h; else void h.remove() })
+  return () => { live = false; void handle?.remove() }
+}
+/** A watch has spoken since the app opened; and ever, on this phone. */
+let heard = false
+const WATCH_KEY = 'alpeak.watch'
+const readWatch = () => { try { return localStorage.getItem(WATCH_KEY) === '1' } catch { return false } }
+
+/** Is there a link to a watch (the store app's)? And a watch that follows the workout on it? */
+export const hasWatchLink = () => watchLink() != null
+export const watchFollows = () => hasWatchLink() && heard

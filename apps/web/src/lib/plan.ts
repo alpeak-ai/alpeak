@@ -1,4 +1,4 @@
-import { i18n, intlLocale } from '../i18n'
+import { formatNumber, i18n, intlLocale } from '../i18n'
 import type { Actual, Plan, Prescription, Session, Week } from '../types'
 import type { MessageDescriptor } from '@lingui/core'
 import { msg, plural, t } from '@lingui/core/macro'
@@ -180,13 +180,17 @@ export function fmtWork(seconds: number): string {
   return fmtRest(s)
 }
 
+/** The reps asked for: "6–12", or "10" when there is only one number. */
+export const repRange = (p: Prescription): string =>
+  p.rep_high && p.rep_high !== p.rep_low ? `${p.rep_low}–${p.rep_high}` : `${p.rep_low}`
+
 export function scheme(p: Prescription): string {
   // Spelled out, the way fitness apps say it: "3 sets · 6–12 reps", "3 sets · 30 s each side".
   const sets = plural(p.sets, { one: '# set', other: '# sets' })
   const side = p.per_side ? ' ' + t`each side` : ''
   if (p.work_seconds != null) return `${sets} · ${fmtWork(p.work_seconds)}${side}`
   if (!p.rep_low) return `${sets} · ${t`hold`}${side}`
-  const range = p.rep_high && p.rep_high !== p.rep_low ? `${p.rep_low}–${p.rep_high}` : `${p.rep_low}`
+  const range = repRange(p)
   return `${sets} · ${range === '1' ? t`1 rep` : t`${range} reps`}${side}`
 }
 
@@ -212,6 +216,19 @@ export function lastLoadFor(plan: Plan, displayName: string, beforeDate: string)
     }
   }
   return best?.kg ?? null
+}
+
+/** The weight to fill in for an exercise: the coach's, which the screen tells them to start
+ *  with, else what they lifted last time, else a first guess. */
+export function loadToLift(p: Prescription, prev: number | null): number | null {
+  return p.start_kg ?? prev ?? (isTimed(p) ? null : p.guess_kg) ?? null
+}
+
+/** The reps to fill in with it: the top of the range, or its bottom when the coach asks for
+ *  more weight than last time (that weight is worked out for the bottom). */
+export function repsToDo(p: Prescription, prev: number | null): number | null {
+  const heavier = p.start_kg != null && prev != null && p.start_kg > prev
+  return (heavier ? p.rep_low : null) ?? p.rep_high ?? p.rep_low ?? null
 }
 
 /** 150 → "2:30", 45 → "0:45". */
@@ -251,7 +268,7 @@ export function inTheTank(rir: number): string {
  * else a cue to choose one. The API sends it as `cue`. */
 export function liftCue(p: Prescription): string {
   if (p.cue) return p.cue
-  const kg = p.start_kg
+  const kg = p.start_kg == null ? null : formatNumber(p.start_kg)
   if (kg != null) return [t`Start at ${kg} kg`, intensityLabel(p)].filter(Boolean).join(' · ')
   if (isTimed(p)) {
     if (p.work_seconds == null) return t`Hold steady`

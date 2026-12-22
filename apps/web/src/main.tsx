@@ -11,6 +11,7 @@ import { LoginPage } from './components/LoginPage'
 import { UpdatingNotice } from './components/UpdatingNotice'
 import { UpdateRequired } from './components/UpdateRequired'
 import { activate, i18n, initialLocale } from './i18n'
+import { startBack } from './lib/back'
 import { reloadOnStaleBuild } from './lib/updating'
 import { startLiveUpdates } from './liveUpdate'
 import { isNative } from './native'
@@ -26,6 +27,7 @@ reloadOnStaleBuild()
 noteRef()
 applyWinterIcon()
 initTheme()
+startBack()
 
 // The language's catalog loads before the first paint, so nothing flashes in English.
 // Signing out with our own sign-in screen: ZITADEL may hand the end of it here

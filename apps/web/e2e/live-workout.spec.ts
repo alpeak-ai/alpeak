@@ -6,7 +6,7 @@ import { API_URL } from './env'
 import type { Locator } from '@playwright/test'
 import { expect, onboard, tab, test, type Page, skipLighter, startWorkout } from './fixtures'
 
-type Rx = { display_name: string; rep_low?: number | null; sets?: number; guess_kg?: number | null; start_kg?: number | null; work_seconds?: number | null; load_per?: string | null; superset_group?: string | null }
+type Rx = { display_name: string; rep_low?: number | null; rep_high?: number | null; sets?: number; guess_kg?: number | null; start_kg?: number | null; work_seconds?: number | null; load_per?: string | null; superset_group?: string | null }
 type PlanShape = { blocks: { weeks: { sessions: { date: string; prescriptions: Rx[] }[] }[] }[] }
 const sessionsOf = (plan: PlanShape) =>
   plan.blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions)).sort((a, b) => a.date.localeCompare(b.date))
@@ -53,15 +53,15 @@ test('a workout runs one set at a time: Done, rest with what is next, how it fel
   // Leaving tucks the workout away (a chevron down), never an X next to Finish.
   await expect(live.getByRole('button', { name: 'Close' }).locator('path')).toHaveAttribute('d', 'M6 9l6 6 6-6')
 
-  // Reps are filled in from the plan, so a set is one tap.
-  await expect(repsBox(live)).not.toHaveValue('')
+  // The reps asked for are in the box, so a set is one tap.
+  await expect(repsBox(live)).toHaveAttribute('placeholder', /^\d+–\d+$/)
   const howTo = page.waitForResponse((r) => /\/exercises\/[^/?]+$/.test(new URL(r.url()).pathname))
   await live.getByRole('button', { name: 'Done', exact: true }).click()
 
   // The whole screen is the rest now, and it says what comes next.
   const rest = page.getByTestId('live-rest')
   await expect(rest).toBeVisible()
-  await expect(rest.getByTestId('live-next')).toContainText(`${name} · set 2 of ${total}`)
+  await expect(rest.getByTestId('live-next')).toContainText(`${name}Set 2 of ${total} · `)
   // The set just done is said back under the clock, so it's clear it took.
   await expect(rest.getByTestId('live-saved')).toHaveText(/\d+ (kg × \d+|reps)|\d/)
   await expect(rest.getByTestId('live-next')).toContainText('Next set')
@@ -644,4 +644,37 @@ test('a set that falls short of the reps gets a longer rest, and says so', async
   await expect(rest.getByTestId('live-coach')).toHaveText('2 reps short of the plan, so 60 s more rest.')
   // One hard set isn't the new target: the next set keeps the plan's reps.
   await expect(rest.getByTestId('live-next')).not.toContainText(`× ${rx.rep_low! - 2}`)
+})
+
+test('the weight filled in is the one the coach says to start with, not last time’s', async ({ page }) => {
+  type P = Rx & { id: string; guess_kg?: number | null }
+  type S = { id: string; date: string; status: string; prescriptions: P[] }
+  const planNow = async () => (await (await page.request.get(`${API_URL}/plans`)).json()).at(-1)
+  const plan = await planNow()
+  const [one] = sessionsOf(plan) as unknown as S[]
+  // Light and easy for every lift, so the coach asks for more next time.
+  const LAST = 10
+  const entries = one.prescriptions.filter((p) => p.guess_kg != null && !p.work_seconds)
+    .map((p) => ({ prescription_id: p.id, sets: 3, reps: 15, weight_kg: LAST, rpe: 6 }))
+  expect((await page.request.post(`${API_URL}/plans/${plan.id}/sessions/${one.id}/log`, { data: { entries } })).ok()).toBeTruthy()
+  const lifted = one.prescriptions.filter((p) => entries.some((e) => e.prescription_id === p.id)).map((p) => p.display_name)
+  const next = (sessionsOf(await planNow()) as unknown as S[]).find((s) => s.status !== 'done'
+    && s.prescriptions.some((p) => lifted.includes(p.display_name) && p.start_kg != null && p.start_kg !== LAST))
+  expect(next, 'a later workout with a weight set from this one').toBeTruthy()
+  const i = next!.prescriptions.findIndex((p) => lifted.includes(p.display_name) && p.start_kg != null && p.start_kg !== LAST)
+  const rx = next!.prescriptions[i]
+
+  await page.clock.setFixedTime(new Date(`${next!.date}T09:00:00+01:00`))
+  await page.reload()
+  await startWorkout(page)
+  const live = page.getByTestId('live-workout')
+  await live.getByRole('group', { name: 'Exercises' }).getByRole('button').nth(i).click()
+  await skipLighter(page)
+  await expect(live.getByRole('heading', { level: 1 })).toHaveText(rx.display_name)
+  await expect(live.getByRole('textbox', { name: /^kg/ })).toHaveValue(String(rx.start_kg))
+  // The reps show as the range asked for. More than last time: Done alone logs its bottom.
+  expect(rx.start_kg).toBeGreaterThan(LAST)
+  await expect(repsBox(live)).toHaveAttribute('placeholder', `${rx.rep_low}–${rx.rep_high}`)
+  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await expect(page.getByTestId('live-saved')).toContainText(`${rx.start_kg} kg × ${rx.rep_low}`)
 })

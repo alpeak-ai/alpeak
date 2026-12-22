@@ -13,6 +13,7 @@ import { FigureThumb } from '../figure/Figure'
 import { fmtDay, focusLabel } from '../lib/plan'
 import { SCREENS, screenOf, SetupFlow, type SetupAnswers } from './SetupFlow'
 import { SignInButtons } from './SignIn'
+import { useBack } from '../lib/back'
 import { Icon } from './ui/Icon'
 import { Sheet } from './ui/Sheet'
 import { BrandMark } from './ui/BrandMark'
@@ -121,7 +122,7 @@ export function GuestSetup({ onSignIn }: { onSignIn: () => void }) {
         {/* Kept open behind the programme, so "Change answers" finds every answer as left. */}
         <div className="coach setup-mode" hidden={stage !== 'flow'}>
           {questions && (
-            <SetupFlow questions={flowQuestions} busy={false} start={start} reopen={reopen}
+            <SetupFlow questions={flowQuestions} active={stage === 'flow'} onLeave={() => setStage('intro')} busy={false} start={start} reopen={reopen}
               corner={<GuestCorner onExit={() => setStage('intro')} />}
               words={pending?.words}
               // Changing answers from the programme: back to it. Otherwise the way out is the
@@ -203,6 +204,7 @@ function GuestPlan({ recap, week, told, onBack, onEdit, onSave, onExit }: {
   /** Back to the first screen (signing in with an account they already have is there). */
   onExit: () => void
 }) {
+  useBack({ back: onBack })
   const plan = recap.plan.replace(/^\w/, (x) => x.toUpperCase())
   return (
     <div className="flow reveal" data-testid="setup-reveal">

@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { t } from '@lingui/core/macro'
-import { parseDecimal } from '../i18n'
 import { useStore } from '../store'
 import type { ActualEntry, Prescription, Session, SkipReason } from '../types'
-import { fmtDay, focusLabel, isTimed, lastActual, lastLoadFor, scheme } from '../lib/plan'
+import { fmtDay, focusLabel, isTimed, lastActual, lastLoadFor, loadToLift, repsToDo, scheme } from '../lib/plan'
 import { errMsg, patchSession, saveLog } from '../lib/sessionOps'
 import { SKIP_REASONS, skipReasonLabel, useAfterSkips } from '../lib/skips'
-import { numberFit, weightStep } from '../lib/weights'
+import { weightStep } from '../lib/weights'
 import { oddEntry } from '../lib/oddEntry'
-import { formatNumber } from '../i18n'
+import { formatNumber, parseDecimal, typedNumber } from '../i18n'
 import { Figure } from '../figure/Figure'
 import type { Movement } from '../figure/skeleton'
 import { HowToSheet } from './HowToSheet'
@@ -53,11 +52,9 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
     return [p.id, {
       sets: String(skippedWhole ? p.sets : a?.sets ?? p.sets),
       // a timed exercise logs seconds per set in the same column
-      reps: String(isTimed(p) ? (a?.duration_seconds ?? p.work_seconds ?? '') : (a?.reps ?? p.rep_high ?? p.rep_low ?? '')),
-      // Nothing measured yet: the first guess the workout suggested, as the live workout
-      // fills it in (so the two ways to log a workout agree).
-      kg: a?.weight_kg != null ? String(a.weight_kg) : prev != null ? String(prev) : p.start_kg != null ? String(p.start_kg)
-        : !isTimed(p) && p.guess_kg != null ? String(p.guess_kg) : '',
+      reps: String(isTimed(p) ? (a?.duration_seconds ?? p.work_seconds ?? '') : (a?.reps ?? repsToDo(p, prev) ?? '')),
+      // As the live workout fills it in, so the two ways to log a workout agree.
+      kg: String(a?.weight_kg ?? loadToLift(p, prev) ?? ''),
       feel: feelOf(a?.rpe), rpe: a?.rpe ?? null, liked: a?.liked ?? null,
       skipped: skippedWhole, why: (a?.skip_reason as SkipReason | null | undefined) ?? null,
     } satisfies Row]
@@ -89,7 +86,7 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
   const pickInstead = (x: Instead) => {
     const as = asDone(planned, x)
     const prev = lastLoadFor(plan, as.display_name, session.date)
-    const kg = prev != null ? String(prev) : as.start_kg != null ? String(as.start_kg) : !isTimed(as) && as.guess_kg != null ? String(as.guess_kg) : ''
+    const kg = String(loadToLift(as, prev) ?? '')
     set({ instead: x.exercise_id === planned.exercise_id && !planned.planned_exercise_id ? undefined : x, kg })
   }
   const num = (v: string) => (v.trim() === '' ? null : parseDecimal(v))
@@ -173,7 +170,7 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
       <label htmlFor={`log-${f}`}>{label}</label>
       <div>
         <button onClick={() => bump(f, -by)} aria-label={t`Less`}>−</button>
-        <input id={`log-${f}`} className={numberFit(row[f])} inputMode="decimal" value={row[f]} placeholder="—"
+        <input id={`log-${f}`} inputMode="decimal" value={typedNumber(row[f])} placeholder="—"
           aria-label={`${p.display_name} ${f === 'sets' ? t`sets` : f === 'kg' ? 'kg' : timed ? t`seconds` : t`reps`}`}
           onChange={(e) => set({ [f]: e.target.value.replace(/[^\d.,]/g, '') })} />
         <button onClick={() => bump(f, by)} aria-label={t`More`}>+</button>

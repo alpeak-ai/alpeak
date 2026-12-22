@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import type { MessageDescriptor } from '@lingui/core'
 import { msg, plural, t } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
@@ -41,8 +41,18 @@ export function App() {
 }
 
 function Shell() {
-  const { tab, setTab, profile, pendingLogs, syncJob, plan, planLoaded, onboarding, offline, tourOpen, toast, coachOverWorkout } = useStore()
+  const { tab, setTab, section, profile, pendingLogs, syncJob, plan, planLoaded, onboarding, offline, tourOpen, toast, coachOverWorkout } = useStore()
   const { _ } = useLingui()
+  // Each tab keeps its place: back on it, the page is where it was left. Tapping the tab
+  // that is open goes to its top.
+  const places = useRef<Partial<Record<Tab, number>>>({})
+  useLayoutEffect(() => { window.scrollTo({ top: section ? 0 : places.current[tab] ?? 0 }) }, [tab]) // eslint-disable-line react-hooks/exhaustive-deps
+  const openTab = (to: Tab) => {
+    // A profile or settings section closes when its tab is left: the tab opens at its top.
+    places.current[tab] = section ? 0 : window.scrollY
+    if (to === tab) window.scrollTo({ top: 0, behavior: section || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    setTab(to)
+  }
   // Which tabs get opened, as daily totals that say nobody's name (app/coach/app_use.py).
   useEffect(() => { if (plan) countUse(`tab_${tab}`) }, [tab, !!plan]) // eslint-disable-line react-hooks/exhaustive-deps
   // Notifications from the coach (push.ts): a tap opens the tab it points to; one about a
@@ -111,7 +121,7 @@ function Shell() {
             className={`${tab === t.id ? 'active' : ''}${tourOpen && tab === t.id ? ' tour-spot' : ''}`}
             tabIndex={tourOpen ? -1 : undefined}
             aria-current={tab === t.id ? 'page' : undefined}
-            onClick={() => { setTab(t.id); window.scrollTo({ top: 0 }) }}
+            onClick={() => openTab(t.id)}
           >
             <span className="tab-icon">
               <Icon name={t.icon} size={22} />

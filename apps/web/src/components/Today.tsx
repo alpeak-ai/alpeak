@@ -1,4 +1,4 @@
-import { i18n, intlLocale } from '../i18n'
+import { formatNumber, i18n, intlLocale } from '../i18n'
 import { PushAsk } from './PushAsk'
 import { CalendarAsk } from './CalendarAsk'
 import { WhatsNew } from './WhatsNew'
@@ -160,7 +160,7 @@ export function Today() {
       <header className="screen-head">
         <p className="eyebrow">{dateLine}</p>
         <h1><Trans>Today</Trans></h1>
-        {cw?.week.is_deload && <p className="sub"><Trans>Lighter week: lighter weights, fresher by next week.</Trans></p>}
+        {cw?.week.is_deload && <p className="sub"><Trans>Lighter week: fewer sets, fresher by next week.</Trans></p>}
       </header>
 
       <Attention />
@@ -562,7 +562,7 @@ export function ExerciseList({ session, onOpen }: { session: Session; onOpen?: (
     <ul className={`ex-list${onOpen ? ' tappable' : ''}`} {...open}>
       {afterWorkout(session).main.map((p) => {
         const a = lastActual(p)
-        const prev = plan && !a ? lastLoadFor(plan, p.display_name, session.date) : null
+        const kg = a ? null : p.start_kg ?? (plan ? lastLoadFor(plan, p.display_name, session.date) : null)
         return (
           <li key={p.id} className={p.superset_group ? 'paired' : undefined} title={p.superset_group ? t`Done back to back` : undefined}>
             <span className="ex-stack">
@@ -576,7 +576,7 @@ export function ExerciseList({ session, onOpen }: { session: Session; onOpen?: (
                 ) : (
                   <>
                     {scheme(p)}
-                    {prev != null && <> · {prev} kg</>}
+                    {kg != null && <> · {formatNumber(kg)} kg</>}
                   </>
                 )}
               </span>

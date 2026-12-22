@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../store'
+import { useBack } from '../lib/back'
 import type { Tab } from '../store'
 import { msg } from '@lingui/core/macro'
 import type { MessageDescriptor } from '@lingui/core'
@@ -59,11 +60,7 @@ export function Tour() {
     endTour()
     setTab(from.current)
   }
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && done.current()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [])
+  useBack({ back: () => (step > 0 ? setStep(step - 1) : done.current()), close: () => done.current() })
 
   return (
     <>

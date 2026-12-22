@@ -63,7 +63,7 @@ test('a timed set counts down after a get-ready, and its rest starts by itself',
   if (!several) return
   const rest = page.getByTestId('live-rest')
   await expect(rest).toBeVisible()
-  await expect(rest.getByTestId('live-next')).toContainText('set 2 of')
+  await expect(rest.getByTestId('live-next')).toContainText('Set 2 of')
   // The rest runs out: the next set starts counting by itself.
   const left = (await rest.getByRole('timer').textContent())!.match(/(\d+):(\d\d)/)!
   await page.clock.fastForward((Number(left[1]) * 60 + Number(left[2])) * 1000 + 500)

@@ -1,8 +1,9 @@
-import { Fragment, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { setSessionStatus, undoChange } from '../api'
 import { useStore } from '../store'
 import { useLifeActions } from './LifeCard'
 import type { Prescription, Session } from '../types'
+import { formatNumber } from '../i18n'
 import {
   actualRestBetweenSets, actualScheme, lastActual, afterWorkout, exerciseBlocks, findSession, isMobility, fmtDay, fmtRest, fmtWork, focusLabel, isoDay, lastLoadFor,
   liftCue, scheme, steadyTime,
@@ -219,7 +220,8 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
                 ? <p className="wo-meta num"><Trans>Circuit · {rounds} rounds</Trans></p>
                 : superset && <p className="wo-meta"><Trans>Back to back</Trans></p>}
               {block.map((p) => {
-                const prev = plan ? lastLoadFor(plan, p.display_name, session.date) : null
+                const prevKg = plan ? lastLoadFor(plan, p.display_name, session.date) : null
+                const prev = prevKg == null ? null : formatNumber(prevKg)
                 const cue = ownCue(p)
                 const lighter = session.status !== 'done' ? session.lighter_sets?.[p.id] : undefined
                 const lighterSets = lighter?.length ? lighterLine(lighter) : null
@@ -228,7 +230,7 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
                 const meta = [
                   !superset ? restLine(block, after) : null,
                   p.tempo ? t`tempo ${p.tempo}` : null,
-                  prev != null && prev !== p.start_kg ? t`last ${prev} kg` : null,
+                  prev != null && prevKg !== p.start_kg ? t`last ${prev} kg` : null,
                   p.planned_display_name ? t`done instead of ${p.planned_display_name}` : null,
                   p.added_in_log ? t`added when logged` : null,
                 ].filter(Boolean)
@@ -247,7 +249,7 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
                         </span>
                         {/* "3 sets · 6–12 reps · 2–3 reps in reserve", then the weight: the
                             way fitness apps lay it out. */}
-                        <span className="wo-scheme num" data-testid="wo-scheme">{[...scheme(p).split(' · '), effortOf(p)].filter(Boolean).map((part, i) => <Fragment key={i}>{i > 0 && ' · '}<span className="nowrap">{part}</span></Fragment>)}</span>
+                        <span className="wo-scheme num" data-testid="wo-scheme">{[...scheme(p).split(' · '), effortOf(p)].filter(Boolean).map((part, i) => <span key={i} className="nowrap">{i > 0 && <span className="wo-dot"> · </span>}{part}</span>)}</span>
                         {/* A done workout says what was done, under what was planned. */}
                         {session.status === 'done' && didLine && <span className="wo-meta num"><span className="ok">{t`Done: ${didLine}`}</span></span>}
                         {/* Done: the weight to try is past, what was used is above. */}
@@ -381,11 +383,11 @@ export function SessionMenu({ session, onClose, onLog, onDetails }: { session: S
 
   async function asPrescribed() {
     if (!plan) return
-    const loads: Record<string, number | null> = {}
-    for (const p of session.prescriptions) loads[p.id] = lastLoadFor(plan, p.display_name, session.date) ?? p.start_kg ?? null
+    const last: Record<string, number | null> = {}
+    for (const p of session.prescriptions) last[p.id] = lastLoadFor(plan, p.display_name, session.date)
     replacePlan(patchSession(plan, session.id, { status: 'done' }))
     try {
-      const r = await saveLog(planId, session, asPrescribedEntries(session, loads), offline)
+      const r = await saveLog(planId, session, asPrescribedEntries(session, last), offline)
       toast(r === 'queued' ? t`Saved offline, will sync` : t`Logged as prescribed`)
       if (r !== 'queued') afterWorkoutSaved([])
       void refreshPending()

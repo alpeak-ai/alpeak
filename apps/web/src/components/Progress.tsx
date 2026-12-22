@@ -35,7 +35,7 @@ export function progressHighlight(p: Progress): string | null {
   const n = p.records.length
   if (n) {
     const lifts = [...new Set(p.records.map((r) => r.exercise))].slice(0, 2).join(', ')
-    return plural(n, { one: `A new best in the last 4 weeks: ${lifts}.`, other: `# new bests in the last 4 weeks, on ${lifts}.` })
+    return plural(n, { one: `A new best in the last 4 weeks: ${lifts}.`, other: `# new bests in the last 4 weeks, including ${lifts}.` })
   }
   const gain = biggestGain(p.lifts)
   if (gain) {
@@ -145,6 +145,12 @@ function WeeksInARow({ n }: { n?: number }) {
   )
 }
 
+/** Each exercise's latest new best, once (the list comes newest first). */
+function latestBests(records: Progress['records']): Progress['records'] {
+  const seen = new Set<string>()
+  return records.filter((r) => !seen.has(r.exercise) && seen.add(r.exercise))
+}
+
 /** Workouts per week as small bars: the last 8 weeks, this week last. */
 function WeekBars({ weeks }: { weeks: Progress['weeks'] }) {
   const max = Math.max(1, ...weeks.map((w) => w.workouts))
@@ -225,8 +231,8 @@ export function ProgressSheet({ p, thisWeek, onClose, children }: { p: Progress;
           <>
             <h3 className="pg-h"><Trans>New bests</Trans></h3>
             <ul className="pg-records">
-              {p.records.map((r) => (
-                <li key={`${r.exercise}-${r.date}`}>
+              {latestBests(p.records).map((r) => (
+                <li key={r.exercise}>
                   <Icon name="bolt" size={16} />
                   <span className="pg-name">{r.exercise}</span>
                   <span className="num">{setWords(r)}</span>

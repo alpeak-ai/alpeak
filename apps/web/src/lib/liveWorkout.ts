@@ -1,14 +1,17 @@
 import { parseDecimal } from '../i18n'
 import type { LighterSet, Prescription, SkipReason, WarmUpStep } from '../types'
-import { isTimed, lastActual } from './plan'
+import { isTimed, lastActual, loadToLift, repRange, repsToDo } from './plan'
 import { fitStep } from './weights'
 
 /** The workout in progress as one state, and the named actions that move it on. The live
  *  screen's buttons call these actions, and so can any other remote (a watch), so the
  *  workout moves the same way whichever one was tapped. Actions are pure: state in, state out. */
 
-/** One set: what to lift (kg) and how many reps (seconds for timed work). */
-export type SetRow = { kg: string; reps: string; done: boolean; skipped?: boolean }
+/** One set: what to lift (kg) and how many reps (seconds for timed work). `range`: the reps
+ *  asked for ("6–12"), shown until they say how many they did; Done alone logs `reps`. */
+export type SetRow = { kg: string; reps: string; range?: string; done: boolean; skipped?: boolean }
+/** A set's reps, as shown. */
+export const repsText = (r: Pick<SetRow, 'reps' | 'range'>): string => r.range ?? r.reps
 /** A set is behind them: done, or skipped. */
 export const closed = (r?: SetRow) => !!r && (r.done || !!r.skipped)
 /** How an exercise felt, asked after its last set: the reps left in the tank it stands for
@@ -106,14 +109,13 @@ export function nextOpen(list: Prescription[], s: Record<string, SetRow[]>, from
   return -1
 }
 
-/** The sets to start from: the planned count, each with the weight to lift (what they
- *  lifted last time, else the coach's starting weight, else a first guess) and the top of
- *  the rep range. */
+/** The sets to start from: the planned count, each with the weight and reps to do. */
 export function firstSets(p: Prescription, prev: number | null): SetRow[] {
   const a = lastActual(p)
-  const kg = a?.weight_kg ?? prev ?? p.start_kg ?? (isTimed(p) ? null : p.guess_kg) ?? null
-  const reps = isTimed(p) ? (a?.duration_seconds ?? p.work_seconds ?? null) : (a?.reps ?? p.rep_high ?? p.rep_low ?? null)
-  return Array.from({ length: Math.max(1, p.sets) }, () => ({ kg: kg != null ? String(kg) : '', reps: reps != null ? String(reps) : '', done: false }))
+  const kg = a?.weight_kg ?? loadToLift(p, prev)
+  const reps = isTimed(p) ? (a?.duration_seconds ?? p.work_seconds ?? null) : (a?.reps ?? repsToDo(p, prev))
+  const range = !a && !isTimed(p) && p.rep_low && p.rep_high && p.rep_high !== p.rep_low ? { range: repRange(p) } : {}
+  return Array.from({ length: Math.max(1, p.sets) }, () => ({ kg: kg != null ? String(kg) : '', reps: reps != null ? String(reps) : '', ...range, done: false }))
 }
 
 /** Where the workout is: the step on screen, its exercise and its set row. */
@@ -164,7 +166,7 @@ function done(s: LiveState, c: LiveCtx, at?: number, seconds?: number): LiveStat
   // of the plan's lowest don't: one hard set isn't the new target for the sets after it.
   const thisRow = seconds != null ? { ...row, reps: String(seconds) } : row
   const fellShort = !isTimed(p) && p.rep_low != null && (num(row.reps) ?? p.rep_low) < p.rep_low
-  const sets = { ...s.sets, [p.id]: rows.map((r, k) => (k === cur.set ? { ...thisRow, done: true, skipped: false } : k > cur.set && !closed(r) ? { ...r, kg: row.kg, reps: fellShort ? r.reps : row.reps } : r)) }
+  const sets = { ...s.sets, [p.id]: rows.map((r, k) => (k === cur.set ? { ...thisRow, range: undefined, done: true, skipped: false } : k > cur.set && !closed(r) ? { ...r, kg: row.kg, ...(fellShort ? {} : { reps: row.reps, range: row.range }) } : r)) }
   let out: LiveState = { ...s, sets, work: null, askWhy: null }
   const to = nextOpen(c.list, sets, s.step + 1)
   if (to < 0) {
@@ -240,14 +242,14 @@ function moveRest(s: LiveState, c: LiveCtx, by: number): LiveState {
 function edit(s: LiveState, c: LiveCtx, f: 'kg' | 'reps', v: string): LiveState {
   const { cur, p } = position(s, c)
   if (!cur || !p) return s
-  return { ...s, sets: { ...s.sets, [p.id]: s.sets[p.id].map((r, k) => (k === cur.set ? { ...r, [f]: v.replace(/[^\d.,]/g, '') } : r)) } }
+  return { ...s, sets: { ...s.sets, [p.id]: s.sets[p.id].map((r, k) => (k === cur.set ? { ...r, [f]: v.replace(/[^\d.,]/g, ''), ...(f === 'reps' ? { range: undefined } : {}) } : r)) } }
 }
 
 /** The weight or reps of any set, as typed (the reps of the set just done, fixed during its rest). */
 function editSet(s: LiveState, _c: LiveCtx, pid: string, set: number, f: 'kg' | 'reps', v: string): LiveState {
   const rows = s.sets[pid]
   if (!rows?.[set]) return s
-  return { ...s, sets: { ...s.sets, [pid]: rows.map((r, k) => (k === set ? { ...r, [f]: v.replace(/[^\d.,]/g, '') } : r)) } }
+  return { ...s, sets: { ...s.sets, [pid]: rows.map((r, k) => (k === set ? { ...r, [f]: v.replace(/[^\d.,]/g, ''), ...(f === 'reps' ? { range: undefined } : {}) } : r)) } }
 }
 
 /** The weight or reps of the set on screen, a step up or down (`by`). */

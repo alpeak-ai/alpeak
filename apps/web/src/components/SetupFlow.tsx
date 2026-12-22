@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import type { OnboardingQuestion } from '../types'
+import { useBack } from '../lib/back'
 import { Icon } from './ui/Icon'
 import type { MessageDescriptor } from '@lingui/core'
 import { msg, t } from '@lingui/core/macro'
@@ -85,14 +86,18 @@ const AREAS: [string, MessageDescriptor][] = [
  *  of text). Big tiles and plain choices, a progress bar, Back; a screen with a single
  *  question moves on as soon as it is answered. The last screen hands back to the coach.
  *  `start`: the screen to open on (a recap line reopens its question). */
-export function SetupFlow({ questions, busy, start = 0, reopen = 0, words, onDone, onClose, closeIsBack = false, onType, corner = <span className="guest-corner"><LanguageSwitch /><SettingsLink /></span> }: {
+export function SetupFlow({ questions, active = true, busy, start = 0, reopen = 0, words, onDone, onClose, onLeave, closeIsBack = false, onType, corner = <span className="guest-corner"><LanguageSwitch /><SettingsLink /></span> }: {
   questions: OnboardingQuestion[]; busy: boolean; start?: number
+  /** On screen now (it stays mounted under other screens): the phone's back steps it back. */
+  active?: boolean
   /** What they had typed, to show again (setup before signing in, after a reload). */
   words?: SetupWords
   /** Bumped to show `start` again in a flow kept open (setup before signing in keeps its
    *  answers while the programme is on screen). */
   reopen?: number
   onDone: (a: SetupAnswers) => void; onClose?: () => void
+  /** Where the phone's back goes from the first screen when it has no way out of its own. */
+  onLeave?: () => void
   /** The first screen's top-left goes back (to the programme) rather than closing. */
   closeIsBack?: boolean
   /** "Tell the coach in my own words": back to the chat, to type it all instead. */
@@ -263,6 +268,9 @@ export function SetupFlow({ questions, busy, start = 0, reopen = 0, words, onDon
       },
     })
   }
+
+  const backTo = at > 0 ? () => setAt(at - 1) : onClose ?? onLeave
+  useBack({ back: () => backTo?.() }, active && !!backTo)
 
   const s = screens[at]
   if (!s) return null

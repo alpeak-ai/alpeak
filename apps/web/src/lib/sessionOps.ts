@@ -2,7 +2,7 @@ import { t } from '@lingui/core/macro'
 import { deleteSessionLog, logSession, moveWorkout, plainDetail, setSessionStatus, type WarmUpOutcome } from '../api'
 import { queueLog } from '../offlineQueue'
 import type { ActualEntry, Plan, Session } from '../types'
-import { isTimed } from './plan'
+import { isTimed, repsToDo } from './plan'
 
 /** Return a copy of `plan` with one session patched (for optimistic updates). */
 export function patchSession(plan: Plan, sessionId: string, patch: Partial<Session>): Plan {
@@ -33,13 +33,13 @@ export async function saveLog(planId: string, session: Session, entries: ActualE
   return 'queued'
 }
 
-export function asPrescribedEntries(session: Session, loads: Record<string, number | null>): ActualEntry[] {
+export function asPrescribedEntries(session: Session, last: Record<string, number | null>): ActualEntry[] {
   return session.prescriptions.map((p) => ({
     prescription_id: p.id,
     sets: p.sets,
-    reps: isTimed(p) ? null : p.rep_high ?? p.rep_low,
+    reps: isTimed(p) ? null : repsToDo(p, last[p.id] ?? null),
     duration_seconds: isTimed(p) ? p.work_seconds ?? null : null,
-    weight_kg: loads[p.id] ?? null,
+    weight_kg: p.start_kg ?? last[p.id] ?? null,
     rpe: null,
   }))
 }

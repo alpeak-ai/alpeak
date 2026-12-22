@@ -122,6 +122,10 @@ export function formatNumber(n: number, options?: Intl.NumberFormatOptions): str
   return new Intl.NumberFormat(intlLocale(), options).format(n)
 }
 
+/** A number box's text as it is written here: a stored "22.5" shows as "22,5" in French, and
+ *  what is being typed ("22,") stays as typed. Read it back with parseDecimal. */
+export const typedNumber = (text: string): string => (formatNumber(0.5).includes(',') ? text.replace('.', ',') : text)
+
 const WEEKDAY_INDEX: Record<string, number> = { monday: 0, tuesday: 1, wednesday: 2, thursday: 3, friday: 4, saturday: 5, sunday: 6 }
 
 /** A weekday stored in English ("Monday") in the current language: "lun." / "lundi". */

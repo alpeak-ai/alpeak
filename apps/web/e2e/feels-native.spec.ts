@@ -1,0 +1,104 @@
+/** What people expect of any phone app: one step out at a time, tabs that keep their place,
+ *  a page that stays put behind a sheet. */
+import { expect, onboard, startWorkout, tab, test, workoutToday } from './fixtures'
+
+test('a tab keeps its place, and tapping it again goes to its top', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 500 })
+  await onboard(page)
+  await tab(page, 'Plan').click()
+  await expect(page.locator('.week-card').first()).toBeVisible()
+  await page.evaluate(() => window.scrollTo(0, 220))
+  await tab(page, 'Settings').click()
+  await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible()
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
+  await tab(page, 'Plan').click()
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(220)
+  await tab(page, 'Plan').click()
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
+})
+
+test('Escape leaves only the sheet on top, and the button that opened it is ready again', async ({ page }) => {
+  await onboard(page)
+  await workoutToday(page)
+  await startWorkout(page)
+  const live = page.getByTestId('live-workout')
+  await live.getByTestId('live-overview-open').click()
+  const sheet = page.getByRole('dialog').filter({ has: page.getByTestId('live-overview') })
+  await expect(sheet).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(sheet).toHaveCount(0)
+  await expect(live).toBeVisible()
+  await expect(live.getByTestId('live-overview-open')).toBeFocused()
+})
+
+test('a weight with a half shows whole on the live screen', async ({ page }) => {
+  await onboard(page)
+  await workoutToday(page)
+  await startWorkout(page)
+  const box = page.getByTestId('live-workout').locator('.live-stepper input').first()
+  for (const width of [390, 360, 320]) {
+    await page.setViewportSize({ width, height: 740 })
+    await box.fill('102.5')
+    expect(await box.evaluate((el) => el.scrollWidth <= el.clientWidth), `${width} px`).toBe(true)
+  }
+
+  // In French the same number is written "102,5".
+  await page.evaluate(() => { localStorage.setItem('alpeak.locale', 'fr'); localStorage.setItem('alpeak.locale.picked', 'fr') })
+  await page.reload()
+  await page.getByRole('button', { name: /Reprendre/ }).first().click()
+  await expect(box).toHaveValue('102,5')
+})
+
+test('the Android back button closes what is on top, then goes back a screen, then leaves the app', async ({ page }) => {
+  await onboard(page)
+  await workoutToday(page)
+  // The phone shell as the app sees it (Capacitor's own bridge, with its App plugin), so the
+  // back button reaches the real listener; what the app asks of the phone is written down.
+  await page.addInitScript(() => {
+    const w = window as unknown as Record<string, unknown>
+    let heard: ((e: unknown) => void) | undefined
+    w.left = 0
+    w.pressBack = (canGoBack: boolean) => heard?.({ canGoBack })
+    w.CapacitorCustomPlatform = { name: 'android' }
+    w.Capacitor = {
+      PluginHeaders: [{ name: 'App', methods: [{ name: 'addListener', rtype: 'callback' }, { name: 'minimizeApp', rtype: 'promise' }] }],
+      nativeCallback: (_plugin: string, _method: string, o: { eventName: string }, fn: (e: unknown) => void) => {
+        if (o.eventName === 'backButton') heard = fn
+        return o.eventName
+      },
+      nativePromise: async () => { w.left = (w.left as number) + 1 },
+    }
+  })
+  const back = (canGoBack = false) => page.evaluate((c) => (window as unknown as { pressBack: (c: boolean) => void }).pressBack(c), canGoBack)
+  const left = () => page.evaluate(() => (window as unknown as { left: number }).left)
+  await page.reload()
+
+  // A sheet opened from a sheet: one back per level.
+  await page.getByRole('button', { name: /details$/ }).first().click()
+  await page.getByRole('dialog').getByRole('button', { name: /^How to do/ }).first().click()
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Back', exact: true })).toBeVisible()
+  await back()
+  await expect(page.getByRole('dialog')).toHaveCount(1)
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Back', exact: true })).toHaveCount(0)
+  await back()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  // The live workout is tucked away, not lost.
+  await startWorkout(page)
+  await page.getByTestId('live-chat').click()
+  await expect(page.getByRole('button', { name: 'Back to workout' })).toBeVisible()
+  await back()
+  await expect(page.getByRole('button', { name: 'Back to workout' })).toHaveCount(0)
+  await expect(page.getByTestId('live-workout')).toBeVisible()
+  await back()
+  await expect(page.getByTestId('live-workout')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Resume workout' })).toBeVisible()
+  expect(await left()).toBe(0)
+
+  // Nothing open: the tab before, then out.
+  await tab(page, 'Plan').click()
+  await back(true)
+  await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible()
+  await back()
+  await expect.poll(left).toBe(1)
+})

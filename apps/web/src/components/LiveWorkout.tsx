@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { plural, t } from '@lingui/core/macro'
-import { formatNumber } from '../i18n'
+import { formatNumber, typedNumber } from '../i18n'
 import { useStore } from '../store'
 import type { ActualEntry, Plan, Prescription, Session, SkipReason } from '../types'
 import { countUse, doneInsteadOptions, getHowTo, moreAfter, sessionBests } from '../api'
@@ -12,7 +12,8 @@ import { SKIP_REASONS, skipReasonLabel, useAfterSkips } from '../lib/skips'
 import type { ExerciseHowTo } from '../types'
 import { afterWorkout, allSessions, isOpen, fmtWork, focusLabel, isTimed, lastActual, lastLoadFor, liftCue } from '../lib/plan'
 import { errMsg, patchSession, saveLog } from '../lib/sessionOps'
-import { numberFit, weightStep } from '../lib/weights'
+import { useBack } from '../lib/back'
+import { weightStep } from '../lib/weights'
 import { oddEntry } from '../lib/oddEntry'
 import { Figure } from '../figure/Figure'
 import { CHEER } from '../figure/cheer'
@@ -33,7 +34,7 @@ import { useWakeLock } from '../lib/wakeLock'
 import { go as goCue, setDone, stop as stopCue, tick, unlockSound, workoutSaved } from '../lib/cue'
 import { SoundsRow } from './SoundsRow'
 import { hasWatchLink, playPresses, screensAhead, useWatchLink, watchView } from '../lib/watchLink'
-import { LEFT, apply, closed, firstSets, num, stepsOf, type Feel, type Fit, type ArgsOf, type LiveAction, type LiveCtx, type LiveState, type SetRow, type Step, type Work } from '../lib/liveWorkout'
+import { LEFT, apply, closed, firstSets, num, repsText, stepsOf, type Feel, type Fit, type ArgsOf, type LiveAction, type LiveCtx, type LiveState, type SetRow, type Step, type Work } from '../lib/liveWorkout'
 
 interface Saved {
   sessionId: string
@@ -76,9 +77,9 @@ interface Saved {
 const LONG_SECONDS = 120
 
 /** A set in words: "14 kg × 12", "12 reps", or a time for a timed set. */
-function setWords(r: { kg: string; reps: string }, timed: boolean): string {
+function setWords(r: Pick<SetRow, 'kg' | 'reps' | 'range'>, timed: boolean): string {
   if (timed) return fmtWork(num(r.reps) ?? 0)
-  return r.kg ? t`${formatNumber(num(r.kg) ?? 0)} kg × ${r.reps}` : t`${r.reps} reps`
+  return r.kg ? t`${formatNumber(num(r.kg) ?? 0)} kg × ${repsText(r)}` : t`${repsText(r)} reps`
 }
 
 // Also read by src/liveUpdate.ts: the app never switches to a new release mid-workout.
@@ -281,6 +282,8 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
   const [now, setNow] = useState(Date.now())
   /** When the workout ended (the summary is on screen): its clock stops there. */
   const summary = endedAt != null
+  // Back tucks the workout away (it resumes where it was); from the summary, back to it.
+  useBack({ back: () => (summary ? run('resume') : onClose()) }, !hidden)
   /** The summary's new bests (prescription ids); null until known, or when it can't ask. */
   const [bests, setBests] = useState<string[] | null>(null)
   /** Lifts never done before (prescription ids): the summary's "starting line". */
@@ -621,7 +624,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
             const state = rs.every(closed) ? (nDone ? 'done' : 'skipped') : now_ ? 'now' : nDone || nSkipped ? 'part' : 'todo'
             const first = rs[0]
             const plan_ = isTimed(x) ? t`${rs.length} × ${first?.reps ?? '—'} s`
-              : first?.kg ? t`${rs.length} × ${first.reps} · ${formatNumber(num(first.kg) ?? 0)} kg` : t`${rs.length} × ${first?.reps ?? '—'}`
+              : first?.kg ? t`${rs.length} × ${repsText(first)} · ${formatNumber(num(first.kg) ?? 0)} kg` : t`${rs.length} × ${first ? repsText(first) : '—'}`
             const total = rs.length
             return (
               <li key={x.id} className={state}>
@@ -770,7 +773,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
         </div>
         <div className="live-body">
           <div className="live-cheer" aria-hidden="true"><Figure movement={CHEER} bare /></div>
-          <h1 className="flow-title">{t`Workout done`}</h1>
+          <h1 className="flow-title live-done-title">{t`Workout done`}</h1>
           {endedOnWatch && <p className="muted" data-testid="live-unsaved">{t`You finished on your watch. Save it here to add it to your week.`}</p>}
           <div className="live-stats">
             <div><b>{elapsed}</b><small>{t`time`}</small></div>
@@ -780,13 +783,13 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
               ? bests.length > 0 && <div><b>{bests.length}</b><small>{plural(bests.length, { one: 'new best', other: 'new bests' })}</small></div>
               : better.length > 0 && <div><b>{better.length}</b><small>{t`heavier than last time`}</small></div>}
           </div>
-          {moment && <ClimbMomentCard m={moment} />}
           {!!bests?.length && (
             <p className="live-bests" data-testid="live-bests">
               <Icon name="bolt" size={16} />
               <span>{list.filter((x) => bests.includes(x.id)).map((x) => x.display_name).join(', ')}</span>
             </p>
           )}
+          {moment && <ClimbMomentCard m={moment} />}
           {/* Before the lists: answers under the fold read as a question with none. */}
           {asks.map((x) => <div key={x.id}>{feelAsk(x)}</div>)}
           {starting.length > 0 && (
@@ -974,10 +977,8 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
               {/* Another exercise next (a back-to-back pair alternates): said, so the new
                   numbers aren't taken for this exercise's next set. */}
               <span className="live-next-label">{justDone && justDone.id !== p.id ? t`Next exercise` : t`Next set`}</span>
-              <b>{lighterNow
-                ? `${p.display_name} · ${warmUpSetNo(lighterN, lighterSets.length)}`
-                : t`${p.display_name} · set ${cur.set + 1} of ${rows.length}`}</b>
-              <span>{nextWords}</span>
+              <b>{p.display_name}</b>
+              <span className="num">{lighterNow ? warmUpSetNo(lighterN, lighterSets.length) : t`Set ${cur.set + 1} of ${rows.length}`} · {nextWords}</span>
               {hint && <span className="live-next-hint" data-testid="live-next-hint">{t`Tap to see how`}</span>}
             </span>
             {figures?.[p.exercise_id]
@@ -1101,7 +1102,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
               <label htmlFor="live-kg">{p.load_per && !p.one_implement ? t`kg each` : t`kg`}</label>
               <div>
                 <button onClick={() => bump('kg', -weightStep(p, num(row.kg) ?? 0))} aria-label={t`Less weight`}>−</button>
-                <input id="live-kg" className={numberFit(row.kg)} inputMode="decimal" value={row.kg} placeholder="—" onChange={(e) => edit('kg', e.target.value)} />
+                <input id="live-kg" inputMode="decimal" value={typedNumber(row.kg)} placeholder="—" onChange={(e) => edit('kg', e.target.value)} />
                 <button onClick={() => bump('kg', weightStep(p, num(row.kg) ?? 0))} aria-label={t`More weight`}>+</button>
               </div>
             </div>
@@ -1120,7 +1121,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
               <label htmlFor="live-reps">{timed ? t`seconds` : t`reps`}</label>
               <div>
                 <button onClick={() => bump('reps', timed ? -5 : -1)} aria-label={timed ? t`Fewer seconds` : t`Fewer reps`}>−</button>
-                <input id="live-reps" className={numberFit(row.reps)} inputMode="numeric" value={row.reps} placeholder="—" onChange={(e) => edit('reps', e.target.value)} />
+                <input id="live-reps" inputMode="numeric" value={row.range ? '' : row.reps} placeholder={row.range ?? '—'} className={row.range ? 'range' : undefined} onChange={(e) => edit('reps', e.target.value)} />
                 <button onClick={() => bump('reps', timed ? 5 : 1)} aria-label={timed ? t`More seconds` : t`More reps`}>+</button>
               </div>
             </div>

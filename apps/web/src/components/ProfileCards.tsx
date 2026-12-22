@@ -261,7 +261,8 @@ function FieldRow({ label, field, unit, onTap, sub }: {
     <>
       <span className="trait-label">{label}</span>
       <span className="trait-value">
-        {known ? fmt(field!.value, unit) : <span className="dim"><Trans>Not known yet</Trans></span>}
+        {known ? fmt(field!.value, unit) : onTap ? <span className="trait-add"><Trans>Add</Trans></span> : <span className="dim"><Trans>Not known yet</Trans></span>}
+        {onTap && <Icon name="chevron" size={16} />}
       </span>
     </>
   )
@@ -833,6 +834,7 @@ function EquipmentCard({ sp, options, disabled, save, notify }: {
       )}
       {fineTune && (
         <>
+          <p className="hint"><Trans>The coach picks what you prefer first, and never what you mark Never. Tap again to clear.</Trans></p>
           <div className="gear-rows">
             {options.equipment_kinds.map((kind) => {
               const cur = tierOf(kind)
@@ -857,7 +859,6 @@ function EquipmentCard({ sp, options, disabled, save, notify }: {
               )
             })}
           </div>
-          <p className="hint"><Trans>Prefer ranks first. Have is what the coach can use. Never is never, even if you ask by name. Body weight is always available. Tap again to clear.</Trans></p>
         </>
       )}
     </Card>

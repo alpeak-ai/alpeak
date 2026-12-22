@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react'
+import { useBack } from '../../lib/back'
 import { Icon } from './Icon'
 import { t } from '@lingui/core/macro'
 
@@ -15,7 +16,8 @@ const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce
  *  sheets, follows a finger dragging its top down and goes past a short pull or a flick.
  *  Closes on backdrop tap and Escape, sliding away first. */
 /** `onBack`: a sheet opened from another sheet. Back returns to that one; Close (and the
- *  backdrop, and Escape) close them both, so one tap always gets out. */
+ *  backdrop, and Escape) close them both, so one tap always gets out. The phone's back
+ *  button does what Back does. */
 export function Sheet({ title, onClose, onBack, children, footer }: { title: string; onClose: () => void; onBack?: () => void; children: ReactNode; footer?: ReactNode }) {
   const [leaving, setLeaving] = useState(false)
   const [dy, setDy] = useState(0)
@@ -26,12 +28,13 @@ export function Sheet({ title, onClose, onBack, children, footer }: { title: str
     setLeaving(true)
     window.setTimeout(onClose, LEAVE_MS)
   }
-  const closeRef = useRef(close)
-  closeRef.current = close
+  useBack({ back: onBack ?? close, close })
+  // A keyboard or screen reader starts inside the sheet, and returns to what opened it.
+  const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeRef.current()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    const opener = document.activeElement
+    if (!box.current?.contains(opener)) box.current?.focus({ preventScroll: true })
+    return () => { if (opener instanceof HTMLButtonElement && opener.isConnected) opener.focus({ preventScroll: true }) }
   }, [])
 
   const down = (e: ReactPointerEvent) => {
@@ -51,7 +54,7 @@ export function Sheet({ title, onClose, onBack, children, footer }: { title: str
 
   return (
     <div className={`sheet-backdrop${leaving ? ' leaving' : ''}`} onClick={close}>
-      <div className={`sheet${leaving ? ' leaving' : ''}${dy ? ' dragging' : ''}`} role="dialog" aria-modal="true" aria-label={title}
+      <div ref={box} tabIndex={-1} className={`sheet${leaving ? ' leaving' : ''}${dy ? ' dragging' : ''}`} role="dialog" aria-modal="true" aria-label={title}
         onClick={(e) => e.stopPropagation()} style={dy && !leaving ? { transform: `translateY(${dy}px)` } : undefined}>
         <div className="sheet-head" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
           <span className="sheet-grabber" aria-hidden="true" />

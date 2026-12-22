@@ -2,6 +2,8 @@ import SwiftUI
 import Capacitor
 import HealthKit
 import AVFoundation
+import ActivityKit
+import UserNotifications
 
 public struct CapacitorView: UIViewControllerRepresentable {
     public func makeUIViewController(context: Context) -> CAPBridgeViewController {
@@ -85,7 +87,8 @@ public class HealthSavePlugin: CAPPlugin, CAPBridgedPlugin {
 
 /// What the live workout needs from the phone and a web view can't do on iPhone
 /// (src/lib/workoutPhone.ts): workout sounds that reach headphones while the phone is on
-/// silent, and a screen that stays on (the web's own wake lock needs iOS 18.4).
+/// silent, a screen that stays on (the web's own wake lock needs iOS 18.4), and the rest on
+/// the lock screen.
 @objc(WorkoutPhonePlugin)
 public class WorkoutPhonePlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDelegate {
     public let identifier = "WorkoutPhonePlugin"
@@ -93,6 +96,8 @@ public class WorkoutPhonePlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDeleg
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "keepAwake", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "play", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "showRest", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "endRest", returnType: CAPPluginReturnPromise),
     ]
 
     private var player: AVAudioPlayer?
@@ -103,6 +108,70 @@ public class WorkoutPhonePlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDeleg
             UIApplication.shared.isIdleTimerDisabled = on
             call.resolve()
         }
+    }
+
+    // MARK: The rest on the lock screen (WorkoutTimer/)
+
+    private static let restOver = "rest-over"
+    /// One change at a time, in the order asked.
+    private var restWork: Task<Void, Never>?
+
+    /// A rest left over from an app that was closed mid-workout.
+    override public func load() {
+        clearRest()
+    }
+
+    /// Shows the rest, or changes the one shown: { until (ms since 1970), total (s), rest, go,
+    /// name, detail }. The phone may sleep before it is over, so its end is a notification
+    /// too, where the athlete allows them.
+    @objc func showRest(_ call: CAPPluginCall) {
+        guard #available(iOS 16.2, *), ActivityAuthorizationInfo().areActivitiesEnabled else { return call.resolve() }
+        let until = Date(timeIntervalSince1970: (call.getDouble("until") ?? 0) / 1000)
+        guard until > Date() else { return call.resolve() }
+        let state = RestTimer.ContentState(
+            start: min(Date(), until.addingTimeInterval(-(call.getDouble("total") ?? 0))), until: until,
+            rest: call.getString("rest") ?? "", go: call.getString("go") ?? "",
+            name: call.getString("name") ?? "", detail: call.getString("detail") ?? "")
+        notifyWhenOver(state, sound: call.getBool("sound") ?? true)
+        let before = restWork
+        restWork = Task {
+            await before?.value
+            let content = ActivityContent(state: state, staleDate: until)
+            if let shown = Activity<RestTimer>.activities.first(where: { $0.activityState == .active || $0.activityState == .stale }) {
+                await shown.update(content)
+            } else {
+                _ = try? Activity.request(attributes: RestTimer(), content: content)
+            }
+            call.resolve()
+        }
+    }
+
+    @objc func endRest(_ call: CAPPluginCall) {
+        clearRest()
+        call.resolve()
+    }
+
+    private func clearRest() {
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [Self.restOver])
+        center.removeDeliveredNotifications(withIdentifiers: [Self.restOver])
+        guard #available(iOS 16.2, *) else { return }
+        let before = restWork
+        restWork = Task {
+            await before?.value
+            for shown in Activity<RestTimer>.activities { await shown.end(nil, dismissalPolicy: .immediate) }
+        }
+    }
+
+    @available(iOS 16.2, *)
+    private func notifyWhenOver(_ state: RestTimer.ContentState, sound: Bool) {
+        let content = UNMutableNotificationContent()
+        content.title = state.go
+        content.body = "\(state.name) · \(state.detail)"
+        content.sound = sound ? .default : nil
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, state.until.timeIntervalSinceNow), repeats: false)
+        UNUserNotificationCenter.current().add(
+            UNNotificationRequest(identifier: Self.restOver, content: content, trigger: trigger))
     }
 
     /// Tones over the music, which is lowered for as long as they last. With headphones on

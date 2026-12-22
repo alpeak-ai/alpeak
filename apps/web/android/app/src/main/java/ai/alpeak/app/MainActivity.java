@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         // The app's own native plugins, beside the installed ones.
         registerPlugin(HealthSavePlugin.class);
+        registerPlugin(WorkoutPhonePlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }

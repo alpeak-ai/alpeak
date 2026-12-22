@@ -163,6 +163,7 @@ public class WorkoutPhonePlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDeleg
         }
     }
 
+    @available(iOS 16.2, *)
     private func notifyWhenOver(_ state: RestTimer.ContentState, sound: Bool) {
         let content = UNMutableNotificationContent()
         content.title = state.go

@@ -132,7 +132,6 @@ msgstr "{0} · {1} · pas d’entraînement"
 #. placeholder {1}: cur.set + 1
 #. placeholder {2}: rows.length
 #: src/components/LiveWorkout.tsx
-#: src/lib/watchLink.ts
 msgid "{0} · set {1} of {2}"
 msgstr "{0} · série {1} sur {2}"
 

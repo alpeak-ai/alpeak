@@ -34,22 +34,28 @@ name: With a plan
 # from before the tap (2026-12-08 screenshot); an app that opens fresh starts on Today.
 - waitForAnimationToEnd:
     timeout: 5000
-- stopApp
-- launchApp
-- extendedWaitUntil:
-    visible: "Your first workout.*|.*[Dd]etails"
-    timeout: 20000
-# Today fills in as its cards load, which moves the buttons: wait until the last of them
-# (asking what to tell the coach) is there and the page has settled before tapping.
-- extendedWaitUntil:
-    visible: "Make the coach yours"
-    timeout: 20000
-- waitForAnimationToEnd:
-    timeout: 5000
-- takeScreenshot: 11-today
-- tapOn:
-    text: "Your first workout.*|.*[Dd]etails"
-    index: 0
+# On a slow iPhone simulator the card is on screen, then can't be found for the tap (3 of 5
+# runs on 2026-12-22, while the same build passed on its own): opened and tapped again. A
+# card that isn't there, or doesn't open, still fails.
+- retry:
+    maxRetries: 2
+    commands:
+      - stopApp
+      - launchApp
+      - extendedWaitUntil:
+          visible: "Your first workout.*|.*[Dd]etails"
+          timeout: 20000
+      # Today fills in as its cards load, which moves the buttons: wait until the last of them
+      # (asking what to tell the coach) is there and the page has settled before tapping.
+      - extendedWaitUntil:
+          visible: "Make the coach yours"
+          timeout: 20000
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - takeScreenshot: 11-today
+      - tapOn:
+          text: "Your first workout.*|.*[Dd]etails"
+          index: 0
 # The workout's exercises, each a row that opens its how-to (a phone reads the row by
 # that name, "How to do <exercise>", not by its dose).
 # (Android: the rows' names come from the page as ids when the accessibility tree is stale.)

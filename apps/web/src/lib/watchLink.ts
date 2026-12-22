@@ -28,6 +28,12 @@ interface WatchLinkPlugin {
   addListener(e: 'message', f: (m: { message: string }) => void): Promise<PluginListenerHandle>
 }
 const WatchLink = registerPlugin<WatchLinkPlugin>('WatchLink')
+/** The link to use: a stand-in set on the page (`window.alpeakWatchLink`, for tests: the
+ *  browser tests and the watch simulator use one), or the app's native plugin, or none. */
+function watchLink(): WatchLinkPlugin | null {
+  const standIn = (globalThis as { alpeakWatchLink?: WatchLinkPlugin }).alpeakWatchLink
+  return standIn ?? (Capacitor.isPluginAvailable('WatchLink') ? WatchLink : null)
+}
 
 /** What the watch shows now. Times are ms since epoch (both clocks follow the phone's). */
 export interface WatchView {
@@ -181,7 +187,8 @@ export function useWatchLink(view: WatchView, title: string, run: <K extends Liv
   const link = useRef<{ busy: boolean; dirty: boolean; seen: Set<string>; sentFigs: Set<string>; push: () => void } | null>(null)
 
   useEffect(() => {
-    if (!Capacitor.isPluginAvailable('WatchLink')) return
+    const WatchLink = watchLink()
+    if (!WatchLink) return
     let live = true
     const st = { busy: false, dirty: false, seen: new Set<string>(), sentFigs: new Set<string>(), push: () => {} }
     const send = (m: unknown) => WatchLink.send({ message: JSON.stringify(m) }).then(() => true, () => false)

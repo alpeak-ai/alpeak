@@ -34,6 +34,8 @@ class RestService : Service() {
     private val alarms by lazy { getSystemService(AlarmManager::class.java) }
     private val notifications by lazy { getSystemService(NotificationManager::class.java) }
     private val whenOver = AlarmManager.OnAlarmListener { over() }
+    private val main = Handler(Looper.getMainLooper())
+    private val timer = Runnable { over() }
     private var rest: Rest? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -62,9 +64,14 @@ class RestService : Service() {
         // Only an app in front may start the three minutes again.
         if (appInFront) ServiceCompat.startForeground(this, COUNTING, shown, ServiceInfo.FOREGROUND_SERVICE_TYPE_SHORT_SERVICE)
         else notifications.notify(COUNTING, shown)
-        alarms.cancel(whenOver)
-        // With a listener an exact alarm needs no permission.
-        alarms.setExact(AlarmManager.RTC_WAKEUP, next.until, "alpeak:rest", whenOver, Handler(Looper.getMainLooper()))
+        unset()
+        // With a listener an exact alarm needs no permission, except on Android 12 and 13, where
+        // the athlete can take it back: then a plain timer, late if the phone is fast asleep.
+        try {
+            alarms.setExact(AlarmManager.RTC_WAKEUP, next.until, "alpeak:rest", whenOver, main)
+        } catch (e: SecurityException) {
+            main.postDelayed(timer, left)
+        }
     }
 
     private fun over() {
@@ -86,8 +93,13 @@ class RestService : Service() {
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH)
     }
 
-    override fun onDestroy() {
+    private fun unset() {
         alarms.cancel(whenOver)
+        main.removeCallbacks(timer)
+    }
+
+    override fun onDestroy() {
+        unset()
         notifications.cancel(COUNTING)
         if (running === this) running = null
     }

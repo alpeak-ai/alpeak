@@ -48,7 +48,7 @@ import { CalendarReadRow } from './CalendarAsk'
 import { AdminPage } from './Admin'
 import { LanguageSheet } from './LanguageSheet'
 import { AppearanceSheet, themeLabel } from './AppearanceSheet'
-import { SoundsRow } from './SoundsRow'
+import { WorkoutRows } from './WorkoutRows'
 import { askPush, markPushAsked, pushOffered, pushPermission, type PushPermission } from '../push'
 import { currentTheme } from '../theme'
 import { MembershipRow, MembershipSheet, useMembership } from './Membership'
@@ -343,7 +343,7 @@ export function Settings() {
           <span className="muted">{themeLabel(theme)}</span>
           <Icon name="chevron" size={16} />
         </button>
-        <SoundsRow />
+        <WorkoutRows />
         <CoachEmailsRow />
         <NotificationsRow />
       </SettingsGroup>

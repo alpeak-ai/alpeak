@@ -678,3 +678,35 @@ test('the weight filled in is the one the coach says to start with, not last tim
   await live.getByRole('button', { name: 'Done', exact: true }).click()
   await expect(page.getByTestId('live-saved')).toContainText(`${rx.start_kg} kg × ${rx.rep_low}`)
 })
+
+test('the questions about how sets felt can be turned off, from the workout or Settings', async ({ page }) => {
+  await startWorkout(page)
+  const live = page.getByTestId('live-workout')
+  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  const rest = page.getByTestId('live-rest')
+  await expect(rest.getByTestId('live-fit')).toBeVisible()
+  await rest.getByRole('button', { name: 'Whole workout' }).click()
+  await page.getByRole('switch', { name: 'Questions after sets' }).click()
+  await page.keyboard.press('Escape')
+  await expect(rest).toBeVisible()
+  await expect(rest.getByTestId('live-fit')).toHaveCount(0)
+
+  // To the next exercise, and on the summary: nothing asked.
+  while (!/Next exercise/.test((await rest.getByTestId('live-next').textContent())!)) {
+    await rest.getByRole('button', { name: 'Start next set' }).click()
+    await live.getByRole('button', { name: 'Done', exact: true }).click()
+    await expect(rest).toBeVisible()
+  }
+  await expect(rest.getByTestId('live-feel')).toHaveCount(0)
+  await rest.getByRole('button', { name: 'Finish' }).click()
+  const summary = page.getByTestId('live-summary')
+  await expect(summary.getByRole('heading', { name: 'Workout done' })).toBeVisible()
+  await expect(summary.getByTestId('live-feel')).toHaveCount(0)
+  await summary.getByRole('button', { name: 'Save workout' }).click()
+  // Nor on Today, once it's saved.
+  await expect(page.getByRole('button', { name: 'Edit log' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'How did it feel?' })).toHaveCount(0)
+
+  await tab(page, 'Settings').click()
+  await expect(page.getByRole('switch', { name: 'Questions after sets' })).toHaveAttribute('aria-checked', 'false')
+})

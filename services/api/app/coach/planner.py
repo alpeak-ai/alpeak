@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import logging
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
@@ -125,8 +125,8 @@ _UNDERTRAINED_PATTERNS: dict[str, list[MovementPattern]] = {
 }
 
 _ORDER = BOOK.rule("selection.pattern_order.v1")
-# Full-body priority: legs (knee+hip), then balanced push/pull, then accessories.
-PATTERN_PRIORITY: list[MovementPattern] = [MP(p) for p in _ORDER["full"]]
+#: Each whole-body workout's movements in order, one list per workout of the week.
+FULL_DAYS: list[list[MovementPattern]] = [[MP(p) for p in day] for day in _ORDER["full"]]
 
 #: Default weekday spread per sessions-a-week (schedule.spread.v1).
 _WEEKDAYS: dict[int, list[int]] = {
@@ -176,68 +176,24 @@ _LOWER_MAIN = BOOK.rule("selection.lower_main_every_full_day.v1")
 _LOWER_KEEP = frozenset({MP.squat, MP.hinge})
 
 
-def _with_lower_main(
-    order: list[MovementPattern], slot: int, cap: int,
-    workable: Callable[[MovementPattern], bool],
-) -> tuple[list[MovementPattern], MovementPattern | None]:
-    """A full-body day's pattern order with a squat or a hinge in reach
-    (selection.lower_main_every_full_day.v1). The rotation alone pushes both past the
-    session's last slot on the third of three days. Returns the order and the pattern this
-    rule placed (None when the day already had one, or nothing lower-body can be done)."""
-    usable = [p for p in order if workable(p)]
-    head = usable[:cap]
-    wanted = [MP(p) for p in _LOWER_MAIN[("odd_day" if slot % 2 == 0 else "even_day")]]
-    # The day's own pattern (squat on the 1st/3rd workout, hinge on the 2nd), or the next
-    # one they can do (a knee that rules out squats → hinge; neither → a single-leg lift).
-    pick = next((p for p in wanted if p in usable), None)
-    if pick is None or pick in head:
-        return order, None
-    rest = [p for p in order if p != pick]
-    at = int(_LOWER_MAIN["position"])
-    if head and at:
-        # After the day's lead (counted among the patterns that can actually be filled).
-        at = rest.index(head[0]) + 1 if head[0] != pick else 0
-    return rest[:at] + [pick] + rest[at:], pick
-
-
 _TRUNK = BOOK.rule("selection.trunk_every_full_day.v1")
-_TRUNK_SPARE_FIRST = frozenset(MP(p) for p in _TRUNK["spare_first"])
-_TRUNK_PARTNERS = [(MP(p), MP(q)) for p, q in _TRUNK["spare_with_partner"]]
 
 
-def _with_trunk(
-    order: list[MovementPattern], cap: int, workable: Callable[[MovementPattern], bool],
-    elsewhere: Callable[[MovementPattern], bool], keep: frozenset[MovementPattern],
-) -> tuple[list[MovementPattern], MovementPattern | None]:
-    """A full-body day's pattern order with one trunk exercise in reach
-    (selection.trunk_every_full_day.v1). Core sits late in the full-body order, so a 5-7
-    exercise day never reached it. The trunk exercise takes the slot the day can best
-    spare: extra leg work (the day keeps its squat or hinge), a smaller exercise, a
-    movement another workout of the week also trains (`elsewhere`), else a vertical pull
-    or press whose horizontal partner trains the same muscles that day; never the day's
-    lead or a pattern in `keep`. Returns the order and the pattern this rule placed (None when
-    the day already has trunk work, is too short, nothing for the trunk can be done, or
-    every slot holds a movement nothing else covers)."""
-    if cap < int(_TRUNK["min_exercises"]):
-        return order, None
-    usable = [p for p in order if workable(p)]
-    head = usable[:cap]
-    if len(head) < cap or any(p in _TRUNK_REGION for p in head):
-        return order, None
-    pick = next((MP(p) for p in _TRUNK["patterns"] if workable(MP(p))), None)
-    if pick is None:
-        return order, None
-    free = [p for p in head[1:] if p not in keep]
-    spare = next((p for p in reversed(free) if p in _TRUNK_SPARE_FIRST), None) or next(
-        (p for p in reversed(free) if elsewhere(p)), None) or next(
-        (p for p, partner in _TRUNK_PARTNERS if p in free and partner in head), None)
-    if spare is None:
-        return order, None
-    out = [pick if p == spare else p for p in order if p != pick]
-    # The spared pattern goes just past the session's room, so a longer window gets it.
-    last = max(out.index(p) for p in [pick, *head] if p != spare)
-    out.insert(last + 1, spare)
-    return out, pick
+def _full_day_order(
+    day: int, constraints: _Constraints, workable: Callable[[MovementPattern], bool],
+) -> list[MovementPattern]:
+    """A whole-body workout's movements in order, only those with something to pick: legs, a
+    push and a pull first, so a workout of three exercises still trains all three
+    (selection.pattern_order.v1), and one trunk exercise in reach of any longer one
+    (selection.trunk_every_full_day.v1)."""
+    order = [p for p in _lead_first(FULL_DAYS[day % len(FULL_DAYS)], constraints) if workable(p)]
+    # A sore knee keeps the hinge as every day's main leg lift; its knee-friendly squats
+    # (safety.spares_knee) come as extra leg work, not in the hinge's place.
+    order = _legs_push_pull_first(order, lambda p: p not in constraints.knee_only_patterns)
+    trunk = next((MP(p) for p in _TRUNK["patterns"] if workable(MP(p))), None)
+    if trunk is not None:
+        order.insert(int(_TRUNK["min_exercises"]) - 1, trunk)
+    return order
 
 
 def _lead_first(order: list[MovementPattern], constraints: _Constraints) -> list[MovementPattern]:
@@ -247,18 +203,24 @@ def _lead_first(order: list[MovementPattern], constraints: _Constraints) -> list
     return lead + [p for p in order if p not in lead]
 
 
-def _rotate(seq: list, n: int) -> list:
-    if not seq:
-        return seq
-    n %= len(seq)
-    return seq[n:] + seq[:n]
-
-
 # Category preference for main-slot selection: plain strength staples first, then
 # powerlifting/olympic compounds, with plyometric/strongman novelties last. Stable sort
 # keeps the catalog's curated-first order within a tier.
 _STAPLES = BOOK.rule("selection.staples_first.v1")
 _CATEGORY_RANK: dict[str, int] = dict(_STAPLES["rank"])
+_NEVER_STAPLES = frozenset({"plyometrics", "strongman"})
+
+
+def _staples(pattern: MovementPattern, band: str) -> list[list[str]]:
+    """The well-known exercises for a movement, in order (selection.staples_first.v1): the
+    goal's own first, then everyone's."""
+    lists = [_STAPLES["strength_picks"]] if band == rest.STRENGTH else []
+    return [list(by_pattern.get(pattern.value, [])) for by_pattern in [*lists, _STAPLES["picks"]]]
+
+
+def _with_weights(candidates: list[Exercise]) -> list[Exercise]:
+    """With weights at hand, not the version without any (selection.staples_first.v1)."""
+    return [c for c in candidates if c.equipment != "body only"] or candidates
 
 
 def _selection_rank(ex: Exercise) -> int:
@@ -403,6 +365,7 @@ def in_reserve(rir: float | None) -> str:
 
 _BEGINNER = "effort.beginner_start.v1"
 _GUESSED = BOOK.rule("dose.guessed_level.v1")
+_BODYWEIGHT = BOOK.rule("dose.bodyweight.v1")
 
 
 def _prescribe(
@@ -412,20 +375,24 @@ def _prescribe(
         if is_deload else params.sets
     isolation = ex.mechanic == "isolation"
     static = ex.force == "static"
+    # Core work takes the smaller exercises' reps, however many joints move.
+    small = isolation or ex.movement_pattern in _TRUNK_REGION
 
     rl: int | None
     rh: int | None
     if static:
         rl = rh = None
-    elif isolation and params.isolation_rep_low is not None:
+    elif small and params.isolation_rep_low is not None:
         rl, rh = params.isolation_rep_low, params.isolation_rep_high or params.isolation_rep_low
-    elif isolation:
+    elif small:
         rl, rh = max(params.rep_low + 2, 10), params.rep_high + 3
     else:
         rl, rh = params.rep_low, params.rep_high
 
     if ex.equipment == "body only":
         intensity_type, intensity_value = IntensityType.bodyweight, None
+        if rl is not None and rh is not None:
+            rl, rh = max(rl, int(_BODYWEIGHT["rep_low"])), max(rh, int(_BODYWEIGHT["rep_high"]))
     else:
         intensity_type, intensity_value = IntensityType.rir, params.rir
     # A guessed level on bodyweight work: reps anyone at that rung can reach, whatever the
@@ -453,7 +420,7 @@ def _prescribe(
         per_side=ex.unilateral,
         notes=notes,
     )
-    presc.why = dose_why(presc, params.band, isolation=isolation)
+    presc.why = dose_why(presc, params.band, isolation=small)
     if guessed:
         presc.why.append(_GUESSED.trace(kind="dose", rep_low=presc.rep_low or 0,
                                         rep_high=presc.rep_high or 0))
@@ -597,8 +564,6 @@ class _Constraints:
     # They train seated (a wheelchair, can't stand): only `Exercise.seated` work and seated
     # cardio (population.trains_seated.v1).
     seated: bool = False
-    # Full-body workouts a week (selection.trunk_every_full_day.v1 reads the other days).
-    full_days: int = 0
     # Stretches (mobility.stretches.v1): they asked to work on mobility (stretches end each
     # workout); they asked for stretching days on rest days; weekdays taken by a weekly
     # sport or a day they can't train; and stretching practices of their own (yoga,
@@ -857,8 +822,7 @@ def _build_session(
     if day_type in DAY_MUSCLES:
         order, muscles, variety = list(_DAY_PATTERNS[day_type]), DAY_MUSCLES[day_type], slot // 2
     else:
-        order, muscles, variety = _rotate(PATTERN_PRIORITY, slot), None, slot
-    order = _lead_first(order, constraints)
+        order, muscles, variety = [], None, slot
     cap = min(params.exercises_per_session, params.max_exercises or 99)
     pairs = pairs_every_lift(goal)
 
@@ -867,54 +831,28 @@ def _build_session(
             ex for ex in catalog.by_pattern(pattern, equipment)
             if ex.id not in used
             and constraints.allows(ex)
+            # Jumps, throws and strongman lifts never fill a movement on their own
+            # (selection.staples_first.v1): the slot goes to the next movement.
+            and (ex.category not in _NEVER_STAPLES or constraints.familiar(ex)
+                 or ex.id in constraints.stretch_ids or ex.id in constraints.priority_ids)
             and (muscles is None or (ex.primary_muscles and set(ex.primary_muscles) <= muscles))
         ]
 
     def workable(p: MovementPattern) -> bool:
         return bool(candidates_for(p, set()))
 
-    def full_day(order: list[MovementPattern], day: int,
-                 ) -> tuple[list[MovementPattern], MovementPattern | None]:
-        # A sore knee keeps the hinge as every day's main leg lift; its knee-friendly
-        # squats (safety.spares_knee) come as extra leg work, not in the hinge's place.
-        knee_kept = constraints.knee_only_patterns
-        order, lower = _with_lower_main(
-            order, day, cap, lambda p: p not in knee_kept and workable(p))
-        if pairs:
-            # Losing fat, few lifts in a short window: legs, a push and a pull come first,
-            # so the day trains all three even when only three lifts fit
-            # (time.paired_sets.v1).
-            order = _legs_push_pull_first(order, workable)
-        return order, lower
-
     lower_main = trunk = None
-    if day_type == "full":
-        order, lower_main = full_day(order, slot)
-        # What the week's other full-body workouts train, from the same rotation: core
-        # takes a slot only from a movement the week still gets elsewhere.
-        # Each movement has one keeper, the day that has it nearest the front (then the
-        # earliest day), which never gives it up, so two days can't each count on the other.
-        me = slot % max(constraints.full_days, 1)
-        rank: dict[MovementPattern, list[tuple[int, int]]] = defaultdict(list)
-        for day in range(constraints.full_days):
-            o = order if day == me else full_day(
-                _lead_first(_rotate(PATTERN_PRIORITY, day), constraints), day)[0]
-            for i, p in enumerate([p for p in o if workable(p)][:cap]):
-                rank[p].append((i, day))
-        mine = {p: (i, me) for p, places in rank.items() for i, d in places if d == me}
-        order, trunk = _with_trunk(
-            order, cap, workable,
-            lambda p: p in mine and min(rank[p]) < mine[p],
-            frozenset({*constraints.lead_patterns, *([lower_main] if lower_main else [])}))
-    if muscles is None and not (
-        constraints.excluded_muscles or constraints.excluded_patterns or constraints.avoid_names
-        or constraints.never_equipment or constraints.never_names
-    ):
-        # Unrestricted full body: the top-N patterns of the rotation that have something
-        # this athlete can do (no kit at home has no pulling at all), so an empty one
-        # doesn't leave the session short. With exclusions, keep walking the priority list
-        # so the session stays full.
-        order = [p for p in order if candidates_for(p, set())][: params.exercises_per_session]
+    if muscles is None:
+        order = _full_day_order(slot, constraints, workable)
+        # How often each movement came up earlier in the week: its exercises take turns over
+        # the days that train it, not over every day.
+        turns = Counter(p for day in range(slot)
+                        for p in _full_day_order(day, constraints, workable)[:cap])
+        lower_main = next((p for p in order[1:3] if p in _LOWER_REGION), None)
+        trunk = next((p for p in order if p in _TRUNK_REGION), None)
+    else:
+        order = _lead_first(order, constraints)
+        turns = Counter(dict.fromkeys(order, variety))
 
     priority_lead = None
     top: list[Exercise] = []
@@ -951,6 +889,14 @@ def _build_session(
                 continue
             candidates = [ex for ex in group if ex.id not in used and constraints.allows(ex)
                           and fits(ex, equipment)]
+            # A second big lift for the same muscles and movement (a glute bridge after a hip
+            # thrust) isn't new work.
+            if any(e.mechanic == "compound" and e.movement_pattern == group[0].movement_pattern
+                   and set(e.primary_muscles) & set(group[0].primary_muscles)
+                   for i in used if (e := catalog.get(i)) is not None
+                   and group[0].mechanic == "compound"):
+                continue
+            candidates = _with_weights(candidates)
         else:
             candidates = candidates_for(pattern, used)
         if not candidates:
@@ -961,21 +907,21 @@ def _build_session(
         # The steps added below a ladder's first rung come last unless that is the
         # athlete's level.
         candidates = sorted(candidates, key=lambda c: (_selection_rank(c), constraints.below_level(c)))
+        staples = _staples(pattern, params.band)
         if pattern in _LOWER_KEEP:
             # A squat or hinge slot is the day's lower-body main lift: multi-joint lifts
             # before back extensions and bridges (selection.lower_main_every_full_day.v1).
             # Only multi-joint lifts when there are any: rotating through the pool would
             # otherwise hand day 2 a glute bridge when a compound hinge exists.
-            candidates = [c for c in candidates if c.mechanic == "compound"] or candidates
+            candidates = [c for c in candidates
+                          if c.mechanic == "compound" or c.id in staples[-1]] or candidates
         if pairs and not constraints.experienced and not (
                 set(_EASY_PAIR["later"]) & set(constraints.preferred_equipment)):
-            # Losing fat: paired sets go better with kit that is quick to set up
+            # Paired sets go better with kit that is quick to set up
             # (selection.easy_to_pair.v1); a barbell lift when nothing else fits.
             candidates = [c for c in candidates
                           if c.equipment not in _EASY_PAIR["later"]] or candidates
-            picks = list(_EASY_PAIR["picks"].get(pattern.value, []))
-            candidates = sorted((c for c in candidates if c.id in picks),
-                                key=lambda c: picks.index(c.id)) or candidates
+            staples.insert(0, list(_EASY_PAIR["picks"].get(pattern.value, [])))
         # Their preferred equipment first ("dumbbells or machines over barbells"), when
         # the pattern has any: a ranking, so a pattern without it still gets filled.
         gear = [c for c in candidates if c.equipment in constraints.preferred_equipment]
@@ -1005,15 +951,20 @@ def _build_session(
             ex = stretch[0]
         elif kept:
             mine = history.slots.get(novelty.slot_key(slot, pattern.value)) if history else None
-            ex = next((c for c in kept if c.id == mine), None) or kept[variety % len(kept)]
+            ex = next((c for c in kept if c.id == mine), None) or kept[turns[pattern] % len(kept)]
         elif liked:
-            ex = liked[variety % len(liked)]
+            ex = liked[turns[pattern] % len(liked)]
         else:
             if history is not None and history.known:
                 # Nothing they know fits: a fresh pick, but never one they turned down.
                 h = history
-                candidates = sorted(candidates, key=lambda c: not h.offerable(c))
-            ex = candidates[variety % len(candidates)]
+                candidates = [c for c in candidates if h.offerable(c)] or candidates
+            by_id = {c.id: c for c in candidates}
+            known = next((k for ids in staples if (k := [by_id[i] for i in ids if i in by_id])),
+                         candidates)
+            if pattern not in _BODYWEIGHT_COUNTS:
+                known = _with_weights(known)
+            ex = known[turns[pattern] % len(known)]
         swap = None if stretch else constraints.swaps.get(ex.id)
         if swap is not None:
             new = catalog.get(swap.new_id)
@@ -1331,7 +1282,7 @@ def _finish(session_date: date, focus: str, prescriptions: list[Prescription],
     trailing = int(BOOK.rule("time.superset_accessories.v1")["trailing"])
     lifts = [p for p in prescriptions if not _is_finisher(catalog.get(p.exercise_id))]
     if pairs_every_lift(goal) and len(lifts) >= 2:
-        # Losing fat: every lift paired with one for another body part
+        # Fat loss and fitness goals: every lift paired with one for another body part
         # (time.paired_sets.v1), the finishers after them.
         paired = _pair_by_region(lifts, catalog)
         prescriptions = paired + [p for p in prescriptions if p not in lifts]
@@ -1356,6 +1307,8 @@ _LEG_MUSCLES = frozenset({"quadriceps", "hamstrings", "glutes", "calves", "adduc
                           "abductors"})
 _TRUNK_REGION = frozenset({MP.core, MP.rotation, MP.carry})
 _HEAVY_MAIN = frozenset({MP.squat, MP.hinge})
+#: Movements a bodyweight exercise trains as hard as a weight does: pull-ups and core work.
+_BODYWEIGHT_COUNTS = _TRUNK_REGION | {MP.vertical_pull}
 
 
 _BIG_FIRST = BOOK.rule("selection.big_lifts_first.v1")
@@ -1430,6 +1383,13 @@ def spot(ex: Exercise | None) -> str:
                     " ".join([ex.name, *ex.instructions]))
 
 
+def _heavy_barbell(ex: Exercise | None) -> bool:
+    """A barbell squat or hinge, done on its own: the superset review behind
+    time.paired_sets.v1 advises against pairing heavy free-weight lifts."""
+    return (ex is not None and ex.equipment in _EASY_PAIR["later"]
+            and ex.movement_pattern in _HEAVY_MAIN)
+
+
 def same_spot(a: Exercise | None, b: Exercise | None) -> bool:
     """`a` and `b` can be done back to back without crossing the gym
     (time.same_spot_pairs.v1): both at a station (a cable or machine), both in the open
@@ -1455,12 +1415,14 @@ def superset_trailing(prescriptions: list[Prescription],
     # The earlier one only moves past lifts as big as itself, so the workout still runs big
     # to small (selection.big_lifts_first.v1).
     tiers = [_lift_tier(e) for e in exs]
-    pairs = [(j, i) for j in range(len(window)) for i in range(j)
+    # A barbell squat or hinge only when nothing else pairs.
+    pairs = [(not (_heavy_barbell(exs[i]) or _heavy_barbell(exs[j])), j, i)
+             for j in range(len(window)) for i in range(j)
              if same_spot(exs[i], exs[j]) and (len(lifts) == trailing or window[i] is not lifts[0])
              and all(t == tiers[i] for t in tiers[i + 1:j])]
     if not pairs:
         return None
-    j, i = max(pairs)
+    _, j, i = max(pairs)
     first, partner = window[i], window[j]
     out = [p for p in prescriptions if p is not first]
     out.insert(out.index(partner), first)
@@ -1481,7 +1443,7 @@ def _alone(prescriptions: list[Prescription], catalog: ExerciseCatalog) -> list[
 def _swap_for_partners(prescriptions: list[Prescription], catalog: ExerciseCatalog,
                        equipment: list[str], constraints: _Constraints, used: set[str],
                        params: PlanParams, *, is_deload: bool) -> list[Prescription]:
-    """Losing fat, every lift is paired (time.paired_sets.v1), and a pair is done in one
+    """Where every lift is paired (time.paired_sets.v1), a pair is done in one
     spot (time.same_spot_pairs.v1). When two or more lifts would be left on their own
     (a cable crunch and a glute bridge on the floor; two lifts for the same muscles), one
     of them is swapped for a lift doing the same job that pairs, as long as that leaves
@@ -1494,16 +1456,28 @@ def _swap_for_partners(prescriptions: list[Prescription], catalog: ExerciseCatal
         best: tuple[int, int, Prescription] | None = None
         for i in reversed(alone):
             old = catalog.get(prescriptions[i].exercise_id)
-            if old is None or (i == 0 and old.equipment in _EASY_PAIR["later"]
-                               and old.movement_pattern in _HEAVY_MAIN):
+            if old is None or (i == 0 and _heavy_barbell(old)):
                 continue
+            # As big a lift as the one it replaces, as well known (selection.staples_first.v1),
+            # never one without weights in place of one with, nor a barbell squat or hinge.
+            staples = {i for ids in _staples(old.movement_pattern, params.band) for i in ids} \
+                if old.movement_pattern is not None else set()
             for c in same_job_pool(old, catalog, equipment):
+                if c.mechanic != old.mechanic or _heavy_barbell(c) or (
+                        c.equipment == "body only" != old.equipment) or (
+                        old.id in staples and c.id not in staples):
+                    continue
                 if c.id in used or not constraints.allows(c) or constraints.below_level(c) \
                         or c.category != old.category or _region(c) != _region(old):
                     continue
-                new = _prescribe(c, params, is_deload=is_deload, power=False,
+                was = prescriptions[i]
+                # The effort of the lift it replaces: an easy first week stays easy.
+                effort = params.rir if was.intensity_value is None else was.intensity_value
+                new = _prescribe(c, replace(params, rir=effort), is_deload=is_deload, power=False,
                                  guessed=constraints.guessed(c))
-                new.sets = prescriptions[i].sets
+                new.sets = was.sets
+                if load := _starting_load(c, new, constraints):
+                    set_start(new, c, load, constraints)
                 new.easier, new.harder = ladder_options(c, catalog, equipment,
                                                         constraints.option_ok)
                 new.why = [_PAIRED.trace(kind="selection"),
@@ -1526,7 +1500,7 @@ def _swap_for_partners(prescriptions: list[Prescription], catalog: ExerciseCatal
 
 def pairs_every_lift(goal: str | None) -> bool:
     """A goal whose workouts pair every lift with one for another body part
-    (time.paired_sets.v1): fat loss."""
+    (time.paired_sets.v1): fat loss, fitness, health, after a birth."""
     return rest.goal_kind(goal).value in _PAIRED["goals"]
 
 
@@ -1555,10 +1529,7 @@ def _pair_by_region(lifts: list[Prescription], catalog: ExerciseCatalog) -> list
     while remaining:
         first = remaining.pop(0)
         ex = catalog.get(first.exercise_id)
-        if not out and ex is not None and ex.equipment in _EASY_PAIR["later"] \
-                and ex.movement_pattern in _HEAVY_MAIN:
-            # A barbell squat or hinge leading the day is done on its own: the superset
-            # review advises against pairing heavy free-weight lifts.
+        if not out and _heavy_barbell(ex):
             out.append(first)
             continue
         region = _region(ex)
@@ -2589,7 +2560,6 @@ def _assemble(
         # A push or pull day with nothing they can do (all pulling kept out for their upper
         # back, say) would be an empty workout: upper and lower days spread what they can.
         kinds, ppl = day_kinds(days), False
-    constraints = replace(constraints, full_days=kinds.count("full"))
 
     def day_type(slot: int) -> str:
         return kinds[slot % len(kinds)] if kinds else "full"

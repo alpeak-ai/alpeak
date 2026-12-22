@@ -3666,7 +3666,7 @@
 "level": "beginner",
 "category": "strength",
 "movement_pattern": "vertical_push",
-"unilateral": false,
+"unilateral": true,
 "garmin_category": "shoulder_press",
 "garmin_exercise_name": null,
 "instructions": [
@@ -4564,13 +4564,13 @@
 "id": "barbell_deadlift",
 "name": "Barbell Deadlift",
 "primary_muscles": [
+"glutes",
+"hamstrings",
 "lower back"
 ],
 "secondary_muscles": [
 "calves",
 "forearms",
-"glutes",
-"hamstrings",
 "lats",
 "middle back",
 "quadriceps",

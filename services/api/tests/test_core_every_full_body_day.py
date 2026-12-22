@@ -4,7 +4,7 @@ Core sat 8th in the full-body pattern order and a workout holds 5 to 7 exercises
 never made the cut: a fresh "build muscle, full body 3 times a week" programme had no core
 work at all, and 13 of 15 full-body scenario personas had none either (2026-12-08).
 Guidelines count the abdomen among the major muscle groups, so every full-body day with
-room for 4 or more lifts now keeps one trunk exercise, last in the workout
+room for 5 or more lifts now keeps one trunk exercise, last in the workout
 (selection.core_last.v1).
 
 Swept over fresh setups (no history): every goal, 1-3 days a week, every workout length

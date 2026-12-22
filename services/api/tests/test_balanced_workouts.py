@@ -31,7 +31,7 @@ def catalog():
 
 
 def _session_with_both_pulls(catalog):
-    plan = planner.generate_plan(UserModel(days_per_week=3, goals=["general_fitness"],
+    plan = planner.generate_plan(UserModel(days_per_week=3, goals=["general_fitness"], session_minutes=60,
                                            equipment=GEAR), catalog, weeks=4,
                                  start=START - timedelta(days=1))
     for s in plan.all_sessions():

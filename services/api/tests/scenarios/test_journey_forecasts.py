@@ -7,7 +7,7 @@ before the medium loop eases it; a finished block gets a review in the coach cha
 
 from __future__ import annotations
 
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 from app import clock
 from app.models import SINGLE_USER_ID, Observation, ObservationKind
@@ -139,10 +139,12 @@ def test_missed_sessions_are_named_not_eased(scenario):
     s.declare_intake()
     plan = s.build_plan(started_weeks_ago=2)
     past = s.past_sessions(plan)
-    # Train only the squat days, lighter; leave the rest unlogged (missed).
+    # Train only each week's first squat day, lighter; leave the rest unlogged (missed).
     squat_days = [ses for ses in past
                   if any(p["exercise_id"] == "barbell_back_squat" for p in ses["prescriptions"])]
-    for ses in squat_days:
+    by_week = {date.fromisoformat(ses["date"]).isocalendar()[:2]: ses
+               for ses in reversed(squat_days)}
+    for ses in by_week.values():
         s.log_session(plan["id"], ses, reps="bottom", rpe=8.0, load=0.9)
 
     squat = _status(s, plan["id"])["barbell_back_squat"]

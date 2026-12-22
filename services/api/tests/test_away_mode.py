@@ -108,7 +108,7 @@ def test_an_exercise_takes_over_sets_only_up_to_four():
     from app.data.exercise_db import get_catalog
 
     catalog = get_catalog()
-    user = UserModel(days_per_week=3, goals=["hypertrophy"],
+    user = UserModel(days_per_week=3, goals=["hypertrophy"], session_minutes=75,
                      equipment=["barbell", "dumbbell", "cable", "machine", "body only"])
     plan = generate_plan(user, catalog, weeks=4, start=date(2026, 1, 5))
     hosts = []

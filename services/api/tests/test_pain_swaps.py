@@ -81,11 +81,11 @@ def test_an_invented_id_naming_the_exercise_and_day_is_resolved(plan, catalog, u
 def test_the_exercise_name_resolves_when_the_id_is_wrong(plan, catalog, user):
     context = _context(plan, catalog)
     wednesday = _session(context, "Wednesday")
-    press = _presc(wednesday, "Seated Dumbbell Shoulder Press")
+    press = _presc(wednesday, "Standing Overhead Press")
     diff, notes = _dispose(
         plan, catalog, user, context,
         ShortLoopOp(action="remove", session_id=wednesday["session_id"],
-                    prescription_id="p_42", exercise="Seated Dumbbell Shoulder Press"),
+                    prescription_id="p_42", exercise="Standing Overhead Press"),
     )
     assert diff.ops, notes
     kept = [p.display_name for p in diff.ops[0].new_prescriptions or []]
@@ -123,11 +123,11 @@ def test_an_ambiguous_or_unmatched_id_is_dropped_with_the_real_ids(plan, catalog
 def test_a_refused_swap_lists_safe_alternatives(plan, catalog, user):
     context = _context(plan, catalog, ["shoulder"])
     wednesday = _session(context, "Wednesday")
-    press = _presc(wednesday, "Seated Dumbbell Shoulder Press")
+    press = _presc(wednesday, "Standing Overhead Press")
     diff, notes = _dispose(
         plan, catalog, user, context,
         ShortLoopOp(action="swap", prescription_id=press["prescription_id"],
-                    swap_to="Barbell Shoulder Press"),
+                    swap_to="Seated Barbell Military Press"),
         injuries=["shoulder"],
     )
     assert diff.ops == []
@@ -143,8 +143,7 @@ def test_a_refused_swap_lists_safe_alternatives(plan, catalog, user):
 def test_the_listed_alternative_goes_through_on_the_next_round(plan, catalog, user):
     """The point of the list: the model's next pick from it lands on the card."""
     context = _context(plan, catalog, ["knee"])
-    friday = _session(context, "Friday")
-    leg_press = _presc(friday, "Leg Press")  # the day-3 squat slot
+    leg_press = _presc(_session(context, "Wednesday"), "Leg Press")
     _, notes = _dispose(
         plan, catalog, user, context,
         ShortLoopOp(action="swap", prescription_id=leg_press["prescription_id"],
@@ -166,21 +165,23 @@ def test_set_exercises_keeps_an_exercise_named_by_an_invented_id(plan, catalog, 
     diff, notes = _dispose(
         plan, catalog, user, context,
         ShortLoopOp(action="set_exercises", session_id=friday["session_id"], exercises=[
-            session_edit.ExerciseSpec(prescription_id="machine_chest_press_friday"),
-            session_edit.ExerciseSpec(prescription_id="chest_supported_row_fri"),
+            session_edit.ExerciseSpec(prescription_id="dumbbell_bench_press_friday"),
+            session_edit.ExerciseSpec(prescription_id="seated_cable_row_fri"),
             session_edit.ExerciseSpec(exercise="Reverse Lunge"),
         ]),
         injuries=["knee"],
     )
     (op,) = diff.ops
     assert [p.display_name for p in op.new_prescriptions or []] == [
-        "Machine Chest Press", "Chest-Supported Dumbbell Row",
+        "Dumbbell Bench Press", "Seated Cable Row",
     ]
     left_out = [n for n in notes if n.startswith("left out Reverse Lunge")]
     assert left_out and "these pass instead:" in left_out[0], notes
 
 
-def test_overhead_press_names_the_shoulder_press(plan, catalog, user):
+def test_overhead_press_names_the_shoulder_press(catalog, user):
+    user.equipment.remove("barbell")
+    plan = planner.generate_plan(user, catalog, weeks=4, start=TODAY)
     context = _context(plan, catalog, ["shoulder"])
     wednesday = _session(context, "Wednesday")
     press = _presc(wednesday, "Seated Dumbbell Shoulder Press")
@@ -201,7 +202,7 @@ def test_a_session_named_by_date_or_weekday_resolves(plan, catalog, user, ref):
     context = _context(plan, catalog, ["shoulder"])
     wednesday = _session(context, "Wednesday")
     keep = [p["prescription_id"] for p in wednesday["prescriptions"]
-            if p["exercise"] != "Seated Dumbbell Shoulder Press"]
+            if p["exercise"] != "Standing Overhead Press"]
     diff, notes = _dispose(
         plan, catalog, user, context,
         ShortLoopOp(action="set_exercises", session_id=ref, exercises=[

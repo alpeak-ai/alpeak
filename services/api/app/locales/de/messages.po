@@ -3644,6 +3644,14 @@ msgid "Workouts done live in Alpeak are saved to Apple Health or Health Connect 
 msgstr "Live in Alpeak gemachte Trainings werden auf ihrem Handy in Health oder Health Connect gespeichert, damit sie dort auch erscheinen und zählen. Teil der Mitgliedschaft."
 
 #: app/features.py
+msgid "Rest timer on the lock screen"
+msgstr "Pause auf dem Sperrbildschirm"
+
+#: app/features.py
+msgid "In the phone app, the rest between two sets counts down on the lock screen, with the next set under it."
+msgstr "In der App auf dem Handy läuft die Pause zwischen zwei Sätzen auf dem Sperrbildschirm herunter, mit dem nächsten Satz darunter."
+
+#: app/features.py
 msgid "New look"
 msgstr "Neuer Look"
 

@@ -87,6 +87,12 @@ FEATURES: tuple[Feature, ...] = (
         default="admins",
     ),
     Feature(
+        "lock_screen_rest",
+        i18n.N_("Rest timer on the lock screen"),
+        i18n.N_("In the phone app, the rest between two sets counts down on the lock screen, with the next set under it."),
+        default="admins",
+    ),
+    Feature(
         "new_look",
         i18n.N_("New look"),
         i18n.N_("Today opens on a picture of the mountain: the light follows the time of day, and the way up shows how far they are in their plan."),

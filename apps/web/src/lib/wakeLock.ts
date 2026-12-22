@@ -4,7 +4,7 @@ import { workoutPhone } from './workoutPhone'
 /** Keeps the screen on while `on`: a phone left on the bench mid-workout must not dim and
  *  lock. The browser drops the lock whenever the page is hidden, so it is asked for again
  *  each time the page comes back; it is let go when `on` turns off or the screen closes.
- *  The iPhone app asks the phone itself as well: its web view has a wake lock only from
+ *  The phone apps ask the phone itself as well: iPhone's web view has a wake lock only from
  *  iOS 18.4. Where there is neither, the screen just dims as before. */
 export function useWakeLock(on: boolean) {
   useEffect(() => {

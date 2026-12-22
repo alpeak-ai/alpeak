@@ -174,10 +174,10 @@ msgstr "{0} kg"
 
 #. placeholder {0}: formatNumber(light.kg)
 #. placeholder {0}: formatNumber(lighterNow.kg)
-#. placeholder {0}: formatNumber(num(r.kg) ?? 0)
+#. placeholder {0}: formatNumber(nextLighter.kg)
 #. placeholder {1}: light.reps
 #. placeholder {1}: lighterNow.reps
-#. placeholder {1}: repsText(r)
+#. placeholder {1}: nextLighter.reps
 #: src/components/LiveWorkout.tsx
 #: src/lib/watchLink.ts
 msgid "{0} kg × {1}"
@@ -4603,6 +4603,10 @@ msgstr "Ruhetag"
 msgid "Rest day."
 msgstr "Ruhetag."
 
+#: src/components/LiveWorkout.tsx
+msgid "Rest timer"
+msgstr "Pausentimer"
+
 #: src/components/LifeCard.tsx
 msgid "Rest up. Your workouts are on hold until you feel better. With a fever or a deep cough, rest until it's gone."
 msgstr "Ruh dich aus. Deine Workouts pausieren, bis es dir besser geht. Bei Fieber oder starkem Husten: Ruhe, bis es vorbei ist."
@@ -4892,6 +4896,8 @@ msgid "Server and website"
 msgstr ""
 
 #. placeholder {0}: cur.set + 1
+#. placeholder {0}: upNext.set + 1
+#. placeholder {1}: (sets[nextUp.id] ?? []).length
 #. placeholder {1}: rows.length
 #: src/components/LiveWorkout.tsx
 #: src/lib/watchLink.ts
@@ -6082,6 +6088,7 @@ msgstr "Aufwärmen"
 msgid "Warm-up · {0} min"
 msgstr "Aufwärmen · {0} Min."
 
+#: src/components/LiveWorkout.tsx
 #: src/components/WarmUp.tsx
 msgid "Warm-up set"
 msgstr "Aufwärmsatz"

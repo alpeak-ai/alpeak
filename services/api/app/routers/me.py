@@ -297,6 +297,9 @@ class PlanOut(BaseModel):
     # What they may use now (app.entitlements): free ones always, membership ones on a
     # trial, paying or Included.
     entitlements: list[str] = []
+    # The coach builds their next plan when this one ends (app.coach.next_plan): not on Free,
+    # nor while their training is on hold.
+    next_plan: bool = False
 
 
 def _offer(repo, user_id: str, now) -> OfferOut | None:
@@ -324,7 +327,7 @@ def my_plan(user_id: str = Depends(get_user_id)) -> PlanOut:
 
     from app import billing, roles
     from app.billing import revenuecat
-    from app.coach import allowance
+    from app.coach import allowance, red_flags
 
     c = get_container()
     now = clock.now()
@@ -353,6 +356,8 @@ def my_plan(user_id: str = Depends(get_user_id)) -> PlanOut:
         can_manage=sub is not None and billing.enabled(c.settings)
         and billing.provider_for(c.settings, sub.provider) is not None,
         entitlements=entitlements.granted(c.repo, user_id, c.settings),
+        next_plan=entitlements.has(c.repo, user_id, c.settings, entitlements.Entitlement.new_programme)
+        and red_flags.plan_pause(c.repo.get_user_model(user_id)) is None,
         test_purchase=(sub is not None and sub.provider in billing.TEST_PROVIDERS) or any(
             p.provider in billing.TEST_PROVIDERS and p.ends_at.replace(tzinfo=p.ends_at.tzinfo or UTC) > now
             for p in c.repo.list_passes(user_id)),

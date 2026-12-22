@@ -316,6 +316,10 @@ msgstr "{done, plural, one {# von {plannedThisWeek} Workouts diese Woche geschaf
 msgid "{done, plural, one {# workout done this week.} other {# workouts done this week.}}"
 msgstr "{done, plural, one {# Workout diese Woche geschafft.} other {# Workouts diese Woche geschafft.}}"
 
+#: src/components/Plan.tsx
+msgid "{done, plural, one {# workout done} other {# workouts done}}"
+msgstr "{done, plural, one {# Workout geschafft} other {# Workouts geschafft}}"
+
 #: src/components/Today.tsx
 msgid "{done} of {planned} done"
 msgstr "{done} von {planned} erledigt"
@@ -1064,10 +1068,6 @@ msgstr "Frag alles oder sag, wie es dir geht: Muskelkater, wenig Zeit, ein paar 
 msgid "Ask the coach"
 msgstr "Coach fragen"
 
-#: src/components/Today.tsx
-msgid "Ask your coach for your next plan."
-msgstr "Frag deinen Coach nach deiner nächsten Phase."
-
 #: src/components/SyncBar.tsx
 msgid "automatic"
 msgstr "automatisch"
@@ -1267,6 +1267,10 @@ msgstr "Liefert"
 #: src/components/ProfileCards.tsx
 msgid "Build muscle"
 msgstr "Muskeln aufbauen"
+
+#: src/components/NextPlan.tsx
+msgid "Build my next plan"
+msgstr "Nächste Phase erstellen"
 
 #: src/components/Plan.tsx
 msgid "Build one with the coach"
@@ -2087,6 +2091,10 @@ msgstr "Jede Trainingswoche nach Datum. Tippe auf ein Workout für die Übungen 
 #: src/components/EventCards.tsx
 msgid "Every week: the next plan is built around it too"
 msgstr "Jede Woche: Auch die nächste Phase wird darum herum geplant"
+
+#: src/components/NextPlan.tsx
+msgid "Everything you did stays here. With a membership, your coach builds your next plan from it."
+msgstr "Alles, was du geschafft hast, bleibt hier. Mit einer Mitgliedschaft baut dein Coach deine nächste Phase darauf auf."
 
 #: src/components/WhySheet.tsx
 msgid "Evidence"
@@ -3905,10 +3913,6 @@ msgstr "Notiert: {h} war schwer. Deine nächsten Workouts berücksichtigen das."
 msgid "Nothing is charged. After that, your plan and logging stay free, and a membership keeps your training adapting to you."
 msgstr "Es wird nichts abgebucht. Danach bleiben dein Training und deine Einträge kostenlos, und mit einer Mitgliedschaft passt es sich weiter an dich an."
 
-#: src/components/Today.tsx
-msgid "Nothing scheduled"
-msgstr "Nichts geplant"
-
 #: src/components/AdminVersions.tsx
 msgid "Nothing to do"
 msgstr ""
@@ -4466,6 +4470,10 @@ msgstr "Ich lese deine Nachricht"
 msgid "Reading your photo"
 msgstr "Ich lese dein Foto"
 
+#: src/components/NextPlan.tsx
+msgid "Ready for the next one? Your coach builds it from the workouts you did."
+msgstr "Lust auf die nächste? Dein Coach baut sie auf deinen Workouts auf."
+
 #: src/components/ProfileCards.tsx
 #: src/lib/traits.ts
 msgid "Recovery"
@@ -4764,6 +4772,10 @@ msgstr "Ansehen"
 #: src/components/Coach.tsx
 msgid "See each workout"
 msgstr "Jedes Workout ansehen"
+
+#: src/components/NextPlan.tsx
+msgid "See membership"
+msgstr "Mitgliedschaft ansehen"
 
 #: src/components/Coach.tsx
 msgid "See my first workout"
@@ -5555,10 +5567,22 @@ msgstr "Dieses Foto ließ sich nicht öffnen."
 msgid "That took you {pct}% of the way up."
 msgstr "Damit hast du {pct} % des Wegs nach oben geschafft."
 
+#: src/components/NextPlan.tsx
+msgid "That was the last workout of your plan."
+msgstr "Das war das letzte Workout dieser Phase."
+
 #: src/components/Coach.tsx
 #: src/components/SetupFlow.tsx
 msgid "That weight looks off."
 msgstr "Dieses Gewicht wirkt unrealistisch. Bitte prüf es."
+
+#: src/components/NextPlan.tsx
+msgid "That's your plan finished! Your coach has your next plan ready on {weekday}, built on what you just did."
+msgstr "Diese Phase hast du geschafft! Dein Coach hat am {weekday} die nächste für dich, aufgebaut auf dem, was du gerade geleistet hast."
+
+#: src/components/NextPlan.tsx
+msgid "That's your plan finished! Your coach has your next plan ready tomorrow, built on what you just did."
+msgstr "Diese Phase hast du geschafft! Dein Coach hat morgen die nächste für dich, aufgebaut auf dem, was du gerade geleistet hast."
 
 #: src/components/Consent.tsx
 msgid "The AI never gets your name, email or account details. Your data isn't used to train AI, by us or by the AI service, which is run by a European company. It's used only to write for you. The AI service may keep a request for up to 30 days to check for abuse, then deletes it."
@@ -5932,10 +5956,6 @@ msgstr "Bis"
 #: src/components/Consent.tsx
 msgid "Until you delete your account, which you can do any time. Chat messages older than 90 days are summed up and removed; your most recent messages always stay."
 msgstr "Bis du dein Konto löschst, was jederzeit geht. Chatnachrichten, die älter als 90 Tage sind, werden zusammengefasst und entfernt; deine neuesten Nachrichten bleiben immer."
-
-#: src/components/Today.tsx
-msgid "Up next"
-msgstr "Als Nächstes"
 
 #: src/components/AdminVersions.tsx
 msgid "Up to date"
@@ -6815,6 +6835,10 @@ msgstr "Dein Training hat sich inzwischen geändert. Versuch es noch mal."
 #: src/api.ts
 msgid "Your plan has changed since. Ask your coach to change it back."
 msgstr "Dein Training hat sich inzwischen geändert. Bitte deinen Coach, die Änderung rückgängig zu machen."
+
+#: src/components/NextPlan.tsx
+msgid "Your plan has ended"
+msgstr "Diese Phase ist vorbei"
 
 #: src/components/Coach.tsx
 msgid "Your plan is ready"

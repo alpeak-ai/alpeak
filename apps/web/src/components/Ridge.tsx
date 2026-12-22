@@ -92,11 +92,12 @@ export function Ridge({ plan, today, onWeek, onSummit, onWeekMark }: {
   const lastWeek = at === weeks.length - 1
   // Not started yet: at the foot, ready to climb.
   const up = climbed(plan)
-  const climbX = Math.min(PEAK, Math.max(6, shape.step * up))
+  // Every workout behind them: at the flag, whatever was skipped on the way.
+  const top = toTheTop(plan)
+  const climbX = top.reached && up > 0 ? PEAK : Math.min(PEAK, Math.max(6, shape.step * up))
   const now = { x: climbX, y: shape.yAt(climbX) }
   const doneX = up > 0 ? climbX : 0
   const summit = shape.pts[shape.pts.length - 1]
-  const top = toTheTop(plan)
   const id = `ridge-${plan.id}`
 
   return (

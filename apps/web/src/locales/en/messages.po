@@ -19,6 +19,11 @@ msgstr ", left out {skipped} that don't look like real ones"
 msgid ", left out 1 that doesn't look like a real one"
 msgstr ", left out 1 that doesn't look like a real one"
 
+#. placeholder {0}: climb.total
+#: src/components/Plan.tsx
+msgid "{0, plural, one {{climbDone} of # workout done} other {{climbDone} of # workouts done}}"
+msgstr "{0, plural, one {{climbDone} of # workout done} other {{climbDone} of # workouts done}}"
+
 #. placeholder {0}: m.weeks
 #: src/components/ClimbMoment.tsx
 msgid "{0, plural, one {{done} workouts in # week.} other {{done} workouts in # weeks.}}"
@@ -1188,6 +1193,10 @@ msgstr "Based in part on data from {list}."
 msgid "Before we start"
 msgstr "Before we start"
 
+#: src/components/Plan.tsx
+msgid "Before week 1"
+msgstr "Before week 1"
+
 #: src/components/ProfileCards.tsx
 msgid "Beginner"
 msgstr "Beginner"
@@ -2137,10 +2146,6 @@ msgstr "Experience"
 msgid "Expert consensus"
 msgstr "Expert consensus"
 
-#: src/components/Plan.tsx
-msgid "Extra"
-msgstr "Extra"
-
 #. placeholder {0}: when(e.at)
 #: src/components/Admin.tsx
 msgid "Failed · {0}"
@@ -2857,8 +2862,7 @@ msgstr "I'm not away after all"
 msgid "I'm sick"
 msgstr "I'm sick"
 
-#: src/components/GuestSetup.tsx
-#: src/components/Welcome.tsx
+#: src/components/FirstScreen.tsx
 msgid "I'm your coach. Tell me a little about you and I'll build training around your week, then adjust it as you go."
 msgstr "I'm your coach. Tell me a little about you and I'll build training around your week, then adjust it as you go."
 
@@ -3257,6 +3261,7 @@ msgstr "Live: {0} · {latest} in a few minutes"
 
 #: src/components/GuestSetup.tsx
 #: src/components/Membership.tsx
+#: src/components/Welcome.tsx
 msgid "Loading"
 msgstr "Loading"
 
@@ -5336,6 +5341,10 @@ msgstr "Stopped"
 msgid "Stopped after {elapsed}"
 msgstr "Stopped after {elapsed}"
 
+#: src/components/LiveWorkout.tsx
+msgid "Stopped early"
+msgstr "Stopped early"
+
 #: src/components/You.tsx
 msgid "Stopping…"
 msgstr "Stopping…"
@@ -5652,6 +5661,7 @@ msgstr "The sets you entered for {0} are removed from your history and profile. 
 msgid "The sets you logged for {0} are removed from your history and profile. The workout goes back to planned."
 msgstr "The sets you logged for {0} are removed from your history and profile. The workout goes back to planned."
 
+#: src/components/Peak.tsx
 #: src/components/Ridge.tsx
 #: src/components/SummitSheet.tsx
 msgid "The top"
@@ -5839,9 +5849,8 @@ msgstr "Training history"
 msgid "Training less for now"
 msgstr "Training less for now"
 
-#: src/components/GuestSetup.tsx
+#: src/components/FirstScreen.tsx
 #: src/components/SignIn.tsx
-#: src/components/Welcome.tsx
 msgid "Training that fits <0>you</0>"
 msgstr "Training that fits <0>you</0>"
 
@@ -6145,6 +6154,7 @@ msgid "Week"
 msgstr "Week"
 
 #. placeholder {0}: i + 1
+#: src/components/Plan.tsx
 #: src/components/Ridge.tsx
 msgid "Week {0}"
 msgstr "Week {0}"
@@ -6436,6 +6446,7 @@ msgstr "Worked out from the rest of your profile."
 msgid "Workout"
 msgstr "Workout"
 
+#: src/components/LiveWorkout.tsx
 #: src/components/Today.tsx
 msgid "Workout {workout} of {planned}"
 msgstr "Workout {workout} of {planned}"
@@ -6607,6 +6618,10 @@ msgstr "You agree to this when you start. You can withdraw it any time in Settin
 #: src/components/You.tsx
 msgid "You answer the setup questions again and get a new plan. Your logged workouts, profile and chat stay."
 msgstr "You answer the setup questions again and get a new plan. Your logged workouts, profile and chat stay."
+
+#: src/components/Plan.tsx
+msgid "You are here"
+msgstr "You are here"
 
 #. placeholder {0}: PRIVACY.contact
 #: src/components/Consent.tsx

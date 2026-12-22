@@ -95,7 +95,7 @@ FEATURES: tuple[Feature, ...] = (
     Feature(
         "new_look",
         i18n.N_("New look"),
-        i18n.N_("Today opens on a picture of the mountain: the light follows the time of day, and the way up shows how far they are in their plan."),
+        i18n.N_("The mountain on Today, Plan, a finished workout and the first screen: the light follows the time of day, and the way up shows how far they are in their plan. The first screen changes once it's released to everyone."),
         default="admins",
     ),
 )
@@ -171,6 +171,14 @@ def is_on(feature_id: str, user_id: str, repo: Repository | None = None) -> bool
 
         return roles.is_admin(user_id, r)
     return mode == "on"
+
+
+def on_for_everyone(feature_id: str, repo: Repository | None = None) -> bool:
+    """Whether someone with no account yet has the feature."""
+    f = get(feature_id)
+    if f is None:
+        raise KeyError(f"unknown feature {feature_id!r}")
+    return everyone_mode(f, switches(repo)) == "on"
 
 
 def for_user(user_id: str, repo: Repository | None = None) -> dict[str, bool]:

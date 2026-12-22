@@ -31,6 +31,8 @@ export type AuthConfig = {
   new_member?: boolean
   /** The server sends email (a "you're in" once someone waiting is let in). */
   emails?: boolean
+  /** The new look is out for everyone: the first screen, seen with no account, has it too. */
+  new_look?: boolean
 }
 
 export type SignInOption = { kind: 'apple' | 'google'; idp_id: string }
@@ -46,6 +48,7 @@ let onSignedOut: (() => void) | null = null
 let onSignedIn: (() => void) | null = null
 let options: SignInOption[] = []
 let emails = false
+let newLook = false
 let previewGuest = false
 
 function readCachedConfig(): AuthConfig | null {
@@ -70,12 +73,16 @@ async function loadConfig(): Promise<AuthConfig> {
   }
 }
 
+/** Before signing in there is no one to look a switch up for: is new_look on for everyone? */
+export const newLookForAll = (): boolean => newLook
+
 /** `guest`: a preview not "signed in" yet as its throwaway member (testMember.ts). */
 export type AuthState = { mode: 'token'; guest?: boolean } | { mode: 'oidc'; signedIn: boolean }
 
 /** Start auth: finish a sign-in redirect if this is one, then report the state. */
 export async function initAuth(): Promise<AuthState> {
   const cfg = await loadConfig()
+  newLook = !!cfg.new_look
   if (cfg.mode !== 'oidc' || !cfg.issuer || !cfg.client_id) {
     // A preview opens like the real app for someone new: setup first, and "signing in"
     // at the end starts its throwaway member (signIn below).

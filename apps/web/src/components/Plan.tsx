@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { revealSoon, useRevealOnOpen } from '../lib/reveal'
 import { adaptApply, adaptPreview, addEvent, deleteEvent, undoChange } from '../api'
+import { Peak, type Camp } from './Peak'
 import { Ridge } from './Ridge'
 import { SummitSheet, WeekMarkSheet } from './SummitSheet'
 import { NextPlan } from './NextPlan'
-import { planOver } from '../lib/climb'
+import { planOver, planProgress, toTheTop } from '../lib/climb'
+import { useFeatureState } from '../lib/features'
 import { useStore } from '../store'
 import type { Activity, AdaptPreview, PlannedEvent, Session } from '../types'
-import { addDays, afterWorkout, allSessions, allWeeks, currentWeek, findSession, focusLabel, fmtDay, isMobility, isOpen, isoDay, weekLabel, weekMonday, weekStart } from '../lib/plan'
+import { addDays, afterWorkout, allSessions, allWeeks, currentWeek, findSession, focusLabel, fmtDay, isMobility, isOpen, isoDay, planWeeks, weekLabel, weekMonday, weekStart } from '../lib/plan'
 import { EventRow, EventSheet, eventName, isDayRecord, eventWhen, takeAwayRequest } from './EventCards'
 import type { AwayRequest } from './EventCards'
 import { errMsg } from '../lib/sessionOps'
@@ -25,7 +27,8 @@ import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 
 export function Plan() {
-  const { plan, planLoaded, offline, replacePlan, toast, setTab, setCoachDraft, syncJob, startSync, integrations, watchWeek, setLive } = useStore()
+  const { plan, planLoaded, offline, replacePlan, toast, setTab, setCoachDraft, syncJob, startSync, integrations, watchWeek, live, setLive } = useStore()
+  const mountain = useFeatureState('new_look')
   const syncing = syncJob?.state === 'running'
   const today = isoDay()
   const cw = plan ? currentWeek(plan, today) : null
@@ -45,7 +48,6 @@ export function Plan() {
   const [menuFor, setMenuFor] = useState<Session | null>(null)
   const [detailFor, setDetailFor] = useState<Session | null>(null)
   const [planMenu, setPlanMenu] = useState(false)
-  // Undefined until known: the mountain is drawn once, in its real shape.
   const [summit, setSummit] = useState(false)
   const [weekMark, setWeekMark] = useState<number | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
@@ -154,23 +156,38 @@ export function Plan() {
     requestAnimationFrame(() => document.getElementById(`week-${n}`)?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }))
   }
 
-  return (
-    <div className="screen">
-      <header className="screen-head row">
-        <div className="grow">
-          <h1><Trans>Plan</Trans></h1>
-          <p className="sub">{plan.title} · {over ? plural(done, { one: '# workout done', other: '# workouts done' })
-            : <><span className="num">{done}/{sessions.filter((s) => s.status !== 'skipped').length}</span> <Trans>workouts</Trans></>}</p>
-          {blockWhy.length > 0 && <button className="why-link" onClick={() => setPlanWhy(true)}><Trans>Why this plan?</Trans></button>}
-        </div>
-        {!offline && (
-          <button className="icon-btn bordered" onClick={() => setPlanMenu(true)} aria-label={t`Plan actions`} disabled={!!busy}>
-            {busy ? <span className="spinner" /> : <Icon name="more" />}
-          </button>
-        )}
-      </header>
+  // The switch isn't known yet (first time on this device): neither look flashes first.
+  if (mountain === undefined) return <div className="screen" aria-busy="true"><header className="screen-head"><h1><Trans>Plan</Trans></h1></header></div>
 
-      <Ridge plan={plan} today={today} onWeek={goToWeek} onSummit={() => setSummit(true)} onWeekMark={setWeekMark} />
+  // Each week a camp on the way up, as high as its last workout; the last week's is the top.
+  const climb = planProgress(plan)
+  const climbDone = climb.done
+  const ownWeeks = planWeeks(plan)
+  const camps: Camp[] = ownWeeks.map(({ week, ordinal }, i) => {
+    const monday = weekMonday(week)
+    const near = monday && Math.abs(new Date(monday).getTime() - new Date(thisMonday).getTime()) < 8 * 86_400_000
+    const last = i === ownWeeks.length - 1
+    return {
+      at: climb.total ? climb.byWeek[i] / climb.total : 0,
+      // The flag's date is the day of the last workout.
+      name: !monday ? t`Week ${i + 1}` : near ? weekLabel(monday, today)
+        : fmtDay((last && toTheTop(plan).lastDay) || monday, { day: 'numeric', month: 'short' }),
+      passed: week.sessions.some((x) => x.status === 'done') && week.sessions.every((x) => !isOpen(x)),
+      now: cw?.ordinal === ordinal,
+      onOpen: () => (last ? setSummit(true) : setWeekMark(i)),
+    }
+  })
+
+  const why = blockWhy.length > 0 && <button className="why-link" onClick={() => setPlanWhy(true)}><Trans>Why this plan?</Trans></button>
+  const more = !offline && (
+    <button className="icon-btn bordered" onClick={() => setPlanMenu(true)} aria-label={t`Plan actions`} disabled={!!busy}>
+      {busy ? <span className="spinner" /> : <Icon name="more" />}
+    </button>
+  )
+
+  // Everything under the climb.
+  const rest = (
+    <>
       {over && <NextPlan plan={plan} />}
       {summit && <SummitSheet plan={plan} onClose={() => setSummit(false)} onWeek={goToWeek} />}
       {weekMark !== null && <WeekMarkSheet plan={plan} index={weekMark} onClose={() => setWeekMark(null)} onWeek={goToWeek} />}
@@ -213,7 +230,7 @@ export function Plan() {
 
       <ForecastCard planId={planId} version={plan.version} week={cw && !cw.extra ? cw.week.index : null} />
 
-      {weeks.map(({ week, ordinal }) => {
+      {weeks.map(({ week, ordinal, extra }) => {
         const isCur = cw?.ordinal === ordinal
         const monday = weekMonday(week)
         const wDone = week.sessions.filter((s) => s.status === 'done').length
@@ -226,6 +243,8 @@ export function Plan() {
                 {monday ? weekLabel(monday, today) : t`Week`}
                 {isCur && !over && monday !== thisMonday && <span className="pill accent"><Trans>Now</Trans></span>}
                 {week.is_deload && <span className="pill"><Trans>Lighter week</Trans></span>}
+                {/* Before the plan's own weeks: not one of the workouts counted at the top. */}
+                {mountain && extra && <span className="pill"><Trans>Before week 1</Trans></span>}
               </span>
               <span className="week-meta num"><Trans>{wDone}/{week.sessions.filter((x) => x.status !== 'skipped').length} done</Trans></span>
               <Icon name="down" className={`caret${isOpenW ? ' up' : ''}`} />
@@ -263,6 +282,41 @@ export function Plan() {
           </section>
         )
       })}
+    </>
+  )
+
+  return (
+    <div className="screen">
+      {mountain ? (
+        <>
+          <Peak
+            climbed={climb.total ? climb.done / climb.total : 0}
+            camps={camps}
+            label={over ? null : t`You are here`}
+            onFlag={() => setSummit(true)}
+            covered={!!live?.shown}
+            head={<><h1 className="eyebrow"><Trans>Plan</Trans></h1>{more}</>}
+          >
+            <h2 className="peak-title">{plan.title}</h2>
+            <div className="peak-line"><p>{over ? plural(done, { one: '# workout done', other: '# workouts done' }) : plural(climb.total, { one: `${climbDone} of # workout done`, other: `${climbDone} of # workouts done` })}</p>{why}</div>
+          </Peak>
+          <div className="peak-sheet">{rest}</div>
+        </>
+      ) : (
+        <>
+          <header className="screen-head row">
+            <div className="grow">
+              <h1><Trans>Plan</Trans></h1>
+              <p className="sub">{plan.title} · {over ? plural(done, { one: '# workout done', other: '# workouts done' })
+                : <><span className="num">{done}/{sessions.filter((s) => s.status !== 'skipped').length}</span> <Trans>workouts</Trans></>}</p>
+              {why}
+            </div>
+            {more}
+          </header>
+          <Ridge plan={plan} today={today} onWeek={goToWeek} onSummit={() => setSummit(true)} onWeekMark={setWeekMark} />
+          {rest}
+        </>
+      )}
 
       {planMenu && (
         <ActionSheet
@@ -386,7 +440,7 @@ function SessionRow({ s, from, events = [], today, expanded, onToggle, onLog, on
           <span className="dnum num">{fmtDay(s.date, { day: 'numeric' })}</span>
         </span>
         <span className="srow-body">
-          <span className="srow-title">{focusLabel(s.focus)}{s.ad_hoc && <span className="pill"><Trans>Extra</Trans></span>}{tag && <span className="pill changed" data-testid="changed-pill">{tag}</span>}</span>
+          <span className="srow-title">{focusLabel(s.focus)}{s.ad_hoc && <span className="pill"><Trans>Before week 1</Trans></span>}{tag && <span className="pill changed" data-testid="changed-pill">{tag}</span>}</span>
           <span className="srow-sub">{from
             ? viaLine(from)
             : stretch

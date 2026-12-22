@@ -50,13 +50,13 @@ test('a how-to shows the movement as a moving figure you can pause', async ({ pa
     await links.nth(i).click()
     const howTo = page.getByTestId('how-to')
     await expect(howTo.locator('ol li').first()).toBeVisible()
-    const figure = howTo.getByTestId('how-to-figure')
+    const figure = page.getByRole('dialog').getByTestId('how-to-figure')
     if (await figure.count()) {
       await expect(figure).toBeVisible()
-      const pause = howTo.getByRole('button', { name: 'Pause' })
+      const pause = figure.getByRole('button', { name: 'Pause' })
       if (await pause.count()) {
         await pause.click()
-        await expect(howTo.getByRole('button', { name: 'Play' })).toBeVisible()
+        await expect(figure.getByRole('button', { name: 'Play' })).toBeVisible()
       }
       return
     }

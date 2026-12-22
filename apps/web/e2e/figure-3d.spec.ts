@@ -44,6 +44,8 @@ test('the list shows stills, and a how-to turns under the finger', async ({ page
   await page.getByRole('button', { name: /details$/ }).first().click()
   const row = page.getByRole('dialog').getByRole('button', { name: /^How to do / }).filter({ has: page.locator('canvas') }).first()
   await drawn(row.locator('canvas'))
+  // Nothing lifted yet: the weights are first guesses.
+  await expect(page.locator('.wo-kg').first()).toHaveText(/^~\d+(\.\d+)? kg( each)?$/)
   await row.click()
 
   const figure = page.getByTestId('how-to-figure')

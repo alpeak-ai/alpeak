@@ -1930,6 +1930,7 @@ canvas.fig-thumb { display: block; width: 100%; height: 100%; }
 /* Beside the big picture the name needs the whole line: the time goes under it. */
 .sheet.look .wo-ex .wo-line { flex-direction: column; align-items: flex-start; gap: 2px; }
 .sheet.look .wo-cue { color: var(--muted); font-size: 0.875rem; }
+.sheet.look .wo-scheme .nowrap { white-space: normal; }
 .sheet.look .wo-rest { padding-left: 108px; }
 .wo-kg { flex: none; align-self: flex-start; padding-top: 14px; white-space: nowrap; color: var(--muted); font-size: 0.875rem; }
 .wo-kg b { font-family: var(--font-display); font-size: 1.3125rem; font-weight: 750; letter-spacing: -0.02em; color: var(--fg); }

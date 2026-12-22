@@ -37,10 +37,11 @@ test('taken: only on station work; do it later brings the next exercise up', asy
   await live.getByTestId('live-taken').click()
   await page.getByRole('dialog', { name: 'Equipment taken?' }).getByTestId('taken-later').click()
   await expect(live.getByRole('heading', { level: 1 })).not.toHaveText(list[i].display_name)
+  // By name: the moved exercise shifted the places.
   // Dumbbells and bodyweight work: no "Taken?" (a lighter or heavier pair is always free).
   const free = list.findIndex((p) => !p.needs_station)
   if (free >= 0) {
-    await live.getByRole('group', { name: 'Exercises' }).getByRole('button').nth(free).click()
+    await live.getByRole('group', { name: 'Exercises' }).getByRole('button', { name: list[free].display_name, exact: true }).click()
     await skipLighter(page)
     await expect(live.getByRole('heading', { level: 1 })).toHaveText(list[free].display_name)
     await expect(live.getByTestId('live-taken')).toHaveCount(0)

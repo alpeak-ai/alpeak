@@ -198,6 +198,8 @@ function done(s: LiveState, c: LiveCtx, at?: number, seconds?: number): LiveStat
 function tapDone(s: LiveState, c: LiveCtx): LiveState {
   if (!s.work) return done(s, c)
   if (c.now < s.work.start) return { ...s, work: null }
+  // Time already up (the phone's clock stopped while locked, the watch says so late): it's the whole set.
+  if (c.now >= s.work.until) return done(s, c, s.work.until)
   return done(s, c, undefined, Math.max(1, Math.round((c.now - s.work.start) / 1000)))
 }
 

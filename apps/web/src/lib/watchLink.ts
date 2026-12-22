@@ -184,7 +184,7 @@ export function useWatchLink(view: WatchView, title: string, run: <K extends Liv
     if (!Capacitor.isPluginAvailable('WatchLink')) return
     let live = true
     const st = { busy: false, dirty: false, seen: new Set<string>(), sentFigs: new Set<string>(), push: () => {} }
-    const send = (m: unknown) => WatchLink.send({ message: JSON.stringify(m) }).catch(() => {})
+    const send = (m: unknown) => WatchLink.send({ message: JSON.stringify(m) }).then(() => true, () => false)
     st.push = () => {
       if (st.busy) { st.dirty = true; return }
       st.busy = true
@@ -193,9 +193,14 @@ export function useWatchLink(view: WatchView, title: string, run: <K extends Liv
       const fig = ex && !st.sentFigs.has(ex) ? figs.current?.[ex] : undefined
       if (ex && fig) st.sentFigs.add(ex)
       st.dirty = !!fig
-      void send(fig && ex ? figureMessage(ex, fig) : latest.current).finally(() => {
-        st.busy = false
-        if (live && st.dirty) st.push()
+      void send(fig && ex ? figureMessage(ex, fig) : latest.current).then((ok) => {
+        if (!ok && ex && fig) st.sentFigs.delete(ex)
+        // A lost message is sent again (the latest state) after a moment, or the watch
+        // would stay on a screen the phone has left.
+        setTimeout(() => {
+          st.busy = false
+          if (live && (st.dirty || !ok)) st.push()
+        }, ok ? 0 : 2000)
       })
     }
     link.current = st
@@ -206,7 +211,8 @@ export function useWatchLink(view: WatchView, title: string, run: <K extends Liv
       if (m.k === 'hello') { st.sentFigs.clear(); void send(labels()); st.push(); return }
       if (m.k !== 'a' || !m.id || !m.a || st.seen.has(m.id) || !FROM_WATCH.has(m.a)) return
       st.seen.add(m.id)
-      if (MOVES.has(m.a) && m.v !== latest.current.v) return
+      // Pressed on a screen the phone has left: the watch gets where the phone is now.
+      if (MOVES.has(m.a) && m.v !== latest.current.v) { st.push(); return }
       ;(runRef.current as (k: LiveAction, ...a: unknown[]) => void)(m.a, ...(m.args ?? []))
     }).then((h) => { if (live) handle = h; else void h.remove() })
     void WatchLink.start({ title }).catch(() => {})

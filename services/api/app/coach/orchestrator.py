@@ -50,6 +50,7 @@ from app.coach import (
     pending_proposal,
     plan_brief,
     plan_service,
+    planner,
     quick_replies,
     red_flags,
     reply_guard,
@@ -1876,6 +1877,16 @@ def _plan_ready(plan: Plan, can_sync: bool, tailored: list[str] | tuple[str, ...
             "{goal_minutes} to {goal_minutes_high}. The cardio at the end of your workouts "
             "counts.", weekly_minutes=f.get("weekly_minutes"), goal_minutes=f.get("goal_minutes"),
             goal_minutes_high=f.get("goal_minutes_high"))
+    elif (walk := planner.walking_target(plan)) is not None:
+        start, goal = walk
+        text += "\n\n" + (
+            i18n._("Walking between workouts is part of it too: aim for about {start} minutes a "
+                   "week at a brisk pace to start, building toward {goal}. The cardio at the end "
+                   "of your workouts counts.", start=start, goal=goal)
+            if start < goal else
+            i18n._("Between workouts, keep moving: about {goal} minutes a week of brisk walking, "
+                   "or anything that gets you a little out of breath. What you already do "
+                   "counts.", goal=goal))
     if tailored:
         text += "\n\n" + i18n._("I also shaped it to what you asked for:") + "\n" + "\n".join(
             f"- {line}" for line in tailored)

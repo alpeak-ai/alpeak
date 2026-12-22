@@ -802,6 +802,10 @@ msgid "Your calendar shows you away from {start} to {end}. Will you train while 
 msgstr "Dal calendario risulta che sei fuori casa dal {start} al {end}. Ti allenerai lì?"
 
 #: app/coach/check_ins.py
+msgid "Two weeks in. How is the walking going between your workouts?"
+msgstr "Due settimane fatte. Come vanno le camminate tra un allenamento e l’altro?"
+
+#: app/coach/check_ins.py
 msgid "Two weeks in. Outside your workouts, how are the walking and eating going? That's where most of the weight loss happens."
 msgstr "Due settimane fatte. Fuori dagli allenamenti, come vanno camminate e alimentazione? È lì che si perde la maggior parte del peso."
 
@@ -2516,6 +2520,14 @@ msgstr "Mostrami il programma"
 #: app/coach/orchestrator.py
 msgid "Your plan is already built. You can change any of this any time."
 msgstr "Il tuo programma è già pronto. Puoi cambiare tutto quando vuoi."
+
+#: app/coach/orchestrator.py
+msgid "Walking between workouts is part of it too: aim for about {start} minutes a week at a brisk pace to start, building toward {goal}. The cardio at the end of your workouts counts."
+msgstr "Contano anche le camminate tra un allenamento e l’altro: comincia con circa {start} minuti a settimana a passo svelto, poi sali poco a poco fino a {goal}. Il cardio a fine allenamento è compreso."
+
+#: app/coach/orchestrator.py
+msgid "Between workouts, keep moving: about {goal} minutes a week of brisk walking, or anything that gets you a little out of breath. What you already do counts."
+msgstr "Tra un allenamento e l’altro continua a muoverti: circa {goal} minuti a settimana di camminata a passo svelto o di qualsiasi attività che ti faccia venire un po’ di fiatone. Quello che fai già conta."
 
 #: app/coach/orchestrator.py
 msgid "I also shaped it to what you asked for:"
@@ -5056,6 +5068,11 @@ msgstr "Gli allenamenti mantengono i muscoli mentre perdi grasso. Il grasso si p
 msgctxt "rulebook"
 msgid "Moving more is part of the plan, not only strength training: each workout ends with a few minutes of cardio. Across your week, aim for about {weekly_minutes} minutes of activity where you breathe harder but can still talk. Brisk walks count, so most of it can happen outside your workouts."
 msgstr "Muoversi di più fa parte del programma, non solo i pesi: ogni allenamento finisce con qualche minuto di cardio. Nell’arco della settimana, punta a circa {weekly_minutes} minuti di attività in cui respiri più forte ma riesci ancora a parlare. Le camminate veloci contano, quindi la maggior parte può avvenire fuori dagli allenamenti."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "Moving more is part of the plan, not only strength training: each workout ends with a few minutes of cardio, and brisk walking between workouts does the rest. Aim for about {start_minutes} minutes a week to start, building toward {weekly_minutes}: breathing harder, but you can still talk. The cardio in your workouts counts."
+msgstr "Muoverti di più fa parte del programma, non solo la forza: ogni allenamento finisce con qualche minuto di cardio, e le camminate a passo svelto tra un allenamento e l’altro fanno il resto. Comincia con circa {start_minutes} minuti a settimana, poi sali poco a poco fino a {weekly_minutes}: respiri più forte, ma riesci ancora a parlare. Il cardio degli allenamenti è compreso."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"

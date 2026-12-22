@@ -2654,15 +2654,8 @@
       "basis": "evidence",
       "status": "active",
       "then": {
-        "start_minutes": {
-          "inactive": 60,
-          "light": 100,
-          "active": 150
-        },
-        "default_start_minutes": 100,
         "goal_minutes": 150,
-        "goal_minutes_high": 200,
-        "check_in_after_week": 2
+        "goal_minutes_high": 200
       },
       "range": {
         "goal_minutes": [
@@ -2675,7 +2668,7 @@
         ]
       },
       "why": "The workouts keep your muscle while the fat comes off. The fat itself comes off mostly from eating a little less and moving more every day: aim for about {weekly_minutes} minutes a week of brisk walking or anything that gets you a little out of breath, building toward {goal_minutes} to {goal_minutes_high}. The cardio at the end of your workouts counts.",
-      "note": "EASO 2021: exercise training on its own brings on average no more than 2-3 kg of weight loss; 150-200 min a week of at least moderate aerobic exercise helps weight and fat loss, and resistance training limits the muscle lost (obesity_exercise_training, aerobic_weekly_minutes). So a fat-loss plan says so once, in plain words, when it is built (the plan-ready message and its Why?), sets a weekly walking target from how much the athlete moves now (convention: inactive people start lower and build up, as the WHO advises starting small), and asks how it's going after week check_in_after_week (check_ins 'moving'). The coach gives one small step at a time, never calorie targets or a diet; eating that feels out of control goes to a doctor or dietitian.",
+      "note": "EASO 2021: exercise training on its own brings on average no more than 2-3 kg of weight loss; 150-200 min a week of at least moderate aerobic exercise helps weight and fat loss, and resistance training limits the muscle lost (obesity_exercise_training, aerobic_weekly_minutes). So a fat-loss plan says so once, in plain words, when it is built (the plan-ready message and its Why?), sets a weekly walking target from how much the athlete moves now, and asks how it's going (start_minutes and check_in_after_week of cardio.weekly_minutes.v1, shared with the other goals that get a walking target). The coach gives one small step at a time, never calorie targets or a diet; eating that feels out of control goes to a doctor or dietitian.",
       "claims": [
         "obesity_exercise_training",
         "aerobic_weekly_minutes"
@@ -2695,6 +2688,17 @@
       "when": {},
       "then": {
         "weekly_minutes": 150,
+        "start_minutes": {
+          "inactive": 60,
+          "light": 100,
+          "active": 150
+        },
+        "default_start_minutes": 100,
+        "check_in_after_week": 2,
+        "walking_target_goals": [
+          "health",
+          "fitness"
+        ],
         "finisher_minutes": 10,
         "short_finisher_minutes": 5,
         "short_below_minutes": 45,
@@ -2732,10 +2736,11 @@
       },
       "why": {
         "block": "Moving more is part of the plan, not only strength training: each workout ends with a few minutes of cardio. Across your week, aim for about {weekly_minutes} minutes of activity where you breathe harder but can still talk. Brisk walks count, so most of it can happen outside your workouts.",
+        "block_walk": "Moving more is part of the plan, not only strength training: each workout ends with a few minutes of cardio, and brisk walking between workouts does the rest. Aim for about {start_minutes} minutes a week to start, building toward {weekly_minutes}: breathing harder, but you can still talk. The cardio in your workouts counts.",
         "block_own": "Moving more is part of the plan, not only strength training: each workout ends with a few minutes of cardio. Across your week, aim for about {weekly_minutes} minutes of activity where you breathe harder but can still talk. What you already do counts toward it: {activities}.",
         "exercise": "{minutes} minutes of easy cardio: breathing harder, but you can still talk. It adds to the {weekly_minutes} minutes a week of moving that matter most for health and weight loss."
       },
-      "note": "WHO 2020: 150-300 min a week of moderate activity for adults, after birth too; EASO 2021: 150-200 min for weight and fat loss. Most of it is walking outside the workouts; the in-workout minutes are a start, kept short in a short session so the strength work still fits. Except for fat loss (full_finisher_goals): moving more counts most for that goal, and its paired sets (time.paired_sets.v1) free the minutes, so the finisher keeps its full length in a short workout. Low-impact machines come first (bike, elliptical) for every body; at home, a brisk walk or marching on the spot. Goals that are only muscle or strength get none added (the athlete can still ask).",
+      "note": "WHO 2020: 150-300 min a week of moderate activity for adults, after birth too; EASO 2021: 150-200 min for weight and fat loss. Most of it is walking outside the workouts; the in-workout minutes are a start, kept short in a short session so the strength work still fits. Except for fat loss (full_finisher_goals): moving more counts most for that goal, and its paired sets (time.paired_sets.v1) free the minutes, so the finisher keeps its full length in a short workout. Low-impact machines come first (bike, elliptical) for every body; at home, a brisk walk or marching on the spot. Goals that are only muscle or strength get none added (the athlete can still ask). For walking_target_goals the plan also sets a weekly walking target when it is built (the plan-ready message and its Why?), from how much the athlete moves now (start_minutes; convention: inactive people start lower and build up, as the WHO advises starting small), and asks how the walking is going after week check_in_after_week (check_ins 'moving'). Someone already active, or with a sport of their own, starts at the full amount and isn't asked. Fat loss says the same with eating beside it (goal.fat_loss_outside.v1). Someone who trains seated gets no walking target.",
       "claims": [
         "aerobic_weekly_minutes"
       ],

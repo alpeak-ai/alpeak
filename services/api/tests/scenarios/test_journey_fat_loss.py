@@ -325,6 +325,47 @@ def test_a_fat_loss_plan_says_what_happens_outside_the_workouts(scenario, activi
     assert f"about {start} minutes a week" in msg
 
 
+@pytest.mark.parametrize("goal", ["feel healthier and stay independent", "general fitness"])
+@pytest.mark.parametrize("activity,start", [("inactive", 60), ("light", 100), (None, 100)])
+def test_health_and_fitness_plans_set_a_walking_target_to_build_up_to(
+        scenario, goal, activity, start):
+    from app.coach.orchestrator import plan_ready_message
+    from app.models.body import ActivityLevel
+
+    s: Scenario = scenario("new_to_training_fat_loss")
+    s.declare_intake(goals=[goal],
+                     activity_level=ActivityLevel(activity) if activity else None)
+    plan = s.build_plan()
+    why = next(w for w in plan["blocks"][0]["why"] if w["rule"] == "cardio.weekly_minutes.v1")
+    assert f"about {start} minutes a week to start, building toward 150" in why["text"]
+    msg = plan_ready_message(s.container.repo.get_plan(plan["id"]), can_sync=False)
+    assert f"about {start} minutes a week" in msg and "building toward 150" in msg
+    assert "eating" not in msg and "fat" not in msg
+
+
+def test_someone_already_active_keeps_moving_rather_than_building_up(scenario):
+    from app.coach.orchestrator import plan_ready_message
+    from app.models.body import ActivityLevel
+
+    s: Scenario = scenario("new_to_training_fat_loss")
+    s.declare_intake(goals=["general fitness"], activity_level=ActivityLevel.active)
+    plan = s.build_plan()
+    msg = plan_ready_message(s.container.repo.get_plan(plan["id"]), can_sync=False)
+    assert "about 150 minutes a week" in msg and "What you already do counts" in msg
+    assert "to start" not in msg
+
+
+@pytest.mark.parametrize("own,seated", [(("Running twice a week",), False), ((), True)])
+def test_walking_target_fits_who_they_are(own, seated):
+    """A sport of their own counts from the start; someone who trains seated isn't told to walk."""
+    from app.coach.planner import _Constraints, moving_why
+
+    why = moving_why("general fitness",
+                     _Constraints(activity="inactive", own_activity=own, seated=seated))
+    assert why.facts.get("start_minutes") == (150 if own else None)
+    assert "to start" not in why.text
+
+
 def test_other_goals_get_no_walking_target(scenario):
     from app.coach.orchestrator import plan_ready_message
 
@@ -333,6 +374,7 @@ def test_other_goals_get_no_walking_target(scenario):
     assert not any(w["rule"] == "goal.fat_loss_outside.v1" for w in plan["blocks"][0]["why"])
     assert "eating a little less" not in plan_ready_message(
         s.container.repo.get_plan(plan["id"]), can_sync=False)
+    assert not any(w["facts"].get("start_minutes") for w in plan["blocks"][0]["why"])
 
 
 def test_upper_and_lower_days_pair_lifts_for_different_muscles(scenario):

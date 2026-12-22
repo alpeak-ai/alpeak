@@ -304,7 +304,6 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
   const [odd, setOdd] = useState<string | null>(null)
   /** Numbers the athlete said were right ("pid kg reps"): never asked about again. */
   const [sure, setSure] = useState<string[]>([])
-  const newLook = useFeature('new_look')
   const [figures, setFigures] = useState<Record<string, Movement> | null>(null)
   /** A watch follows the workout, and can run it alone: its presses come back here. */
   const watch = useMemo(() => watchView(live, ctx.current, planned.id, weightStep), [live, list, asks]) // eslint-disable-line react-hooks/exhaustive-deps

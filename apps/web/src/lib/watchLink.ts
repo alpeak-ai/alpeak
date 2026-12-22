@@ -7,7 +7,7 @@ import type { ExerciseHowTo, Prescription, SkipReason } from '../types'
 import { fmtWork, isTimed } from './plan'
 import { SKIP_REASONS, skipReasonLabel } from './skips'
 import { loopLength, poseAt, solve, type Joint, type Movement, type Part } from '../figure/skeleton'
-import { apply, closed, lighterNow, num, position, type ArgsOf, type LiveAction, type LiveCtx, type LiveState } from './liveWorkout'
+import { apply, closed, lighterNow, num, position, repsText, type ArgsOf, type LiveAction, type LiveCtx, type LiveState, type SetRow } from './liveWorkout'
 
 /** A watch that shows the live workout and sends its button presses back, so the workout can
  *  be followed and moved on from the wrist with the phone in a bag. Brand-neutral: the store
@@ -132,8 +132,8 @@ export function watchView(s: LiveState, c: Omit<LiveCtx, 'now'>, v: number, weig
   const rows = s.sets[p.id] ?? []
   const kg = num(row.kg)
   const timed = isTimed(p)
-  const what = (r: { kg: string; reps: string }) => timed ? fmtWork(num(r.reps) ?? 0)
-    : r.kg ? t`${formatNumber(num(r.kg) ?? 0)} kg × ${r.reps}` : t`${r.reps} reps`
+  const what = (r: SetRow) => timed ? fmtWork(num(r.reps) ?? 0)
+    : r.kg ? t`${formatNumber(num(r.kg) ?? 0)} kg × ${repsText(r)}` : t`${repsText(r)} reps`
   if (s.easy) return { ...base, scr: 'easy', name: t`Easy to finish`, end: s.easy.until, tot: s.easy.total, small: t`${p.display_name}, at an easy pace` }
   const light = lighterNow(s, { ...c, now: 0 })
   if (s.rest) {
@@ -166,8 +166,8 @@ export function watchView(s: LiveState, c: Omit<LiveCtx, 'now'>, v: number, weig
   return {
     ...base, ...how, scr: timed && s.work ? 'work' : 'set', name: p.display_name, ex: p.exercise_id,
     line: t`Set ${cur.set + 1} of ${rows.length}`,
-    big: timed ? fmtWork(num(row.reps) ?? 0) : kg != null && row.kg !== '' ? `${formatNumber(kg)} kg` : t`${row.reps} reps`,
-    small: !timed && row.kg !== '' ? t`${row.reps} reps` : undefined,
+    big: timed ? fmtWork(num(row.reps) ?? 0) : kg != null && row.kg !== '' ? `${formatNumber(kg)} kg` : t`${repsText(row)} reps`,
+    small: !timed && row.kg !== '' ? t`${repsText(row)} reps` : undefined,
     kg: !timed && kg != null ? kg : undefined, step: !timed && kg != null ? weightStepOf(p, kg) : undefined,
     end: s.work?.until, go: s.work?.start, tot: timed ? num(row.reps) ?? undefined : undefined,
     ask: why,

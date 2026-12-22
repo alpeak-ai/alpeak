@@ -33,7 +33,7 @@ import { useWakeLock } from '../lib/wakeLock'
 import { go as goCue, setDone, stop as stopCue, tick, unlockSound, workoutSaved } from '../lib/cue'
 import { SoundsRow } from './SoundsRow'
 import { screenKey, useWatchLink, watchViewAhead } from '../lib/watchLink'
-import { LEFT, apply, closed, firstSets, num, stepsOf, type Feel, type Fit, type ArgsOf, type LiveAction, type LiveCtx, type LiveState, type SetRow, type Step, type Work } from '../lib/liveWorkout'
+import { LEFT, apply, closed, firstSets, num, repsText, stepsOf, type Feel, type Fit, type ArgsOf, type LiveAction, type LiveCtx, type LiveState, type SetRow, type Step, type Work } from '../lib/liveWorkout'
 
 interface Saved {
   sessionId: string
@@ -74,9 +74,9 @@ interface Saved {
 const LONG_SECONDS = 120
 
 /** A set in words: "14 kg × 12", "12 reps", or a time for a timed set. */
-function setWords(r: { kg: string; reps: string }, timed: boolean): string {
+function setWords(r: Pick<SetRow, 'kg' | 'reps' | 'range'>, timed: boolean): string {
   if (timed) return fmtWork(num(r.reps) ?? 0)
-  return r.kg ? t`${formatNumber(num(r.kg) ?? 0)} kg × ${r.reps}` : t`${r.reps} reps`
+  return r.kg ? t`${formatNumber(num(r.kg) ?? 0)} kg × ${repsText(r)}` : t`${repsText(r)} reps`
 }
 
 // Also read by src/liveUpdate.ts: the app never switches to a new release mid-workout.
@@ -594,7 +594,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
             const state = rs.every(closed) ? (nDone ? 'done' : 'skipped') : now_ ? 'now' : nDone || nSkipped ? 'part' : 'todo'
             const first = rs[0]
             const plan_ = isTimed(x) ? t`${rs.length} × ${first?.reps ?? '—'} s`
-              : first?.kg ? t`${rs.length} × ${first.reps} · ${formatNumber(num(first.kg) ?? 0)} kg` : t`${rs.length} × ${first?.reps ?? '—'}`
+              : first?.kg ? t`${rs.length} × ${repsText(first)} · ${formatNumber(num(first.kg) ?? 0)} kg` : t`${rs.length} × ${first ? repsText(first) : '—'}`
             const total = rs.length
             return (
               <li key={x.id} className={state}>
@@ -1089,7 +1089,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
               <label htmlFor="live-reps">{timed ? t`seconds` : t`reps`}</label>
               <div>
                 <button onClick={() => bump('reps', timed ? -5 : -1)} aria-label={timed ? t`Fewer seconds` : t`Fewer reps`}>−</button>
-                <input id="live-reps" inputMode="numeric" value={row.reps} placeholder="—" onChange={(e) => edit('reps', e.target.value)} />
+                <input id="live-reps" inputMode="numeric" value={row.range ? '' : row.reps} placeholder={row.range ?? '—'} className={row.range ? 'range' : undefined} onChange={(e) => edit('reps', e.target.value)} />
                 <button onClick={() => bump('reps', timed ? 5 : 1)} aria-label={timed ? t`More seconds` : t`More reps`}>+</button>
               </div>
             </div>

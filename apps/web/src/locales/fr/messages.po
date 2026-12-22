@@ -129,13 +129,13 @@ msgid "{0} · {1} · no training"
 msgstr "{0} · {1} · pas d’entraînement"
 
 #. placeholder {0}: rs.length
-#. placeholder {1}: first?.reps ?? '—'
+#. placeholder {1}: first ? repsText(first) : '—'
 #: src/components/LiveWorkout.tsx
 msgid "{0} × {1}"
 msgstr "{0} × {1}"
 
 #. placeholder {0}: rs.length
-#. placeholder {1}: first.reps
+#. placeholder {1}: repsText(first)
 #. placeholder {2}: formatNumber(num(first.kg) ?? 0)
 #: src/components/LiveWorkout.tsx
 msgid "{0} × {1} · {2} kg"
@@ -183,7 +183,7 @@ msgstr "{0} kg"
 #. placeholder {0}: formatNumber(num(r.kg) ?? 0)
 #. placeholder {1}: light.reps
 #. placeholder {1}: lighterNow.reps
-#. placeholder {1}: r.reps
+#. placeholder {1}: repsText(r)
 #: src/components/LiveWorkout.tsx
 #: src/lib/watchLink.ts
 msgid "{0} kg × {1}"
@@ -241,7 +241,7 @@ msgstr "{0} sur 5"
 
 #. placeholder {0}: info.reps
 #. placeholder {0}: l.display_name
-#. placeholder {0}: r.reps
+#. placeholder {0}: repsText(r)
 #: src/components/KnownWeights.tsx
 #: src/components/LiveWorkout.tsx
 #: src/components/ProfileCards.tsx

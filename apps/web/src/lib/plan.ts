@@ -180,13 +180,17 @@ export function fmtWork(seconds: number): string {
   return fmtRest(s)
 }
 
+/** The reps asked for: "6–12", or "10" when there is only one number. */
+export const repRange = (p: Prescription): string =>
+  p.rep_high && p.rep_high !== p.rep_low ? `${p.rep_low}–${p.rep_high}` : `${p.rep_low}`
+
 export function scheme(p: Prescription): string {
   // Spelled out, the way fitness apps say it: "3 sets · 6–12 reps", "3 sets · 30 s each side".
   const sets = plural(p.sets, { one: '# set', other: '# sets' })
   const side = p.per_side ? ' ' + t`each side` : ''
   if (p.work_seconds != null) return `${sets} · ${fmtWork(p.work_seconds)}${side}`
   if (!p.rep_low) return `${sets} · ${t`hold`}${side}`
-  const range = p.rep_high && p.rep_high !== p.rep_low ? `${p.rep_low}–${p.rep_high}` : `${p.rep_low}`
+  const range = repRange(p)
   return `${sets} · ${range === '1' ? t`1 rep` : t`${range} reps`}${side}`
 }
 

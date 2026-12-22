@@ -6,7 +6,7 @@ import { API_URL } from './env'
 import type { Locator } from '@playwright/test'
 import { expect, onboard, tab, test, type Page, skipLighter, startWorkout } from './fixtures'
 
-type Rx = { display_name: string; rep_low?: number | null; sets?: number; guess_kg?: number | null; start_kg?: number | null; work_seconds?: number | null; load_per?: string | null; superset_group?: string | null }
+type Rx = { display_name: string; rep_low?: number | null; rep_high?: number | null; sets?: number; guess_kg?: number | null; start_kg?: number | null; work_seconds?: number | null; load_per?: string | null; superset_group?: string | null }
 type PlanShape = { blocks: { weeks: { sessions: { date: string; prescriptions: Rx[] }[] }[] }[] }
 const sessionsOf = (plan: PlanShape) =>
   plan.blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions)).sort((a, b) => a.date.localeCompare(b.date))
@@ -53,8 +53,8 @@ test('a workout runs one set at a time: Done, rest with what is next, how it fel
   // Leaving tucks the workout away (a chevron down), never an X next to Finish.
   await expect(live.getByRole('button', { name: 'Close' }).locator('path')).toHaveAttribute('d', 'M6 9l6 6 6-6')
 
-  // Reps are filled in from the plan, so a set is one tap.
-  await expect(repsBox(live)).not.toHaveValue('')
+  // The reps asked for are in the box, so a set is one tap.
+  await expect(repsBox(live)).toHaveAttribute('placeholder', /^\d+–\d+$/)
   const howTo = page.waitForResponse((r) => /\/exercises\/[^/?]+$/.test(new URL(r.url()).pathname))
   await live.getByRole('button', { name: 'Done', exact: true }).click()
 
@@ -672,7 +672,9 @@ test('the weight filled in is the one the coach says to start with, not last tim
   await skipLighter(page)
   await expect(live.getByRole('heading', { level: 1 })).toHaveText(rx.display_name)
   await expect(live.getByRole('textbox', { name: /^kg/ })).toHaveValue(String(rx.start_kg))
-  // More than last time: the reps start at the bottom of the range.
+  // The reps show as the range asked for. More than last time: Done alone logs its bottom.
   expect(rx.start_kg).toBeGreaterThan(LAST)
-  await expect(live.getByRole('textbox', { name: /reps/ })).toHaveValue(String(rx.rep_low))
+  await expect(repsBox(live)).toHaveAttribute('placeholder', `${rx.rep_low}–${rx.rep_high}`)
+  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await expect(page.getByTestId('live-saved')).toContainText(`${rx.start_kg} kg × ${rx.rep_low}`)
 })

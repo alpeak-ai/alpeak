@@ -2522,8 +2522,8 @@ msgid "Your plan is already built. You can change any of this any time."
 msgstr "Dein Training steht schon. Du kannst all das jederzeit ändern."
 
 #: app/coach/orchestrator.py
-msgid "Walking between workouts is part of it too: aim for about {start} minutes a week at a brisk pace to start, building toward {goal}. The cardio at the end of your workouts counts."
-msgstr "Auch Gehen zwischen den Workouts gehört dazu: Fang mit etwa {start} Minuten zügigem Gehen pro Woche an und steigere dich nach und nach auf {goal}. Das Cardio am Ende deiner Workouts zählt mit."
+msgid "On the other days, walk: about {start} minutes a week to start, like 20 minutes on {days} days, fast enough to breathe harder but still talk. Add a few minutes each week until you reach {goal}."
+msgstr "An den anderen Tagen heißt es gehen: zum Start etwa {start} Minuten pro Woche, zum Beispiel 20 Minuten an {days} Tagen, so zügig, dass du schneller atmest, aber noch reden kannst. Leg jede Woche ein paar Minuten drauf, bis du bei {goal} bist."
 
 #: app/coach/orchestrator.py
 msgid "Between workouts, keep moving: about {goal} minutes a week of brisk walking, or anything that gets you a little out of breath. What you already do counts."
@@ -5071,8 +5071,8 @@ msgstr "Mehr Bewegung gehört zum Training, nicht nur Gewichte: Jedes Workout en
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "Moving more is part of the plan, not only strength training: each workout ends with a few minutes of cardio, and brisk walking between workouts does the rest. Aim for about {start_minutes} minutes a week to start, building toward {weekly_minutes}: breathing harder, but you can still talk. The cardio in your workouts counts."
-msgstr "Mehr Bewegung gehört zu deinem Training, nicht nur Krafttraining: Jedes Workout endet mit ein paar Minuten Cardio, den Rest macht zügiges Gehen zwischen den Workouts. Fang mit etwa {start_minutes} Minuten pro Woche an und steigere dich nach und nach auf {weekly_minutes}: Du atmest schneller, kannst aber noch reden. Das Cardio in deinen Workouts zählt mit."
+msgid "Moving more is part of the plan, not only strength training: each workout ends with a few minutes of cardio, and brisk walking on the other days does the rest. Start with about {start_minutes} minutes of walking a week and add a few each week until you reach {weekly_minutes}: breathing harder, but you can still talk."
+msgstr "Mehr Bewegung gehört zu deinem Training, nicht nur Krafttraining: Jedes Workout endet mit ein paar Minuten Cardio, den Rest macht zügiges Gehen an den anderen Tagen. Fang mit etwa {start_minutes} Minuten Gehen pro Woche an und leg jede Woche ein paar drauf, bis du bei {weekly_minutes} bist: Du atmest schneller, kannst aber noch reden."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"

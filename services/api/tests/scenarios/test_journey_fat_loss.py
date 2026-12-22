@@ -337,9 +337,9 @@ def test_health_and_fitness_plans_set_a_walking_target_to_build_up_to(
                      activity_level=ActivityLevel(activity) if activity else None)
     plan = s.build_plan()
     why = next(w for w in plan["blocks"][0]["why"] if w["rule"] == "cardio.weekly_minutes.v1")
-    assert f"about {start} minutes a week to start, building toward 150" in why["text"]
+    assert f"about {start} minutes of walking a week" in why["text"] and "150" in why["text"]
     msg = plan_ready_message(s.container.repo.get_plan(plan["id"]), can_sync=False)
-    assert f"about {start} minutes a week" in msg and "building toward 150" in msg
+    assert f"about {start} minutes a week" in msg and "until you reach 150" in msg
     assert "eating" not in msg and "fat" not in msg
 
 
@@ -363,7 +363,7 @@ def test_walking_target_fits_who_they_are(own, seated):
     why = moving_why("general fitness",
                      _Constraints(activity="inactive", own_activity=own, seated=seated))
     assert why.facts.get("start_minutes") == (150 if own else None)
-    assert "to start" not in why.text
+    assert "of walking a week" not in why.text
 
 
 def test_other_goals_get_no_walking_target(scenario):

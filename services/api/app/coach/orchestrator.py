@@ -1880,9 +1880,10 @@ def _plan_ready(plan: Plan, can_sync: bool, tailored: list[str] | tuple[str, ...
     elif (walk := planner.walking_target(plan)) is not None:
         start, goal = walk
         text += "\n\n" + (
-            i18n._("Walking between workouts is part of it too: aim for about {start} minutes a "
-                   "week at a brisk pace to start, building toward {goal}. The cardio at the end "
-                   "of your workouts counts.", start=start, goal=goal)
+            i18n._("On the other days, walk: about {start} minutes a week to start, like 20 "
+                   "minutes on {days} days, fast enough to breathe harder but still talk. Add a "
+                   "few minutes each week until you reach {goal}.",
+                   start=start, days=round(start / 20), goal=goal)
             if start < goal else
             i18n._("Between workouts, keep moving: about {goal} minutes a week of brisk walking, "
                    "or anything that gets you a little out of breath. What you already do "

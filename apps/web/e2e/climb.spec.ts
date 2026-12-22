@@ -51,9 +51,34 @@ test('the last workout of the programme is celebrated, and the flag says so afte
   await expect(moment).toContainText(`${days.length} workouts, from the first to the last`)
   await expect(moment).toContainText('Your next climb starts higher')
   await summary.getByRole('button', { name: 'Save workout' }).click()
+  // Today and Plan both say what comes next, and the lighter week is behind them.
+  const next = page.getByTestId('next-plan')
+  await expect(next).toContainText('Your coach has the next one ready tomorrow')
+  await expect(page.getByText('fresher by next week')).toHaveCount(0)
   await tab(page, 'Plan').click()
+  await expect(next).toContainText('Your coach has the next one ready tomorrow')
+  // They stand at the flag.
+  const you = await page.locator('.ridge-you').boundingBox()
+  const flag = await page.getByTestId('ridge-flag').boundingBox()
+  expect(Math.abs(you!.x + you!.width / 2 - (flag!.x + flag!.width / 2))).toBeLessThan(8)
   await page.getByTestId('ridge-flag').click()
   await expect(page.getByTestId('summit-sheet')).toContainText('You made it to the top!')
+})
+
+test('a plan that ended with workouts missed offers the next one in one tap', async ({ page }) => {
+  await onboard(page)
+  const plans = (await (await page.request.get(`${API_URL}/plans`)).json()) as PlanShape[]
+  const last = planWeeks(plans[plans.length - 1]).flatMap((w) => w.sessions).map((s) => s.date).sort().pop()!
+  await page.clock.install({ time: new Date(new Date(`${last}T09:00:00+01:00`).getTime() + 5 * 86_400_000) })
+  await page.clock.resume()
+  await page.reload()
+  await tab(page, 'Today').click()
+  const next = page.getByTestId('next-plan')
+  await expect(next).toContainText('Your plan has ended')
+  await next.getByRole('button', { name: 'Build my next plan' }).click()
+  await expect(tab(page, 'Coach')).toHaveAttribute('aria-current', 'page')
+  // No model here, so the words wait in the box (the coach sends them at once when it's up).
+  await expect(page.getByRole('textbox').last()).toHaveValue('Build my next plan')
 })
 
 test('each week has a marker on the climb that shows how that week went', async ({ page }) => {

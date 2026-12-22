@@ -1768,6 +1768,8 @@ h1, h2, h3 { text-wrap: balance; }
 .climb-moment.top .climb-moment-peak .land { opacity: .8; }
 .climb-moment-peak .snow { fill: #fff; }
 .climb-moment-peak .flag { fill: var(--accent-strong, var(--accent)); stroke: var(--accent-strong, var(--accent)); stroke-width: 1.5; stroke-linejoin: round; }
+.climb-moment .btn { margin-top: 14px; }
+.climb-moment .muted { margin-top: 10px; color: var(--muted); }
 .climb-moment.top { padding: 20px 16px; }
 .climb-moment.top h2 { font-size: 1.6rem; }
 @keyframes climb-moment { from { opacity: 0; transform: translateY(8px) scale(.98); } }

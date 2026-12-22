@@ -98,14 +98,26 @@ def _end_trial(uid: str) -> None:
     repo.save_membership(m.model_copy(update={"trial_ends_at": clock.now() - timedelta(days=1)}))
 
 
+def test_no_next_plan_is_promised_while_training_is_on_hold(selling, issuer):
+    from app.container import get_container
+
+    uid, h = _member(selling, issuer, "ada")
+    repo = get_container().repo
+    user = repo.get_user_model(uid)
+    repo.save_user_model(user.model_copy(update={"safety_flags": {"medical": clock.today().isoformat()}}))
+    assert selling.get("/me/plan", headers=h).json()["next_plan"] is False
+
+
 def test_on_free_membership_routes_answer_402_and_free_ones_work(selling, issuer):
     uid, h = _member(selling, issuer, "gus")
     plan = selling.get("/me/plan", headers=h).json()
     assert "adapting" in plan["entitlements"]  # on the trial: everything
+    assert plan["next_plan"] is True
     _end_trial(uid)
     plan = selling.get("/me/plan", headers=h).json()
     assert plan["tier"] == "free"
     assert set(plan["entitlements"]) == {e.value for e in Entitlement if PLAN[e] is Plan.free}
+    assert plan["next_plan"] is False  # Today and Plan don't promise one
     r = selling.post("/plans/p/adapt/preview", json={}, headers=h)
     assert r.status_code == 402 and r.json()["detail"]["reason"] == "membership_needed"
     r = selling.post("/onboarding/restart", headers=h)

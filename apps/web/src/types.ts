@@ -1080,6 +1080,9 @@ export interface Membership {
   offer?: { amount_off_minor: number; months: number; join_by: string } | null
   /** What the website membership was bought with is a test payment, not real money. */
   test_purchase?: boolean
+  /** The coach builds their next plan when this one ends. False on Free, and while their
+   *  training is on hold. Older servers don't send it. */
+  next_plan?: boolean
   /** Manage membership can open the payment provider's page for the website subscription. */
   can_manage?: boolean
 }

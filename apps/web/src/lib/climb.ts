@@ -33,6 +33,11 @@ export function toTheTop(plan: Plan): { left: number; reached: boolean; lastDay:
   return { left, reached: all.length > 0 && left === 0, lastDay }
 }
 
+/** Nothing left to train in this plan: no workout still to do today or later. */
+export function planOver(plan: Plan, today: string): boolean {
+  return !allSessions(plan).some((s) => open(s) && s.date >= today)
+}
+
 /** Workouts done so far in this plan. */
 export function workoutsDone(plan: Plan): number {
   return allSessions(plan).filter(done).length

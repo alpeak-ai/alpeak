@@ -6,6 +6,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
 import { deleteEvent, getHistoryNote, redoChange, setSessionStatus, getSyncedSleep, markHistoryNoteSeen, saveReadiness, undoChange } from '../api'
 import { trialNudge } from '../lib/membership'
+import { planOver } from '../lib/climb'
+import { NextPlan } from './NextPlan'
 import { useMembership } from './Membership'
 import { syncQueue } from '../offlineQueue'
 import { Browser } from '@capacitor/browser'
@@ -114,6 +116,7 @@ export function Today() {
   const ts = todaySession(plan, today)
   const next = nextSession(plan, today)
   const pickUp = missedToPickUp(plan, today)
+  const over = planOver(plan, today)
 
   // Imported workouts the plan didn't count as one of its own: a mark on their day.
   const outside = activities.filter((a) => !a.session_id || !sessions.some((s) => s.id === a.session_id))
@@ -160,7 +163,7 @@ export function Today() {
       <header className="screen-head">
         <p className="eyebrow">{dateLine}</p>
         <h1><Trans>Today</Trans></h1>
-        {cw?.week.is_deload && <p className="sub"><Trans>Lighter week: fewer sets, fresher by next week.</Trans></p>}
+        {cw?.week.is_deload && !over && <p className="sub"><Trans>Lighter week: fewer sets, fresher by next week.</Trans></p>}
       </header>
 
       <Attention />
@@ -169,6 +172,7 @@ export function Today() {
 
       {/* Sick: getting better comes first, in place of the workout (app/coach/life_stretch.py). */}
       {sickNow ? <LifeCard /> : upNext}
+      {over && !sickNow && <NextPlan plan={plan} />}
       {!sickNow && <LifeCard />}
 
       <HistoryNote />
@@ -285,15 +289,7 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, count
     if (eased) card.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
   }, [eased])
   const s = today && today.status !== 'skipped' ? today : pickUp ?? next
-  if (!s) {
-    return (
-      <section className="card upnext rest">
-        <p className="hero-label"><Trans>Up next</Trans></p>
-        <h2 className="upnext-title"><Trans>Nothing scheduled</Trans></h2>
-        <p className="muted"><Trans>Ask your coach for your next plan.</Trans></p>
-      </section>
-    )
-  }
+  if (!s) return null  // the plan is over: NextPlan says what comes next
   const isToday = s === today
   const done = s.status === 'done'
   const weekday = fmtDay(s.date, { weekday: 'long' })

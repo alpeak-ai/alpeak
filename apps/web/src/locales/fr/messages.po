@@ -315,6 +315,10 @@ msgstr "{done, plural, one {Cette semaine : # séance sur {plannedThisWeek} pr�
 msgid "{done, plural, one {# workout done this week.} other {# workouts done this week.}}"
 msgstr "{done, plural, one {# séance faite cette semaine.} other {# séances faites cette semaine.}}"
 
+#: src/components/Plan.tsx
+msgid "{done, plural, one {# workout done} other {# workouts done}}"
+msgstr "{done, plural, one {# séance faite} other {# séances faites}}"
+
 #: src/components/Today.tsx
 msgid "{done} of {planned} done"
 msgstr "{done} sur {planned} faites"
@@ -1063,10 +1067,6 @@ msgstr "Pose tes questions ou dis comment tu te sens : des courbatures, peu de 
 msgid "Ask the coach"
 msgstr "Demander au coach"
 
-#: src/components/Today.tsx
-msgid "Ask your coach for your next plan."
-msgstr "Demande la suite à ton coach."
-
 #: src/components/SyncBar.tsx
 msgid "automatic"
 msgstr "automatique"
@@ -1266,6 +1266,10 @@ msgstr "Importe"
 #: src/components/ProfileCards.tsx
 msgid "Build muscle"
 msgstr "Prendre du muscle"
+
+#: src/components/NextPlan.tsx
+msgid "Build my next plan"
+msgstr "Préparer la suite"
 
 #: src/components/Plan.tsx
 msgid "Build one with the coach"
@@ -3904,10 +3908,6 @@ msgstr "C’est noté : {h} trop dur. Tes prochaines séances en tiennent compt
 msgid "Nothing is charged. After that, your plan and logging stay free, and a membership keeps your training adapting to you."
 msgstr "Rien n’est prélevé. Ensuite, ton entraînement et tes séances notées restent gratuits, et avec un abonnement, il continue de s’adapter à toi."
 
-#: src/components/Today.tsx
-msgid "Nothing scheduled"
-msgstr "Rien de prévu"
-
 #: src/components/AdminVersions.tsx
 msgid "Nothing to do"
 msgstr "Rien à faire"
@@ -4465,6 +4465,10 @@ msgstr "Lecture de ton message"
 msgid "Reading your photo"
 msgstr "Lecture de ta photo"
 
+#: src/components/NextPlan.tsx
+msgid "Ready for the next one? Your coach builds it from the workouts you did."
+msgstr "On prépare la suite ? Ton coach part des séances que tu as faites."
+
 #: src/components/ProfileCards.tsx
 #: src/lib/traits.ts
 msgid "Recovery"
@@ -4763,6 +4767,10 @@ msgstr "Voir"
 #: src/components/Coach.tsx
 msgid "See each workout"
 msgstr "Voir chaque séance"
+
+#: src/components/NextPlan.tsx
+msgid "See membership"
+msgstr "Voir l’abonnement"
 
 #: src/components/Coach.tsx
 msgid "See my first workout"
@@ -5554,10 +5562,22 @@ msgstr "Impossible d’ouvrir cette photo."
 msgid "That took you {pct}% of the way up."
 msgstr "De quoi faire {pct} % de la montée."
 
+#: src/components/NextPlan.tsx
+msgid "That was the last workout of your plan. Everything you did stays here, and with a membership your coach builds the next one from it."
+msgstr "C’était la dernière séance de ce cycle. Tout ce que tu as fait reste ici, et avec un abonnement, ton coach s’en sert pour préparer la suite."
+
 #: src/components/Coach.tsx
 #: src/components/SetupFlow.tsx
 msgid "That weight looks off."
 msgstr "Ce poids semble incorrect."
+
+#: src/components/NextPlan.tsx
+msgid "That's your plan finished! Your coach has the next one ready on {weekday}, built on what you just did."
+msgstr "Voilà, ton cycle est bouclé ! Ton coach te prépare la suite pour {weekday}, à partir de ce que tu viens d’accomplir."
+
+#: src/components/NextPlan.tsx
+msgid "That's your plan finished! Your coach has the next one ready tomorrow, built on what you just did."
+msgstr "Voilà, ton cycle est bouclé ! Ton coach te prépare la suite pour demain, à partir de ce que tu viens d’accomplir."
 
 #: src/components/Consent.tsx
 msgid "The AI never gets your name, email or account details. Your data isn't used to train AI, by us or by the AI service, which is run by a European company. It's used only to write for you. The AI service may keep a request for up to 30 days to check for abuse, then deletes it."
@@ -5931,10 +5951,6 @@ msgstr "Jusqu’au"
 #: src/components/Consent.tsx
 msgid "Until you delete your account, which you can do any time. Chat messages older than 90 days are summed up and removed; your most recent messages always stay."
 msgstr "Jusqu’à ce que tu supprimes ton compte, ce que tu peux faire à tout moment. Les messages de chat de plus de 90 jours sont résumés puis supprimés ; tes messages les plus récents restent toujours."
-
-#: src/components/Today.tsx
-msgid "Up next"
-msgstr "À suivre"
 
 #: src/components/AdminVersions.tsx
 msgid "Up to date"
@@ -6814,6 +6830,10 @@ msgstr "Ton entraînement a changé entre-temps. Réessaie."
 #: src/api.ts
 msgid "Your plan has changed since. Ask your coach to change it back."
 msgstr "Ton entraînement a changé entre-temps. Demande à ton coach de revenir en arrière."
+
+#: src/components/NextPlan.tsx
+msgid "Your plan has ended"
+msgstr "Ce cycle est terminé"
 
 #: src/components/Coach.tsx
 msgid "Your plan is ready"

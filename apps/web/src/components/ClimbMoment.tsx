@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { plural, t } from '@lingui/core/macro'
 import type { ClimbMoment as Moment } from '../lib/climb'
 
@@ -28,9 +29,11 @@ export function momentWords(m: Moment): { title: string; line: string; next?: st
   }
 }
 
-/** The moment, as it shows on the workout summary. */
-export function ClimbMomentCard({ m }: { m: Moment }) {
+/** The moment, as it shows on the workout summary; `next` says what comes after it, when
+ *  that's known. */
+export function ClimbMomentCard({ m, next, children }: { m: Moment; next?: string; children?: ReactNode }) {
   const w = momentWords(m)
+  const after = next ?? w.next
   return (
     <section className={`climb-moment ${m.kind}`} data-testid="climb-moment">
       <svg viewBox="0 0 64 36" className="climb-moment-peak" aria-hidden="true">
@@ -40,7 +43,8 @@ export function ClimbMomentCard({ m }: { m: Moment }) {
       </svg>
       <h2>{w.title}</h2>
       <p>{w.line}</p>
-      {w.next && <p className="climb-moment-next">{w.next}</p>}
+      {after && <p className="climb-moment-next">{after}</p>}
+      {children}
     </section>
   )
 }

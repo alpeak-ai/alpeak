@@ -3,6 +3,8 @@ import { revealSoon, useRevealOnOpen } from '../lib/reveal'
 import { adaptApply, adaptPreview, addEvent, deleteEvent, undoChange } from '../api'
 import { Ridge } from './Ridge'
 import { SummitSheet, WeekMarkSheet } from './SummitSheet'
+import { NextPlan } from './NextPlan'
+import { planOver } from '../lib/climb'
 import { useStore } from '../store'
 import type { Activity, AdaptPreview, PlannedEvent, Session } from '../types'
 import { addDays, afterWorkout, allSessions, allWeeks, currentWeek, findSession, focusLabel, fmtDay, isMobility, isOpen, isoDay, weekLabel, weekMonday, weekStart } from '../lib/plan'
@@ -87,6 +89,7 @@ export function Plan() {
     )
   }
   const planId = plan.id
+  const over = planOver(plan, today)
   const weeks = allWeeks(plan)
   const sessions = allSessions(plan)
   const done = sessions.filter((s) => s.status === 'done').length
@@ -156,7 +159,8 @@ export function Plan() {
       <header className="screen-head row">
         <div className="grow">
           <h1><Trans>Plan</Trans></h1>
-          <p className="sub">{plan.title} · <span className="num">{done}/{sessions.filter((s) => s.status !== 'skipped').length}</span> <Trans>workouts</Trans></p>
+          <p className="sub">{plan.title} · {over ? plural(done, { one: '# workout done', other: '# workouts done' })
+            : <><span className="num">{done}/{sessions.filter((s) => s.status !== 'skipped').length}</span> <Trans>workouts</Trans></>}</p>
           {blockWhy.length > 0 && <button className="why-link" onClick={() => setPlanWhy(true)}><Trans>Why this plan?</Trans></button>}
         </div>
         {!offline && (
@@ -167,6 +171,7 @@ export function Plan() {
       </header>
 
       <Ridge plan={plan} today={today} onWeek={goToWeek} onSummit={() => setSummit(true)} onWeekMark={setWeekMark} />
+      {over && <NextPlan plan={plan} />}
       {summit && <SummitSheet plan={plan} onClose={() => setSummit(false)} onWeek={goToWeek} />}
       {weekMark !== null && <WeekMarkSheet plan={plan} index={weekMark} onClose={() => setWeekMark(null)} onWeek={goToWeek} />}
 
@@ -219,7 +224,7 @@ export function Plan() {
             <button className="week-head" onClick={() => toggle(ordinal)} aria-expanded={isOpenW}>
               <span className="week-title">
                 {monday ? weekLabel(monday, today) : t`Week`}
-                {isCur && monday !== thisMonday && <span className="pill accent"><Trans>Now</Trans></span>}
+                {isCur && !over && monday !== thisMonday && <span className="pill accent"><Trans>Now</Trans></span>}
                 {week.is_deload && <span className="pill"><Trans>Lighter week</Trans></span>}
               </span>
               <span className="week-meta num"><Trans>{wDone}/{week.sessions.filter((x) => x.status !== 'skipped').length} done</Trans></span>

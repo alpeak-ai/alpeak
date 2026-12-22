@@ -46,7 +46,7 @@ test('the watch is sent the screen, and its presses move the workout on', async 
   await page.getByRole('button', { name: 'Start workout' }).click()
   await expect.poll(async () => (await lastView(page))?.scr).toBeTruthy()
   // Labels come once, for the watch's own screens.
-  expect(await page.evaluate(() => (window as unknown as { watch: Watch }).watch.sent.some((m) => m.k === 'l'))).toBe(true)
+  await expect.poll(() => page.evaluate(() => (window as unknown as { watch: Watch }).watch.sent.some((m) => m.k === 'l'))).toBe(true)
 
   // Through the warm-up and its lighter sets from the watch, to the first working set.
   for (let i = 0; i < 20 && (await lastView(page))?.scr !== 'set'; i++) {

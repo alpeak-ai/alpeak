@@ -24,11 +24,24 @@ function isDark(theme: Theme): boolean {
   return !!window.matchMedia?.('(prefers-color-scheme: dark)').matches
 }
 
-/** The status bar's icons: light on dark, dark on light; the device decides on 'auto'. */
+/** A picture is under the status bar (components/Peak.tsx). */
+let picture = false
+
+/** The status bar's icons: light on dark (or on a picture), dark on light; the device decides
+ *  on 'auto'. */
 function syncSystemBars(theme: Theme) {
   if (!isNative) return
-  const style = theme === 'auto' ? SystemBarsStyle.Default : theme === 'dark' ? SystemBarsStyle.Dark : SystemBarsStyle.Light
+  const style = picture ? SystemBarsStyle.Dark : theme === 'auto' ? SystemBarsStyle.Default : theme === 'dark' ? SystemBarsStyle.Dark : SystemBarsStyle.Light
   void SystemBars.setStyle({ style }).catch(() => { /* older shell: the device's style stays */ })
+}
+
+/** A picture fills the top of the screen, or no longer does: the strip under the status bar
+ *  goes (styles.css), and its icons turn light. */
+export function overPicture(on: boolean) {
+  if (on === picture) return
+  picture = on
+  document.documentElement.toggleAttribute('data-picture', on)
+  syncSystemBars(currentTheme())
 }
 
 export function setTheme(theme: Theme) {

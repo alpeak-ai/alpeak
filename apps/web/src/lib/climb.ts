@@ -33,6 +33,13 @@ export function toTheTop(plan: Plan): { left: number; reached: boolean; lastDay:
   return { left, reached: all.length > 0 && left === 0, lastDay }
 }
 
+/** How far the plan is, in workouts: done, out of all of them (skipped ones don't count), and
+ *  the ids of those still to do. */
+export function planProgress(plan: Plan): { done: number; total: number; open: string[] } {
+  const all = planWeeks(plan).flatMap(({ week }) => week.sessions).filter((s) => s.status !== 'skipped')
+  return { done: all.filter(done).length, total: all.length, open: all.filter(open).map((s) => s.id) }
+}
+
 /** Nothing left to train in this plan: no workout still to do today or later. */
 export function planOver(plan: Plan, today: string): boolean {
   return !allSessions(plan).some((s) => open(s) && s.date >= today)

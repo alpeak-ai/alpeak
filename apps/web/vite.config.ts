@@ -121,6 +121,12 @@ export default defineConfig(({ mode }) => {
         workbox: {
           // The heading font ships with the app so it also works offline.
           globPatterns: ['**/*.{js,css,html,woff2,svg,png}'],
+          // Big pictures only on the phones that show them, then kept for offline.
+          runtimeCaching: [{
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && /^\/assets\/.*\.webp$/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: { cacheName: 'pictures', expiration: { maxEntries: 12 } },
+          }],
           navigateFallback: '/index.html',
           // Static pages next to the app (about, privacy
           // policy, terms) are plain HTML, not app routes; /api/ addresses opened in the

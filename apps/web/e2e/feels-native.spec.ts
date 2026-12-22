@@ -102,3 +102,38 @@ test('the Android back button closes what is on top, then goes back a screen, th
   await back()
   await expect.poll(left).toBe(1)
 })
+
+test('on iPhone a swipe from the left edge closes what is on top, and nothing else does', async ({ page }) => {
+  await onboard(page)
+  await workoutToday(page)
+  await page.addInitScript(() => { (window as unknown as Record<string, unknown>).CapacitorCustomPlatform = { name: 'ios' } })
+  await page.reload()
+  const swipe = (x: number, toX: number, toY = 300) => page.evaluate(([x, toX, toY]) => {
+    const touch = (cx: number, cy: number) => new Touch({ identifier: 1, target: document.body, clientX: cx, clientY: cy })
+    const a = touch(x, 300)
+    const b = touch(toX, toY)
+    document.body.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [a], changedTouches: [a] }))
+    document.body.dispatchEvent(new TouchEvent('touchend', { bubbles: true, touches: [], changedTouches: [b] }))
+  }, [x, toX, toY])
+
+  await startWorkout(page)
+  const live = page.getByTestId('live-workout')
+  await live.getByTestId('live-overview-open').click()
+  const sheet = page.getByRole('dialog').filter({ has: page.getByTestId('live-overview') })
+  await expect(sheet).toBeVisible()
+  // Across the middle, a short pull, or mostly down: not back.
+  await swipe(150, 330)
+  await swipe(5, 40)
+  await swipe(5, 90, 500)
+  await expect(sheet).not.toHaveClass(/leaving/)
+  await expect(sheet).toBeVisible()
+  await swipe(5, 180)
+  await expect(sheet).toHaveCount(0)
+  await expect(live).toBeVisible()
+  // The workout is tucked away, not lost; then nothing is open and a swipe does nothing.
+  await swipe(5, 180)
+  await expect(live).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Resume workout' })).toBeVisible()
+  await swipe(5, 180)
+  await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible()
+})

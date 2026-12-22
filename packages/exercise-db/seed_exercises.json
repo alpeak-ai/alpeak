@@ -17957,10 +17957,10 @@
 "id": "push_up_to_side_plank",
 "name": "Push Up to Side Plank",
 "primary_muscles": [
-"chest"
+"abdominals"
 ],
 "secondary_muscles": [
-"abdominals",
+"chest",
 "shoulders",
 "triceps"
 ],

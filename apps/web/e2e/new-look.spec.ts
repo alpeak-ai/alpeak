@@ -65,7 +65,8 @@ test('a finished workout stands on the mountain, with the dot where it takes the
   await page.getByTestId('live-workout').getByRole('button', { name: 'Done', exact: true }).click()
   await page.getByRole('button', { name: 'Finish' }).click()
   const summary = page.getByTestId('live-summary')
-  await expect(summary.getByRole('heading', { name: 'Workout done' })).toBeVisible()
+  // One set of many: it says so, and counts all the same.
+  await expect(summary.getByRole('heading', { name: 'Stopped early' })).toBeVisible()
   await expect(summary.getByTestId('peak')).toContainText(`Workout 3 of ${all.length}`)
   await summary.getByRole('button', { name: 'Save workout' }).click()
   await expect(summary).toHaveCount(0)

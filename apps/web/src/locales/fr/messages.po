@@ -5331,6 +5331,10 @@ msgstr "C’est arrêté"
 msgid "Stopped after {elapsed}"
 msgstr "Arrêté après {elapsed}"
 
+#: src/components/LiveWorkout.tsx
+msgid "Stopped early"
+msgstr "Séance écourtée"
+
 #: src/components/You.tsx
 msgid "Stopping…"
 msgstr "Arrêt…"

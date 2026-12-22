@@ -5332,6 +5332,10 @@ msgstr "Condivisione interrotta"
 msgid "Stopped after {elapsed}"
 msgstr "Fermato dopo {elapsed}"
 
+#: src/components/LiveWorkout.tsx
+msgid "Stopped early"
+msgstr "Allenamento interrotto"
+
 #: src/components/You.tsx
 msgid "Stopping…"
 msgstr "Interruzione…"

@@ -5332,6 +5332,10 @@ msgstr "Beendet"
 msgid "Stopped after {elapsed}"
 msgstr "Beendet nach {elapsed}"
 
+#: src/components/LiveWorkout.tsx
+msgid "Stopped early"
+msgstr "Vorzeitig beendet"
+
 #: src/components/You.tsx
 msgid "Stopping…"
 msgstr "Wird beendet …"

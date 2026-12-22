@@ -810,6 +810,9 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
     const counts = !!climb?.open.includes(session.id) && doneSets > 0
     const workout = climb ? climb.done + (counts ? 1 : 0) : 0
     const planned = climb?.total ?? 0
+    // Sets they never got to (a skipped one was a choice). It counts all the same.
+    const early = list.some((x) => (sets[x.id] ?? []).some((r) => !closed(r)))
+    const title = climb && early ? t`Stopped early` : t`Workout done`
     const words = moment && counts ? momentWords(moment) : null
     // Under the numbers: what was beaten, how it felt, what to remember.
     const rest = (
@@ -867,7 +870,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
       </>
     )
     return withOverlay(
-      <div className={`live-screen${climb ? ' on-peak' : ''}`} role="dialog" aria-modal="true" aria-label={t`Workout done`} data-testid="live-summary">
+      <div className={`live-screen${climb ? ' on-peak' : ''}`} role="dialog" aria-modal="true" aria-label={title} data-testid="live-summary">
         <div className="live-top">
           <button className="live-round" aria-label={t`Back`} onClick={() => run('resume')}><Icon name="back" /></button>
           {!climb && <span className="live-title"><span className="live-title-name">{focusLabel(session.focus)}</span></span>}
@@ -881,7 +884,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
                 head={<p className="eyebrow">{focusLabel(session.focus)}</p>}>
                 {words
                   ? <div data-testid="climb-moment"><h1 className="peak-title">{words.title}</h1><p className="peak-line">{words.line}</p></div>
-                  : <h1 className="peak-title">{t`Workout done`}</h1>}
+                  : <h1 className="peak-title">{title}</h1>}
                 {onWatch}
                 {stats}
               </Peak>
@@ -890,7 +893,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
           ) : (
             <>
               <div className="live-cheer" aria-hidden="true"><Figure movement={CHEER} bare /></div>
-              <h1 className="flow-title live-done-title">{t`Workout done`}</h1>
+              <h1 className="flow-title live-done-title">{title}</h1>
               {onWatch}
               {stats}
               {rest}

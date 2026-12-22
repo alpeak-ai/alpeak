@@ -96,7 +96,7 @@ test('a workout runs one set at a time: Done, rest with what is next, how it fel
   // Finish: a summary with the time, sets and the coach's line in plain words.
   await rest.getByRole('button', { name: 'Finish' }).click()
   const summary = page.getByTestId('live-summary')
-  await expect(summary.getByRole('heading', { name: 'Workout done' })).toBeVisible()
+  await expect(summary.getByRole('heading', { name: 'Stopped early' })).toBeVisible()
   await expect(summary.getByText(`Noted: ${name} felt easy.`, { exact: false })).toBeVisible()
   // A first workout has nothing to beat: what was lifted is the starting line, never "0 new bests".
   await expect(summary.getByTestId('live-start')).toContainText(name)
@@ -694,7 +694,7 @@ test('the questions about how sets felt can be turned off, from the workout or S
   await expect(rest.getByTestId('live-feel')).toHaveCount(0)
   await rest.getByRole('button', { name: 'Finish' }).click()
   const summary = page.getByTestId('live-summary')
-  await expect(summary.getByRole('heading', { name: 'Workout done' })).toBeVisible()
+  await expect(summary.getByRole('heading', { name: 'Stopped early' })).toBeVisible()
   await expect(summary.getByTestId('live-feel')).toHaveCount(0)
   await summary.getByRole('button', { name: 'Save workout' }).click()
   // Nor on Today, once it's saved.

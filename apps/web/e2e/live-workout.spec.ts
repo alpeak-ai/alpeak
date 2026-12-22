@@ -672,4 +672,7 @@ test('the weight filled in is the one the coach says to start with, not last tim
   await skipLighter(page)
   await expect(live.getByRole('heading', { level: 1 })).toHaveText(rx.display_name)
   await expect(live.getByRole('textbox', { name: /^kg/ })).toHaveValue(String(rx.start_kg))
+  // More than last time: the reps start at the bottom of the range.
+  expect(rx.start_kg).toBeGreaterThan(LAST)
+  await expect(live.getByRole('textbox', { name: /reps/ })).toHaveValue(String(rx.rep_low))
 })

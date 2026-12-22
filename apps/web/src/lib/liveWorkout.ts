@@ -1,6 +1,6 @@
 import { parseDecimal } from '../i18n'
 import type { LighterSet, Prescription, SkipReason, WarmUpStep } from '../types'
-import { isTimed, lastActual, loadToLift } from './plan'
+import { isTimed, lastActual, loadToLift, repsToDo } from './plan'
 import { fitStep } from './weights'
 
 /** The workout in progress as one state, and the named actions that move it on. The live
@@ -106,12 +106,11 @@ export function nextOpen(list: Prescription[], s: Record<string, SetRow[]>, from
   return -1
 }
 
-/** The sets to start from: the planned count, each with the weight to lift and the top of
- *  the rep range. */
+/** The sets to start from: the planned count, each with the weight and reps to do. */
 export function firstSets(p: Prescription, prev: number | null): SetRow[] {
   const a = lastActual(p)
   const kg = a?.weight_kg ?? loadToLift(p, prev)
-  const reps = isTimed(p) ? (a?.duration_seconds ?? p.work_seconds ?? null) : (a?.reps ?? p.rep_high ?? p.rep_low ?? null)
+  const reps = isTimed(p) ? (a?.duration_seconds ?? p.work_seconds ?? null) : (a?.reps ?? repsToDo(p, prev))
   return Array.from({ length: Math.max(1, p.sets) }, () => ({ kg: kg != null ? String(kg) : '', reps: reps != null ? String(reps) : '', done: false }))
 }
 

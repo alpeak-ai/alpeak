@@ -220,6 +220,13 @@ export function loadToLift(p: Prescription, prev: number | null): number | null 
   return p.start_kg ?? prev ?? (isTimed(p) ? null : p.guess_kg) ?? null
 }
 
+/** The reps to fill in with it: the top of the range, or its bottom when the coach asks for
+ *  more weight than last time (that weight is worked out for the bottom). */
+export function repsToDo(p: Prescription, prev: number | null): number | null {
+  const heavier = p.start_kg != null && prev != null && p.start_kg > prev
+  return (heavier ? p.rep_low : null) ?? p.rep_high ?? p.rep_low ?? null
+}
+
 /** 150 → "2:30", 45 → "0:45". */
 export function fmtRest(seconds: number): string {
   const s = Math.round(seconds)

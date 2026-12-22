@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { t } from '@lingui/core/macro'
 import { useStore } from '../store'
 import type { ActualEntry, Prescription, Session, SkipReason } from '../types'
-import { fmtDay, focusLabel, isTimed, lastActual, lastLoadFor, loadToLift, scheme } from '../lib/plan'
+import { fmtDay, focusLabel, isTimed, lastActual, lastLoadFor, loadToLift, repsToDo, scheme } from '../lib/plan'
 import { errMsg, patchSession, saveLog } from '../lib/sessionOps'
 import { SKIP_REASONS, skipReasonLabel, useAfterSkips } from '../lib/skips'
 import { weightStep } from '../lib/weights'
@@ -52,7 +52,7 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
     return [p.id, {
       sets: String(skippedWhole ? p.sets : a?.sets ?? p.sets),
       // a timed exercise logs seconds per set in the same column
-      reps: String(isTimed(p) ? (a?.duration_seconds ?? p.work_seconds ?? '') : (a?.reps ?? p.rep_high ?? p.rep_low ?? '')),
+      reps: String(isTimed(p) ? (a?.duration_seconds ?? p.work_seconds ?? '') : (a?.reps ?? repsToDo(p, prev) ?? '')),
       // As the live workout fills it in, so the two ways to log a workout agree.
       kg: String(a?.weight_kg ?? loadToLift(p, prev) ?? ''),
       feel: feelOf(a?.rpe), rpe: a?.rpe ?? null, liked: a?.liked ?? null,

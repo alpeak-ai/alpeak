@@ -154,6 +154,7 @@ test('the watch goes on with the workout closed on the phone: every press counts
   // Finished on the watch: the summary comes up on the phone, to save it.
   await pressAll(page, [{ a: 'finish', on: now.on, id: 105 }])
   await expect(page.getByTestId('live-summary')).toBeVisible()
+  await expect(page.getByTestId('live-unsaved')).toBeVisible()
 })
 
 test('watch first: it is told of today\'s workout, starts it on the phone, and hears when it is over', async ({ page }) => {

@@ -4060,7 +4060,7 @@ msgid "Only what it needs to coach you: your goals, profile and training plan, t
 msgstr "Nur, was für dein Coaching nötig ist: deine Ziele, dein Profil und dein Trainingsplan, die Workouts, die du einträgst oder importierst, Gesundheitsdaten aus Apps, die du verbindest (wie Herzfrequenz und Schlaf), Check-ins zu deiner Form, dein Chat mit dem Coach und die E-Mail, mit der du dich anmeldest. Wenn du bezahlst, auch welche Mitgliedschaft du hast, nie deine Kartendaten. Wenn du uns sagst, was du von Alpeak hältst, speichern wir deine Antwort in deinem Konto."
 
 #: src/components/LiveWorkout.tsx
-msgid "Open Alpeak on your watch to follow along."
+msgid "Open Alpeak on your watch to do your sets from there."
 msgstr ""
 
 #: src/components/AdminVersions.tsx
@@ -6570,6 +6570,10 @@ msgstr "Du beantwortest die Fragen zur Einrichtung noch einmal und bekommst ein 
 #: src/components/Consent.tsx
 msgid "You can't use the app with this account right now. If you think that's a mistake, write to {0}."
 msgstr "Mit diesem Konto kannst du die App gerade nicht nutzen. Wenn du das für einen Fehler hältst, schreib an {0}."
+
+#: src/components/LiveWorkout.tsx
+msgid "You finished on your watch. Save it here to keep it."
+msgstr ""
 
 #: src/components/AdminTestAccounts.tsx
 msgid "You get an email address and a code to give a store reviewer or a tester: the email as the username, the code as the password. No mailbox needed. The code works until you delete the account. It starts on the free trial, like anyone new."

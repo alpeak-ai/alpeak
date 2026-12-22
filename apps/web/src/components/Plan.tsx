@@ -406,7 +406,7 @@ function SessionRow({ s, from, events = [], today, expanded, onToggle, onLog, on
               </button>
             )}
           </div>
-          {startable && <button className="why-link log-after" onClick={onLog}>{alreadyDone()}</button>}
+          {startable && !savedWorkout(s.id) && <button className="why-link log-after" onClick={onLog}>{alreadyDone()}</button>}
         </div>
       )}
     </div>

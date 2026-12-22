@@ -308,7 +308,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
   useWatchLink({
     view: watch, open: !hidden, title: focusLabel(session.focus), figures, tips, got: resumed?.watchGot,
     ahead: () => screensAhead(liveNow.current, ctx.current, weightStep),
-    silent: () => toast(t`Open Alpeak on your watch to follow along.`, 'info'),
+    silent: () => toast(t`Open Alpeak on your watch to do your sets from there.`, 'info'),
     play: (presses, got) => {
       watchGot.current = got
       if (presses.some((x) => x.a === 'done')) setDone()
@@ -335,7 +335,8 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
   // The screen stays on from the first set to the end: it is never touched mid-set.
   useWakeLock(!summary && !hidden)
   // Finished on the watch: the summary is where it's saved.
-  useEffect(() => { if (hidden && summary) onShow?.() }, [hidden, summary]) // eslint-disable-line react-hooks/exhaustive-deps
+  const [endedOnWatch, setEndedOnWatch] = useState(false)
+  useEffect(() => { if (hidden && summary) { setEndedOnWatch(true); onShow?.() } }, [hidden, summary]) // eslint-disable-line react-hooks/exhaustive-deps
   // Sound only plays after a tap: the first tap anywhere on the workout allows it.
   useEffect(() => {
     document.addEventListener('pointerdown', unlockSound)
@@ -770,6 +771,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
         <div className="live-body">
           <div className="live-cheer" aria-hidden="true"><Figure movement={CHEER} bare /></div>
           <h1 className="flow-title">{t`Workout done`}</h1>
+          {endedOnWatch && <p className="muted" data-testid="live-unsaved">{t`You finished on your watch. Save it here to keep it.`}</p>}
           <div className="live-stats">
             <div><b>{elapsed}</b><small>{t`time`}</small></div>
             <div><b>{doneSets}/{allSets}</b><small>{t`sets`}</small></div>

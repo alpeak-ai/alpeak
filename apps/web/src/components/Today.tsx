@@ -378,7 +378,7 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, count
       </div>
       {/* Trained already (without the app): log it after the fact. One main action on the
           card; this one is a link under it, so it never reads as a second way to start. */}
-      {isToday && !done && <button className="why-link log-after" onClick={() => onLog(s)}>{alreadyDone()}</button>}
+      {isToday && !done && !savedWorkout(s.id) && <button className="why-link log-after" onClick={() => onLog(s)}>{alreadyDone()}</button>}
     </section>
   )
 }

@@ -129,13 +129,6 @@ msgstr "{0} · {1} – {2} · kein Training"
 msgid "{0} · {1} · no training"
 msgstr "{0} · {1} · kein Training"
 
-#. placeholder {0}: p.display_name
-#. placeholder {1}: cur.set + 1
-#. placeholder {2}: rows.length
-#: src/components/LiveWorkout.tsx
-msgid "{0} · set {1} of {2}"
-msgstr "{0} · Satz {1} von {2}"
-
 #. placeholder {0}: rs.length
 #. placeholder {1}: first?.reps ?? '—'
 #: src/components/LiveWorkout.tsx
@@ -435,8 +428,8 @@ msgid "{n, plural, one {# week in a row} other {# weeks in a row}}"
 msgstr "{n, plural, one {# Woche am Stück} other {# Wochen am Stück}}"
 
 #: src/components/Progress.tsx
-msgid "{n, plural, one {A new best in the last 4 weeks: {lifts}.} other {# new bests in the last 4 weeks, on {lifts}.}}"
-msgstr "{n, plural, one {Neue Bestleistung in den letzten 4 Wochen: {lifts}.} other {# neue Bestleistungen in den letzten 4 Wochen, bei {lifts}.}}"
+msgid "{n, plural, one {A new best in the last 4 weeks: {lifts}.} other {# new bests in the last 4 weeks, including {lifts}.}}"
+msgstr "{n, plural, one {Neue Bestleistung in den letzten 4 Wochen: {lifts}.} other {# neue Bestleistungen in den letzten 4 Wochen, darunter {lifts}.}}"
 
 #: src/components/LifeCard.tsx
 msgid "{n, plural, one {One short workout a week keeps your fitness.} other {# short workouts a week keep your fitness.}}"
@@ -3192,8 +3185,8 @@ msgid "Lighter week"
 msgstr "Leichtere Woche"
 
 #: src/components/Today.tsx
-msgid "Lighter week: lighter weights, fresher by next week."
-msgstr "Leichtere Woche: weniger Gewicht, damit du nächste Woche frisch bist."
+msgid "Lighter week: fewer sets, fresher by next week."
+msgstr "Leichtere Woche: weniger Sätze, damit du nächste Woche frisch bist."
 
 #: src/components/ProfileCards.tsx
 msgid "Liked"
@@ -4357,10 +4350,6 @@ msgstr "Bevorzugt {0}"
 #: src/components/ProfileCards.tsx
 msgid "Prefer not to say"
 msgstr "Möchte ich nicht sagen"
-
-#: src/components/ProfileCards.tsx
-msgid "Prefer ranks first. Have is what the coach can use. Never is never, even if you ask by name. Body weight is always available. Tap again to clear."
-msgstr "„Bevorzugt“ kommt zuerst. „Hab ich“ kann der Coach nutzen. „Nie“ heißt nie, auch wenn du danach fragst. Körpergewicht geht immer. Tippe noch mal, um es zu entfernen."
 
 #: src/components/You.tsx
 #: src/lib/traits.ts
@@ -5588,6 +5577,10 @@ msgstr "Der Coach ist gerade offline. Workouts eintragen geht trotzdem."
 #: src/api.ts
 msgid "The coach is paused for now. Try again later."
 msgstr "Der Coach ist vorerst pausiert. Versuch es später noch mal."
+
+#: src/components/ProfileCards.tsx
+msgid "The coach picks what you prefer first, and never what you mark Never. Tap again to clear."
+msgstr "Der Coach nimmt zuerst, was du bevorzugst, und nie, was auf „Nie“ steht. Tippe noch mal, um es zu entfernen."
 
 #: src/components/ProfileCards.tsx
 msgid "The coach tells you when a pick is new to you."

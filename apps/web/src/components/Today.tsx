@@ -161,7 +161,7 @@ export function Today() {
       <header className="screen-head">
         <p className="eyebrow">{dateLine}</p>
         <h1><Trans>Today</Trans></h1>
-        {cw?.week.is_deload && <p className="sub"><Trans>Lighter week: lighter weights, fresher by next week.</Trans></p>}
+        {cw?.week.is_deload && <p className="sub"><Trans>Lighter week: fewer sets, fresher by next week.</Trans></p>}
       </header>
 
       <Attention />

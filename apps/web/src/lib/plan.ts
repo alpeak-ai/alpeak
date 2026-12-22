@@ -1,4 +1,4 @@
-import { i18n, intlLocale } from '../i18n'
+import { formatNumber, i18n, intlLocale } from '../i18n'
 import type { Actual, Plan, Prescription, Session, Week } from '../types'
 import type { MessageDescriptor } from '@lingui/core'
 import { msg, plural, t } from '@lingui/core/macro'
@@ -251,7 +251,7 @@ export function inTheTank(rir: number): string {
  * else a cue to choose one. The API sends it as `cue`. */
 export function liftCue(p: Prescription): string {
   if (p.cue) return p.cue
-  const kg = p.start_kg
+  const kg = p.start_kg == null ? null : formatNumber(p.start_kg)
   if (kg != null) return [t`Start at ${kg} kg`, intensityLabel(p)].filter(Boolean).join(' · ')
   if (isTimed(p)) {
     if (p.work_seconds == null) return t`Hold steady`

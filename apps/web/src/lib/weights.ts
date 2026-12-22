@@ -29,6 +29,3 @@ export function fitStep(p: Prescription, kg: number): number {
   return Math.max(step, Math.round((kg * 0.1) / step) * step)
 }
 
-/** The number box's size class: three or more characters (100 kg, 22.5) get a smaller font
- *  so the whole number shows between the − and + buttons on a narrow phone. */
-export const numberFit = (v: string) => (v.length >= 5 ? 'longer' : v.length >= 3 ? 'long' : undefined)

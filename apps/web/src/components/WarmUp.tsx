@@ -68,7 +68,7 @@ export function WarmUpSheet({ warmUp, figures, onClose, onBack }: { warmUp: Warm
             <li className="wo-block" key={s.exercise_id}>
               <div className="wo-ex">
                 <button className="wo-row" aria-label={t`How to do ${s.name}`} onClick={() => setHowTo(s)}>
-                  <span className="wo-thumb">{figure && <FigureThumb movement={figure} />}</span>
+                  <span className="wo-thumb">{figure ? <FigureThumb movement={figure} /> : <Icon name="dumbbell" size={20} />}</span>
                   <span className="wo-main">
                     <span className="wo-line">
                       <span className="ex-name"><span className="ex-title">{s.name}</span></span>

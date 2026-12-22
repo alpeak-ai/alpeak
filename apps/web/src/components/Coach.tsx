@@ -9,6 +9,7 @@ import { creditLine } from '../lib/integrations'
 import { useFeature } from '../lib/features'
 import { shrinkPhoto } from '../lib/photo'
 import { Markdown } from './ui/Markdown'
+import { useBack } from '../lib/back'
 import { Icon } from './ui/Icon'
 import { ChangeList, eventName, eventWhen, openAwaySheet, openDaySheet, weekChanges } from './EventCards'
 import { RuleSheet } from './WhySheet'
@@ -115,6 +116,8 @@ export function Coach({ active = true }: { active?: boolean }) {
     coachDraft, setCoachDraft, coachStarter, setCoachStarter, reloadPlan, reloadStatus, reloadProfile, replacePlan, toast, setTab, openSection, startSync, watchWeek, weekWriting,
     onboarding: ob, setOnboarding: setOb, reloadOnboarding, skipTour, coachOverWorkout, setCoachOverWorkout, integrations,
   } = useStore()
+  // Over the workout, the phone's back returns to it.
+  useBack({ back: () => setCoachOverWorkout(false) }, coachOverWorkout)
   // Onboarding (no plan yet): the question the coach asks now with its own tap answers, or
   // the recap card (kept in the store, so Today's "Finish setting up" sees the same).
   // Taps are applied by the server with no model, so they work offline-coach.
@@ -597,7 +600,7 @@ export function Coach({ active = true }: { active?: boolean }) {
       <div className="coach setup-mode">
         {statusText && reason === 'offline' && <div className="coach-status" data-testid="coach-offline">{statusText}</div>}
         <SetupFlow key={`${editing ?? 'new'}:${formQs.map((q) => `${q.step}:${q.preselected.join('+')}`).join('|')}`}
-          questions={formQs} busy={busy || tapsPaused} start={editing ?? 0}
+          questions={formQs} active={active} busy={busy || tapsPaused} start={editing ?? 0}
           onDone={(a) => void finishForm(a)} onClose={editing !== null ? () => setEditing(null) : undefined}
           onType={editing === null ? () => { setTypingSetup(true); requestAnimationFrame(() => taRef.current?.focus()) } : undefined} />
       </div>

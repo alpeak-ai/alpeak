@@ -61,7 +61,7 @@ test('a workout runs one set at a time: Done, rest with what is next, how it fel
   // The whole screen is the rest now, and it says what comes next.
   const rest = page.getByTestId('live-rest')
   await expect(rest).toBeVisible()
-  await expect(rest.getByTestId('live-next')).toContainText(`${name} · set 2 of ${total}`)
+  await expect(rest.getByTestId('live-next')).toContainText(`${name}Set 2 of ${total} · `)
   // The set just done is said back under the clock, so it's clear it took.
   await expect(rest.getByTestId('live-saved')).toHaveText(/\d+ (kg × \d+|reps)|\d/)
   await expect(rest.getByTestId('live-next')).toContainText('Next set')

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { plural, t } from '@lingui/core/macro'
-import { formatNumber } from '../i18n'
+import { formatNumber, typedNumber } from '../i18n'
 import { useStore } from '../store'
 import type { ActualEntry, Plan, Prescription, Session, SkipReason } from '../types'
 import { countUse, doneInsteadOptions, getHowTo, moreAfter, sessionBests } from '../api'
@@ -11,7 +11,8 @@ import { SKIP_REASONS, skipReasonLabel, useAfterSkips } from '../lib/skips'
 import type { ExerciseHowTo } from '../types'
 import { afterWorkout, allSessions, isOpen, fmtWork, focusLabel, isTimed, lastActual, lastLoadFor, liftCue } from '../lib/plan'
 import { errMsg, patchSession, saveLog } from '../lib/sessionOps'
-import { numberFit, weightStep } from '../lib/weights'
+import { useBack } from '../lib/back'
+import { weightStep } from '../lib/weights'
 import { oddEntry } from '../lib/oddEntry'
 import { Figure } from '../figure/Figure'
 import { CHEER } from '../figure/cheer'
@@ -274,6 +275,8 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
   const [now, setNow] = useState(Date.now())
   /** When the workout ended (the summary is on screen): its clock stops there. */
   const summary = endedAt != null
+  // Back tucks the workout away (it resumes where it was); from the summary, back to it.
+  useBack({ back: () => (summary ? run('resume') : onClose()) })
   /** The summary's new bests (prescription ids); null until known, or when it can't ask. */
   const [bests, setBests] = useState<string[] | null>(null)
   /** Lifts never done before (prescription ids): the summary's "starting line". */
@@ -740,7 +743,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
         </div>
         <div className="live-body">
           <div className="live-cheer" aria-hidden="true"><Figure movement={CHEER} bare /></div>
-          <h1 className="flow-title">{t`Workout done`}</h1>
+          <h1 className="flow-title live-done-title">{t`Workout done`}</h1>
           <div className="live-stats">
             <div><b>{elapsed}</b><small>{t`time`}</small></div>
             <div><b>{doneSets}/{allSets}</b><small>{t`sets`}</small></div>
@@ -749,13 +752,13 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
               ? bests.length > 0 && <div><b>{bests.length}</b><small>{plural(bests.length, { one: 'new best', other: 'new bests' })}</small></div>
               : better.length > 0 && <div><b>{better.length}</b><small>{t`heavier than last time`}</small></div>}
           </div>
-          {moment && <ClimbMomentCard m={moment} />}
           {!!bests?.length && (
             <p className="live-bests" data-testid="live-bests">
               <Icon name="bolt" size={16} />
               <span>{list.filter((x) => bests.includes(x.id)).map((x) => x.display_name).join(', ')}</span>
             </p>
           )}
+          {moment && <ClimbMomentCard m={moment} />}
           {starting.length > 0 && (
             <section className="live-start" aria-label={t`Your starting line`} data-testid="live-start">
               <h2>{t`Your starting line`}</h2>
@@ -942,10 +945,8 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
               {/* Another exercise next (a back-to-back pair alternates): said, so the new
                   numbers aren't taken for this exercise's next set. */}
               <span className="live-next-label">{justDone && justDone.id !== p.id ? t`Next exercise` : t`Next set`}</span>
-              <b>{lighterNow
-                ? `${p.display_name} · ${warmUpSetNo(lighterN, lighterSets.length)}`
-                : t`${p.display_name} · set ${cur.set + 1} of ${rows.length}`}</b>
-              <span>{nextWords}</span>
+              <b>{p.display_name}</b>
+              <span className="num">{lighterNow ? warmUpSetNo(lighterN, lighterSets.length) : t`Set ${cur.set + 1} of ${rows.length}`} · {nextWords}</span>
               {hint && <span className="live-next-hint" data-testid="live-next-hint">{t`Tap to see how`}</span>}
             </span>
             {figures?.[p.exercise_id]
@@ -1069,7 +1070,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
               <label htmlFor="live-kg">{p.load_per && !p.one_implement ? t`kg each` : t`kg`}</label>
               <div>
                 <button onClick={() => bump('kg', -weightStep(p, num(row.kg) ?? 0))} aria-label={t`Less weight`}>−</button>
-                <input id="live-kg" className={numberFit(row.kg)} inputMode="decimal" value={row.kg} placeholder="—" onChange={(e) => edit('kg', e.target.value)} />
+                <input id="live-kg" inputMode="decimal" value={typedNumber(row.kg)} placeholder="—" onChange={(e) => edit('kg', e.target.value)} />
                 <button onClick={() => bump('kg', weightStep(p, num(row.kg) ?? 0))} aria-label={t`More weight`}>+</button>
               </div>
             </div>
@@ -1088,7 +1089,7 @@ export function LiveWorkout({ session: planned, onClose }: { session: Session; o
               <label htmlFor="live-reps">{timed ? t`seconds` : t`reps`}</label>
               <div>
                 <button onClick={() => bump('reps', timed ? -5 : -1)} aria-label={timed ? t`Fewer seconds` : t`Fewer reps`}>−</button>
-                <input id="live-reps" className={numberFit(row.reps)} inputMode="numeric" value={row.reps} placeholder="—" onChange={(e) => edit('reps', e.target.value)} />
+                <input id="live-reps" inputMode="numeric" value={row.reps} placeholder="—" onChange={(e) => edit('reps', e.target.value)} />
                 <button onClick={() => bump('reps', timed ? 5 : 1)} aria-label={timed ? t`More seconds` : t`More reps`}>+</button>
               </div>
             </div>

@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { t } from '@lingui/core/macro'
-import { parseDecimal } from '../i18n'
 import { useStore } from '../store'
 import type { ActualEntry, Prescription, Session, SkipReason } from '../types'
 import { fmtDay, focusLabel, isTimed, lastActual, lastLoadFor, scheme } from '../lib/plan'
 import { errMsg, patchSession, saveLog } from '../lib/sessionOps'
 import { SKIP_REASONS, skipReasonLabel, useAfterSkips } from '../lib/skips'
-import { numberFit, weightStep } from '../lib/weights'
+import { weightStep } from '../lib/weights'
 import { oddEntry } from '../lib/oddEntry'
-import { formatNumber } from '../i18n'
+import { formatNumber, parseDecimal, typedNumber } from '../i18n'
 import { Figure } from '../figure/Figure'
 import type { Movement } from '../figure/skeleton'
 import { HowToSheet } from './HowToSheet'
@@ -173,7 +172,7 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
       <label htmlFor={`log-${f}`}>{label}</label>
       <div>
         <button onClick={() => bump(f, -by)} aria-label={t`Less`}>−</button>
-        <input id={`log-${f}`} className={numberFit(row[f])} inputMode="decimal" value={row[f]} placeholder="—"
+        <input id={`log-${f}`} inputMode="decimal" value={typedNumber(row[f])} placeholder="—"
           aria-label={`${p.display_name} ${f === 'sets' ? t`sets` : f === 'kg' ? 'kg' : timed ? t`seconds` : t`reps`}`}
           onChange={(e) => set({ [f]: e.target.value.replace(/[^\d.,]/g, '') })} />
         <button onClick={() => bump(f, by)} aria-label={t`More`}>+</button>

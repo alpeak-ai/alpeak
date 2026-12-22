@@ -771,7 +771,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
         <div className="live-body">
           <div className="live-cheer" aria-hidden="true"><Figure movement={CHEER} bare /></div>
           <h1 className="flow-title">{t`Workout done`}</h1>
-          {endedOnWatch && <p className="muted" data-testid="live-unsaved">{t`You finished on your watch. Save it here to keep it.`}</p>}
+          {endedOnWatch && <p className="muted" data-testid="live-unsaved">{t`You finished on your watch. Save it here to add it to your week.`}</p>}
           <div className="live-stats">
             <div><b>{elapsed}</b><small>{t`time`}</small></div>
             <div><b>{doneSets}/{allSets}</b><small>{t`sets`}</small></div>
@@ -787,6 +787,8 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
               <span>{list.filter((x) => bests.includes(x.id)).map((x) => x.display_name).join(', ')}</span>
             </p>
           )}
+          {/* Before the lists: answers under the fold read as a question with none. */}
+          {asks.map((x) => <div key={x.id}>{feelAsk(x)}</div>)}
           {starting.length > 0 && (
             <section className="live-start" aria-label={t`Your starting line`} data-testid="live-start">
               <h2>{t`Your starting line`}</h2>
@@ -803,7 +805,6 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
               <span>{milestone}</span>
             </p>
           )}
-          {asks.map((x) => <div key={x.id}>{feelAsk(x)}</div>)}
           {afterList.length > 0 && (
             <section className="live-after" aria-label={t`To finish`} data-testid="live-after">
               <h2>{t`To finish`}</h2>

@@ -299,7 +299,8 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, count
   const weekday = fmtDay(s.date, { weekday: 'long' })
   const rel = relDay(s.date)
   const tomorrow = s.date === addDays(isoDay(), 1)
-  const label = s === pickUp ? (s.date === addDays(isoDay(), -1) ? t`Yesterday's workout` : t`${weekday}'s workout`)
+  const label = !done && savedWorkout(s.id) ? t({ context: 'workout started, not finished', message: 'In progress' })
+    : s === pickUp ? (s.date === addDays(isoDay(), -1) ? t`Yesterday's workout` : t`${weekday}'s workout`)
     : first && !done
     ? (isToday ? t`Your first workout: today` : tomorrow ? t`Your first workout: tomorrow` : t`Your first workout: ${weekday}`)
     : isToday ? (done ? t`Done today` : t`Today`) : t`Next · ${rel}`

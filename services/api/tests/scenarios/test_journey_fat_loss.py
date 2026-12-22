@@ -339,7 +339,7 @@ def test_health_and_fitness_plans_set_a_walking_target_to_build_up_to(
     why = next(w for w in plan["blocks"][0]["why"] if w["rule"] == "cardio.weekly_minutes.v1")
     assert f"about {start} minutes of walking a week" in why["text"] and "150" in why["text"]
     msg = plan_ready_message(s.container.repo.get_plan(plan["id"]), can_sync=False)
-    assert f"about {start} minutes a week" in msg and "until you reach 150" in msg
+    assert f"20 minutes, {start // 20} times a week" in msg and "until you reach 150" in msg
     assert "eating" not in msg and "fat" not in msg
 
 

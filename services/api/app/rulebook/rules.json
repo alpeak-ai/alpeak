@@ -2736,7 +2736,7 @@
       },
       "why": {
         "block": "Moving more is part of the plan, not only strength training: each workout ends with a few minutes of cardio. Across your week, aim for about {weekly_minutes} minutes of activity where you breathe harder but can still talk. Brisk walks count, so most of it can happen outside your workouts.",
-        "block_walk": "Moving more is part of the plan, not only strength training: each workout ends with a few minutes of cardio, and brisk walking on the other days does the rest. Start with about {start_minutes} minutes of walking a week and add a few each week until you reach {weekly_minutes}: breathing harder, but you can still talk.",
+        "block_walk": "Moving more is part of the plan, not only strength training: each workout ends with a few minutes of cardio, and brisk walking on any days that suit you does the rest. Start with about {start_minutes} minutes of walking a week and make your walks a little longer each week until you reach {weekly_minutes}: breathing harder, but you can still talk.",
         "block_own": "Moving more is part of the plan, not only strength training: each workout ends with a few minutes of cardio. Across your week, aim for about {weekly_minutes} minutes of activity where you breathe harder but can still talk. What you already do counts toward it: {activities}.",
         "exercise": "{minutes} minutes of easy cardio: breathing harder, but you can still talk. It adds to the {weekly_minutes} minutes a week of moving that matter most for health and weight loss."
       },

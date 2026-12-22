@@ -1,11 +1,18 @@
 import { useEffect } from 'react'
+import { workoutPhone } from './workoutPhone'
 
 /** Keeps the screen on while `on`: a phone left on the bench mid-workout must not dim and
  *  lock. The browser drops the lock whenever the page is hidden, so it is asked for again
  *  each time the page comes back; it is let go when `on` turns off or the screen closes.
- *  Works in the web app, the Android app and the iPhone app (iOS 18.4+); where the browser
- *  has no wake lock, the screen just dims as before. */
+ *  The iPhone app asks the phone itself as well: its web view has a wake lock only from
+ *  iOS 18.4. Where there is neither, the screen just dims as before. */
 export function useWakeLock(on: boolean) {
+  useEffect(() => {
+    if (!on || !workoutPhone) return
+    const phone = workoutPhone
+    void phone.keepAwake({ on: true }).catch(() => { /* older app: the wake lock below */ })
+    return () => { void phone.keepAwake({ on: false }).catch(() => {}) }
+  }, [on])
   useEffect(() => {
     if (!on || typeof navigator === 'undefined' || !('wakeLock' in navigator)) return
     let lock: WakeLockSentinel | null = null

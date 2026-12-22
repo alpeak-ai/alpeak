@@ -1,6 +1,7 @@
 import SwiftUI
 import Capacitor
 import HealthKit
+import AVFoundation
 
 public struct CapacitorView: UIViewControllerRepresentable {
     public func makeUIViewController(context: Context) -> CAPBridgeViewController {
@@ -14,6 +15,7 @@ public struct CapacitorView: UIViewControllerRepresentable {
 class AlpeakBridgeViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(HealthSavePlugin())
+        bridge?.registerPluginInstance(WorkoutPhonePlugin())
     }
 }
 
@@ -78,5 +80,97 @@ public class HealthSavePlugin: CAPPlugin, CAPBridgedPlugin {
                 start: start, end: end)
             builder.add([sample]) { _, _ in finish() }
         }
+    }
+}
+
+/// What the live workout needs from the phone and a web view can't do on iPhone
+/// (src/lib/workoutPhone.ts): workout sounds that reach headphones while the phone is on
+/// silent, and a screen that stays on (the web's own wake lock needs iOS 18.4).
+@objc(WorkoutPhonePlugin)
+public class WorkoutPhonePlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDelegate {
+    public let identifier = "WorkoutPhonePlugin"
+    public let jsName = "WorkoutPhone"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "keepAwake", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "play", returnType: CAPPluginReturnPromise),
+    ]
+
+    private var player: AVAudioPlayer?
+
+    @objc func keepAwake(_ call: CAPPluginCall) {
+        let on = call.getBool("on") ?? false
+        DispatchQueue.main.async {
+            UIApplication.shared.isIdleTimerDisabled = on
+            call.resolve()
+        }
+    }
+
+    /// Tones over the music, which is lowered for as long as they last. With headphones on
+    /// they play even when the phone is on silent, and so they do when music is already
+    /// playing out loud; otherwise silent stays silent. `tones`: [{ freq (Hz), ms, delay (ms from now) }].
+    @objc func play(_ call: CAPPluginCall) {
+        let tones = (call.getArray("tones") ?? []).compactMap { $0 as? JSObject }.map {
+            (freq: Self.number($0["freq"]), ms: Self.number($0["ms"]), delay: Self.number($0["delay"]))
+        }
+        DispatchQueue.main.async {
+            do {
+                let session = AVAudioSession.sharedInstance()
+                let ownSpeaker = session.currentRoute.outputs.allSatisfy { $0.portType == .builtInSpeaker }
+                if ownSpeaker && !session.isOtherAudioPlaying {
+                    try session.setCategory(.ambient, options: [.mixWithOthers])
+                } else {
+                    try session.setCategory(.playback, options: [.mixWithOthers, .duckOthers])
+                }
+                try session.setActive(true)
+                let player = try AVAudioPlayer(data: Self.wav(tones))
+                player.delegate = self
+                self.player = player
+                player.play()
+                call.resolve()
+            } catch {
+                call.reject(error.localizedDescription)
+            }
+        }
+    }
+
+    /// The last tone is over: the music comes back up.
+    public func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+        guard player === self.player else { return }
+        self.player = nil
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    }
+
+    private static func number(_ value: JSValue?) -> Double {
+        (value as? NSNumber)?.doubleValue ?? 0
+    }
+
+    /// The tones as a sound file: the same sine with a quieter octave above it, fading in and
+    /// out, as the web app makes (src/lib/cue.ts).
+    private static func wav(_ tones: [(freq: Double, ms: Double, delay: Double)]) -> Data {
+        let rate = 44_100.0
+        let length = tones.map { $0.delay + $0.ms }.max() ?? 0
+        var samples = [Double](repeating: 0, count: Int(rate * length / 1000) + 1)
+        for tone in tones {
+            let start = Int(rate * tone.delay / 1000)
+            let count = Int(rate * tone.ms / 1000)
+            for i in 0..<count where start + i < samples.count {
+                let time = Double(i) / rate
+                let rise = min(1, time / 0.01)
+                let fall = pow(0.0002, max(0, time - 0.01) / max(0.01, tone.ms / 1000 - 0.01))
+                let wave = sin(2 * .pi * tone.freq * time) + 0.25 * sin(4 * .pi * tone.freq * time)
+                samples[start + i] += 0.5 * rise * fall * wave
+            }
+        }
+        var data = Data()
+        func put<T: FixedWidthInteger>(_ value: T) {
+            withUnsafeBytes(of: value.littleEndian) { data.append(contentsOf: $0) }
+        }
+        let bytes = UInt32(samples.count * 2)
+        data.append(contentsOf: Array("RIFF".utf8)); put(bytes + 36)
+        data.append(contentsOf: Array("WAVEfmt ".utf8)); put(UInt32(16))
+        put(UInt16(1)); put(UInt16(1)); put(UInt32(rate)); put(UInt32(rate) * 2); put(UInt16(2)); put(UInt16(16))
+        data.append(contentsOf: Array("data".utf8)); put(bytes)
+        for sample in samples { put(Int16(max(-1, min(1, sample)) * 32_000)) }
+        return data
     }
 }

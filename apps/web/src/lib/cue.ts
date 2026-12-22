@@ -7,6 +7,8 @@
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics'
 
 import { isNative } from '../native'
+import { workoutPhone } from './workoutPhone'
+import type { Tone } from './workoutPhone'
 
 let ctx: AudioContext | null = null
 
@@ -23,7 +25,7 @@ export function setSoundOn(on: boolean) {
     else localStorage.setItem(KEY, 'off')
   } catch { /* private mode: it lasts this visit only */ }
   // Turned on: one tick, so they hear how loud it is (the tap that turned it on allows sound).
-  if (on) { unlockSound(); window.setTimeout(() => beep(TICK, 90), 60) }
+  if (on) { unlockSound(); window.setTimeout(() => sound({ freq: TICK, ms: 90, delay: 0 }), 60) }
 }
 
 export function unlockSound() {
@@ -46,9 +48,17 @@ export function unlockSound() {
 const TICK = 880
 const HIGH = 1320
 
+/** Play `tones`: through the iPhone app where there is one (heard in headphones with the phone
+ *  on silent, which mutes the web view's sounds), else as the browser does. */
+function sound(...tones: Tone[]) {
+  const web = () => tones.forEach((x) => beep(x.freq, x.ms, x.delay))
+  if (workoutPhone) workoutPhone.play({ tones }).catch(web)
+  else web()
+}
+
 /** One tone, starting `delay` ms from now: a sine with a quieter octave above it, so it cuts
  *  through gym noise and music without sounding harsh. */
-function beep(freq: number, ms: number, delay = 0) {
+function beep(freq: number, ms: number, delay: number) {
   if (!ctx || ctx.state !== 'running') return
   try {
     const t0 = ctx.currentTime + delay / 1000
@@ -86,20 +96,20 @@ function buzz(feel: Feel, pattern: number | number[]) {
 
 /** One of the last three seconds. */
 export function tick() {
-  if (soundOn()) beep(TICK, 90)
+  if (soundOn()) sound({ freq: TICK, ms: 90, delay: 0 })
   // Long enough to feel with the phone on a bench or in a pocket (40 ms barely registers).
   buzz({ impact: ImpactStyle.Light }, 80)
 }
 
 /** Time's up, start: the next set, or a timed set after its get-ready. */
 export function go() {
-  if (soundOn()) beep(HIGH, 450)
+  if (soundOn()) sound({ freq: HIGH, ms: 450, delay: 0 })
   buzz({ note: NotificationType.Success }, [200, 100, 200])
 }
 
 /** A timed set is over: stop. Two falling notes, so it never sounds like "go". */
 export function stop() {
-  if (soundOn()) { beep(HIGH, 160); beep(TICK, 420, 180) }
+  if (soundOn()) sound({ freq: HIGH, ms: 160, delay: 0 }, { freq: TICK, ms: 420, delay: 180 })
   buzz({ note: NotificationType.Warning }, [400])
 }
 

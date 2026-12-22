@@ -297,7 +297,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
   const [milestone, setMilestone] = useState<string | null>(null)
   // Read from the plan as it was before this save (it reloads with this session done).
   const before = useRef<Plan | null>(null)
-  if (!before.current && plan && !summary) before.current = plan
+  if (plan && !summary) before.current = plan
   const moment = before.current ? climbMoment(before.current, session.id) : null
   const newLook = useFeature('new_look')
   const [busy, setBusy] = useState(false)

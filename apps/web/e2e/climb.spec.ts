@@ -1,7 +1,7 @@
 /** The plan's mountain: the flag at the top opens how many workouts are left to the
  *  hardest week, and takes you to that week. */
 import { API_URL } from './env'
-import { expect, onboard, startWorkout, tab, test } from './fixtures'
+import { expect, onboard, startWorkout, tab, test, setDone } from './fixtures'
 
 type Day = { id: string; date: string }
 type PlanShape = { id: string; blocks: { weeks: { index: number; sessions: Day[] }[] }[] }
@@ -40,7 +40,7 @@ test('the last workout of the programme is celebrated, and the flag says so afte
   await page.reload()
   await tab(page, 'Today').click()
   await startWorkout(page)
-  await page.getByTestId('live-workout').getByRole('button', { name: 'Done', exact: true }).click()
+  await setDone(page)
   await page.getByRole('button', { name: 'Finish' }).click()
   const summary = page.getByTestId('live-summary')
   const moment = summary.getByTestId('climb-moment')

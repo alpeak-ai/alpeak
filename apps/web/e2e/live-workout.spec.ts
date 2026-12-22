@@ -4,7 +4,7 @@
  *  and the summary saves it all as the workout's log. */
 import { API_URL } from './env'
 import type { Locator } from '@playwright/test'
-import { expect, onboard, tab, test, type Page, skipLighter, startWorkout } from './fixtures'
+import { expect, onboard, tab, test, type Page, skipLighter, startWorkout, setDone } from './fixtures'
 
 type Rx = { display_name: string; rep_low?: number | null; rep_high?: number | null; sets?: number; guess_kg?: number | null; start_kg?: number | null; work_seconds?: number | null; load_per?: string | null; superset_group?: string | null }
 type PlanShape = { blocks: { weeks: { sessions: { date: string; prescriptions: Rx[] }[] }[] }[] }
@@ -56,7 +56,7 @@ test('a workout runs one set at a time: Done, rest with what is next, how it fel
   // The reps asked for are in the box, so a set is one tap.
   await expect(repsBox(live)).toHaveAttribute('placeholder', /^\d+–\d+$/)
   const howTo = page.waitForResponse((r) => /\/exercises\/[^/?]+$/.test(new URL(r.url()).pathname))
-  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await setDone(page)
 
   // The whole screen is the rest now, and it says what comes next.
   const rest = page.getByTestId('live-rest')
@@ -81,10 +81,10 @@ test('a workout runs one set at a time: Done, rest with what is next, how it fel
 
   // The rest of the sets; the last one asks once how the exercise felt.
   for (let n = 2; n < total; n++) {
-    await live.getByRole('button', { name: 'Done', exact: true }).click()
+    await setDone(page)
     await nextSet(page)
   }
-  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await setDone(page)
   const feel = page.getByTestId('live-feel')
   await expect(feel.getByRole('heading', { name: `How did ${name} feel?` })).toBeVisible()
   await feel.getByRole('radio', { name: 'Too easy' }).click()
@@ -126,7 +126,7 @@ test('the weight and reps change with + and −, and carry to the sets after', a
   await more.click()
   await expect(reps).not.toHaveValue(String(before))
   const changed = await reps.inputValue()
-  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await setDone(page)
   await nextSet(page)
   await expect(reps).toHaveValue(changed)
 })
@@ -150,7 +150,7 @@ test('a weight changed during an exercise stays for its next sets, whatever the 
   for (let i = 0; i < 3; i++) await live.getByRole('button', { name: 'More weight' }).click()
   const changed = await kg.inputValue()
   expect(Number(changed)).toBeGreaterThan(start)
-  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await setDone(page)
   const fit = page.getByTestId('live-fit')
   if (await fit.isVisible()) await fit.getByRole('button', { name: 'Right', exact: true }).click()
   await expect(page.getByTestId('live-next')).toContainText(`${changed} kg`)
@@ -158,7 +158,7 @@ test('a weight changed during an exercise stays for its next sets, whatever the 
   await expect(kg).toHaveValue(changed)
   // Typed in, too.
   await kg.fill('31')
-  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await setDone(page)
   await page.getByRole('button', { name: 'Start next set' }).click()
   await expect(kg).toHaveValue('31')
 })
@@ -173,7 +173,7 @@ test('a first-guess weight asks how it was after the first set, and moves the se
   await expect(live.getByRole('heading', { level: 1 })).toHaveText(first.prescriptions[i].display_name)
   const kg = live.getByRole('textbox', { name: /^kg/ })
   const start = Number(await kg.inputValue())
-  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await setDone(page)
   const fit = page.getByTestId('live-fit')
   await expect(fit.getByRole('heading', { name: 'How was that weight?' })).toBeVisible()
   await fit.getByRole('button', { name: 'Too light' }).click()
@@ -200,8 +200,7 @@ test('the weight moves in small steps, even on a heavy bar, machine or cable', a
 test('a workout can be logged afterwards instead, and a started one discarded', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Already did it? Log it' })).toBeVisible()
   await startWorkout(page)
-  const live = page.getByTestId('live-workout')
-  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await setDone(page)
   await page.getByRole('button', { name: 'Finish' }).click()
   await page.getByTestId('live-summary').getByRole('button', { name: 'Discard this workout' }).click()
   await expect(page.getByRole('button', { name: 'Start workout' })).toBeVisible()
@@ -218,7 +217,7 @@ test('the rest timer counts down, can be changed, ticks, and moves on by itself'
   })
   const tones = () => page.evaluate(() => (window as unknown as { tones: number }).tones)
   await startWorkout(page)
-  await page.getByTestId('live-workout').getByRole('button', { name: 'Done', exact: true }).click()
+  await setDone(page)
   const rest = page.getByTestId('live-rest')
   const timer = rest.getByRole('timer')
   await expect(timer).toContainText(/Rest\s*\d+:\d\d/)
@@ -246,10 +245,10 @@ test('a rest asking how an exercise felt waits for the answer, then moves on by 
   const live = page.getByTestId('live-workout')
   const total = Number((await live.getByText(/^Set 1 of \d+/).textContent())!.match(/of (\d+)/)![1])
   for (let n = 1; n < total; n++) {
-    await live.getByRole('button', { name: 'Done', exact: true }).click()
+    await setDone(page)
     await nextSet(page)
   }
-  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await setDone(page)
   const rest = page.getByTestId('live-rest')
   const feel = rest.getByTestId('live-feel')
   await expect(feel).toBeVisible()
@@ -268,7 +267,7 @@ test('during a rest, what comes next opens its how-to, and the rest carries on a
   await startWorkout(page)
   const live = page.getByTestId('live-workout')
   const name = (await live.getByRole('heading', { level: 1 }).textContent())!
-  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await setDone(page)
   const rest = page.getByTestId('live-rest')
   // A first workout says the card can be tapped; once tapped, it doesn't again.
   await expect(rest.getByTestId('live-next-hint')).toHaveText('Tap to see how')
@@ -283,7 +282,7 @@ test('during a rest, what comes next opens its how-to, and the rest carries on a
   if (await fit.isVisible()) await fit.getByRole('button', { name: 'Right', exact: true }).click()
   await page.clock.fastForward(2000)
   await expect(live.getByText(/^Set 2 of/)).toBeVisible()
-  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await setDone(page)
   await expect(rest.getByTestId('live-next')).toBeVisible()
   await expect(rest.getByTestId('live-next-hint')).toHaveCount(0)
 })
@@ -336,7 +335,7 @@ test('ending the workout stops its clock, the rest, and lets the screen dim', as
   const locks = await watchWakeLock(page)
   await startWorkout(page)
   const live = page.getByTestId('live-workout')
-  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await setDone(page)
   await expect(page.getByTestId('live-rest')).toBeVisible()
   await expect.poll(async () => (await locks()).held).toBe(1)
   await page.getByRole('button', { name: 'Finish' }).click()
@@ -377,7 +376,7 @@ test('a set can be skipped: the next one is on screen, asking why once, and the 
   await why.getByRole('button', { name: 'Too hard' }).click()
   await expect(why).toHaveCount(0)
   // The rest of the exercise, done; finish and save.
-  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await setDone(page)
   await page.getByRole('button', { name: 'Finish' }).click()
   const summary = page.getByTestId('live-summary')
   await summary.getByRole('button', { name: 'Save workout' }).click()
@@ -393,7 +392,7 @@ test('a whole exercise can be skipped; "not for me" swaps it in the workouts ahe
   await live.getByRole('button', { name: 'Skip exercise' }).click()
   await expect(live.getByRole('heading', { level: 1 })).not.toHaveText(name)
   await live.getByTestId('live-why').getByRole('button', { name: 'Not for me' }).click()
-  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await setDone(page)
   await page.getByRole('button', { name: 'Finish' }).click()
   await page.getByTestId('live-summary').getByRole('button', { name: 'Save workout' }).click()
   await expect(page.getByText(`${name} won't come back.`, { exact: false })).toBeVisible()
@@ -410,7 +409,7 @@ test('skipped because it hurts: after the save, the coach is ready to hear about
   const name = (await live.getByRole('heading', { level: 1 }).textContent())!
   await live.getByRole('button', { name: 'Skip exercise' }).click()
   await live.getByTestId('live-why').getByRole('button', { name: 'It hurts' }).click()
-  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await setDone(page)
   await page.getByRole('button', { name: 'Finish' }).click()
   await page.getByTestId('live-summary').getByRole('button', { name: 'Save workout' }).click()
   await expect(page).toHaveURL(/\/coach/)
@@ -423,7 +422,7 @@ test('the whole workout opens from the title: what is done, where you are, what 
   const name = (await live.getByRole('heading', { level: 1 }).textContent())!
   await live.getByRole('button', { name: 'Skip exercise' }).click()
   const second = (await live.getByRole('heading', { level: 1 }).textContent())!
-  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await setDone(page)
   const rest = page.getByTestId('live-rest')
   await rest.getByRole('button', { name: 'Whole workout' }).click()
   const list = page.getByTestId('live-overview')
@@ -451,7 +450,7 @@ test('exercises done back to back say so, and the switch to the other one is pla
   await skipLighter(page)
   await expect(live.getByRole('heading', { level: 1 })).toHaveText(a)
   await expect(live.getByText(`back to back with ${b}`)).toBeVisible()
-  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await setDone(page)
   const rest = page.getByTestId('live-rest')
   const fit = rest.getByTestId('live-fit')
   if (await rest.isVisible()) {
@@ -498,7 +497,7 @@ test('the warm-up runs one move at a time before the lifts, and lighter sets com
   }
   const live = page.getByTestId('live-workout')
   await expect(live.getByText(/^Set 1 of \d+/)).toBeVisible()
-  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await setDone(page)
   await page.getByRole('button', { name: 'Finish' }).click()
   await page.getByTestId('live-summary').getByRole('button', { name: 'Save workout' }).click()
   await expect(page.getByText('Done today')).toBeVisible()
@@ -527,7 +526,7 @@ test('the coach opens over the workout, and back is the same set', async ({ page
   const live = page.getByTestId('live-workout')
   // First workouts: the chat button pulses (nothing laid over the workout); it stops once used.
   await expect(live.getByTestId('live-chat')).toHaveClass(/nudge/)
-  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await setDone(page)
   const rest = page.getByTestId('live-rest')
   const fit = rest.getByTestId('live-fit')
   if (await fit.isVisible()) await fit.getByRole('button', { name: 'Right', exact: true }).click()
@@ -547,7 +546,7 @@ test('the coach opens over the workout, and back is the same set', async ({ page
 test('a change to today\'s workout mid-way reaches the live screen', async ({ page }) => {
   await startWorkout(page)
   const live = page.getByTestId('live-workout')
-  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await setDone(page)
   // The last exercise is swapped for this workout (as the coach would), then the app reloads.
   const plans = await (await page.request.get(`${API_URL}/plans`)).json()
   const today = sessionsOf(plans[0]).find((x) => x.date === first.date) as unknown as { id: string; prescriptions: { id: string; display_name: string }[] }
@@ -598,12 +597,12 @@ async function weightedLift(page: Page, sets: number) {
 test('a weight that looks mistyped asks before it is logged; the athlete decides', async ({ page }) => {
   const { live } = await weightedLift(page, 3)
   const kg = live.getByRole('textbox', { name: /^kg/ })
-  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await setDone(page)
   await nextSet(page)
   const done = Number(await kg.inputValue())
   // Ten times the set before: a slipped digit, asked about instead of logged.
   await kg.fill(String(done * 10))
-  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await setDone(page)
   const ask = page.getByTestId('live-odd')
   await expect(ask).toContainText(`${done * 10} kg instead of ${done} kg, is that right?`)
   await expect(page.getByTestId('live-rest')).toHaveCount(0)
@@ -612,12 +611,12 @@ test('a weight that looks mistyped asks before it is logged; the athlete decides
   await expect(ask).toHaveCount(0)
   await expect(kg).toBeFocused()
   await kg.fill(String(done))
-  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await setDone(page)
   await expect(page.getByTestId('live-rest')).toBeVisible()
   await nextSet(page)
   // "Yes, that's right": they really went that heavy, so it is logged as typed.
   await kg.fill(String(done * 10))
-  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await setDone(page)
   await page.getByTestId('live-odd').getByRole('button', { name: `Yes, log ${done * 10} kg` }).click()
   await expect(page.getByTestId('live-odd')).toHaveCount(0)
   await expect(live.getByTestId('live-done-sets').or(page.getByTestId('live-rest')).or(page.getByTestId('live-summary')).first()).toBeVisible()
@@ -627,14 +626,14 @@ test('a set that falls short of the reps gets a longer rest, and says so', async
   const { live, rx } = await weightedLift(page, 3)
   test.skip(!rx.rep_low || rx.rep_low < 3, 'no rep target to fall short of')
   // As planned: the usual rest, no line about it.
-  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await setDone(page)
   const rest = page.getByTestId('live-rest')
   await expect(rest).toBeVisible()
   await expect(rest).not.toContainText('more rest after a hard set')
   await nextSet(page)
   // Two reps short of the plan's lowest: more rest.
   await repsBox(live).fill(String(rx.rep_low! - 2))
-  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await setDone(page)
   await expect(rest.getByTestId('live-coach')).toHaveText('2 reps short of the plan, so 60 s more rest.')
   // One hard set isn't the new target: the next set keeps the plan's reps.
   await expect(rest.getByTestId('live-next')).not.toContainText(`× ${rx.rep_low! - 2}`)
@@ -666,17 +665,38 @@ test('the weight filled in is the one the coach says to start with, not last tim
   await skipLighter(page)
   await expect(live.getByRole('heading', { level: 1 })).toHaveText(rx.display_name)
   await expect(live.getByRole('textbox', { name: /^kg/ })).toHaveValue(String(rx.start_kg))
-  // The reps show as the range asked for. More than last time: Done alone logs its bottom.
+  // The reps show as the range asked for.
   expect(rx.start_kg).toBeGreaterThan(LAST)
   await expect(repsBox(live)).toHaveAttribute('placeholder', `${rx.rep_low}–${rx.rep_high}`)
+})
+
+test('a set with a range of reps asks how many were done, and the next one starts from that', async ({ page }) => {
+  await startWorkout(page)
+  const live = page.getByTestId('live-workout')
+  const reps = repsBox(live)
+  const [low] = (await reps.getAttribute('placeholder'))!.split('–').map(Number)
   await live.getByRole('button', { name: 'Done', exact: true }).click()
-  await expect(page.getByTestId('live-saved')).toContainText(`${rx.start_kg} kg × ${rx.rep_low}`)
+  // Nothing is saved until they say.
+  const ask = live.getByTestId('live-how-many')
+  await expect(ask.getByRole('heading', { name: 'How many reps?' })).toBeVisible()
+  await expect(page.getByTestId('live-rest')).toHaveCount(0)
+  // A number that isn't listed, or Done tapped too soon: back to the box.
+  await ask.getByRole('button', { name: 'Other' }).click()
+  await expect(ask).toHaveCount(0)
+  await expect(reps).toBeFocused()
+  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await ask.getByRole('button', { name: String(low + 1), exact: true }).click()
+  await expect(page.getByTestId('live-saved')).toContainText(String(low + 1))
+  await nextSet(page)
+  // The number is on screen now, so Done saves what it shows.
+  await expect(reps).toHaveValue(String(low + 1))
+  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await expect(page.getByTestId('live-rest')).toBeVisible()
 })
 
 test('the questions about how sets felt can be turned off, from the workout or Settings', async ({ page }) => {
   await startWorkout(page)
-  const live = page.getByTestId('live-workout')
-  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await setDone(page)
   const rest = page.getByTestId('live-rest')
   await expect(rest.getByTestId('live-fit')).toBeVisible()
   await rest.getByRole('button', { name: 'Whole workout' }).click()
@@ -688,7 +708,7 @@ test('the questions about how sets felt can be turned off, from the workout or S
   // To the next exercise, and on the summary: nothing asked.
   while (!/Next exercise/.test((await rest.getByTestId('live-next').textContent())!)) {
     await rest.getByRole('button', { name: 'Start next set' }).click()
-    await live.getByRole('button', { name: 'Done', exact: true }).click()
+    await setDone(page)
     await expect(rest).toBeVisible()
   }
   await expect(rest.getByTestId('live-feel')).toHaveCount(0)

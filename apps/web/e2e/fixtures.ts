@@ -209,6 +209,16 @@ export async function startWorkout(page: Page): Promise<void> {
   await skipLighter(page)
 }
 
+/** The set on screen, done; asked how many reps, all that were asked for. */
+export async function setDone(page: Page): Promise<void> {
+  const live = page.getByTestId('live-workout')
+  await expect(live).toBeVisible()
+  const asks = await live.locator('#live-reps.range').count()
+  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  // The numbers go two past the top of the range, then "Other".
+  if (asks) await live.getByTestId('live-how-many').getByRole('button').nth(-4).click()
+}
+
 /** The plan's first workout is today (TODAY), for a test that starts or shows today's
  *  workout: a plan built on a Sunday starts on Monday, so on a Sunday it is moved here. */
 export async function workoutToday(page: Page): Promise<void> {

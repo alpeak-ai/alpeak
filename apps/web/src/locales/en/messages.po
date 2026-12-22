@@ -2726,6 +2726,10 @@ msgstr "How long"
 msgid "How many in a row can you do? (optional)"
 msgstr "How many in a row can you do? (optional)"
 
+#: src/components/LiveWorkout.tsx
+msgid "How many reps?"
+msgstr "How many reps?"
+
 #: src/components/ProfileCards.tsx
 msgid "How much to explain"
 msgstr "How much to explain"
@@ -4153,6 +4157,11 @@ msgid "or with your email"
 msgstr "or with your email"
 
 #: src/lib/traits.ts
+msgid "Other"
+msgstr "Other"
+
+#: src/components/LiveWorkout.tsx
+msgctxt "how many reps, a number not listed"
 msgid "Other"
 msgstr "Other"
 

@@ -302,6 +302,8 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
   const [overview, setOverview] = useState(false)
   /** Done was tapped on a number that looks mistyped: which one, asked before it's logged. */
   const [odd, setOdd] = useState<string | null>(null)
+  /** Done was tapped with only a range to go by ("6–12"): the set that asks how many. */
+  const [askReps, setAskReps] = useState<string | null>(null)
   /** Numbers the athlete said were right ("pid kg reps"): never asked about again. */
   const [sure, setSure] = useState<string[]>([])
   const [figures, setFigures] = useState<Record<string, Movement> | null>(null)
@@ -1100,14 +1102,29 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
   const sureKey = `${p.id} ${row.kg} ${row.reps}`
   const oddHere = timed || sure.includes(sureKey) ? null : oddEntry({ kg: showKg ? num(row.kg) : null, reps: num(row.reps) }, expected())
   /** The ask belongs to this set and this number: moving on or fixing the number drops it. */
-  const oddId = `${p.id}:${cur.set}:${oddHere}`
-  /** Done, unless a number looks mistyped: then it asks first (the athlete's answer wins). */
+  const setId = `${p.id}:${cur.set}`
+  const oddId = `${setId}:${oddHere}`
+  /** Done, unless how many reps isn't known yet (only the range asked for), or a number looks
+   *  mistyped: then it asks first (the athlete's answer wins). */
   function tapDone() {
+    if (row!.range) { setAskReps(setId); return }
     if (oddHere) { setOdd(oddId); return }
     setOdd(null)
     run('done')
   }
   const howToLink = <button className={`live-link${newLook ? ' live-howto' : ''}`} onClick={() => setHowTo(p)}>{t`How to`}</button>
+  const fewest = Math.max(1, (p.rep_low ?? 1) - 2)
+  const repsAsk = row.range && askReps === setId && (
+    <section className="live-why" aria-label={t`How many reps?`} data-testid="live-how-many">
+      <h2>{t`How many reps?`}</h2>
+      <div className="live-why-row reps">
+        {Array.from({ length: (p.rep_high ?? fewest) + 3 - fewest }, (_, i) => fewest + i).map((n) => (
+          <button key={n} onClick={() => { edit('reps', String(n)); run('done') }}>{n}</button>
+        ))}
+        <button className="other" onClick={() => { setAskReps(null); document.getElementById('live-reps')?.focus() }}>{t({ context: 'how many reps, a number not listed', message: 'Other' })}</button>
+      </div>
+    </section>
+  )
   const askOdd = oddHere && odd === oddId ? oddHere : null
   const was = expected()
   const weightNow = formatNumber(num(row.kg) ?? 0)
@@ -1214,6 +1231,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
         )}
       </div>
       <div className="live-foot">
+        {repsAsk}
         {oddAsk}
         {whyOf && (
           <section className="live-why" aria-label={t`Why skip ${whyOf.display_name}?`} data-testid="live-why">
@@ -1227,12 +1245,12 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
             </div>
           </section>
         )}
-        <div className="live-foot-row">
+        {!repsAsk && <div className="live-foot-row">
           {!running && <button className="live-skip" onClick={() => run('skip')}>{t`Skip set`}</button>}
           {timed && !work
             ? <button className="live-cta" onClick={() => run('startTimed')} disabled={!(num(row.reps) ?? 0)}>{t`Start`}</button>
             : <button className="live-cta" onClick={tapDone}>{t({ context: 'live set button', message: 'Done' })}</button>}
-        </div>
+        </div>}
       </div>
     </div>
   )

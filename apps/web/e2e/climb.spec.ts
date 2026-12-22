@@ -38,9 +38,6 @@ test('the last workout of the programme is celebrated, and the flag says so afte
   await page.clock.install({ time: new Date(`${last.date}T09:00:00+01:00`) })
   await page.clock.resume()
   await page.reload()
-  await tab(page, 'Plan').click()
-  // The last week has started: the next climb shows behind the flag.
-  await expect(page.getByTestId('ridge-next')).toBeVisible()
   await tab(page, 'Today').click()
   await startWorkout(page)
   await page.getByTestId('live-workout').getByRole('button', { name: 'Done', exact: true }).click()
@@ -57,9 +54,10 @@ test('the last workout of the programme is celebrated, and the flag says so afte
   await tab(page, 'Plan').click()
   await expect(next).toContainText('Your coach has your next plan ready tomorrow')
   // They stand at the flag.
-  const you = await page.locator('.ridge-you').boundingBox()
+  const you = await page.locator('.peak-you .core').boundingBox()
   const flag = await page.getByTestId('ridge-flag').boundingBox()
   expect(Math.abs(you!.x + you!.width / 2 - (flag!.x + flag!.width / 2))).toBeLessThan(8)
+  expect(Math.abs(you!.y - (flag!.y + flag!.height / 2))).toBeLessThan(24)
   await page.getByTestId('ridge-flag').click()
   await expect(page.getByTestId('summit-sheet')).toContainText('You made it to the top!')
 })

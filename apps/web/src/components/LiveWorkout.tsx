@@ -28,8 +28,9 @@ import { TakenSheet } from './TakenSheet'
 import { MoreSheet } from './MoreSheet'
 import { asDone, useAfterInstead, useAfterTaste, type Instead } from '../lib/doneInstead'
 import { LikeAsk } from './LikeAsk'
-import { climbMoment } from '../lib/climb'
-import { ClimbMomentCard } from './ClimbMoment'
+import { climbMoment, planProgress } from '../lib/climb'
+import { Peak } from './Peak'
+import { ClimbMomentCard, momentWords } from './ClimbMoment'
 import { useWakeLock } from '../lib/wakeLock'
 import { go as goCue, setDone, soundOn, stop as stopCue, tick, unlockSound, workoutSaved } from '../lib/cue'
 import { useAsks } from '../lib/asks'
@@ -298,6 +299,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
   const before = useRef<Plan | null>(null)
   if (!before.current && plan && !summary) before.current = plan
   const moment = before.current ? climbMoment(before.current, session.id) : null
+  const newLook = useFeature('new_look')
   const [busy, setBusy] = useState(false)
   const [howTo, setHowTo] = useState<Prescription | null>(null)
   /** The whole workout, open over the live screen: what's done, where they are, what's left. */
@@ -791,75 +793,109 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
     // How it felt: the exercise that ended the workout, and any that ended it before more
     // was added (asked here, never in a rest).
     const toAsk = !asks ? [] : list.filter((x) => (x.id === last?.id || endedOn.includes(x.id)) && !feel[x.id])
+    const onWatch = endedOnWatch && <p className="muted" data-testid="live-unsaved">{t`You finished on your watch. Save it here to add it to your week.`}</p>
+    const stats = (
+      <div className="live-stats">
+        <div><b>{elapsed}</b><small>{t`time`}</small></div>
+        <div><b>{doneSets}/{allSets}</b><small>{t`sets`}</small></div>
+        {/* A zero here reads as a failure (always, on a first workout): only a real count shows. */}
+        {bests
+          ? bests.length > 0 && <div><b>{bests.length}</b><small>{plural(bests.length, { one: 'new best', other: 'new bests' })}</small></div>
+          : better.length > 0 && <div><b>{better.length}</b><small>{t`heavier than last time`}</small></div>}
+      </div>
+    )
+    // On the mountain: the dot at where this workout takes them, and the moment (if it's one)
+    // as the title.
+    const climb = newLook && before.current ? planProgress(before.current) : null
+    const counts = !!climb?.open.includes(session.id) && doneSets > 0
+    const workout = climb ? climb.done + (counts ? 1 : 0) : 0
+    const planned = climb?.total ?? 0
+    const words = moment && counts ? momentWords(moment) : null
+    // Under the numbers: what was beaten, how it felt, what to remember.
+    const rest = (
+      <>
+        {!!bests?.length && (
+          <p className="live-bests" data-testid="live-bests">
+            <Icon name="bolt" size={16} />
+            <span>{list.filter((x) => bests.includes(x.id)).map((x) => x.display_name).join(', ')}</span>
+          </p>
+        )}
+        {!climb && moment && <ClimbMomentCard m={moment} />}
+        {/* Before the lists: answers under the fold read as a question with none. */}
+        {toAsk.map((x) => <div key={x.id}>{feelAsk(x)}</div>)}
+        {starting.length > 0 && (
+          <section className="live-start" aria-label={t`Your starting line`} data-testid="live-start">
+            <h2>{t`Your starting line`}</h2>
+            <ul>
+              {starting.map(({ x, line }) => (
+                <li key={x.id}><span>{x.display_name}</span><b className="num">{line}</b></li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {milestone && !moment && (
+          <p className="live-milestone" data-testid="live-milestone">
+            <Icon name="mountain" size={16} />
+            <span>{milestone}</span>
+          </p>
+        )}
+        {afterList.length > 0 && (
+          <section className="live-after" aria-label={t`To finish`} data-testid="live-after">
+            <h2>{t`To finish`}</h2>
+            {afterList.map((x) => (
+              <div key={x.id} className="live-after-row">
+                <span className="live-after-text">
+                  <b>{x.display_name}</b>
+                  <small>{liftCue(x)}</small>
+                </span>
+                <button
+                  className={`live-after-done${afterDone[x.id] ? ' on' : ''}`}
+                  aria-pressed={!!afterDone[x.id]}
+                  onClick={() => setAfterDone((d) => ({ ...d, [x.id]: !d[x.id] }))}
+                >
+                  {afterDone[x.id] && <Icon name="check" size={14} />}{t`Done`}
+                </button>
+              </div>
+            ))}
+          </section>
+        )}
+        <p className="live-coach">
+          <span className="live-coach-ic" aria-hidden="true"><Icon name="coach" size={15} /></span>
+          {/* Nothing done: no praise, and the grey Save says why. */}
+          <span>{doneSets ? coachNote(easy, hard, allFirst) : t`No sets done yet, so there's nothing to save.`}</span>
+        </p>
+      </>
+    )
     return withOverlay(
-      <div className="live-screen" role="dialog" aria-modal="true" aria-label={t`Workout done`} data-testid="live-summary">
+      <div className={`live-screen${climb ? ' on-peak' : ''}`} role="dialog" aria-modal="true" aria-label={t`Workout done`} data-testid="live-summary">
         <div className="live-top">
           <button className="live-round" aria-label={t`Back`} onClick={() => run('resume')}><Icon name="back" /></button>
-          <span className="live-title"><span className="live-title-name">{focusLabel(session.focus)}</span></span>
+          {!climb && <span className="live-title"><span className="live-title-name">{focusLabel(session.focus)}</span></span>}
           <span className="live-round placeholder" />
         </div>
         <div className="live-body">
-          <div className="live-cheer" aria-hidden="true"><Figure movement={CHEER} bare /></div>
-          <h1 className="flow-title live-done-title">{t`Workout done`}</h1>
-          {endedOnWatch && <p className="muted" data-testid="live-unsaved">{t`You finished on your watch. Save it here to add it to your week.`}</p>}
-          <div className="live-stats">
-            <div><b>{elapsed}</b><small>{t`time`}</small></div>
-            <div><b>{doneSets}/{allSets}</b><small>{t`sets`}</small></div>
-            {/* A zero here reads as a failure (always, on a first workout): only a real count shows. */}
-            {bests
-              ? bests.length > 0 && <div><b>{bests.length}</b><small>{plural(bests.length, { one: 'new best', other: 'new bests' })}</small></div>
-              : better.length > 0 && <div><b>{better.length}</b><small>{t`heavier than last time`}</small></div>}
-          </div>
-          {!!bests?.length && (
-            <p className="live-bests" data-testid="live-bests">
-              <Icon name="bolt" size={16} />
-              <span>{list.filter((x) => bests.includes(x.id)).map((x) => x.display_name).join(', ')}</span>
-            </p>
+          {climb ? (
+            <>
+              <Peak draw climbed={climb.total ? workout / climb.total : 0}
+                label={counts && !words ? t`Workout ${workout} of ${planned}` : null}
+                head={<p className="eyebrow">{focusLabel(session.focus)}</p>}>
+                {words
+                  ? <div data-testid="climb-moment"><h1 className="peak-title">{words.title}</h1><p className="peak-line">{words.line}</p></div>
+                  : <h1 className="peak-title">{t`Workout done`}</h1>}
+                {onWatch}
+                {stats}
+              </Peak>
+              <div className="peak-sheet">{rest}</div>
+            </>
+          ) : (
+            <>
+              <div className="live-cheer" aria-hidden="true"><Figure movement={CHEER} bare /></div>
+              <h1 className="flow-title live-done-title">{t`Workout done`}</h1>
+              {onWatch}
+              {stats}
+              {rest}
+            </>
           )}
-          {moment && <ClimbMomentCard m={moment} />}
-          {/* Before the lists: answers under the fold read as a question with none. */}
-          {toAsk.map((x) => <div key={x.id}>{feelAsk(x)}</div>)}
-          {starting.length > 0 && (
-            <section className="live-start" aria-label={t`Your starting line`} data-testid="live-start">
-              <h2>{t`Your starting line`}</h2>
-              <ul>
-                {starting.map(({ x, line }) => (
-                  <li key={x.id}><span>{x.display_name}</span><b className="num">{line}</b></li>
-                ))}
-              </ul>
-            </section>
-          )}
-          {milestone && !moment && (
-            <p className="live-milestone" data-testid="live-milestone">
-              <Icon name="mountain" size={16} />
-              <span>{milestone}</span>
-            </p>
-          )}
-          {afterList.length > 0 && (
-            <section className="live-after" aria-label={t`To finish`} data-testid="live-after">
-              <h2>{t`To finish`}</h2>
-              {afterList.map((x) => (
-                <div key={x.id} className="live-after-row">
-                  <span className="live-after-text">
-                    <b>{x.display_name}</b>
-                    <small>{liftCue(x)}</small>
-                  </span>
-                  <button
-                    className={`live-after-done${afterDone[x.id] ? ' on' : ''}`}
-                    aria-pressed={!!afterDone[x.id]}
-                    onClick={() => setAfterDone((d) => ({ ...d, [x.id]: !d[x.id] }))}
-                  >
-                    {afterDone[x.id] && <Icon name="check" size={14} />}{t`Done`}
-                  </button>
-                </div>
-              ))}
-            </section>
-          )}
-          <p className="live-coach">
-            <span className="live-coach-ic" aria-hidden="true"><Icon name="coach" size={15} /></span>
-            {/* Nothing done: no praise, and the grey Save says why. */}
-            <span>{doneSets ? coachNote(easy, hard, allFirst) : t`No sets done yet, so there's nothing to save.`}</span>
-          </p>
         </div>
         <div className="live-foot">
           {/* Always in reach, however long the summary: feeling good, keep going. */}

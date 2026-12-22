@@ -19,6 +19,11 @@ msgstr ", {skipped} laissées de côté car elles ne semblent pas réelles"
 msgid ", left out 1 that doesn't look like a real one"
 msgstr ", 1 laissée de côté car elle ne semble pas réelle"
 
+#. placeholder {0}: climb.total
+#: src/components/Plan.tsx
+msgid "{0, plural, one {{climbDone} of # workout done} other {{climbDone} of # workouts done}}"
+msgstr "{0, plural, one {Séances faites : {climbDone} sur #} other {Séances faites : {climbDone} sur #}}"
+
 #. placeholder {0}: m.weeks
 #: src/components/ClimbMoment.tsx
 msgid "{0, plural, one {{done} workouts in # week.} other {{done} workouts in # weeks.}}"
@@ -1188,6 +1193,10 @@ msgstr "En partie d’après les données de {list}."
 msgid "Before we start"
 msgstr "Avant de commencer"
 
+#: src/components/Plan.tsx
+msgid "Before week 1"
+msgstr "Avant la semaine 1"
+
 #: src/components/ProfileCards.tsx
 msgid "Beginner"
 msgstr "Débutant"
@@ -2133,10 +2142,6 @@ msgstr "Expérience"
 msgid "Expert consensus"
 msgstr "Consensus d’experts"
 
-#: src/components/Plan.tsx
-msgid "Extra"
-msgstr "En plus"
-
 #. placeholder {0}: when(e.at)
 #: src/components/Admin.tsx
 msgid "Failed · {0}"
@@ -2852,8 +2857,7 @@ msgstr "Finalement, je ne pars pas"
 msgid "I'm sick"
 msgstr "Je suis malade"
 
-#: src/components/GuestSetup.tsx
-#: src/components/Welcome.tsx
+#: src/components/FirstScreen.tsx
 msgid "I'm your coach. Tell me a little about you and I'll build training around your week, then adjust it as you go."
 msgstr "Je suis ton coach. Parle-moi un peu de toi : je construis tes séances autour de ta semaine, puis je les ajuste au fur et à mesure."
 
@@ -3250,6 +3254,7 @@ msgstr "En ligne : {0} · la {latest} d’ici quelques minutes"
 
 #: src/components/GuestSetup.tsx
 #: src/components/Membership.tsx
+#: src/components/Welcome.tsx
 msgid "Loading"
 msgstr "Chargement"
 
@@ -5642,6 +5647,7 @@ msgstr "Les séries que tu as saisies pour {0} sont retirées de ton historique 
 msgid "The sets you logged for {0} are removed from your history and profile. The workout goes back to planned."
 msgstr "Les séries que tu as enregistrées pour {0} sont retirées de ton historique et de ton profil. La séance redevient prévue."
 
+#: src/components/Peak.tsx
 #: src/components/Ridge.tsx
 #: src/components/SummitSheet.tsx
 msgid "The top"
@@ -5828,9 +5834,8 @@ msgstr "Historique d’entraînement"
 msgid "Training less for now"
 msgstr "Mode allégé"
 
-#: src/components/GuestSetup.tsx
+#: src/components/FirstScreen.tsx
 #: src/components/SignIn.tsx
-#: src/components/Welcome.tsx
 msgid "Training that fits <0>you</0>"
 msgstr "Le sport qui suit <0>ta forme</0>"
 
@@ -6134,6 +6139,7 @@ msgid "Week"
 msgstr "Semaine"
 
 #. placeholder {0}: i + 1
+#: src/components/Plan.tsx
 #: src/components/Ridge.tsx
 msgid "Week {0}"
 msgstr "Semaine {0}"
@@ -6425,6 +6431,7 @@ msgstr "Déduit du reste de ton profil."
 msgid "Workout"
 msgstr "Activité"
 
+#: src/components/LiveWorkout.tsx
 #: src/components/Today.tsx
 msgid "Workout {workout} of {planned}"
 msgstr "Séance {workout} sur {planned}"
@@ -6596,6 +6603,10 @@ msgstr "Tu donnes ton accord au départ. Tu peux le retirer à tout moment dans 
 #: src/components/You.tsx
 msgid "You answer the setup questions again and get a new plan. Your logged workouts, profile and chat stay."
 msgstr "Tu repasses les questions du début et tu repars sur un nouvel entraînement. Tes séances enregistrées, ton profil et ta discussion avec le coach restent."
+
+#: src/components/Plan.tsx
+msgid "You are here"
+msgstr "Tu es ici"
 
 #. placeholder {0}: PRIVACY.contact
 #: src/components/Consent.tsx

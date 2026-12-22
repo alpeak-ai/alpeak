@@ -35,7 +35,7 @@ test('a new athlete is welcomed and taps through to a plan', async ({ page }) =>
   await expect(page).toHaveURL(/\/$/)
   await expect(page.getByText(/^(Your first workout: |Next · )/)).toBeVisible()
   await tab(page, 'Plan').click()
-  await expect(page.getByText(/workouts$/).first()).toBeVisible()
+  await expect(page.getByText(/workouts done$/).first()).toBeVisible()
   await expect(page.getByRole('button', { name: /Lighter week/ })).toBeVisible()
 })
 

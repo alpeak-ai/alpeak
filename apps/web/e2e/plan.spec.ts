@@ -100,15 +100,16 @@ test('without a model the days sheet changes nothing and says so', async ({ page
   expect(after.events ?? []).toHaveLength(0)
 })
 
-test('the plan is drawn as a ridge, and a week tapped on it opens below', async ({ page }) => {
-  const ridge = page.getByTestId('ridge')
-  await expect(ridge).toBeVisible()
-  const last = ridge.locator('.ridge-weeks button').last()
-  // Weeks are named by the day they start, as in the list: the last one is the list's last.
-  const head = page.locator('.week-card .week-head').last()
-  await expect(head.locator('.week-title')).toContainText((await last.textContent())!)
+test('a week tapped on the mountain opens below', async ({ page }) => {
+  const camps = page.getByTestId('ridge-week-mark')
+  // Named as in the list, from the foot to the top: the one before the flag is the list's
+  // last but one.
+  const camp = camps.nth(-2)
+  const head = page.locator('.week-card .week-head').nth(-2)
+  await expect(head.locator('.week-title')).toContainText((await camp.textContent())!)
   await expect(head).toHaveAttribute('aria-expanded', 'false')
-  await last.click()
+  await camp.click()
+  await page.getByTestId('week-mark-sheet').getByRole('button', { name: 'See the week' }).click()
   await expect(head).toHaveAttribute('aria-expanded', 'true')
 })
 

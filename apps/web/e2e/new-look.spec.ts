@@ -1,9 +1,9 @@
-/** The mountain over Today (switch new_look): the way up is the plan, the dot moves
+/** The mountain (switch new_look) over Today, Plan, a finished workout and the first screen: the way up is the plan, the dot moves
  *  with the workouts done, and the workout stands on the picture. Off: the plain cards. */
 import type { APIRequestContext } from '@playwright/test'
 
 import { API_URL } from './env'
-import { expect, onboard, tab, test } from './fixtures'
+import { expect, onboard, startWorkout, tab, test } from './fixtures'
 
 type PlanShape = { id: string; blocks: { weeks: { index: number; sessions: { id: string; date: string }[] }[] }[] }
 
@@ -31,7 +31,7 @@ test('the dot says which workout this is, moves up once it is done, and opens th
   await page.goto('/')
 
   const peak = page.getByTestId('peak')
-  await expect(peak).toHaveAttribute('data-light', 'dawn')
+  await expect(peak.locator('.peak-picture')).toHaveAttribute('data-light', 'dawn')
   await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeAttached()
   await expect(peak.getByRole('button', { name: 'Start workout' })).toBeVisible()
   const place = peak.getByRole('button', { name: `Workout 3 of ${all.length}` })
@@ -44,17 +44,76 @@ test('the dot says which workout this is, moves up once it is done, and opens th
   await finish(all[2].id)
   await page.clock.setFixedTime(new Date(`${all[2].date}T18:00:00+01:00`))
   await page.goto('/')
-  await expect(peak).toHaveAttribute('data-light', 'dusk')
+  await expect(peak.locator('.peak-picture')).toHaveAttribute('data-light', 'dusk')
   await expect(peak.getByRole('heading', { name: 'Nice work' })).toBeVisible()
   await peak.getByRole('button', { name: `3 of ${all.length} done` }).click()
   await expect(page).toHaveURL(/\/plan$/)
 })
 
-test('off: Today keeps its plain cards', async ({ page, request }) => {
+test('a finished workout stands on the mountain, with the dot where it takes them', async ({ page, request }) => {
+  await everyone(request, 'on')
+  await onboard(page)
+  const { all, finish } = await workouts(request)
+  await finish(all[0].id)
+  await finish(all[1].id)
+  await page.clock.setFixedTime(new Date(`${all[2].date}T08:00:00+01:00`))
+  await page.goto('/plan')
+  // Plan and Today count the same workouts.
+  await expect(page.getByTestId('peak')).toContainText(`2 of ${all.length} workouts done`)
+  await tab(page, 'Today').click()
+  await startWorkout(page)
+  await page.getByTestId('live-workout').getByRole('button', { name: 'Done', exact: true }).click()
+  await page.getByRole('button', { name: 'Finish' }).click()
+  const summary = page.getByTestId('live-summary')
+  await expect(summary.getByRole('heading', { name: 'Workout done' })).toBeVisible()
+  await expect(summary.getByTestId('peak')).toContainText(`Workout 3 of ${all.length}`)
+  await summary.getByRole('button', { name: 'Save workout' }).click()
+  await expect(summary).toHaveCount(0)
+  await expect(page.getByTestId('peak')).toContainText(`3 of ${all.length} done`)
+})
+
+test('the first screen is on the mountain once the new look is out for everyone', async ({ page, request }) => {
+  const newcomer = (new_look: boolean) => page.route('**/auth/config', (route) =>
+    route.fulfill({ json: { mode: 'token', issuer: '', client_id: '', new_member: true, new_look } }))
+  const config = async () => (await (await request.get(`${API_URL}/auth/config`)).json()) as { new_look: boolean }
+  expect((await config()).new_look).toBe(false)
+  await everyone(request, 'on')
+  expect((await config()).new_look).toBe(true)
+  await newcomer(true)
+  await page.goto('/')
+  await expect(page.getByTestId('welcome').locator('.peak-picture')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Training that fits you' })).toBeVisible()
+  await newcomer(false)
+  await page.reload()
+  await expect(page.getByTestId('welcome').locator('.welcome-figure')).toBeVisible()
+  await expect(page.locator('.peak-picture')).toHaveCount(0)
+})
+
+test('off: Today, Plan and the workout summary stay as they were', async ({ page, request }) => {
   await everyone(request, 'off')
   await onboard(page)
   await tab(page, 'Today').click()
   await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible()
   await expect(page.locator('.upnext')).toBeVisible()
+  await startWorkout(page)
+  await page.getByTestId('live-workout').getByRole('button', { name: 'Done', exact: true }).click()
+  await page.getByRole('button', { name: 'Finish' }).click()
+  const summary = page.getByTestId('live-summary')
+  // The figure celebrates: arms up, then a jump (its hips leave their standing height).
+  const head = summary.locator('.live-cheer .fig-head')
+  await expect(head).toBeVisible()
+  const ys = new Set<string>()
+  for (let n = 0; n < 12; n++) { ys.add((await head.getAttribute('cy')) ?? ''); await page.waitForTimeout(250) }
+  expect(ys.size).toBeGreaterThan(1)
+  await summary.getByRole('button', { name: 'Save workout' }).click()
+  await tab(page, 'Plan').click()
+  const ridge = page.getByTestId('ridge')
+  // Weeks are named by the day they start, as in the list: the last one is the list's last.
+  const last = ridge.locator('.ridge-weeks button').last()
+  const week = page.locator('.week-card .week-head').last()
+  await expect(week.locator('.week-title')).toContainText((await last.textContent())!)
+  await expect(week).toHaveAttribute('aria-expanded', 'false')
+  await last.click()
+  await expect(week).toHaveAttribute('aria-expanded', 'true')
   await expect(page.getByTestId('peak')).toHaveCount(0)
 })

@@ -3,20 +3,19 @@ import { plural, t } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
 import { Trans } from '@lingui/react/macro'
 import { getSetupQuestions, previewSetup } from '../api'
-import { Figure } from '../figure/Figure'
-import { MOVEMENTS } from '../figure/movements'
 import { readPendingAgreement, readPendingSetup, savePendingAgreement, savePendingSetup, clearPendingAgreement } from '../pendingSetup'
+import { newLookForAll } from '../auth'
 import { PRIVACY, PrivacyNotice } from './Consent'
 import type { OnboardingQuestion, OnboardingRecap, Session } from '../types'
 import type { Movement } from '../figure/skeleton'
 import { FigureThumb } from '../figure/Figure'
 import { fmtDay, focusLabel } from '../lib/plan'
+import { FirstScreen } from './FirstScreen'
 import { SCREENS, screenOf, SetupFlow, type SetupAnswers } from './SetupFlow'
 import { SignInButtons } from './SignIn'
 import { useBack } from '../lib/back'
 import { Icon } from './ui/Icon'
 import { Sheet } from './ui/Sheet'
-import { BrandMark } from './ui/BrandMark'
 import { LanguageSwitch } from './ui/LanguageSwitch'
 
 export { LanguageSwitch }
@@ -91,23 +90,11 @@ export function GuestSetup({ onSignIn }: { onSignIn: () => void }) {
 
   const intro = stage === 'intro' && (
       <div className="app welcome-app">
-        <div className="welcome" data-testid="welcome">
-          <span className="brand"><BrandMark />Alpeak</span>
-          <LanguageSwitch className="welcome-lang" />
-          <div className="welcome-card">
-            <div className="welcome-figure"><Figure movement={MOVEMENTS.goblet_squat} bare /></div>
-            <h1 className="welcome-title"><Trans>Training that fits <strong>you</strong></Trans></h1>
-            <p className="welcome-coach">
-              <span className="flow-coach-ic" aria-hidden="true"><Icon name="coach" size={15} /></span>
-              <span><Trans>I'm your coach. Tell me a little about you and I'll build training around your week, then adjust it as you go.</Trans></span>
-            </p>
-            <div className="welcome-actions">
-              {/* Back here after answering: their programme is where they left it. */}
-              <button className="btn primary block" disabled={!questions} onClick={() => setStage(answers ? 'reveal' : 'flow')}><Trans>Get started</Trans></button>
-              <button className="btn ghost block" onClick={onSignIn}><Trans>I already have an account</Trans></button>
-            </div>
-          </div>
-        </div>
+        <FirstScreen look={newLookForAll()}>
+          {/* Back here after answering: their programme is where they left it. */}
+          <button className="btn primary block" disabled={!questions} onClick={() => setStage(answers ? 'reveal' : 'flow')}><Trans>Get started</Trans></button>
+          <button className="btn ghost block" onClick={onSignIn}><Trans>I already have an account</Trans></button>
+        </FirstScreen>
       </div>
   )
 

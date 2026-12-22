@@ -263,9 +263,9 @@ h1, h2, h3 { text-wrap: balance; }
   margin: calc(-8px - env(safe-area-inset-top)) -16px 0; padding: 0 24px 52px;
 }
 .peak-picture { position: absolute; inset: 0 0 auto; aspect-ratio: 390 / 560; overflow: hidden; background: #2f6d86; }
-.peak[data-light='dawn'] .peak-picture { background: #7d8a96; }
-.peak[data-light='dusk'] .peak-picture { background: #4b4a78; }
-.peak[data-light='night'] .peak-picture { background: #14263a; }
+.peak-picture[data-light='dawn'] { background: #7d8a96; }
+.peak-picture[data-light='dusk'] { background: #4b4a78; }
+.peak-picture[data-light='night'] { background: #14263a; }
 .peak-picture img { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 0.3s; }
 .peak-picture img.in { opacity: 1; }
 .peak-picture::after {
@@ -298,10 +298,21 @@ h1, h2, h3 { text-wrap: balance; }
 @media (prefers-reduced-motion: reduce) {
   .peak.first .peak-picture img, .peak.first .peak-climbed, .peak.first .peak-climbed-edge, .peak.first .peak-you, .peak.first .peak-label { animation: none; }
 }
+/* The screen's big words on the picture, and the line under them. */
+.peak-title, .peak .upnext-title { font-family: var(--font-display); font-size: clamp(2.125rem, 11.3vw, 2.75rem); line-height: 1.02; font-weight: 750; letter-spacing: -0.03em; overflow-wrap: break-word; text-wrap: balance; }
+.peak-title { margin: 0 0 6px; }
+.peak-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin: 0; font-weight: 500; line-height: 1.4; }
+.peak-line p { margin: 0; }
+/* The plan's weeks on the way up (Plan). */
+.peak-camp { fill: #0e5e74; stroke: #fff; stroke-width: 2; }
+.peak-camp.passed { fill: #fff; }
+.peak-week { position: absolute; z-index: 1; min-height: 26px; padding: 0 22px 0 8px; transform: translateY(-50%); color: #fff; font-size: 0.875rem; font-weight: 500; line-height: 1.1; text-align: right; text-shadow: 0 1px 3px rgba(6, 26, 38, 0.8), 0 0 10px rgba(6, 26, 38, 0.6); }
+.peak-week.now { font-weight: 700; }
+.peak-top { position: absolute; z-index: 1; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; }
+.peak-head .icon-btn.bordered { position: absolute; right: -56px; top: 0; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(8, 24, 34, 0.34); color: #fff; }
 /* The workout card without its box. */
 .peak .upnext { background: none; border: 0; border-radius: 0; padding: 0; box-shadow: none; animation: none; }
 .peak .upnext-row { margin: 0; }
-.peak .upnext-title { font-size: 2.75rem; line-height: 1.02; font-weight: 750; letter-spacing: -0.03em; overflow-wrap: break-word; }
 .peak .upnext .hero-label { color: #fff; font-size: 1rem; text-transform: none; letter-spacing: 0; }
 .peak .hero-label:empty { display: none; }
 .peak .hero-label .pill { background: rgba(255, 255, 255, 0.22); color: #fff; }
@@ -324,6 +335,43 @@ h1, h2, h3 { text-wrap: balance; }
 .peak-sheet > .card.flat { background: none; border: 0; box-shadow: none; padding: 4px 8px; }
 .peak-sheet > .card.flat .card-head h3 { font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; text-transform: none; color: var(--fg); }
 .peak-sheet > .card.flat .btn.small { height: 40px; padding: 0 16px; border-radius: 20px; font-size: 1rem; }
+
+/* The plan's weeks as one list, a line between them. */
+.peak-sheet .week-card, .peak-sheet .week-card.current { margin: 0 8px; background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; box-shadow: none; }
+.peak-sheet .week-card + .week-card { margin-top: -16px; }
+.peak-sheet .week-card:last-of-type { border-bottom: 0; }
+.peak-sheet .week-head { padding: 18px 0; }
+.peak-sheet .week-card .sessions { border-top: 0; padding-bottom: 8px; }
+.peak-sheet .week-card .srow { border-top: 0; }
+.peak-sheet .week-card .srow-main { padding: 8px 0; }
+.peak-sheet .week-card .srow-date { width: 46px; padding: 6px 0; border-radius: 14px; background: var(--surface-2); }
+.peak-sheet .week-card .srow.today .srow-date { background: var(--accent); }
+.peak-sheet .week-card .srow.today .srow-date .dow, .peak-sheet .week-card .srow.today .srow-date .dnum { color: var(--accent-fg); }
+/* A finished workout: the picture scrolls with the summary, the way back stays. */
+.live-screen.on-peak .live-top { position: absolute; z-index: 2; top: 0; left: 0; padding-top: calc(env(safe-area-inset-top) + 8px); }
+.live-screen.on-peak .live-top .live-round { width: 44px; height: 44px; background: rgba(8, 24, 34, 0.34); color: #fff; }
+.live-screen.on-peak .live-top .placeholder { display: none; }
+.live-screen.on-peak .live-body { padding: 0; }
+.live-screen.on-peak .live-body > * { flex: none; }
+.live-screen.on-peak .peak { margin: 0; }
+.live-screen.on-peak .peak-head { left: 72px; }
+.live-screen.on-peak .peak-sheet { margin: -28px 0 0; padding: 20px 22px 12px; gap: 0; }
+.peak .live-stats { grid-auto-columns: max-content; gap: 32px; margin: 18px 0 0; }
+.peak .live-stats div { padding: 0; border: 0; background: none; text-align: left; }
+.peak .live-stats b { font-size: 1.875rem; line-height: 1.1; }
+.peak .live-stats small { color: #e3edf1; }
+/* The first screen, on the mountain. */
+.welcome.on-peak { --foot: #0b1c27; display: flex; flex-direction: column; justify-content: flex-end; padding: 0; overflow: hidden; background: var(--foot); color: #fff; }
+.welcome.on-peak .brand { color: #fff; }
+.welcome.on-peak .lang-switch-btn { background: rgba(8, 24, 34, 0.34); color: #fff; }
+.welcome.on-peak .welcome-actions { position: relative; margin: 0; padding: 120px 24px max(24px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--foot) 200px); }
+.welcome.on-peak .welcome-title { font-size: clamp(2.125rem, 11.3vw, 2.75rem); line-height: 1.02; letter-spacing: -0.03em; }
+.welcome.on-peak .welcome-title strong { color: inherit; font-weight: inherit; }
+.welcome.on-peak p { margin: 0 0 14px; font-size: 1.125rem; line-height: 1.45; color: #e3edf1; }
+.welcome.on-peak .welcome-small { margin: 0; font-size: 0.9062rem; text-align: center; }
+.welcome.on-peak .btn { height: 54px; border-radius: 27px; font-size: 1.125rem; }
+.welcome.on-peak .btn.primary { background: #fff; color: #0b2f3c; }
+.welcome.on-peak .btn.ghost { background: none; color: #fff; }
 
 /* Readiness */
 .scales { display: flex; flex-direction: column; gap: 10px; }

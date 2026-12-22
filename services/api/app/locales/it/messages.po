@@ -3648,8 +3648,8 @@ msgid "Rest timer on the lock screen"
 msgstr "Il recupero sulla schermata di blocco"
 
 #: app/features.py
-msgid "On iPhone, the rest between two sets counts down on the lock screen and in the Dynamic Island, with the next set under it."
-msgstr "Su iPhone il recupero tra due serie scorre sulla schermata di blocco e nella Dynamic Island, con la serie successiva subito sotto."
+msgid "In the phone app, the rest between two sets counts down on the lock screen, with the next set under it."
+msgstr "Nell’app sul telefono il recupero tra due serie scorre sulla schermata di blocco, con la serie successiva subito sotto."
 
 #: app/i18n.py
 msgctxt "list"

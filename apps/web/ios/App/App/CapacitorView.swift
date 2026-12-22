@@ -132,7 +132,7 @@ public class WorkoutPhonePlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDeleg
             start: min(Date(), until.addingTimeInterval(-(call.getDouble("total") ?? 0))), until: until,
             rest: call.getString("rest") ?? "", go: call.getString("go") ?? "",
             name: call.getString("name") ?? "", detail: call.getString("detail") ?? "")
-        notifyWhenOver(state)
+        notifyWhenOver(state, sound: call.getBool("sound") ?? true)
         let before = restWork
         restWork = Task {
             await before?.value
@@ -163,11 +163,11 @@ public class WorkoutPhonePlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDeleg
         }
     }
 
-    private func notifyWhenOver(_ state: RestTimer.ContentState) {
+    private func notifyWhenOver(_ state: RestTimer.ContentState, sound: Bool) {
         let content = UNMutableNotificationContent()
         content.title = state.go
         content.body = "\(state.name) · \(state.detail)"
-        content.sound = .default
+        content.sound = sound ? .default : nil
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, state.until.timeIntervalSinceNow), repeats: false)
         UNUserNotificationCenter.current().add(
             UNNotificationRequest(identifier: Self.restOver, content: content, trigger: trigger))

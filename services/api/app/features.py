@@ -89,7 +89,7 @@ FEATURES: tuple[Feature, ...] = (
     Feature(
         "lock_screen_rest",
         i18n.N_("Rest timer on the lock screen"),
-        i18n.N_("On iPhone, the rest between two sets counts down on the lock screen and in the Dynamic Island, with the next set under it."),
+        i18n.N_("In the phone app, the rest between two sets counts down on the lock screen, with the next set under it."),
         default="admins",
     ),
 )

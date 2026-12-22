@@ -48,11 +48,12 @@ export function unlockSound() {
 const TICK = 880
 const HIGH = 1320
 
-/** Play `tones`: through the iPhone app where there is one (heard in headphones with the phone
- *  on silent, which mutes the web view's sounds), else as the browser does. */
+/** Play `tones`: through the phone app where there is one, else as the browser does. The iPhone app
+ *  plays them itself (heard in headphones with the phone on silent, which mutes the web view);
+ *  the Android app lowers the music under the web view's. */
 function sound(...tones: Tone[]) {
   const web = () => tones.forEach((x) => beep(x.freq, x.ms, x.delay))
-  if (workoutPhone) workoutPhone.play({ tones }).catch(web)
+  if (workoutPhone) workoutPhone.play({ tones }).then((r) => { if (r?.web) web() }, web)
   else web()
 }
 

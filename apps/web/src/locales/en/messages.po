@@ -4595,6 +4595,10 @@ msgstr "Rest day"
 msgid "Rest day."
 msgstr "Rest day."
 
+#: src/components/LiveWorkout.tsx
+msgid "Rest timer"
+msgstr "Rest timer"
+
 #: src/components/LifeCard.tsx
 msgid "Rest up. Your workouts are on hold until you feel better. With a fever or a deep cough, rest until it's gone."
 msgstr "Rest up. Your workouts are on hold until you feel better. With a fever or a deep cough, rest until it's gone."

@@ -4596,6 +4596,10 @@ msgstr "Riposo"
 msgid "Rest day."
 msgstr "Riposo."
 
+#: src/components/LiveWorkout.tsx
+msgid "Rest timer"
+msgstr "Timer di recupero"
+
 #: src/components/LifeCard.tsx
 msgid "Rest up. Your workouts are on hold until you feel better. With a fever or a deep cough, rest until it's gone."
 msgstr "Riposati. I tuoi allenamenti sono in pausa finché non stai meglio. Con febbre o tosse forte, riposa finché non passa."

@@ -1,0 +1,64 @@
+# The rest between two sets, seen from outside the app (RestService.kt): it counts down in
+# the phone's notifications with the next set under it, and says "Go" when it is over with
+# the app out of sight. Android only: the iPhone's lock screen can't be read from a test.
+appId: ai.alpeak.app
+androidWebViewHierarchy: devtools
+name: Rest on the lock screen
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - runScript:
+          file: scripts/api.js
+          env:
+            MODE: workout today
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible: "Skip|Your first workout.*|.*[Dd]etails|Next week|Week of .*"
+          timeout: 60000
+      - runFlow:
+          when:
+            visible: "Skip"
+          commands:
+            - tapOn: "Skip"
+      # Opened again rather than a tap on the Today tab (see 02-with-a-plan.yaml).
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - stopApp
+      - launchApp
+      - extendedWaitUntil:
+          visible: "Make the coach yours"
+          timeout: 30000
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - tapOn: "Start workout"
+      - extendedWaitUntil:
+          visible: "Skip warm-up|Done"
+          timeout: 20000
+      - runFlow:
+          when:
+            visible: "Skip warm-up"
+          commands:
+            - tapOn: "Skip warm-up"
+      - extendedWaitUntil:
+          visible: "Done"
+          timeout: 20000
+      - tapOn: "Done"
+      - extendedWaitUntil:
+          visible: "Start next set"
+          timeout: 10000
+      - takeScreenshot: 30-rest
+      - pressKey: Home
+      - swipe:
+          start: 50%, 1%
+          end: 50%, 70%
+      - extendedWaitUntil:
+          visible: "Set 2 of .*|Warm-up set .*"
+          timeout: 15000
+      - takeScreenshot: 31-rest-in-notifications
+      - extendedWaitUntil:
+          visible: "Go"
+          timeout: 240000
+      - takeScreenshot: 32-rest-over

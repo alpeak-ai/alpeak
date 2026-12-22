@@ -379,7 +379,7 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, onPea
           <p className="muted upnext-meta">
             {onPeak && done ? [focus, logged].filter(Boolean).join(' · ') : done ? logged : sessionMeta(s)}
             {offline && isToday && !done ? t` · offline, logs will sync` : ''}
-            {onPeak && <Icon name="chevron" size={18} />}
+            {onPeak && isToday && !done && <Icon name="chevron" size={18} />}
           </p>
           {s.load_note && !done && <p className="muted small-note">{s.load_note}</p>}
           {!done && afterSport(s) && <p className="muted small-note">{afterSport(s)}</p>}

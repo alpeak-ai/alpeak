@@ -4,6 +4,7 @@ import { formatNumber } from '../i18n'
 import type { LighterSet, WarmUp, WarmUpStep } from '../types'
 import type { Movement } from '../figure/skeleton'
 import { FigureThumb } from '../figure/Figure'
+import { useFeature } from '../lib/features'
 import { HowToSheet } from './HowToSheet'
 import { Sheet } from './ui/Sheet'
 import { Icon } from './ui/Icon'
@@ -33,20 +34,20 @@ export function warmUpSetNo(n: number, total: number): string {
 }
 
 /** The warm-up's row at the top of the workout list; opens the steps. */
-export function WarmUpRow({ warmUp, figures, onOpen }: { warmUp: WarmUp; figures: Record<string, Movement> | null; onOpen: () => void }) {
+export function WarmUpRow({ warmUp, figures, look, onOpen }: { warmUp: WarmUp; figures: Record<string, Movement> | null; look: boolean; onOpen: () => void }) {
   const first = warmUp.steps.find((s) => s.kind === 'move') ?? warmUp.steps[0]
   const figure = first ? figures?.[first.exercise_id] : undefined
   return (
     <li className="wo-block" data-testid="warm-up-row">
       <div className="wo-warm">
         <button className="wo-row" onClick={onOpen}>
-          <span className="wo-thumb">{figure ? <FigureThumb movement={figure} /> : <Icon name="dumbbell" size={20} />}</span>
+          {!look && <span className="wo-thumb">{figure ? <FigureThumb movement={figure} /> : <Icon name="dumbbell" size={20} />}</span>}
           <span className="wo-main">
             <span className="wo-line">
               <span className="ex-name"><span className="ex-title">{t`Warm-up`}</span></span>
               <span className="ex-scheme num">{t`${warmUp.minutes} min`}</span>
             </span>
-            <span className="wo-cue">{warmUpLine(warmUp)}</span>
+            {!look && <span className="wo-cue">{warmUpLine(warmUp)}</span>}
           </span>
           <Icon name="chevron" size={16} className="wo-chev" />
         </button>
@@ -58,9 +59,10 @@ export function WarmUpRow({ warmUp, figures, onOpen }: { warmUp: WarmUp; figures
 /** The warm-up's steps, each opening its how-to. */
 export function WarmUpSheet({ warmUp, figures, onClose, onBack }: { warmUp: WarmUp; figures: Record<string, Movement> | null; onClose: () => void; onBack?: () => void }) {
   const [howTo, setHowTo] = useState<WarmUpStep | null>(null)
+  const look = useFeature('new_look')
   if (howTo) return <HowToSheet exerciseId={howTo.exercise_id} name={howTo.name} onClose={onClose} onBack={() => setHowTo(null)} />
   return (
-    <Sheet title={t`Warm-up · ${warmUp.minutes} min`} onClose={onClose} onBack={onBack}>
+    <Sheet title={t`Warm-up · ${warmUp.minutes} min`} look={look ? { title: t`Warm-up`, small: t`${warmUp.minutes} min` } : undefined} onClose={onClose} onBack={onBack}>
       <ol className="wo" data-testid="warm-up-steps">
         {warmUp.steps.map((s) => {
           const figure = figures?.[s.exercise_id]
@@ -68,7 +70,7 @@ export function WarmUpSheet({ warmUp, figures, onClose, onBack }: { warmUp: Warm
             <li className="wo-block" key={s.exercise_id}>
               <div className="wo-ex">
                 <button className="wo-row" aria-label={t`How to do ${s.name}`} onClick={() => setHowTo(s)}>
-                  <span className="wo-thumb">{figure ? <FigureThumb movement={figure} /> : <Icon name="dumbbell" size={20} />}</span>
+                  <span className="wo-thumb">{figure ? <FigureThumb id={s.exercise_id} movement={figure} /> : <Icon name="dumbbell" size={20} />}</span>
                   <span className="wo-main">
                     <span className="wo-line">
                       <span className="ex-name"><span className="ex-title">{s.name}</span></span>

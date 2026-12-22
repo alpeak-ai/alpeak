@@ -1,0 +1,292 @@
+/** From the drawn movements (flat, seen from the side or the front) to a body in space.
+ *
+ *  Space: x is where the body faces, y is up from the floor, z is the body's right (the near
+ *  side, N, of a side view). A side view gives x and y of every joint and a front view gives
+ *  y and z; a movement with a second angle gives all three. What a single view can't say
+ *  (how far apart the hands are, how wide the elbows go) comes from what is held and the
+ *  usual way to do it. Every limb is then bent to its real length, so nothing stretches. */
+import { FLOOR, LEN, loopLength, poseAt, solve, type Body, type Joint, type Movement, type Pose, type Pt } from './skeleton'
+
+export type V3 = [number, number, number]
+export const add = (a: V3, b: V3, s = 1): V3 => [a[0] + b[0] * s, a[1] + b[1] * s, a[2] + b[2] * s]
+export const sub = (a: V3, b: V3): V3 => add(a, b, -1)
+export const mul = (a: V3, s: number): V3 => [a[0] * s, a[1] * s, a[2] * s]
+export const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+export const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+export const len = (a: V3) => Math.hypot(a[0], a[1], a[2])
+export const unit = (a: V3): V3 => mul(a, 1 / (len(a) || 1))
+export const mid = (a: V3, b: V3, t = 0.5): V3 => add(mul(a, 1 - t), b, t)
+/** What is left of `a` once its part along the unit vector `n` is taken away. */
+export const across = (a: V3, n: V3): V3 => add(a, n, -dot(a, n))
+
+export type Side = 'N' | 'F'
+export const SIDES: readonly Side[] = ['N', 'F']
+export const sign = (s: Side) => (s === 'N' ? 1 : -1)
+
+/** The body in space: its joints, and which way the torso faces. */
+export interface Body3 {
+  j: Record<Joint, V3>
+  up: V3
+  front: V3
+  right: V3
+}
+
+/** Middle of the front-view drawing, left to right. */
+const MIDDLE = 130
+const SHOULDER = 15.5
+const HIP = 8
+const ARM = LEN.upper + LEN.fore - 0.4
+
+/** What doesn't change while the movement plays: how wide the hands and feet are. */
+export interface Lift {
+  movement: Movement
+  second?: Movement
+  /** Both arms do the same thing (seen from the side they cover each other). */
+  together: boolean
+  legsTogether: boolean
+  /** Two hands on one thing (a goblet hold, a rope, a medicine ball). */
+  oneInTwo: boolean
+  /** Hands on one straight bar (barbell, cable bar, pull-up bar). */
+  onBar: boolean
+  grip: number
+  flare: number
+  stance: number
+  /** The far arm rests on the hip: a one-armed exercise. */
+  oneArm: boolean
+  /** How a barbell lies: across the body, along it (held between the legs or at one side), or
+   *  with its far end on the floor (landmine and T-bar work). */
+  bar: 'across' | 'along' | 'behind' | 'ahead' | null
+  /** What a flat drawing leaves out or can't tell apart. */
+  extra: 'trap bar' | 'ab wheel' | 'big ball' | 'dip bars' | 'bike' | null
+  /** Lying or propped on one side: the chest faces the viewer, not the floor. */
+  onSide: boolean
+  /** A dumbbell or kettlebell in each hand. */
+  pair: boolean
+}
+
+const near = (a: Pt, b: Pt, d: number) => Math.hypot(a[0] - b[0], a[1] - b[1]) < d
+
+/** Times that cover the whole loop. */
+export const samples = (m: Movement, n = 16) => Array.from({ length: n }, (_, i) => (loopLength(m) * i) / n)
+
+export function lift(id: string, movement: Movement, second?: Movement): Lift {
+  const view = movement.view ?? 'side'
+  const flat = samples(movement).map((t) => solve(poseAt(movement, t), view).body)
+  const together = view === 'side' && flat.every((b) => near(b.handN, b.handF, 3))
+  const legsTogether = view === 'side' && flat.every((b) => near(b.ankleN, b.ankleF, 3))
+  const props = movement.props ?? []
+  const held = props.filter((p) => 'hand' in p)
+  const has = (kind: string) => held.some((p) => p.kind === kind)
+  const bar = props.find((p) => p.kind === 'bar')
+  const hanging = !!bar && bar.kind === 'bar' && flat.every((b) => near(b.handN, bar.at, 7))
+  const cable = held.find((p) => p.kind === 'cable')
+  const oneArm = together && /one_arm|single_arm/.test(id)
+  const barbell = has('barbell') || (view === 'front' && /barbell|smith_machine/.test(id) && !/one_arm/.test(id)) || /long_bar_row/.test(id)
+  const meeting = view === 'front' && held.length === 1 && flat.every((b) => near(b.handN, b.handF, 24))
+  const single = !oneArm && (held.length === 1 || !!cable)
+  const oneInTwo = meeting || together && single && (
+    has('ball') || (has('dumbbell') && /goblet|pullover|plie|vertical_swing|seated_triceps_press|front_dumbbell_raise|circus_bell/.test(id))
+    || (has('kettlebell') && /goblet|kettlebell_swing|two_arm_kettlebell_row|overhead_triceps|figure_8|between_the_legs/.test(id) && !/one_arm/.test(id))
+    || (has('handle') && /plate|svend|sledgehammer|(^|_)t_bar_|long_bar|v_bar|pull_through|seated_cable_row|rowing_machine/.test(id))
+    || (has('cable') && !has('handle')) || /rope|close_grip|crunch/.test(id) && !!cable)
+  const onBar = barbell || hanging || (!!cable && has('handle') && together && !/one_arm|single_arm|rope/.test(id))
+  let grip = 19
+  if (oneArm) grip = 17
+  else if (oneInTwo) grip = has('ball') ? 10 : /plate/.test(id) ? 12 : 5
+  else if (/close_grip|narrow|v_bar|chin/.test(id)) grip = 10
+  else if (/wide|snatch|overhead_squat/.test(id)) grip = 36
+  else if (has('barbell')) grip = /curl/.test(id) ? 18 : /thrust|bridge/.test(id) ? 24 : /sumo/.test(id) ? 9 : 23
+  else if (hanging) grip = 23
+  else if (/pulldown/.test(id) && !/straight|triceps|pushdown/.test(id)) grip = 28
+  else if (/pushdown|cable_curl/.test(id)) grip = 11
+  else if (has('handle') && !cable) grip = 21
+  // A bar across the back is held wide.
+  if (barbell && !oneArm && movement.frames.every((f) => f.armN.out) && flat.every((b) => b.handN[0] < b.neck[0] + 4)) grip = Math.max(grip, 31)
+  // As wide as both arms can hold it all the way through: hands don't slide along a bar.
+  if (together) {
+    const room = Math.min(...flat.map((b) => ARM ** 2 - (b.handN[0] - b.shoulderN[0]) ** 2 - (b.handN[1] - b.shoulderN[1] - 2) ** 2))
+    grip = Math.min(grip, SHOULDER + Math.sqrt(Math.max(0, room)))
+  }
+  const pressing = movement.work.includes('upperArms') && (has('barbell') || has('dumbbell') || has('kettlebell') || has('handle'))
+  const flare = /neutral|hammer|palms?_in|palms_facing|close_grip|curl|kickback|tate/.test(id) ? 0.15 : hanging || /pulldown/.test(id) ? 0.9 : pressing ? 0.75 : /row/.test(id) ? 0.3 : 0.45
+  const deep = flat.some((b) => b.hip[1] > 128) && flat.some((b) => b.hip[1] < 95)
+  const stance = /sumo|plie|wide_stance/.test(id) ? 27 : legsTogether ? (deep ? 15 : 10) : 8
+  return {
+    movement, second, legsTogether, oneInTwo, onBar, grip, flare, stance, oneArm,
+    together: together && !oneArm,
+    bar: !barbell || id === 'ab_roller' ? null : /jefferson|side_deadlift/.test(id) ? 'along' : /long_bar|(^|_)t_bar_/.test(id) ? 'behind' : /jammer/.test(id) ? 'ahead' : 'across',
+    extra: id === 'stationary_bike' ? 'bike' : id === 'trap_bar_deadlift' ? 'trap bar' : id === 'ab_roller' ? 'ab wheel' : /ball|downward_facing_balance/.test(id) ? 'big ball' : /dip|parallel_bars/.test(id) && !/bench|machine/.test(id) ? 'dip bars' : null,
+    pair: held.filter((p) => p.kind === 'dumbbell' || p.kind === 'kettlebell').length === 2,
+    onSide: /^side_(plank|bridge)$/.test(id),
+  }
+}
+
+/** Two-joint reach in space, the middle joint pushed toward `pole`. */
+function bend(base: V3, to: V3, l1: number, l2: number, pole: V3): { middle: V3; end: V3 } {
+  const line = sub(to, base)
+  const dist = len(line)
+  const d = Math.min(Math.max(dist, Math.abs(l1 - l2) + 6), l1 + l2 - 0.05)
+  const dir = dist > 0.01 ? unit(line) : ([0, -1, 0] as V3)
+  const along = (l1 * l1 + d * d - l2 * l2) / (2 * d)
+  const off = Math.sqrt(Math.max(0, l1 * l1 - along * along))
+  let side = across(pole, dir)
+  if (len(side) < 1e-3) side = across([0.3, -0.2, 0.5], dir)
+  return { middle: add(add(base, dir, along), unit(side), off), end: add(base, dir, d) }
+}
+
+const depth = (l: Pose['armN'], i: 0 | 1, full: number) => ('a' in l && l.s ? full * Math.sqrt(Math.max(0, 1 - l.s[i] ** 2)) : 0)
+
+/** The body `t` seconds into the loop. */
+export function bodyAt(l: Lift, t: number): Body3 {
+  const m = l.movement
+  const front = m.view === 'front'
+  const pose = poseAt(m, t)
+  const b = solve(pose, front ? 'front' : 'side').body
+  const other = l.second ? solve(poseAt(l.second, t), 'front').body : null
+  return front ? fromFront(l, pose, b) : fromSide(l, pose, b, other)
+}
+
+function frame(hip: V3, neck: V3, front: boolean): Pick<Body3, 'up' | 'front' | 'right'> {
+  const up = unit(sub(neck, hip))
+  return front
+    ? { up, front: [1, 0, 0], right: cross([1, 0, 0], up) }
+    : { up, front: [up[1], -up[0], 0], right: [0, 0, 1] }
+}
+
+function fromSide(l: Lift, pose: Pose, b: Body, other: Body | null): Body3 {
+  const at = (p: Pt, z: number): V3 => [p[0] - MIDDLE, FLOOR - p[1], z]
+  const j = {} as Record<Joint, V3>
+  j.hip = at(b.hip, 0); j.neck = at(b.neck, 0); j.head = at(b.head, 0)
+  const f = frame(j.hip, j.neck, false)
+  if (l.onSide) return onSide(j, b, f.up)
+  const wide = (k: Joint) => (other ? MIDDLE - other[k][0] : null)
+  for (const s of SIDES) {
+    const g = sign(s)
+    j[`hip${s}`] = add(j.hip, f.right, HIP * g)
+    const sh = (j[`shoulder${s}`] = add(add(j.neck, f.up, -3.5), f.right, SHOULDER * g))
+    const footZ = wide(`ankle${s}`) ?? l.stance * g
+    const ankle = at(b[`ankle${s}`], footZ)
+    // Knees go where they are drawn, over the feet rather than straight ahead.
+    const kneeDrawn = at(b[`knee${s}`], (footZ + HIP * g) / 2)
+    const legLine = mid(j[`hip${s}`], ankle, LEN.thigh / (LEN.thigh + LEN.shin))
+    const leg = bend(j[`hip${s}`], ankle, LEN.thigh, LEN.shin, add(sub(kneeDrawn, legLine), f.right, g * (l.stance > 20 ? 14 : 2)))
+    j[`knee${s}`] = leg.middle; j[`ankle${s}`] = leg.end
+    const toe = sub(at(b[`toe${s}`], 0), at(b[`ankle${s}`], 0))
+    j[`toe${s}`] = add(leg.end, unit(add(toe, [0, 0, 1], g * (l.stance > 20 ? 8 : l.stance > 12 ? 4 : 1.5))), LEN.foot)
+
+    const arm = pose[`arm${s}`]
+    const flatHand = at(b[`hand${s}`], 0)
+    const u = dot(sub(flatHand, j.hip), f.up), v = dot(sub(flatHand, j.hip), f.front)
+    const behindHead = arm.out && u > 52 && u < 74 && v < 6 && !l.onBar
+    const onHips = !l.onBar && !l.oneInTwo && u > -4 && u < 44 && Math.abs(v) < 9
+    let z = wide(`hand${s}`)
+    if (z === null) {
+      const reach = Math.sqrt(Math.max(0, ARM ** 2 - (flatHand[0] - sh[0]) ** 2 - (flatHand[1] - sh[1]) ** 2))
+      z = g * Math.min(behindHead ? 8 : onHips ? Math.max(l.grip, 15) : l.together || l.onBar ? l.grip : 18, SHOULDER + reach)
+    }
+    let hand: V3 = [flatHand[0], flatHand[1], z]
+    // A bar on the back or the front of the shoulders lies on them (flat drawings leave it
+    // hovering nearby, because the arms can't be drawn turned out).
+    if (arm.out && l.onBar) {
+      const rest = add(add(j.neck, f.up, v < 2 ? -3 : -1), f.front, v < 2 ? -8.5 : 9)
+      const gap = Math.hypot(rest[0] - hand[0], rest[1] - hand[1])
+      const s = Math.min(1, Math.max(0, (34 - gap) / 14))
+      hand = [hand[0] + (rest[0] - hand[0]) * s, hand[1] + (rest[1] - hand[1]) * s, z]
+    }
+    const elbowDrawn = at(b[`elbow${s}`], 0)
+    if (l.oneArm && s === 'F') {
+      const rest = add(add(add(j.hip, f.up, 9), f.front, 3), f.right, -14.5)
+      // Lying on the back, the elbow lies out to the side, not down through the floor.
+      const a = bend(sh, rest, LEN.upper, LEN.fore, add(mul(f.front, f.front[1] > 0.5 ? 6 : -14), f.right, -22))
+      j.elbowF = a.middle; j.handF = a.end
+      continue
+    }
+    const line = mid([sh[0], sh[1], 0], flatHand, 0.48)
+    const drawn = sub(elbowDrawn, line)
+    const eZ = wide(`elbow${s}`)
+    const out = eZ !== null ? (eZ - sh[2]) : g * (arm.out ? (behindHead ? 30 : 12) : Math.max(len(drawn), 3) * (onHips ? 1.2 : l.flare))
+    const a = bend(sh, hand, LEN.upper, LEN.fore, add(drawn, [0, 0, 1], out))
+    j[`elbow${s}`] = a.middle; j[`hand${s}`] = a.end
+  }
+  return { j, ...f }
+}
+
+/** Propped on one side: one shoulder and hip above the other, chest to the viewer. The arm
+ *  that reaches higher is the top one. */
+function onSide(j: Record<Joint, V3>, b: Body, up: V3): Body3 {
+  const high: V3 = up[0] > 0 ? [-up[1], up[0], 0] : [up[1], -up[0], 0]
+  const nIsTop = b.handN[1] < b.handF[1]
+  const right = mul(high, nIsTop ? 1 : -1), front = cross(up, right)
+  for (const s of SIDES) {
+    const top = (s === 'N') === nIsTop ? 1 : -1
+    const hip = (j[`hip${s}`] = add(j.hip, high, 7 * top))
+    const sh = (j[`shoulder${s}`] = add(add(j.neck, up, -3.5), high, 13 * top))
+    const foot: V3 = [b[`ankle${s}`][0] - MIDDLE, FLOOR - b[`ankle${s}`][1] + (top > 0 ? 6 : 1), 0]
+    const leg = bend(hip, foot, LEN.thigh, LEN.shin, front)
+    j[`knee${s}`] = leg.middle; j[`ankle${s}`] = leg.end
+    j[`toe${s}`] = add(leg.end, unit(add(front, up, -0.2)), LEN.foot)
+    if (top > 0) {
+      j[`elbow${s}`] = add(sh, high, LEN.upper); j[`hand${s}`] = add(j[`elbow${s}`], high, LEN.fore)
+    } else {
+      // The forearm lies on the floor, pointing ahead of the chest.
+      j[`elbow${s}`] = [sh[0] + 2, 4, sh[2]]; j[`hand${s}`] = add(j[`elbow${s}`], front, LEN.fore)
+    }
+  }
+  return { j, up, front, right }
+}
+
+function fromFront(l: Lift, pose: Pose, b: Body): Body3 {
+  const at = (p: Pt, x: number): V3 => [x, FLOOR - p[1], MIDDLE - p[0]]
+  const j = {} as Record<Joint, V3>
+  // Bent knees come forward, so the hips sit back over the feet.
+  const short = Math.min(...SIDES.map((s) => Math.hypot(b[`ankle${s}`][0] - b[`hip${s}`][0], b[`ankle${s}`][1] - b[`hip${s}`][1])))
+  const legsDrawn = 'to' in pose.legN || 'to' in pose.legF
+  const back = legsDrawn ? -Math.min(16, Math.max(0, 88 - short) * 0.45) : 0
+  // Sat on the floor, soles together: knees fall out to the sides, feet a little ahead.
+  const sat = legsDrawn && b.hip[1] > 150
+  j.hip = at(b.hip, back); j.neck = at(b.neck, back * 0.4); j.head = at(b.head, back * 0.4 + 1)
+  if (sat) for (const k of ['hip', 'neck', 'head'] as const) j[k] = add(j[k], [0, 1, 0], -11)
+  const f = frame(j.hip, j.neck, true)
+  for (const s of SIDES) {
+    const g = sign(s)
+    j[`hip${s}`] = add(j.hip, f.right, HIP * g)
+    const sh = (j[`shoulder${s}`] = add(add(j.neck, f.up, -3.5), f.right, SHOULDER * g))
+    const leg = pose[`leg${s}`]
+    const hip = j[`hip${s}`]
+    if ('a' in leg) {
+      const kx = hip[0] + depth(leg, 0, LEN.thigh)
+      const knee = at(b[`knee${s}`], kx)
+      // A thigh coming forward has its shin hanging or tucked under it, not pointing on ahead.
+      const ankle = at(b[`ankle${s}`], kx + (depth(leg, 0, 1) > 0.3 ? -0.35 : 1) * depth(leg, 1, LEN.shin))
+      const r = bend(hip, ankle, LEN.thigh, LEN.shin, add(sub(knee, mid(hip, ankle)), [1, 0, 0], 4))
+      j[`knee${s}`] = r.middle; j[`ankle${s}`] = r.end
+    } else {
+      const ankle = sat ? add(hip, [30, -3, -HIP * g * 0.4]) : at(b[`ankle${s}`], 0)
+      const drawn = sub(at(b[`knee${s}`], 0), mid(at(b[`hip${s}`], 0), ankle))
+      const r = bend(hip, ankle, LEN.thigh, LEN.shin, sat ? [0.2, 0.25, g] : add(mul(drawn, 0.55), [1, 0, 0], Math.max(4, len(drawn) * 0.85)))
+      j[`knee${s}`] = r.middle; j[`ankle${s}`] = r.end
+    }
+    const foot = pose[`foot${s}`]
+    const down = foot === undefined ? 0 : (b[`toe${s}`][1] - b[`ankle${s}`][1]) / LEN.foot
+    j[`toe${s}`] = add(j[`ankle${s}`], unit([Math.sqrt(Math.max(0.1, 1 - down * down)), -down, 0.22 * g]), LEN.foot)
+
+    const arm = pose[`arm${s}`]
+    const ex = sh[0] + depth(arm, 0, LEN.upper)
+    const elbow = at(b[`elbow${s}`], ex)
+    const hand = at(b[`hand${s}`], ex + depth(arm, 1, LEN.fore))
+    // Hands and elbows in front of the body, never inside it.
+    const clear = (p: V3, room: number): V3 => {
+      const q = sub(p, j.hip), u = dot(q, f.up), z = dot(q, f.right)
+      if (u < -8 || u > 80) return p
+      const half = u > 54 ? 9 : 15
+      const need = Math.abs(z) >= half ? 0 : Math.sqrt(1 - (z / half) ** 2) * (u > 54 ? 10 : 9.5) + room
+      return [Math.max(p[0], j.hip[0] + need), p[1], p[2]]
+    }
+    const to = sat ? add(j[`ankle${s}`], [2, 5, 0]) : clear(hand, 5)
+    // A weight in each hand: side by side in front of the chest, never through each other.
+    if (l.pair && Math.abs(to[2]) < 13 && Math.abs(b.handN[1] - b.handF[1]) < 8) to[2] = 13 * g
+    const r = bend(sh, to, LEN.upper, LEN.fore, add(sub(elbow, mid(sh, to, 0.48)), [1, 0, 0], 0.5))
+    j[`elbow${s}`] = r.middle; j[`hand${s}`] = r.end
+  }
+  return { j, ...f }
+}

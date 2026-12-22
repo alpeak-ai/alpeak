@@ -1,8 +1,17 @@
 /** A weight for every exercise: the first workout says what to lift on each exercise, in
  *  plain words, and "Set starting weights" sets them for the weighted exercises. */
+import type { APIRequestContext } from '@playwright/test'
+
+import { API_URL } from './env'
 import { expect, onboard, tab, test } from './fixtures'
 
-test.beforeEach(async ({ page }) => {
+// These are the rows with the switch new_look off; with it on the weight is a number at the
+// row's right (figure-3d.spec.ts).
+const newLook = (request: APIRequestContext, mode: 'off' | null) =>
+  request.put(`${API_URL}/debug/features/new_look`, { data: { mode } })
+test.afterEach(async ({ request }) => { await newLook(request, null) })
+test.beforeEach(async ({ page, request }) => {
+  await newLook(request, 'off')
   await onboard(page)
   await tab(page, 'Today').click()
 })

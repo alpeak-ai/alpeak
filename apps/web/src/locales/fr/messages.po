@@ -2087,6 +2087,10 @@ msgstr "Événement supprimé"
 msgid "Every muscle about twice a week."
 msgstr "Chaque muscle environ deux fois par semaine."
 
+#: src/components/SessionSheets.tsx
+msgid "Every set: {effort}"
+msgstr "À chaque série : {effort}"
+
 #: src/components/EventCards.tsx
 msgid "Every week"
 msgstr "Chaque semaine"
@@ -2739,6 +2743,7 @@ msgid "How the last plan went"
 msgstr "Bilan du dernier cycle"
 
 #: src/figure/Figure.tsx
+#: src/figure/Solid.tsx
 msgid "How the movement looks"
 msgstr "Comment se fait le mouvement"
 
@@ -3037,10 +3042,12 @@ msgstr "Point clé :"
 
 #: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
+#: src/components/SessionSheets.tsx
 msgid "kg"
 msgstr "kg"
 
 #: src/components/LiveWorkout.tsx
+#: src/components/SessionSheets.tsx
 msgid "kg each"
 msgstr "kg chacun"
 
@@ -4196,6 +4203,7 @@ msgid "Password (the sign-in code)"
 msgstr "Mot de passe (le code de connexion)"
 
 #: src/figure/Figure.tsx
+#: src/figure/Solid.tsx
 msgid "Pause"
 msgstr "Pause"
 
@@ -4354,6 +4362,7 @@ msgid "planned"
 msgstr "prévue"
 
 #: src/figure/Figure.tsx
+#: src/figure/Solid.tsx
 msgid "Play"
 msgstr "Lecture"
 
@@ -5146,6 +5155,7 @@ msgid "slipping lately"
 msgstr "en baisse récemment"
 
 #: src/figure/Figure.tsx
+#: src/figure/Solid.tsx
 msgid "Slow"
 msgstr "Ralenti"
 
@@ -5738,6 +5748,7 @@ msgstr "aujourd’hui"
 #: src/App.tsx
 #: src/components/Coach.tsx
 #: src/components/Plan.tsx
+#: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
 #: src/components/Tour.tsx
 #: src/lib/plan.ts

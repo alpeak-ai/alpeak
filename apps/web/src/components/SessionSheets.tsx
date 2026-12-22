@@ -18,6 +18,7 @@ import { afterWorkoutSaved } from './Feedback'
 import { HowToSheet } from './HowToSheet'
 import { SwapSheet } from './SwapSheet'
 import { WarmUpRow, WarmUpSheet, lighterLine } from './WarmUp'
+import { useFeature } from '../lib/features'
 import { Icon } from './ui/Icon'
 import { FigureThumb } from '../figure/Figure'
 import type { Movement } from '../figure/skeleton'
@@ -103,11 +104,14 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
     import('../figure/variants').then((m) => live && setFigures(m.FIGURES)).catch(() => {})
     return () => { live = false }
   }, [])
+  const look = useFeature('new_look')
   const askWeights = session.status !== 'done' && !offline && session.prescriptions.some(needsWeight)
   const startable = !!onStart && session.status !== 'done' && session.date === isoDay()
   const doToday = canDoToday(session, offline)
   const { main, after: afterList } = afterWorkout(session)
   const blocks = exerciseBlocks(session, main)
+  // New look: the effort every exercise shares is said once, at the top.
+  const effort = look && main.length > 1 && main.every((p) => effortOf(p) === effortOf(main[0])) ? effortOf(main[0]) : null
   const sets = main.reduce((n, p) => n + p.sets, 0)
   const hasWhy = (session.why?.length ?? 0) > 0 || session.prescriptions.some((p) => (p.why?.length ?? 0) > 0)
   // A stretch stays as the coach picked it (one per body area): no swap.
@@ -152,6 +156,7 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
   return (
     <Sheet
       title={`${focusLabel(session.focus)} · ${fmtDay(session.date)}`}
+      look={look ? { title: focusLabel(session.focus), small: session.date === isoDay() ? t`Today` : fmtDay(session.date) } : undefined}
       onClose={onClose}
       footer={session.status !== 'skipped' ? (
         <>
@@ -186,6 +191,7 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
           ? plural(main.length, { one: '# stretch', other: '# stretches' })
           : <>{plural(main.length, { one: '# exercise', other: '# exercises' })}<span className="sep">·</span>{plural(sets, { one: '# set', other: '# sets' })}</>}
       </p>
+      {effort && <p className="wo-effort">{t`Every set: ${effort}`}</p>}
       {session.load_note && session.status !== 'done' && <p className="load-note">{session.load_note}</p>}
       {session.change && session.status !== 'done' && session.change.lines.length > 0 && (
         <div className="wo-changed" data-testid="workout-changed">
@@ -206,7 +212,7 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
       )}
       <ol className="wo">
         {session.warm_up && session.status !== 'done' && (
-          <WarmUpRow warmUp={session.warm_up} figures={figures} onOpen={() => setWarmUpOpen(true)} />
+          <WarmUpRow warmUp={session.warm_up} figures={figures} look={look} onOpen={() => setWarmUpOpen(true)} />
         )}
         {blocks.map((block, bi) => {
           const last = block[block.length - 1]
@@ -222,7 +228,8 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
               {block.map((p) => {
                 const prevKg = plan ? lastLoadFor(plan, p.display_name, session.date) : null
                 const prev = prevKg == null ? null : formatNumber(prevKg)
-                const cue = ownCue(p)
+                const kg = look && session.status !== 'done' ? p.start_kg ?? p.guess_kg : null
+                const cue = kg == null ? ownCue(p) : null
                 const lighter = session.status !== 'done' ? session.lighter_sets?.[p.id] : undefined
                 const lighterSets = lighter?.length ? lighterLine(lighter) : null
                 // On its own line: next to the rest, the rest read as the one between warm-up sets.
@@ -240,7 +247,7 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
                 return (
                   <div className="wo-ex" key={p.id}>
                     <button className="wo-row" aria-label={t`How to do ${p.display_name}`} onClick={() => setHowTo(p)}>
-                      <span className="wo-thumb">{figure ? <FigureThumb movement={figure} /> : <Icon name="dumbbell" size={20} />}</span>
+                      <span className="wo-thumb">{figure ? <FigureThumb id={p.exercise_id} movement={figure} /> : <Icon name="dumbbell" size={20} />}</span>
                       <span className="wo-main">
                         <span className="wo-line">
                           <span className="ex-name">
@@ -249,7 +256,7 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
                         </span>
                         {/* "3 sets · 6–12 reps · 2–3 reps in reserve", then the weight: the
                             way fitness apps lay it out. */}
-                        <span className="wo-scheme num" data-testid="wo-scheme">{[...scheme(p).split(' · '), effortOf(p)].filter(Boolean).map((part, i) => <span key={i} className="nowrap">{i > 0 && <span className="wo-dot"> · </span>}{part}</span>)}</span>
+                        <span className="wo-scheme num" data-testid="wo-scheme">{[...scheme(p).split(' · '), effort ? null : effortOf(p)].filter(Boolean).map((part, i) => <span key={i} className="nowrap">{i > 0 && <span className="wo-dot"> · </span>}{part}</span>)}</span>
                         {/* A done workout says what was done, under what was planned. */}
                         {session.status === 'done' && didLine && <span className="wo-meta num"><span className="ok">{t`Done: ${didLine}`}</span></span>}
                         {/* Done: the weight to try is past, what was used is above. */}
@@ -258,6 +265,7 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
                         {meta.length > 0 && <span className="wo-meta num">{meta.join(' · ')}</span>}
                         {p.notes && <span className="wo-meta">{p.notes}</span>}
                       </span>
+                      {kg != null && <span className="wo-kg num"><b>{p.start_kg == null && '~'}{formatNumber(kg)}</b> {p.load_per && !p.one_implement ? t`kg each` : t`kg`}</span>}
                       {!swappable && <Icon name="chevron" size={16} className="wo-chev" />}
                     </button>
                     {/* Swapping is right on the row, where people look for it. */}
@@ -284,7 +292,7 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
               return (
                 <div className="wo-ex" key={p.id}>
                   <button className="wo-row" aria-label={t`How to do ${p.display_name}`} onClick={() => setHowTo(p)}>
-                    <span className="wo-thumb">{figure ? <FigureThumb movement={figure} /> : <Icon name="dumbbell" size={20} />}</span>
+                    <span className="wo-thumb">{figure ? <FigureThumb id={p.exercise_id} movement={figure} /> : <Icon name="dumbbell" size={20} />}</span>
                     <span className="wo-main">
                       <span className="wo-line">
                         <span className="ex-name"><span className="ex-title">{p.display_name}</span></span>

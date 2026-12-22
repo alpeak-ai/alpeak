@@ -15,7 +15,7 @@ import { errMsg, patchSession, saveLog } from '../lib/sessionOps'
 import { useBack } from '../lib/back'
 import { weightStep } from '../lib/weights'
 import { oddEntry } from '../lib/oddEntry'
-import { Figure } from '../figure/Figure'
+import { Figure, FigureThumb } from '../figure/Figure'
 import { CHEER } from '../figure/cheer'
 import type { Movement } from '../figure/skeleton'
 import { HowToSheet } from './HowToSheet'
@@ -741,14 +741,14 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
     const fig = figures?.[ws.exercise_id]
     const asHowTo = { exercise_id: ws.exercise_id, display_name: ws.name } as Prescription
     return (
-      <div className="live-screen warm" role="dialog" aria-modal="true" aria-label={t`Warm-up`} data-testid="live-warm-up">
+      <div className={`live-screen warm${newLook ? ' look' : ''}`} role="dialog" aria-modal="true" aria-label={t`Warm-up`} data-testid="live-warm-up">
         <div className="live-top">
           {leave}
           <span className="live-title"><span className="live-title-name">{t`Warm-up`}</span><span className="live-sub"><span className="live-clock">{elapsed}</span></span></span>
           <span className="live-round placeholder" />
         </div>
         <div className="live-body" key={`warm-${warm}`}>
-          {fig && <button className="live-fig small" onClick={() => setHowTo(asHowTo)} aria-label={t`How to do ${ws.name}`}><Figure movement={fig} bare /></button>}
+          {fig && <button className="live-fig small" onClick={() => setHowTo(asHowTo)} aria-label={t`How to do ${ws.name}`}><Figure id={ws.exercise_id} movement={fig} bare /></button>}
           <h1 className="live-name">{ws.name}</h1>
           <p className="live-cue">
             {ws.kind === 'cardio' ? t`Easy pace` : stepTime(ws)} · <button className="live-link" onClick={() => setHowTo(asHowTo)}>{t`How to`}</button>
@@ -1051,7 +1051,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
               {hint && <span className="live-next-hint" data-testid="live-next-hint">{t`Tap to see how`}</span>}
             </span>
             {figures?.[p.exercise_id]
-              ? <span className="live-next-fig" aria-hidden="true"><Figure movement={figures[p.exercise_id]} bare /></span>
+              ? <span className="live-next-fig" aria-hidden="true">{newLook ? <FigureThumb id={p.exercise_id} movement={figures[p.exercise_id]} /> : <Figure movement={figures[p.exercise_id]} bare />}</span>
               : <Icon name="chevron" size={18} />}
           </button>
         </div>
@@ -1066,7 +1066,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
   if (lighterNow) {
     const n = lighterDone + 1
     return (
-      <div className="live-screen" role="dialog" aria-modal="true" aria-label={focusLabel(session.focus)} data-testid="live-lighter">
+      <div className={`live-screen${newLook ? ' look' : ''}`} role="dialog" aria-modal="true" aria-label={focusLabel(session.focus)} data-testid="live-lighter">
         <div className="live-top">
           {leave}
           {title}
@@ -1074,7 +1074,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
         </div>
         {dots}
         <div className="live-body" key={`${p.id}-lighter-${n}`}>
-          {movement && <button className="live-fig" onClick={() => setHowTo(p)} aria-label={t`How to do ${p.display_name}`}><Figure movement={movement} bare /></button>}
+          {movement && <button className="live-fig" onClick={() => setHowTo(p)} aria-label={t`How to do ${p.display_name}`}><Figure id={p.exercise_id} movement={movement} bare /></button>}
           <h1 className="live-name">{p.display_name}</h1>
           <p className="live-setno">{warmUpSetNo(n, lighterSets.length)}</p>
           <p className="live-lighter num" data-testid="live-lighter-load">{t`${formatNumber(lighterNow.kg)} kg × ${lighterNow.reps}`}</p>
@@ -1107,6 +1107,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
     setOdd(null)
     run('done')
   }
+  const howToLink = <button className={`live-link${newLook ? ' live-howto' : ''}`} onClick={() => setHowTo(p)}>{t`How to`}</button>
   const askOdd = oddHere && odd === oddId ? oddHere : null
   const was = expected()
   const weightNow = formatNumber(num(row.kg) ?? 0)
@@ -1123,7 +1124,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
     </section>
   )
   return withOverlay(
-    <div className="live-screen" role="dialog" aria-modal="true" aria-label={focusLabel(session.focus)} data-testid="live-workout">
+    <div className={`live-screen${newLook ? ' look' : ''}`} role="dialog" aria-modal="true" aria-label={focusLabel(session.focus)} data-testid="live-workout">
       <div className="live-top">
         {leave}
         {title}
@@ -1132,19 +1133,20 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
       </div>
       {dots}
       <div className="live-body" key={`${p.id}-${cur.set}`}>
-        {movement && <button className="live-fig" onClick={() => setHowTo(p)} aria-label={t`How to do ${p.display_name}`}><Figure movement={movement} bare /></button>}
+        {movement && <button className="live-fig" onClick={() => setHowTo(p)} aria-label={t`How to do ${p.display_name}`}><Figure id={p.exercise_id} movement={movement} bare /></button>}
         <h1 className="live-name">
           <button className="live-name-pick" onClick={() => (isAdded ? setMoreFor(p.id) : setPicking(p.id))} aria-label={t`${p.display_name}, change exercise`} data-testid="live-exercise-name">
             {p.display_name}<span className="live-name-icon" aria-hidden="true"><Icon name="down" size={20} /></span>
           </button>
         </h1>
         {p.planned_display_name && <p className="live-instead">{t`Instead of ${p.planned_display_name}`}</p>}
-        <p className="live-cue">{liftCue(p)} · <button className="live-link" onClick={() => setHowTo(p)}>{t`How to`}</button>
+        <p className="live-cue">{liftCue(p)}{!newLook && <> · {howToLink}</>}
           {!running && p.needs_station && <> · <button className="live-link" data-testid="live-taken" onClick={() => (isAdded ? setMoreFor(p.id) : setTaken(p.id))}>{t`Equipment taken?`}</button></>}</p>
         <p className="live-setno">
           {t`Set ${cur.set + 1} of ${rows.length}`}
           {partner ? ` · ${t`back to back with ${partner.display_name}`}` : ''}
           {openHere > 1 && !running && <> · <button className="live-link" onClick={() => run('skip', true)}>{t`Skip exercise`}</button></>}
+          {newLook && howToLink}
         </p>
         {timed && work ? (() => {
           const lead = now < work.start

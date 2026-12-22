@@ -3656,8 +3656,8 @@ msgid "New look"
 msgstr "Neuer Look"
 
 #: app/features.py
-msgid "The mountain on Today, Plan, a finished workout and the first screen: the light follows the time of day, and the way up shows how far they are in their plan. The first screen changes once it's released to everyone."
-msgstr "Der Berg auf „Heute“, „Training“, nach einem Workout und auf dem ersten Bildschirm: Das Licht folgt der Tageszeit, und der Weg nach oben zeigt, wie weit sie in ihrem Training sind. Der erste Bildschirm ändert sich, sobald es für alle freigegeben ist."
+msgid "The mountain on Today, Plan, a finished workout and the first screen: the light follows the time of day, and the way up shows how far they are in their plan. Exercises are shown by a 3D figure that turns with a finger. The first screen changes once it's released to everyone."
+msgstr "Der Berg auf „Heute“, „Training“, nach einem Workout und auf dem ersten Bildschirm: Das Licht folgt der Tageszeit, und der Weg nach oben zeigt, wie weit sie in ihrem Training sind. Übungen zeigt eine 3D-Figur, die sich mit dem Finger drehen lässt. Der erste Bildschirm ändert sich, sobald es für alle freigegeben ist."
 
 #: app/i18n.py
 msgctxt "list"

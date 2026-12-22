@@ -12,7 +12,7 @@ import { errMsg } from '../lib/sessionOps'
 import { ForecastCard } from './Forecast'
 import { ExerciseList } from './Today'
 import { alreadyDone, LogSheet, SessionMenu, WorkoutSheet } from './SessionSheets'
-import { LiveWorkout, savedWorkout } from './LiveWorkout'
+import { savedWorkout } from './LiveWorkout'
 import { ActionSheet } from './ui/Sheet'
 import { Icon } from './ui/Icon'
 import { WhySheet } from './WhySheet'
@@ -23,7 +23,7 @@ import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 
 export function Plan() {
-  const { plan, planLoaded, offline, replacePlan, toast, setTab, setCoachDraft, syncJob, startSync, integrations, watchWeek } = useStore()
+  const { plan, planLoaded, offline, replacePlan, toast, setTab, setCoachDraft, syncJob, startSync, integrations, watchWeek, setLive } = useStore()
   const syncing = syncJob?.state === 'running'
   const today = isoDay()
   const cw = plan ? currentWeek(plan, today) : null
@@ -42,7 +42,6 @@ export function Plan() {
   const [logFor, setLogFor] = useState<Session | null>(null)
   const [menuFor, setMenuFor] = useState<Session | null>(null)
   const [detailFor, setDetailFor] = useState<Session | null>(null)
-  const [liveFor, setLiveFor] = useState<Session | null>(null)
   const [planMenu, setPlanMenu] = useState(false)
   // Undefined until known: the mountain is drawn once, in its real shape.
   const [summit, setSummit] = useState(false)
@@ -249,7 +248,7 @@ export function Plan() {
                     expanded={expanded === s.id}
                     onToggle={() => setExpanded((x) => (x === s.id ? null : s.id))}
                     onLog={() => setLogFor(s)}
-                    onStart={() => setLiveFor(s)}
+                    onStart={() => setLive({ session: s, shown: true })}
                     onMenu={() => setMenuFor(s)}
                     onOpen={() => setDetailFor(s)}
                   />
@@ -326,10 +325,9 @@ export function Plan() {
           session={detailFor}
           onClose={() => setDetailFor(null)}
           onLog={() => { const s = detailFor; setDetailFor(null); setLogFor(s) }}
-          onStart={(s) => { setDetailFor(null); setLiveFor(s) }}
+          onStart={(s) => { setDetailFor(null); setLive({ session: s, shown: true }) }}
         />
       )}
-      {liveFor && <LiveWorkout session={(plan && findSession(plan, liveFor.id)) || liveFor} onClose={() => setLiveFor(null)} />}
     </div>
   )
 }
@@ -408,7 +406,7 @@ function SessionRow({ s, from, events = [], today, expanded, onToggle, onLog, on
               </button>
             )}
           </div>
-          {startable && <button className="why-link log-after" onClick={onLog}>{alreadyDone()}</button>}
+          {startable && !savedWorkout(s.id) && <button className="why-link log-after" onClick={onLog}>{alreadyDone()}</button>}
         </div>
       )}
     </div>

@@ -15,14 +15,14 @@ import { useStore } from '../store'
 import type { Activity, Plan, PlannedEvent, Session } from '../types'
 import { ActivitySheet, activityMeta, activityTitle, countedFrom, usePlanActivities, viaLine } from './Activities'
 import {
-  afterWorkout, allSessions, addDays, currentWeek, findSession, focusLabel, fmtDay, isMobility, isOpen, isoDay, mobilitySessions,
+  afterWorkout, allSessions, addDays, currentWeek, focusLabel, fmtDay, isMobility, isOpen, isoDay, mobilitySessions,
   actualScheme, lastActual, lastLoadFor, missedToPickUp, nextSession, fmtWork, relDay, scheme, steadyTime, todaySession, weekCounts, weekStart,
 } from '../lib/plan'
 import { muscleName } from '../lib/muscles'
 import { errMsg } from '../lib/sessionOps'
 import { syncFailureReason } from '../lib/integrations'
 import { LogSheet, SessionMenu, alreadyDone, WorkoutSheet, canDoToday, needsWeight, useMoveWorkout } from './SessionSheets'
-import { LiveWorkout, savedWorkout } from './LiveWorkout'
+import { savedWorkout } from './LiveWorkout'
 import { KnownWeightsSheet } from './KnownWeights'
 import { Icon } from './ui/Icon'
 import { Sheet } from './ui/Sheet'
@@ -62,10 +62,9 @@ function SetupCard({ onOpen }: { onOpen: () => void }) {
 }
 
 export function Today() {
-  const { plan, planLoaded, setTab, setCoachDraft, setCoachStarter } = useStore()
+  const { plan, planLoaded, setTab, setCoachDraft, setCoachStarter, setLive } = useStore()
   const today = isoDay()
   const [logFor, setLogFor] = useState<Session | null>(null)
-  const [liveFor, setLiveFor] = useState<Session | null>(null)
   const [menuFor, setMenuFor] = useState<Session | null>(null)
   const [detailFor, setDetailFor] = useState<Session | null>(null)
   const [dayFor, setDayFor] = useState<string | null>(null)
@@ -150,7 +149,7 @@ export function Today() {
       onUndone={() => setEased(null)}
       onRestored={setEased}
       onLog={(s) => setLogFor(s)}
-      onStart={(s) => setLiveFor(s)}
+      onStart={(s) => setLive({ session: s, shown: true })}
       onMenu={(s) => setMenuFor(s)}
       onOpen={(s) => setDetailFor(s)}
     />
@@ -175,7 +174,7 @@ export function Today() {
       <HistoryNote />
 
       {stretchToday && !sickNow && (
-        <StretchCard session={stretchToday} onOpen={setDetailFor} onStart={setLiveFor} onMenu={setMenuFor} />
+        <StretchCard session={stretchToday} onOpen={setDetailFor} onStart={(s) => setLive({ session: s, shown: true })} onMenu={setMenuFor} />
       )}
 
       {!(ts && ts.status === 'done') && !sickNow && <Readiness onEased={setEased} />}
@@ -224,8 +223,6 @@ export function Today() {
           onAsk={(text) => { setActivityFor(null); goCoach(text) }} />
       )}
       {logFor && <LogSheet session={logFor} onClose={() => setLogFor(null)} />}
-      {/* The plan's own copy: a change the coach makes mid-workout reaches the live screen. */}
-      {liveFor && <LiveWorkout session={(plan && findSession(plan, liveFor.id)) || liveFor} onClose={() => setLiveFor(null)} />}
       {menuFor && (
         <SessionMenu
           session={menuFor}
@@ -239,7 +236,7 @@ export function Today() {
           session={detailFor}
           onClose={() => setDetailFor(null)}
           onLog={() => { const s = detailFor; setDetailFor(null); setLogFor(s) }}
-          onStart={(s) => { setDetailFor(null); setLiveFor(s) }}
+          onStart={(s) => { setDetailFor(null); setLive({ session: s, shown: true }) }}
         />
       )}
     </div>
@@ -302,7 +299,8 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, count
   const weekday = fmtDay(s.date, { weekday: 'long' })
   const rel = relDay(s.date)
   const tomorrow = s.date === addDays(isoDay(), 1)
-  const label = s === pickUp ? (s.date === addDays(isoDay(), -1) ? t`Yesterday's workout` : t`${weekday}'s workout`)
+  const label = !done && savedWorkout(s.id) ? t({ context: 'workout started, not finished', message: 'In progress' })
+    : s === pickUp ? (s.date === addDays(isoDay(), -1) ? t`Yesterday's workout` : t`${weekday}'s workout`)
     : first && !done
     ? (isToday ? t`Your first workout: today` : tomorrow ? t`Your first workout: tomorrow` : t`Your first workout: ${weekday}`)
     : isToday ? (done ? t`Done today` : t`Today`) : t`Next · ${rel}`
@@ -381,7 +379,7 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, count
       </div>
       {/* Trained already (without the app): log it after the fact. One main action on the
           card; this one is a link under it, so it never reads as a second way to start. */}
-      {isToday && !done && <button className="why-link log-after" onClick={() => onLog(s)}>{alreadyDone()}</button>}
+      {isToday && !done && !savedWorkout(s.id) && <button className="why-link log-after" onClick={() => onLog(s)}>{alreadyDone()}</button>}
     </section>
   )
 }

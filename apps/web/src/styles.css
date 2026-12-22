@@ -1504,6 +1504,8 @@ h1, h2, h3 { text-wrap: balance; }
 .app.setting-up .coach { bottom: env(safe-area-inset-bottom); }
 .app.setting-up.has-sync .coach { bottom: calc(var(--sync-h) + env(safe-area-inset-bottom)); }
 .app.setting-up .toasts { bottom: calc(env(safe-area-inset-bottom) + 12px); }
+/* Over the live workout they sit under its top bar: its main button is at the bottom. */
+.app:has(.live-screen) .toasts { top: calc(env(safe-area-inset-top) + 60px); bottom: auto; }
 /* The coach's line about the last answer, at the top of the next screen */
 .flow-coach, .welcome-coach {
   display: flex; gap: 10px; align-items: flex-start; margin: 0 0 18px; padding: 10px 12px;

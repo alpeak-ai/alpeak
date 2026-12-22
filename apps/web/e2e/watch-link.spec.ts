@@ -3,9 +3,10 @@
  *  the workout. The link is slow and can lose a message, so the phone must recover. */
 import { expect, onboard, test, workoutToday, type Page } from './fixtures'
 
-type View = { k: string; v: number; scr: string; name?: string; kg?: number; last?: string; got?: string; l?: object; figs?: { ex: string }[]; then?: View & { a: string; at: number } }
-type Press = { a: string; args?: unknown[]; v: number; id?: string }
-type Watch = { sent: View[]; failNext: number; press: (p: Press[]) => void }
+type Screen = { scr: string; on: string; name?: string; kg?: number; last?: string; end?: number; go?: number }
+type View = Screen & { k: string; w: string; got?: number; l?: object; fig?: { ex: string }; path?: { after: string; tail: boolean; items: (Partial<Screen> & { scr: string; x?: string[] })[] }; more?: boolean }
+type Press = { a: string; args?: unknown[]; on: string; id?: number; t?: number }
+type Watch = { sent: View[]; failNext: number; press: (p: Press[]) => void; say: (m: object) => void }
 
 /** The stand-in: takes a message after 100 ms (or loses it while `failNext` > 0) and keeps
  *  everything it got; `press` sends a press the way the watch app does. */
@@ -14,13 +15,14 @@ async function standInWatch(page: Page) {
     type L = (m: { message: string }) => void
     const listeners: L[] = []
     let n = 0
+    const say = (m: object) => { const message = JSON.stringify(m); [...listeners].forEach((f) => f({ message })) }
     const w = {
-      sent: [] as unknown[], failNext: 0,
-      press: (p: Press[]) => { const message = JSON.stringify({ k: 'a', p: p.map((x) => ({ id: `t-${++n}`, args: [], ...x })) }); listeners.forEach((f) => f({ message })) },
+      sent: [] as View[], failNext: 0, say,
+      press: (p: Press[]) => say({ k: 'a', w: w.sent.at(-1)!.w, p: p.map((x) => ({ id: ++n, t: Math.floor(Date.now() / 1000), args: [], ...x })) }),
     }
     ;(window as unknown as { watch: typeof w }).watch = w
     ;(window as unknown as { alpeakWatchLink: unknown }).alpeakWatchLink = {
-      start: async () => { setTimeout(() => listeners.forEach((f) => f({ message: '{"k":"hello"}' })), 50) },
+      start: async () => { setTimeout(() => listeners.forEach((f) => f({ message: '{"k":"hello","id":1}' })), 50) },
       stop: async () => {},
       send: ({ message }: { message: string }) => new Promise<void>((ok, fail) => setTimeout(() => {
         if (w.failNext > 0) { w.failNext--; fail(new Error('not sent')); return }
@@ -34,7 +36,44 @@ async function standInWatch(page: Page) {
 const views = (page: Page) => page.evaluate(() => (window as unknown as { watch: Watch }).watch.sent.filter((m) => m.k === 's'))
 const lastView = async (page: Page) => (await views(page)).at(-1)
 const pressAll = (page: Page, p: Press[]) => page.evaluate((p) => (window as unknown as { watch: Watch }).watch.press(p), p)
-const press = (page: Page, a: string, v: number) => pressAll(page, [{ a, v }])
+const press = (page: Page, a: string, on: string) => pressAll(page, [{ a, on }])
+/** The next message after `count` of them. */
+const answer = async (page: Page, count: number) => {
+  await expect.poll(async () => (await views(page)).length, { timeout: 10_000 }).toBeGreaterThan(count)
+  return (await views(page))[count]
+}
+
+/** The workout starts, and the watch asks for all it lacks, piece by piece. */
+async function startWithAll(page: Page): Promise<View[]> {
+  await page.getByRole('button', { name: 'Start workout' }).click()
+  await expect.poll(async () => (await lastView(page))?.scr).toBeTruthy()
+  for (let i = 0; i < 60 && (await lastView(page))!.more; i++) {
+    const count = (await views(page)).length
+    await page.evaluate(() => (window as unknown as { watch: Watch }).watch.say({ k: 'more', id: 2 }))
+    await answer(page, count)
+  }
+  expect((await lastView(page))!.more).toBe(false)
+  return views(page)
+}
+
+/** Every screen to come, put together from its pieces the way the watch app does. */
+function screensOf(all: View[]): Screen[] {
+  let path: Screen[] = []
+  const id = (v: Screen) => `${v.scr} ${v.on}`
+  for (const { path: piece } of all) {
+    if (!piece) continue
+    const i = path.findIndex((v) => id(v) === piece.after)
+    const last: Record<string, object> = {}
+    const items = piece.items.map(({ x, ...v }) => {
+      const full = { ...last[v.scr], ...v } as Record<string, unknown>
+      for (const k of x ?? []) delete full[k]
+      last[v.scr] = full
+      return full as unknown as Screen
+    })
+    path = [...path.slice(0, i + 1), ...items, ...(piece.tail ? path.slice(i + 1 + items.length) : [])]
+  }
+  return path
+}
 
 /** Through the warm-up and its lighter sets from the watch, to the first working set. */
 async function toFirstSet(page: Page): Promise<View> {
@@ -42,8 +81,8 @@ async function toFirstSet(page: Page): Promise<View> {
   await expect.poll(async () => (await lastView(page))?.scr).toBeTruthy()
   for (let i = 0; i < 20 && (await lastView(page))?.scr !== 'set'; i++) {
     const v = (await lastView(page))!
-    await press(page, v.scr === 'warm' ? 'nextWarm' : v.scr === 'lighter' ? 'skipLighter' : 'leaveRest', v.v)
-    await expect.poll(async () => (await lastView(page))!.v).toBeGreaterThan(v.v)
+    await press(page, v.scr === 'warm' ? 'nextWarm' : v.scr === 'lighter' ? 'skipLighter' : 'leaveRest', v.on)
+    await expect.poll(async () => { const w = (await lastView(page))!; return `${w.scr} ${w.on}` }).not.toBe(`${v.scr} ${v.on}`)
   }
   const set = (await lastView(page))!
   expect(set.scr).toBe('set')
@@ -57,22 +96,88 @@ test.beforeEach(async ({ page }) => {
   await page.reload()
 })
 
-test('the watch is sent the screen, and its presses move the workout on', async ({ page }) => {
-  const set = await toFirstSet(page)
-  // The words of the watch's own screens come once, and each stick figure once, with a screen.
-  const all = await views(page)
+test('the watch is sent the whole workout as it starts, and its presses move the phone on', async ({ page }) => {
+  const all = await startWithAll(page)
+  // The words of the watch's own screens come once, and each exercise's figure once.
   expect(all.filter((m) => m.l)).toHaveLength(1)
-  const figs = all.flatMap((m) => m.figs ?? []).map((f) => f.ex)
+  const figs = all.flatMap((m) => m.fig?.ex ?? [])
+  expect(figs.length).toBeGreaterThan(0)
   expect(new Set(figs).size).toBe(figs.length)
-  await expect(page.getByTestId('live-workout')).toBeVisible()
+  // A message is small enough for the link.
+  expect(Math.max(...all.map((m) => JSON.stringify(m).length))).toBeLessThan(6000)
 
-  // The screen comes with the one LAP leads to, so the watch can show it at once.
-  expect(set.then).toMatchObject({ scr: 'rest', a: 'done', v: set.v + 1 })
+  // Every screen to the end, with its times from the moment it comes up.
+  const path = screensOf(all)
+  expect(path.at(-1)!.scr).toBe('done')
+  expect(path.filter((v) => v.scr === 'set' || v.scr === 'work').length).toBeGreaterThan(5)
+  expect(new Set(path.map((v) => `${v.scr} ${v.on}`)).size).toBe(path.length)
+  for (const v of path.filter((v) => v.scr === 'rest')) expect(v.end).toBeLessThan(10 * 60_000)
 
-  // Done on the watch: the phone rests, and so does the watch.
-  await press(page, 'done', set.v)
-  await expect(page.getByTestId('live-rest')).toBeVisible()
-  await expect.poll(async () => (await lastView(page))!.scr).toBe('rest')
+  // LAP on the watch: the phone follows, on the screen the watch already had as next.
+  const first = all.at(-1)!
+  await press(page, first.scr === 'warm' ? 'nextWarm' : 'done', first.on)
+  await expect.poll(async () => (await lastView(page))!.on).toBe(path[0].on)
+})
+
+test('the watch goes on with the workout closed on the phone: every press counts, at its time', async ({ page }) => {
+  await toFirstSet(page)
+  const set = (await lastView(page))!
+  const [pid, n] = set.on.split(':')
+  await page.getByRole('button', { name: 'Close', exact: true }).first().click()
+  await expect(page.getByTestId('live-workout')).toBeHidden()
+
+  // Two sets done meanwhile, with a heavier weight and the first one's reps fixed.
+  const next = `${pid}:${Number(n) + 1}`
+  const presses = [
+    { a: 'edit', args: ['kg', String(set.kg! + 2)], on: set.on }, { a: 'done', on: set.on },
+    { a: 'editSet', args: [pid, Number(n), 'reps', '7'], on: next }, { a: 'leaveRest', on: next }, { a: 'done', on: next },
+  ].map((x, i) => ({ ...x, id: 100 + i }))
+  await page.waitForTimeout(3000)
+  const t = await page.evaluate(() => Math.floor(Date.now() / 1000) - 2)
+  await pressAll(page, presses.map((x) => ({ ...x, t })))
+  await expect.poll(async () => (await lastView(page))!.got).toBe(104)
+  const now = (await lastView(page))!
+  expect(now).toMatchObject({ scr: 'rest', last: expect.stringContaining(String(set.kg! + 2)) })
+  // The rest runs from when the set was done, not from when the phone heard of it.
+  const rest = await page.evaluate(() => (JSON.parse(JSON.stringify((window as unknown as { watch: Watch }).watch.sent.at(-1))) as { end: number; tot: number }))
+  expect(rest.end).toBe((t + rest.tot) * 1000)
+
+  // The app closed and opened again picks the workout up out of sight, with nothing tapped; the
+  // same presses, sent again, don't count twice.
+  await page.reload()
+  await expect.poll(async () => (await lastView(page))?.got).toBe(104)
+  await pressAll(page, presses.map((x) => ({ ...x, t })))
+  await page.waitForTimeout(500)
+  expect((await lastView(page))!.on).toBe(now.on)
+  await expect(page.getByTestId('live-rest')).toBeHidden()
+
+  // Finished on the watch: the summary comes up on the phone, to save it.
+  await pressAll(page, [{ a: 'finish', on: now.on, id: 105 }])
+  await expect(page.getByTestId('live-summary')).toBeVisible()
+})
+
+test('watch first: it is told of today\'s workout, starts it on the phone, and hears when it is over', async ({ page }) => {
+  const heard = () => page.evaluate(() => (window as unknown as { watch: Watch }).watch.sent.at(-1) ?? {})
+  const say = (m: object) => page.evaluate((m) => (window as unknown as { watch: Watch }).watch.say(m), m)
+  await expect(page.getByRole('button', { name: 'Start workout' })).toBeVisible()
+  await say({ k: 'hello', id: 1 })
+  await expect.poll(heard).toMatchObject({ k: 'idle', re: 1, name: expect.any(String) })
+  await say({ k: 'start', id: 2 })
+  await expect(page.locator('[data-testid^="live-"]').first()).toBeVisible()
+  await expect.poll(async () => (await lastView(page))?.on).toBeTruthy()
+
+  // Thrown away on the phone: the watch hears it without asking.
+  await press(page, 'finish', (await lastView(page))!.on)
+  await page.getByRole('button', { name: 'Discard this workout' }).click()
+  await expect.poll(heard).toMatchObject({ k: 'idle' })
+})
+
+test('a watch that says nothing: the phone says to open its app there', async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem('alpeak.watch', '1'))
+  await page.addInitScript(() => { (window as unknown as { alpeakWatchLink: { start: unknown } }).alpeakWatchLink.start = async () => {} })
+  await page.reload()
+  await page.getByRole('button', { name: 'Start workout' }).click()
+  await expect(page.getByText('Open Alpeak on your watch')).toBeVisible({ timeout: 20_000 })
 })
 
 test('a lost message is sent again, and a press on an old screen gets the current one', async ({ page }) => {
@@ -82,30 +187,28 @@ test('a lost message is sent again, and a press on an old screen gets the curren
 
   // The next update is lost: the watch still gets where the phone is, a moment later.
   await page.evaluate(() => { (window as unknown as { watch: Watch }).watch.failNext = 1 })
-  await press(page, before.scr === 'warm' ? 'nextWarm' : before.scr === 'lighter' ? 'skipLighter' : 'done', before.v)
-  await expect.poll(async () => (await lastView(page))!.v, { timeout: 10_000 }).toBeGreaterThan(before.v)
+  await press(page, before.scr === 'warm' ? 'nextWarm' : before.scr === 'lighter' ? 'skipLighter' : 'done', before.on)
+  await expect.poll(async () => (await lastView(page))!.on, { timeout: 10_000 }).not.toBe(before.on)
   const now = (await lastView(page))!
 
   // A press from the screen before is dropped, and the watch is sent the current screen again.
   const count = (await views(page)).length
-  await press(page, 'done', before.v)
-  await expect.poll(async () => (await views(page)).length).toBeGreaterThan(count)
-  expect((await lastView(page))!.v).toBe(now.v)
+  await press(page, 'done', before.on)
+  expect((await answer(page, count)).on).toBe(now.on)
 })
 
 test('a weight changed and Done right after it, in one message: both count, with one answer', async ({ page }) => {
   const set = await toFirstSet(page)
   const count = (await views(page)).length
-  await pressAll(page, [{ a: 'edit', args: ['kg', String(set.kg! + 2)], v: set.v }, { a: 'done', v: set.v, id: 'last' }])
-  await expect.poll(async () => (await lastView(page))!.scr).toBe('rest')
-  const after = (await views(page)).slice(count)
-  expect(after).toHaveLength(1)
-  expect(after[0]).toMatchObject({ v: set.v + 1, got: 'last', last: expect.stringContaining(String(set.kg! + 2)) })
+  await pressAll(page, [{ a: 'edit', args: ['kg', String(set.kg! + 2)], on: set.on, id: 98 }, { a: 'done', on: set.on, id: 99 }])
+  const after = await answer(page, count)
+  expect(after).toMatchObject({ scr: 'rest', got: 99, last: expect.stringContaining(String(set.kg! + 2)) })
+  await page.waitForTimeout(500)
+  expect(await views(page)).toHaveLength(count + 1)
 
   // The watch asks again (the answer was lost): Done isn't run twice, and it gets its answer.
-  await pressAll(page, [{ a: 'done', v: set.v, id: 'last' }])
-  await expect.poll(async () => (await views(page)).length).toBe(count + 2)
-  expect(await lastView(page)).toMatchObject({ v: set.v + 1, scr: 'rest', got: 'last' })
+  await pressAll(page, [{ a: 'done', on: set.on, id: 99 }])
+  expect(await answer(page, count + 1)).toMatchObject({ on: after.on, scr: 'rest', got: 99 })
 })
 
 test('with the phone locked (its timers stopped), presses still get their answer', async ({ page }) => {
@@ -116,8 +219,9 @@ test('with the phone locked (its timers stopped), presses still get their answer
     window.setTimeout = (() => 0) as unknown as typeof window.setTimeout
     for (let i = 0; i < 10_000; i++) window.clearInterval(i)
   })
-  await press(page, 'done', set.v)
-  expect(await lastView(page)).toMatchObject({ v: set.v + 1, scr: 'rest' })
-  await press(page, 'leaveRest', set.v + 1)
-  expect(await lastView(page)).toMatchObject({ v: set.v + 2, scr: 'set' })
+  await press(page, 'done', set.on)
+  const rest = (await lastView(page))!
+  expect(rest.scr).toBe('rest')
+  await press(page, 'leaveRest', rest.on)
+  expect(await lastView(page)).toMatchObject({ on: rest.on, scr: 'set' })
 })

@@ -2444,7 +2444,6 @@ msgid "glutes"
 msgstr "Gesäß"
 
 #: src/components/LiveWorkout.tsx
-#: src/lib/watchLink.ts
 msgid "Go"
 msgstr "Los"
 
@@ -4060,6 +4059,10 @@ msgstr "Nur Leute, die du reinlässt, können beitreten"
 msgid "Only what it needs to coach you: your goals, profile and training plan, the workouts you log or import, health data from apps you connect (like heart rate and sleep), readiness check-ins, your chat with the coach, and the email you sign in with. If you pay, also which membership you have, never your card details. If you tell us what you think of Alpeak, we keep your answer with your account."
 msgstr "Nur, was für dein Coaching nötig ist: deine Ziele, dein Profil und dein Trainingsplan, die Workouts, die du einträgst oder importierst, Gesundheitsdaten aus Apps, die du verbindest (wie Herzfrequenz und Schlaf), Check-ins zu deiner Form, dein Chat mit dem Coach und die E-Mail, mit der du dich anmeldest. Wenn du bezahlst, auch welche Mitgliedschaft du hast, nie deine Kartendaten. Wenn du uns sagst, was du von Alpeak hältst, speichern wir deine Antwort in deinem Konto."
 
+#: src/components/LiveWorkout.tsx
+msgid "Open Alpeak on your watch to follow along."
+msgstr ""
+
 #: src/components/AdminVersions.tsx
 msgid "Open App Store Connect"
 msgstr ""
@@ -4697,7 +4700,6 @@ msgstr "Notiz speichern"
 
 #: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
-#: src/lib/watchLink.ts
 msgid "Save workout"
 msgstr "Workout speichern"
 
@@ -5182,7 +5184,6 @@ msgstr "Sport oder Aktivität"
 
 #: src/components/LiveWorkout.tsx
 #: src/components/ProfileCards.tsx
-#: src/lib/watchLink.ts
 msgid "Start"
 msgstr "Starten"
 
@@ -6434,7 +6435,6 @@ msgstr "Workout-Dauer"
 
 #: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
-#: src/lib/watchLink.ts
 msgid "Workout logged"
 msgstr "Workout eingetragen"
 

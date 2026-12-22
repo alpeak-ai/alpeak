@@ -27,7 +27,7 @@ import { readCachedPlan, writeCachedPlan } from './localData'
 import { getPendingCount, syncQueue } from './offlineQueue'
 import { prefetchMembership } from './lib/membership'
 import { i18n, setGrammaticalForm } from './i18n'
-import type { ChatMessageOut, ChatStatus, Health, Integrations, OnboardingState, Plan, PlanReport, ProfileOut, SyncJob, UsageSummary } from './types'
+import type { Session, ChatMessageOut, ChatStatus, Health, Integrations, OnboardingState, Plan, PlanReport, ProfileOut, SyncJob, UsageSummary } from './types'
 import type { Msg } from './components/Coach'
 import { plural, t } from '@lingui/core/macro'
 
@@ -134,6 +134,9 @@ interface Store {
   setCoachStarter: (s: string | null) => void
   /** The coach opened over the live workout (its chat button): the workout stays underneath. */
   coachOverWorkout: boolean
+  /** The live workout open (App.tsx shows it), or tucked away with a watch following it. */
+  live: { session: Session; shown: boolean } | null
+  setLive: (v: { session: Session; shown: boolean } | null) => void
   setCoachOverWorkout: (on: boolean) => void
   /** Fetch the plan again; resolves to it (null when there is none or it can't ask). */
   reloadPlan: () => Promise<Plan | null>
@@ -247,6 +250,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [coachDraft, setCoachDraft] = useState<string | null>(null)
   const [coachStarter, setCoachStarter] = useState<string | null>(null)
   const [coachOverWorkout, setCoachOverWorkout] = useState(false)
+  const [live, setLive] = useState<{ session: Session; shown: boolean } | null>(null)
   const [toasts, setToasts] = useState<Toast[]>([])
   const toastId = useRef(0)
   const [syncJob, setSyncJob] = useState<SyncJob | null>(null)
@@ -629,12 +633,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<Store>(() => ({
     tab, setTab, section, openSection, openSettings, plan, planLoaded, report, offline, profile, readiness, setReadiness, chatStatus, integrations, setIntegrations, health,
-    usage, pendingLogs, messages, setMessages, messagesLoaded, hasOlder, loadOlder, convo, setConvo, coachDraft, setCoachDraft, coachStarter, setCoachStarter, coachOverWorkout, setCoachOverWorkout,
+    usage, pendingLogs, messages, setMessages, messagesLoaded, hasOlder, loadOlder, convo, setConvo, coachDraft, setCoachDraft, coachStarter, setCoachStarter, coachOverWorkout, setCoachOverWorkout, live, setLive,
     reloadPlan, reloadProfile, reloadStatus, backOnScreen, refreshPending, replacePlan, toast, toasts, dismissToast,
     syncJob, startSync, dismissSync, onboarding, setOnboarding, reloadOnboarding, reloadMessages, watchWeek, weekWriting,
     tourOpen, startTour, endTour, skipTour,
   }), [tourOpen, startTour, endTour, skipTour, onboarding, reloadOnboarding, reloadMessages, watchWeek, weekWriting, syncJob, startSync, dismissSync, tab, section, openSection, openSettings, plan, planLoaded, report, offline, profile, readiness, chatStatus, integrations, health, usage, pendingLogs,
-    messages, messagesLoaded, hasOlder, loadOlder, convo, coachDraft, coachStarter, coachOverWorkout, setTab, reloadPlan, reloadProfile, reloadStatus, backOnScreen, refreshPending,
+    messages, messagesLoaded, hasOlder, loadOlder, convo, coachDraft, coachStarter, coachOverWorkout, live, setTab, reloadPlan, reloadProfile, reloadStatus, backOnScreen, refreshPending,
     replacePlan, toast, toasts, dismissToast])
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>

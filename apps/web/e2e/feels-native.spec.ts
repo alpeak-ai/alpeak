@@ -138,25 +138,33 @@ test('on iPhone a swipe from the left edge closes what is on top, and nothing el
   await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible()
 })
 
-test('the iPhone app keeps the screen on and plays the workout sounds itself', async ({ page }) => {
+for (const platform of ['ios', 'android']) test(`the ${platform} app keeps the screen on, plays the workout sounds and shows the rest on the lock screen`, async ({ page }) => {
   await onboard(page)
   await workoutToday(page)
-  await page.addInitScript(() => {
+  await page.addInitScript((name) => {
     const w = window as unknown as Record<string, unknown>
     const asked: { method: string; options: unknown }[] = []
     w.asked = asked
-    w.CapacitorCustomPlatform = { name: 'ios' }
+    w.CapacitorCustomPlatform = { name }
     w.Capacitor = {
-      PluginHeaders: [{ name: 'WorkoutPhone', methods: [{ name: 'keepAwake', rtype: 'promise' }, { name: 'play', rtype: 'promise' }] }],
+      PluginHeaders: [{ name: 'WorkoutPhone', methods: [{ name: 'keepAwake', rtype: 'promise' }, { name: 'play', rtype: 'promise' }, { name: 'showRest', rtype: 'promise' }, { name: 'endRest', rtype: 'promise' }] }],
       nativePromise: async (plugin: string, method: string, options: unknown) => { if (plugin === 'WorkoutPhone') asked.push({ method, options }) },
     }
-  })
+  }, platform)
   await page.reload()
   const asked = (method: string) => page.evaluate((m) => (window as unknown as { asked: { method: string; options: unknown }[] }).asked
     .filter((x) => x.method === m).map((x) => x.options), method)
 
   await startWorkout(page)
   await expect.poll(() => asked('keepAwake')).toEqual([{ on: true }])
+
+  // The rest goes on the lock screen with the set that comes next, and leaves with it.
+  const live = page.getByTestId('live-workout')
+  const name = await live.locator('.live-name').innerText()
+  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await expect.poll(async () => (await asked('showRest')).at(-1)).toMatchObject({ rest: 'Rest', go: 'Go', name: name.trim(), detail: expect.stringMatching(/^Set 2 of \d+ · /), channel: 'Rest timer', sound: true })
+  await page.getByTestId('live-rest').getByRole('button', { name: 'Start next set' }).click()
+  await expect.poll(async () => (await asked('endRest')).length).toBe(1)
   await page.getByTestId('live-workout').getByRole('button', { name: 'Close' }).first().click()
   await expect.poll(() => asked('keepAwake')).toEqual([{ on: true }, { on: false }])
 

@@ -86,6 +86,12 @@ FEATURES: tuple[Feature, ...] = (
         i18n.N_("Workouts done live in Alpeak are saved to Apple Health or Health Connect on their phone, so they show up and count there too. Part of a membership."),
         default="admins",
     ),
+    Feature(
+        "lock_screen_rest",
+        i18n.N_("Rest timer on the lock screen"),
+        i18n.N_("In the phone app, the rest between two sets counts down on the lock screen, with the next set under it."),
+        default="admins",
+    ),
 )
 
 

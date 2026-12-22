@@ -4,7 +4,7 @@ import { useStore } from '../store'
 import { useLifeActions } from './LifeCard'
 import type { Prescription, Session } from '../types'
 import {
-  actualRestBetweenSets, afterWorkout, exerciseBlocks, findSession, isMobility, fmtDay, fmtRest, fmtWork, focusLabel, isoDay, lastLoadFor,
+  actualRestBetweenSets, actualScheme, lastActual, afterWorkout, exerciseBlocks, findSession, isMobility, fmtDay, fmtRest, fmtWork, focusLabel, isoDay, lastLoadFor,
   liftCue, scheme, steadyTime,
 } from '../lib/plan'
 import {
@@ -233,6 +233,8 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
                   p.added_in_log ? t`added when logged` : null,
                 ].filter(Boolean)
                 const figure = figures?.[p.exercise_id]
+                const done = lastActual(p)
+                const didLine = done ? actualScheme(done) : null
                 return (
                   <div className="wo-ex" key={p.id}>
                     <button className="wo-row" aria-label={t`How to do ${p.display_name}`} onClick={() => setHowTo(p)}>
@@ -246,7 +248,10 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
                         {/* "3 sets · 6–12 reps · 2–3 reps in reserve", then the weight: the
                             way fitness apps lay it out. */}
                         <span className="wo-scheme num" data-testid="wo-scheme">{[...scheme(p).split(' · '), effortOf(p)].filter(Boolean).map((part, i) => <Fragment key={i}>{i > 0 && ' · '}<span className="nowrap">{part}</span></Fragment>)}</span>
-                        {cue && <span className="wo-cue">{cue}</span>}
+                        {/* A done workout says what was done, under what was planned. */}
+                        {session.status === 'done' && didLine && <span className="wo-meta num"><span className="ok">{t`Done: ${didLine}`}</span></span>}
+                        {/* Done: the weight to try is past, what was used is above. */}
+                        {cue && !didLine && <span className="wo-cue">{cue}</span>}
                         {warmUpSets && <span className="wo-meta num">{warmUpSets}</span>}
                         {meta.length > 0 && <span className="wo-meta num">{meta.join(' · ')}</span>}
                         {p.notes && <span className="wo-meta">{p.notes}</span>}

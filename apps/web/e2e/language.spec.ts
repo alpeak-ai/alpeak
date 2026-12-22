@@ -81,7 +81,7 @@ test('a language picked before signing in wins over the account’s older one', 
 
   // Still French everywhere, the coach's own words included.
   await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Aujourd’hui' })).toBeVisible()
-  await expect(page.getByLabel('Message')).toHaveAttribute('placeholder', 'Comment se passe ta semaine ?')
+  await expect(page.getByLabel('Message')).toHaveAttribute('placeholder', 'Écris, ou envoie une photo')
   await expect(page.getByTestId('quick-replies').getByRole('button').first()).toHaveText('Voir ma première séance')
   expect((await (await request.get(`${API_URL}/me/settings`)).json()).locale).toBe('fr')
 })
@@ -96,7 +96,7 @@ test('when the account’s language arrives after the first paint, the whole scr
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   // Nothing left in French: the tabs, the message box, the suggestions.
   await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Today', exact: true })).toBeVisible()
-  await expect(page.getByLabel('Message')).toHaveAttribute('placeholder', 'How\'s your week going?')
+  await expect(page.getByLabel('Message')).toHaveAttribute('placeholder', 'Type, or send a photo')
   await expect(page.getByTestId('quick-replies').getByRole('button').first()).toHaveText('See my first workout')
 })
 

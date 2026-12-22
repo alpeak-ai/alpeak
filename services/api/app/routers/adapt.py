@@ -283,6 +283,23 @@ def undo_last_change(plan_id: str, version: int | None = None,
         }) from exc
 
 
+@router.post("/plans/{plan_id}/redo", dependencies=[free(E.your_edits)], response_model=Plan)
+def redo_last_undo(plan_id: str, user_id: str = Depends(get_user_id)) -> Plan:
+    """Take the last Undo back (the Undo on its toast): the change is in the plan again,
+    and the returned plan's version is the one a new Undo takes. 409 when the plan changed
+    since."""
+    from app.coach import change_commit
+
+    _own_plan(plan_id, user_id)
+    try:
+        return change_commit.redo(get_container().repo, user_id, plan_id)
+    except change_commit.UndoError as exc:
+        raise HTTPException(409, {
+            "reason": f"undo_{exc.reason}",
+            "message": i18n._("Your plan has changed since. Ask your coach to change it back."),
+        }) from exc
+
+
 class TasteReworkPreviewOut(BaseModel):
     """How many exercises a rework around the athlete's likes would swap (0: nothing)."""
     changes: int

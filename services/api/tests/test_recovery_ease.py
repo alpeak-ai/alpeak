@@ -290,3 +290,19 @@ def test_a_good_day_never_runs_past_the_time_they_have(client):  # noqa: F811
     assert recovery_ease.adjust_from_data(cont, U, today=day) is None
     assert [p.sets for p in _session(cont, plan.id, s.id).prescriptions] == \
         [p.sets for p in s.prescriptions]
+
+
+def test_a_data_easing_taken_back_after_keep_my_usual_workout_still_undoes(client):  # noqa: F811
+    """After Undo then its toast's Undo (change_commit.redo), the workout's Why names the
+    new version, so the card's "Keep my usual workout" works again, even after a reload."""
+    cont = get_container()
+    plan = _plan(cont)
+    s, day = _workout_day(plan)
+    _health(cont, day, "sleep_hours", 5.67)
+    assert recovery_ease.adjust_from_data(cont, U, today=day) is not None
+    trace = next(w for w in _session(cont, plan.id, s.id).why if w.rule == RULE)
+    change_commit.undo(cont.repo, U, plan.id, int(trace.facts["version"]))
+    again = change_commit.redo(cont.repo, U, plan.id)
+    trace = next(w for w in _session(cont, plan.id, s.id).why if w.rule == RULE)
+    assert int(trace.facts["version"]) == again.version
+    change_commit.undo(cont.repo, U, plan.id, int(trace.facts["version"]))

@@ -111,6 +111,39 @@ def undo(repo: Repository, user_id: str, plan_id: str, version: int | None = Non
         "plan_id": plan_id,
         "undone_at": clock.now().isoformat(),
         "changes": p.get("changes") or [],
+        # The change itself, so the Undo can be taken back (`redo`) while nothing else moved.
+        "after": pending_proposal.pack(current),
+        "undone_version": restored.version,
+        "undone_from": current.version,
     }
     repo.save_user_model(user)
     return restored
+
+
+def redo(repo: Repository, user_id: str, plan_id: str) -> Plan:
+    """Take an Undo back: the change it removed is in the plan again, with its own Undo.
+    Raises UndoError when there is nothing to put back or the plan changed since."""
+    user = repo.get_user_model(user_id)
+    p = user.pending_proposal or {}
+    if p.get("plan_id") != plan_id or not p.get("after") or not p.get("undone_at"):
+        raise UndoError("nothing")
+    current = repo.get_plan(plan_id)
+    if current is None or current.user_id != user_id:
+        raise UndoError("nothing")
+    if current.version != p.get("undone_version"):
+        raise UndoError("changed")
+    again = pending_proposal.unpack(p["after"])
+    again.version = current.version + 1
+    # A workout's Why names the version its Undo takes: the change's version is new now.
+    for s in again.all_sessions():
+        for w in s.why:
+            if w.facts.get("version") == p.get("undone_from"):
+                w.facts["version"] = again.version
+    try:
+        repo.save_plan_versioned(plan_id, current.version, again)
+    except (PlanVersionConflict, PlanNotFoundError) as exc:
+        raise UndoError("changed") from exc
+    pending_proposal.applied(user, plan_id, p.get("changes") or [], before=current,
+                             after_version=again.version)
+    repo.save_user_model(user)
+    return again

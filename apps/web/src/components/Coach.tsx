@@ -10,7 +10,7 @@ import { useFeature } from '../lib/features'
 import { shrinkPhoto } from '../lib/photo'
 import { Markdown } from './ui/Markdown'
 import { Icon } from './ui/Icon'
-import { ChangeList, eventName, eventWhen, openAwaySheet, weekChanges } from './EventCards'
+import { ChangeList, eventName, eventWhen, openAwaySheet, openDaySheet, weekChanges } from './EventCards'
 import { RuleSheet } from './WhySheet'
 import { PastRecap } from './PastRecap'
 import { Figure } from '../figure/Figure'
@@ -532,12 +532,13 @@ export function Coach({ active = true }: { active?: boolean }) {
   const chips = onboarding ? [] : quickRepliesFor(messages[messages.length - 1], !!plan, plan?.version)
   // With the coach paused (offline coach, budget), chips that don't need it still work:
   // "See my first workout", Sync.
-  const shownChips = paused ? chips.filter((q) => q.action === 'open_today' || q.action === 'sync') : chips
+  const shownChips = paused ? chips.filter((q) => q.action === 'open_today' || q.action === 'open_day' || q.action === 'sync') : chips
   function tapChip(q: QuickReply) {
     if (q.action === 'apply' || q.action === 'dismiss') return // older replies: changes are saved now
     if (q.action === 'sync') void startSync('sync', plan?.id)
     else if (q.action === 'open_today') { setTab('today'); window.scrollTo({ top: 0 }) }
     else if (q.action === 'open_away') { openAwaySheet(q.from, q.until); setTab('plan') }
+    else if (q.action === 'open_day') { if (q.day) openDaySheet(q.day); setTab('today') }
     else if (q.action === 'undo') void undoMoved(q)
     else if (q.action === 'retry') { if (q.text) void send(q.text) }
     // A sentence for them to finish ("Exercises I like: "), in the box like Today's starters.
@@ -790,7 +791,8 @@ export function Coach({ active = true }: { active?: boolean }) {
               : showForm ? t`Your goal, your week, your equipment…`
               : onboarding ? (question?.choices.find((c) => c.value === typing)?.prompt ?? t`Or type your answer`)
                 // Says what the coach is for, in the box itself: nothing floats over the chat.
-                : coachOverWorkout ? t`How's the workout going?` : t`How's your week going?`}
+                : coachOverWorkout ? t`How's the workout going?`
+                : photoOn ? t`Type, or send a photo` : t`How's your week going?`}
             aria-label={t`Message`}
             enterKeyHint={coarse ? 'enter' : 'send'}
             onChange={(e) => {

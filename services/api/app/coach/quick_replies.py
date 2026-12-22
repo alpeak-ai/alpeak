@@ -23,9 +23,10 @@ check-in chips (Feeling good, Sore, …).
 from __future__ import annotations
 
 import re
+from datetime import date, timedelta
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app import i18n
 from app.models.diff import DiffOpType
@@ -54,12 +55,15 @@ _STRIP_CHARS = " \t\"'`*_[]()<>-•"
 class QuickReply(BaseModel):
     """One chip. `send` posts `label` as the user's message; `apply` / `dismiss` (no longer
     offered: the card has those buttons) act on the proposal card of the same reply, `sync` runs the app's Sync (pull and
-    push with the connected apps), `open_today` opens Today (the first workout on top), and
+    push with the connected apps), `open_today` opens Today (the first workout on top),
+    `open_day` opens the sheet of `day` on Today (a workout the coach just logged), and
     `starter` puts `label` and a colon in the message box for the athlete to finish — no
     chat turn, no model call."""
 
     label: str
-    action: Literal["send", "apply", "dismiss", "sync", "open_today", "starter"] = "send"
+    action: Literal["send", "apply", "dismiss", "sync", "open_today", "open_day", "starter"] = "send"
+    #: open_day: the day (YYYY-MM-DD); left out of every other chip.
+    day: str | None = Field(default=None, exclude_if=lambda v: v is None)
     #: About the proposal card of the same reply: shown only while that card is open.
     card: bool = False
 
@@ -103,6 +107,17 @@ def drop_reply(diff) -> QuickReply | None:
     return QuickReply(label=label if len(label) <= MAX_LABEL_CHARS else i18n._("Drop an exercise"))
 
 
+def logged_reply(day: date, today: date) -> QuickReply:
+    """The way to the workout the coach just logged from the athlete's words or photo."""
+    if day == today:
+        label = i18n._("See today's workout")
+    elif day == today - timedelta(days=1):
+        label = i18n._("See yesterday's workout")
+    else:
+        label = i18n._("See {day}'s workout", day=i18n.day_name(day))
+    return QuickReply(label=label, action="open_day", day=day.isoformat())
+
+
 def _diff_replies(diff) -> list[QuickReply]:
     """Chips for an open proposal card. `diff` is an `AdaptPreviewOut` (duck-typed:
     `applicable` and `ops`, a list of op dicts). The card has its own Apply and Dismiss
@@ -131,6 +146,7 @@ def build(
     awaiting_build: bool = False,
     created_plan: bool = False,
     can_sync: bool = False,
+    logged: QuickReply | None = None,
 ) -> list[QuickReply]:
     """The chips for one reply: deterministic state chips first, then the model's own
     suggestions, de-duplicated and capped at MAX_REPLIES."""
@@ -147,6 +163,8 @@ def build(
             QuickReply(label=i18n._("More variety")),
             QuickReply(label=i18n._("Exercises I like"), action="starter"),
         ]
+    elif logged is not None:
+        base = [logged]
     elif awaiting_build:
         # The recap card carries "Build my plan"; typed "build it" still builds
         # (orchestrator._CONFIRM).

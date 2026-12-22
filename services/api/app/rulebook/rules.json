@@ -487,7 +487,7 @@
         ]
       },
       "why": {
-        "block": "You're new to this: for the first {easy_weeks} weeks, you keep one more rep in reserve while you learn the movements.",
+        "block": "You're new to this: for the first {easy_weeks} weeks, you stop each set one rep earlier while you learn the movements.",
         "exercise": "First weeks: keep {in_reserve} reps in reserve, while you learn the movement."
       },
       "note": "Coaching practice, not a study: new lifters misjudge how close they are to failure, and form comes first.",
@@ -923,8 +923,8 @@
         ]
       },
       "why": {
-        "default": "Lighter after {activity}: one more rep in reserve on exercises for the muscles it worked.",
-        "fewer": "Lighter after {activity}: on exercises for the muscles it worked, one set fewer, and one more rep in reserve."
+        "default": "Lighter after {activity}: you stop each set one rep earlier on exercises for the muscles it worked.",
+        "fewer": "Lighter after {activity}: on exercises for the muscles it worked, one set fewer, and you stop each set one rep earlier."
       },
       "claims": [
         "recovery_48h_same_muscle",
@@ -2155,7 +2155,7 @@
         "min_sets": 2
       },
       "why": {
-        "block": "Ramp-up first week after your break: one set fewer on each main exercise, and one more rep in reserve.",
+        "block": "Ramp-up first week after your break: one set fewer on each main exercise, and you stop each set one rep earlier.",
         "exercise": "Ramp-up week: keep {in_reserve} reps in reserve, while you get back into it."
       },
       "claims": [
@@ -2183,12 +2183,12 @@
         "min_sets": 2
       },
       "why": {
-        "first": "First workout back after being sick: one more rep in reserve on each exercise.",
-        "first_sets": "First workout back after being sick: one set fewer on each exercise, and one more rep in reserve.",
-        "first_intervals": "First workout back after being sick: one more rep in reserve on each exercise, and no hard intervals.",
-        "first_sets_intervals": "First workout back after being sick: one set fewer on each exercise, one more rep in reserve, and no hard intervals.",
-        "next": "Still easing back in after being sick: one more rep in reserve on each exercise.",
-        "next_sets": "Still easing back in after being sick: one set fewer on each exercise, and one more rep in reserve."
+        "first": "First workout back after being sick: you stop each set one rep earlier.",
+        "first_sets": "First workout back after being sick: one set fewer on each exercise, and you stop each set one rep earlier.",
+        "first_intervals": "First workout back after being sick: you stop each set one rep earlier, with no hard intervals.",
+        "first_sets_intervals": "First workout back after being sick: one set fewer on each exercise, no hard intervals, and you stop each set one rep earlier.",
+        "next": "Still easing back in after being sick: you stop each set one rep earlier.",
+        "next_sets": "Still easing back in after being sick: one set fewer on each exercise, and you stop each set one rep earlier."
       },
       "claims": [
         "detraining_strength_loss"
@@ -2222,7 +2222,7 @@
         ]
       },
       "why": {
-        "block": "You're {age_band}: for the first {easy_weeks} weeks you keep one more rep in reserve, picks stay joint-friendly (no jumps or expert-level exercises), and each workout ends with a few minutes of balance work. Warm up a few minutes longer than you think you need.",
+        "block": "You're {age_band}: for the first {easy_weeks} weeks you stop each set one rep earlier, picks stay joint-friendly (no jumps or expert-level exercises), and each workout ends with a few minutes of balance work. Warm up a few minutes longer than you think you need.",
         "exercise": "First weeks at {age_band}: keep {in_reserve} reps in reserve, while your joints and tendons catch up with your muscles.",
         "balance": "A few minutes of balance work at the end: balance work on 3 or more days a week is part of strength training from 60."
       },
@@ -2257,7 +2257,7 @@
         ]
       },
       "why": {
-        "block": "You're {age_band}: the first week, you keep one more rep in reserve while you settle in.",
+        "block": "You're {age_band}: the first week, you stop each set one rep earlier while you settle in.",
         "exercise": "First week: keep {in_reserve} reps in reserve, while you settle in."
       },
       "note": "Coaching practice, not a study: an easier first week costs little at any age.",
@@ -2822,7 +2822,7 @@
         ]
       },
       "why": {
-        "block": "Back after having a baby: for the first {easy_weeks} weeks you keep one more rep in reserve, there's no jumping, and every workout ends with a few minutes of breathing and pelvic floor work. If anything feels like pain, heaviness or leaking, stop and check with your doctor or a pelvic health physio.",
+        "block": "Back after having a baby: for the first {easy_weeks} weeks you stop each set one rep earlier, there's no jumping, and every workout ends with a few minutes of breathing and pelvic floor work. If anything feels like pain, heaviness or leaking, stop and check with your doctor or a pelvic health physio.",
         "exercise": "First weeks back after the birth: keep {in_reserve} reps in reserve, while your body rebuilds.",
         "finisher": "A few minutes of breathing and pelvic floor work to reconnect your core after the birth."
       },
@@ -3382,12 +3382,12 @@
         "min_sets": 2
       },
       "why": {
-        "sleep": "Short night ({slept}), so today's workout is a little lighter: one more rep in reserve on each exercise.",
-        "sleep_unknown": "Short night, so today's workout is a little lighter: one more rep in reserve on each exercise.",
-        "recovery": "You haven't fully recovered yet, so today's workout is a little lighter: one more rep in reserve on each exercise.",
-        "recovery_fewer": "You haven't fully recovered yet, so today's workout is lighter: one set fewer on each exercise, and one more rep in reserve.",
-        "both": "Short night ({slept}) and you haven't fully recovered, so today's workout is lighter: one set fewer on each exercise, and one more rep in reserve.",
-        "both_unknown": "Short night and you haven't fully recovered, so today's workout is lighter: one set fewer on each exercise, and one more rep in reserve."
+        "sleep": "Short night ({slept}), so today's workout is a little lighter: you stop each set one rep earlier.",
+        "sleep_unknown": "Short night, so today's workout is a little lighter: you stop each set one rep earlier.",
+        "recovery": "You haven't fully recovered yet, so today's workout is a little lighter: you stop each set one rep earlier.",
+        "recovery_fewer": "You haven't fully recovered yet, so today's workout is lighter: one set fewer on each exercise, and you stop each set one rep earlier.",
+        "both": "Short night ({slept}) and you haven't fully recovered, so today's workout is lighter: one set fewer on each exercise, and you stop each set one rep earlier.",
+        "both_unknown": "Short night and you haven't fully recovered, so today's workout is lighter: one set fewer on each exercise, and you stop each set one rep earlier."
       },
       "claims": [
         "sleep_loss_performance",

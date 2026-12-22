@@ -329,8 +329,10 @@ export interface ChatResponse {
  *  tells about (a missed workout the coach moved), with `plan_id` and `version`. */
 export interface QuickReply {
   label: string
-  action: 'send' | 'apply' | 'dismiss' | 'sync' | 'open_today' | 'undo' | 'open_away' | 'starter' | 'retry'
+  action: 'send' | 'apply' | 'dismiss' | 'sync' | 'open_today' | 'open_day' | 'undo' | 'open_away' | 'starter' | 'retry'
   plan_id?: string
+  /** open_day: the day whose sheet opens on Today (YYYY-MM-DD). */
+  day?: string
   /** open_away: the days to prefill (YYYY-MM-DD). */
   from?: string
   until?: string

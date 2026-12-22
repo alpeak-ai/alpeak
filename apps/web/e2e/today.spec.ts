@@ -62,8 +62,8 @@ test('a check-in is stars where more is better, saved on the stored scales', asy
   await page.getByRole('button', { name: 'Check in' }).click()
   const save = page.getByRole('button', { name: 'Save', exact: true })
   await expect(save).toBeDisabled()
-  for (const label of ['Sleep', 'Energy', 'Muscles feel fresh', 'Calm']) {
-    await page.getByRole('radiogroup', { name: label }).getByRole('radio', { name: label === 'Calm' ? '4 stars' : '5 stars' }).click()
+  for (const label of ['Sleep', 'Energy', 'Muscles', 'Stress']) {
+    await page.getByRole('radiogroup', { name: label }).getByRole('radio', { name: label === 'Stress' ? '4 stars' : '5 stars' }).click()
   }
   await save.click()
   // Checked in: the line leaves Today.

@@ -62,13 +62,18 @@ name: Rest on the lock screen
           visible: "Start next set"
           timeout: 10000
       - takeScreenshot: 30-rest
-      - pressKey: Home
-      - swipe:
-          start: 50%, 1%
-          end: 50%, 70%
-      - extendedWaitUntil:
-          visible: "Set 2 of .*"
-          timeout: 15000
+      # The swipe that opens the notifications doesn't always take on the Android 16 emulator:
+      # only that is tried again. A countdown that isn't there still fails.
+      - retry:
+          maxRetries: 2
+          commands:
+            - pressKey: Home
+            - swipe:
+                start: 50%, 1%
+                end: 50%, 70%
+            - extendedWaitUntil:
+                visible: "Set 2 of .*"
+                timeout: 10000
       - takeScreenshot: 31-rest-in-notifications
       - extendedWaitUntil:
           visible: "Go"

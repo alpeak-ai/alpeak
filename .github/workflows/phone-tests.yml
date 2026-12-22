@@ -104,7 +104,7 @@ jobs:
           script: |
             adb install -r apps/web/android/app/build/outputs/apk/debug/app-debug.apk
             mkdir -p "$RUNNER_TEMP/maestro"
-            maestro test apps/web/e2e-native -e API_URL=http://localhost:8080 --format junit --output "$RUNNER_TEMP/maestro/report.xml" --test-output-dir "$RUNNER_TEMP/maestro" || (adb logcat -d -b crash | tail -80; exit 1)
+            maestro test apps/web/e2e-native -e API_URL=http://localhost:8080 --format junit --output "$RUNNER_TEMP/maestro/report.xml" --test-output-dir "$RUNNER_TEMP/maestro" || (adb logcat -d -b crash | tail -80; adb shell dumpsys notification --noredact | grep -A25 'NotificationRecord.*ai.alpeak.app' | head -60; adb logcat -d | grep -E 'WorkoutPhone|RestService|ForegroundService' | tail -30; exit 1)
       - name: Maestro log (on failure)
         if: failure()
         run: |

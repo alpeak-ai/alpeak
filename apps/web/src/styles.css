@@ -78,6 +78,8 @@ h1, h2, h3 { text-wrap: balance; }
 .ok { color: var(--ok); }
 .grow { flex: 1; min-width: 0; }
 [hidden] { display: none !important; }
+/* Read out, not shown. */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .screen-head h1, .hero-title, .upnext-title, .coach-head h1, .sheet-head h2, .welcome-title, .signin-card h1, .consent-card h1 { font-family: var(--font-display); }
 
@@ -120,6 +122,7 @@ h1, h2, h3 { text-wrap: balance; }
   background: color-mix(in srgb, var(--bg) 86%, transparent);
   backdrop-filter: saturate(160%) blur(16px);
 }
+:root[data-picture] .app::before { display: none; }
 .tabbar button.active .tab-icon { color: var(--accent-text); }
 .tab-icon { position: relative; display: inline-flex; }
 /* In rem, like the text: the icons grow with it (and with the phone's text size). */
@@ -251,6 +254,76 @@ h1, h2, h3 { text-wrap: balance; }
 .day-row.static { cursor: default; }
 .day-row > svg { color: var(--muted); }
 .day-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+
+/* The mountain over a screen (components/Peak.tsx): edge to edge, up under the status bar. The
+   words start a little under the way up and sit on the picture's dark foot, whatever the theme. */
+.peak {
+  --foot: #0b1c27;
+  position: relative; color: #fff; background: var(--foot);
+  margin: calc(-8px - env(safe-area-inset-top)) -16px 0; padding: 0 24px 52px;
+}
+.peak-picture { position: absolute; inset: 0 0 auto; aspect-ratio: 390 / 560; overflow: hidden; background: #2f6d86; }
+.peak[data-light='dawn'] .peak-picture { background: #7d8a96; }
+.peak[data-light='dusk'] .peak-picture { background: #4b4a78; }
+.peak[data-light='night'] .peak-picture { background: #14263a; }
+.peak-picture img { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 0.3s; }
+.peak-picture img.in { opacity: 1; }
+.peak-picture::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(7, 30, 44, 0.42) 0, transparent 20%, transparent 48%, rgba(7, 30, 44, 0.68) 68%, var(--foot) 100%);
+}
+.peak-picture svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.peak-way { stroke: rgba(255, 255, 255, 0.85); stroke-width: 2; stroke-dasharray: 1 6; }
+.peak-climbed-edge { stroke: rgba(6, 42, 48, 0.35); stroke-width: 6; }
+.peak-climbed { stroke: #fff; stroke-width: 3; }
+.peak-flag { fill: #fff; stroke: #fff; stroke-width: 2; }
+.peak-you { fill: #fff; }
+.peak-you .core { fill: #0e5e74; }
+/* A finger-sized target around a small label. */
+.peak-label { position: absolute; z-index: 1; height: 44px; display: flex; align-items: center; transform: translateY(-50%); }
+.peak-label span { display: flex; flex-direction: column; padding: 5px 14px 6px; border-radius: 16px; text-align: left; line-height: 1.2; background: rgba(8, 24, 34, 0.62); font-size: 0.9062rem; font-weight: 600; white-space: nowrap; }
+.peak-label small { font-size: 0.75rem; font-weight: 500; opacity: 0.85; }
+.peak-head { position: absolute; left: 24px; right: 72px; top: calc(env(safe-area-inset-top) + 8px); min-height: 44px; display: flex; align-items: center; }
+.peak-head .eyebrow { margin: 0; color: #fff; font-size: 1rem; }
+.peak-words { position: relative; pointer-events: none; }
+.peak-words > * { pointer-events: auto; }
+.peak-words::before { content: ''; display: block; margin: 0 -24px; aspect-ratio: 390 / 336; }
+.peak .sub { color: #fff; margin: 0 0 8px; font-weight: 500; }
+.peak.first .peak-picture img { animation: peak-near 1.6s ease-out; }
+.peak.first .peak-climbed, .peak.first .peak-climbed-edge { stroke-dasharray: 1; animation: peak-climb 1.1s 0.25s both ease-out; }
+.peak.first .peak-you, .peak.first .peak-label { animation: peak-place 0.35s 1.1s both; }
+@keyframes peak-place { from { opacity: 0; } }
+@keyframes peak-near { from { transform: scale(1.07); } to { transform: none; } }
+@keyframes peak-climb { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .peak.first .peak-picture img, .peak.first .peak-climbed, .peak.first .peak-climbed-edge, .peak.first .peak-you, .peak.first .peak-label { animation: none; }
+}
+/* The workout card without its box. */
+.peak .upnext { background: none; border: 0; border-radius: 0; padding: 0; box-shadow: none; animation: none; }
+.peak .upnext-row { margin: 0; }
+.peak .upnext-title { font-size: 2.75rem; line-height: 1.02; font-weight: 750; letter-spacing: -0.03em; overflow-wrap: break-word; }
+.peak .upnext .hero-label { color: #fff; font-size: 1rem; text-transform: none; letter-spacing: 0; }
+.peak .hero-label:empty { display: none; }
+.peak .hero-label .pill { background: rgba(255, 255, 255, 0.22); color: #fff; }
+.peak .muted { color: #e3edf1; font-weight: 500; }
+.peak .upnext-meta { display: flex; align-items: center; gap: 4px; }
+.peak .upnext .icon-btn {
+  position: absolute; right: -8px; top: calc(env(safe-area-inset-top) + 8px);
+  width: 44px; height: 44px; border-radius: 50%; background: rgba(8, 24, 34, 0.34); color: #fff;
+}
+.peak .btn { height: 54px; border-radius: 27px; font-size: 1.125rem; }
+.peak .btn.secondary { background: rgba(255, 255, 255, 0.2); color: #fff; }
+.peak .btn.primary { background: #fff; color: #0b2f3c; }
+.peak .why-link, .peak .link { color: #fff; text-decoration-color: rgba(255, 255, 255, 0.5); }
+.peak .eased-note { margin: 0; background: rgba(255, 255, 255, 0.14); }
+/* What comes under it slides over the picture's foot. */
+.peak-sheet {
+  position: relative; display: flex; flex-direction: column; gap: 16px;
+  margin: -40px -16px 0; padding: 20px 16px 0; border-radius: 28px 28px 0 0; background: var(--bg);
+}
+.peak-sheet > .card.flat { background: none; border: 0; box-shadow: none; padding: 4px 8px; }
+.peak-sheet > .card.flat .card-head h3 { font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; text-transform: none; color: var(--fg); }
+.peak-sheet > .card.flat .btn.small { height: 40px; padding: 0 16px; border-radius: 20px; font-size: 1rem; }
 
 /* Readiness */
 .scales { display: flex; flex-direction: column; gap: 10px; }

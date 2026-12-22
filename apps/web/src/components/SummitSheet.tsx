@@ -14,7 +14,6 @@ export function SummitSheet({ plan, onClose, onWeek }: { plan: Plan; onClose: ()
   if (!last) return null
   const top = toTheTop(plan)
   const done = workoutsDone(plan)
-  const counted = done + top.left
   const words = top.reached ? momentWords({ kind: 'top', done, left: 0, weeks: weeks.length }) : null
   return (
     <Sheet title={t`The top`} onClose={onClose}>
@@ -28,12 +27,11 @@ export function SummitSheet({ plan, onClose, onWeek }: { plan: Plan; onClose: ()
           <>
             <p className="summit-big">{words.title}</p>
             <p>{words.line}</p>
-            <p className="climb-moment-next">{words.next}</p>
           </>
         ) : (
           <>
             <p className="summit-big">{plural(top.left, { one: '# workout to the top', other: '# workouts to the top' })}</p>
-            {done > 0 && done >= counted / 2 && <p>{t`You're past halfway. The view is getting good.`}</p>}
+            {done > 0 && <p>{plural(done, { one: '# workout done', other: '# workouts done' })}</p>}
             <p className="sub">
               {top.lastDay ? t`Your last workout of this programme, ${fmtDay(top.lastDay, { weekday: 'long', day: 'numeric', month: 'long' })}.` : t`Your last workout of this programme.`}
             </p>

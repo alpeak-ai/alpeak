@@ -53,10 +53,10 @@ test('the last workout of the programme is celebrated, and the flag says so afte
   await summary.getByRole('button', { name: 'Save workout' }).click()
   // Today and Plan both say what comes next, and the lighter week is behind them.
   const next = page.getByTestId('next-plan')
-  await expect(next).toContainText('Your coach has the next one ready tomorrow')
+  await expect(next).toContainText('Your coach has your next plan ready tomorrow')
   await expect(page.getByText('fresher by next week')).toHaveCount(0)
   await tab(page, 'Plan').click()
-  await expect(next).toContainText('Your coach has the next one ready tomorrow')
+  await expect(next).toContainText('Your coach has your next plan ready tomorrow')
   // They stand at the flag.
   const you = await page.locator('.ridge-you').boundingBox()
   const flag = await page.getByTestId('ridge-flag').boundingBox()

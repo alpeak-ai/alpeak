@@ -2092,6 +2092,10 @@ msgstr "Jede Trainingswoche nach Datum. Tippe auf ein Workout für die Übungen 
 msgid "Every week: the next plan is built around it too"
 msgstr "Jede Woche: Auch die nächste Phase wird darum herum geplant"
 
+#: src/components/NextPlan.tsx
+msgid "Everything you did stays here. With a membership, your coach builds your next plan from it."
+msgstr "Alles, was du geschafft hast, bleibt hier. Mit einer Mitgliedschaft baut dein Coach deine nächste Phase darauf auf."
+
 #: src/components/WhySheet.tsx
 msgid "Evidence"
 msgstr "Belege"
@@ -5564,8 +5568,8 @@ msgid "That took you {pct}% of the way up."
 msgstr "Damit hast du {pct} % des Wegs nach oben geschafft."
 
 #: src/components/NextPlan.tsx
-msgid "That was the last workout of your plan. Everything you did stays here, and with a membership your coach builds the next one from it."
-msgstr "Das war das letzte Workout dieser Phase. Alles, was du geschafft hast, bleibt hier, und mit einer Mitgliedschaft baut dein Coach die nächste darauf auf."
+msgid "That was the last workout of your plan."
+msgstr "Das war das letzte Workout dieser Phase."
 
 #: src/components/Coach.tsx
 #: src/components/SetupFlow.tsx
@@ -5573,11 +5577,11 @@ msgid "That weight looks off."
 msgstr "Dieses Gewicht wirkt unrealistisch. Bitte prüf es."
 
 #: src/components/NextPlan.tsx
-msgid "That's your plan finished! Your coach has the next one ready on {weekday}, built on what you just did."
+msgid "That's your plan finished! Your coach has your next plan ready on {weekday}, built on what you just did."
 msgstr "Diese Phase hast du geschafft! Dein Coach hat am {weekday} die nächste für dich, aufgebaut auf dem, was du gerade geleistet hast."
 
 #: src/components/NextPlan.tsx
-msgid "That's your plan finished! Your coach has the next one ready tomorrow, built on what you just did."
+msgid "That's your plan finished! Your coach has your next plan ready tomorrow, built on what you just did."
 msgstr "Diese Phase hast du geschafft! Dein Coach hat morgen die nächste für dich, aufgebaut auf dem, was du gerade geleistet hast."
 
 #: src/components/Consent.tsx

@@ -2092,6 +2092,10 @@ msgstr "Ogni settimana di allenamento, per data. Tocca un allenamento per vedere
 msgid "Every week: the next plan is built around it too"
 msgstr "Ogni settimana: anche il prossimo programma ne terrà conto"
 
+#: src/components/NextPlan.tsx
+msgid "Everything you did stays here. With a membership, your coach builds your next plan from it."
+msgstr "Tutto quello che hai fatto resta qui. Con un abbonamento, il tuo coach parte da lì per creare il prossimo programma."
+
 #: src/components/WhySheet.tsx
 msgid "Evidence"
 msgstr "Fonti"
@@ -5564,8 +5568,8 @@ msgid "That took you {pct}% of the way up."
 msgstr "Ti ha portato al {pct}% della salita."
 
 #: src/components/NextPlan.tsx
-msgid "That was the last workout of your plan. Everything you did stays here, and with a membership your coach builds the next one from it."
-msgstr "Era l’ultimo allenamento del programma. Tutto quello che hai fatto resta qui e, con un abbonamento, il tuo coach parte da lì per creare il prossimo."
+msgid "That was the last workout of your plan."
+msgstr "Era l’ultimo allenamento del tuo programma."
 
 #: src/components/Coach.tsx
 #: src/components/SetupFlow.tsx
@@ -5573,11 +5577,11 @@ msgid "That weight looks off."
 msgstr "Controlla il peso: il valore non sembra corretto."
 
 #: src/components/NextPlan.tsx
-msgid "That's your plan finished! Your coach has the next one ready on {weekday}, built on what you just did."
+msgid "That's your plan finished! Your coach has your next plan ready on {weekday}, built on what you just did."
 msgstr "Programma completato! Il tuo coach ti prepara il prossimo per {weekday}, partendo da quello che hai appena fatto."
 
 #: src/components/NextPlan.tsx
-msgid "That's your plan finished! Your coach has the next one ready tomorrow, built on what you just did."
+msgid "That's your plan finished! Your coach has your next plan ready tomorrow, built on what you just did."
 msgstr "Programma completato! Il tuo coach ti prepara il prossimo per domani, partendo da quello che hai appena fatto."
 
 #: src/components/Consent.tsx

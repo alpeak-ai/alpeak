@@ -20,14 +20,15 @@ export function NextPlan({ plan }: { plan: Plan }) {
   const comes = membership?.next_plan
   const day = lastDay ? addDays(lastDay, 1) : today
   const weekday = fmtDay(day, { weekday: 'long' })
-  const next = !comes || past ? undefined
-    : day === addDays(today, 1) ? t`That's your plan finished! Your coach has the next one ready tomorrow, built on what you just did.`
-    : t`That's your plan finished! Your coach has the next one ready on ${weekday}, built on what you just did.`
+  const free = membership?.tier === 'free'
+  const next = !comes || past ? (free && reached ? t`That was the last workout of your plan.` : undefined)
+    : day === addDays(today, 1) ? t`That's your plan finished! Your coach has your next plan ready tomorrow, built on what you just did.`
+    : t`That's your plan finished! Your coach has your next plan ready on ${weekday}, built on what you just did.`
   const action = comes && past && !offline ? (
     <button className="btn primary block" onClick={() => { setCoachDraft(t`Build my next plan`); setTab('coach') }}><Trans>Build my next plan</Trans></button>
-  ) : membership?.tier === 'free' ? (
+  ) : free ? (
     <>
-      <p className="muted"><Trans>That was the last workout of your plan. Everything you did stays here, and with a membership your coach builds the next one from it.</Trans></p>
+      <p className="muted"><Trans>Everything you did stays here. With a membership, your coach builds your next plan from it.</Trans></p>
       <button className="btn primary block" onClick={() => openSettings('membership')}><Trans>See membership</Trans></button>
     </>
   ) : null

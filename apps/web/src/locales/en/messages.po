@@ -2091,6 +2091,10 @@ msgstr "Every week of training, by date. Tap a workout to see its exercises, or 
 msgid "Every week: the next plan is built around it too"
 msgstr "Every week: the next plan is built around it too"
 
+#: src/components/NextPlan.tsx
+msgid "Everything you did stays here. With a membership, your coach builds your next plan from it."
+msgstr "Everything you did stays here. With a membership, your coach builds your next plan from it."
+
 #: src/components/WhySheet.tsx
 msgid "Evidence"
 msgstr "Evidence"
@@ -5563,8 +5567,8 @@ msgid "That took you {pct}% of the way up."
 msgstr "That took you {pct}% of the way up."
 
 #: src/components/NextPlan.tsx
-msgid "That was the last workout of your plan. Everything you did stays here, and with a membership your coach builds the next one from it."
-msgstr "That was the last workout of your plan. Everything you did stays here, and with a membership your coach builds the next one from it."
+msgid "That was the last workout of your plan."
+msgstr "That was the last workout of your plan."
 
 #: src/components/Coach.tsx
 #: src/components/SetupFlow.tsx
@@ -5572,12 +5576,12 @@ msgid "That weight looks off."
 msgstr "That weight looks off."
 
 #: src/components/NextPlan.tsx
-msgid "That's your plan finished! Your coach has the next one ready on {weekday}, built on what you just did."
-msgstr "That's your plan finished! Your coach has the next one ready on {weekday}, built on what you just did."
+msgid "That's your plan finished! Your coach has your next plan ready on {weekday}, built on what you just did."
+msgstr "That's your plan finished! Your coach has your next plan ready on {weekday}, built on what you just did."
 
 #: src/components/NextPlan.tsx
-msgid "That's your plan finished! Your coach has the next one ready tomorrow, built on what you just did."
-msgstr "That's your plan finished! Your coach has the next one ready tomorrow, built on what you just did."
+msgid "That's your plan finished! Your coach has your next plan ready tomorrow, built on what you just did."
+msgstr "That's your plan finished! Your coach has your next plan ready tomorrow, built on what you just did."
 
 #: src/components/Consent.tsx
 msgid "The AI never gets your name, email or account details. Your data isn't used to train AI, by us or by the AI service, which is run by a European company. It's used only to write for you. The AI service may keep a request for up to 30 days to check for abuse, then deletes it."

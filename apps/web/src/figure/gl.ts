@@ -5,7 +5,7 @@
  *  The body is a set of soft parts (solid.ts). Each part's own little mesh is pushed onto the
  *  surface where all the parts melt together, in the vertex shader: the look of a sculpted
  *  body at the cost of a few thousand points, whatever the size on screen. */
-import { MAX_PARTS, type Parts, type Thing } from './solid'
+import { MAX_PARTS, type Parts, type Thing } from './shapes'
 import { unit, sub, cross, type V3 } from './lift'
 
 export interface View {

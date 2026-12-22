@@ -265,7 +265,7 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
                         {meta.length > 0 && <span className="wo-meta num">{meta.join(' · ')}</span>}
                         {p.notes && <span className="wo-meta">{p.notes}</span>}
                       </span>
-                      {kg != null && <span className="wo-kg num"><b>{formatNumber(kg)}</b> {p.load_per && !p.one_implement ? t`kg each` : t`kg`}</span>}
+                      {kg != null && <span className="wo-kg num"><b>{p.start_kg == null && '~'}{formatNumber(kg)}</b> {p.load_per && !p.one_implement ? t`kg each` : t`kg`}</span>}
                       {!swappable && <Icon name="chevron" size={16} className="wo-chev" />}
                     </button>
                     {/* Swapping is right on the row, where people look for it. */}

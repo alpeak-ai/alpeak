@@ -5,7 +5,7 @@ import { Sheet } from './ui/Sheet'
 import { Trans } from '@lingui/react/macro'
 import type { Movement } from '../figure/skeleton'
 import { useFeature } from '../lib/features'
-import { Figure } from '../figure/Figure'
+import { Figure, FigureSpace } from '../figure/Figure'
 
 /** How to do one exercise: a moving figure, three short steps, one key cue, the most common
  *  mistake and where to feel it (first outside tester, 2026-11-29: "I didn't know how to do half of these").
@@ -30,7 +30,7 @@ export function HowToSheet({ exerciseId, name, onClose, onBack, children }: { ex
   }, [exerciseId])
   const figure = movement && <Figure id={exerciseId} movement={movement} second={second} />
   return (
-    <Sheet title={name} look={look ? { title: name, hero: movement === null ? undefined : movement ? figure : <div className="fig solid" /> } : undefined} onClose={onClose} onBack={onBack}>
+    <Sheet title={name} look={look ? { title: name, hero: movement === null ? undefined : movement ? figure : <FigureSpace /> } : undefined} onClose={onClose} onBack={onBack}>
       <div className="how-to" data-testid="how-to">
         {failed ? (
           <p className="muted"><Trans>Can't load this right now. Try again when you're online.</Trans></p>

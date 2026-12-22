@@ -2,7 +2,7 @@
  *  the whole movement stays in the picture however it is turned. */
 import { loopLength, type Movement } from './skeleton'
 import { SIDES, add, bodyAt, lift, mid, samples, type Lift, type V3 } from './lift'
-import { bodyParts, things } from './solid'
+import { bodyParts, things } from './shapes'
 import type { Renderer, View } from './gl'
 
 export interface Scene {

@@ -28,9 +28,13 @@ function useKit(): Kit | 'flat' | null {
 export function Figure({ id, ...shown }: Shown & { id?: string }) {
   return id ? <Moving id={id} {...shown} /> : <Flat {...shown} />
 }
+/** The figure's place, kept while it loads. */
+export function FigureSpace({ bare = false }: { bare?: boolean }) {
+  return <div className="fig solid" data-testid={bare ? undefined : 'how-to-figure'} />
+}
 function Moving({ id, ...shown }: Shown & { id: string }) {
   const k = useKit()
-  if (!k) return <div className="fig solid" />
+  if (!k) return <FigureSpace bare={shown.bare} />
   return k === 'flat' ? <Flat {...shown} /> : <Solid k={k} id={id} {...shown} />
 }
 function Solid({ k, ...shown }: Shown & { k: Kit; id: string }) {

@@ -1894,6 +1894,8 @@ canvas.fig-thumb { display: block; width: 100%; height: 100%; }
 .sheet.look .sheet-head .icon-btn { width: 44px; height: 44px; border-radius: 50%; background: var(--surface-2); color: var(--fg); }
 .sheet.look .sheet-head .sheet-back { margin-left: -8px; margin-right: 12px; }
 .sheet.look .sheet-body { flex: 1; padding: 0 24px 20px; }
+/* What's below fades out: there is more to scroll to. */
+.sheet.look:has(.sheet-foot) .sheet-body { padding-bottom: 32px; mask-image: linear-gradient(#000 calc(100% - 32px), transparent); -webkit-mask-image: linear-gradient(#000 calc(100% - 32px), transparent); }
 .sheet.look .sheet-title { font-family: var(--font-display); font-size: 2.75rem; line-height: 1.04; font-weight: 750; letter-spacing: -0.03em; margin: 6px 0 8px; overflow-wrap: break-word; }
 .sheet.look .sheet-foot { border-top: 0; padding: 10px 24px 14px; }
 .sheet.look .sheet-foot .btn { height: 58px; border-radius: 29px; font-size: 1.1875rem; }
@@ -1913,6 +1915,8 @@ canvas.fig-thumb { display: block; width: 100%; height: 100%; }
 .sheet.look .how-to-steps li::before { content: counter(step); flex: none; min-width: 14px; font-family: var(--font-display); font-weight: 750; font-size: 1.25rem; line-height: 1.2; color: var(--accent-text); }
 .sheet.look .how-to-cue, .sheet.look .how-to-note { background: none; border-radius: 0; padding: 0; margin: 14px 0 0; }
 .sheet.look .how-to-cue { padding-top: 16px; margin-top: 18px; border-top: 1px solid var(--line); }
+.sheet.look .how-to-more { margin-top: 18px; }
+.sheet.look .how-to-more .why-link { margin-left: 0; }
 
 .sheet.look .wo-sum { color: var(--fg); font-size: 1.0625rem; margin: 0 0 6px; }
 .sheet.look .wo-sum b { font-weight: inherit; }
@@ -1923,6 +1927,8 @@ canvas.fig-thumb { display: block; width: 100%; height: 100%; }
 .sheet.look .wo-row { gap: 16px; }
 .sheet.look .wo-thumb { width: 92px; height: 92px; border-radius: 22px; background: var(--studio-flat); }
 .sheet.look .ex-title { font-size: 1.125rem; line-height: 1.25; font-weight: 650; }
+/* Beside the big picture the name needs the whole line: the time goes under it. */
+.sheet.look .wo-ex .wo-line { flex-direction: column; align-items: flex-start; gap: 2px; }
 .sheet.look .wo-cue { color: var(--muted); font-size: 0.875rem; }
 .sheet.look .wo-rest { padding-left: 108px; }
 .wo-kg { flex: none; align-self: flex-start; padding-top: 14px; white-space: nowrap; color: var(--muted); font-size: 0.875rem; }
@@ -1944,7 +1950,8 @@ canvas.fig-thumb { display: block; width: 100%; height: 100%; }
 .live-screen.look .live-fig:active { opacity: 1; }
 .live-screen.look .live-fig .fig svg:not(.fig-turn) { height: 100%; max-height: none; }
 .live-screen.look:not(.warm) .live-fig { order: -2; }
-.live-screen.look:not(.warm) .live-setno { order: -1; margin: 8px 0 2px; text-transform: none; letter-spacing: 0; font-size: 1rem; }
+.live-screen.look:not(.warm) .live-setno { order: -1; margin: 8px 0 2px; text-transform: none; letter-spacing: 0; font-size: 1rem; color: var(--fg); }
+.live-howto { float: right; }
 .live-screen.look .live-name { font-size: 2.125rem; letter-spacing: -0.025em; font-weight: 750; }
 .live-screen.look .live-steppers { margin-top: 14px; }
 /* The number, what it counts, then round − and + side by side. */

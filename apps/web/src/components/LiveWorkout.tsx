@@ -1066,6 +1066,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
     setOdd(null)
     run('done')
   }
+  const howToLink = <button className={`live-link${newLook ? ' live-howto' : ''}`} onClick={() => setHowTo(p)}>{t`How to`}</button>
   const askOdd = oddHere && odd === oddId ? oddHere : null
   const was = expected()
   const weightNow = formatNumber(num(row.kg) ?? 0)
@@ -1098,12 +1099,13 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
           </button>
         </h1>
         {p.planned_display_name && <p className="live-instead">{t`Instead of ${p.planned_display_name}`}</p>}
-        <p className="live-cue">{liftCue(p)} · <button className="live-link" onClick={() => setHowTo(p)}>{t`How to`}</button>
+        <p className="live-cue">{liftCue(p)}{!newLook && <> · {howToLink}</>}
           {!running && p.needs_station && <> · <button className="live-link" data-testid="live-taken" onClick={() => (isAdded ? setMoreFor(p.id) : setTaken(p.id))}>{t`Equipment taken?`}</button></>}</p>
         <p className="live-setno">
           {t`Set ${cur.set + 1} of ${rows.length}`}
           {partner ? ` · ${t`back to back with ${partner.display_name}`}` : ''}
           {openHere > 1 && !running && <> · <button className="live-link" onClick={() => run('skip', true)}>{t`Skip exercise`}</button></>}
+          {newLook && howToLink}
         </p>
         {timed && work ? (() => {
           const lead = now < work.start

@@ -31,11 +31,13 @@ import { LikeAsk } from './LikeAsk'
 import { climbMoment } from '../lib/climb'
 import { ClimbMomentCard } from './ClimbMoment'
 import { useWakeLock } from '../lib/wakeLock'
-import { go as goCue, setDone, stop as stopCue, tick, unlockSound, workoutSaved } from '../lib/cue'
+import { go as goCue, setDone, soundOn, stop as stopCue, tick, unlockSound, workoutSaved } from '../lib/cue'
 import { useAsks } from '../lib/asks'
 import { WorkoutRows } from './WorkoutRows'
-import { hasWatchLink, playPresses, screensAhead, useWatchLink, watchOver, watchView } from '../lib/watchLink'
-import { LEFT, apply, closed, ctxFor, firstSets, num, repsText, startOf, stepsOf, type Feel, type Fit, type ArgsOf, type LiveAction, type LiveCtx, type LiveState, type SetRow, type Step, type Work } from '../lib/liveWorkout'
+import { hasWatchLink, playPresses, screensAhead, useWatchLink, watchFollows, watchOver, watchView } from '../lib/watchLink'
+import { workoutPhone, type LockRest } from '../lib/workoutPhone'
+import { useFeature } from '../lib/features'
+import { LEFT, apply, closed, ctxFor, firstSets, lighterNow as lighterSetNow, num, repsText, startOf, stepsOf, type Feel, type Fit, type ArgsOf, type LiveAction, type LiveCtx, type LiveState, type SetRow, type Step, type Work } from '../lib/liveWorkout'
 
 interface Saved {
   sessionId: string
@@ -385,12 +387,36 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
     return () => { live = false }
   }, [nextExercise, offline, tips])
 
+  // The rest counts down on the phone's lock screen too, with the set that comes next. Not with
+  // a watch on the workout: it has the countdown, and buzzes again for the phone's notifications.
+  const onLock = useFeature('lock_screen_rest')
+  const nextUp = upNext ? byId.get(upNext.pid) : undefined
+  const nextSet = nextUp ? sets[nextUp.id]?.[upNext.set] : undefined
+  const nextLighter = lighterSetNow(live, { ...ctx.current, now })
+  const lockRest = onLock && workoutPhone && !watchFollows() && rest && rest.total > 1 && !summary && !hidden && nextUp && nextSet
+    ? JSON.stringify({
+      until: rest.until, total: rest.total, rest: t`Rest`, go: t`Go`, channel: t`Rest timer`, sound: soundOn(), name: nextUp.display_name,
+      detail: nextLighter
+        ? `${t`Warm-up set`} · ${t`${formatNumber(nextLighter.kg)} kg × ${nextLighter.reps}`}`
+        : `${t`Set ${upNext.set + 1} of ${(sets[nextUp.id] ?? []).length}`} · ${setWords(nextSet, isTimed(nextUp))}`,
+    }) : null
+  const lockShown = useRef(false)
+  const phoneSaysGo = useRef(false)
+  useEffect(() => {
+    if (lockRest) {
+      workoutPhone?.showRest(JSON.parse(lockRest) as LockRest)
+        .then((r) => { phoneSaysGo.current = !!r?.alerts }, () => { phoneSaysGo.current = false /* older app */ })
+    } else if (lockShown.current) void workoutPhone?.endRest().catch(() => {})
+    lockShown.current = !!lockRest
+  }, [lockRest])
+  useEffect(() => () => { if (lockShown.current) void workoutPhone?.endRest().catch(() => {}) }, [])
+
   // The last three seconds of a rest, a get-ready or a timed set tick; zero plays "go", or
   // "stop" at the end of a timed set. A moment long past (the app was in the background)
   // stays quiet.
   useEffect(() => {
     if (summary || hidden) return
-    const moments: [number, () => void][] = inWarmUp && warmUntil ? [[warmUntil, goCue]] : rest ? [[rest.until, goCue]]
+    const moments: [number, () => void][] = inWarmUp && warmUntil ? [[warmUntil, goCue]] : rest ? [[rest.until, () => { if (!(phoneSaysGo.current && document.hidden)) goCue() }]]
       : work ? [...(work.lead ? [[work.start, goCue] as [number, () => void]] : []), [work.until, stopCue]] : []
     for (const [at, zero] of moments) {
       const left = Math.ceil((at - now) / 1000)

@@ -18,7 +18,7 @@ function call(method, path, body) {
 // A brand-new athlete every flow: the app's own wipe endpoint, as in the browser tests.
 call('POST', '/debug/wipe')
 
-if (MODE === 'plan') {
+if (MODE !== 'fresh') {
   // Past the welcome and through setup with the first tap answer (multi-picks keep their
   // suggestion): the same taps the app sends, no model needed.
   call('POST', '/onboarding/welcome', { choice: 'skip' })
@@ -42,6 +42,15 @@ if (MODE === 'plan') {
   }
   // Setup builds the plan with its last answer.
   if (!(call('GET', '/plans').length > 0)) throw new Error('no plan was built')
+  if (MODE === 'workout today') {
+    // A plan built on a Sunday starts on Monday.
+    var plan = call('GET', '/plans').pop()
+    var sessions = []
+    plan.blocks.forEach(function (b) { b.weeks.forEach(function (w) { sessions = sessions.concat(w.sessions) }) })
+    sessions.sort(function (x, y) { return x.date < y.date ? -1 : 1 })
+    var today = new Date().toISOString().slice(0, 10)
+    if (sessions[0].date !== today) call('POST', '/plans/' + plan.id + '/sessions/' + sessions[0].id + '/move', { new_date: today })
+  }
   output.seeded = 'plan'
 } else {
   output.seeded = 'fresh'

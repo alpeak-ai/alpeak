@@ -104,7 +104,7 @@ jobs:
           script: |
             adb install -r apps/web/android/app/build/outputs/apk/debug/app-debug.apk
             mkdir -p "$RUNNER_TEMP/maestro"
-            maestro test apps/web/e2e-native -e API_URL=http://localhost:8080 --format junit --output "$RUNNER_TEMP/maestro/report.xml" --test-output-dir "$RUNNER_TEMP/maestro"
+            maestro test apps/web/e2e-native -e API_URL=http://localhost:8080 --format junit --output "$RUNNER_TEMP/maestro/report.xml" --test-output-dir "$RUNNER_TEMP/maestro" || (adb logcat -d -b crash | tail -80; adb shell dumpsys notification --noredact | grep -A25 'NotificationRecord.*ai.alpeak.app' | head -60; adb logcat -d | grep -E 'WorkoutPhone|RestService|ForegroundService' | tail -30; exit 1)
       - name: Maestro log (on failure)
         if: failure()
         run: |
@@ -201,23 +201,13 @@ jobs:
           for f in $(find "$HOME/.maestro/tests" -name maestro.log 2>/dev/null); do
             grep -vE "DriverStatusCheck|Driver status" "$f" | grep -E "ERROR|WARN|Exception|Error|runScript|Caused" | head -80 || true; done
           find "$RUNNER_TEMP/maestro" -name 'commands*.json' -exec grep -ho '"message" *: *"[^"]*"' {} + | sort | uniq -c | head -40 || true
-          # What was on screen when a step failed (the screenshots can't be read from a cloud
-          # session): every text and accessibility name in the failed step's view tree.
-          find "$RUNNER_TEMP/maestro" -name 'commands*.json' -exec python3 -c '
-          import json, sys
-          def walk(n, out):
-              a = n.get("attributes") or dict()
-              b = a.get("bounds", "")
-              for k in ("text", "accessibilityText", "hintText"):
-                  if a.get(k): out.append(f"{k}={a[k]!r} bounds={b}")
-              for c in n.get("children") or []: walk(c, out)
-          for f in sys.argv[1:]:
-              for e in json.load(open(f)):
-                  m = e.get("metadata") or dict()
-                  if m.get("error") and m.get("hierarchy"):
-                      out = []; walk(m["hierarchy"], out)
-                      print(f"== {f}: on screen when it failed"); print("\n".join(out[:150]))
-          ' {} + || true
+          # What is on screen when a flow fails (the screenshots can't be read from a cloud
+          # session): the flows again one by one until one fails, then every text it left there.
+          for f in apps/web/e2e-native/0*.yaml; do
+            maestro --device "$UDID" test "$f" -e API_URL=http://localhost:8080 && continue
+            maestro --device "$UDID" hierarchy | grep -E '"(text|accessibilityText|bounds)" *: *"[^"]+"' | head -300 || true
+            break
+          done
           tail -n 40 "$RUNNER_TEMP/api.log" || true
       - name: Upload screenshots + logs
         if: always()

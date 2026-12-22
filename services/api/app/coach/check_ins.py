@@ -11,8 +11,9 @@ is a reason to ask:
   several days: how are they feeling?
 - **behind**: a lift has sat under its forecast for two weeks with no cause in sight:
   is something in the way (sleep, stress, pain)?
-- **moving**: losing fat, after week 2: how is the walking and eating going outside the
-  workouts (goal.fat_loss_outside.v1)? What happens there does most of the work.
+- **moving**: a plan with a weekly walking target, after week 2: how is the walking going
+  outside the workouts (cardio.weekly_minutes.v1)? Losing fat, eating is asked about too:
+  what happens there does most of the work (goal.fat_loss_outside.v1).
 - **trip**: their phone calendar shows two days or more travelling over planned workouts
   (app/coach/calendar_read.py): will they train there? A tap opens Away with the days
   filled in; a calendar can't tell what equipment they'll have, so it's never guessed.
@@ -200,6 +201,8 @@ def question_for(kind: str, facts: dict[str, str | int]) -> str:
         return i18n._("Your calendar shows you away from {start} to {end}. Will you train "
                       "while you're there?", start=i18n_content.short_date(date.fromisoformat(str(facts["from"]))),
                       end=i18n_content.short_date(date.fromisoformat(str(facts["until"]))))
+    if kind == "moving" and facts.get("about") == "walking":
+        return i18n._("Two weeks in. How is the walking going between your workouts?")
     if kind == "moving":
         return i18n._("Two weeks in. Outside your workouts, how are the walking and eating "
                       "going? That's where most of the weight loss happens.")
@@ -210,6 +213,8 @@ def question_for(kind: str, facts: dict[str, str | int]) -> str:
 def taps(kind: str, facts: dict[str, str | int] | None = None) -> list[dict[str, str]]:
     out = []
     for t in TAPS.get(kind, ()):
+        if t.field == "eating" and (facts or {}).get("about") == "walking":
+            continue
         chip = {"label": i18n._(t.label), "action": t.action}
         if t.action == "open_away" and facts:
             chip["from"], chip["until"] = str(facts.get("from", "")), str(facts.get("until", ""))
@@ -273,7 +278,7 @@ _KIND_WORDS = {
     "missed": "missed workouts: whether their training days still work",
     "recovery": "low recovery: how they're feeling",
     "behind": "a lift stuck under its forecast: what's in the way",
-    "moving": "how the walking and eating are going outside the workouts (fat loss)",
+    "moving": "how the walking (and, losing fat, the eating) is going outside the workouts",
     "end_of_plan": "how the plan went, now that its lighter last week has started",
     "holidays": "what the holidays look like for their training",
     "trip": "days away their phone calendar shows: whether they'll train there",
@@ -304,7 +309,14 @@ def context_note(plan: Plan | None, today: date,
         "Use it: in a line, say what you take from it and what you'll change; act on it with "
         "your tools when a change to the plan follows (lighter or harder, shorter workouts, "
         "other days, a swap). Don't ask the same question again.")
-    if c.kind == "moving":
+    if c.kind == "moving" and c.facts.get("about") == "walking":
+        lines.append(
+            "Walking between workouts is part of this plan (its weekly target is in the "
+            "plan's Why?), so no plan change follows from this. Walking most days: say what "
+            "it does for their goal. A few walks or hardly any: one small next step that fits "
+            "their days (a 10-minute walk after a meal, getting off a stop early). Don't "
+            "bring up weight or eating.")
+    elif c.kind == "moving":
         lines.append(
             "Losing fat: what happens outside the workouts does most of the work, so no plan "
             "change follows from this. Walking most days: say that's what moves the needle. "
@@ -372,22 +384,26 @@ def _end_of_plan(plan: Plan, today: date) -> dict | None:
 
 
 def _moving(plan: Plan, today: date) -> dict | None:
-    """Losing fat: after week N (goal.fat_loss_outside.v1), how the walking and eating go."""
+    """After week N (cardio.weekly_minutes.v1), how the walking outside the workouts goes, on
+    a plan that asks for more of it than they do now; losing fat, the eating too."""
     from app import rulebook
-    from app.coach import rest
+    from app.coach import planner, rest
 
     block = _block(plan)
-    if block is None or rest.goal_focus(block.goal) != rest.FAT_LOSS \
-            or _asked(plan, "moving", today=today):
+    if block is None or _asked(plan, "moving", today=today):
         return None
-    after = int(rulebook.get().rule("goal.fat_loss_outside.v1")["check_in_after_week"])
+    fat_loss = rest.goal_focus(block.goal) == rest.FAT_LOSS
+    walk = planner.walking_target(plan)
+    if not fat_loss and (walk is None or walk[0] >= walk[1]):
+        return None
+    after = int(rulebook.get().rule("cardio.weekly_minutes.v1")["check_in_after_week"])
     weeks = _training_weeks(plan)
     if len(weeks) <= after:
         return None
     span = _week_span(weeks[after - 1])
     if span is None or not span[1] < today <= span[1] + timedelta(days=4):
         return None
-    return {}
+    return {} if fat_loss else {"about": "walking"}
 
 
 def _first_week(plan: Plan, today: date) -> dict | None:

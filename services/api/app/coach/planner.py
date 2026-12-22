@@ -535,7 +535,7 @@ class _Constraints:
     # selection.easy_to_pair.v1).
     experienced: bool = False
     # How much they move outside lifting (ActivityLevel value), for the weekly walking
-    # target on a fat-loss plan (goal.fat_loss_outside.v1).
+    # target (cardio.weekly_minutes.v1, goal.fat_loss_outside.v1).
     activity: str | None = None
     # Who the plan is for, beyond lifting (population.* rules): back after having a baby,
     # starting from a high body weight, and a beginner starting a step below the ladders'
@@ -2178,12 +2178,40 @@ def wants_hard(goal: str | None, constraints: _Constraints) -> bool:
     )
 
 
+def walking_start(activity: str | None) -> int:
+    """The minutes of walking a week to start from, by how much they move now
+    (cardio.weekly_minutes.v1)."""
+    return int(dict(_CARDIO["start_minutes"]).get(activity or "",
+                                                  _CARDIO["default_start_minutes"]))
+
+
+def moving_why(goal: str | None, constraints: _Constraints) -> Why:
+    """The plan's word on moving more, with a weekly walking target (`start_minutes`) for the
+    goals that get one (cardio.weekly_minutes.v1)."""
+    weekly = int(_CARDIO["weekly_minutes"])
+    start = None
+    if rest.goal_kind(goal).value in _CARDIO["walking_target_goals"] and not constraints.seated:
+        start = weekly if constraints.own_activity else walking_start(constraints.activity)
+    activities = "; ".join(a[:1].lower() + a[1:] for a in constraints.own_activity) or None
+    variant = ("block_own" if activities
+               else "block_walk" if start is not None and start < weekly else "block")
+    return _CARDIO.trace(variant, kind="cardio", weekly_minutes=weekly, start_minutes=start,
+                         activities=activities)
+
+
+def walking_target(plan: Plan) -> tuple[int, int] | None:
+    """The weekly walking minutes this plan starts from and builds toward, when it set a
+    target (`moving_why`)."""
+    for w in plan.blocks[0].why if plan.blocks else []:
+        if w.rule == _CARDIO.id and (start := w.facts.get("start_minutes")) is not None:
+            return int(start), int(w.facts["weekly_minutes"])
+    return None
+
+
 def fat_loss_outside_why(activity: str | None) -> Why:
     """A fat-loss plan's word on what happens outside the workouts, with the weekly walking
     target from how much they move now (goal.fat_loss_outside.v1)."""
-    start = dict(_OUTSIDE["start_minutes"]).get(activity or "",
-                                                _OUTSIDE["default_start_minutes"])
-    return _OUTSIDE.trace(kind="goal", weekly_minutes=int(start),
+    return _OUTSIDE.trace(kind="goal", weekly_minutes=walking_start(activity),
                           goal_minutes=int(_OUTSIDE["goal_minutes"]),
                           goal_minutes_high=int(_OUTSIDE["goal_minutes_high"]))
 
@@ -2223,13 +2251,7 @@ def _block_why(plan: Plan, frequency: Why, schedule_rule: str, schedule: list[in
         why.append(easy.trace("block", kind="effort", easy_weeks=int(easy["easy_weeks"]),
                               extra_rir=int(easy["extra_rir"])))
     if cardio_minutes(block.goal, None):
-        if constraints.own_activity:
-            why.append(_CARDIO.trace(
-                "block_own", kind="cardio", weekly_minutes=int(_CARDIO["weekly_minutes"]),
-                activities="; ".join(a[:1].lower() + a[1:] for a in constraints.own_activity)))
-        else:
-            why.append(_CARDIO.trace("block", kind="cardio",
-                                     weekly_minutes=int(_CARDIO["weekly_minutes"])))
+        why.append(moving_why(block.goal, constraints))
     if rest.goal_focus(block.goal) == rest.FAT_LOSS:
         why.append(fat_loss_outside_why(constraints.activity))
     built_hard = any(

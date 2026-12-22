@@ -364,6 +364,30 @@ def test_after_week_two_a_fat_loss_plan_asks_about_walking_and_eating(fat_loss, 
     assert "never calorie targets" in note
 
 
+@pytest.mark.parametrize("activity,asked", [("inactive", True), ("active", False)])
+def test_a_plan_with_a_walking_target_asks_about_the_walking_only(catalog, activity, asked):
+    from app.models.body import ActivityLevel
+
+    repo = InMemoryRepository()
+    user = UserModel(days_per_week=3, goals=["feel healthier"], equipment=GEAR,
+                     experience_level="beginner", activity_level=ActivityLevel(activity))
+    repo.save_user_model(user)
+    plan = plan_service.create_plan(repo, catalog, user, start=MONDAY)
+    plan = _done_until(repo, plan, MONDAY + timedelta(days=7))
+    check_ins.ask(repo, catalog, user, plan, MONDAY + timedelta(days=8))
+    plan = _done_until(repo, repo.get_plan(plan.id), MONDAY + timedelta(days=14))
+    c = check_ins.ask(repo, catalog, user, plan, MONDAY + timedelta(days=15))
+    assert (c is not None and c.kind == "moving") == asked
+    if not asked:
+        return
+    msg = _messages(repo, user)[-1]
+    assert "walking" in msg.content and "eating" not in msg.content
+    assert [q["label"] for q in msg.quick_replies] == [
+        "Walking most days", "A few walks", "Hardly at all"]
+    note = check_ins.context_note(repo.get_plan(plan.id), MONDAY + timedelta(days=15))
+    assert "10-minute walk" in note and "Eating is hard" not in note
+
+
 def test_other_goals_are_not_asked_about_walking(setup, catalog):
     repo, user, plan = setup
     plan = _done_until(repo, plan, MONDAY + timedelta(days=7))

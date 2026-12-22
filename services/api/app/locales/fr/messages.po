@@ -3656,8 +3656,8 @@ msgid "New look"
 msgstr "Nouveau style"
 
 #: app/features.py
-msgid "Today opens on a picture of the mountain: the light follows the time of day, and the way up shows how far they are in their plan."
-msgstr "Aujourd’hui s’ouvre sur la montagne : la lumière suit l’heure de la journée, et le chemin vers le sommet montre où ils en sont dans leur entraînement."
+msgid "The mountain on Today, Plan, a finished workout and the first screen: the light follows the time of day, and the way up shows how far they are in their plan. The first screen changes once it's released to everyone."
+msgstr "La montagne sur Aujourd’hui, Entraînement, la fin d’une séance et le premier écran : la lumière suit l’heure de la journée, et le chemin vers le sommet montre où ils en sont dans leur entraînement. Le premier écran change quand c’est ouvert à tout le monde."
 
 #: app/i18n.py
 msgctxt "list"

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
+import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import dawn from '../assets/peak-dawn.webp'
 import day from '../assets/peak-day.webp'
@@ -44,26 +45,80 @@ function light(hour: number): keyof typeof PICTURES {
 /** The way up is drawn the first time it shows after the app opens, not on every visit. */
 let shown = false
 
-/** The top of a screen as the mountain: the way up is the plan, the dot is how far they are
- *  (`climbed`, 0 to 1), the flag its last workout. The screen's words (`children`) start under
- *  the dot and push the picture's foot down when they run long, so they never cover it. */
-export function Peak({ climbed, label, onLabel, head, covered, children }: {
-  climbed: number
-  /** What the dot stands for ("Workout 5 of 9"), next to it, under "Your plan". */
-  label: string | null
-  onLabel: () => void
-  head: ReactNode
-  /** Something else fills the screen over it (the live workout). */
-  covered: boolean
-  children?: ReactNode
+/** A week's camp on the way up. `name` is shown next to it when there is room. */
+export interface Camp { at: number; name: string; passed: boolean; now?: boolean; onOpen: () => void }
+
+/** Which camps get their name: this week's first, then from the foot up, never two so close
+ *  that they'd touch (a twelve-week plan has more camps than the way up has room for). */
+function named(camps: Camp[]): Set<Camp> {
+  const y = (c: Camp) => wayTo(c.at).pop()![1]
+  const out: Camp[] = []
+  for (const c of [...camps.filter((c) => c.now), ...camps.filter((c) => !c.now)]) {
+    if (out.every((o) => Math.abs(y(o) - y(c)) >= 26)) out.push(c)
+  }
+  return new Set(out)
+}
+
+const spot = (x: number, y: number) => ({ left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%` })
+
+/** The mountain itself. With `climbed` (0 to 1): the way up to the flag, and the dot at how
+ *  far they are. */
+export function PeakPicture({ climbed, label, onLabel, camps = [], onFlag }: {
+  climbed?: number
+  /** What the dot stands for ("Workout 5 of 9"), next to it, under "Your plan" (not where the
+   *  weeks are on the way up: that's the plan). */
+  label?: string | null
+  onLabel?: () => void
+  camps?: Camp[]
+  onFlag?: () => void
 }) {
   const [hour] = useState(() => new Date().getHours())
-  const [first] = useState(() => !shown)
   const [loaded, setLoaded] = useState(false)
+  const at = light(hour)
+  const way = climbed == null ? null : wayTo(climbed)
+  const [x, y] = way ? way[way.length - 1] : [0, 0]
+  const names = named(camps)
+  const words = <span>{!camps.length && <small><Trans>Your plan</Trans></small>}{label}</span>
+  return (
+    <div className="peak-picture" data-light={at}>
+      <img src={PICTURES[at]} alt="" className={loaded ? 'in' : ''} onLoad={() => setLoaded(true)} />
+      {way && (
+        <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+          <path className="peak-way" d={line(WAY)} />
+          <path className="peak-climbed-edge" d={line(way)} pathLength={1} />
+          <path className="peak-climbed" d={line(way)} pathLength={1} />
+          <path className="peak-flag" d="M193.3 149V126l13 5-13 5" />
+          {camps.filter((c) => c.at < 1).map((c, i) => {
+            const [cx, cy] = wayTo(c.at).pop()!
+            return <circle key={i} className={`peak-camp${c.passed ? ' passed' : ''}`} cx={cx} cy={cy} r={names.has(c) ? 4.5 : 3} />
+          })}
+          <g className="peak-you">
+            <circle cx={x} cy={y} r="13" fillOpacity=".28" />
+            <circle cx={x} cy={y} r="7" />
+            <circle className="core" cx={x} cy={y} r="4" />
+          </g>
+        </svg>
+      )}
+      {[...names].sort((a, b) => a.at - b.at).map((c) => {
+        const [cx, cy] = wayTo(c.at).pop()!
+        return (
+          <button key={c.at} className={`peak-week${c.now ? ' now' : ''}${c.passed ? ' passed' : ''}`} data-testid="ridge-week-mark"
+            style={{ right: `${((W - cx - 8) / W) * 100}%`, top: `${(cy / H) * 100}%` }} onClick={c.onOpen}>{c.name}</button>
+        )
+      })}
+      {onFlag && <button className="peak-top" data-testid="ridge-flag" style={spot(199, 134)} onClick={onFlag} aria-label={t`The top`} />}
+      {label && (onLabel
+        ? <button className="peak-label" style={spot(x + 18, y)} onClick={onLabel}>{words}</button>
+        : <div className="peak-label" style={spot(x + 18, y)}>{words}</div>)}
+    </div>
+  )
+}
+
+/** Is the picture what lies under the phone's clock and battery? Their colour follows.
+ *  `covered`: something else fills the screen over it (the live workout). */
+export function useUnderClock<T extends HTMLElement>(covered = false) {
+  const box = useRef<T>(null)
   const [atTop, setAtTop] = useState(true)
-  const box = useRef<HTMLElement>(null)
-  useEffect(() => { shown = true }, [])
-  // Is the picture what lies under the phone's clock and battery? Their colour follows.
   useEffect(() => {
     const el = box.current
     if (!el || typeof IntersectionObserver === 'undefined') return
@@ -75,31 +130,25 @@ export function Peak({ climbed, label, onLabel, head, covered, children }: {
     overPicture(atTop && !covered)
     return () => overPicture(false)
   }, [atTop, covered])
+  return box
+}
 
-  const way = wayTo(climbed)
-  const [x, y] = way[way.length - 1]
-  const at = light(hour)
+/** The top of a screen as the mountain: the way up is the plan, the flag its last workout.
+ *  The screen's words (`children`) start under the way up and push the picture's foot down
+ *  when they run long, so they never cover it. */
+export function Peak({ head, covered, draw = false, children, ...picture }: {
+  head: ReactNode
+  covered?: boolean
+  /** Draw the way up even if it already was, since the app opened (a workout just done). */
+  draw?: boolean
+  children?: ReactNode
+} & Parameters<typeof PeakPicture>[0]) {
+  const [first] = useState(() => draw || !shown)
+  useEffect(() => { shown = true }, [])
+  const box = useUnderClock<HTMLElement>(covered)
   return (
-    <section ref={box} className={`peak${first ? ' first' : ''}`} data-light={at} data-testid="peak">
-      <div className="peak-picture">
-        <img src={PICTURES[at]} alt="" className={loaded ? 'in' : ''} onLoad={() => setLoaded(true)} />
-        <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-          <path className="peak-way" d={line(WAY)} />
-          <path className="peak-climbed-edge" d={line(way)} pathLength={1} />
-          <path className="peak-climbed" d={line(way)} pathLength={1} />
-          <path className="peak-flag" d="M193.3 149V126l13 5-13 5" />
-          <g className="peak-you">
-            <circle cx={x} cy={y} r="13" fillOpacity=".28" />
-            <circle cx={x} cy={y} r="7" />
-            <circle className="core" cx={x} cy={y} r="4" />
-          </g>
-        </svg>
-        {label && (
-          <button className="peak-label" style={{ left: `${((x + 18) / W) * 100}%`, top: `${(y / H) * 100}%` }} onClick={onLabel}>
-            <span><small><Trans>Your plan</Trans></small>{label}</span>
-          </button>
-        )}
-      </div>
+    <section ref={box} className={`peak${first ? ' first' : ''}`} data-testid="peak">
+      <PeakPicture {...picture} />
       <header className="peak-head">{head}</header>
       <div className="peak-words">{children}</div>
     </section>

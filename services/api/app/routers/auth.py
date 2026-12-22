@@ -8,7 +8,7 @@
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
-from app import roles
+from app import features, roles
 from app.auth import get_user_id
 from app.config import get_settings
 from app.entitlements import Entitlement as E
@@ -38,6 +38,8 @@ class AuthConfigOut(BaseModel):
     new_member: bool = False
     # The server sends email ("you're in" once let in), so the waiting screen can say so.
     emails: bool = False
+    # The new look is on for everyone (app.features): the first screen has no account to ask for.
+    new_look: bool = False
 
 
 class MeOut(BaseModel):
@@ -51,12 +53,13 @@ class MeOut(BaseModel):
 @router.get("/auth/config", response_model=AuthConfigOut)
 def auth_config() -> AuthConfigOut:
     s = get_settings()
+    new_look = features.on_for_everyone("new_look")
     if not s.oidc_issuer:
-        return AuthConfigOut(mode="token", new_member=s.env == "preview")
+        return AuthConfigOut(mode="token", new_member=s.env == "preview", new_look=new_look)
     from app import mail
 
     return AuthConfigOut(
-        emails=mail.enabled(s),
+        emails=mail.enabled(s), new_look=new_look,
         mode="oidc", issuer=s.oidc_issuer.rstrip("/"), client_id=s.oidc_client_id,
         native_client_id=s.oidc_native_client_id,
         sign_in_options=[

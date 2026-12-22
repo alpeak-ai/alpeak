@@ -6,11 +6,11 @@ test.beforeEach(async ({ page }) => {
   await tab(page, 'Plan').click()
 })
 
-/** The plan header's "n/m workouts" done count. */
+/** The plan header's "n of m workouts done". */
 async function doneCount(page: Page): Promise<number> {
-  const header = page.getByText(/\d+\/\d+ workouts/)
+  const header = page.getByText(/^\d+ of \d+ workouts done$/)
   await expect(header).toBeVisible()
-  return Number((await header.textContent())!.match(/(\d+)\/\d+ workouts/)![1])
+  return Number((await header.textContent())!.match(/(\d+) of/)![1])
 }
 
 async function openFirstSession(page: Page) {

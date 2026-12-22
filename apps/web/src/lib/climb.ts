@@ -1,5 +1,5 @@
 import type { Plan, Prescription, Session } from '../types'
-import { allSessions, planWeeks } from './plan'
+import { allSessions, allWeeks, planWeeks } from './plan'
 
 /** How hard a lift is that week: its sets, a little more for each rep less left in the
  *  tank. Only the shape matters (the ridge is drawn relative to the plan's hardest week). */
@@ -33,11 +33,21 @@ export function toTheTop(plan: Plan): { left: number; reached: boolean; lastDay:
   return { left, reached: all.length > 0 && left === 0, lastDay }
 }
 
-/** How far the plan is, in workouts: done, out of all of them (skipped ones don't count), and
- *  the ids of those still to do. */
-export function planProgress(plan: Plan): { done: number; total: number; open: string[] } {
-  const all = planWeeks(plan).flatMap(({ week }) => week.sessions).filter((s) => s.status !== 'skipped')
-  return { done: all.filter(done).length, total: all.length, open: all.filter(open).map((s) => s.id) }
+/** The workouts before week 1 (someone who joins mid-week) that count on the climb: those
+ *  done, and those still to do until week 1 is under way. One left behind drops out, so it
+ *  never keeps them from the top. */
+function beforeWeekOne(plan: Plan): Session[] {
+  const started = planWeeks(plan).some(({ week }) => week.sessions.some(done))
+  return allWeeks(plan).filter((w) => w.extra).flatMap(({ week }) => week.sessions)
+    .filter((s) => done(s) || (!started && open(s)))
+}
+
+/** How far the plan is, in workouts: done, out of all of them (skipped ones don't count), the
+ *  ids of those still to do, and how many there are by the end of each of its weeks. */
+export function planProgress(plan: Plan): { done: number; total: number; open: string[]; byWeek: number[] } {
+  const all = beforeWeekOne(plan)
+  const byWeek = planWeeks(plan).map(({ week }) => all.push(...week.sessions.filter((s) => s.status !== 'skipped')))
+  return { done: all.filter(done).length, total: all.length, open: all.filter(open).map((s) => s.id), byWeek }
 }
 
 /** Nothing left to train in this plan: no workout still to do today or later. */
@@ -70,7 +80,7 @@ export function climbMoment(plan: Plan, sessionId: string): ClimbMoment | null {
   const before = counted.filter(done).length
   const after = before + 1
   const left = counted.length - after
-  const base = { done: after, left, weeks: weeks.length }
+  const base = { done: after + beforeWeekOne(plan).filter(done).length, left, weeks: weeks.length }
   if (left === 0) return { kind: 'top', ...base }
   const last = weeks[weeks.length - 1]?.week.sessions ?? []
   const restAfter = all.filter((s) => s.id !== sessionId && open(s))

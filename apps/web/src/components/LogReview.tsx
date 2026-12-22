@@ -193,7 +193,7 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
         ))}
       </div>
       <div className="live-body" key={p.id}>
-        {movement && <button className="live-fig small" onClick={() => setHowTo(p)} aria-label={t`How to do ${p.display_name}`}><Figure movement={movement} bare /></button>}
+        {movement && <button className="live-fig small" onClick={() => setHowTo(p)} aria-label={t`How to do ${p.display_name}`}><Figure id={p.exercise_id} movement={movement} bare /></button>}
         <h1 className="live-name">
           <button className="live-name-pick" onClick={() => setPicking(true)} aria-label={t`${p.display_name}, change exercise`} data-testid="log-exercise-name">
             {p.display_name}<span className="live-name-icon" aria-hidden="true"><Icon name="down" size={20} /></span>

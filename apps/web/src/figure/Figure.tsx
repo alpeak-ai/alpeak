@@ -1,10 +1,58 @@
 import { useEffect, useRef, useState } from 'react'
 import { t } from '@lingui/core/macro'
-import { DEFAULT_BOX, FLOOR, LEN, TURN_CENTER, loopLength, poseAt, solve, type Body, type Movement, type Part, type Prop, type Pt } from './skeleton'
+import { useFeatureState } from '../lib/features'
+import { DEFAULT_BOX, FLOOR, LEN, TURN_CENTER, poseAt, restTime, solve, type Body, type Movement, type Part, type Prop, type Pt } from './skeleton'
 
-/** The moving figure on an exercise's how-to: plays on a loop, with pause and slow.
+interface Shown { movement: Movement; second?: Movement; bare?: boolean }
+
+/** The 3D figure's code, loaded the first time it's wanted; 'flat' when it can't be. */
+type Kit = typeof import('./Solid')
+let kit: Kit | 'flat' | null = null
+
+/** The 3D figure for someone who has the new look: null while it loads, 'flat' for the
+ *  stick figure. */
+function useKit(): Kit | 'flat' | null {
+  const on = useFeatureState('new_look')
+  const [, loaded] = useState(0)
+  useEffect(() => {
+    if (!on || kit) return
+    let live = true
+    import('./Solid').then((k) => { kit = k }, () => { kit = 'flat' }).finally(() => { if (live) loaded((n) => n + 1) })
+    return () => { live = false }
+  }, [on])
+  return on === false ? 'flat' : on ? kit : null
+}
+
+/** An exercise's moving figure. `id`: the exercise, for the 3D figure (new look), which needs
+ *  to know what is held and how; without it, always the stick figure. */
+export function Figure({ id, ...shown }: Shown & { id?: string }) {
+  return id ? <Moving id={id} {...shown} /> : <Flat {...shown} />
+}
+function Moving({ id, ...shown }: Shown & { id: string }) {
+  const k = useKit()
+  if (!k) return <div className="fig solid" />
+  return k === 'flat' ? <Flat {...shown} /> : <Solid k={k} id={id} {...shown} />
+}
+function Solid({ k, ...shown }: Shown & { k: Kit; id: string }) {
+  return k.useSolid(shown.movement) ? <k.SolidFigure {...shown} /> : <Flat {...shown} />
+}
+
+/** An exercise's still picture, for the rows of a workout; `id` as in Figure. */
+export function FigureThumb({ id, movement }: { id?: string; movement: Movement }) {
+  return id ? <Still id={id} movement={movement} /> : <FlatThumb movement={movement} />
+}
+function Still({ id, movement }: { id: string; movement: Movement }) {
+  const k = useKit()
+  if (!k) return null
+  return k === 'flat' ? <FlatThumb movement={movement} /> : <SolidStill k={k} id={id} movement={movement} />
+}
+function SolidStill({ k, id, movement }: { k: Kit; id: string; movement: Movement }) {
+  return k.useSolid(movement) ? <k.SolidThumb id={id} movement={movement} /> : <FlatThumb movement={movement} />
+}
+
+/** The stick figure: plays on a loop, with pause and slow.
  *  When the phone asks for less motion it starts paused on the deepest position. */
-export function Figure({ movement, second, bare = false }: { movement: Movement; second?: Movement; bare?: boolean }) {
+function Flat({ movement, second, bare = false }: Shown) {
   const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   const still = movement.frames.length < 2
   const [playing, setPlaying] = useState(!reduce && !still)
@@ -70,7 +118,7 @@ function Drawing({ movement, time, still, bare = false }: { movement: Movement; 
 
 /** A small still of the movement at its deepest position, for the exercise rows of a
  *  workout: shows at a glance that the row opens the how-to. */
-export function FigureThumb({ movement }: { movement: Movement }) {
+function FlatThumb({ movement }: { movement: Movement }) {
   const view = movement.view ?? 'side'
   const box = movement.box ?? DEFAULT_BOX
   const { body } = solve(poseAt(movement, restTime(movement)), view)
@@ -90,15 +138,6 @@ export function FigureThumb({ movement }: { movement: Movement }) {
       {(movement.props ?? []).filter((p) => !isFixed(p)).map((p, i) => <HeldProp key={i} prop={p} body={body} />)}
     </svg>
   )
-}
-
-/** Where to rest when not playing: the frame drawn as the ghost (the deepest one). */
-function restTime(m: Movement): number {
-  if (m.frames.length < 2) return 0
-  const target = m.ghost ?? 1
-  let s = 0
-  for (let i = 0; i < target; i++) s += (m.hold?.[i] ?? 0.3) + (m.move?.[i] ?? 1.2)
-  return Math.min(s, loopLength(m))
 }
 
 const isFixed = (p: Prop) => !('hand' in p) && p.kind !== 'footplate'

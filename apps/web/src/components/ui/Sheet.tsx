@@ -15,10 +15,12 @@ const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce
 /** Bottom sheet (modal on desktop widths). It rises from the bottom like the phone's own
  *  sheets, follows a finger dragging its top down and goes past a short pull or a flick.
  *  Closes on backdrop tap and Escape, sliding away first. */
+/** `look` (new look): nearly the whole screen, its title large at the top of what scrolls,
+ *  under `hero`, a picture that runs behind the buttons; `small` is a word above it all. */
 /** `onBack`: a sheet opened from another sheet. Back returns to that one; Close (and the
  *  backdrop, and Escape) close them both, so one tap always gets out. The phone's back
  *  button does what Back does. */
-export function Sheet({ title, onClose, onBack, children, footer }: { title: string; onClose: () => void; onBack?: () => void; children: ReactNode; footer?: ReactNode }) {
+export function Sheet({ title, look, onClose, onBack, children, footer }: { title: string; look?: { title: string; small?: string; hero?: ReactNode }; onClose: () => void; onBack?: () => void; children: ReactNode; footer?: ReactNode }) {
   const [leaving, setLeaving] = useState(false)
   const [dy, setDy] = useState(0)
   const drag = useRef<{ y: number; t: number } | null>(null)
@@ -54,7 +56,7 @@ export function Sheet({ title, onClose, onBack, children, footer }: { title: str
 
   return (
     <div className={`sheet-backdrop${leaving ? ' leaving' : ''}`} onClick={close}>
-      <div ref={box} tabIndex={-1} className={`sheet${leaving ? ' leaving' : ''}${dy ? ' dragging' : ''}`} role="dialog" aria-modal="true" aria-label={title}
+      <div ref={box} tabIndex={-1} className={`sheet${look ? ' look' : ''}${look?.hero ? ' has-hero' : ''}${leaving ? ' leaving' : ''}${dy ? ' dragging' : ''}`} role="dialog" aria-modal="true" aria-label={title}
         onClick={(e) => e.stopPropagation()} style={dy && !leaving ? { transform: `translateY(${dy}px)` } : undefined}>
         <div className="sheet-head" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
           <span className="sheet-grabber" aria-hidden="true" />
@@ -63,12 +65,16 @@ export function Sheet({ title, onClose, onBack, children, footer }: { title: str
               <Icon name="back" />
             </button>
           )}
-          <h2>{title}</h2>
+          {look ? <span className="sheet-small">{look.small}</span> : <h2>{title}</h2>}
           <button className="icon-btn" onClick={close} aria-label={t`Close`}>
             <Icon name="close" />
           </button>
         </div>
-        <div className="sheet-body">{children}</div>
+        <div className="sheet-body">
+          {look?.hero && <div className="sheet-hero">{look.hero}</div>}
+          {look && <h2 className="sheet-title">{look.title}</h2>}
+          {children}
+        </div>
         {footer && <div className="sheet-foot">{footer}</div>}
       </div>
     </div>

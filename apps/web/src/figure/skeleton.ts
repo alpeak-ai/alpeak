@@ -240,3 +240,12 @@ export function poseAt(m: Movement, t: number): Pose {
   }
   return m.frames[0]
 }
+
+/** Where to rest when not playing: the frame drawn as the ghost (the deepest one). */
+export function restTime(m: Movement): number {
+  if (m.frames.length < 2) return 0
+  const target = m.ghost ?? 1
+  let s = 0
+  for (let i = 0; i < target; i++) s += (m.hold?.[i] ?? DEFAULT_HOLD) + (m.move?.[i] ?? DEFAULT_MOVE)
+  return Math.min(s, loopLength(m))
+}

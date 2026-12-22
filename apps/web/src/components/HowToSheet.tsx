@@ -4,6 +4,7 @@ import type { ExerciseHowTo } from '../types'
 import { Sheet } from './ui/Sheet'
 import { Trans } from '@lingui/react/macro'
 import type { Movement } from '../figure/skeleton'
+import { useFeature } from '../lib/features'
 import { Figure } from '../figure/Figure'
 
 /** How to do one exercise: a moving figure, three short steps, one key cue, the most common
@@ -13,7 +14,8 @@ import { Figure } from '../figure/Figure'
 export function HowToSheet({ exerciseId, name, onClose, onBack, children }: { exerciseId: string; name: string; onClose: () => void; onBack?: () => void; children?: ReactNode }) {
   const [howTo, setHowTo] = useState<ExerciseHowTo | null>(null)
   const [failed, setFailed] = useState(false)
-  const [movement, setMovement] = useState<Movement | null>(null)
+  const [movement, setMovement] = useState<Movement | null | undefined>()
+  const look = useFeature('new_look')
   const [second, setSecond] = useState<Movement | undefined>()
   useEffect(() => {
     let live = true
@@ -23,11 +25,12 @@ export function HowToSheet({ exerciseId, name, onClose, onBack, children }: { ex
       if (!live) return
       setMovement(m.FIGURES[exerciseId] ?? null)
       setSecond(m.SECOND_ANGLE[exerciseId])
-    }).catch(() => {})
+    }).catch(() => live && setMovement(null))
     return () => { live = false }
   }, [exerciseId])
+  const figure = movement && <Figure id={exerciseId} movement={movement} second={second} />
   return (
-    <Sheet title={name} onClose={onClose} onBack={onBack}>
+    <Sheet title={name} look={look ? { title: name, hero: movement === null ? undefined : movement ? figure : <div className="fig solid" /> } : undefined} onClose={onClose} onBack={onBack}>
       <div className="how-to" data-testid="how-to">
         {failed ? (
           <p className="muted"><Trans>Can't load this right now. Try again when you're online.</Trans></p>
@@ -35,7 +38,7 @@ export function HowToSheet({ exerciseId, name, onClose, onBack, children }: { ex
           <div className="skeleton" style={{ height: 160, borderRadius: 12 }} />
         ) : (
           <>
-            {movement && <Figure movement={movement} second={second} />}
+            {!look && figure}
             <ol className="how-to-steps">
               {howTo.steps.map((s) => <li key={s}>{s}</li>)}
             </ol>

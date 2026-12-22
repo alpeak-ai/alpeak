@@ -1794,3 +1794,92 @@ h1, h2, h3 { text-wrap: balance; }
 .admin-version { flex-wrap: wrap; }
 .admin-version small { display: block; }
 .admin-version-todo { flex-basis: 100%; margin: 0; }
+
+/* ---------- The 3D figure and its screens (switch new_look) ---------- */
+:root {
+  --studio: radial-gradient(320px 320px at 50% 46%, #ffffff 0, #dbe7ed 62%, #d2e0e8 100%);
+  --studio-flat: #e3ecf1;
+}
+:root[data-theme='dark'] {
+  --studio: radial-gradient(320px 320px at 50% 46%, #1c4653 0, #10262f 58%, #0c151a 100%);
+  --studio-flat: #16242c;
+}
+canvas.fig-thumb { display: block; width: 100%; height: 100%; }
+.fig.solid { position: relative; width: 100%; height: 100%; background: none; }
+/* Sideways turns it; up and down still scrolls the page. */
+.fig.solid canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+.fig.solid canvas:active { cursor: grabbing; }
+.fig.solid .fig-turn {
+  position: absolute; left: 50%; bottom: 0; width: 112px; height: auto; margin-left: -56px; pointer-events: none;
+  fill: none; stroke: var(--accent-text); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0.75; transition: opacity 0.5s;
+}
+.fig.solid .fig-turn.used { opacity: 0; }
+
+.sheet.look { background: var(--bg); max-height: none; height: calc(100dvh - env(safe-area-inset-top) - 10px); border-radius: 28px 28px 0 0; overflow: hidden; position: relative; }
+.sheet.look .sheet-head { padding: 18px 16px 0 24px; }
+.sheet.look .sheet-small { flex: 1; font-weight: 600; font-size: 1.0625rem; }
+.sheet.look .sheet-head .icon-btn { width: 44px; height: 44px; border-radius: 50%; background: var(--surface-2); color: var(--fg); }
+.sheet.look .sheet-head .sheet-back { margin-left: -8px; margin-right: 12px; }
+.sheet.look .sheet-body { flex: 1; padding: 0 24px 20px; }
+.sheet.look .sheet-title { font-family: var(--font-display); font-size: 2.75rem; line-height: 1.04; font-weight: 750; letter-spacing: -0.03em; margin: 6px 0 8px; overflow-wrap: break-word; }
+.sheet.look .sheet-foot { border-top: 0; padding: 10px 24px 14px; }
+.sheet.look .sheet-foot .btn { height: 58px; border-radius: 29px; font-size: 1.1875rem; }
+.sheet.look.has-hero .sheet-head { position: absolute; z-index: 2; inset: 0 0 auto; }
+.sheet.look.has-hero .sheet-head .icon-btn { background: color-mix(in srgb, var(--surface) 78%, transparent); }
+.sheet.look.has-hero .sheet-title { font-size: 2.25rem; margin: 0 0 14px; }
+.sheet-hero { position: relative; isolation: isolate; margin: 0 -24px; padding-top: 44px; height: clamp(300px, 50dvh, 440px); display: flex; flex-direction: column; justify-content: center; background: var(--studio); }
+/* The studio's floor runs into the page. */
+.sheet-hero::after { content: ''; position: absolute; inset: auto 0 0; height: 90px; pointer-events: none; background: linear-gradient(transparent, var(--bg)); }
+.sheet-hero .fig { position: relative; z-index: 1; background: none; }
+.sheet-hero .fig.solid { flex: 1; min-height: 0; height: auto; display: flex; flex-direction: column; }
+.sheet-hero .fig.solid canvas { flex: 1; min-height: 0; }
+.sheet-hero .fig.solid .fig-turn { bottom: 44px; }
+.sheet-hero .fig-ctrl { justify-content: center; padding: 6px 0 14px; }
+.sheet.look .how-to-steps { list-style: none; margin: 0; padding: 0; gap: 12px; counter-reset: step; }
+.sheet.look .how-to-steps li { counter-increment: step; display: flex; gap: 14px; }
+.sheet.look .how-to-steps li::before { content: counter(step); flex: none; min-width: 14px; font-family: var(--font-display); font-weight: 750; font-size: 1.25rem; line-height: 1.2; color: var(--accent-text); }
+.sheet.look .how-to-cue, .sheet.look .how-to-note { background: none; border-radius: 0; padding: 0; margin: 14px 0 0; }
+.sheet.look .how-to-cue { padding-top: 16px; margin-top: 18px; border-top: 1px solid var(--line); }
+
+.sheet.look .wo-sum { color: var(--fg); font-size: 1.0625rem; margin: 0 0 6px; }
+.sheet.look .wo-sum b { font-weight: inherit; }
+.wo-effort { margin: 0 0 10px; color: var(--muted); }
+.sheet.look .wo-block:first-child { border-top: 1px solid var(--line); }
+.sheet.look .wo-block { border-top: 0; padding-block: 8px; }
+.sheet.look .wo-block:has(> .wo-warm) { border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.sheet.look .wo-row { gap: 16px; }
+.sheet.look .wo-thumb { width: 92px; height: 92px; border-radius: 22px; background: var(--studio-flat); }
+.sheet.look .ex-title { font-size: 1.125rem; line-height: 1.25; font-weight: 650; }
+.sheet.look .wo-cue { color: var(--muted); font-size: 0.875rem; }
+.sheet.look .wo-rest { padding-left: 108px; }
+.wo-kg { flex: none; align-self: flex-start; padding-top: 14px; white-space: nowrap; color: var(--muted); font-size: 0.875rem; }
+.wo-kg b { font-family: var(--font-display); font-size: 1.3125rem; font-weight: 750; letter-spacing: -0.02em; color: var(--fg); }
+/* The weight, and swapping under it, in one column on the right. */
+.sheet.look .wo-ex:has(> .wo-swap) { position: relative; }
+.sheet.look .wo-ex:has(> .wo-swap) .wo-row:not(:has(.wo-kg)) { padding-right: 48px; }
+.sheet.look .wo-ex:has(.wo-kg) > .wo-swap { position: absolute; right: 0; top: 46px; }
+.sheet.look .wo-ex:not(:has(.wo-kg)) > .wo-swap { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
+
+.live-screen.look { background: var(--bg); }
+.live-screen.look::before { content: ''; position: absolute; inset: 0 0 auto; height: 62dvh; background: var(--studio); mask-image: linear-gradient(#000 60%, transparent); -webkit-mask-image: linear-gradient(#000 60%, transparent); }
+.live-screen.look > * { position: relative; }
+.live-screen.look .live-round, .live-screen.look .live-pill { background: color-mix(in srgb, var(--surface) 78%, transparent); }
+.live-screen.look .live-round.placeholder { background: none; }
+.live-screen.look .live-fig { background: none; border: 0; padding: 0; border-radius: 0; max-width: none; height: clamp(150px, 34dvh, 320px); flex: none; margin: 0; }
+.live-screen.look .live-fig.small { height: clamp(130px, 28dvh, 260px); }
+/* Turning it isn't pressing it. */
+.live-screen.look .live-fig:active { opacity: 1; }
+.live-screen.look .live-fig .fig svg:not(.fig-turn) { height: 100%; max-height: none; }
+.live-screen.look:not(.warm) .live-fig { order: -2; }
+.live-screen.look:not(.warm) .live-setno { order: -1; margin: 8px 0 2px; text-transform: none; letter-spacing: 0; font-size: 1rem; }
+.live-screen.look .live-name { font-size: 2.125rem; letter-spacing: -0.025em; font-weight: 750; }
+.live-screen.look .live-steppers { margin-top: 14px; }
+/* The number, what it counts, then round − and + side by side. */
+.live-screen.look .live-stepper { background: none; border: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; justify-items: center; gap: 0 12px; }
+.live-screen.look .live-stepper > div { display: contents; }
+.live-screen.look .live-stepper input { grid-column: 1 / -1; }
+.live-screen.look .live-stepper label { grid-column: 1 / -1; font-weight: 500; margin-bottom: 8px; }
+.live-screen.look .live-stepper button { order: 1; width: 54px; height: 54px; border-radius: 50%; justify-self: end; }
+.live-screen.look .live-stepper button:last-child { justify-self: start; }
+.live-screen.look .live-foot .live-cta, .live-screen.look .live-skip { border-radius: 30px; }
+.live-next-fig:has(canvas) { background: var(--studio-flat); }

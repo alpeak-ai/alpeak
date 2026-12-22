@@ -48,8 +48,7 @@ test('the last workout of the programme is celebrated, and the flag says so afte
   const summary = page.getByTestId('live-summary')
   const moment = summary.getByTestId('climb-moment')
   await expect(moment).toContainText('You made it to the top!')
-  await expect(moment).toContainText(`${days.length} workouts, from the first to the last`)
-  await expect(moment).toContainText('Your next climb starts higher')
+  await expect(moment).toContainText(new RegExp(`${days.length} workouts in \\d+ weeks`))
   await summary.getByRole('button', { name: 'Save workout' }).click()
   // Today and Plan both say what comes next, and the lighter week is behind them.
   const next = page.getByTestId('next-plan')

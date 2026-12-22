@@ -21,11 +21,9 @@ msgid ", left out 1 that doesn't look like a real one"
 msgstr ", escluso 1 che non sembra vero"
 
 #. placeholder {0}: m.weeks
-#. placeholder {1}: m.done
-#. placeholder {2}: m.done
 #: src/components/ClimbMoment.tsx
-msgid "{0, plural, one {{1} workouts, from the first to the last. # week of showing up for yourself. Take a moment and enjoy the view.} other {{2} workouts, from the first to the last. # weeks of showing up for yourself. Take a moment and enjoy the view.}}"
-msgstr "{0, plural, one {{1} allenamenti, dal primo all’ultimo. # settimana in cui non hai mai mollato. Fermati un attimo e goditi il panorama.} other {{2} allenamenti, dal primo all’ultimo. # settimane in cui non hai mai mollato. Fermati un attimo e goditi il panorama.}}"
+msgid "{0, plural, one {{done} workouts in # week.} other {{done} workouts in # weeks.}}"
+msgstr "{0, plural, one {{done} allenamenti in # settimana.} other {{done} allenamenti in # settimane.}}"
 
 #. placeholder {0}: done.length
 #: src/components/SummitSheet.tsx
@@ -60,11 +58,6 @@ msgstr "{0, plural, one {# serie} other {# serie}}"
 #: src/components/SessionSheets.tsx
 msgid "{0, plural, one {# stretch} other {# stretches}}"
 msgstr "{0, plural, one {# allungamento} other {# allungamenti}}"
-
-#. placeholder {0}: m.done
-#: src/components/ClimbMoment.tsx
-msgid "{0, plural, one {# workout behind you, and every one of them counts.} other {# workouts behind you, and every one of them counts.}}"
-msgstr "{0, plural, one {# allenamento alle spalle: conta anche questo.} other {# allenamenti alle spalle, e ognuno conta.}}"
 
 #. placeholder {0}: open.length
 #: src/components/SummitSheet.tsx
@@ -316,7 +309,9 @@ msgstr "{done, plural, one {# allenamento su {plannedThisWeek} fatto questa sett
 msgid "{done, plural, one {# workout done this week.} other {# workouts done this week.}}"
 msgstr "{done, plural, one {# allenamento fatto questa settimana.} other {# allenamenti fatti questa settimana.}}"
 
+#: src/components/ClimbMoment.tsx
 #: src/components/Plan.tsx
+#: src/components/SummitSheet.tsx
 msgid "{done, plural, one {# workout done} other {# workouts done}}"
 msgstr "{done, plural, one {# allenamento fatto} other {# allenamenti fatti}}"
 
@@ -363,6 +358,10 @@ msgstr "{kg} kg"
 #: src/components/Progress.tsx
 msgid "{kg} kg × {reps}"
 msgstr "{kg} kg × {reps}"
+
+#: src/components/ClimbMoment.tsx
+msgid "{left, plural, one {# to go} other {# to go}}"
+msgstr "{left, plural, one {ne manca #} other {ne mancano #}}"
 
 #: src/lib/traits.ts
 msgid "{lift}: heaviest single rep (estimate)"
@@ -3704,6 +3703,10 @@ msgstr "Poi l’iPhone ti chiede cosa condividere. Allenamenti e sonno contano d
 msgid "Next: how to do {0}"
 msgstr "Prossimo esercizio: {0}, come si fa"
 
+#: src/components/Today.tsx
+msgid "Nice work"
+msgstr "Ottimo lavoro"
+
 #: src/components/ProfileCards.tsx
 #: src/components/ValueEditor.tsx
 #: src/components/You.tsx
@@ -5256,10 +5259,6 @@ msgstr "Ricominciato da capo"
 msgid "Starting again…"
 msgstr "Si ricomincia…"
 
-#: src/components/ClimbMoment.tsx
-msgid "Starting is the hardest part, and you've done it."
-msgstr "Iniziare è la parte più difficile, e l’hai fatto."
-
 #: src/components/WhySheet.tsx
 msgid "Starting weight"
 msgstr "Peso di partenza"
@@ -6427,6 +6426,10 @@ msgstr "Ricavato dal resto del tuo profilo."
 msgid "Workout"
 msgstr "Allenamento"
 
+#: src/components/Today.tsx
+msgid "Workout {workout} of {planned}"
+msgstr "Allenamento {workout} di {planned}"
+
 #: src/components/Plan.tsx
 #: src/components/Today.tsx
 msgid "Workout actions"
@@ -6642,10 +6645,6 @@ msgstr "Sei offline. Riprova quando torni online."
 msgid "You're on the list"
 msgstr "Sei in lista"
 
-#: src/components/SummitSheet.tsx
-msgid "You're past halfway. The view is getting good."
-msgstr "Hai passato la metà. Il panorama si fa bello."
-
 #. placeholder {0}: focusLabel(s.focus)
 #. placeholder {1}: fmtDay(s.date, { weekday: 'long', day: 'numeric', month: 'long' })
 #: src/components/Today.tsx
@@ -6793,10 +6792,6 @@ msgstr "Il tuo abbonamento è in pausa. Nel frattempo non paghi niente."
 msgid "Your membership runs until {until}. It won't renew."
 msgstr "Il tuo abbonamento dura fino al {until}. Non si rinnova."
 
-#: src/components/ClimbMoment.tsx
-msgid "Your next climb starts higher, because you do."
-msgstr "La prossima salita parte più in alto: ora sei più forte."
-
 #: src/components/Tour.tsx
 msgid "Your next workout and your week at a glance. When you finish a workout, log it here and the next ones adjust."
 msgstr "Il prossimo allenamento e la tua settimana a colpo d’occhio. Quando finisci un allenamento, segnalo qui e i prossimi si adattano."
@@ -6817,6 +6812,7 @@ msgstr "La tua foto"
 msgid "Your pick"
 msgstr "La tua scelta"
 
+#: src/components/Peak.tsx
 #: src/components/Tour.tsx
 msgid "Your plan"
 msgstr "Il tuo programma"

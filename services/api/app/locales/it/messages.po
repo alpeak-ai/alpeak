@@ -3651,6 +3651,14 @@ msgstr "Il recupero a schermo bloccato"
 msgid "In the phone app, the rest between two sets counts down on the lock screen, with the next set under it."
 msgstr "Nell’app sul telefono il recupero tra due serie scorre anche a schermo bloccato, con la serie successiva subito sotto."
 
+#: app/features.py
+msgid "New look"
+msgstr "Nuovo look"
+
+#: app/features.py
+msgid "Today opens on a picture of the mountain: the light follows the time of day, and the way up shows how far they are in their plan."
+msgstr "“Oggi” si apre con la montagna: la luce segue l’ora del giorno e la salita mostra a che punto sono del loro programma."
+
 #: app/i18n.py
 msgctxt "list"
 msgid "{items} and {last}"

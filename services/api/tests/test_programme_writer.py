@@ -98,7 +98,11 @@ def _as_answer(b) -> WrittenProgramme:
             elif p.work_seconds:
                 dose["seconds"] = p.work_seconds
             else:
-                dose |= {"rep_low": p.rep_low, "rep_high": p.rep_high,
+                # The planner pairs a heavy barbell lift when nothing else pairs; a written
+                # programme may only pair it lighter.
+                least = (programme_writer.HEAVY_REPS if p.superset_group
+                         and planner.heavy_barbell(ex) else 1)
+                dose |= {"rep_low": max(p.rep_low, least), "rep_high": max(p.rep_high, least),
                          "reps_in_reserve": p.intensity_value}
             items.append(WrittenExercise(exercise=ex.name, serves=["all"], group=p.superset_group, why="x",
                                          **dose))
@@ -181,7 +185,7 @@ def test_a_day_they_keep_for_something_else_is_free():
     ("glutes", lambda d: d.__setitem__(2, ("Tuesday", d[2][1])), "back-to-back days"),
     ("glutes", lambda d: d[1][1].pop(2), "chest and shoulders gets 2 sets on 1 days"),
     ("glutes", lambda d: d[1][1].insert(0, d[1][1].pop(0).model_copy(update={
-        "exercise": "Barbell Deadlift", "group": "A"})), "do it on its own"),
+        "exercise": "Barbell Deadlift", "group": "A", "rep_low": 5})), "do it on its own"),
     ("no_equipment", lambda d: None, "Barbell Hip Thrust is not in the list"),
 ], ids=["days", "unknown", "twice", "held", "too_long", "recovery", "dropped_group",
         "paired_deadlift", "equipment"])

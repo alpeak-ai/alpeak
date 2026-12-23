@@ -82,6 +82,9 @@ MAJOR_GROUPS = {
     "trunk": {"abdominals"},
 }
 KEPT_SETS, KEPT_DAYS = 4, 2
+#: Below this many reps a barbell squat or hinge is heavy: never in a group (claims
+#: load_strength_heavy, time_efficient_supersets).
+HEAVY_REPS = 8
 #: Balance work, for those whose draft has it (claim older_adults_progressive).
 BALANCE, BALANCE_DAYS = "balance", 3
 #: Exercises shown per muscle, the best known first; any other they can do is still accepted.
@@ -742,7 +745,8 @@ def _workout_problems(b: _Brief, w: WrittenWorkout, needs: list[str]) -> list[st
     names = [e.exercise.strip().lower() for e in w.exercises]
     bad += [f"{n} is there twice" for n in dict.fromkeys(names) if names.count(n) > 1]
     bad += [f"{e.exercise} is a heavy barbell lift: do it on its own, not in a group"
-            for e in w.exercises if e.group and planner.heavy_barbell(_named(b, e.exercise))]
+            for e in w.exercises if e.group and (e.rep_low or HEAVY_REPS) < HEAVY_REPS
+            and planner.heavy_barbell(_named(b, e.exercise))]
     for e in w.exercises:
         ex = _named(b, e.exercise)
         if ex is None:

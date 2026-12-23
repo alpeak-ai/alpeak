@@ -78,3 +78,9 @@ test("a hosted build's Firebase config doesn't change the shell", () => {
     rmSync(file)
   }
 })
+
+test('the store update says what it brings', () => {
+  const { whatsNew } = JSON.parse(readFileSync(new URL('../app-updates.json', import.meta.url), 'utf8'))
+  assert.equal(whatsNew.shell, nativeShell(), `The native parts changed, so phones need a new store app: in app-updates.json, say in whatsNew what it brings (every language) and set its shell to ${nativeShell()}`)
+  assert.ok(whatsNew.en && whatsNew.fr)
+})

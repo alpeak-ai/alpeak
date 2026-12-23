@@ -153,3 +153,42 @@ test('"Make the coach yours" leads the first day, then waits under the week', as
   await expect(yours).toBeVisible()
   expect(await above()).toBe(false)
 })
+
+test('an app the store has a newer version of says so, and what it brings', async ({ page }) => {
+  // The phone shell as the app sees it (Capacitor's bridge), and a release for newer native
+  // parts that this phone first saw two days ago.
+  await page.addInitScript(() => {
+    localStorage.setItem('alpeak.nativeShell', 'shell-a')
+    localStorage.setItem('alpeak.storeUpdateSeen', JSON.stringify({ shell: 'shell-b', at: Date.now() - 2 * 86_400_000 }))
+    const w = window as unknown as Record<string, unknown>
+    const promise = (name: string) => ({ name, rtype: 'promise' })
+    w.CapacitorCustomPlatform = { name: 'android' }
+    w.Capacitor = {
+      PluginHeaders: [
+        { name: 'App', methods: [{ name: 'addListener', rtype: 'callback' }, promise('getInfo')] },
+        { name: 'CapacitorUpdater', methods: ['notifyAppReady', 'current', 'cancelDelay'].map(promise) },
+      ],
+      nativeCallback: (_plugin: string, _method: string, o: { eventName: string }) => o.eventName,
+      nativePromise: async (_plugin: string, method: string) =>
+        method === 'getInfo' ? { version: '1.0.0' } : method === 'current' ? { bundle: { id: 'downloaded' } } : {},
+    }
+  })
+  await page.route('**/app-updates/latest.json', (r) => r.fulfill({
+    json: {
+      version: '999.0.0', zip: '999.0.0.zip', sha256: 'f'.repeat(64), shell: 'shell-b', oldestApp: null,
+      stores: { android: 'https://play.example/alpeak' },
+      whatsNew: { shell: 'shell-b', en: 'Your rest timer now shows on the lock screen.', fr: 'Le temps de repos s’affiche maintenant sur l’écran verrouillé.' },
+    },
+  }))
+  await page.reload()
+  const update = page.getByTestId('store-update')
+  await expect(update).toContainText('A new version of Alpeak is on Google Play')
+  await expect(update).toContainText('Your rest timer now shows on the lock screen.')
+  await expect(update.getByRole('button', { name: 'Update' })).toBeVisible()
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/update-en.png` })
+
+  await page.evaluate(() => { localStorage.setItem('alpeak.locale', 'fr'); localStorage.setItem('alpeak.locale.picked', 'fr') })
+  await page.reload()
+  await expect(update).toContainText('Le temps de repos s’affiche maintenant sur l’écran verrouillé.')
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/update-fr.png` })
+})

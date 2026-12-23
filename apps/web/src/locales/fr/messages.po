@@ -2136,6 +2136,10 @@ msgstr "Tes semaines, par date. Ouvre une séance pour voir ses exercices, ou «
 msgid "Every week: the next plan is built around it too"
 msgstr "Chaque semaine : tes prochains cycles en tiendront compte aussi"
 
+#: src/components/AdminVersions.tsx
+msgid "Everything is up to date"
+msgstr "Tout est à jour"
+
 #: src/components/NextPlan.tsx
 msgid "Everything you did stays here. With a membership, your coach builds your next plan from it."
 msgstr "Tout ce que tu as fait reste ici. Avec un abonnement, ton coach s’en sert pour préparer ton prochain cycle."
@@ -2532,6 +2536,11 @@ msgstr "Bien joué. Tes prochaines séances partent de celle-ci."
 #: src/components/CalendarLink.tsx
 msgid "Google Calendar"
 msgstr "Google Agenda"
+
+#. placeholder {0}: v.play
+#: src/components/AdminVersions.tsx
+msgid "Google Play: {0}"
+msgstr "Google Play : {0}"
 
 #: src/components/LoginPage.tsx
 msgid "Google sign-in didn't go through. Try again, or use your email."
@@ -3999,10 +4008,6 @@ msgstr "C’est noté : {h} trop dur. Tes prochaines séances en tiennent compt
 #: src/components/Today.tsx
 msgid "Nothing is charged. After that, your plan and logging stay free, and a membership keeps your training adapting to you."
 msgstr "Rien n’est prélevé. Ensuite, ton entraînement et tes séances notées restent gratuits, et avec un abonnement, il continue de s’adapter à toi."
-
-#: src/components/AdminVersions.tsx
-msgid "Nothing to do"
-msgstr "Rien à faire"
 
 #: src/components/SetupFlow.tsx
 msgid "Nothing to note"

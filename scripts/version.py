@@ -13,7 +13,8 @@ does nothing when that commit already changed VERSION by hand).
 
 `bump` also mirrors the number into the package manifests (pyproject.toml, uv.lock,
 package.json, package-lock.json) and the iOS project (marketing version + build number;
-Android reads VERSION itself at build time) so nothing in the repo shows a stale version. `check`
+Android reads VERSION itself at build time) so nothing in the repo shows a stale version, and
+turns "next" into the number in `works` (services/api/app/features.py). `check`
 fails when VERSION is not semver or a manifest disagrees with it; CI runs it on every PR.
 Stdlib only: runs with any python3, no uv/venv needed.
 """
@@ -32,6 +33,7 @@ ROOT = Path(__file__).resolve().parent.parent
 VERSION_FILE = ROOT / "VERSION"
 SEMVER = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
 
+FEATURES = ROOT / "services/api/app/features.py"
 PYPROJECT = ROOT / "services/api/pyproject.toml"
 UV_LOCK = ROOT / "services/api/uv.lock"
 PACKAGE_JSON = ROOT / "apps/web/package.json"
@@ -126,6 +128,13 @@ def write_all(v: str) -> None:
     if n1 < 1 or n2 < 1:
         raise SystemExit(f"could not find the version lines in {XCODE_PROJECT}")
     XCODE_PROJECT.write_text(xcode)
+    stamp_features(v)
+
+
+def stamp_features(v: str) -> None:
+    """Features that ship with this release (`works` says "next") get its number."""
+    FEATURES.write_text(re.sub(r'\b((?:web|ios|android)=)"next"', rf'\g<1>"{v}"',
+                               FEATURES.read_text()))
 
 
 def version_at(ref: str) -> str | None:

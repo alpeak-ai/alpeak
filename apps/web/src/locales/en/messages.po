@@ -2136,6 +2136,10 @@ msgstr "Every week of training, by date. Tap a workout to see its exercises, or 
 msgid "Every week: the next plan is built around it too"
 msgstr "Every week: the next plan is built around it too"
 
+#: src/components/AdminVersions.tsx
+msgid "Everything is up to date"
+msgstr "Everything is up to date"
+
 #: src/components/NextPlan.tsx
 msgid "Everything you did stays here. With a membership, your coach builds your next plan from it."
 msgstr "Everything you did stays here. With a membership, your coach builds your next plan from it."
@@ -2532,6 +2536,11 @@ msgstr "Good work. Your next workouts build on today."
 #: src/components/CalendarLink.tsx
 msgid "Google Calendar"
 msgstr "Google Calendar"
+
+#. placeholder {0}: v.play
+#: src/components/AdminVersions.tsx
+msgid "Google Play: {0}"
+msgstr "Google Play: {0}"
 
 #: src/components/LoginPage.tsx
 msgid "Google sign-in didn't go through. Try again, or use your email."
@@ -3999,10 +4008,6 @@ msgstr "Noted: {h} felt hard. Your next workouts take that into account."
 #: src/components/Today.tsx
 msgid "Nothing is charged. After that, your plan and logging stay free, and a membership keeps your training adapting to you."
 msgstr "Nothing is charged. After that, your plan and logging stay free, and a membership keeps your training adapting to you."
-
-#: src/components/AdminVersions.tsx
-msgid "Nothing to do"
-msgstr "Nothing to do"
 
 #: src/components/SetupFlow.tsx
 msgid "Nothing to note"

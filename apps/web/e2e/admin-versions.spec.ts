@@ -22,7 +22,7 @@ test('an admin sees which release each platform is on', async ({ page, request }
   await expect(page.getByTestId('admin-version-web')).toContainText(`Live: ${version}Up to date`)
   await expect(page.getByTestId('admin-version-android')).toContainText(`People get ${version}Up to date`)
   await expect(page.getByTestId('admin-version-ios')).toHaveCount(0)
-  await expect(page.getByTestId('admin-versions-head')).toHaveText('Nothing to do')
+  await expect(page.getByTestId('admin-versions-head')).toHaveText('Everything is up to date')
   await page.screenshot({ path: 'test-results/versions-2-screen.png', fullPage: true })
 
   await page.getByRole('button', { name: 'Back', exact: true }).click()

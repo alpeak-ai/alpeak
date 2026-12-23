@@ -15,6 +15,9 @@ A member's own setting wins, then the setting for everyone, then the server defa
 * `is_on(feature_id, user_id)` is the one check code makes.
 * Features are registered here (`FEATURES`) and by the hosted service's add-ons
   (`app.hosted.features`, app/extensions.py).
+* `Feature.works` says where it works and since which version. An app runs a feature when
+  the version of its screens is new enough: a phone only gets screens its store app can
+  run, so that one number covers the phone-only parts too. `apps_have_it` and `where` read it.
 * Checked on each use, read from the database: every copy of the API agrees at once
   (rolling deploys, AGENTS.md rule 7).
 """
@@ -23,12 +26,14 @@ from __future__ import annotations
 
 import logging
 import os
-from dataclasses import dataclass, field
-from typing import Literal
+from collections.abc import Iterable
+from dataclasses import asdict, dataclass, field
+from datetime import UTC, timedelta
+from typing import Any, Literal
 
-from app import i18n
+from app import clock, i18n
 from app.data.repository import Repository
-from app.models import FeatureSwitches, utcnow
+from app.models import AppClient, FeatureSwitches, utcnow
 
 logger = logging.getLogger("alpeak.features")
 
@@ -40,11 +45,23 @@ _OFF = ("0", "false", "off", "no", "")
 
 
 @dataclass(frozen=True)
+class Works:
+    """The first version that has the feature on each platform: a version, "next" (the
+    release it ships in; scripts/version.py writes the number then), "" for any version,
+    None where it doesn't exist."""
+
+    web: str | None = ""
+    ios: str | None = ""
+    android: str | None = ""
+
+
+@dataclass(frozen=True)
 class Feature:
     id: str
     name: str  # for admins, translated when shown (N_)
     description: str  # one line for admins: what the member gets
     default: Mode = "on"
+    works: Works = field(default=Works())
     # Older environment variables that set the default, read after FEATURE_<ID>.
     env: tuple[str, ...] = field(default=())
 
@@ -55,12 +72,14 @@ FEATURES: tuple[Feature, ...] = (
         i18n.N_("Calendar"),
         i18n.N_("Workouts in their calendar through a private link, and the coach working around their phone calendar."),
         default="off",
+        works=Works(ios="2.4.0", android="2.4.0"),
     ),
     Feature(
         "life_stretches",
         i18n.N_("Sick and busy stretches"),
         i18n.N_("“I'm sick” keeps everything quiet until they're better, then eases them back in. “Busy for a few weeks” drops to a couple of short workouts a week until they go back to full training."),
         default="admins",
+        works=Works(web="2.7.0", ios="2.7.0", android="2.7.0"),
     ),
     Feature(
         "good_days",
@@ -73,11 +92,12 @@ FEATURES: tuple[Feature, ...] = (
         i18n.N_("Log from a photo"),
         i18n.N_("A photo of their gym notes or a machine's screen, sent in chat: the coach reads it and logs the workout."),
         default="admins",
+        works=Works(web="2.8.0", ios="2.9.0", android="2.8.0"),
     ),
     Feature(
         "morning_nudge",
         i18n.N_("Morning nudge"),
-        i18n.N_("On a workout day, a morning notification naming today's workout, and a line on Today from last night's sleep and recovery. Off with Questions from your coach."),
+        i18n.N_("On a workout day, a morning notification with today's workout, and a line on Today about last night's sleep and recovery. Members who turned off “Questions from your coach” don't get it."),
         default="admins",
     ),
     Feature(
@@ -85,24 +105,28 @@ FEATURES: tuple[Feature, ...] = (
         i18n.N_("Save workouts to Apple Health"),
         i18n.N_("Workouts done live in Alpeak are saved to Apple Health or Health Connect on their phone, so they show up and count there too. Part of a membership."),
         default="admins",
+        works=Works(web=None, ios="2.8.0", android="2.8.0"),
     ),
     Feature(
         "lock_screen_rest",
         i18n.N_("Rest timer on the lock screen"),
         i18n.N_("In the phone app, the rest between two sets counts down on the lock screen, with the next set under it."),
         default="admins",
+        works=Works(web=None, ios="2.8.0", android="2.8.0"),
     ),
     Feature(
         "walks",
         i18n.N_("Walks on the plan"),
         i18n.N_("Goals like health, fitness and losing weight get a few brisk walks a week on their plan, ticked off by hand or by the walk their phone recorded. The minutes grow with what they really did."),
         default="admins",
+        works=Works(web="2.9.0", ios="2.9.0", android="2.9.0"),
     ),
     Feature(
         "new_look",
         i18n.N_("New look"),
-        i18n.N_("The mountain on Today, Plan, a finished workout and the first screen: the light follows the time of day, and the way up shows how far they are in their plan. Exercises are shown by a 3D figure that turns with a finger. The first screen changes once it's released to everyone."),
+        i18n.N_("A mountain on the main screens shows how far they are in their plan, and a 3D figure they can turn with a finger shows each exercise. The first screen, before sign-in, changes once it's released to everyone."),
         default="admins",
+        works=Works(web="2.8.0", ios="2.8.0", android="2.8.0"),
     ),
 )
 
@@ -215,6 +239,56 @@ def set_member(repo: Repository, feature_id: str, user_id: str, on: bool | None)
         sw.members.pop(feature_id, None)
     sw.updated_at = utcnow()
     return repo.save_feature_switches(sw)
+
+
+# --- Where it works ---------------------------------------------------------------------------
+
+def _recent(a: AppClient) -> bool:
+    from app.versions import ACTIVE_DAYS
+
+    seen = a.seen_at if a.seen_at.tzinfo else a.seen_at.replace(tzinfo=UTC)
+    return clock.now() - seen <= timedelta(days=ACTIVE_DAYS)
+
+
+def _has(works: Works, a: AppClient) -> bool:
+    from app.version import app_version
+    from app.versions import newer
+
+    since = getattr(works, a.platform)
+    if since == "next":  # a build that isn't released yet: the apps of that same build
+        since = app_version()
+    return since is not None and not newer(since, a.bundle_version)
+
+
+def apps_have_it(f: Feature, repo: Repository, user_id: str) -> bool:
+    """Every app they used lately, where the feature exists, is new enough for it."""
+    if f.works == Works():
+        return True
+    apps = [a for p, since in asdict(f.works).items()
+            if since is not None and (a := repo.get_app_client(user_id, p)) and _recent(a)]
+    return bool(apps) and all(_has(f.works, a) for a in apps)
+
+
+def where(f: Feature, clients: Iterable[AppClient], facts: dict[str, Any]) -> list[dict[str, Any]]:
+    """For admins, per platform: since which version, how many of the people there have it,
+    and its state: `none` (doesn't exist there), `next` (comes with the next release),
+    `store` (that version isn't in the store yet) or `live`. `facts`: versions.outside_facts."""
+    from app.versions import newer
+
+    recent = [a for a in clients if _recent(a)]
+    build = facts.get("phone_build")
+    out = []
+    for platform, since in asdict(f.works).items():
+        here = [a for a in recent if a.platform == platform]
+        store = facts.get({"ios": "app_store", "android": "play"}.get(platform, ""))
+        # The store app that can run it: the newest phone build, or an older one that has it
+        # already. Later releases reach that app by themselves.
+        needs = build if since and build and newer(since, build) else since
+        state = ("none" if since is None else "next" if since == "next"
+                 else "store" if since and store and newer(needs, store) else "live")
+        out.append({"platform": platform, "since": since or None, "state": state,
+                    "people": len(here), "have": sum(_has(f.works, a) for a in here)})
+    return out
 
 
 def forget(repo: Repository, user_id: str) -> None:

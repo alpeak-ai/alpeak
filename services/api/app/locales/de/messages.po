@@ -3652,8 +3652,8 @@ msgid "Morning nudge"
 msgstr "Morgen-Erinnerung"
 
 #: app/features.py
-msgid "On a workout day, a morning notification naming today's workout, and a line on Today from last night's sleep and recovery. Off with Questions from your coach."
-msgstr "An Trainingstagen eine Benachrichtigung am Morgen mit dem Workout des Tages und eine Zeile unter „Heute“ zu Schlaf und Erholung der Nacht. Aus mit „Fragen von deinem Coach“."
+msgid "On a workout day, a morning notification with today's workout, and a line on Today about last night's sleep and recovery. Members who turned off “Questions from your coach” don't get it."
+msgstr "An Trainingstagen eine Benachrichtigung am Morgen mit dem Workout des Tages und eine Zeile unter „Heute“ zu Schlaf und Erholung der Nacht. Wer „Fragen von deinem Coach“ ausgeschaltet hat, bekommt sie nicht."
 
 #: app/features.py
 msgid "Save workouts to Apple Health"
@@ -3684,8 +3684,8 @@ msgid "New look"
 msgstr "Neuer Look"
 
 #: app/features.py
-msgid "The mountain on Today, Plan, a finished workout and the first screen: the light follows the time of day, and the way up shows how far they are in their plan. Exercises are shown by a 3D figure that turns with a finger. The first screen changes once it's released to everyone."
-msgstr "Der Berg auf „Heute“, „Training“, nach einem Workout und auf dem ersten Bildschirm: Das Licht folgt der Tageszeit, und der Weg nach oben zeigt, wie weit sie in ihrem Training sind. Übungen zeigt eine 3D-Figur, die sich mit dem Finger drehen lässt. Der erste Bildschirm ändert sich, sobald es für alle freigegeben ist."
+msgid "A mountain on the main screens shows how far they are in their plan, and a 3D figure they can turn with a finger shows each exercise. The first screen, before sign-in, changes once it's released to everyone."
+msgstr "Ein Berg auf den wichtigsten Bildschirmen zeigt, wie weit sie in ihrem Training sind, und eine 3D-Figur, die sich mit dem Finger drehen lässt, zeigt jede Übung. Der erste Bildschirm vor der Anmeldung ändert sich, sobald es für alle freigegeben ist."
 
 #: app/i18n.py
 msgctxt "list"
@@ -4322,6 +4322,18 @@ msgid "Your workouts, sleep and recovery come in from your watch, and your worko
 msgstr "Deine Workouts, dein Schlaf und deine Erholung kommen von deiner Uhr – und deine Workouts landen direkt auf ihr."
 
 #: app/news.py
+msgid "Sick, or a busy few weeks?"
+msgstr "Krank oder viel los?"
+
+#: app/news.py
+msgid "Say so on your Plan page, in the menu at the top. Your workouts wait until you're better, or get shorter and fewer while you're busy."
+msgstr "Sag es unter „Training“ im Menü oben. Deine Workouts warten, bis es dir besser geht, oder werden kürzer und weniger, solange viel los ist."
+
+#: app/news.py
+msgid "Open my plan"
+msgstr "Zu meinem Training"
+
+#: app/news.py
 msgid "A little more on good days"
 msgstr "An guten Tagen etwas mehr"
 
@@ -4418,24 +4430,12 @@ msgid "Reaches members whose sleep and recovery come in from a health app or a w
 msgstr "Erreicht Mitglieder, deren Schlaf und Erholung aus einer Gesundheits-App oder von einer Uhr kommen."
 
 #: app/news.py
-msgid "Release it once version 2.9.0 is on the App Store: an older iPhone app closes when they take a photo. The card reaches members once every app they use has the screens of 2.9.0."
-msgstr "Erst freigeben, wenn Version 2.9.0 im App Store ist: Eine ältere iPhone-App schließt sich beim Fotografieren. Die Karte erscheint, sobald alle Apps eines Mitglieds die Bildschirme von 2.9.0 haben."
-
-#: app/news.py
 msgid "Reaches members who get notifications from their coach."
 msgstr "Erreicht Mitglieder, die Benachrichtigungen von ihrem Coach bekommen."
 
 #: app/news.py
-msgid "Reaches members with a membership whose phone app is version 2.8.0 or newer. The others get the card when they update, for a month."
-msgstr "Erreicht Mitglieder mit Mitgliedschaft, deren App auf dem Handy Version 2.8.0 oder neuer ist. Die anderen sehen die Karte nach dem Update, einen Monat lang."
-
-#: app/news.py
-msgid "Reaches members whose phone app is version 2.8.0 or newer. The others get the card when they update, for a month."
-msgstr "Erreicht Mitglieder, deren App auf dem Handy Version 2.8.0 oder neuer ist. Die anderen sehen die Karte nach dem Update, einen Monat lang."
-
-#: app/news.py
-msgid "Reaches members once every app they use has the screens of version 2.8.0."
-msgstr "Erreicht Mitglieder, sobald alle ihre Apps die Bildschirme von Version 2.8.0 haben."
+msgid "Reaches members whose membership includes it."
+msgstr "Erreicht Mitglieder, deren Mitgliedschaft das enthält."
 
 #: app/news.py
 msgid "Reaches members whose goal comes with walking, like health, fitness or losing weight. Programmes already running get their walks from the next week."

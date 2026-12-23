@@ -16,6 +16,7 @@ import { AdminTestAccountsCard } from './AdminTestAccounts'
 import { AdminWelcomeNoteCard } from './AdminWelcomeNote'
 import { AdminVersionsCard, useAdminVersions, versionsSummary } from './AdminVersions'
 import { adminScreens } from '../hosted'
+import type { HostedAdminScreen } from '../hosted'
 
 /** The server's own tools, which used to sit in Settings: an admin's Settings looks
  *  exactly like a member's, so everything only an admin can see or do lives here. Rows
@@ -58,18 +59,21 @@ function ServerRows() {
   )
 }
 
-/** The overview's Versions row: the live version, or what needs a look. */
-function VersionsRow({ onOpen }: { onOpen: () => void }) {
+/** The overview's Versions row: the live version, or what needs a look. On the hosted
+ *  service its Features screen shows the versions too, and this row opens it. */
+function VersionsRow({ title, testId, onOpen }: { title: string; testId: string; onOpen: () => void }) {
   const v = useAdminVersions()
   const summary = v && v !== 'failed' ? versionsSummary(v) : null
   return (
-    <button className="setting" onClick={onOpen} data-testid="admin-row-versions">
-      <span className="grow"><Trans>Versions</Trans></span>
+    <button className="setting" onClick={onOpen} data-testid={testId}>
+      <span className="grow">{title}</span>
       {summary && <span className={`badge num ${summary[0]}`}>{summary[1]}</span>}
       <Icon name="chevron" size={16} />
     </button>
   )
 }
+
+const showsVersions = (s: HostedAdminScreen) => !!s.aliases?.includes('versions')
 
 function VersionsScreen() {
   return <AdminVersionsCard versions={useAdminVersions()} />
@@ -921,8 +925,10 @@ export function AdminPage({ onBack }: { onBack: () => void }) {
       </AdminGroup>
 
       <AdminGroup title={t`Server`}>
-        <VersionsRow onOpen={() => go('versions')} />
-        {adminScreens.map((s) => row('hosted', s.title(), undefined, `admin-row-${s.id}`, s.id))}
+        {!adminScreens.some(showsVersions) && <VersionsRow title={t`Versions`} testId="admin-row-versions" onOpen={() => go('versions')} />}
+        {adminScreens.map((s) => showsVersions(s)
+          ? <VersionsRow key={s.id} title={s.title()} testId={`admin-row-${s.id}`} onOpen={() => go('hosted', s.id)} />
+          : row('hosted', s.title(), undefined, `admin-row-${s.id}`, s.id))}
         <ServerRows />
         {garmin?.configured && row('garmin', t`Garmin addresses`)}
       </AdminGroup>

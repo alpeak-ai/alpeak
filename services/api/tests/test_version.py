@@ -85,6 +85,14 @@ def test_merged_pr_label_picks_the_bump(labels, part):
     assert vs.part_from_labels(labels) == part
 
 
+def test_a_release_numbers_the_features_that_ship_in_it(tmp_path, monkeypatch):
+    f = tmp_path / "features.py"
+    f.write_text('works=Works(web=None, ios="next", android="2.8.0")  # "next" stays here\n')
+    monkeypatch.setattr(vs, "FEATURES", f)
+    vs.stamp_features("2.9.0")
+    assert f.read_text() == 'works=Works(web=None, ios="2.9.0", android="2.8.0")  # "next" stays here\n'
+
+
 def _git(repo: Path, *args: str) -> str:
     return subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True,
                           text=True).stdout.strip()

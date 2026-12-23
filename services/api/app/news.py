@@ -7,8 +7,9 @@ chooses to send it when releasing the feature (Admin > Features): nothing goes o
   so its words are translated like every other sentence: a title, one sentence, and what
   "try it" does (open a screen, or start a message to the coach for them to send).
 * **Who gets it.** Members who joined before it was sent (newer members met the feature
-  as part of the app; the one user of a server without sign-in was always here), who have the feature (its switch, app.features) and for whom it
-  makes sense (`applies`).
+  as part of the app; the one user of a server without sign-in was always here), who have
+  the feature (its switch, and apps new enough for it: app.features) and for whom it makes
+  sense (`applies`). Someone who updates later gets it then.
 * **In the app**, once: a card the next time they open Today, for `SHOW_FOR` after it was
   sent. Closed or tried, it never comes back; several waiting = the newest one, and
   closing it marks them all seen.
@@ -62,38 +63,19 @@ def _uses_the_phone_app(repo: Repository, user_id: str) -> bool:
     return came is not None and came.platform in ("ios", "android")
 
 
-def _phone_app_since(version: str, repo: Repository, user_id: str) -> bool:
-    """Runs a store app of at least `version`, for what an older one can't do."""
-    from app.versions import newer
-
-    apps = (repo.get_app_client(user_id, p) for p in ("ios", "android"))
-    return any(a is not None and a.app_version and not newer(version, a.app_version) for a in apps)
-
-
-def _screens_since(version: str, repo: Repository, user_id: str) -> bool:
-    """Every app they used lately runs the screens of `version`. A phone whose store app is
-    too old for the live update keeps its old screens: no card there about new ones."""
-    from app.versions import ACTIVE_DAYS, newer
-
-    since = clock.now() - timedelta(days=ACTIVE_DAYS)
-    apps = [a for p in ("web", "ios", "android")
-            if (a := repo.get_app_client(user_id, p)) and _aware(a.seen_at) >= since]
-    return bool(apps) and not any(newer(version, a.bundle_version) for a in apps)
-
-
 def _gets_morning_notes(repo: Repository, user_id: str) -> bool:
     """Has a phone that gets notifications, and takes the coach's (app/coach/morning.py)."""
     user = repo.get_user_model(user_id)
     return bool(user.push_devices) and user.push_questions
 
 
-def _can_save_to_health(repo: Repository, user_id: str) -> bool:
-    """Their phone app can write workouts to its health store, and their plan includes it."""
+def _plan_has_sync(repo: Repository, user_id: str) -> bool:
+    """Their membership includes saving workouts to their phone's health store."""
     from app import entitlements
     from app.container import get_container
 
-    return _phone_app_since("2.8.0", repo, user_id) and entitlements.has(
-        repo, user_id, get_container().settings, entitlements.Entitlement.sync)
+    return entitlements.has(repo, user_id, get_container().settings,
+                            entitlements.Entitlement.sync)
 
 
 def _shares_recovery(user_id: str) -> bool:
@@ -164,6 +146,14 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
         applies=lambda repo, user_id: _can_connect("garmin", user_id),
     ),
     Announcement(
+        "life_stretches",
+        i18n.N_("Sick, or a busy few weeks?"),
+        i18n.N_("Say so on your Plan page, in the menu at the top. Your workouts wait until you're better, or get shorter and fewer while you're busy."),
+        i18n.N_("Open my plan"),
+        route="/plan",
+        switch="life_stretches",
+    ),
+    Announcement(
         "good_days",
         i18n.N_("A little more on good days"),
         i18n.N_("When your health data shows you slept and recovered well, that day's workout gets one more set on its first exercise. You'll see it on your workout when it happens."),
@@ -179,9 +169,6 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
         i18n.N_("Send a photo"),
         route="/coach",
         switch="photo_log",
-        # 2.9.0: the first iPhone app allowed to open the camera.
-        applies=lambda repo, user_id: _screens_since("2.9.0", repo, user_id),
-        note=i18n.N_("Release it once version 2.9.0 is on the App Store: an older iPhone app closes when they take a photo. The card reaches members once every app they use has the screens of 2.9.0."),
     ),
     Announcement(
         "morning_nudge",
@@ -199,8 +186,8 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
         i18n.N_("Open Settings"),
         route="/settings",
         switch="health_save",
-        applies=_can_save_to_health,
-        note=i18n.N_("Reaches members with a membership whose phone app is version 2.8.0 or newer. The others get the card when they update, for a month."),
+        applies=_plan_has_sync,
+        note=i18n.N_("Reaches members whose membership includes it."),
     ),
     Announcement(
         "lock_screen_rest",
@@ -208,8 +195,6 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
         i18n.N_("Between sets, the rest counts down on your lock screen, with your next set right under it."),
         i18n.N_("Got it"),
         switch="lock_screen_rest",
-        applies=lambda repo, user_id: _phone_app_since("2.8.0", repo, user_id),
-        note=i18n.N_("Reaches members whose phone app is version 2.8.0 or newer. The others get the card when they update, for a month."),
     ),
     Announcement(
         "new_look",
@@ -218,8 +203,6 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
         i18n.N_("See how far you are"),
         route="/plan",
         switch="new_look",
-        applies=lambda repo, user_id: _screens_since("2.8.0", repo, user_id),
-        note=i18n.N_("Reaches members once every app they use has the screens of version 2.8.0."),
     ),
     Announcement(
         "walks",
@@ -294,7 +277,9 @@ def _reaches(repo: Repository, a: Announcement, user_id: str, joined: datetime |
     if a.switch:
         from app import features
 
-        if not available(a) or not features.is_on(a.switch, user_id, repo):
+        f = features.get(a.switch)
+        if f is None or not features.is_on(f.id, user_id, repo) \
+                or not features.apps_have_it(f, repo, user_id):
             return False
     return a.applies is None or a.applies(repo, user_id)
 

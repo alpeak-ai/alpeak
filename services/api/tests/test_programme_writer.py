@@ -7,6 +7,7 @@ passes for very different people, so the frame never refuses a sound programme."
 from __future__ import annotations
 
 import os
+import random
 from datetime import date
 from types import SimpleNamespace
 
@@ -187,11 +188,9 @@ def test_a_day_they_keep_for_something_else_is_free():
     ("glutes", lambda d: d[0][1].extend([_e("Leg Press", 9), _e("Leg Extensions", 9)]), "minutes, over their"),
     ("glutes", lambda d: d.__setitem__(2, ("Tuesday", d[2][1])), "back-to-back days"),
     ("glutes", lambda d: d[1][1].pop(2), "chest and shoulders gets 2 sets on 1 days"),
-    ("glutes", lambda d: d[1][1].insert(0, d[1][1].pop(0).model_copy(update={
-        "exercise": "Barbell Deadlift", "group": "A", "rep_low": 5})), "do it on its own"),
     ("no_equipment", lambda d: None, "Barbell Hip Thrust is not in the list"),
 ], ids=["days", "unknown", "twice", "held", "too_long", "recovery", "dropped_group",
-        "paired_deadlift", "equipment"])
+        "equipment"])
 def test_what_is_wrong_goes_back_in_words(who, change, says):
     days = _glutes()
     change(days)
@@ -262,47 +261,78 @@ def test_the_model_knows_the_walks_the_app_already_asks_for():
     assert "brisk walks" not in programme_writer._frame(_brief(PEOPLE["glutes"]))
 
 
-def test_the_programme_reaches_the_targets_it_set():
-    user = PEOPLE["glutes"]
+def _settled(user, out):
+    b = _brief(user)
+    out = programme_writer.settled(b, out)
+    plan, problems = programme_writer.build(b, out)
+    assert problems == []
+    return out, plan
+
+
+def _sets(out, need):
+    return sum((e.by_the_end or e).sets for w in out.phases[-1].workouts for e in w.exercises
+               if need in e.serves)
+
+
+def test_the_code_gives_the_first_need_its_amount_and_takes_it_where_it_matters_least():
     out = _programme(*_glutes())
-    out.needs = [NEED, Need(name="hips", because="x", sets_a_week=16, days_a_week=2)]
+    out.needs = [Need(name="hips", because="x", sets_a_week=16, days_a_week=2), NEED]
     for w in out.phases[0].workouts:
         for e in w.exercises:
-            if e.exercise == "Barbell Hip Thrust":
-                e.serves = ["hips"]
-    b = _brief(user)
-    _, problems = programme_writer.build(b, out)
-    assert any('"hips" gets 10 of 16 sets' in p for p in problems), problems
-    out.needs[1].sets_a_week = 10
-    assert programme_writer.build(b, out)[1] == []
-    out.phases[0].workouts[0].exercises[0].serves = ["power"]
-    assert any("not one of the needs" in p for p in programme_writer.build(b, out)[1])
+            if e.exercise in ("Barbell Hip Thrust", "Romanian Deadlift"):
+                e.serves, e.sets = ["hips"], 3
+        w.exercises += [_e("Dumbbell Biceps Curl", 5), _e("Side Lateral Raise", 5)]
+    before = _sets(out, "all")
+    user = PEOPLE["glutes"].model_copy(update={"session_minutes": 45})
+    fixed, plan = _settled(user, out)
+    assert _sets(fixed, "hips") >= 16 * programme_writer.NEED_REACHED
+    assert _sets(fixed, "all") < before
+    assert all(s.estimated_minutes <= 49 for s in plan.all_sessions())
 
 
-def test_a_need_that_is_a_feeling_is_not_counted():
+def test_a_need_nobody_works_on_goes_back_and_a_feeling_is_not_counted():
     out = _programme(*_glutes())
-    out.needs = [NEED, Need(name="stays fun", because="x", days_a_week=3)]
-    assert programme_writer.build(_brief(PEOPLE["glutes"]), out)[1] == []
+    out.needs = [NEED, Need(name="power", because="x", sets_a_week=4, days_a_week=1)]
+    _, problems = programme_writer.build(_brief(PEOPLE["glutes"]), out)
+    assert problems == ['no exercise serves the need "power"']
+    out.needs[-1] = Need(name="stays fun", because="x", days_a_week=3)
+    _settled(PEOPLE["glutes"], out)
 
 
-def test_the_last_answer_is_made_to_fit_from_what_matters_least():
-    user = _user("build my glutes and legs", G.muscle, session_minutes=30)
+def test_a_target_their_time_cannot_hold_becomes_what_it_reaches():
+    out = _programme(*_glutes())
+    out.needs = [Need(name="all", because="x", sets_a_week=90, days_a_week=3)]
+    fixed, _ = _settled(PEOPLE["glutes"], out)
+    assert _sets(fixed, "all") >= fixed.needs[0].sets_a_week > _sets(out, "all")
+
+
+def test_a_missing_muscle_group_and_a_paired_deadlift_are_put_right():
     days = _glutes()
-    for _, exercises in days:
-        exercises.insert(1, _e("Dumbbell Biceps Curl", serves=["extra"]))
-    days[2][1].append(_e("Push-Up", 2))
-    long = _programme(*days)
-    long.needs = [NEED, Need(name="extra", because="x", sets_a_week=30, days_a_week=3)]
-    out = programme_writer.write(Scripted(long, long, long, None), CATALOG, user, _draft(user))
-    assert out.tries == 3
-    for w in out.plan.blocks[0].weeks[1:]:
-        for s in w.sessions:
-            names = [p.display_name for p in s.prescriptions]
-            assert s.estimated_minutes <= 34 and "Dumbbell Biceps Curl" not in names
-    # What makes it unsafe or incomplete is still refused.
-    with pytest.raises(WriterGaveUp):
-        short = _programme(*_glutes()[:2])
-        programme_writer.write(Scripted(short, short, short), CATALOG, user, _draft(user))
+    days[1][1].pop(2)
+    days[1][1][0] = _e("Barbell Deadlift", low=5, high=5, group="A")
+    days[1][1][1].group = "A"
+    fixed, plan = _settled(PEOPLE["glutes"], _programme(*days))
+    wednesday = plan.blocks[0].weeks[0].sessions[1].prescriptions
+    assert wednesday[0].superset_group is None and wednesday[1].superset_group is None
+    assert any(e.why == programme_writer.KEPT_WHY for w in fixed.phases[0].workouts
+               for e in w.exercises)
+
+
+@pytest.mark.parametrize("who", PEOPLE)
+def test_whatever_the_sums_everyone_gets_a_programme(who):
+    """A programme with its sets all wrong comes out within their time, safe and whole."""
+    chance = random.Random(who)
+    b = _brief(PEOPLE[who])
+    out = _as_answer(b)
+    out.needs = [Need(name=n, because="x", sets_a_week=s, days_a_week=1)
+                 for n, s in (("first", 14), ("second", 8), ("rest", 6))]
+    for w in out.phases[0].workouts:
+        for e in w.exercises:
+            e.serves = [chance.choice(["first", "second", "rest"])]
+            e.sets = e.sets if e.minutes else chance.randint(1, 6)
+    out.phases[0].workouts[0].exercises[0].serves = ["first", "second", "rest"]
+    _, problems = programme_writer.build(b, programme_writer.settled(b, out))
+    assert problems == []
 
 
 def test_long_efforts_are_written_as_asked():

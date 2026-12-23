@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { t } from '@lingui/core/macro'
 import { useFeatureState } from '../lib/features'
-import { DEFAULT_BOX, FLOOR, LEN, TURN_CENTER, poseAt, restTime, solve, type Body, type Movement, type Part, type Prop, type Pt } from './skeleton'
+import { DEFAULT_BOX, FLOOR, LEN, TURN_CENTER, poseAt, restTime, solve, travelled, type Body, type Movement, type Part, type Prop, type Pt } from './skeleton'
 
 interface Shown { movement: Movement; second?: Movement; bare?: boolean }
 
@@ -109,7 +109,8 @@ function Drawing({ movement, time, still, bare = false }: { movement: Movement; 
   const [cx, cy] = TURN_CENTER
   return (
     <svg viewBox={box.join(' ')} style={{ aspectRatio: `${box[2]} / ${box[3]}` }} preserveAspectRatio="xMidYMid meet" role={bare ? undefined : 'img'} aria-hidden={bare || undefined} aria-label={bare ? undefined : t`How the movement looks`}>
-      {!movement.turn && <line className="fig-floor" x1={box[0] + 8} y1={FLOOR} x2={box[0] + box[2] - 8} y2={FLOOR} />}
+      {/* Going somewhere: marks on the floor pass under the figure. */}
+      {!movement.turn && <line className="fig-floor" x1={box[0] + 8} y1={FLOOR} x2={box[0] + box[2] - 8} y2={FLOOR} {...(movement.travel ? { strokeDasharray: '30 10', strokeDashoffset: travelled(movement, time) } : {})} />}
       <g transform={movement.turn ? `rotate(${movement.turn} ${cx} ${cy})` : undefined}>
         {(movement.props ?? []).filter(isFixed).map((p, i) => <FixedProp key={i} prop={p} />)}
         {ghost && <BodyLines body={ghost} work={[]} className="fig-ghost" />}

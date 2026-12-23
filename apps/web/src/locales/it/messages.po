@@ -3447,6 +3447,10 @@ msgstr "Gestisci l’abbonamento"
 msgid "Many years in: harder versions and more work from the start."
 msgstr "Tanti anni di esperienza: versioni più difficili e più lavoro fin dall’inizio."
 
+#: src/components/SessionSheets.tsx
+msgid "Mark as not done"
+msgstr "Segna come non fatto"
+
 #: src/components/Admin.tsx
 #: src/components/Membership.tsx
 msgid "Member"

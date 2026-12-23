@@ -332,7 +332,7 @@ def fold(plan: Plan, activities: list[ActivitySummary]) -> int:
     day it was walked. Returns how many."""
     from app.coach.athlete_state import is_walking
 
-    known = {s.activity_id for s in plan.walk_sessions() if s.activity_id}
+    known = {i for s in plan.walk_sessions() for i in (s.activity_id, *s.not_activity_ids)}
     filled = 0
     for a in sorted(activities, key=lambda a: a.start):
         minutes = round((a.duration_seconds or 0) / 60)

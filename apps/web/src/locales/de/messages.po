@@ -3447,6 +3447,10 @@ msgstr "Mitgliedschaft verwalten"
 msgid "Many years in: harder versions and more work from the start."
 msgstr "Viele Jahre dabei: schwierigere Varianten und mehr Training von Anfang an."
 
+#: src/components/SessionSheets.tsx
+msgid "Mark as not done"
+msgstr "Als nicht erledigt markieren"
+
 #: src/components/Admin.tsx
 #: src/components/Membership.tsx
 msgid "Member"

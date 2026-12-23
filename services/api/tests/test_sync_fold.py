@@ -167,6 +167,82 @@ class TestPullFold:
         again = apply_activities(plan, [self._activity(thu.date, ext="garmin-42")])
         assert again.repaired == 0 and sat.status is SessionStatus.planned
 
+    def _watch(self, day: date, minutes: int, ext: str, name: str = "Strength"):
+        return self._activity(day, ext=ext).model_copy(
+            update={"duration_seconds": minutes * 60, "name": name})
+
+    def _two_days_ahead(self):
+        """A plan whose next workout is two days after the recordings, and that day."""
+        plan = self._plan()
+        nxt, later = plan.all_sessions()[:2]
+        later.date = nxt.date + timedelta(days=7)
+        return plan, nxt, nxt.date - timedelta(days=2)
+
+    def test_a_watch_started_and_stopped_counts_as_no_workout(self):
+        """A 1 min recording on Tuesday marked Thursday's workout done."""
+        from app.coach.pull_sync import apply_activities
+        from app.models import SessionStatus
+
+        plan, nxt, tue = self._two_days_ahead()
+        report = apply_activities(plan, [
+            self._watch(tue, 1, "g-1"), self._watch(nxt.date, 4, "g-2")])
+        assert report.matched_sessions == 0 and report.unmatched_activities == 2
+        assert nxt.status is SessionStatus.planned and "(done" not in nxt.focus
+        # The real one, later that day, counts.
+        assert apply_activities(plan, [self._watch(nxt.date, 40, "g-3")]).matched_sessions == 1
+        assert nxt.activity_id == "g-3"
+
+    def test_alpeaks_own_recording_never_counts_as_another_days_workout(self):
+        from app.coach.pull_sync import apply_activities
+        from app.models import SessionStatus
+
+        plan, nxt, tue = self._two_days_ahead()
+        assert apply_activities(plan, [self._watch(tue, 39, "g-1", "Alpeak")]).matched_sessions == 0
+        assert nxt.status is SessionStatus.planned
+        assert apply_activities(plan, [self._watch(nxt.date, 39, "g-2", "Alpeak")]).matched_sessions == 1
+
+    def test_a_workout_done_early_in_the_app_claims_its_own_recording(self):
+        """Thursday's workout done on Tuesday in the app: the watch's recording of it is
+        that workout, not one more."""
+        from app.coach.pull_sync import apply_activities
+        from app.coach.session_log import log_session
+        from app.models import SessionStatus
+        from app.models.plan import Actual as PlanActual
+
+        plan = self._plan()
+        nxt, later = plan.all_sessions()[:2]
+        nxt.date, later.date = clock.today() + timedelta(days=1), clock.today() + timedelta(days=2)
+        log_session(plan, nxt.id, {nxt.prescriptions[0].id: PlanActual(sets=1, reps=10)})
+        assert apply_activities(plan, [self._watch(clock.today(), 40, "g-1")]).matched_sessions == 0
+        assert nxt.activity_id == "g-1" and later.status is SessionStatus.planned
+
+    def test_next_pull_puts_back_a_workout_a_short_recording_marked_done(self):
+        from app.coach.pull_sync import apply_activities
+        from app.models import SessionStatus
+
+        plan, nxt, tue = self._two_days_ahead()
+        focus = nxt.focus
+        nxt.status, nxt.activity_id, nxt.focus = SessionStatus.done, "g-1", f"{focus} (done {tue})"
+        pulled = [self._watch(tue, 1, "g-1", "Alpeak"), self._watch(tue, 39, "g-2", "Alpeak")]
+        assert apply_activities(plan, pulled).repaired == 1
+        assert nxt.status is SessionStatus.planned and nxt.focus == focus and nxt.activity_id is None
+        assert apply_activities(plan, pulled).repaired == 0
+
+    def test_a_workout_marked_as_not_done_stays_that_way(self):
+        from app.coach.pull_sync import apply_activities
+        from app.coach.session_log import set_session_status
+        from app.models import SessionStatus
+
+        plan, nxt, tue = self._two_days_ahead()
+        focus, pulled = nxt.focus, [self._watch(tue, 40, "hc-1")]
+        assert apply_activities(plan, pulled).matched_sessions == 1
+        set_session_status(plan, nxt.id, SessionStatus.planned)
+        assert nxt.focus == focus and nxt.activity_id is None
+        assert apply_activities(plan, pulled).matched_sessions == 0
+        # Nor when a richer copy of the same workout arrives.
+        assert apply_activities(plan, [self._watch(tue, 40, "g-1")], {"hc-1": "g-1"}).matched_sessions == 0
+        assert nxt.status is SessionStatus.planned
+
     def test_non_strength_activities_ignored(self):
         from app.coach.pull_sync import apply_activities
 

@@ -425,6 +425,9 @@ class Session(Base):
     # The provider activity (e.g. Garmin activity id) this session was matched to, so a
     # re-pull of the same activity never marks a second session done (DESIGN.md §9).
     activity_id: str | None = None
+    # Provider activities the athlete said weren't this workout ("Mark as not done"): no
+    # sync counts them as a plan workout again.
+    not_activity_ids: list[str] = Field(default_factory=list)
     # Said once, on the next workout after the first logged one: "Weights set from your
     # last workout" (app/coach/start_loads.py).
     load_note: str | None = None

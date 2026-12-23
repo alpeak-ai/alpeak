@@ -10,7 +10,7 @@ from datetime import UTC, date, datetime, timedelta
 import pytest
 
 from app import clock, features
-from app.coach import orchestrator, plan_service, planner, pull_sync, walks
+from app.coach import orchestrator, plan_service, planner, pull_sync, session_log, walks
 from app.coach.plan_brief import PlanBrief
 from app.data.exercise_db import get_catalog
 from app.data.repository import InMemoryRepository
@@ -288,6 +288,15 @@ def test_a_plan_from_before_gets_walks_from_its_next_week(repo):
     assert not walks.to_come(plan, last)  # nothing left to put them on
     plan = walks.refresh(repo, "u", plan, CATALOG, MONDAY + timedelta(days=2))
     assert not _weeks(plan)[0].walks and _weeks(plan)[1].walk_minutes == 60
+
+
+def test_a_recording_they_said_was_not_the_walk_never_fills_it_in_again(repo):
+    plan = _plan(repo)
+    walk = _weeks(plan)[0].walks[0]
+    act = _act(walk.date, 30)
+    assert walks.fold(plan, [act]) == 1 and walk.status == SessionStatus.done
+    session_log.set_session_status(plan, walk.id, SessionStatus.planned)
+    assert walks.fold(plan, [act]) == 0 and walk.status == SessionStatus.planned
 
 
 def test_the_announcement_reaches_people_whose_programme_has_or_gets_walks(repo):

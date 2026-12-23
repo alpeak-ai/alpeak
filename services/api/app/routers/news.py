@@ -2,6 +2,7 @@
 
 * GET /me/news — the newest announcement this member hasn't seen, or null.
 * GET /me/store-notes — the store's release notes for a newer build of the phone app.
+* GET /me/whats-new — the new features this member has, for Settings > What's new.
 * POST /me/news/seen — closed or tried: every waiting one counts as seen.
 
 The hosted service's admins send them (its Admin > Features screen, app.hosted).
@@ -41,6 +42,11 @@ class MyNewsOut(BaseModel):
     item: NewsItemOut | None = None
 
 
+class WhatsNewOut(NewsItemOut):
+    feature: str  # what feedback about it is filed under (POST /feedback)
+    testing: bool  # not released to everyone yet: this member tests it
+
+
 def _item(a: Announcement) -> NewsItemOut:
     return NewsItemOut(id=a.id, title=i18n._(a.title), body=i18n._(a.body),
                        action=i18n._(a.action), route=a.route,
@@ -51,6 +57,12 @@ def _item(a: Announcement) -> NewsItemOut:
 def my_news(user_id: str = Depends(get_user_id)) -> MyNewsOut:
     waiting = news.pending(get_container().repo, user_id)
     return MyNewsOut(item=_item(waiting[0]) if waiting else None)
+
+
+@router.get("/me/whats-new", response_model=list[WhatsNewOut])
+def whats_new(user_id: str = Depends(get_user_id)) -> list[WhatsNewOut]:
+    return [WhatsNewOut(**_item(a).model_dump(), feature=news.topic(a), testing=testing)
+            for a, testing in news.whats_new(get_container().repo, user_id)]
 
 
 @router.get("/me/store-notes", response_model=StoreNotesOut)

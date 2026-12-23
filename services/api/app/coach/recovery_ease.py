@@ -31,7 +31,7 @@ from datetime import date, timedelta
 from typing import TYPE_CHECKING
 
 from app import clock, features, i18n, i18n_content, rulebook
-from app.coach import athlete_state, pending_proposal, plan_service, session_length
+from app.coach import app_use, athlete_state, pending_proposal, plan_service, session_length
 from app.coach.life_stretch import KEEP_RULE, SICK_RULE
 from app.coach.readiness_ease import todays_workout
 from app.data.repository import PlanVersionConflict
@@ -300,6 +300,7 @@ def _push(c: Container, user: UserModel, plan: Plan, session: Session,
     # it, and an Undo stays undone.
     user.readiness_pushed = [*user.readiness_pushed, session_id][-20:]
     c.repo.save_user_model(user)
+    app_use.count(c.repo, user.user_id, app_use.of_feature(GOOD_DAYS))
     logger.info("recovery data pushed today's workout (%s)", case)
     return note
 

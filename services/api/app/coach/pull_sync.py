@@ -53,6 +53,7 @@ class MatchReport:
     unmatched_activities: int = 0
     rescheduled: int = 0  # activities matched via fuzzy date offset
     repaired: int = 0  # sessions an earlier re-pull wrongly marked done, put back to planned
+    walks: int = 0  # walks the phone or watch recorded, ticked off on the plan
 
 
 def _norm(name: str) -> str:
@@ -241,8 +242,8 @@ def apply_activities(
     changed = report.repaired > 0
     if same_as and _hand_over(plan, activities, same_as):
         changed = True
-    if walks.fold(plan, activities):
-        changed = True
+    report.walks = walks.fold(plan, activities)
+    changed = changed or report.walks > 0
     claimed = {s.activity_id for s in plan.all_sessions() if s.activity_id}
     refused = {i for s in plan.all_sessions() for i in s.not_activity_ids}
     claimed |= refused | {(same_as or {}).get(i, i) for i in refused}

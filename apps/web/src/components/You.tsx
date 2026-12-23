@@ -21,13 +21,14 @@ import {
   undoChange,
   withdrawConsent,
 } from '../api'
+import { getWhatsNew } from '../api'
 import type { AccountSettings } from '../api'
 import { signedOut, signInEnabled, signOut } from '../auth'
 import { currentLocale, intlLocale, LANGUAGE_NAMES, SHIPPED } from '../i18n'
 import { forgetLocalData, forgetTrainingOnDevice } from '../localData'
 import { useStore } from '../store'
 import { testMemberId } from '../testMember'
-import type { ProfileTrait, RungInfo } from '../types'
+import type { ProfileTrait, RungInfo, WhatsNewItem } from '../types'
 import { confirmQuestion, GROUP_ORDER, groupLabel, provenance, traitGroup, traitLabel, traitValue } from '../lib/traits'
 import { ValueEditor, draftValid } from './ValueEditor'
 import { ProfileCards, sectionTitle } from './ProfileCards'
@@ -55,6 +56,7 @@ import { MembershipRow, MembershipSheet, useMembership } from './Membership'
 import { PrivacyNotice } from './Consent'
 import { t } from '@lingui/core/macro'
 import { FeedbackSheet } from './Feedback'
+import { WhatsNewSheet } from './WhatsNew'
 import { isNative } from '../native'
 import { compareVersions } from '../lib/appUpdate'
 import { onUpdateReady } from '../liveUpdate'
@@ -258,12 +260,16 @@ export function Profile() {
   )
 }
 
-type SettingsSheet = 'integrations' | 'calendar' | 'restart' | 'reset-plan' | 'data' | 'language' | 'appearance' | 'membership' | 'feedback'
+type SettingsSheet = 'integrations' | 'calendar' | 'restart' | 'reset-plan' | 'data' | 'language' | 'appearance' | 'membership' | 'feedback' | 'whats-new'
 
 /** Settings, its own tab: what people change rarely, most-used first. */
 export function Settings() {
   const { health, plan, startTour, offline, toast, section, openSettings } = useStore()
   const [sheet, setSheet] = useState<SettingsSheet | null>(null)
+  // Read by the people who run Alpeak (Admin); a server run for oneself has nobody to tell.
+  const canTell = signInEnabled() || !!testMemberId()
+  const [whatsNew, setWhatsNew] = useState<WhatsNewItem[]>([])
+  useEffect(() => { getWhatsNew().then(setWhatsNew).catch(() => {}) }, [])
   const [theme, setThemeShown] = useState(currentTheme)
   const conn = useConn()
   // An admin sees Settings exactly as a member does: every admin tool is on the Admin
@@ -355,8 +361,13 @@ export function Settings() {
             <Icon name="chevron" size={16} />
           </button>
         )}
-        {(signInEnabled() || testMemberId()) && (
-          // Read by the people who run Alpeak (Admin); a server run for oneself has nobody to tell.
+        {whatsNew.length > 0 && (
+          <button className="setting" onClick={() => setSheet('whats-new')} data-testid="whats-new-row">
+            <span className="grow"><Trans>What's new</Trans></span>
+            <Icon name="chevron" size={16} />
+          </button>
+        )}
+        {canTell && (
           <button className="setting" disabled={offline} onClick={() => setSheet('feedback')}>
             <span className="grow"><Trans>Send feedback</Trans></span>
             <Icon name="chevron" size={16} />
@@ -407,6 +418,7 @@ export function Settings() {
       {sheet === 'restart' && <StartOverSheet onClose={() => setSheet(null)} />}
       {sheet === 'reset-plan' && <ResetPlanSheet onClose={() => setSheet(null)} />}
       {sheet === 'feedback' && <FeedbackSheet where="settings" onClose={() => setSheet(null)} />}
+      {sheet === 'whats-new' && <WhatsNewSheet items={whatsNew} canTell={canTell} onClose={() => setSheet(null)} />}
       {sheet === 'data' && <MyDataSheet onClose={() => setSheet(null)} />}
       {sheet === 'language' && <LanguageSheet languages={SHIPPED} onClose={() => setSheet(null)} />}
       {sheet === 'appearance' && <AppearanceSheet onClose={(next) => { setThemeShown(next); setSheet(null) }} />}

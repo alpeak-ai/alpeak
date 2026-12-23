@@ -487,7 +487,7 @@ class BackgroundScheduler:
             # Version-checked write (compare-and-set): a concurrent chat/log write that
             # landed between our read and this save is not clobbered — update_plan
             # reloads and retries on the fresh plan (DESIGN.md §4).
-            from app.coach import plan_service
+            from app.coach import app_use, plan_service
             from app.data.repository import PlanVersionConflict
 
             report: pull_sync.MatchReport | None = None
@@ -503,6 +503,7 @@ class BackgroundScheduler:
                 continue
             if report is not None:
                 matched_total += report.matched_sessions
+                app_use.count(c.repo, user_id, app_use.of_feature("walks"), n=report.walks)
             if report is not None and report.matched_sessions:
                 try:
                     c.memory.crystallize(user_id, "scheduler")

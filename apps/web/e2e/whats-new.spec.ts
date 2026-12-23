@@ -42,6 +42,21 @@ test('closing it counts as seen too', async ({ page, request }) => {
   await expect(page.getByTestId('whats-new')).toHaveCount(0)
 })
 
+test('Settings keeps the list of new features, to try later', async ({ page, request }) => {
+  await onboard(page)
+  await send(request, 'stretching')
+  await page.request.post(`${API_URL}/me/news/seen`)
+  await page.goto('/settings')
+  await page.getByTestId('whats-new-row').click()
+  const list = page.getByRole('dialog', { name: "What's new" })
+  await expect(list.getByRole('heading', { name: 'Stretching in your workouts' })).toBeVisible()
+  if (process.env.SHOTS) { await page.waitForTimeout(600); await page.screenshot({ path: `${process.env.SHOTS}/whats-new-list.png` }) }
+  // A server run for oneself: nobody reads feedback.
+  await expect(list.getByRole('button', { name: 'Tell us what you think' })).toHaveCount(0)
+  await list.getByRole('button', { name: 'Add stretching' }).click()
+  await expect(page).toHaveURL(/\/coach$/)
+})
+
 test('a self-hosted Admin has no Features screen', async ({ page }) => {
   await onboard(page)
   await page.goto('/settings/admin')

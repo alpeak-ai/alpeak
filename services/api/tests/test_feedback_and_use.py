@@ -13,7 +13,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from fastapi.testclient import TestClient
 
-from app import clock
+from app import clock, news
 from app.coach import app_use, feedback
 from app.coach.planner import generate_plan
 from app.data.exercise_db import get_catalog
@@ -22,6 +22,7 @@ from app.models import (
     Account,
     ExperienceLevel,
     FeedbackAsks,
+    FeedbackWhere,
     SessionStatus,
     UserModel,
 )
@@ -87,14 +88,14 @@ def test_nobody_is_asked_before_really_using_the_app():
 
 def test_the_ask_stays_rare():
     repo = _repo_with(done=5)
-    assert feedback.prompt(repo, "ann", NOW)
+    assert feedback.prompt(repo, "ann", NOW)[0]
     # Not again two weeks running.
-    assert not feedback.prompt(repo, "ann", NOW + timedelta(days=13))
-    assert feedback.prompt(repo, "ann", NOW + timedelta(days=14))
-    assert feedback.prompt(repo, "ann", NOW + timedelta(days=28))
+    assert not feedback.prompt(repo, "ann", NOW + timedelta(days=13))[0]
+    assert feedback.prompt(repo, "ann", NOW + timedelta(days=14))[0]
+    assert feedback.prompt(repo, "ann", NOW + timedelta(days=28))[0]
     # Three times in a year at most.
-    assert not feedback.prompt(repo, "ann", NOW + timedelta(days=60))
-    assert feedback.prompt(repo, "ann", NOW + timedelta(days=366))
+    assert not feedback.prompt(repo, "ann", NOW + timedelta(days=60))[0]
+    assert feedback.prompt(repo, "ann", NOW + timedelta(days=366))[0]
 
 
 def test_closing_or_answering_holds_the_next_ask_back():
@@ -109,7 +110,48 @@ def test_closing_or_answering_holds_the_next_ask_back():
     assert feedback.should_ask(repo, "ann", NOW + timedelta(days=90))
 
 
+def _told(repo, days_ago: int) -> None:
+    """Ann was told about stretching `days_ago` days ago, and saw it."""
+    a = news.get("stretching")
+    assert a is not None
+    news.send(repo, a, push=False, now=NOW - timedelta(days=days_ago))
+    news.mark_seen(repo, "ann", ["stretching"])
+
+
+def test_a_new_feature_is_asked_about_by_name_once():
+    repo = _repo_with(done=5, joined_days_ago=100)
+    _told(repo, days_ago=8)
+    ask, about = feedback.prompt(repo, "ann", NOW)
+    assert ask and about is not None and about.id == "stretching"
+    # The next ask is about Alpeak again.
+    assert feedback.prompt(repo, "ann", NOW + timedelta(days=14)) == (True, None)
+
+
+@pytest.mark.parametrize("days_ago", [2, 90])
+def test_not_before_they_could_try_it_nor_once_it_is_old(days_ago):
+    repo = _repo_with(done=5, joined_days_ago=100)
+    _told(repo, days_ago)
+    assert feedback.prompt(repo, "ann", NOW) == (True, None)
+
+
+def test_not_when_they_already_said_what_they_think_of_it():
+    repo = _repo_with(done=5, joined_days_ago=100)
+    _told(repo, days_ago=8)
+    feedback.answer(repo, "ann", rating=5, text="", where=FeedbackWhere.settings, locale="en",
+                    app_version="1.0.0", feature="stretching", now=NOW - timedelta(days=91))
+    assert feedback.prompt(repo, "ann", NOW) == (True, None)
+
+
 # ---------------------------------------------------------------- the API
+
+
+def test_feedback_about_a_feature_reaches_the_admin_with_its_name(client, issuer):
+    ann = _member(client, issuer, "ann")
+    body = {"rating": 2, "text": "Too long", "where": "settings", "feature": "stretching"}
+    assert client.post("/feedback", json=body, headers=ann).status_code == 204
+    assert client.post("/feedback", json={**body, "feature": "nope"}, headers=ann).status_code == 422
+    (row,) = client.get("/admin/feedback", headers=_owner(issuer)).json()
+    assert row["feature"] == "stretching" and row["feature_title"] == "Stretching in your workouts"
 
 
 def test_a_member_answers_and_the_admin_reads_it(client, issuer):
@@ -117,10 +159,10 @@ def test_a_member_answers_and_the_admin_reads_it(client, issuer):
 
     repo = get_container().repo
     ann = _member(client, issuer, "ann")
-    assert client.post("/feedback/prompt", headers=ann).json() == {"ask": False}
+    assert client.post("/feedback/prompt", headers=ann).json()["ask"] is False
     _trained(repo, _user_id(repo, "ann"), done=3)
-    assert client.post("/feedback/prompt", headers=ann).json() == {"ask": True}
-    assert client.post("/feedback/prompt", headers=ann).json() == {"ask": False}
+    assert client.post("/feedback/prompt", headers=ann).json() == {"ask": True, "feature": None}
+    assert client.post("/feedback/prompt", headers=ann).json()["ask"] is False
 
     assert client.post("/feedback", json={}, headers=ann).status_code == 422
     assert client.post("/feedback", json={"rating": 6}, headers=ann).status_code == 422

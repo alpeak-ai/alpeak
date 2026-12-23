@@ -153,7 +153,7 @@ def test_stretching_logs_and_moves_by_id(catalog):
 def test_moving_a_stretch_changes_only_its_day(catalog):
     from fastapi import HTTPException
 
-    from app.routers.log import _move_mobility
+    from app.routers.log import _move_apart
 
     class C:
         pass
@@ -168,9 +168,9 @@ def test_moving_a_stretch_changes_only_its_day(catalog):
     workouts = {s.id: s.date for s in plan.all_sessions()}
     new_day = stretch.date + timedelta(days=1)
 
-    stored = _move_mobility(c, plan.id, stretch.id, new_day, MONDAY)
+    stored = _move_apart(c, plan.id, stretch.id, new_day, MONDAY)
 
     assert stored.find_session(stretch.id).date == new_day  # type: ignore[union-attr]
     assert {s.id: s.date for s in stored.all_sessions()} == workouts
     with pytest.raises(HTTPException):
-        _move_mobility(c, plan.id, stretch.id, MONDAY - timedelta(days=1), MONDAY)
+        _move_apart(c, plan.id, stretch.id, MONDAY - timedelta(days=1), MONDAY)

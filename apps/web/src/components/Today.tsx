@@ -16,9 +16,10 @@ import { onStoreUpdate, openStore, type StoreUpdate } from '../liveUpdate'
 import { isNative, nativePlatform } from '../native'
 import { useStore } from '../store'
 import type { Activity, Plan, PlannedEvent, Session } from '../types'
+import { WalkCard, WalkSheet, WalkWeek } from './Walks'
 import { ActivitySheet, activityMeta, activityTitle, countedFrom, usePlanActivities, viaLine } from './Activities'
 import {
-  afterWorkout, allSessions, addDays, currentWeek, focusLabel, fmtDay, isMobility, isOpen, isoDay, mobilitySessions,
+  afterWorkout, allSessions, allWeeks, addDays, currentWeek, findSession, focusLabel, fmtDay, isMobility, isOpen, isWalk, walkMinutes, walkSessions, weekMonday, isoDay, mobilitySessions,
   actualScheme, lastActual, lastLoadFor, missedToPickUp, nextSession, fmtWork, relDay, scheme, steadyTime, todaySession, weekCounts, weekStart,
 } from '../lib/plan'
 import { muscleName } from '../lib/muscles'
@@ -115,7 +116,10 @@ export function Today() {
   // Short stretching workouts on rest days: shown and logged like workouts, never counted as one.
   const stretches = mobilitySessions(plan).filter((s) => s.status !== 'skipped' || s.date >= today)
   const stretchToday = stretches.find((s) => s.date === today && s.status !== 'skipped') ?? null
-  const onDay = (d: string) => [...sessions, ...stretches].filter((s) => s.date === d)
+  // Brisk walks between the workouts, the same way (switch walks).
+  const walks = walkSessions(plan).filter((s) => s.status !== 'skipped' || s.date >= today)
+  const walkToday = walks.find((s) => s.date === today && s.status !== 'skipped') ?? null
+  const onDay = (d: string) => [...sessions, ...stretches, ...walks].filter((s) => s.date === d)
   const cw = currentWeek(plan, today)
   const ts = todaySession(plan, today)
   const next = nextSession(plan, today)
@@ -123,7 +127,7 @@ export function Today() {
   const over = planOver(plan, today)
 
   // Imported workouts the plan didn't count as one of its own: a mark on their day.
-  const outside = activities.filter((a) => !a.session_id || !sessions.some((s) => s.id === a.session_id))
+  const outside = activities.filter((a) => !a.session_id || !findSession(plan, a.session_id))
 
   // A tapped day: its one workout opens directly; otherwise the day sheet lists what's
   // on it, or offers to plan (or log) one with the coach.
@@ -192,6 +196,8 @@ export function Today() {
         <StretchCard session={stretchToday} onOpen={setDetailFor} onStart={(s) => setLive({ session: s, shown: true })} onMenu={setMenuFor} />
       )}
 
+      {walkToday && !sickNow && <WalkCard session={walkToday} from={countedFrom(activities).get(walkToday.id)} onOpen={setDetailFor} />}
+
       {!(ts && ts.status === 'done') && !sickNow && <Readiness onEased={setEased} />}
 
       {/* Once, with a plan: may the coach plan around their calendar? One ask at a time,
@@ -211,7 +217,9 @@ export function Today() {
       {/* The week, and one line into Progress: everything else (sets per muscle, watch
           numbers, every lift) is one tap away. The main exercises' targets live on Plan;
           the last workout is a tap on its day. */}
-      <WeekCard sessions={sessions} stretches={stretches} events={plan.events ?? []} today={today} onDay={openDay} active={new Set(outside.map((a) => a.day))}>
+      <WeekCard sessions={sessions} stretches={[...stretches, ...walks]} events={plan.events ?? []} today={today} onDay={openDay} active={new Set(outside.map((a) => a.day))}>
+        <WalkWeek plan={plan} activities={activities} monday={shownWeek(sessions, today).start}
+          week={allWeeks(plan).find((w) => weekMonday(w.week) === shownWeek(sessions, today).start)?.week} />
         <ProgressLink version={plan.version} thisWeek={weekCounts(sessions, weekStart(today))}>
           {cw && <VolumeCard weekIndex={cw.week.index} upcoming={cw.week.sessions.length > 0 && weekStart(cw.week.sessions.map((s) => s.date).sort()[0]) > weekStart(today)} />}
         </ProgressLink>
@@ -275,7 +283,8 @@ export function Today() {
           onDetails={() => { const s = menuFor; setMenuFor(null); setDetailFor(s) }}
         />
       )}
-      {detailFor && (
+      {detailFor && isWalk(detailFor) && <WalkSheet session={findSession(plan, detailFor.id) ?? detailFor} from={countedFrom(activities).get(detailFor.id)} onClose={() => setDetailFor(null)} />}
+      {detailFor && !isWalk(detailFor) && (
         <WorkoutSheet
           session={detailFor}
           onClose={() => setDetailFor(null)}
@@ -290,6 +299,7 @@ export function Today() {
 const sumSets = (s: Session) => afterWorkout(s).main.reduce((n, p) => n + p.sets, 0)
 
 function sessionMeta(s: Session): string {
+  if (isWalk(s)) return t`${walkMinutes(s)} min`
   const n = afterWorkout(s).main.length
   const parts = [isMobility(s) ? plural(n, { one: '# stretch', other: '# stretches' }) : plural(n, { one: '# exercise', other: '# exercises' })]
   const minutes = s.estimated_minutes
@@ -706,7 +716,7 @@ function WeekCard({ sessions, stretches = [], events = [], today, onDay, active,
       <div className="card-head">
         <h3>{next ? t`Next week` : t`This week`}</h3>
         <span className="muted num">
-          {next ? plural(planned, { one: '# workout', other: '# workouts' }) : planned ? t`${done} of ${planned} done` : t`No workouts planned`}
+          {next ? plural(planned, { one: '# workout', other: '# workouts' }) : planned ? plural(planned, { one: `${done} of # workout`, other: `${done} of # workouts` }) : t`No workouts planned`}
         </span>
       </div>
       <div className="week-strip">

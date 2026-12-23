@@ -10,6 +10,8 @@ What it meant for the programme, from the plan itself:
 
 - `session_id`: the plan workout it counted as (the sync marked it done; a workout done a
   day or two off its planned day keeps its planned date, the app shows both).
+- `moving`: its minutes add to the week's walking minutes (app/coach/walks.py); the ones that
+  filled a walk or a workout in are counted there already.
 - `overlap`: a workout outside the plan that worked muscles the next open plan workout
   (that day or the day after, not yet past) trains too: the coach keeps ~48 h between them when it
   plans or changes a workout.
@@ -23,7 +25,7 @@ from datetime import date, timedelta
 from typing import TYPE_CHECKING, Any
 
 from app import clock
-from app.coach.athlete_state import sport_muscles
+from app.coach.athlete_state import gets_moving, sport_muscles
 from app.coach.chat_traits import clean_text
 from app.data.dedupe import without_duplicates
 from app.data.observation import ObservationQuery
@@ -95,6 +97,9 @@ def activities(repo: Repository, user_id: str, start: date, end: date, *,
     counted: dict[str, str] = {}
     if plan is not None:
         counted = {s.activity_id: s.id for s in plan.all_sessions() if s.activity_id}
+        # A walk un-ticked leaves its recording to count on its own.
+        counted |= {s.activity_id: s.id for s in plan.walk_sessions()
+                    if s.activity_id and s.status == SessionStatus.done}
     out = []
     for o in sorted(workouts, key=lambda o: o.timestamp, reverse=True):
         p = o.payload
@@ -116,6 +121,7 @@ def activities(repo: Repository, user_id: str, start: date, end: date, *,
             "kind": kind,
             "minutes": minutes,
             "session_id": session_id,
+            "moving": session_id is None and gets_moving(kind, p.get("sport"), p.get("name")),
             "overlap": None if session_id else _overlap(o.day, loaded, plan, catalog),
             "eased": None if session_id else _eased(plan, o.external_id),
         })

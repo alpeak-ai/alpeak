@@ -23,7 +23,7 @@
     "name": "Presse à cuisses",
     "steps": [
       "Assieds-toi le dos plaqué contre le dossier, pieds à largeur de hanches au milieu de la plateforme.",
-      "Retire la sécurité et plie les genoux vers la poitrine jusqu’à ce que les hanches commencent à se soulever.",
+      "Déverrouille la sécurité et ramène les genoux vers la poitrine, sans laisser les hanches décoller du siège.",
       "Repousse la plateforme sans verrouiller les genoux."
     ],
     "cue": "Garde le bas du dos contre le dossier.",
@@ -305,7 +305,7 @@
       "Redescends-les lentement à hauteur d’épaules."
     ],
     "cue": "Garde les côtes basses et le dos contre le dossier si tu es assis.",
-    "mistake": "Raccourcir le mouvement au lieu de descendre à hauteur des oreilles."
+    "mistake": "Raccourcir le mouvement au lieu de redescendre à hauteur d’épaules."
   },
   "lateral_raise": {
     "name": "Élévations latérales aux haltères",
@@ -375,7 +375,7 @@
       "Repose les poids en gardant le dos plat."
     ],
     "cue": "Épaules en arrière et basses ; ne laisse pas les poids te tirer sur le côté.",
-    "mistake": "Avancer à petits pas pressés au lieu de marcher d’un pas ample et régulier."
+    "mistake": "Se précipiter et traîner les pieds au lieu de marcher droit, d’un pas régulier."
   },
   "hanging_leg_raise": {
     "name": "Relevé de jambes suspendu",
@@ -3073,7 +3073,7 @@
       "Continue sur la distance ou la durée prévue."
     ],
     "cue": "Reste droit, épaules en arrière.",
-    "mistake": "Faire des petits pas précipités qui font balancer les poids."
+    "mistake": "Se précipiter, ce qui fait balancer les poids."
   },
   "fast_skipping": {
     "name": "Skipping rapide",
@@ -7663,7 +7663,7 @@
       "Redescends lentement."
     ],
     "cue": "Les coudes mènent.",
-    "mistake": "Monter la barre trop haut au point de pincer les épaules."
+    "mistake": "Continuer à monter alors que ça pince dans les épaules."
   },
   "upright_row_with_bands": {
     "name": "Tirage menton à l’élastique",
@@ -7673,7 +7673,7 @@
       "Redescends lentement."
     ],
     "cue": "Les coudes mènent.",
-    "mistake": "Monter les mains trop haut au point de pincer les épaules."
+    "mistake": "Continuer à monter alors que ça pince dans les épaules."
   },
   "v_bar_pulldown": {
     "name": "Tirage vertical à la barre en V",

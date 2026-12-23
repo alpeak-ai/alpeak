@@ -30,6 +30,11 @@ msgstr "{0, plural, one {Allenamenti fatti: {climbDone} su #} other {Allenamenti
 msgid "{0, plural, one {{done} workouts in # week.} other {{done} workouts in # weeks.}}"
 msgstr "{0, plural, one {{done} allenamenti in # settimana.} other {{done} allenamenti in # settimane.}}"
 
+#. placeholder {0}: week.sessions.filter((x) => x.status !== 'skipped').length
+#: src/components/Plan.tsx
+msgid "{0, plural, one {{wDone} of # workout} other {{wDone} of # workouts}}"
+msgstr "{0, plural, one {{wDone} di # allenamento} other {{wDone} di # allenamenti}}"
+
 #. placeholder {0}: done.length
 #: src/components/SummitSheet.tsx
 msgid "{0, plural, one {# already done. Nice work.} other {# already done. Nice work.}}"
@@ -206,7 +211,9 @@ msgstr "{0} kg invece di {1} kg, giusto?"
 #. placeholder {0}: s.seconds / 60
 #: src/components/Activities.tsx
 #: src/components/Integrations.tsx
+#: src/components/Plan.tsx
 #: src/components/SyncBar.tsx
+#: src/components/Today.tsx
 #: src/components/WarmUp.tsx
 msgid "{0} min"
 msgstr "{0} min"
@@ -294,6 +301,10 @@ msgstr "{0}% usato"
 msgid "{a} after the last set"
 msgstr "{a} dopo l’ultima serie"
 
+#: src/components/Walks.tsx
+msgid "{aim} min"
+msgstr "{aim} min"
+
 #: src/components/Today.tsx
 msgid "{answered} of {total} answered"
 msgstr "{answered} risposte su {total}"
@@ -305,6 +316,10 @@ msgstr "{d} g fa"
 #: src/components/Admin.tsx
 msgid "{days} days ago"
 msgstr "{days} giorni fa"
+
+#: src/components/Walks.tsx
+msgid "{did} of {aim} min"
+msgstr "{did} di {aim} min"
 
 #: src/components/Progress.tsx
 msgid "{done, plural, one {# of {plannedThisWeek} workouts done this week.} other {# of {plannedThisWeek} workouts done this week.}}"
@@ -398,8 +413,13 @@ msgid "{memberCount} of {0} members"
 msgstr "{memberCount} membri su {0}"
 
 #: src/components/EventCards.tsx
+#: src/components/Walks.tsx
 msgid "{minutes} min"
 msgstr "{minutes} min"
+
+#: src/components/Walks.tsx
+msgid "{minutes} min, fast enough to breathe harder but still talk"
+msgstr "{minutes} min, a un passo che ti fa respirare più forte ma ti lascia parlare"
 
 #: src/components/Membership.tsx
 msgid "{months} months"
@@ -533,6 +553,10 @@ msgid "{perWeek, plural, one {One short workout a week, with the main exercises 
 msgstr "{perWeek, plural, one {Un allenamento breve a settimana, con gli esercizi principali ai pesi che usi adesso, mantiene la forma e la forza che hai costruito.} other {# allenamenti brevi a settimana, con gli esercizi principali ai pesi che usi adesso, mantengono la forma e la forza che hai costruito.}}"
 
 #: src/components/Today.tsx
+msgid "{planned, plural, one {{done} of # workout} other {{done} of # workouts}}"
+msgstr "{planned, plural, one {{done} di # allenamento} other {{done} di # allenamenti}}"
+
+#: src/components/Today.tsx
 msgid "{planned, plural, one {# workout} other {# workouts}}"
 msgstr "{planned, plural, one {# allenamento} other {# allenamenti}}"
 
@@ -600,11 +624,6 @@ msgstr "{totD} / {totP} serie"
 #: src/lib/plan.ts
 msgid "{v}% of your best single"
 msgstr "{v}% del tuo massimale"
-
-#. placeholder {0}: week.sessions.filter((x) => x.status !== 'skipped').length
-#: src/components/Plan.tsx
-msgid "{wDone}/{0} done"
-msgstr "{wDone}/{0} fatti"
 
 #: src/components/Today.tsx
 msgid "{weekday}'s workout"
@@ -1109,6 +1128,10 @@ msgstr "Fuori casa o molti impegni"
 msgid "Back"
 msgstr "Indietro"
 
+#: src/components/Walks.tsx
+msgid "Back on your plan"
+msgstr "Di nuovo nel tuo programma"
+
 #. placeholder {0}: planned.display_name
 #: src/components/TakenSheet.tsx
 msgid "Back to {0}"
@@ -1263,6 +1286,10 @@ msgstr "bpm"
 msgid "Bring in the workouts and sleep your phone already has, from your watch, ring or other apps. The coach plans around how you train and recover."
 msgstr "Importa gli allenamenti e il sonno che il telefono ha già registrato da orologio, anello o altre app. Il coach pianifica in base a come ti alleni e recuperi."
 
+#: src/components/Walks.tsx
+msgid "Bring the walk back"
+msgstr "Ripristina la camminata"
+
 #: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
 msgid "Bring the workout back"
@@ -1271,6 +1298,10 @@ msgstr "Ripristina l’allenamento"
 #: src/components/Integrations.tsx
 msgid "Brings in"
 msgstr "Importa"
+
+#: src/components/Walks.tsx
+msgid "Brisk walk"
+msgstr "Camminata veloce"
 
 #: src/components/ProfileCards.tsx
 msgid "Build muscle"
@@ -1935,6 +1966,7 @@ msgid "done instead of {0}"
 msgstr "fatto al posto di {0}"
 
 #: src/components/Today.tsx
+#: src/components/Walks.tsx
 msgid "Done today"
 msgstr "Fatto oggi"
 
@@ -2160,6 +2192,10 @@ msgstr "Esercizi che conosci"
 #: src/components/EventCards.tsx
 msgid "Family, a work trip, a holiday…"
 msgstr "Famiglia, un viaggio di lavoro, le vacanze…"
+
+#: src/components/Walks.tsx
+msgid "Fast enough to breathe harder, but you can still talk."
+msgstr "A un passo che ti fa respirare più forte, ma riesci ancora a parlare."
 
 #: src/components/Admin.tsx
 #: src/components/AdminInsights.tsx
@@ -2728,6 +2764,10 @@ msgstr "Per quanto tempo"
 msgid "How many in a row can you do? (optional)"
 msgstr "Quante di fila riesci a farne? (facoltativo)"
 
+#: src/components/Walks.tsx
+msgid "How many minutes did you walk?"
+msgstr "Quanti minuti hai camminato?"
+
 #: src/components/LiveWorkout.tsx
 msgid "How many reps?"
 msgstr "Quante ripetizioni?"
@@ -2829,6 +2869,15 @@ msgstr "Ho fatto “{0}” {1}. Devo cambiare l’allenamento di {2}?"
 #: src/components/LogReview.tsx
 msgid "I did it"
 msgstr "L’ho fatto"
+
+#: src/components/Walks.tsx
+msgctxt "walk card button"
+msgid "I did it"
+msgstr "Fatta"
+
+#: src/components/Walks.tsx
+msgid "I didn't do it"
+msgstr "Non l’ho fatta"
 
 #: src/components/Today.tsx
 msgid "I trained on {long} but it isn't logged. Can you help me log it?"
@@ -3137,6 +3186,7 @@ msgid "Legs twice a week, the rest once."
 msgstr "Gambe due volte a settimana, il resto una."
 
 #: src/components/LogReview.tsx
+#: src/components/Walks.tsx
 msgid "Less"
 msgstr "Meno"
 
@@ -3502,6 +3552,7 @@ msgid "Monthly membership. Next payment on {next}."
 msgstr "Abbonamento mensile. Prossimo pagamento il {next}."
 
 #: src/components/LogReview.tsx
+#: src/components/Walks.tsx
 msgid "More"
 msgstr "Di più"
 
@@ -3530,12 +3581,22 @@ msgid "Motivation"
 msgstr "Motivazione"
 
 #: src/components/SessionSheets.tsx
+#: src/components/Walks.tsx
 msgid "Move"
 msgstr "Sposta"
 
 #: src/components/SessionSheets.tsx
+#: src/components/Walks.tsx
 msgid "Move to another day"
 msgstr "Sposta a un altro giorno"
+
+#: src/components/Walks.tsx
+msgid "Move to today"
+msgstr "Sposta a oggi"
+
+#: src/components/Walks.tsx
+msgid "Move walk"
+msgstr "Sposta la camminata"
 
 #: src/components/SessionSheets.tsx
 msgid "Move workout"
@@ -3543,10 +3604,12 @@ msgstr "Sposta l’allenamento"
 
 #. placeholder {0}: fmtDay(date)
 #: src/components/SessionSheets.tsx
+#: src/components/Walks.tsx
 msgid "Moved to {0}"
 msgstr "Spostato a {0}"
 
 #: src/components/SessionSheets.tsx
+#: src/components/Walks.tsx
 msgid "Moved to today"
 msgstr "Spostato a oggi"
 
@@ -3620,6 +3683,7 @@ msgid "New code sent to {0}."
 msgstr "Nuovo codice inviato a {0}."
 
 #: src/components/SessionSheets.tsx
+#: src/components/Walks.tsx
 msgid "New date"
 msgstr "Nuova data"
 
@@ -4192,6 +4256,10 @@ msgstr "Fuori dal programma: l’allenamento {name} di {0} è alleggerito per i 
 msgid "Outside your plan, so today's {name} workout is lighter for the muscles it worked."
 msgstr "Fuori dal programma: l’allenamento {name} di oggi è alleggerito per i muscoli che questa attività ha già fatto lavorare."
 
+#: src/components/Activities.tsx
+msgid "Outside your plan. It adds to your moving minutes this week."
+msgstr "Fuori dal programma. Conta nei tuoi minuti di movimento della settimana."
+
 #. placeholder {0}: weekday(next.date)
 #: src/components/Activities.tsx
 msgid "Outside your plan. It worked your {muscles}, which {0}'s {name} workout trains too."
@@ -4715,6 +4783,7 @@ msgstr "Ha detto di avere meno di 18 anni: niente coaching"
 #: src/components/LogReview.tsx
 #: src/components/ProfileCards.tsx
 #: src/components/Today.tsx
+#: src/components/Walks.tsx
 #: src/components/You.tsx
 msgid "Save"
 msgstr "Salva"
@@ -4754,6 +4823,7 @@ msgstr "Salva il tuo programma"
 
 #: src/components/KnownWeights.tsx
 #: src/components/ProfileCards.tsx
+#: src/components/Walks.tsx
 #: src/components/You.tsx
 msgid "Saved"
 msgstr "Salvato"
@@ -4761,6 +4831,7 @@ msgstr "Salvato"
 #: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
 #: src/components/SessionSheets.tsx
+#: src/components/Walks.tsx
 msgid "Saved offline, will sync"
 msgstr "Salvato offline, si sincronizzerà"
 
@@ -5120,6 +5191,10 @@ msgstr "Salta per ora"
 #: src/lib/watchLink.ts
 msgid "Skip set"
 msgstr "Salta la serie"
+
+#: src/components/Walks.tsx
+msgid "Skip this walk"
+msgstr "Salta questa camminata"
 
 #: src/components/LiveWorkout.tsx
 msgid "Skip warm-up"
@@ -5766,6 +5841,7 @@ msgstr "oggi"
 #: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
 #: src/components/Tour.tsx
+#: src/components/Walks.tsx
 #: src/lib/plan.ts
 msgid "Today"
 msgstr "Oggi"
@@ -5969,6 +6045,7 @@ msgstr "Scrivi o manda una foto"
 #: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
+#: src/components/Walks.tsx
 #: src/components/You.tsx
 #: src/lib/doneInstead.ts
 #: src/store.tsx
@@ -5978,6 +6055,7 @@ msgstr "Annulla"
 #: src/components/Coach.tsx
 #: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx
+#: src/components/Walks.tsx
 #: src/components/You.tsx
 #: src/lib/doneInstead.ts
 #: src/store.tsx
@@ -6110,6 +6188,30 @@ msgstr "In attesa che l’orologio si sincronizzi con Garmin Connect"
 #: src/components/Admin.tsx
 msgid "Waiting to get in"
 msgstr "In attesa di entrare"
+
+#: src/lib/plan.ts
+msgid "Walk"
+msgstr "Camminata"
+
+#: src/components/Walks.tsx
+msgid "Walk details"
+msgstr "Dettagli della camminata"
+
+#: src/components/Walks.tsx
+msgid "Walk done: {minutes} min"
+msgstr "Camminata fatta: {minutes} min"
+
+#: src/components/Walks.tsx
+msgid "Walk skipped"
+msgstr "Camminata saltata"
+
+#: src/components/Walks.tsx
+msgid "Walks"
+msgstr "Camminate"
+
+#: src/components/Walks.tsx
+msgid "Walks and other activity"
+msgstr "Camminate e altre attività"
 
 #: src/components/LiveWorkout.tsx
 #: src/components/WarmUp.tsx

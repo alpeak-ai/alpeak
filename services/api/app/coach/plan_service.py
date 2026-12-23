@@ -18,8 +18,8 @@ from __future__ import annotations
 from collections.abc import Callable, Collection
 from datetime import date
 
-from app import clock
-from app.coach import adaptation, change_log, safety
+from app import clock, features
+from app.coach import adaptation, change_log, safety, walks
 from app.coach.adaptation import DiffResult
 from app.data.exercise_db import ExerciseCatalog
 from app.data.repository import PlanNotFoundError, PlanVersionConflict, Repository
@@ -57,6 +57,7 @@ def apply_diff_versioned(
     result.version = plan.version
     if not result.applied:
         return result
+    walks.follow(plan, result.plan, today or clock.today())
     try:
         repo.save_plan_versioned(plan.id, plan.version, result.plan)
     except PlanVersionConflict as exc:
@@ -95,6 +96,7 @@ def update_plan(
         # Whatever changed a workout (an automatic ease, a swap ahead, a level step), the
         # workout says what changed (app/coach/change_log.py).
         change_log.mark(stored, plan, {s.id for s in plan.all_sessions()})
+        walks.follow(stored, plan, clock.today())
         try:
             repo.save_plan_versioned(plan.id, expected, plan)
             return plan
@@ -153,7 +155,8 @@ def create_plan(
                                  brief=plan_brief.from_notes(user.coach_notes), length=length,
                                  # A first plan with "any days work" starts today
                                  # (schedule.start_today.v1); later plans follow the spread.
-                                 start_today=previous is None and from_day is not None)
+                                 start_today=previous is None and from_day is not None,
+                                 walk_from=walks.carried(repo, user.user_id, previous, catalog))
     adjusted = plan.model_copy(deep=True)
     dose_why = next_plan.adjust_plan(adjusted, catalog, said)
     if dose_why and not safety.validate_plan(adjusted, catalog):
@@ -170,6 +173,8 @@ def create_plan(
     if inputs.recurring_events and span is not None:
         events.add_events(plan, events.recurring_events_on(
             plan, inputs.recurring_events, start=max(span[0], today)))
+    if features.is_on(walks.FEATURE, user.user_id, repo):
+        walks.add(plan, catalog, from_day or today)
     # Expected progress on the block's key lifts, from the history before it (§9 forecasts).
     forecast.attach(plan, repo, catalog, user=user, inputs=inputs)
     repo.save_plan(plan)

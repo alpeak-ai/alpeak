@@ -107,6 +107,11 @@ export interface Movement {
   /** Pass through frames with no hold instead of slowing down at each one: one smooth
    *  stroke from one held frame to the next (for arcs drawn with several key positions). */
   smooth?: true
+  /** Goes somewhere (walks, carries, sprints): how far the body gets over the floor from
+   *  frame i to the next one, backwards when negative. The picture moves along with the
+   *  figure and the floor passes under it, so a foot that is down slides back in the frames
+   *  by as much as the body moves on. Tested. */
+  travel?: number[]
 }
 
 const rad = (d: number) => (d * Math.PI) / 180
@@ -214,16 +219,16 @@ export function loopLength(m: Movement): number {
   return m.frames.reduce((s, _, i) => s + (m.move?.[i] ?? DEFAULT_MOVE) + (m.hold?.[i] ?? DEFAULT_HOLD), 0)
 }
 
-/** The pose `t` seconds into the loop. */
-export function poseAt(m: Movement, t: number): Pose {
+/** Where the loop is `t` seconds in: `k` of the way from frame `i` to the next one. */
+function playhead(m: Movement, t: number): { i: number; k: number } {
   const n = m.frames.length
-  if (n < 2) return m.frames[0]
+  if (n < 2) return { i: 0, k: 0 }
   const total = loopLength(m)
   const hold = (i: number) => m.hold?.[i] ?? DEFAULT_HOLD
   const move = (i: number) => m.move?.[i] ?? DEFAULT_MOVE
   let rest = ((t % total) + total) % total
   for (let i = 0; i < n; ) {
-    if (rest < hold(i)) return m.frames[i]
+    if (rest < hold(i)) return { i, k: 0 }
     rest -= hold(i)
     // One stroke: this move, plus (when smooth) the next ones through frames with no hold.
     let j = i, len = move(i)
@@ -231,20 +236,35 @@ export function poseAt(m: Movement, t: number): Pose {
     if (rest < len) {
       let at = ease(rest / len) * len
       for (let k = i; k <= j; k++) {
-        if (at < move(k) || k === j) return mix(m.frames[k], m.frames[(k + 1) % n], Math.min(1, at / move(k)))
+        if (at < move(k) || k === j) return { i: k, k: Math.min(1, at / move(k)) }
         at -= move(k)
       }
     }
     rest -= len
     i = j + 1
   }
-  return m.frames[0]
+  return { i: 0, k: 0 }
 }
 
-/** Where to rest when not playing: the frame drawn as the ghost (the deepest one). */
+/** The pose `t` seconds into the loop. */
+export function poseAt(m: Movement, t: number): Pose {
+  const { i, k } = playhead(m, t)
+  return k ? mix(m.frames[i], m.frames[(i + 1) % m.frames.length], k) : m.frames[i]
+}
+
+/** How far over the floor the body has got after `t` seconds, loop after loop. */
+export function travelled(m: Movement, t: number): number {
+  if (!m.travel) return 0
+  const { i, k } = playhead(m, t)
+  const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0)
+  return Math.floor(t / loopLength(m)) * sum(m.travel) + sum(m.travel.slice(0, i)) + m.travel[i] * k
+}
+
+/** Where to rest when not playing: the frame drawn as the ghost (the deepest one), or
+ *  mid-stride, the first frame, for a figure that goes somewhere. */
 export function restTime(m: Movement): number {
   if (m.frames.length < 2) return 0
-  const target = m.ghost ?? 1
+  const target = m.ghost ?? (m.travel ? 0 : 1)
   let s = 0
   for (let i = 0; i < target; i++) s += (m.hold?.[i] ?? DEFAULT_HOLD) + (m.move?.[i] ?? DEFAULT_MOVE)
   return Math.min(s, loopLength(m))

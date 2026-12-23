@@ -1,6 +1,6 @@
 /** One movement ready to draw in 3D: the body at any moment, and where the camera stands so
  *  the whole movement stays in the picture however it is turned. */
-import { loopLength, type Movement } from './skeleton'
+import { loopLength, travelled, type Movement } from './skeleton'
 import { SIDES, add, bodyAt, lift, mid, samples, type Lift, type V3 } from './lift'
 import { bodyParts, things } from './shapes'
 import type { Renderer, View } from './gl'
@@ -43,7 +43,7 @@ export function scene(id: string, movement: Movement, second?: Movement, only?: 
 
 /** The camera for a picture `aspect` times as wide as it is high. `turns`: it stands far
  *  enough back for every side, so the figure keeps its size while a finger turns it. */
-export function camera(s: Scene, yaw: number, aspect: number, dark: boolean, turns: boolean): View {
+export function camera(s: Scene, yaw: number, aspect: number, dark: boolean, turns: boolean): Omit<View, 'gone'> {
   const c = Math.cos(yaw), n = Math.sin(yaw), cp = Math.cos(PITCH), sp = Math.sin(PITCH)
   let wide = 0, top = -1e9, bottom = 1e9
   for (const p of s.cloud) {
@@ -59,5 +59,5 @@ export function camera(s: Scene, yaw: number, aspect: number, dark: boolean, tur
 /** Draw the movement `t` seconds in, `w` by `h` pixels. */
 export function drawScene(r: Renderer, s: Scene, t: number, yaw: number, w: number, h: number, dark: boolean, turns = false): void {
   const body = bodyAt(s.lift, t)
-  r.draw(w, h, bodyParts(body, s.lift), things(body, s.lift, s.low), camera(s, yaw, w / h, dark, turns))
+  r.draw(w, h, bodyParts(body, s.lift), things(body, s.lift, s.low), { ...camera(s, yaw, w / h, dark, turns), gone: s.lift.movement.travel ? travelled(s.lift.movement, t) : null })
 }

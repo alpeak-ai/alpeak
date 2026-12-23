@@ -7,8 +7,7 @@ writes the programme: exercises, sets, reps, effort, order, days and how it chan
 the weeks. The planner's programme is its first draft.
 
 It starts from needs: what the goal asks of this person, with amounts. Each exercise says which
-needs it serves, so the code can hold the programme to its own targets. Then the model reads
-the finished programme as another coach would, and writes it again when something big is off.
+needs it serves, so the code can hold the programme to its own targets.
 
 The code then:
 * works out what a model shouldn't: starting weights, rests, warm-ups, the easy first
@@ -31,7 +30,6 @@ from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field, replace
 from datetime import date as date_
 from datetime import timedelta
-from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -169,46 +167,6 @@ class WrittenProgramme(BaseModel):
     phases: list[WrittenPhase]
 
 
-class Change(BaseModel):
-    change: str = Field(description="what to change, and what it does for this person: one "
-                        "line")
-    basis: Literal["research", "person", "judgement"] = Field(description="research: one of the "
-                        "findings asks for it; person: something they said, or safety for their "
-                        "body; judgement: coaching habit or your own view")
-    finding: str | None = Field(default=None, description="with research: the finding's title, "
-                                "exactly as written")
-    big: bool = Field(description="true when it clearly changes the result they get")
-
-    @property
-    def must(self) -> bool:
-        """Worth writing the programme again: big, and it rests on more than a view."""
-        return self.big and (self.basis == "person" or (
-            self.basis == "research" and self.finding in findings.titles()))
-
-
-class Claimed(BaseModel):
-    """Something the programme says about the person, held next to what they said."""
-
-    says: str = Field(description="what it says about them, quoted from the programme")
-    they_said: str = Field(description="the closest thing they told us, copied; empty if none")
-    about: Literal["condition", "past", "identity", "advice"] = Field(description="condition: a "
-        "pain, illness or state of their body; past: something that happened to them; identity: "
-        "who they are; advice: why an exercise helps, a target, or anything else")
-    told: bool = Field(description="true when what they told us means the same or makes it "
-                       "certain")
-
-    @property
-    def guessed(self) -> bool:
-        return self.about != "advice" and not self.told
-
-
-class Review(BaseModel):
-    claimed: list[Claimed] = Field(default_factory=list, description="the conditions, past "
-                                   "events and identities the programme gives this person")
-    changes: list[Change] = Field(default_factory=list, description="the most important first, "
-                                  "at most 5; empty when you would give it to them as it is")
-
-
 class Question(BaseModel):
     ask: str = Field(description="the question, in their language")
     answers: list[str] = Field(description="2 to 4 short answers to tap")
@@ -231,9 +189,6 @@ class Written:
     tries: int
     problems: list[list[str]]
     cost_usd: float
-    #: What the review asked to change, and the programme before it did.
-    review: list[Change]
-    before_review: Plan
 
 
 @dataclass
@@ -274,23 +229,7 @@ def write(gateway, catalog: ExerciseCatalog, user: UserModel, draft: Plan, *,
     plan, out = log.answer(b, ask)
     if out is None or plan is None:
         raise WriterGaveUp("; ".join(log.problems[-1]))
-    review = log.complete(Review, _review_system(b), [{"role": "user", "content": (
-        f"{person}\n\n{_programme_text(plan, out)}")}])
-    changes, first = review.changes if review else [], plan
-    assumed = [Change(change=f'They never told us this: "{c.says}". Leave it out, and the work '
-                             "chosen because of it", basis="person", big=True)
-               for c in (review.claimed if review else []) if c.guessed]
-    changes = [*assumed, *changes]
-    if any(c.must for c in changes):
-        better, new = log.answer(b, [*ask, _said(out), {"role": "user", "content": (
-            "Another coach read the finished programme and would change this:\n"
-            + "\n".join(f"- {c.change}" + (f" (research: {c.finding})" if c.finding else "")
-                        for c in changes if c.basis != "judgement")
-            + "\nUse what is right for this person, needs included, keep what already works, "
-            "and answer with the whole programme again.")}])
-        if better is not None and new is not None:
-            plan, out = better, new
-    return Written(plan, out, log.tries, log.problems, log.cost, changes, first)
+    return Written(plan, out, log.tries, log.problems, log.cost)
 
 
 class BigDay(BaseModel):
@@ -498,45 +437,18 @@ def _minutes(session: Session) -> dict[str, int]:
             for g in groups(session.prescriptions)}
 
 
-def _week_text(week: Week, *, effort: bool = False) -> str:
+def _week_text(week: Week) -> str:
     lines = []
     for s in week.sessions:
         takes = _minutes(s)
         items = "; ".join(
             f"{p.display_name} {_dose_text(p)}"
-            + (f", {p.intensity_value:g} in reserve" if effort and p.intensity_value is not None
-               and p.intensity_type == IntensityType.rir else "")
-            + (f", tempo {p.tempo}" if effort and p.tempo else "")
             + (f" [{p.superset_group}]" if p.superset_group else "")
-            + (f" ({takes[p.id]} min)" if p.id in takes and not effort else "")
+            + (f" ({takes[p.id]} min)" if p.id in takes else "")
             for p in s.prescriptions)
         sets = sum(p.sets for p in s.prescriptions if p.rep_low)
         lines.append(f"- {s.date:%A} ({s.estimated_minutes} min, {sets} sets of reps): {items}")
     return "\n".join(lines)
-
-
-def _programme_text(plan: Plan, out: WrittenProgramme) -> str:
-    """The finished programme, each different week once."""
-    said = {p.purpose: None for p in out.phases} | {
-        f"{e.exercise}: {e.why}": None for p in out.phases for w in p.workouts for e in w.exercises}
-    lines = ["What the programme is built for: " + "; ".join(
-        f"{n.name} ({_target_text(n)}): {n.because}" for n in out.needs), "",
-        "What they will read: " + " ".join([out.idea, *said, out.other_days or ""]), "",
-        "The programme:"]
-    before = None
-    for w in plan.blocks[0].weeks:
-        if w.index < 1:
-            continue
-        text = _week_text(w, effort=True)
-        head = f"Week {w.index}" + (" (lighter)" if w.is_deload else "")
-        lines.append(f"{head}: the same" if text == before else f"{head}\n{text}")
-        before = text
-    return "\n".join(lines)
-
-
-def _target_text(n: Need) -> str:
-    amounts = [f"{v} {k}" for v, k in ((n.sets_a_week, "sets"), (n.minutes_a_week, "minutes")) if v]
-    return f"{' and '.join(amounts)} a week on {n.days_a_week} days"
 
 
 def _draft_text(b: _Brief) -> str:
@@ -584,30 +496,6 @@ def _frame(b: _Brief) -> str:
         f"on {KEPT_DAYS} days in every phase, as far as the draft gives it that. A group the goal "
         "doesn't need stays near that: little work keeps it, and the time and recovery go to "
         "the goal.\n")
-
-
-def _review_system(b: _Brief) -> str:
-    return (
-        f"{findings.text()}\n\n"
-        "You are one of the best coaches there is. A colleague wrote a training programme for "
-        "one person; you read it before it goes to them. Picture this person at the end of it: "
-        "did they get what they came for, and did they keep doing it? Say what you would change "
-        "to make that likelier.\n"
-        "- First hold what it says about them next to what they told us, their setup answers "
-        "included: a fact about a life or a body often comes with others, but only what they "
-        "said is known.\n"
-        "- Check the needs first: are they the ones that really decide this goal, for this "
-        "person, and are the amounts right? A missing need matters more than any exercise.\n"
-        "- Then the work: does the most important need get the best of the time, does the work "
-        "train the quality that is needed and not only the right muscle, does it build up "
-        "over the weeks, is it right for their level, age, body and any pain, does it fit "
-        "their days, other sports and life?\n"
-        "- Hold it to the research findings above, not to habit. Say for each change what it "
-        "rests on. Weights that grow are progress: sets don't have to go up every week, and "
-        "spare minutes are fine when the needs are met.\n"
-        "- Every change must fit in the frame below: when you add, say what goes. Name only "
-        "changes you would really make. Not wording, not taste. No change is a good answer.\n\n"
-        + _frame(b))
 
 
 def _system(b: _Brief) -> str:

@@ -17,13 +17,10 @@ from app.coach import plan_service, planner, programme_writer, safety
 from app.coach.plan_brief import SEATED_NOTE, from_notes
 from app.coach.programme_writer import (
     BigDay,
-    Change,
-    Claimed,
     Dose,
     Need,
     Question,
     Questions,
-    Review,
     WriterGaveUp,
     WrittenExercise,
     WrittenPhase,
@@ -212,9 +209,9 @@ def test_a_refused_answer_is_fixed_and_never_replaces_the_draft_unfixed():
     draft = _draft(user)
     kept = draft.model_dump()
     bad, good = _programme(*_glutes()[:2]), _programme(*_glutes())
-    gw = Scripted(bad, None, good, Review())
+    gw = Scripted(bad, None, good)
     out = programme_writer.write(gw, CATALOG, user, draft)
-    assert out.tries == 3 and out.cost_usd == pytest.approx(0.04)
+    assert out.tries == 3 and out.cost_usd == pytest.approx(0.03)
     assert "it needs 3" in gw.asked[1]["messages"][-1]["content"]
     with pytest.raises(WriterGaveUp):
         programme_writer.write(Scripted(bad, bad, bad), CATALOG, user, draft)
@@ -411,49 +408,6 @@ def test_a_lighter_week_never_has_more_cardio_than_the_one_before():
     assert walks[lighter][1] <= walks[lighter - 1][1] < 40 * 60
 
 
-def test_a_second_coach_reads_it_and_a_better_one_replaces_it():
-    user, good = PEOPLE["glutes"], _programme(*_glutes())
-    swapped = _glutes()
-    swapped[1][1][2] = _e("Seated Dumbbell Shoulder Press")
-    big = Review(changes=[Change(change="Press overhead instead", big=True,
-                                 basis="research", finding=min(findings.titles()))])
-
-    def names(out):
-        return {p.display_name for s in out.plan.all_sessions() for p in s.prescriptions}
-
-    gw = Scripted(good, big, _programme(*swapped))
-    out = programme_writer.write(gw, CATALOG, user, _draft(user), words="Glutes please")
-    assert "Seated Dumbbell Shoulder Press" in names(out) and out.review == big.changes
-    read = gw.asked[1]["messages"][0]["content"]
-    assert "Glutes please" in read and "Barbell Hip Thrust 5 x 8-12" in read
-    assert "Press overhead instead" in gw.asked[2]["messages"][-1]["content"]
-    # Small remarks change nothing, and a rewrite that never passes leaves the good one.
-    small = Change(change="Maybe a plank", big=False, basis="person")
-    habit = Change(change="Add a set every week", big=True, basis="judgement")
-    made_up = Change(change="Eccentrics", big=True, basis="research", finding="No such finding")
-    for change in (small, habit, made_up):
-        gw = Scripted(good, Review(changes=[change]))
-        assert programme_writer.write(gw, CATALOG, user, _draft(user)).tries == 1
-    bad = _programme(*_glutes()[:2])
-    kept = programme_writer.write(Scripted(good, big, bad, bad, bad), CATALOG, user, _draft(user))
-    assert "Dumbbell Bench Press" in names(kept)
-
-
-def test_what_they_never_said_is_written_out():
-    user, good = PEOPLE["glutes"], _programme(*_glutes())
-    good.idea = "Glutes after your pregnancy"
-    guess = Claimed(says="after your pregnancy", they_said="", about="condition", told=False)
-    known = Claimed(says="bigger legs", they_said="my glutes and legs", about="identity", told=True)
-    advice = Claimed(says="helps you stand", they_said="", about="advice", told=False)
-    gw = Scripted(good, Review(claimed=[guess, known, advice]), _programme(*_glutes()))
-    out = programme_writer.write(gw, CATALOG, user, _draft(user))
-    assert "after your pregnancy" in gw.asked[1]["messages"][0]["content"]
-    asked = gw.asked[2]["messages"][-1]["content"]
-    assert 'never told us this: "after your pregnancy"' in asked
-    assert asked.count("never told us") == 1
-    assert out.programme.idea == "Built around you"
-
-
 def test_nothing_in_a_lighter_week_goes_near_the_limit():
     days = _glutes()
     days[2][1][1] = _e("Leg Press", reps_in_reserve=0)
@@ -485,7 +439,7 @@ def test_the_weeks_ahead_are_written_from_what_they_did_and_said():
                                            question="How was it?", said="Too much pressing"))
     early, late = _programme(*_glutes()), _programme(*_glutes())
     late.phases[0].from_week = 3
-    gw = Scripted(early, late, Review())
+    gw = Scripted(early, late)
     out = programme_writer.write(gw, CATALOG, user, now, from_week=3)
     after = out.plan.blocks[0].weeks
     assert after[0] == weeks[0] and after[1] == weeks[1]

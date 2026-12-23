@@ -231,3 +231,96 @@ def test_the_equipment_question_goes_with_its_card(client, writer):  # noqa: F81
     said = _posted(plan.user_id)
     assert said.card is not None
     assert said.quick_replies and all(q["card"] is True for q in said.quick_replies)
+
+
+def test_no_workout_goes_before_the_day_they_train_next(client, writer):  # noqa: F811
+    """"I'll run tomorrow, next workout on <day>": a workout placed on a day between is sent
+    back, whatever that day holds, and those days are kept free on the plan."""
+    from app.container import get_container
+
+    plan = _api_plan(4)
+    pool = _pool(plan)
+    today = clock.today()
+    ahead = sorted((x for x in pool.values() if x.date > today), key=lambda x: x.date)
+    early, nxt = ahead[:2], ahead[2].date
+    run = today + timedelta(days=1)
+
+    def answer(first_try):
+        return WriterOut(
+            next_workout=nxt.isoformat(),
+            days=[WriterDay(date=run.isoformat(), kind="sport", label="run")],
+            workouts=[WriterWorkout(id=x.id, date=None if x in early and not (
+                first_try and x is early[0]) else (run if x in early else x.date).isoformat())
+                      for x in pool.values()],
+            summary="You run tomorrow, and your next workout is after that.")
+    answers = [answer(True), answer(False)]
+    m = writer(lambda: answers.pop(0))
+    client.post(f"/plans/{plan.id}/events", json={
+        "activity": "Run", "date": run.isoformat()})
+    said = _posted(plan.user_id)
+    assert len(m.asked) == 2 and f"before {nxt.isoformat()}" in m.asked[-1]
+    saved = get_container().repo.get_plan(plan.id)
+    assert saved is not None
+    assert not [x for x in saved.all_sessions() if today < x.date < nxt
+                and x.status == SessionStatus.planned]
+    d = run + timedelta(days=1)
+    while d < nxt:
+        assert any(e.covers(d) and e.unavailable for e in saved.events), d
+        d += timedelta(days=1)
+    assert [e.unavailable for e in saved.events if e.covers(run)] == [False]
+    assert said.card is not None
+
+
+def test_days_already_over_stay_and_never_head_the_card(client, writer):  # noqa: F811
+    from app.coach import plan_service
+    from app.container import get_container
+
+    c = get_container()
+    plan = _api_plan(4)
+    s = _target(plan)
+    past = clock.today() - timedelta(days=1)
+
+    def _add(p):
+        p.events.append(PlannedEvent(date=past, activity="Lyon", equipment=["dumbbells"],
+                                     note="written"))
+        p.version += 1
+    plan = plan_service.update_plan(c.repo, plan.id, _add)
+    off = _off_answer(plan, s)
+
+    def answer():
+        out = off()
+        out.days.insert(0, WriterDay(date=past.isoformat(), kind="equipment",
+                                     equipment=["dumbbells"], label="Lyon again"))
+        return out
+    writer(answer)
+    client.post(f"/plans/{plan.id}/events", json={
+        "activity": "Trip", "date": s.date.isoformat(), "unavailable": True})
+    said = _posted(plan.user_id)
+    assert said.card is not None and said.card["event"]["date"] == s.date.isoformat()
+    saved = c.repo.get_plan(plan.id)
+    assert saved is not None
+    assert [e.activity for e in saved.events] == ["Lyon", "Trip"]
+
+
+def test_one_message_naming_several_days_is_written_once(client, writer):  # noqa: F811
+    from app.coach.feed import MAIN_CONVERSATION_ID
+    from app.coach.tools import ToolContext, _tool_plan_event
+    from app.container import get_container
+    from app.tenancy import conversation_key
+
+    c = get_container()
+    plan = _api_plan(4)
+    s = _target(plan)
+    m = writer(_off_answer(plan, s))
+    ctx = ToolContext(repo=c.repo, catalog=c.catalog, memory=None, user_id=plan.user_id,
+                      conversation_id="main", plan_provider=lambda: plan, gateway=m,
+                      message="A run tomorrow, then no training for two days")
+    key = conversation_key(plan.user_id, MAIN_CONVERSATION_ID)
+    before = len(c.repo.get_messages(key))
+    with c.turns.turn(plan.user_id):
+        for args in ({"activity": "run", "day": "tomorrow"},
+                     {"activity": "busy", "date": s.date.isoformat(), "unavailable": True}):
+            assert _tool_plan_event(args, ctx)["ok"] is True
+    _posted(plan.user_id)
+    assert len(m.asked) == 1
+    assert len(c.repo.get_messages(key)) == before + 1

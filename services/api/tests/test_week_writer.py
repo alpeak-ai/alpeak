@@ -178,7 +178,7 @@ def test_a_day_named_inside_a_stretch_is_that_day_whatever_the_order():
     today = clock.today()
     first = today - timedelta(days=today.weekday())
     last = first + timedelta(days=27)
-    sat = first + timedelta(days=5)
+    sat = first + timedelta(days=12)
     trip = WriterDay(date=sat.isoformat(), until=(sat + timedelta(days=6)).isoformat(),
                      kind="equipment", equipment=["dumbbells"], label="Trip")
     travel = WriterDay(date=sat.isoformat(), kind="off", label="Travel")

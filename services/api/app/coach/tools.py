@@ -36,6 +36,7 @@ import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, timedelta
+from typing import TYPE_CHECKING
 
 from pydantic import BaseModel, Field, ValidationError
 
@@ -67,6 +68,9 @@ from app.coach.schemas import (
 from app.data.exercise_db import ExerciseCatalog
 from app.data.repository import PlanNotFoundError, PlanVersionConflict, Repository
 from app.models import Actual, Plan, TraitStatus
+
+if TYPE_CHECKING:
+    from app.coach import week_jobs
 
 logger = logging.getLogger("alpeak.tools")
 
@@ -567,8 +571,8 @@ class ToolContext:
     # The once-per-turn checks on a proposed edit (app/coach/day_check.py) already spoke.
     day_checked: bool = False
     dislikes_checked: bool = False
-    # plan_event saved days this turn: the week is already fitted around them in one pass.
-    days_fitted: bool = False
+    # The weeks being written from this message (app/coach/week_jobs.py): one job a turn.
+    week_job: week_jobs.Job | None = None
     # The model gateway, for tools that ask a model themselves (the week writer).
     gateway: object | None = None
 
@@ -951,7 +955,7 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
         return {"ok": False, "detail": "no active plan yet"}
     from app.coach import session_edit
 
-    if ctx.days_fitted:
+    if ctx.week_job is not None:
         # The weeks are being written from this message (app/coach/week_jobs.py): an edit
         # on top would be undone by them.
         return {"ok": False, "detail": (
@@ -1662,15 +1666,23 @@ def _write_weeks(ctx: ToolContext, plan: Plan, today: date, through: date | None
     """The weeks written again from the programme and every note about their days, with
     this message as the newest (switch week_writer, app/coach/week_writer.py), in the
     background (app/coach/week_jobs.py): the reply says "On it" at once, and the coach
-    posts the week it wrote (or that nothing changed) when it's done."""
+    posts the week it wrote (or that nothing changed) when it's done. A message that names
+    several days can take several calls: the writer reads the whole message, so they share
+    one job (it starts writing once the turn is over)."""
     from app.coach import week_jobs
     from app.container import get_container
 
     del today
-    week_jobs.start(get_container(), week_jobs.Job(
-        user_id=ctx.user_id, plan_id=plan.id, said=ctx.message, locale=i18n.current(),
-        through=through, add=list(add or []), drop=set(drop or ())))
-    ctx.days_fitted = True
+    job = ctx.week_job
+    if job is not None:
+        job.add += add or []
+        job.drop |= drop or set()
+        job.through = max(filter(None, (job.through, through)), default=None)
+    else:
+        ctx.week_job = week_jobs.Job(
+            user_id=ctx.user_id, plan_id=plan.id, said=ctx.message, locale=i18n.current(),
+            through=through, add=list(add or []), drop=set(drop or ()))
+        week_jobs.start(get_container(), ctx.week_job)
     return {"ok": True, "queued": True, "writer": True,
             "detail": "the weeks are being written in the background; the reply says so"}
 

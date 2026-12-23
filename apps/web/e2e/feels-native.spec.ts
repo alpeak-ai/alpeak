@@ -1,6 +1,6 @@
 /** What people expect of any phone app: one step out at a time, tabs that keep their place,
  *  a page that stays put behind a sheet. */
-import { expect, onboard, startWorkout, tab, test, workoutToday, setDone } from './fixtures'
+import { expect, onboard, startWorkout, tab, test, workoutToday, setDone, type Page } from './fixtures'
 
 test('a tab keeps its place, and tapping it again goes to its top', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 500 })
@@ -174,4 +174,61 @@ for (const platform of ['ios', 'android']) test(`the ${platform} app keeps the s
   await setting.click()
   await setting.click()
   await expect.poll(() => asked('play')).toEqual([{ tones: [{ freq: 880, ms: 90, delay: 0 }] }])
+})
+
+/** A real finger on the glass: down at `from`, across in steps, up at `to`. */
+async function finger(page: Page, from: [number, number], to: [number, number], held?: () => Promise<void>) {
+  const cdp = await page.context().newCDPSession(page)
+  const at = (type: 'touchStart' | 'touchMove' | 'touchEnd', points: [number, number][]) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y]) => ({ x, y })) })
+  await at('touchStart', [from])
+  for (let i = 1; i <= 8; i++) await at('touchMove', [[from[0] + ((to[0] - from[0]) * i) / 8, from[1] + ((to[1] - from[1]) * i) / 8]])
+  await held?.()
+  await at('touchEnd', [])
+}
+
+test('a swipe across the page goes to the tab beside it, and only that', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 740 })
+  await onboard(page)
+  const open = (name: Parameters<typeof tab>[1]) => expect(tab(page, name)).toHaveAttribute('aria-current', 'page')
+  const left = () => finger(page, [330, 400], [90, 410])
+  const right = () => finger(page, [60, 400], [300, 410])
+
+  // Nothing before Today; then each tab in turn, and nothing after Settings.
+  // The page barely gives, and the screen never gets wider than the phone.
+  await finger(page, [60, 400], [300, 410], async () => {
+    await expect(page.locator('.main > .screen')).toHaveAttribute('style', /translate: 24px/)
+    expect(await page.evaluate(() => [window.innerWidth, document.documentElement.scrollWidth])).toEqual([390, 390])
+  })
+  await open('Today')
+  // On its way to a tab, the space beside the page says which one.
+  await finger(page, [330, 400], [130, 410], () => expect(page.locator('.beside', { hasText: 'Plan' })).toHaveCSS('opacity', '1'))
+  await open('Plan')
+  await expect(page.locator('.beside', { hasText: 'Coach' })).toHaveCSS('opacity', '0')
+  await right()
+  for (const name of ['Plan', 'Coach', 'Profile', 'Settings', 'Settings'] as const) { await left(); await open(name) }
+  await expect(page).toHaveURL(/\/settings$/)
+  for (const name of ['Profile', 'Coach', 'Plan'] as const) { await right(); await open(name) }
+
+  // Up and down scrolls the page, even when the finger drifts; a short pull comes back.
+  await finger(page, [200, 600], [150, 300])
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100)
+  await open('Plan')
+  await finger(page, [200, 400], [175, 400])
+  await open('Plan')
+  // From the edge of the screen the phone goes back: not ours.
+  await finger(page, [5, 400], [300, 400])
+  await open('Plan')
+  await expect(page.locator('.main > .screen')).not.toHaveAttribute('style', /translate: -?\d/)
+
+  // Over a sheet the tabs underneath stay put, and so does a page deeper in a tab.
+  await page.locator('.main').getByRole('button', { name: 'Plan actions' }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await left()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await expect(page).toHaveURL(/\/plan$/)
+  await page.goto('/profile/training')
+  await expect(page.getByRole('button', { name: 'Back' })).toBeVisible()
+  await right()
+  await expect(page).toHaveURL(/\/profile\/training$/)
 })

@@ -388,9 +388,9 @@ export function useWatchLink(workout: WatchWorkout) {
     /** The watch has gone on to a workout begun after this one (still to be saved here). */
     const elsewhere = () => readKept().some((k) => k.w !== latest.current.view.w && k.t0 > latest.current.view.t0)
     // The watch asks "Open?" only when its app isn't open: an open one answers in a moment (it
-    // is given longer when it has just spoken).
+    // is given longer when it has just spoken: a message each way may be lost).
     const start = (open: boolean) => { void WatchLink.start({ title: latest.current.title, open }).catch(() => {}) }
-    const ask = open ? setTimeout(() => start(true), !readWatch() ? 0 : Date.now() - heardAt > OPEN_MS ? 4000 : 8000) : 0
+    const ask = open ? setTimeout(() => start(true), !readWatch() ? 0 : Date.now() - heardAt > OPEN_MS ? 4000 : 12_000) : 0
     const unhear = hear(WatchLink, (m) => {
       clearTimeout(ask)
       re = m.id

@@ -62,6 +62,8 @@ export interface Lift {
   onSide: boolean
   /** A dumbbell or kettlebell in each hand. */
   pair: boolean
+  /** Hands closed all the way through: around what they hold, or to punch. */
+  fists: boolean
 }
 
 const near = (a: Pt, b: Pt, d: number) => Math.hypot(a[0] - b[0], a[1] - b[1]) < d
@@ -111,11 +113,13 @@ export function lift(id: string, movement: Movement, second?: Movement): Lift {
   const flare = /neutral|hammer|palms?_in|palms_facing|close_grip|curl|kickback|tate/.test(id) ? 0.15 : hanging || /pulldown/.test(id) ? 0.9 : pressing ? 0.75 : /row/.test(id) ? 0.3 : 0.45
   const deep = flat.some((b) => b.hip[1] > 128) && flat.some((b) => b.hip[1] < 95)
   const stance = /sumo|plie|wide_stance/.test(id) ? 27 : legsTogether ? (deep ? 15 : 10) : 8
+  const extra: Lift['extra'] = id === 'stationary_bike' ? 'bike' : id === 'trap_bar_deadlift' ? 'trap bar' : id === 'ab_roller' ? 'ab wheel' : /ball|downward_facing_balance/.test(id) ? 'big ball' : /dip|parallel_bars/.test(id) && !/bench|machine/.test(id) ? 'dip bars' : null
   return {
     movement, second, legsTogether, oneInTwo, onBar, grip, flare, stance, oneArm,
     together: together && !oneArm,
     bar: !barbell || id === 'ab_roller' ? null : /jefferson|side_deadlift/.test(id) ? 'along' : /long_bar|(^|_)t_bar_/.test(id) ? 'behind' : /jammer/.test(id) ? 'ahead' : 'across',
-    extra: id === 'stationary_bike' ? 'bike' : id === 'trap_bar_deadlift' ? 'trap bar' : id === 'ab_roller' ? 'ab wheel' : /ball|downward_facing_balance/.test(id) ? 'big ball' : /dip|parallel_bars/.test(id) && !/bench|machine/.test(id) ? 'dip bars' : null,
+    extra,
+    fists: !!bar || barbell || held.length > 0 || extra === 'bike' || extra === 'dip bars' || /punch|boxing/.test(id),
     pair: held.filter((p) => p.kind === 'dumbbell' || p.kind === 'kettlebell').length === 2,
     onSide: /^side_(plank|bridge)$/.test(id),
   }

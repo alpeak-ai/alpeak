@@ -414,6 +414,9 @@ def _so_far(plan: Plan, before: int | None = None) -> str:
     lines = [(f"{len(done)} of {len(sessions)} workouts done. "
               "Exercises, with the workouts they did them in: "
               + ("; ".join(f"{n} ({c})" for n, c in kept.items()) or "none"))]
+    if missed := [s for s in sessions if s.status == SessionStatus.skipped]:
+        lines.append("Not done: " + "; ".join(
+            f"{s.date:%A} ({', '.join(p.display_name for p in s.prescriptions)})" for s in missed))
     if stalled := novelty.stalled_ids([plan]):
         lines.append("No longer progressing: " + "; ".join(sorted(
             {p.display_name for s in sessions for p in s.prescriptions

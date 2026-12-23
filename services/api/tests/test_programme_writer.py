@@ -445,7 +445,7 @@ def test_the_weeks_ahead_are_written_from_what_they_did_and_said():
     assert after[0] == weeks[0] and after[1] == weeks[1]
     assert after[2].sessions[0].prescriptions[0].display_name == "Barbell Hip Thrust"
     ask = gw.asked[0]["messages"][0]["content"]
-    assert "5 of 6 workouts done" in ask and "Too much pressing" in ask
+    assert "Not done: Friday (" in ask and "5 of 6 workouts done" in ask and "Too much pressing" in ask
     assert "the first from week 3" in gw.asked[1]["messages"][-1]["content"]
 
 

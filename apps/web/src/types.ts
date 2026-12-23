@@ -259,12 +259,12 @@ export interface PlannedEventIn {
   unavailable?: boolean
   every_week?: boolean
   /** Away, still training: what they'll have there. */
-  kit?: AwayKit | null
+  kit?: AwayKit[] | null
   /** Short on time: each workout fits in this many minutes. */
   max_minutes?: number | null
 }
 
-export type AwayKit = 'full_gym' | 'nothing' | 'dumbbells' | 'hotel_gym' | 'bands'
+export type AwayKit = 'full_gym' | 'dumbbells' | 'bench' | 'machines' | 'cables' | 'bands' | 'nothing'
 
 
 /** One workout a change touches, as a card lists it. */

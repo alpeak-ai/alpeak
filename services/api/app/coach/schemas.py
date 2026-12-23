@@ -529,10 +529,11 @@ class PlannedEventIn(BaseModel):
     note: str | None = Field(default=None, max_length=500)
     # Something to be at their best for (a race, a competition): the next plan ends on it.
     peak: bool = False
-    # Away, still training (app/coach/away.py): what they'll have there, a kit name
-    # (nothing | dumbbells | bands | hotel_gym | kettlebell | full_gym). The workouts in
-    # those days change to fit it.
-    kit: str | None = Field(default=None, max_length=40)
+    # Away, still training (app/coach/away.py): what they'll have there, as kit names
+    # (away.KITS; older phones send a single one). The workouts in those days change to
+    # fit it.
+    kit: Annotated[str, Field(max_length=40)] | list[Literal[
+        "nothing", "dumbbells", "bands", "bench", "machines", "cables", "full_gym"]] | None = None
     # Short on time those days (app/coach/days.py): the longest a workout may take.
     max_minutes: int | None = Field(default=None, ge=10, le=240)
 

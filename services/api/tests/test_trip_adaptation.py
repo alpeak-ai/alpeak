@@ -37,7 +37,7 @@ def test_a_calendar_date_is_the_next_one_from_today():
     assert ad_hoc.resolve_day("sat 19 dec", today) == SAT
 
 
-@pytest.mark.parametrize("kit", ["nothing", "dumbbells", "bands", "hotel_gym", "kettlebell"])
+@pytest.mark.parametrize("kit", ["nothing", "dumbbells", "bands", ["dumbbells", "bench"], "kettlebell"])
 @pytest.mark.parametrize("days", [2, 3, 4])
 def test_an_away_stand_in_is_real_training_never_a_stretch(kit, days):
     # A lift swapped for the away equipment becomes another lift for the same muscles

@@ -1,6 +1,6 @@
 """Away mode: a few days somewhere else, still training, with whatever is there.
 
-The holidays at family with no equipment, a work trip with a hotel gym, a week at a rented
+The holidays at family with no equipment, a work trip near a gym, a week at a rented
 flat with two dumbbells: the plan keeps its days, its focus and its sets, and only the
 exercises change to ones that work with what is there. On the first day back the usual
 workouts are simply the next ones: nothing to undo.
@@ -31,14 +31,21 @@ KITS: dict[str, tuple[str, ...]] = {
     "nothing": (BODY_ONLY,),
     "dumbbells": ("dumbbell",),
     "bands": ("bands",),
-    "hotel_gym": ("dumbbell", "bench"),
     "kettlebell": ("kettlebell",),
+    "bench": ("bench",),
+    "machines": ("machine",),
+    "cables": ("cable",),
     "full_gym": ("barbell", "dumbbell", "kettlebell", "machine", "cable", "bench",
                  "pull-up bar"),
 }
 
+#: An answer older phones still send. No longer offered: hotel gyms differ too
+#: much for one list of equipment to be true.
+_OLD_ANSWERS = {"hotel_gym": ("dumbbell", "bench")}
+
+
 def equipment_for(kit: str | list[str] | None) -> list[str]:
-    """Equipment kinds for a kit name ('nothing', 'hotel_gym') or a list of kinds. Anything
+    """Equipment kinds for a kit name ('nothing', 'full_gym') or a list of kinds. Anything
     else means body weight only: the safe guess."""
     if isinstance(kit, list):
         kinds = [k for k in (str(x).strip().lower() for x in kit) if k]
@@ -46,17 +53,17 @@ def equipment_for(kit: str | list[str] | None) -> list[str]:
         out = [e for k in named for e in KITS[k]] + [k for k in kinds if k not in KITS]
         return sorted(set(out)) or [BODY_ONLY]
     text = (kit or "").strip().lower()
-    return list(KITS.get(text, (BODY_ONLY,)))
+    return list(KITS.get(text) or _OLD_ANSWERS.get(text, (BODY_ONLY,)))
 
 
 #: What the athlete can tap when they didn't say what they'll have (kit, label).
-KIT_CHOICES = ("full_gym", "hotel_gym", "dumbbells", "bands", "nothing")
+KIT_CHOICES = ("full_gym", "dumbbells", "bands", "nothing")
 
 
 def kit_label(kit: str) -> str:
     """A kit choice as a quick reply, in the reader's language."""
-    return {"full_gym": i18n._("A gym"), "nothing": i18n._("No equipment"), "dumbbells": i18n._("Dumbbells"),
-            "bands": i18n._("Resistance bands"), "hotel_gym": i18n._("Hotel gym")}.get(kit, kit)
+    return {"full_gym": i18n._("A full gym"), "nothing": i18n._("No equipment"), "dumbbells": i18n._("Dumbbells"),
+            "bands": i18n._("Resistance bands")}.get(kit, kit)
 
 
 def is_away(event: PlannedEvent) -> bool:
@@ -174,15 +181,13 @@ def adapt_session(session, catalog: ExerciseCatalog, equipment: list[str], user,
 
 
 def kit_words(equipment: list[str]) -> str:
-    """'with no equipment' / 'with dumbbells' / 'at a hotel gym': how the kit reads after
+    """'with no equipment' / 'with dumbbells' / 'at a gym': how the kit reads after
     a verb."""
     have = set(equipment)
     if have == {BODY_ONLY}:
         return i18n._("with no equipment")
     if have == set(KITS["full_gym"]):
         return i18n._("at a gym")
-    if have == set(KITS["hotel_gym"]):
-        return i18n._("at a hotel gym")
     if have == set(KITS["dumbbells"]):
         return i18n._("with dumbbells")
     if have == set(KITS["bands"]):

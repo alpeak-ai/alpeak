@@ -61,7 +61,8 @@ MAX_NOTES = 30
 
 #: Kept equal to away.KITS (tests/test_week_writer_base.py): a kit the model can't name gets
 #: written as another one (a full gym came out as no equipment).
-Kit = Literal["nothing", "dumbbells", "bands", "kettlebell", "hotel_gym", "full_gym"]
+Kit = Literal["nothing", "dumbbells", "bands", "kettlebell", "bench", "machines", "cables",
+              "full_gym"]
 
 
 class WriterDay(BaseModel):
@@ -526,7 +527,8 @@ def _ask(gateway, plan: Plan, notes: list[DayNote], pool: dict[str, Session], fi
         "unless it runs long. One with no hour set happens some time that day. Put the calendar's "
         "days in days like any other (label: a plain word such as 'Busy' or 'Travel', in "
         "their language) only when they change something; leave the rest out.\n"
-        "- If they'll train away and never said what equipment they'll have, use "
+        "- If they'll train away and never said what equipment they'll have (a small gym "
+        "somewhere, like in a hotel or a building, doesn't say what is in it), use "
         "equipment [\"nothing\"] for those days and set ask_equipment.\n"
         "- summary: what changed, warm and plain: name each day they told you about and "
         "what it holds now, and each workout that moved with the day it moved to. Say only "

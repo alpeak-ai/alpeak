@@ -268,10 +268,6 @@ msgid "at a gym"
 msgstr "in palestra"
 
 #: app/coach/away.py
-msgid "at a hotel gym"
-msgstr "nella palestra dell’hotel"
-
-#: app/coach/away.py
 msgid "with dumbbells"
 msgstr "con i manubri"
 
@@ -280,8 +276,9 @@ msgid "with resistance bands"
 msgstr "con gli elastici"
 
 #: app/coach/away.py
-msgid "A gym"
-msgstr "Una palestra"
+#: app/coach/onboarding.py
+msgid "A full gym"
+msgstr "Una palestra completa"
 
 #: app/coach/away.py
 #: app/coach/onboarding.py
@@ -297,10 +294,6 @@ msgstr "Manubri"
 #: app/coach/onboarding.py
 msgid "Resistance bands"
 msgstr "Elastici"
-
-#: app/coach/away.py
-msgid "Hotel gym"
-msgstr "Palestra dell’hotel"
 
 #: app/coach/calendar_feed.py
 msgid "Alpeak workouts"
@@ -2012,10 +2005,6 @@ msgstr "Dove ti alleni?"
 #: app/coach/onboarding.py
 msgid "Anything that hurts or that I should work around?"
 msgstr "C’è qualcosa che ti fa male o di cui devo tenere conto?"
-
-#: app/coach/onboarding.py
-msgid "A full gym"
-msgstr "Una palestra completa"
 
 #: app/coach/onboarding.py
 msgid "A bench"
@@ -4442,8 +4431,8 @@ msgid "Going away? Find a gym there"
 msgstr "Parti? Trova una palestra sul posto"
 
 #: app/news.py
-msgid "Add your trip on your Plan page and pick “A gym”: you'll see gyms in that town, and your workouts stay full gym workouts."
-msgstr "Aggiungi il viaggio in “Programma” e scegli “Una palestra”: vedi le palestre in quella città, e i tuoi allenamenti restano da palestra."
+msgid "Add your trip on your Plan page and pick “A full gym”: you'll see gyms in that town, and your workouts stay full gym workouts."
+msgstr "Aggiungi il viaggio in “Programma” e scegli “Palestra completa”: vedi le palestre in quella città, e i tuoi allenamenti restano da palestra."
 
 #: app/news.py
 msgid "I'd like a few stretches at the end of my workouts."

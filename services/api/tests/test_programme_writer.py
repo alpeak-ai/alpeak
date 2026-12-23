@@ -354,6 +354,26 @@ def test_a_second_coach_reads_it_and_a_better_one_replaces_it():
     assert "Dumbbell Bench Press" in names(kept)
 
 
+def test_what_they_never_said_is_written_out():
+    user, good = PEOPLE["glutes"], _programme(*_glutes())
+    good.idea = "Glutes after your pregnancy"
+    gw = Scripted(good, Review(assumed=["after your pregnancy"]), _programme(*_glutes()))
+    out = programme_writer.write(gw, CATALOG, user, _draft(user))
+    assert "after your pregnancy" in gw.asked[1]["messages"][0]["content"]
+    assert 'never told us this: "after your pregnancy"' in gw.asked[2]["messages"][-1]["content"]
+    assert out.programme.idea == "Built around you"
+
+
+def test_nothing_in_a_lighter_week_goes_near_the_limit():
+    days = _glutes()
+    days[2][1][1] = _e("Leg Press", reps_in_reserve=0)
+    plan, problems = programme_writer.build(_brief(PEOPLE["glutes"]), _programme(*days))
+    assert problems == []
+    last = {w.is_deload: w.sessions[2].prescriptions[1].intensity_value
+            for w in plan.blocks[0].weeks}
+    assert last[False] == 0 and last[True] == 2
+
+
 def test_the_days_before_the_first_monday_follow_the_written_days_too():
     user = PEOPLE["strength_4_days"]
     b = _brief(user, from_day=date(2026, 12, 31), start=None)

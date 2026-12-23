@@ -67,6 +67,8 @@ ATTEMPTS = 3
 MAX_PHASES = 3
 #: What the list says about an exercise, next to its name.
 STEP_UP, HELD = "(a step up)", "(held)"
+#: The least reps left at the end of a set in a lighter week.
+LIGHTER_RESERVE = 2
 #: The share of its own target a need must get.
 NEED_REACHED = 0.85
 #: How much of the added sets a week gives back at a time when they don't fit.
@@ -171,6 +173,9 @@ class Change(BaseModel):
 
 
 class Review(BaseModel):
+    assumed: list[str] = Field(default_factory=list, description="everything the programme says "
+                               "or implies about this person's body, health, past or family that "
+                               "they never told us, quoted from it; empty when nothing")
     changes: list[Change] = Field(default_factory=list, description="the most important first, "
                                   "at most 5; empty when you would give it to them as it is")
 
@@ -242,6 +247,10 @@ def write(gateway, catalog: ExerciseCatalog, user: UserModel, draft: Plan, *,
     review = log.complete(Review, _review_system(b), [{"role": "user", "content": (
         f"{person}\n\n{_programme_text(plan, out)}")}])
     changes = review.changes if review else []
+    assumed = [Change(change=f'They never told us this: "{a}". Leave it out, and the work chosen '
+                             "because of it", basis="person", big=True)
+               for a in (review.assumed if review else [])]
+    changes = [*assumed, *changes]
     if any(c.must for c in changes):
         better, new = log.answer(b, [*ask, _said(out), {"role": "user", "content": (
             "Another coach read the finished programme and would change this:\n"
@@ -457,8 +466,11 @@ def _week_text(week: Week, *, effort: bool = False) -> str:
 
 def _programme_text(plan: Plan, out: WrittenProgramme) -> str:
     """The finished programme, each different week once."""
+    said = {p.purpose: None for p in out.phases} | {
+        f"{e.exercise}: {e.why}": None for p in out.phases for w in p.workouts for e in w.exercises}
     lines = ["What the programme is built for: " + "; ".join(
-        f"{n.name} ({_target_text(n)}): {n.because}" for n in out.needs), "", "The programme:"]
+        f"{n.name} ({_target_text(n)}): {n.because}" for n in out.needs), "",
+        "What they will read: " + " ".join([out.idea, *said]), "", "The programme:"]
     before = None
     for w in plan.blocks[0].weeks:
         if w.index < 1:
@@ -527,6 +539,9 @@ def _review_system(b: _Brief) -> str:
         "one person; you read it before it goes to them. Picture this person at the end of it: "
         "did they get what they came for, and did they keep doing it? Say what you would change "
         "to make that likelier.\n"
+        "- Compare what the programme says about them with what they told us, word by word: "
+        "someone can have a baby, a pain or an age without the past or the condition that often "
+        "goes with it.\n"
         "- Check the needs first: are they the ones that really decide this goal, for this "
         "person, and are the amounts right? A missing need matters more than any exercise.\n"
         "- Then the work: does the most important need get the best of the time, does the work "
@@ -885,6 +900,9 @@ def _write_session(b: _Brief, session: Session, workout: WrittenWorkout, share: 
             presc = planner._prescribe(ex, dose, is_deload=is_deload, power=False)
             if is_deload:
                 presc.sets = min(presc.sets, d.sets)
+                # A lighter week is for recovering: nothing near the limit in it.
+                if presc.intensity_type == IntensityType.rir and presc.intensity_value is not None:
+                    presc.intensity_value = max(presc.intensity_value, LIGHTER_RESERVE)
             presc.rep_low, presc.rep_high = d.rep_low, d.rep_high or d.rep_low
             presc.work_seconds = d.seconds
             if e.lower_seconds and d.rep_low:

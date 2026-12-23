@@ -1,5 +1,5 @@
 /** A finger across the page goes to the tab beside it, as in the tab bar's order: the page
- *  follows the finger, and the next one slides in after it. */
+ *  gives with the finger, and let go, the next one slides in from that side. */
 import { useEffect, useRef } from 'react'
 import { nativePlatform } from '../native'
 import { EDGE, somethingOpen } from './back'
@@ -29,7 +29,7 @@ function dragsItself(target: EventTarget | null): boolean {
 
 /** The page just opened by a swipe comes in from the side the finger pulled it from. */
 export function slideIn(way: Way): void {
-  if (!reducedMotion()) pageShown()?.animate([{ translate: `${way * 60}% 0` }, { translate: '0 0' }], SLIDE)
+  if (!reducedMotion()) pageShown()?.animate([{ translate: `${way * 30}% 0` }, { translate: '0 0' }], SLIDE)
 }
 
 /** While `on`, `go(way)` runs after a swipe towards a tab that `has` one on that side. */
@@ -58,8 +58,8 @@ export function useSwipe(on: boolean, has: (way: Way) => boolean, go: (way: Way)
         if (Math.abs(dx) < 1.5 * dy) { from = null; return }
         from.across = true
       }
-      // No tab on that side: the page gives a little and comes back.
-      const pull = now.current.has(dx < 0 ? 1 : -1) ? dx : dx / 5
+      // It gives a third of the way, so no empty screen opens beside it; barely, with no tab there.
+      const pull = dx / (now.current.has(dx < 0 ? 1 : -1) ? 3 : 10)
       if (!reducedMotion()) from.page.style.translate = `${pull}px 0`
     }
     /** Not a swipe after all: the page goes back to its place. */

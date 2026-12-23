@@ -195,9 +195,9 @@ test('a swipe across the page goes to the tab beside it, and only that', async (
   const right = () => finger(page, [60, 400], [300, 410])
 
   // Nothing before Today; then each tab in turn, and nothing after Settings.
-  // The page only gives a little, and the screen never gets wider than the phone.
+  // The page barely gives, and the screen never gets wider than the phone.
   await finger(page, [60, 400], [300, 410], async () => {
-    await expect(page.locator('.main > .screen')).toHaveAttribute('style', /translate: 48px/)
+    await expect(page.locator('.main > .screen')).toHaveAttribute('style', /translate: 24px/)
     expect(await page.evaluate(() => [window.innerWidth, document.documentElement.scrollWidth])).toEqual([390, 390])
   })
   await open('Today')

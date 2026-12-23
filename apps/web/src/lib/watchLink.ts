@@ -3,6 +3,7 @@ import { t } from '@lingui/core/macro'
 import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core'
 import { formatNumber } from '../i18n'
 import type { ExerciseHowTo, Prescription, SkipReason } from '../types'
+import { featureOn } from './features'
 import { fmtWork, isTimed } from './plan'
 import { SKIP_REASONS, skipReasonLabel } from './skips'
 import { loopLength, poseAt, solve, type Joint, type Movement, type Part } from '../figure/skeleton'
@@ -44,8 +45,11 @@ interface WatchLinkPlugin {
 }
 const WatchLink = registerPlugin<WatchLinkPlugin>('WatchLink')
 /** The link to use: a stand-in set on the page (`window.alpeakWatchLink`, for tests: the
- *  browser tests and the watch simulator use one), or the app's native plugin, or none. */
+ *  browser tests and the watch simulator use one), or the app's native plugin, or none. None
+ *  either while the feature is off for this person. */
+export const WATCH_FEATURE = 'garmin_watch'
 function watchLink(): WatchLinkPlugin | null {
+  if (!featureOn(WATCH_FEATURE)) return null
   const standIn = (globalThis as { alpeakWatchLink?: WatchLinkPlugin }).alpeakWatchLink
   return standIn ?? (Capacitor.isPluginAvailable('WatchLink') ? WatchLink : null)
 }

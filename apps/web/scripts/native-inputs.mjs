@@ -12,6 +12,11 @@
 // name + version of every installed package with native code (Capacitor's platforms and
 // plugins). Files Capacitor or the build tools generate are left out, so a fresh checkout,
 // the release's source download and a developer's synced tree give the same answer.
+//
+// A hosted build may add a native plugin of its own, installed as a dev dependency
+// (Capacitor takes plugins from there too): it isn't counted, because the web code must
+// only use it where the app has it (Capacitor.isPluginAvailable), as with WatchLink
+// (src/lib/watchLink.ts). The same bundle then runs in apps with and without it.
 import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'

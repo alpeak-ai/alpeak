@@ -3672,6 +3672,14 @@ msgid "In the phone app, the rest between two sets counts down on the lock scree
 msgstr "Nell’app sul telefono il recupero tra due serie scorre anche a schermo bloccato, con la serie successiva subito sotto."
 
 #: app/features.py
+msgid "Garmin watch app"
+msgstr "App per orologi Garmin"
+
+#: app/features.py
+msgid "With the Alpeak app on their Garmin watch, they do the whole workout from the watch, with or without the phone nearby."
+msgstr "Con l’app Alpeak sull’orologio Garmin, tutto l’allenamento si fa dall’orologio, con o senza telefono vicino."
+
+#: app/features.py
 msgid "Walks on the plan"
 msgstr "Camminate nel programma"
 
@@ -4382,6 +4390,14 @@ msgid "Between sets, the rest counts down on your lock screen, with your next se
 msgstr "Tra una serie e l’altra il recupero scorre a schermo bloccato, con la serie successiva subito sotto."
 
 #: app/news.py
+msgid "Alpeak on your Garmin watch"
+msgstr "Alpeak sul tuo orologio Garmin"
+
+#: app/news.py
+msgid "Do your workouts from your watch, even without your phone. Get the Alpeak app for your watch in the Connect IQ Store."
+msgstr "Fai i tuoi allenamenti dall’orologio, anche senza telefono. Trovi l’app Alpeak per il tuo orologio nel Connect IQ Store."
+
+#: app/news.py
 msgid "Alpeak has a new look"
 msgstr "Alpeak ha un nuovo look"
 
@@ -4436,6 +4452,10 @@ msgstr "Raggiunge i membri che ricevono le notifiche del loro coach."
 #: app/news.py
 msgid "Reaches members whose membership includes it."
 msgstr "Raggiunge i membri che l’hanno incluso nell’abbonamento."
+
+#: app/news.py
+msgid "Reaches members who connected Garmin and use the Android app. Send it once the watch app is in the Connect IQ Store."
+msgstr "Arriva ai membri che hanno collegato Garmin e usano l’app Android. Da inviare quando l’app per orologio è nel Connect IQ Store."
 
 #: app/news.py
 msgid "Reaches members whose goal comes with walking, like health, fitness or losing weight. Programmes already running get their walks from the next week."

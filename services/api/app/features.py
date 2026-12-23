@@ -115,6 +115,13 @@ FEATURES: tuple[Feature, ...] = (
         works=Works(web=None, ios="2.8.0", android="2.8.0"),
     ),
     Feature(
+        "garmin_watch",
+        i18n.N_("Garmin watch app"),
+        i18n.N_("With the Alpeak app on their Garmin watch, they do the whole workout from the watch, with or without the phone nearby."),
+        default="admins",
+        works=Works(web=None, ios=None, android="next"),
+    ),
+    Feature(
         "walks",
         i18n.N_("Walks on the plan"),
         i18n.N_("Goals like health, fitness and losing weight get a few brisk walks a week on their plan, ticked off by hand or by the walk their phone recorded. The minutes grow with what they really did."),

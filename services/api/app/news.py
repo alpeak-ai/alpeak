@@ -95,6 +95,14 @@ def _can_connect(provider_id: str, user_id: str) -> bool:
     return p is not None and getattr(p, "available_to", lambda _u: True)(user_id)
 
 
+def _connected(provider_id: str, user_id: str) -> bool:
+    """They connected this account."""
+    from app.container import get_container
+    from app.integrations.registry import integrations_of
+
+    return any(p.name == provider_id for p in integrations_of(get_container()).sources(user_id))
+
+
 def _walks_on_their_plan(repo: Repository, user_id: str) -> bool:
     """Their programme has walks, or gets them from its next week (app/coach/walks.py)."""
     from app import entitlements
@@ -195,6 +203,15 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
         i18n.N_("Between sets, the rest counts down on your lock screen, with your next set right under it."),
         i18n.N_("Got it"),
         switch="lock_screen_rest",
+    ),
+    Announcement(
+        "garmin_watch",
+        i18n.N_("Alpeak on your Garmin watch"),
+        i18n.N_("Do your workouts from your watch, even without your phone. Get the Alpeak app for your watch in the Connect IQ Store."),
+        i18n.N_("Got it"),
+        switch="garmin_watch",
+        applies=lambda repo, user_id: _connected("garmin", user_id),
+        note=i18n.N_("Reaches members who connected Garmin and use the Android app. Send it once the watch app is in the Connect IQ Store."),
     ),
     Announcement(
         "new_look",

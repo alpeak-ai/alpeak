@@ -39,7 +39,12 @@ def test_every_goal_kind_reads_back_from_its_own_text(kind):
     ("lose 5 kg for my wedding", GoalKind.fat_loss),
     ("lose fat and get strong", GoalKind.strength),
     ("get fitter", GoalKind.fitness),
-    ("look good on the beach", GoalKind.muscle),
+    ("lose fat and keep my muscle", GoalKind.fat_loss),
+    ("get bigger arms", GoalKind.muscle),
+    # Words that name no kind are all-round fitness, never muscle.
+    ("run my first 5K", GoalKind.fitness),
+    ("lower my blood pressure", GoalKind.fitness),
+    ("une semaine de randonnée", GoalKind.fitness),
 ])
 def test_goal_words_pick_the_kind(text, kind):
     assert rest.goal_kind(text) == kind
@@ -143,3 +148,75 @@ def test_the_models_goal_stands_when_the_words_agree():
     user = repo.get_user_model(SINGLE_USER_ID)
     apply_updates(user, IntakeUpdates(goals=["lose weight"]), "I need to lose weight, I'm 135 kg")
     assert user.goals == ["lose weight"]
+
+
+def _typed(goal: str, kind: str | None, said: str):
+    repo = InMemoryRepository()
+    user = repo.get_user_model(SINGLE_USER_ID)
+    turn = IntakeTurn.model_validate({"updates": {"goals": [goal], "goal_kind": kind}})
+    apply_updates(user, turn.updates, said)
+    return repo, user
+
+
+@pytest.mark.parametrize("goal,kind,said", [
+    ("be ready for a week of hiking", GoalKind.fitness, "I want to be ready for a week of hiking"),
+    ("less stress, more energy", GoalKind.health, "I'm stressed and want more energy"),
+    ("ne plus être essoufflé", GoalKind.fitness, "J'en ai marre d'être essoufflé"),
+    # A word that belongs to another goal ("lose") no longer decides.
+    ("not be out of breath", GoalKind.fitness, "I lose my breath on the stairs"),
+    ("look good on the beach", GoalKind.muscle, "I want to look good on the beach"),
+])
+def test_a_goal_in_their_own_words_is_planned_as_the_kind_the_coach_read(goal, kind, said):
+    _, user = _typed(goal, kind.value, said)
+    assert user.goals == [goal], "shown in their own words"
+    assert rest.goal_kind(user.training_goal()) == kind
+
+
+def test_a_kind_the_model_made_up_is_ignored():
+    _, user = _typed("run a marathon", "marathon", "I want to run a marathon")
+    assert user.goal_kind is None
+    assert rest.goal_kind(user.training_goal()) == GoalKind.fitness
+
+
+def test_a_return_after_birth_keeps_its_caution_whatever_the_model_read():
+    _, user = _typed("get back in shape", "fitness", "I want to get back in shape after my baby")
+    assert rest.goal_kind(user.training_goal()) == GoalKind.after_birth
+    assert user.life_stage == LifeStage.after_birth
+    _, user = _typed("me remettre en forme", "after_birth", "J'ai accouché il y a six mois")
+    assert user.life_stage == LifeStage.after_birth
+
+
+def test_the_kind_stays_with_the_main_goal():
+    _, user = _typed("run a 10K", "fitness", "I want to run a 10K")
+    more = IntakeTurn.model_validate({"updates": {"goals": ["bigger arms"], "goal_kind": "muscle"}})
+    apply_updates(user, more.updates, "and bigger arms")
+    assert user.goals == ["run a 10K", "bigger arms"]
+    assert user.goal_kind == GoalKind.fitness
+
+
+def test_tapping_a_goal_replaces_the_typed_one():
+    repo, user = _typed("run a 10K", "fitness", "I want to run a 10K")
+    onboarding.apply_answer(repo, user, "goal", ["build_muscle"])
+    assert rest.goal_kind(user.training_goal()) == GoalKind.muscle
+
+
+@pytest.mark.parametrize("goal,kind", [
+    ("run my first 5K", GoalKind.fitness), ("fix my back pain", GoalKind.health),
+    ("rentrer dans ma robe", GoalKind.fat_loss)])
+def test_the_plan_for_a_typed_goal_has_cardio_and_a_walking_target(goal, kind):
+    from app.coach import planner
+    from app.data.exercise_db import get_catalog
+    from app.models import ExperienceLevel
+
+    _, user = _typed(goal, kind.value, goal)
+    user.experience_level = ExperienceLevel.beginner
+    user.days_per_week, user.session_minutes = 3, 45
+    user.equipment = ["dumbbell", "body only"]
+    plan = planner.generate_plan(user, get_catalog())
+    assert plan.title.startswith(goal[0].upper() + goal[1:])
+    rules = {w.rule: w.text for b in plan.blocks for w in b.why}
+    assert rules["goal.bands.v1"] == goal_copy.goal_reason(GOAL_TEXT[kind])
+    assert (("goal.fat_loss_outside.v1" in rules) if kind == GoalKind.fat_loss
+            else planner.walking_target(plan) is not None)
+    cardio = {e.id for e in get_catalog().all() if e.category == "cardio"}
+    assert any(p.exercise_id in cardio for s in plan.all_sessions() for p in s.prescriptions)

@@ -383,11 +383,14 @@ def calendar_lines(repo: Repository, plan: Plan, first: date, last: date, today:
         days_of = [d for d in calendar_read.block_days(b) if d not in on_trip]
         if not days_of:
             continue
+        said = user.calendar_sports.get(b.start.isoformat()) if b.kind == "sport" else None
+        what = f"{b.kind} ({said})" if said else b.kind
         if b.all_day or len(days_of) > 1:
             when = _day(days_of[0]) + (f" to {_day(days_of[-1])}" if len(days_of) > 1 else "")
-            out.append(f"{b.kind}, all day, {when}")
+            hours = "no hour set" if b.kind == "sport" else "all day"
+            out.append(f"{what}, {hours}, {when}")
         else:
-            out.append(f"{b.kind}, {_day(days_of[0])} {b.start:%H:%M}-{b.end:%H:%M}")
+            out.append(f"{what}, {_day(days_of[0])} {b.start:%H:%M}-{b.end:%H:%M}")
     if not out:
         return []
     window = calendar_read.usual_window(repo, plan.user_id)
@@ -419,8 +422,8 @@ def _review(gateway, out: WriterOut, notes: list[DayNote], pool: dict[str, Sessi
         "their notes leave no time for; a workout moved when nothing was in the way; a busy "
         "block treated as a day off though it leaves their usual time free; workouts "
         "bunched on consecutive days when a better spread existed in the same week; a "
-        "workout skipped when a free day in its week was left; a sport day with a workout "
-        "on it; a summary that says something the days don't show. Small taste "
+        "workout skipped when a free day in its week was left; a workout "
+        "on a moderate or hard sport day when a free or easier day was left; a summary that says something the days don't show. Small taste "
         "differences are ok.")
     user = (
         f"Today: {today.isoformat()} ({today:%A}). Weeks: {first.isoformat()} to "
@@ -492,19 +495,21 @@ def _ask(gateway, plan: Plan, notes: list[DayNote], pool: dict[str, Session], fi
         "workouts on their programmed days when nothing gets in the way; when something "
         "does, you may shift the week's rhythm, keeping a rest day "
         "between workouts where possible and each workout in its own week. Skip a workout "
-        "only when no day of its week works. Never put two workouts on one day. Workouts on equipment or short days stay there: the app builds their "
+        "only when no day of its week works, and never for a sport: when every day left has "
+        "one, the workout goes on the easiest sport day. Never put two workouts on one day. Workouts on equipment or short days stay there: the app builds their "
         "version for that day.\n"
         "- The app checks your answer and saves nothing if: a workout listed is missing, or "
         "on a day they can't train, or before today, or outside the weeks; two workouts "
         "share a day; or two workouts that work the same muscles fall on consecutive days. "
         "Consecutive includes Sunday and the next Monday: the weeks run on, so look at the "
         "days around each week's edges too. Go through these before you answer.\n"
-        "- Their phone calendar, when given, is what it shows now for these weeks (no "
-        "names, only when and what kind). It's a fact about their days, not something they "
+        "- Their phone calendar, when given, is what it shows now for these weeks (only "
+        "when and what kind). It's a fact about their days, not something they "
         "said: what they told you wins for the days it names. A busy or travel block gets in "
         "the way only when it covers their usual training time that day, or leaves no real "
         "time to train when that time isn't known; a short one that leaves room elsewhere in "
-        "the day changes nothing. A sport block counts as training, moderate unless it runs long. Put the calendar's "
+        "the day changes nothing. A sport block counts as training, as hard as it says; when it doesn't say, moderate "
+        "unless it runs long. One with no hour set happens some time that day. Put the calendar's "
         "days in days like any other (label: a plain word such as 'Busy' or 'Travel', in "
         "their language) only when they change something; leave the rest out.\n"
         "- If they'll train away and never said what equipment they'll have, use "

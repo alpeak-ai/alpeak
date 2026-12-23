@@ -105,17 +105,29 @@ class PushDevice(Base):
     added_at: datetime = Field(default_factory=utcnow)
 
 
+#: What a calendar event means for training, and how hard a sport in it is.
+BlockKind = Literal["busy", "travel", "sport"]
+SportEffort = Literal["easy", "moderate", "hard"]
+
+
 class CalendarBlock(Base):
-    """One event from the phone's calendar as a plain block: local times and a kind
-    ("busy" | "travel" | "sport"), never its title (app/coach/calendar_read.py): anything
-    else sent is refused."""
+    """One event from the phone's calendar as a plain block: local times and a kind, never
+    its title (app/coach/calendar_read.py): anything else sent is refused."""
 
     model_config = ConfigDict(validate_assignment=True, extra="forbid")
 
     start: datetime
     end: datetime
-    kind: Literal["busy", "travel", "sport"] = "busy"
+    kind: BlockKind = "busy"
     all_day: bool = False
+
+
+class PhoneBlock(CalendarBlock):
+    """A block as the phone sends it: for a sport, also which one and how hard (stored on
+    `UserModel.calendar_sports`: the stored block takes no new field)."""
+
+    sport: str = Field(default="", max_length=30)
+    effort: SportEffort | None = None
 
 
 class PendingPush(Base):
@@ -221,6 +233,8 @@ class UserModel(Base):
     # Their phone calendar as plain blocks, the next three weeks (app/coach/calendar_read.py);
     # empty when they haven't turned it on or stopped it.
     calendar_blocks: list[CalendarBlock] = Field(default_factory=list)
+    # The sport in a "sport" block, by the block's start: "hard run".
+    calendar_sports: dict[str, str] = Field(default_factory=dict)
     # Calendar clashes the coach already acted on ("busy:2026-12-19"): never twice.
     calendar_handled: list[str] = Field(default_factory=list)
     # The first-open welcome (DESIGN.md §7): what the athlete picked ("connect" | "skip");

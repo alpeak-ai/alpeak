@@ -48,7 +48,7 @@ import type {
 } from './types'
 
 import type { HealthUpload } from './lib/healthUpload'
-import type { CalendarBlock } from './lib/calendarBlocks'
+import type { CalendarBlock, EventReading } from './lib/calendarBlocks'
 import { accessToken, signedOut, signInEnabled } from './auth'
 import { API_URL } from './apiUrl'
 import { retryingFetch } from './lib/updating'
@@ -1371,6 +1371,16 @@ export interface CalendarReacted {
   plan_id: string | null
   undo_version: number | null
   trips: { start: string; end: string }[]
+}
+
+/** POST /me/calendar/read — what each event is, read by the coach's model from its name
+ *  (not kept there); null for one it couldn't read. */
+export async function readCalendarEvents(
+  events: { title: string; calendar: string; all_day: boolean; minutes: number }[],
+): Promise<(EventReading | null)[]> {
+  return (await json<{ readings: (EventReading | null)[] }>(await apiFetch(`${API_URL}/me/calendar/read`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ events }),
+  }))).readings
 }
 
 /** PUT /me/calendar/blocks — the phone's calendar as plain blocks (no titles). */

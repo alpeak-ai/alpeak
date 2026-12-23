@@ -933,6 +933,11 @@ msgstr "En avance"
 msgid "All answered. Check it and build your plan."
 msgstr "C’est tout bon. Vérifie, puis crée ton entraînement."
 
+#: src/components/CalendarAsk.tsx
+msgctxt "calendar event"
+msgid "all day"
+msgstr "toute la journée"
+
 #: src/components/SetupFlow.tsx
 msgid "All good"
 msgstr "Tout va bien"
@@ -1110,6 +1115,11 @@ msgstr "Évite {0}"
 #: src/components/EventCards.tsx
 msgid "Away"
 msgstr "En déplacement"
+
+#: src/components/CalendarAsk.tsx
+msgctxt "calendar event"
+msgid "Away"
+msgstr "En voyage"
 
 #: src/components/Plan.tsx
 #: src/components/Today.tsx
@@ -1331,6 +1341,11 @@ msgid "burpees"
 msgstr "burpees"
 
 #: src/components/EventCards.tsx
+msgid "Busy"
+msgstr "Occupé"
+
+#: src/components/CalendarAsk.tsx
+msgctxt "calendar event"
 msgid "Busy"
 msgstr "Occupé"
 
@@ -2022,6 +2037,11 @@ msgstr "Reprise en douceur"
 msgid "easy"
 msgstr "facile"
 
+#: src/components/CalendarAsk.tsx
+msgctxt "sport effort"
+msgid "easy"
+msgstr "facile"
+
 #: src/components/SessionSheets.tsx
 msgid "Easy {r} between efforts, keep moving"
 msgstr "Facile {r} entre les efforts, continue à bouger"
@@ -2576,6 +2596,11 @@ msgstr "ischio-jambiers"
 msgid "hard"
 msgstr "difficile"
 
+#: src/components/CalendarAsk.tsx
+msgctxt "sport effort"
+msgid "hard"
+msgstr "intense"
+
 #: src/components/ProfileCards.tsx
 msgid "Have"
 msgstr "J’ai"
@@ -2954,12 +2979,17 @@ msgid "If you know it"
 msgstr "Si tu le sais"
 
 #: src/components/Consent.tsx
-msgid "If you let the phone app read your calendar, it looks at the next three weeks on your phone and sends only when you're busy, travelling or doing sport, never the names, places, notes or guests of your events. Your coach moves workouts around them. Only the next three weeks are kept. Turn calendar access off in your phone's settings and what was sent is deleted the next time you open the app."
-msgstr "Si tu autorises l’application à lire ton agenda, elle regarde les trois prochaines semaines sur ton téléphone et n’envoie que tes créneaux pris, tes voyages et ton sport, jamais le nom, le lieu, les notes ou les invités de tes événements. Ton coach déplace tes séances en conséquence. Seules les trois prochaines semaines sont gardées. Si tu coupes l’accès à l’agenda dans les réglages du téléphone, ce qui a été envoyé est supprimé la prochaine fois que tu ouvres l’application."
+msgid "If you let the phone app read your calendar, it looks at the next three weeks on your phone and sends when you're busy, travelling or doing sport. If you agree, it also sends the names of your events and calendars once, so an AI can tell a trip from a meeting. We don't keep those names. Places, notes and guests never leave your phone. Your coach moves workouts around your events. Only the next three weeks are kept. Turn calendar access off in your phone's settings and what was sent is deleted the next time you open the app."
+msgstr "Si tu autorises l’application à lire ton agenda, elle regarde les trois prochaines semaines sur ton téléphone et envoie les moments où tu es occupé, en voyage ou au sport. Si tu es d’accord, elle envoie aussi une seule fois le nom de tes événements et de tes agendas, pour qu’une IA fasse la différence entre un voyage et une réunion. Nous ne gardons pas ces noms. Les lieux, les notes et les invités ne quittent jamais ton téléphone. Ton coach déplace tes séances en conséquence. Seules les trois prochaines semaines sont gardées. Si tu coupes l’accès à l’agenda dans les réglages du téléphone, ce qui a été envoyé est supprimé la prochaine fois que tu ouvres l’application."
 
 #: src/components/You.tsx
 msgid "If you stop the app using your data, it stops syncing, coaching and using AI with it. Your data stays, so you can still download it, or pick up where you left off by agreeing again next time you open the app."
 msgstr "Si tu empêches l’application d’utiliser tes données, elle arrête la synchronisation, le coaching et l’usage de l’IA avec elles. Tes données restent : tu peux toujours les télécharger, ou reprendre là où tu en étais en acceptant de nouveau à la prochaine ouverture."
+
+#: src/components/CalendarAsk.tsx
+msgctxt "calendar event"
+msgid "Ignore"
+msgstr "À ignorer"
 
 #: src/components/Admin.tsx
 msgid "In Garmin's developer portal, use this as the app's redirect address:"
@@ -3048,6 +3078,10 @@ msgstr "application iPhone"
 #: src/components/SyncBar.tsx
 msgid "Issues"
 msgstr "Problèmes"
+
+#: src/components/CalendarAsk.tsx
+msgid "It already sees when you're busy. With the names, it can plan around your trips and other sports. AI reads each name once, and we don't keep it."
+msgstr "Il voit déjà quand tu es occupé. Avec les noms, il peut aussi tenir compte de tes voyages et de tes autres sports. L’IA lit chaque nom une seule fois, et nous ne le gardons pas."
 
 #: src/components/SwapSheet.tsx
 #: src/lib/skips.ts
@@ -3235,9 +3269,17 @@ msgstr "Faire entrer tout le monde"
 msgid "Let in"
 msgstr "Faire entrer"
 
+#: src/components/CalendarAsk.tsx
+msgid "Let my coach read event names"
+msgstr "Laisser mon coach lire le nom des événements"
+
 #: src/components/SwapSheet.tsx
 msgid "Let the coach pick"
 msgstr "Laisse le coach choisir"
+
+#: src/components/CalendarAsk.tsx
+msgid "Let your coach read your calendar event names too?"
+msgstr "Laisser ton coach lire aussi le nom des événements de ton agenda ?"
 
 #: src/components/Today.tsx
 msgid "Let's set up your training"
@@ -3528,6 +3570,11 @@ msgid "Missed"
 msgstr "Manquée"
 
 #: src/components/EventCards.tsx
+msgid "moderate"
+msgstr "modéré"
+
+#: src/components/CalendarAsk.tsx
+msgctxt "sport effort"
 msgid "moderate"
 msgstr "modéré"
 
@@ -4164,6 +4211,10 @@ msgstr "Seules les personnes que tu fais entrer peuvent s’inscrire"
 #: src/components/Consent.tsx
 msgid "Only what it needs to coach you: your goals, profile and training plan, the workouts you log or import, health data from apps you connect (like heart rate and sleep), readiness check-ins, your chat with the coach, and the email you sign in with. If you pay, also which membership you have, never your card details. If you tell us what you think of Alpeak, we keep your answer with your account."
 msgstr "Seulement ce dont il a besoin pour te coacher : tes objectifs, ton profil et ton programme d’entraînement, les séances que tu enregistres ou importes, les données de santé des applications que tu connectes (comme la fréquence cardiaque et le sommeil), tes points de forme, ton chat avec le coach et l’e-mail avec lequel tu te connectes. Si tu paies, aussi la formule que tu as, jamais les données de ta carte. Si tu nous dis ce que tu penses d’Alpeak, on garde ta réponse avec ton compte."
+
+#: src/components/CalendarAsk.tsx
+msgid "Only you see this list. It comes from your phone's calendar. Change anything that's wrong."
+msgstr "Cette liste vient de l’agenda de ton téléphone et ne s’affiche que pour toi. Corrige ce qui ne va pas."
 
 #: src/components/LiveWorkout.tsx
 msgid "Open Alpeak on your watch to do your sets from there."
@@ -5114,6 +5165,10 @@ msgstr "Épaule"
 msgid "shoulders"
 msgstr "épaules"
 
+#: src/components/CalendarAsk.tsx
+msgid "Show all"
+msgstr "Tout afficher"
+
 #. placeholder {0}: emails.length
 #. placeholder {0}: items.length
 #. placeholder {0}: problems.length
@@ -5314,6 +5369,11 @@ msgid "Spending"
 msgstr "Dépenses"
 
 #: src/components/EventCards.tsx
+msgid "Sport"
+msgstr "Sport"
+
+#: src/components/CalendarAsk.tsx
+msgctxt "calendar event"
 msgid "Sport"
 msgstr "Sport"
 
@@ -6440,6 +6500,10 @@ msgstr "Ce que tu attends de l’entraînement"
 msgid "What you'll have there"
 msgstr "Ce que tu auras sur place"
 
+#: src/components/CalendarAsk.tsx
+msgid "What your coach plans around"
+msgstr "Ce dont ton coach tient compte"
+
 #: src/components/WhatsNew.tsx
 #: src/components/You.tsx
 msgid "What's new"
@@ -6851,8 +6915,12 @@ msgid "Your coach is ready for you."
 msgstr "Ton coach t’attend."
 
 #: src/components/CalendarAsk.tsx
-msgid "Your coach will move workouts around busy evenings and trips. The app only sees when you're busy, never what your events are."
-msgstr "Ton coach déplacera tes séances selon tes soirées chargées et tes voyages. L’application voit seulement quand ton agenda est occupé, jamais le détail de tes événements."
+msgid "Your coach only sees when you're busy, not your trips or other sports. It ignores all-day events unless you change them below."
+msgstr "Ton coach voit seulement quand tu es occupé, pas tes voyages ni tes autres sports. Il ignore les événements sur toute la journée, sauf si tu les modifies ci-dessous."
+
+#: src/components/CalendarAsk.tsx
+msgid "Your coach will move workouts around busy evenings, trips and your other sports. AI reads each event's name once, and we don't keep it."
+msgstr "Ton coach déplacera tes séances selon tes soirées chargées, tes voyages et tes autres sports. L’IA lit le nom de chaque événement une seule fois, et nous ne le gardons pas."
 
 #: src/components/Consent.tsx
 msgid "Your coach works from your workouts, health data like heart rate and sleep, and what you tell it. That's sensitive, so we ask first."

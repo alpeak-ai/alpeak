@@ -1,9 +1,12 @@
 """The coach works around the athlete's own calendar (behind the `calendar_feed` switch).
 
 The phone app reads its calendar (Google, iCloud, Outlook... whatever the phone holds) and
-turns each event into a plain block before anything leaves the phone: when it starts and
-ends, and what kind it is (`busy`, `travel` or `sport`). Titles, places, notes and guests
-stay on the phone: a title can say a lot about someone's health or life.
+sends each event as a plain block: when it starts and ends, what kind it is (`busy`,
+`travel` or `sport`) and, for a sport, which one and how hard. The model reads the kind
+from the event's name, once (app/coach/calendar_events.py), and the name is not kept: a
+title can say a lot about someone's health or life. Places, notes and guests never leave
+the phone, nor do names when the athlete said no to that: their events count by their
+hours alone.
 
 The server keeps the blocks of the next three weeks, replaced on each refresh and dropped
 when the athlete stops it. From them:
@@ -26,11 +29,11 @@ from __future__ import annotations
 
 import logging
 from datetime import date, datetime, time, timedelta
-from typing import Literal
 
 from pydantic import Field
 
 from app.coach import (
+    calendar_events,
     calendar_feed,
     check_ins,
     training_time,
@@ -41,6 +44,7 @@ from app.data.exercise_db import ExerciseCatalog
 from app.data.repository import Repository
 from app.models import CalendarBlock, UserModel
 from app.models.common import Base
+from app.models.user import PhoneBlock
 
 logger = logging.getLogger(__name__)
 
@@ -50,8 +54,6 @@ MAX_BLOCKS = 300
 #: Without a known usual time: a day this busy (between 6:00 and 22:00) has no room left.
 FULL_DAY_MINUTES = 9 * 60
 _DAY_START, _DAY_END = 6 * 60, 22 * 60
-
-Kind = Literal["busy", "travel", "sport"]
 
 
 class Trip(Base):
@@ -134,7 +136,8 @@ def trips(blocks: list[CalendarBlock]) -> list[Trip]:
 # ------------------------------------------------------------------ acting on them
 
 
-def what_matters(blocks: list[CalendarBlock], window: object, today: date) -> list[str]:
+def what_matters(blocks: list[CalendarBlock], window: object, today: date,
+                 sports: dict[str, str] | None = None) -> list[str]:
     """The calendar as far as training goes, from today on: the days it can change
     something on (a busy block over their usual time, or a full day when that time isn't
     known; a travel day outside a trip; a sport block with its hours). Trips are left out
@@ -151,7 +154,9 @@ def what_matters(blocks: list[CalendarBlock], window: object, today: date) -> li
             keys.add(f"travel:{day.isoformat()}")
         for b in todays:
             if b.kind == "sport":
-                keys.add(f"sport:{day.isoformat()}:{b.start:%H%M}-{b.end:%H%M}")
+                what = (sports or {}).get(b.start.isoformat())
+                keys.add(f"sport:{day.isoformat()}:{b.start:%H%M}-{b.end:%H%M}"
+                         + (f":{what}" if what else ""))
         usual = training_time.start_on(window, day)
         busy = [b for b in todays if b.kind == "busy"]
         if usual is not None:
@@ -163,7 +168,7 @@ def what_matters(blocks: list[CalendarBlock], window: object, today: date) -> li
     return sorted(keys)
 
 
-def react(repo: Repository, catalog: ExerciseCatalog, user: UserModel, blocks: list[CalendarBlock],
+def react(repo: Repository, catalog: ExerciseCatalog, user: UserModel, blocks: list[PhoneBlock],
           today: date, container=None) -> Reacted:
     """Save the blocks, then work around them.
 
@@ -171,7 +176,13 @@ def react(repo: Repository, catalog: ExerciseCatalog, user: UserModel, blocks: l
     calendar says for training changed since last time, the weeks are written again in the
     background around all of it at once, with a review pass (app/coach/week_jobs.py); the
     answer says so. Without it the blocks are only kept."""
-    user.calendar_blocks = keep(blocks, today)
+    user.calendar_blocks = keep([CalendarBlock(start=b.start, end=b.end, kind=b.kind, all_day=b.all_day)
+                                 for b in blocks], today)
+    kept = {b.start.isoformat() for b in user.calendar_blocks}
+    user.calendar_sports = {
+        at: said for b in blocks if b.kind == "sport"
+        and (at := b.start.replace(tzinfo=None).isoformat()) in kept
+        and (said := " ".join(x for x in (b.effort, calendar_events.plain(b.sport)) if x))}
     out = Reacted(trips=trips(user.calendar_blocks))
     plans = repo.list_plans(user.user_id)
     plan = plans[-1] if plans else None
@@ -180,7 +191,7 @@ def react(repo: Repository, catalog: ExerciseCatalog, user: UserModel, blocks: l
         return out
     window = usual_window(repo, user.user_id)
     if container is not None and week_writer.available(repo, container.gateway, user.user_id):
-        now = what_matters(user.calendar_blocks, window, today)
+        now = what_matters(user.calendar_blocks, window, today, user.calendar_sports)
         before = sorted(k for k in user.calendar_handled if _key_day(k) >= today)
         user.calendar_handled = now
         repo.save_user_model(user)

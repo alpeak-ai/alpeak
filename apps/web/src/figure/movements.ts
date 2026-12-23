@@ -997,8 +997,8 @@ export const MOVEMENTS: Record<string, Movement> = {
     planted: ['handN'],
     move: [1.8, 1.8], hold: [0.6, 1.4],
     frames: [
-      P({ hip: [112, 104], torso: 236, legs: R(160, 172), foot: 120, arms: R(46, 176, 1) }),
-      P({ hip: [118, 98], torso: 232, legs: R(161, G), foot: 98, arms: R(46, 176, 1) }),
+      P({ hip: [140, 104], torso: 128, legs: R(100, 172), foot: 120, arms: R(236, 176, 1) }),
+      P({ hip: [140, 98], torso: 129, legs: R(99, G), foot: 90, arms: R(236, 176, 1) }),
     ],
   },
   wall_calf_stretch: {

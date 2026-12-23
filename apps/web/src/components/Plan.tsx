@@ -9,7 +9,7 @@ import { planOver, planProgress, toTheTop } from '../lib/climb'
 import { useFeatureState } from '../lib/features'
 import { useStore } from '../store'
 import type { Activity, AdaptPreview, PlannedEvent, Session } from '../types'
-import { addDays, afterWorkout, allSessions, allWeeks, currentWeek, findSession, focusLabel, fmtDay, isMobility, isOpen, isoDay, planWeeks, weekLabel, weekMonday, weekStart } from '../lib/plan'
+import { addDays, afterWorkout, allSessions, allWeeks, currentWeek, findSession, focusLabel, fmtDay, isMobility, isOpen, isWalk, isoDay, planWeeks, weekLabel, walkMinutes, weekMonday, weekStart } from '../lib/plan'
 import { EventRow, EventSheet, eventName, isDayRecord, eventWhen, takeAwayRequest } from './EventCards'
 import type { AwayRequest } from './EventCards'
 import { errMsg } from '../lib/sessionOps'
@@ -22,6 +22,7 @@ import { Icon } from './ui/Icon'
 import { WhySheet } from './WhySheet'
 import { KeepSheet, LifeCard, useLifeActions } from './LifeCard'
 import { NoveltyCard } from './NoveltyCard'
+import { WalkSheet, WalkWeek } from './Walks'
 import { ActivityRow, ActivitySheet, countedFrom, usePlanActivities, viaLine } from './Activities'
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
@@ -67,7 +68,7 @@ export function Plan() {
     window.history.replaceState(null, '', window.location.pathname)
     const s = findSession(plan, linked)
     if (!s) return
-    const w = allWeeks(plan).find((x) => [...x.week.sessions, ...(x.week.mobility ?? [])].some((y) => y.id === s.id))
+    const w = allWeeks(plan).find((x) => [...x.week.sessions, ...(x.week.mobility ?? []), ...(x.week.walks ?? [])].some((y) => y.id === s.id))
     if (w) setOpen((o) => new Set(o).add(w.ordinal))
     setDetailFor(s)
   }, [linked, plan])
@@ -134,7 +135,7 @@ export function Plan() {
   // Imported workouts: one the plan counted shows on its workout's row, the rest on
   // their own day.
   const counted = countedFrom(activities)
-  const outside = activities.filter((a) => !a.session_id || !sessions.some((s) => s.id === a.session_id))
+  const outside = activities.filter((a) => !a.session_id || !findSession(plan, a.session_id))
   const activitiesIn = (sessions: Session[]) => {
     if (!sessions.length) return []
     const first = sessions[0].date
@@ -251,8 +252,9 @@ export function Plan() {
             </button>
             {isOpenW && (
               <div className="sessions">
+                {monday && <WalkWeek plan={plan} week={week} activities={activities} monday={monday} />}
                 {[
-                  ...[...week.sessions, ...(week.mobility ?? [])].map((s) => ({ date: s.date, s, e: null as PlannedEvent | null, a: null as Activity | null })),
+                  ...[...week.sessions, ...(week.mobility ?? []), ...(week.walks ?? [])].map((s) => ({ date: s.date, s, e: null as PlannedEvent | null, a: null as Activity | null })),
                   ...eventsIn(week.sessions).map((e) => ({ date: e.date, s: null as Session | null, e, a: null as Activity | null })),
                   ...activitiesIn(week.sessions).map((a) => ({ date: a.day, s: null as Session | null, e: null as PlannedEvent | null, a })),
                 ].sort((x, y) => x.date.localeCompare(y.date) || (x.e ? -1 : y.e ? 1 : x.a ? 1 : y.a ? -1 : 0)).map(({ s, e, a }) => a ? (
@@ -270,7 +272,7 @@ export function Plan() {
                     events={plan.events ?? []}
                     today={today}
                     expanded={expanded === s.id}
-                    onToggle={() => setExpanded((x) => (x === s.id ? null : s.id))}
+                    onToggle={() => (isWalk(s) ? setDetailFor(s) : setExpanded((x) => (x === s.id ? null : s.id)))}
                     onLog={() => setLogFor(s)}
                     onStart={() => setLive({ session: s, shown: true })}
                     onMenu={() => setMenuFor(s)}
@@ -379,7 +381,8 @@ export function Plan() {
           onDetails={() => { const s = menuFor; setMenuFor(null); setDetailFor(s) }}
         />
       )}
-      {detailFor && (
+      {detailFor && isWalk(detailFor) && <WalkSheet session={findSession(plan, detailFor.id) ?? detailFor} from={countedFrom(activities).get(detailFor.id)} onClose={() => setDetailFor(null)} />}
+      {detailFor && !isWalk(detailFor) && (
         <WorkoutSheet
           session={detailFor}
           onClose={() => setDetailFor(null)}
@@ -406,8 +409,9 @@ function lifeReason(s: Session, events: PlannedEvent[]): string | null {
 function SessionRow({ s, from, events = [], today, expanded, onToggle, onLog, onStart, onMenu, onOpen }: {
   s: Session; from?: Activity; events?: PlannedEvent[]; today: string; expanded: boolean; onToggle: () => void; onLog: () => void; onStart: () => void; onMenu: () => void; onOpen: () => void
 }) {
-  const stretch = isMobility(s)
-  // A stretching workout left undone is no miss: it just passes.
+  const walk = isWalk(s)
+  const stretch = isMobility(s) || walk
+  // A stretching workout or a walk left undone is no miss: it just passes.
   const missed = s.date < today && isOpen(s) && !stretch
   const state = s.status === 'done' ? 'done' : s.status === 'skipped' ? 'skipped' : missed ? 'missed' : s.date === today ? 'today' : 'planned'
   // Today's workout, not done yet: started from here, as on Today (one Start, log after the fact under it).
@@ -418,7 +422,7 @@ function SessionRow({ s, from, events = [], today, expanded, onToggle, onLog, on
   const ref = useRevealOnOpen<HTMLDivElement>(expanded)
   // A workout ahead that a change touched says so on its row (what changed: in its sheet).
   const tag = state === 'planned' || state === 'today' ? lifeReason(s, events) : null
-  if (s.status === 'skipped' && s.date >= today) {
+  if (s.status === 'skipped' && s.date >= today && !walk) {
     // Ahead and skipped: a rest day. What they won't do isn't shown; the menu brings it back.
     return (
       <div className="srow rest">
@@ -434,7 +438,7 @@ function SessionRow({ s, from, events = [], today, expanded, onToggle, onLog, on
   }
   return (
     <div ref={ref} className={`srow ${state}${stretch ? ' stretch' : ''}${expanded ? ' open' : ''}`} data-changed={s.change ? 'true' : undefined}>
-      <button className="srow-main" onClick={onToggle} aria-expanded={expanded}>
+      <button className="srow-main" onClick={onToggle} aria-expanded={walk ? undefined : expanded}>
         <span className="srow-date">
           <span className="dow">{fmtDay(s.date, { weekday: 'short' })}</span>
           <span className="dnum num">{fmtDay(s.date, { day: 'numeric' })}</span>
@@ -443,6 +447,8 @@ function SessionRow({ s, from, events = [], today, expanded, onToggle, onLog, on
           <span className="srow-title">{focusLabel(s.focus)}{s.ad_hoc && <span className="pill"><Trans>Before week 1</Trans></span>}{tag && <span className="pill changed" data-testid="changed-pill">{tag}</span>}</span>
           <span className="srow-sub">{from
             ? viaLine(from)
+            : walk
+              ? t`${walkMinutes(s)} min`
             : stretch
               ? <>{plural(main.length, { one: '# stretch', other: '# stretches' })}{s.estimated_minutes ? ` · ${t`~${s.estimated_minutes} min`}` : ''}</>
               : <>{plural(main.length, { one: '# exercise', other: '# exercises' })} · {plural(setCount, { one: '# set', other: '# sets' })}</>}</span>

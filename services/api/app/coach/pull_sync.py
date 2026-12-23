@@ -18,6 +18,8 @@ from dataclasses import dataclass
 from datetime import date as date_
 from typing import TYPE_CHECKING
 
+from app.coach import walks
+from app.coach.athlete_state import is_walking
 from app.models import (
     ActivityKind,
     ActivitySummary,
@@ -183,7 +185,7 @@ def _hand_over(plan: Plan, activities: list[ActivitySummary], same_as: dict[str,
     claim, so it isn't folded into another session as a second workout."""
     by_id = {a.external_id: a for a in activities}
     handed = 0
-    for s in plan.all_sessions():
+    for s in [*plan.all_sessions(), *plan.walk_sessions()]:
         winner = by_id.get(same_as.get(s.activity_id or "", ""))
         if winner is None:
             continue
@@ -215,6 +217,8 @@ def apply_activities(
     report.repaired = _undo_duplicate_matches(plan, activities)
     changed = report.repaired > 0
     if same_as and _hand_over(plan, activities, same_as):
+        changed = True
+    if walks.fold(plan, activities):
         changed = True
     claimed = {s.activity_id for s in plan.all_sessions() if s.activity_id}
     for act in activities:
@@ -275,7 +279,8 @@ def fold_arrived(c: Container, user_id: str, activities: list[ActivitySummary]) 
         return 0
     unique, same_as = unique_activities(activities, c.repo, user_id)
     matched = 0
-    plans = c.repo.list_plans(user_id) if any(a.kind == ActivityKind.strength for a in unique) else []
+    plans = c.repo.list_plans(user_id) if any(
+        a.kind == ActivityKind.strength or is_walking(a.sport, a.name) for a in unique) else []
     for plan in plans:
         report = MatchReport()
 

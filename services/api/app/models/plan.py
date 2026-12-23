@@ -554,6 +554,12 @@ class Week(Base):
     # apart from the workouts, so they never count as training days, weekly sets or
     # adherence, and moving one moves nothing else.
     mobility: list[Session] = Field(default_factory=list)
+    # Brisk walks between the workouts (app/coach/walks.py, cardio.walks.v1), kept apart the
+    # same way, and the minutes of walking this week aims for (None: no walks in this plan).
+    walks: list[Session] = Field(default_factory=list)
+    walk_minutes: int | None = None
+    # The athlete asked for these minutes: last week's walking doesn't change them.
+    walk_minutes_asked: bool = False
 
 
 class NoveltyStatus(str, Enum):
@@ -802,9 +808,13 @@ class Plan(Base):
     def mobility_sessions(self) -> list[Session]:
         return [s for b in self.blocks for w in b.weeks for s in w.mobility]
 
+    def walk_sessions(self) -> list[Session]:
+        return [s for b in self.blocks for w in b.weeks for s in w.walks]
+
     def find_session(self, session_id: str) -> Session | None:
-        """A workout or a mobility session, by id."""
-        return next((s for s in [*self.all_sessions(), *self.mobility_sessions()]
+        """A workout, a mobility session or a walk, by id."""
+        return next((s for s in [*self.all_sessions(), *self.mobility_sessions(),
+                                 *self.walk_sessions()]
                      if s.id == session_id), None)
 
     def start_date(self) -> date_ | None:

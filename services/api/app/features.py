@@ -93,6 +93,12 @@ FEATURES: tuple[Feature, ...] = (
         default="admins",
     ),
     Feature(
+        "walks",
+        i18n.N_("Walks on the plan"),
+        i18n.N_("Goals like health, fitness and losing weight get a few brisk walks a week on their plan, ticked off by hand or by the walk their phone recorded. The minutes grow with what they really did."),
+        default="admins",
+    ),
+    Feature(
         "new_look",
         i18n.N_("New look"),
         i18n.N_("The mountain on Today, Plan, a finished workout and the first screen: the light follows the time of day, and the way up shows how far they are in their plan. Exercises are shown by a 3D figure that turns with a finger. The first screen changes once it's released to everyone."),

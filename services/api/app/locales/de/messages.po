@@ -2493,6 +2493,14 @@ msgid "First workout: **{when}**, {n} exercises."
 msgstr "Erstes Workout: **{when}**, {n} Übungen."
 
 #: app/coach/orchestrator.py
+msgid "Your walks are on your plan, between your workouts."
+msgstr "Deine Spaziergänge stehen in deinem Training, zwischen den Workouts."
+
+#: app/coach/orchestrator.py
+msgid "Your walks are on your plan too, between your workouts: {n} a week to start, {minutes} minutes in all, fast enough to breathe harder but still talk. They grow with what you really do, up to {goal} minutes a week."
+msgstr "Auch deine Spaziergänge sind eingeplant, zwischen den Workouts: zum Start {n} pro Woche, zusammen {minutes} Minuten, so schnell, dass du stärker atmest, aber noch reden kannst. Sie werden länger, je nachdem, was du wirklich schaffst, bis zu {goal} Minuten pro Woche."
+
+#: app/coach/orchestrator.py
 msgid "I couldn't match {names} to an exercise, so I left it out."
 msgstr "Zu {names} habe ich keine passende Übung gefunden, deshalb habe ich sie weggelassen."
 
@@ -2522,20 +2530,20 @@ msgid "Your plan is already built. You can change any of this any time."
 msgstr "Dein Training steht schon. Du kannst all das jederzeit ändern."
 
 #: app/coach/orchestrator.py
-msgid "Walk too, on any days that suit you: 20 minutes, {days} times a week, fast enough to breathe harder but still talk. Make your walks a little longer each week until you reach {goal} minutes a week in total."
-msgstr "Geh außerdem zügig spazieren, wann es dir passt: 20 Minuten, {days} Mal pro Woche, so schnell, dass du stärker atmest, aber noch reden kannst. Geh jede Woche ein bisschen länger, bis du insgesamt auf {goal} Minuten pro Woche kommst."
-
-#: app/coach/orchestrator.py
-msgid "Between workouts, keep moving: about {goal} minutes a week of brisk walking, or anything that gets you a little out of breath. What you already do counts."
-msgstr "Bleib zwischen den Workouts in Bewegung: etwa {goal} Minuten pro Woche zügiges Gehen oder alles, was dich etwas außer Atem bringt. Was du schon machst, zählt mit."
-
-#: app/coach/orchestrator.py
 msgid "I also shaped it to what you asked for:"
 msgstr "Außerdem habe ich es nach deinen Wünschen angepasst:"
 
 #: app/coach/orchestrator.py
 msgid "Your plan is already built."
 msgstr "Dein Training steht schon."
+
+#: app/coach/orchestrator.py
+msgid "Walk too, on any days that suit you: 20 minutes, {days} times a week, fast enough to breathe harder but still talk. Make your walks a little longer each week until you reach {goal} minutes a week in total."
+msgstr "Geh außerdem zügig spazieren, wann es dir passt: 20 Minuten, {days} Mal pro Woche, so schnell, dass du stärker atmest, aber noch reden kannst. Geh jede Woche ein bisschen länger, bis du insgesamt auf {goal} Minuten pro Woche kommst."
+
+#: app/coach/orchestrator.py
+msgid "Between workouts, keep moving: about {goal} minutes a week of brisk walking, or anything that gets you a little out of breath. What you already do counts."
+msgstr "Bleib zwischen den Workouts in Bewegung: etwa {goal} Minuten pro Woche zügiges Gehen oder alles, was dich etwas außer Atem bringt. Was du schon machst, zählt mit."
 
 #: app/coach/output_guard.py
 msgid "I can't advise on medication, supplements or performance drugs, or on doses of anything. A doctor or pharmacist is the right person for that. I'm happy to help with your training, though."
@@ -3662,6 +3670,14 @@ msgstr "Pause auf dem Sperrbildschirm"
 #: app/features.py
 msgid "In the phone app, the rest between two sets counts down on the lock screen, with the next set under it."
 msgstr "In der App auf dem Handy läuft die Pause zwischen zwei Sätzen auf dem Sperrbildschirm herunter, mit dem nächsten Satz darunter."
+
+#: app/features.py
+msgid "Walks on the plan"
+msgstr "Spaziergänge im Training"
+
+#: app/features.py
+msgid "Goals like health, fitness and losing weight get a few brisk walks a week on their plan, ticked off by hand or by the walk their phone recorded. The minutes grow with what they really did."
+msgstr "Bei Zielen wie Gesundheit, Fitness und Abnehmen kommen ein paar zügige Spaziergänge pro Woche dazu, abgehakt von Hand oder durch den Spaziergang, den das Handy aufgezeichnet hat. Die Minuten wachsen mit dem, was wirklich geschafft wurde."
 
 #: app/features.py
 msgid "New look"
@@ -5083,6 +5099,41 @@ msgstr "Mehr Bewegung gehört zum Training, nicht nur Gewichte: Jedes Workout en
 msgctxt "rulebook"
 msgid "{minutes} minutes of easy cardio: breathing harder, but you can still talk. It adds to the {weekly_minutes} minutes a week of moving that matter most for health and weight loss."
 msgstr "{minutes} Minuten lockeres Cardio: schneller atmen, aber du kannst dich noch unterhalten. Das zählt zu den {weekly_minutes} Minuten Bewegung pro Woche, die für Gesundheit und Abnehmen am meisten bringen."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "What you do between workouts counts as much as the workouts. You start with {minutes} minutes of walking a week."
+msgstr "Was du zwischen den Workouts machst, zählt genauso viel wie die Workouts. Du startest mit {minutes} Minuten Gehen pro Woche."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "The next step toward {goal} minutes a week. It follows what you really do."
+msgstr "Der nächste Schritt zu {goal} Minuten pro Woche. Er richtet sich danach, was du wirklich machst."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "You did {did} minutes last week, so this week goes up to {minutes}."
+msgstr "Letzte Woche waren es {did} Minuten, deshalb sind es diese Woche {minutes}."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "You did {did} of {last} minutes last week, so this week stays at {minutes}."
+msgstr "Letzte Woche waren es {did} von {last} Minuten, deshalb bleibt es diese Woche bei {minutes}."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "You did {did} of {last} minutes last week, so this week is a bit less: {minutes}."
+msgstr "Letzte Woche waren es {did} von {last} Minuten, deshalb ist es diese Woche etwas weniger: {minutes}."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "{minutes} minutes a week is what health guidelines recommend for adults. Keep it there."
+msgstr "{minutes} Minuten pro Woche empfehlen Gesundheitsrichtlinien für Erwachsene. Bleib dabei."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "You asked for {minutes} minutes a week."
+msgstr "Du wolltest {minutes} Minuten pro Woche."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"

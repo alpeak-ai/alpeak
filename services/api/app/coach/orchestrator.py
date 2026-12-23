@@ -1254,14 +1254,13 @@ class Orchestrator:
         self.repo.save_user_model(user)
         return preview, why
 
-    def _way_out(self, msgs: list[dict], system, total: UsageOut, spent_usd) -> str | None:
+    def _way_out(self, msgs: list[dict], system, tools: list[dict], total: UsageOut,
+                 spent_usd) -> str | None:
         """When the turn couldn't make the change it was asked for: one more model call,
         with no tool run, for the closest thing the coach can do instead, offered as a
         quick reply (a problem comes back with a way forward, never "tell me again").
         None when the turn's cost cap is reached, the call fails, or the answer isn't
         usable (it calls a tool or says nothing): the caller's fixed words then."""
-        from app.coach import tools as chat_tools
-
         spent = spent_usd() if callable(spent_usd) else spent_usd
         if total.cost_usd + spent >= self.settings.chat_turn_max_usd > 0:
             return None
@@ -1270,7 +1269,7 @@ class Orchestrator:
                 messages=[*msgs, {"role": "user", "content": reply_guard.WAY_OUT_NUDGE}],
                 system=system,
                 # The thread holds tool calls, so the tools stay listed; none is run.
-                tools=chat_tools.tool_dicts(),
+                tools=tools,
                 feature=Feature.chat,
                 max_tokens=CHAT_TURN_MAX_TOKENS,
             )
@@ -1332,6 +1331,7 @@ class Orchestrator:
         ctx.message = message
         ctx.flags = tuple(flags)  # the turn's reading (or its keyword backup)
         system = self._stable_prefix(user, bundle)
+        tools = chat_tools.tool_dicts(plan)
         state = athlete_state.build(self.repo, self.catalog, user, plan)
         msgs = self._working_messages(
             bundle, message, flags,
@@ -1382,7 +1382,7 @@ class Orchestrator:
                 res = self.gateway.complete_with_tools(
                     messages=msgs,
                     system=system,
-                    tools=chat_tools.tool_dicts(),
+                    tools=tools,
                     feature=Feature.chat,
                     max_tokens=CHAT_TURN_MAX_TOKENS,
                 )
@@ -1505,7 +1505,7 @@ class Orchestrator:
                 "chat tool loop hit %d rounds without a reply; failed tools=%s",
                 MAX_TOOL_ROUNDS, _failed_tools(failures),
             )
-            reply = ((self._way_out(msgs, system, total, spent_usd)
+            reply = ((self._way_out(msgs, system, tools, total, spent_usd)
                       if preview is None or not preview.ops else None)
                      or _out_of_rounds_reply(preview, failures))
         if event_out is not None and preview_out is None:
@@ -1886,6 +1886,16 @@ def _plan_ready(plan: Plan, can_sync: bool, tailored: list[str] | tuple[str, ...
             "{goal_minutes} to {goal_minutes_high}. The cardio at the end of your workouts "
             "counts.", weekly_minutes=f.get("weekly_minutes"), goal_minutes=f.get("goal_minutes"),
             goal_minutes_high=f.get("goal_minutes_high"))
+        if plan.walk_sessions():
+            text += " " + i18n._("Your walks are on your plan, between your workouts.")
+    elif (week := next((w for w in (plan.blocks[0].weeks if plan.blocks else [])
+                        if w.index >= 1 and w.walks), None)) is not None:
+        text += "\n\n" + i18n._(
+            "Your walks are on your plan too, between your workouts: {n} a week to start, "
+            "{minutes} minutes in all, fast enough to breathe harder but still talk. They grow "
+            "with what you really do, up to {goal} minutes a week.",
+            n=len(week.walks), minutes=week.walk_minutes,
+            goal=max(week.walk_minutes or 0, (planner.walking_target(plan) or (0, 0))[1]))
     elif (walk := planner.walking_target(plan)) is not None:
         start, goal = walk
         text += "\n\n" + (

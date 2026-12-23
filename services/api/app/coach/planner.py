@@ -538,6 +538,8 @@ class _Constraints:
     # How much they move outside lifting (ActivityLevel value), for the weekly walking
     # target (cardio.weekly_minutes.v1, goal.fat_loss_outside.v1).
     activity: str | None = None
+    # The weekly walking minutes the last programme got them to (app/coach/walks.py).
+    walk_from: int | None = None
     # Who the plan is for, beyond lifting (population.* rules): back after having a baby,
     # starting from a high body weight, and a beginner starting a step below the ladders'
     # entry rungs (selection.start_below_entry.v1).
@@ -2079,6 +2081,7 @@ def generate_plan(
     brief: PlanBrief | None = None,
     length: plan_length.Length | None = None,
     start_today: bool = False,
+    walk_from: int | None = None,
 ) -> Plan:
     """Build the plan (`_build_plan`) and work out a first guess at the weight of every lift
     with nothing known yet, for this athlete (load.first_guess.v2)."""
@@ -2087,7 +2090,7 @@ def generate_plan(
     with planning_for(user):  # workouts are fitted in their time with this athlete's guesses
         plan = _build_plan(user, catalog, weeks=weeks, start=start, inputs=inputs,
                            history=history, from_day=from_day, brief=brief, length=length,
-                           start_today=start_today)
+                           start_today=start_today, walk_from=walk_from)
     return stamp_guesses(plan, user)
 
 
@@ -2103,6 +2106,7 @@ def _build_plan(
     brief: PlanBrief | None = None,
     length: plan_length.Length | None = None,
     start_today: bool = False,
+    walk_from: int | None = None,
 ) -> Plan:
     """Assemble a validated block. `inputs` (the profile's calibration bridge, DESIGN.md §9)
     is optional: when present it supplies the layoff ramp, starting loads, avoided exercises
@@ -2112,7 +2116,7 @@ def _build_plan(
     today) starts training this week: the chosen days still ahead this week become a short
     lead-in week before the block's first Monday (schedule.start_this_week.v1). `length`
     (app/coach/plan_length.py) says how many weeks; a bare `weeks` is taken as is, and
-    neither means the first-plan length."""
+    neither means the first-plan length. `walk_from`: the weekly walking minutes to go on from."""
     if length is None:
         length = (plan_length.default(user) if weeks is None else plan_length.Length(
             weeks, BOOK.rule("block.length.v1").trace(kind="block", weeks=weeks),
@@ -2121,7 +2125,7 @@ def _build_plan(
     if kit != list(user.equipment):
         user = user.model_copy(update={"equipment": kit})
     constraints = _with_brief(_constraints_for(user, inputs, history), brief, catalog, user)
-    constraints = _with_weekly_events(constraints, inputs)
+    constraints = replace(_with_weekly_events(constraints, inputs), walk_from=walk_from)
     # A ramp-up week after a break comes on top of the plan's weeks (block.length.ramp.v1).
     ramped = constraints.ramp and length.can_ramp
     weeks = length.weeks + (int(_RAMP_WEEKS["extra_weeks"]) if ramped else 0)
@@ -2179,10 +2183,12 @@ def wants_hard(goal: str | None, constraints: _Constraints) -> bool:
     )
 
 
-def walking_start(activity: str | None) -> int:
-    """The minutes of walking a week to start from, by how much they move now
-    (cardio.weekly_minutes.v1)."""
-    return int(dict(_CARDIO["start_minutes"]).get(activity or "",
+def walking_start(constraints: _Constraints) -> int:
+    """The minutes of walking a week to start from: where the last programme got them, else
+    by how much they move now (cardio.weekly_minutes.v1)."""
+    if constraints.walk_from is not None:
+        return constraints.walk_from
+    return int(dict(_CARDIO["start_minutes"]).get(constraints.activity or "",
                                                   _CARDIO["default_start_minutes"]))
 
 
@@ -2192,7 +2198,7 @@ def moving_why(goal: str | None, constraints: _Constraints) -> Why:
     weekly = int(_CARDIO["weekly_minutes"])
     start = None
     if rest.goal_kind(goal).value in _CARDIO["walking_target_goals"] and not constraints.seated:
-        start = weekly if constraints.own_activity else walking_start(constraints.activity)
+        start = weekly if constraints.own_activity else walking_start(constraints)
     activities = "; ".join(a[:1].lower() + a[1:] for a in constraints.own_activity) or None
     variant = ("block_own" if activities
                else "block_walk" if start is not None and start < weekly else "block")
@@ -2202,17 +2208,27 @@ def moving_why(goal: str | None, constraints: _Constraints) -> Why:
 
 def walking_target(plan: Plan) -> tuple[int, int] | None:
     """The weekly walking minutes this plan starts from and builds toward, when it set a
-    target (`moving_why`)."""
+    target (`moving_why`, `fat_loss_outside_why`)."""
     for w in plan.blocks[0].why if plan.blocks else []:
         if w.rule == _CARDIO.id and (start := w.facts.get("start_minutes")) is not None:
             return int(start), int(w.facts["weekly_minutes"])
+        if w.rule == _OUTSIDE.id:
+            return int(w.facts["weekly_minutes"]), int(w.facts["goal_minutes"])
     return None
 
 
-def fat_loss_outside_why(activity: str | None) -> Why:
+def walks_wanted(plan: Plan) -> bool:
+    """Whether the walking target goes on days (cardio.walks.v1): not for someone who trains
+    seated, nor when a sport of their own already covers the minutes."""
+    return not any(w.rule == _SEATED.id or (w.rule == _CARDIO.id and w.variant == "block_own"
+                                            and w.facts.get("start_minutes") is not None)
+                   for w in plan.blocks[0].why)
+
+
+def fat_loss_outside_why(constraints: _Constraints) -> Why:
     """A fat-loss plan's word on what happens outside the workouts, with the weekly walking
     target from how much they move now (goal.fat_loss_outside.v1)."""
-    return _OUTSIDE.trace(kind="goal", weekly_minutes=walking_start(activity),
+    return _OUTSIDE.trace(kind="goal", weekly_minutes=walking_start(constraints),
                           goal_minutes=int(_OUTSIDE["goal_minutes"]),
                           goal_minutes_high=int(_OUTSIDE["goal_minutes_high"]))
 
@@ -2254,7 +2270,7 @@ def _block_why(plan: Plan, frequency: Why, schedule_rule: str, schedule: list[in
     if cardio_minutes(block.goal, None):
         why.append(moving_why(block.goal, constraints))
     if rest.goal_focus(block.goal) == rest.FAT_LOSS:
-        why.append(fat_loss_outside_why(constraints.activity))
+        why.append(fat_loss_outside_why(constraints))
     built_hard = any(
         w.rule in (hard_efforts.RULE.id, hard_efforts.FAT_LOSS_RULE)
         for w0 in block.weeks

@@ -13,6 +13,7 @@ from datetime import timedelta
 from app import clock
 from app.coach import calendar_read
 from app.coach.week_writer import ReviewOut, WriterDay, WriterOut, WriterWorkout
+from app.i18n_content import short_date
 from app.models import CalendarBlock
 from tests.test_calendar_read import EVENING, _at, _first_workout, _messages, _plan, _put, client  # noqa: F401
 from tests.test_week_writer_screens import _pool
@@ -83,7 +84,9 @@ def test_a_calendar_change_is_written_in_the_background_with_one_undo(client, mo
 
     cont, plan = _plan(window=EVENING)
     first = _first_workout(plan)
-    m = Model([_off(plan, first.date)], [ReviewOut(ok=True)])
+    # The writer copies an ISO date into its summary: the athlete reads it as a date.
+    m = Model([_off(plan, first.date, summary=f"{first.date.isoformat()} is busy, so your "
+                    "workout moved.")], [ReviewOut(ok=True)])
     _use(monkeypatch, m)
     r = _put(client, [_block(first.date, 17, 21)])
     assert r.status_code == 200, r.text
@@ -97,7 +100,7 @@ def test_a_calendar_change_is_written_in_the_background_with_one_undo(client, mo
     assert "Their phone calendar now:" in m.asked[0][1]
     assert first.date.isoformat() in m.asked[0][1]
     said = _messages(cont)[-1]
-    assert said.content.startswith("Thursday is busy")
+    assert said.content.startswith(f"{short_date(first.date)} is busy")
     assert said.card is not None and said.card["applied"] is True
     after = cont.repo.get_plan(plan.id)
     assert after is not None

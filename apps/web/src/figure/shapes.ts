@@ -14,9 +14,9 @@ export const MAX_PARTS = 60
 /** The first `shade` parts are the big ones: the ones that cast shade. */
 export interface Parts { data: Float32Array; count: number; shade: number }
 
-/** 0 to 1: how much of the accent colour a part carries; DARK: shoes and hair. */
-const DARK = 2
-const paint = (seg: Seg, colour: number) => seg + (colour === DARK ? 0.8 : colour * 0.4)
+/** 0 to 1: how much of the accent colour a part carries; SHOE: a shoe. */
+const SHOE = 2
+const paint = (seg: Seg, colour: number) => seg + (colour === SHOE ? 0.8 : colour * 0.4)
 
 class Builder implements Parts {
   data = new Float32Array(MAX_PARTS * 12)
@@ -81,7 +81,7 @@ export function bodyParts(b: Body3, l: Lift): Parts {
   for (const { s, hip, knee, ankle, sh, elbow, hand, legDown, toes, foreDown, sole } of limbs) {
     p.cone(SEG[`thigh${s}`], add(hip, legDown, 2), knee, 8.6, 5.4, 5, L)
     p.cone(SEG[`shin${s}`], knee, ankle, 4.7, 2.9, 3, S)
-    p.cone(SEG[`foot${s}`], add(add(ankle, toes, -3.4), sole, 0.2), add(add(ankle, toes, 6), sole, 0.2), 3.5, 3.4, 2, DARK)
+    p.cone(SEG[`foot${s}`], add(add(ankle, toes, -3.4), sole, 0.2), add(add(ankle, toes, 6), sole, 0.2), 3.5, 3.4, 2, SHOE)
     p.cone(SEG[`arm${s}`], sh, elbow, 5, 3.9, 3, U)
     p.cone(SEG[`fore${s}`], elbow, add(hand, foreDown, -5), 4, 2.5, 2.5, W)
   }
@@ -94,11 +94,10 @@ export function bodyParts(b: Body3, l: Lift): Parts {
     p.egg(t, at(34, -3.2, 9.4 * g), add(up, right, 0.18 * g), front, [12.5, 5.4, 4.8], 4, T)
     p.cone(t, at(56, -1.8, 2.4 * g), at(49.5, -1.2, 12.5 * g), 3.1, 3.4, 5, T * 0.6)
   }
-  // The head: jaw, nose, ears and short hair. No eyes or mouth: it's anyone.
+  // The head: jaw, nose and ears. No eyes or mouth: it's anyone.
   p.egg(t, head(-4.2, 2.6), add(nod, face, -0.22), face, [7, 5.6, 5.3], 4)
   p.cone(t, head(1.6, 8.6), head(-1.7, 9.5), 0.5, 1, 1.6)
   for (const g of [1, -1]) p.egg(t, head(-0.4, -0.4, 7.7 * g), nod, add(face, ear, -0.35 * g), [2.5, 1.7, 1], 1.4)
-  p.egg(t, head(4.4, -1.6), add(nod, face, -0.36), face, [8.9, 10.4, 8.8], 0.5, DARK)
   for (const { s, g, hip, knee, ankle, sh, elbow, hand, legDown, shinDown, toes, armDown, foreDown, sole } of limbs) {
     const arm = SEG[`arm${s}`], fore = SEG[`fore${s}`], thigh = SEG[`thigh${s}`], shin = SEG[`shin${s}`]
     // Which way the kneecap points: over the toes, and out of the bend.
@@ -108,7 +107,7 @@ export function bodyParts(b: Body3, l: Lift): Parts {
     p.egg(thigh, add(mid(hip, knee), cap, -2.8), legDown, cap, [15, 5, 6], 4, L)
     p.egg(shin, add(knee, cap, 1.2), legDown, cap, [5.4, 4.7, 4.8], 3.5, L * 0.15)
     p.egg(shin, add(mid(knee, ankle, 0.3), capLow, -2.3), shinDown, capLow, [11.5, 4.3, 4.8], 4, S)
-    p.egg(SEG[`foot${s}`], add(add(ankle, toes, 10), sole, 0.8), toes, sole, [7, 2.7, 4.3], 3, DARK)
+    p.egg(SEG[`foot${s}`], add(add(ankle, toes, 10), sole, 0.8), toes, sole, [7, 2.7, 4.3], 3, SHOE)
     const inside = unit(across(add(foreDown, front, 0.25), armDown))
     p.egg(arm, add(add(sh, armDown, 2.5), right, 0.6 * g), armDown, front, [8.6, 6.3, 6.1], 5, Math.max(U, T * 0.5))
     p.egg(arm, add(mid(sh, elbow, 0.56), inside, 1.7), armDown, inside, [10.5, 3.8, 4], 3, U)
@@ -117,15 +116,15 @@ export function bodyParts(b: Body3, l: Lift): Parts {
     // Hands: closed around what they hold, flat on the floor or a wall, or open.
     const next = (x: number) => side && Math.abs(hand[0] + 130 - x) < 9
     const holds = l.fists || props.some((q) => q.kind === 'post' && next(q.x))
-    const floor = !holds && hand[1] < 9 && foreDown[1] < -0.35
     const wall = !holds && props.some((q) => q.kind === 'wall' && (next(q.x) || next(q.x + 8)))
-    const flat = floor || wall
+    // 0 to 1: how flat it lies. It bends at the wrist as it comes down to the floor.
+    const flat = holds ? 0 : wall ? 1 : (1 - smooth(7, 13, hand[1])) * smooth(0.2, 0.5, -foreDown[1])
     const ahead: V3 = Math.hypot(up[0], up[2]) > 0.5 ? up : front
-    const reach: V3 = wall ? [0, 1, 0] : floor ? unit([ahead[0], 0, ahead[2]]) : foreDown
+    const reach = unit(mid(foreDown, wall ? Y : unit([ahead[0], 0, ahead[2]]), flat))
     // Thumbs point ahead with the arms down, and to each other (or away, in a curl) as they turn.
-    const turned = l.onBar || flat ? 1 : smooth(-0.6, 0.25, foreDown[1])
+    const turned = l.onBar ? 1 : Math.max(flat, smooth(-0.6, 0.25, foreDown[1]))
     const thumb = unit(across(add(mul(front, 1 - turned), right, turned * (l.flare < 0.2 ? g : -g) + 0.02), reach))
-    const palm = add(hand, reach, flat ? 1.5 : -0.6)
+    const palm = add(hand, reach, -0.6 + 2.1 * flat)
     if (flat) p.cone(fore, add(hand, foreDown, -6), hand, 2.4, 2.2, 2)
     p.egg(fore, palm, reach, thumb, [4.6, 3.6, 2.5], 2)
     if (holds) p.cone(fore, add(add(hand, reach, 2.2), thumb, -2.1), add(add(hand, reach, 2.4), thumb, 1.9), 2.3, 2.4, 1.2)

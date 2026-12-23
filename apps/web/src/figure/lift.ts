@@ -62,7 +62,7 @@ export interface Lift {
   onSide: boolean
   /** A dumbbell or kettlebell in each hand. */
   pair: boolean
-  /** Hands closed all the way through: around what they hold, or to punch. */
+  /** Hands closed all the way through: around what they hold (a machine's handles aren't drawn), or to punch. */
   fists: boolean
 }
 
@@ -119,7 +119,7 @@ export function lift(id: string, movement: Movement, second?: Movement): Lift {
     together: together && !oneArm,
     bar: !barbell || id === 'ab_roller' ? null : /jefferson|side_deadlift/.test(id) ? 'along' : /long_bar|(^|_)t_bar_/.test(id) ? 'behind' : /jammer/.test(id) ? 'ahead' : 'across',
     extra,
-    fists: !!bar || barbell || held.length > 0 || extra === 'bike' || extra === 'dip bars' || /punch|boxing/.test(id),
+    fists: !!bar || barbell || held.length > 0 || extra === 'bike' || extra === 'dip bars' || /punch|boxing|leg_press|leg_extension|leg_curl|machine/.test(id),
     pair: held.filter((p) => p.kind === 'dumbbell' || p.kind === 'kettlebell').length === 2,
     onSide: /^side_(plank|bridge)$/.test(id),
   }

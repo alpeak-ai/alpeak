@@ -2797,7 +2797,7 @@
         ]
       },
       "why": {
-        "start": "What you do between workouts counts as much as the workouts. You start with {minutes} minutes of walking a week.",
+        "start": "What you do between workouts counts as much as the workouts. You start with {minutes} minutes of walking a week, and that grows with what you really do.",
         "ahead": "The next step toward {goal} minutes a week. It follows what you really do.",
         "grew": "You did {did} minutes last week, so this week goes up to {minutes}.",
         "held": "You did {did} of {last} minutes last week, so this week stays at {minutes}.",

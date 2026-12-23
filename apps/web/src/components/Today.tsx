@@ -717,7 +717,7 @@ function WeekCard({ sessions, stretches = [], events = [], today, onDay, active,
       <div className="card-head">
         <h3>{next ? t`Next week` : t`This week`}</h3>
         <span className="muted num">
-          {next ? plural(planned, { one: '# workout', other: '# workouts' }) : planned ? t`${done} of ${planned} done` : t`No workouts planned`}
+          {next ? plural(planned, { one: '# workout', other: '# workouts' }) : planned ? plural(planned, { one: `${done} of # workout`, other: `${done} of # workouts` }) : t`No workouts planned`}
         </span>
       </div>
       <div className="week-strip">

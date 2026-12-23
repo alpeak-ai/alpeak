@@ -29,7 +29,7 @@ test('walks sit on the week, get ticked off, moved, and filled in from the phone
   // The minutes really walked.
   await card.getByRole('button', { name: 'Walk details' }).click()
   const sheet = page.getByRole('dialog')
-  await sheet.getByLabel('minutes walked').fill('50')
+  await sheet.getByLabel('How many minutes did you walk?').fill('50')
   await sheet.getByRole('button', { name: 'Save' }).click()
   await expect(card).toContainText('50 min')
   await expect(page.getByTestId('walk-week')).toContainText('50 of')

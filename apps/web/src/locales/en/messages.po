@@ -29,6 +29,11 @@ msgstr "{0, plural, one {{climbDone} of # workout done} other {{climbDone} of # 
 msgid "{0, plural, one {{done} workouts in # week.} other {{done} workouts in # weeks.}}"
 msgstr "{0, plural, one {{done} workouts in # week.} other {{done} workouts in # weeks.}}"
 
+#. placeholder {0}: week.sessions.filter((x) => x.status !== 'skipped').length
+#: src/components/Plan.tsx
+msgid "{0, plural, one {{wDone} of # workout} other {{wDone} of # workouts}}"
+msgstr "{0, plural, one {{wDone} of # workout} other {{wDone} of # workouts}}"
+
 #. placeholder {0}: done.length
 #: src/components/SummitSheet.tsx
 msgid "{0, plural, one {# already done. Nice work.} other {# already done. Nice work.}}"
@@ -547,6 +552,10 @@ msgid "{perWeek, plural, one {One short workout a week, with the main exercises 
 msgstr "{perWeek, plural, one {One short workout a week, with the main exercises at the weights you use now, keeps the fitness and strength you've built.} other {# short workouts a week, with the main exercises at the weights you use now, keep the fitness and strength you've built.}}"
 
 #: src/components/Today.tsx
+msgid "{planned, plural, one {{done} of # workout} other {{done} of # workouts}}"
+msgstr "{planned, plural, one {{done} of # workout} other {{done} of # workouts}}"
+
+#: src/components/Today.tsx
 msgid "{planned, plural, one {# workout} other {# workouts}}"
 msgstr "{planned, plural, one {# workout} other {# workouts}}"
 
@@ -614,11 +623,6 @@ msgstr "{totD} / {totP} sets"
 #: src/lib/plan.ts
 msgid "{v}% of your best single"
 msgstr "{v}% of your best single"
-
-#. placeholder {0}: week.sessions.filter((x) => x.status !== 'skipped').length
-#: src/components/Plan.tsx
-msgid "{wDone}/{0} done"
-msgstr "{wDone}/{0} done"
 
 #: src/components/Today.tsx
 msgid "{weekday}'s workout"
@@ -1923,7 +1927,6 @@ msgstr "Do it at the end"
 
 #: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
-#: src/components/Walks.tsx
 msgid "Do it today"
 msgstr "Do it today"
 
@@ -2759,6 +2762,10 @@ msgstr "How long"
 msgid "How many in a row can you do? (optional)"
 msgstr "How many in a row can you do? (optional)"
 
+#: src/components/Walks.tsx
+msgid "How many minutes did you walk?"
+msgstr "How many minutes did you walk?"
+
 #: src/components/LiveWorkout.tsx
 msgid "How many reps?"
 msgstr "How many reps?"
@@ -3485,10 +3492,6 @@ msgstr "Minutes"
 msgid "Minutes per workout"
 msgstr "Minutes per workout"
 
-#: src/components/Walks.tsx
-msgid "minutes walked"
-msgstr "minutes walked"
-
 #: src/components/Today.tsx
 msgid "missed"
 msgstr "missed"
@@ -3580,6 +3583,10 @@ msgstr "Move"
 #: src/components/Walks.tsx
 msgid "Move to another day"
 msgstr "Move to another day"
+
+#: src/components/Walks.tsx
+msgid "Move to today"
+msgstr "Move to today"
 
 #: src/components/Walks.tsx
 msgid "Move walk"

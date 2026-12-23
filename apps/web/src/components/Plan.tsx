@@ -247,7 +247,7 @@ export function Plan() {
                 {/* Before the plan's own weeks: not one of the workouts counted at the top. */}
                 {mountain && extra && <span className="pill"><Trans>Before week 1</Trans></span>}
               </span>
-              <span className="week-meta num"><Trans>{wDone}/{week.sessions.filter((x) => x.status !== 'skipped').length} done</Trans></span>
+              <span className="week-meta num">{plural(week.sessions.filter((x) => x.status !== 'skipped').length, { one: `${wDone} of # workout`, other: `${wDone} of # workouts` })}</span>
               <Icon name="down" className={`caret${isOpenW ? ' up' : ''}`} />
             </button>
             {isOpenW && (

@@ -99,7 +99,7 @@ export function WalkSheet({ session: s, from, onClose }: { session: Session; fro
       s.status === 'skipped'
         ? <button className="btn primary block" disabled={walk.offline} onClick={() => go(walk.reopen(s))}><Trans>Bring the walk back</Trans></button>
         : ahead
-          ? <button className="btn primary block" disabled={walk.offline} onClick={() => go(walk.move(s, today))}><Trans>Do it today</Trans></button>
+          ? <button className="btn primary block" disabled={walk.offline} onClick={() => go(walk.move(s, today))}><Trans>Move to today</Trans></button>
           : <button className="btn primary block" disabled={done && minutes === walkMinutes(s)} onClick={() => go(walk.done(s, minutes))}>
               {done ? t`Save` : t({ context: 'walk card button', message: 'I did it' })}
             </button>
@@ -109,7 +109,7 @@ export function WalkSheet({ session: s, from, onClose }: { session: Session; fro
       {!ahead && s.status !== 'skipped' && (
         <div className="live-steppers one walk-minutes">
           <div className="live-stepper">
-            <label htmlFor="walk-min"><Trans>minutes walked</Trans></label>
+            <label htmlFor="walk-min"><Trans>How many minutes did you walk?</Trans></label>
             <div>
               <button onClick={() => setMinutes((m) => Math.max(5, m - 5))} aria-label={t`Less`}>−</button>
               <input id="walk-min" inputMode="numeric" value={minutes || ''} onChange={(e) => setMinutes(Math.min(600, Number(e.target.value.replace(/\D/g, ''))))} />

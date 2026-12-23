@@ -30,6 +30,11 @@ msgstr "{0, plural, one {{climbDone} von # Workout geschafft} other {{climbDone}
 msgid "{0, plural, one {{done} workouts in # week.} other {{done} workouts in # weeks.}}"
 msgstr "{0, plural, one {{done} Workouts in # Woche.} other {{done} Workouts in # Wochen.}}"
 
+#. placeholder {0}: week.sessions.filter((x) => x.status !== 'skipped').length
+#: src/components/Plan.tsx
+msgid "{0, plural, one {{wDone} of # workout} other {{wDone} of # workouts}}"
+msgstr "{0, plural, one {{wDone} von # Workout} other {{wDone} von # Workouts}}"
+
 #. placeholder {0}: done.length
 #: src/components/SummitSheet.tsx
 msgid "{0, plural, one {# already done. Nice work.} other {# already done. Nice work.}}"
@@ -548,6 +553,10 @@ msgid "{perWeek, plural, one {One short workout a week, with the main exercises 
 msgstr "{perWeek, plural, one {Ein kurzes Workout pro Woche, mit den wichtigsten Übungen und dem Gewicht, das du gerade nutzt, hält die Fitness und Kraft, die du aufgebaut hast.} other {# kurze Workouts pro Woche, mit den wichtigsten Übungen und dem Gewicht, das du gerade nutzt, halten die Fitness und Kraft, die du aufgebaut hast.}}"
 
 #: src/components/Today.tsx
+msgid "{planned, plural, one {{done} of # workout} other {{done} of # workouts}}"
+msgstr "{planned, plural, one {{done} von # Workout} other {{done} von # Workouts}}"
+
+#: src/components/Today.tsx
 msgid "{planned, plural, one {# workout} other {# workouts}}"
 msgstr "{planned, plural, one {# Workout} other {# Workouts}}"
 
@@ -615,11 +624,6 @@ msgstr "{totD} / {totP} Sätze"
 #: src/lib/plan.ts
 msgid "{v}% of your best single"
 msgstr "{v} % deines Maximums"
-
-#. placeholder {0}: week.sessions.filter((x) => x.status !== 'skipped').length
-#: src/components/Plan.tsx
-msgid "{wDone}/{0} done"
-msgstr "{wDone}/{0} erledigt"
 
 #: src/components/Today.tsx
 msgid "{weekday}'s workout"
@@ -1924,7 +1928,6 @@ msgstr "Am Ende machen"
 
 #: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
-#: src/components/Walks.tsx
 msgid "Do it today"
 msgstr "Heute machen"
 
@@ -2760,6 +2763,10 @@ msgstr "Wie lange"
 msgid "How many in a row can you do? (optional)"
 msgstr "Wie viele schaffst du am Stück? (optional)"
 
+#: src/components/Walks.tsx
+msgid "How many minutes did you walk?"
+msgstr "Wie viele Minuten bist du gegangen?"
+
 #: src/components/LiveWorkout.tsx
 msgid "How many reps?"
 msgstr "Wie viele Wiederholungen?"
@@ -3486,10 +3493,6 @@ msgstr "Minuten"
 msgid "Minutes per workout"
 msgstr "Minuten pro Workout"
 
-#: src/components/Walks.tsx
-msgid "minutes walked"
-msgstr "Minuten gegangen"
-
 #: src/components/Today.tsx
 msgid "missed"
 msgstr "verpasst"
@@ -3581,6 +3584,10 @@ msgstr "Verschieben"
 #: src/components/Walks.tsx
 msgid "Move to another day"
 msgstr "Auf einen anderen Tag verschieben"
+
+#: src/components/Walks.tsx
+msgid "Move to today"
+msgstr "Auf heute verschieben"
 
 #: src/components/Walks.tsx
 msgid "Move walk"

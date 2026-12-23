@@ -5102,8 +5102,8 @@ msgstr "{minutes} minutes de cardio léger : tu respires plus fort, mais peux e
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
-msgid "What you do between workouts counts as much as the workouts. You start with {minutes} minutes of walking a week."
-msgstr "Ce que tu fais entre tes séances compte autant que les séances. Tu commences par {minutes} minutes de marche par semaine."
+msgid "What you do between workouts counts as much as the workouts. You start with {minutes} minutes of walking a week, and that grows with what you really do."
+msgstr "Ce que tu fais entre tes séances compte autant que les séances. Tu commences par {minutes} minutes de marche par semaine, puis ça monte selon ce que tu fais vraiment."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"

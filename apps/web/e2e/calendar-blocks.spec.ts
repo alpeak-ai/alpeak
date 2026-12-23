@@ -124,6 +124,9 @@ test('the coach reads event names only after a yes, and the person can put one r
   await page.getByTestId('calendar-read').click()
   const events = page.getByTestId('calendar-events')
   await expect(events).toContainText('run · hard')
+  // Meetings wait behind one row, however many there are.
+  await expect(events).not.toContainText('Budget review')
+  await events.getByRole('button', { name: '1 other event' }).click()
   await events.getByLabel(/Budget review/).selectOption('Ignore')
   await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
   await expect.poll(() => sent.map((b) => b.kind)).toEqual(['sport'])

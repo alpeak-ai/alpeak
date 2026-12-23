@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { t } from '@lingui/core/macro'
+import { plural, t } from '@lingui/core/macro'
 import {
   askCalendar, calendarAsked, calendarEvents, calendarNames, calendarOffered, calendarOn, calendarPermission, calendarReadings,
   correctReading, markCalendarAsked, phoneCalendars, setCalendarNames, setCalendarOn, setSkippedCalendars, skippedCalendars,
@@ -42,7 +42,7 @@ export function CalendarAsk({ onSettled }: { onSettled?: () => void }) {
       <p><strong>{names ? t`Let your coach read your calendar event names too?` : t`Plan your workouts around your calendar?`}</strong></p>
       <p className="detail">{names
         ? t`It already sees when you're busy. With the names, it can plan around your trips and other sports. AI reads each name once, and we don't keep it.`
-        : t`Your coach will move workouts around busy evenings, trips and your other sports. AI reads each event's name once, and we don't keep it.`}</p>
+        : t`Your coach will move workouts around your busy times, trips and other sports. AI reads each event's name once, and we don't keep it.`}</p>
       <div className="row-end">
         <button className="btn secondary" onClick={() => { if (names) setCalendarNames('no'); else markCalendarAsked('later'); done() }}>{t`Not now`}</button>
         <button className="btn primary" onClick={async () => {
@@ -113,12 +113,13 @@ export function CalendarReadRow() {
 type Counts = BlockKind | 'nothing'
 const effortLabel = (e: Effort) => e === 'easy' ? t({ message: 'easy', context: 'sport effort' })
   : e === 'hard' ? t({ message: 'hard', context: 'sport effort' }) : t({ message: 'moderate', context: 'sport effort' })
-/** The list opens on this many events. */
+/** The list opens on this many trips and sports. */
 const FIRST_EVENTS = 6
 
 /** The in-app switches (the calendar at all, and what its events are called), the phone's
- *  calendars to leave out (shared or family ones, a second account's), and what each event
- *  ahead was taken for, to put right. Kept on this phone; the calendar is read again once,
+ *  calendars to leave out (shared or family ones, a second account's), and what the events
+ *  ahead were taken for, to put right: trips and sports, with a calendar's many meetings
+ *  behind one row. Kept on this phone; the calendar is read again once,
  *  on close. */
 function CalendarSheet({ onSwitch, onClose }: { onSwitch: (on: boolean) => void; onClose: (changed: boolean) => void }) {
   const [on, setOn] = useState(calendarOn)
@@ -128,11 +129,18 @@ function CalendarSheet({ onSwitch, onClose }: { onSwitch: (on: boolean) => void;
   const [names, setNames] = useState(calendarNames)
   const [events, setEvents] = useState<PhoneEvent[]>([])
   const [readings, setReadings] = useState(calendarReadings)
+  // Which events open the list: set when it opens, so one being put right stays in place.
+  const [listed, setListed] = useState(readings)
   const [all, setAll] = useState(false)
+  const [q, setQ] = useState('')
   useEffect(() => { void phoneCalendars().then(setCalendars) }, [])
   useEffect(() => { void calendarEvents().then(setEvents).catch(() => {}) }, [skip])
   // The same event every week is one line, on its next day.
   const lines = [...new Map([...events].reverse().map((e) => [readingKey(e), e])).values()].reverse().filter((e) => e.title?.trim())
+  const first = lines.filter((e) => ['travel', 'sport'].includes(listed[readingKey(e)]?.kind ?? '')).slice(0, FIRST_EVENTS)
+  const others = lines.filter((e) => !first.includes(e))
+  const find = q.trim().toLowerCase()
+  const shown = all ? lines.filter((e) => e.title!.toLowerCase().includes(find)) : first
   const countsAs = (e: PhoneEvent): Counts => {
     const r = readings[readingKey(e)]
     return r ? r.kind ?? 'nothing' : e.isAllDay ? 'nothing' : 'busy'
@@ -141,7 +149,9 @@ function CalendarSheet({ onSwitch, onClose }: { onSwitch: (on: boolean) => void;
     const r: EventReading | undefined = readings[readingKey(e)]
     const start = new Date(e.startDate)
     const time = e.isAllDay ? t({ message: 'all day', context: 'calendar event' }) : start.toLocaleTimeString(intlLocale(), { hour: 'numeric', minute: '2-digit' })
-    return [fmtDay(isoDay(start)), time, ...(r?.kind === 'sport' ? [r.sport, r.effort && effortLabel(r.effort)] : [])].filter(Boolean).join(' · ')
+    // An all-day event ends at the midnight after its last day.
+    const days = [...new Set([start, new Date(e.endDate - 1)].map((d) => fmtDay(isoDay(d))))].join(' – ')
+    return [days, time, ...(r?.kind === 'sport' ? [r.sport, r.effort && effortLabel(r.effort)] : [])].filter(Boolean).join(' · ')
   }
   const close = () => onClose(changed)
   return (
@@ -158,7 +168,7 @@ function CalendarSheet({ onSwitch, onClose }: { onSwitch: (on: boolean) => void;
               setCalendarNames(next)
               setNames(next)
               setChanged(true)
-              void syncCalendar({ force: true }).then(() => setReadings(calendarReadings()))
+              void syncCalendar({ force: true }).then(() => { setReadings(calendarReadings()); setListed(calendarReadings()) })
             }}>
             <span className="grow">{t`Let my coach read event names`}</span>
           </button>
@@ -167,7 +177,7 @@ function CalendarSheet({ onSwitch, onClose }: { onSwitch: (on: boolean) => void;
       <p className="detail">{!on
         ? t`Off. Your coach doesn't look at your calendar.`
         : names === 'yes'
-          ? t`Your coach will move workouts around busy evenings, trips and your other sports. AI reads each event's name once, and we don't keep it.`
+          ? t`Your coach will move workouts around your busy times, trips and other sports. AI reads each event's name once, and we don't keep it.`
           : t`Your coach only sees when you're busy, not your trips or other sports. It ignores all-day events unless you change them below.`}</p>
       {on && calendars && calendars.length > 1 && (
         <section className="settings-group">
@@ -191,8 +201,13 @@ function CalendarSheet({ onSwitch, onClose }: { onSwitch: (on: boolean) => void;
       {on && lines.length > 0 && (
         <section className="settings-group" data-testid="calendar-events">
           <h3 className="settings-group-title">{t`What your coach plans around`}</h3>
+          {all && lines.length > FIRST_EVENTS && (
+            <div className="field">
+              <input type="search" aria-label={t`Search events`} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t`Search events`} />
+            </div>
+          )}
           <div className="card settings-card">
-            {(all ? lines : lines.slice(0, FIRST_EVENTS)).map((e) => (
+            {shown.map((e) => (
               <label key={readingKey(e)} className="setting calendar-event">
                 <span className="grow">{e.title}<span className="muted small-note"><br />{about(e)}</span></span>
                 <select value={countsAs(e)} onChange={(ev) => {
@@ -208,8 +223,10 @@ function CalendarSheet({ onSwitch, onClose }: { onSwitch: (on: boolean) => void;
                 </select>
               </label>
             ))}
-            {!all && lines.length > FIRST_EVENTS && (
-              <button className="setting" onClick={() => setAll(true)}><span className="grow">{t`Show all`}</span><Icon name="chevron" size={16} /></button>
+            {!all && others.length > 0 && (
+              <button className="setting" onClick={() => setAll(true)}><span className="grow">{first.length
+                ? plural(others.length, { one: '# other event', other: '# other events' })
+                : plural(others.length, { one: '# event', other: '# events' })}</span><Icon name="chevron" size={16} /></button>
             )}
           </div>
           <p className="detail">{t`Only you see this list. It comes from your phone's calendar. Change anything that's wrong.`}</p>

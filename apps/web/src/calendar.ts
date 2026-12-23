@@ -124,9 +124,10 @@ async function readNew(events: PhoneEvent[]): Promise<Readings> {
   }
   const ahead = new Set(events.map(readingKey))
   const readings: Readings = Object.fromEntries(Object.entries(known).filter(([key, r]) => r.mine || ahead.has(key)))
-  const ask = unread(events, readings).slice(0, READ_AT_ONCE)
-  if (ask.length) {
-    try {
+  const all = unread(events, readings)
+  try {
+    for (let from = 0; from < all.length; from += READ_AT_ONCE) {
+      const ask = all.slice(from, from + READ_AT_ONCE)
       const answers = await readCalendarEvents(ask.map((e) => ({
         title: e.title!.trim().slice(0, 200),
         // Android names a main calendar after its account: an email address says nothing here.
@@ -135,8 +136,8 @@ async function readNew(events: PhoneEvent[]): Promise<Readings> {
         minutes: Math.round((e.endDate - e.startDate) / 60_000),
       })))
       ask.forEach((e, i) => { const got = answers[i]; if (got) readings[readingKey(e)] = got })
-    } catch { /* not read this time: they count by their hours */ }
-  }
+    }
+  } catch { /* not read this time: they count by their hours */ }
   write(READINGS_KEY, JSON.stringify(readings))
   return readings
 }

@@ -39,6 +39,11 @@ msgstr "{0, plural, one {{wDone} sur # séance} other {{wDone} sur # séances}}"
 msgid "{0, plural, one {# already done. Nice work.} other {# already done. Nice work.}}"
 msgstr "{0, plural, one {# déjà faite. Bien joué.} other {# déjà faites. Bien joué.}}"
 
+#. placeholder {0}: others.length
+#: src/components/CalendarAsk.tsx
+msgid "{0, plural, one {# event} other {# events}}"
+msgstr "{0, plural, one {# événement} other {# événements}}"
+
 #. placeholder {0}: main.length
 #: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx
@@ -49,6 +54,11 @@ msgstr "{0, plural, one {# exercice} other {# exercices}}"
 #: src/components/SyncBar.tsx
 msgid "{0, plural, one {# issue} other {# issues}}"
 msgstr "{0, plural, one {# problème} other {# problèmes}}"
+
+#. placeholder {0}: others.length
+#: src/components/CalendarAsk.tsx
+msgid "{0, plural, one {# other event} other {# other events}}"
+msgstr "{0, plural, one {# autre événement} other {# autres événements}}"
 
 #. placeholder {0}: Math.round(n)
 #: src/components/Progress.tsx
@@ -4932,6 +4942,10 @@ msgstr "Enregistrement…"
 msgid "Say what you can do"
 msgstr "Dis ce que tu sais faire"
 
+#: src/components/CalendarAsk.tsx
+msgid "Search events"
+msgstr "Rechercher un événement"
+
 #: src/components/DoneInsteadSheet.tsx
 #: src/components/MoreSheet.tsx
 msgid "Search exercises"
@@ -5164,10 +5178,6 @@ msgstr "Épaule"
 #: src/lib/muscles.ts
 msgid "shoulders"
 msgstr "épaules"
-
-#: src/components/CalendarAsk.tsx
-msgid "Show all"
-msgstr "Tout afficher"
 
 #. placeholder {0}: emails.length
 #. placeholder {0}: items.length
@@ -6919,8 +6929,8 @@ msgid "Your coach only sees when you're busy, not your trips or other sports. It
 msgstr "Ton coach voit seulement quand tu es occupé, pas tes voyages ni tes autres sports. Il ignore les événements sur toute la journée, sauf si tu les modifies ci-dessous."
 
 #: src/components/CalendarAsk.tsx
-msgid "Your coach will move workouts around busy evenings, trips and your other sports. AI reads each event's name once, and we don't keep it."
-msgstr "Ton coach déplacera tes séances selon tes soirées chargées, tes voyages et tes autres sports. L’IA lit le nom de chaque événement une seule fois, et nous ne le gardons pas."
+msgid "Your coach will move workouts around your busy times, trips and other sports. AI reads each event's name once, and we don't keep it."
+msgstr "Ton coach déplacera tes séances selon les moments où tu es occupé, tes voyages et tes autres sports. L’IA lit le nom de chaque événement une seule fois, et nous ne le gardons pas."
 
 #: src/components/Consent.tsx
 msgid "Your coach works from your workouts, health data like heart rate and sleep, and what you tell it. That's sensitive, so we ask first."

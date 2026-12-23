@@ -488,13 +488,14 @@ def test_the_weeks_ahead_follow_what_the_first_ones_showed():
         programme_writer._brief(CATALOG, user, now, None, [], 3), now)[-1]
     hurts = ahead.sessions[1].prescriptions[0].display_name
     real = round(2 * ahead.sessions[1].estimated_minutes)
-    showed = Learned(change=True, workouts_a_week=1, minutes_taken=real, leave_out=[hurts])
+    showed = Learned(different=["Shorter, says the first week"], workouts_a_week=1, minutes_taken=real, leave_out=[hurts])
     b = programme_writer._brief(CATALOG, user, now, None, [], 3, showed)
     assert now.model_dump() == before
     # The workout they do stays, in half the app's minutes, without what hurts.
     assert b.schedule == [ahead.sessions[1].date.weekday()]
     assert b.window is not None and 0.45 <= b.window / user.session_minutes <= 0.6
     assert "Up to 1 workouts a week" in programme_writer._frame(b)
+    assert "- Shorter, says the first week" in programme_writer._person(b, [], "")
     assert hurts.lower() not in b.names
     out = _as_answer(b)
     out.phases[0].from_week = 3
@@ -513,12 +514,13 @@ def test_what_they_did_and_said_is_read_before_the_weeks_ahead_are_written():
     now = _two_weeks_done(user)
     now.blocks[0].check_ins.append(CheckIn(kind="first_week", asked_on=MONDAY,
                                            question="How was it?", said="Love it"))
-    gw = Scripted(Learned(change=False), None)
+    gw = Scripted(Learned(), Learned(minutes_taken=70), None)
     assert not programme_writer.learned(gw, CATALOG, user, now, from_week=3).change
     ask = gw.asked[0]["messages"][0]["content"]
     assert "Love it" in ask and "in reserve" in ask
-    # An answer that can't be read changes no facts: the weeks are written as before.
-    assert programme_writer.learned(gw, CATALOG, user, now, from_week=3) == Learned(change=True)
+    assert programme_writer.learned(gw, CATALOG, user, now, from_week=3).change
+    # An answer that can't be read changes nothing: the weeks stay as they are.
+    assert not programme_writer.learned(gw, CATALOG, user, now, from_week=3).change
 
 
 def test_cardio_the_walks_already_give_needs_no_exercise():

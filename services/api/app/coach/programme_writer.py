@@ -174,8 +174,10 @@ class Questions(BaseModel):
 class Learned(BaseModel):
     """What the first weeks showed that the programme was built without."""
 
-    change: bool = Field(description="false when they are happy with it and it fits their "
-                         "life: then it stays as it is; true when something should be different")
+    different: list[str] = Field(default_factory=list, description="what the weeks ahead "
+                                 "should do differently, one short line each with the words or "
+                                 "the record that ask for it; empty when nothing does: being "
+                                 "happy with it, or getting stronger, asks for no change")
     workouts_a_week: int | None = Field(default=None, description="how many workouts they "
                                         "really manage in a week, when that is fewer than "
                                         "planned and likely to stay so; null when one was "
@@ -185,6 +187,12 @@ class Learned(BaseModel):
     leave_out: list[str] = Field(default_factory=list, description="exercises of the programme "
                                  "that hurt them or that they won't do, and the ones in it that "
                                  "load the same sore spot the same way; names as in the list")
+
+    @property
+    def change(self) -> bool:
+        """False: they are fine with it and it fits their life, so it stays as it is."""
+        return bool(self.different or self.workouts_a_week or self.minutes_taken
+                    or self.leave_out)
 
 
 class WriterGaveUp(Exception):
@@ -254,7 +262,7 @@ def learned(gateway, catalog: ExerciseCatalog, user: UserModel, plan: Plan, *,
         "what is different from what it was built on. Only what they said or what their record "
         "shows: one missed workout proves little, their own words prove the most."),
         [{"role": "user", "content": f"{_person(b, [], words)}\n\n{_draft_text(b)}"}])
-    return out or Learned(change=True)
+    return out or Learned()
 
 
 def _with_learned(b: _Brief, learned: Learned) -> None:
@@ -453,6 +461,9 @@ def _person(b: _Brief, earlier: list[Plan], words: str) -> str:
         out.append("Their last programme: " + _so_far(max(earlier, key=lambda p: p.created_at)))
     if b.first > 1:
         out.append("The programme they are on: " + _so_far(b.draft, before=b.first))
+        if b.learned and b.learned.different:
+            out.append("What the weeks ahead should do differently; the rest works, so it stays "
+                       "as it is:\n" + "\n".join(f"- {x}" for x in b.learned.different))
     return "\n\n".join(out)
 
 

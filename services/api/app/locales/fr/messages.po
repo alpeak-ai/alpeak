@@ -4310,8 +4310,8 @@ msgid "A little more on good days"
 msgstr "Les jours de forme, tu en fais un peu plus"
 
 #: app/news.py
-msgid "When your health data shows you slept and recovered well, that day's workout gets one more set on its first exercise. Today tells you when it does."
-msgstr "Quand tes données de santé montrent que tu as bien dormi et bien récupéré, ta séance du jour a une série de plus sur le premier exercice. C’est indiqué dans Aujourd’hui."
+msgid "When your health data shows you slept and recovered well, that day's workout gets one more set on its first exercise. You'll see it on your workout when it happens."
+msgstr "Quand tes données de santé montrent que tu as bien dormi et bien récupéré, ta séance du jour a une série de plus sur le premier exercice. Tu le verras sur ta séance ce jour-là."
 
 #: app/news.py
 msgid "Got it"
@@ -4342,15 +4342,15 @@ msgid "Your workouts in your health app too"
 msgstr "Tes séances, aussi dans ton application santé"
 
 #: app/news.py
-msgid "Workouts you do with Alpeak can now be saved to Apple Health or Health Connect. There's a new switch for it in Settings, under Connected apps."
-msgstr "Les séances que tu fais avec Alpeak peuvent maintenant s’enregistrer dans Santé ou Health Connect. Un nouveau bouton l’active dans les réglages, sous « Applications connectées »."
+msgid "Workouts you do with Alpeak can now be saved to Apple Health or Health Connect. To turn it on, go to Settings, then Connected apps."
+msgstr "Les séances que tu fais avec Alpeak peuvent maintenant s’enregistrer dans Santé ou Health Connect. Pour l’activer, va dans les réglages, puis « Applications connectées »."
 
 #: app/news.py
 msgid "Your rest timer on the lock screen"
 msgstr "Le chrono de repos sur l’écran verrouillé"
 
 #: app/news.py
-msgid "Between two sets, the rest counts down on your lock screen, with your next set right under it."
+msgid "Between sets, the rest counts down on your lock screen, with your next set right under it."
 msgstr "Entre deux séries, le compte à rebours du repos s’affiche sur ton écran verrouillé, avec la série suivante juste en dessous."
 
 #: app/news.py

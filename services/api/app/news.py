@@ -142,7 +142,7 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
     Announcement(
         "good_days",
         i18n.N_("A little more on good days"),
-        i18n.N_("When your health data shows you slept and recovered well, that day's workout gets one more set on its first exercise. Today tells you when it does."),
+        i18n.N_("When your health data shows you slept and recovered well, that day's workout gets one more set on its first exercise. You'll see it on your workout when it happens."),
         i18n.N_("Got it"),
         switch="good_days",
         applies=lambda repo, user_id: _shares_recovery(user_id),
@@ -168,7 +168,7 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
     Announcement(
         "health_save",
         i18n.N_("Your workouts in your health app too"),
-        i18n.N_("Workouts you do with Alpeak can now be saved to Apple Health or Health Connect. There's a new switch for it in Settings, under Connected apps."),
+        i18n.N_("Workouts you do with Alpeak can now be saved to Apple Health or Health Connect. To turn it on, go to Settings, then Connected apps."),
         i18n.N_("Open Settings"),
         route="/settings",
         switch="health_save",
@@ -178,7 +178,7 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
     Announcement(
         "lock_screen_rest",
         i18n.N_("Your rest timer on the lock screen"),
-        i18n.N_("Between two sets, the rest counts down on your lock screen, with your next set right under it."),
+        i18n.N_("Between sets, the rest counts down on your lock screen, with your next set right under it."),
         i18n.N_("Got it"),
         switch="lock_screen_rest",
         applies=lambda repo, user_id: _phone_app_since("2.8.0", repo, user_id),

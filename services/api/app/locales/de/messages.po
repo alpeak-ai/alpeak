@@ -4310,8 +4310,8 @@ msgid "A little more on good days"
 msgstr "An guten Tagen etwas mehr"
 
 #: app/news.py
-msgid "When your health data shows you slept and recovered well, that day's workout gets one more set on its first exercise. Today tells you when it does."
-msgstr "Wenn deine Gesundheitsdaten zeigen, dass du gut geschlafen und dich gut erholt hast, kommt im Workout des Tages bei der ersten Übung ein Satz dazu. Das steht dann unter „Heute“."
+msgid "When your health data shows you slept and recovered well, that day's workout gets one more set on its first exercise. You'll see it on your workout when it happens."
+msgstr "Wenn deine Gesundheitsdaten zeigen, dass du gut geschlafen und dich gut erholt hast, kommt im Workout des Tages bei der ersten Übung ein Satz dazu. Du siehst es dann bei deinem Workout."
 
 #: app/news.py
 msgid "Got it"
@@ -4342,15 +4342,15 @@ msgid "Your workouts in your health app too"
 msgstr "Deine Workouts auch in deiner Gesundheits-App"
 
 #: app/news.py
-msgid "Workouts you do with Alpeak can now be saved to Apple Health or Health Connect. There's a new switch for it in Settings, under Connected apps."
-msgstr "Workouts mit Alpeak lassen sich jetzt in Health oder Health Connect speichern. Dafür gibt es einen neuen Schalter in den Einstellungen unter „Verbundene Apps“."
+msgid "Workouts you do with Alpeak can now be saved to Apple Health or Health Connect. To turn it on, go to Settings, then Connected apps."
+msgstr "Workouts mit Alpeak lassen sich jetzt in Health oder Health Connect speichern. Einschalten kannst du das in den Einstellungen unter „Verbundene Apps“."
 
 #: app/news.py
 msgid "Your rest timer on the lock screen"
 msgstr "Deine Pause auf dem Sperrbildschirm"
 
 #: app/news.py
-msgid "Between two sets, the rest counts down on your lock screen, with your next set right under it."
+msgid "Between sets, the rest counts down on your lock screen, with your next set right under it."
 msgstr "Zwischen zwei Sätzen läuft die Pause auf dem Sperrbildschirm herunter, mit dem nächsten Satz direkt darunter."
 
 #: app/news.py

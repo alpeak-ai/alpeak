@@ -224,7 +224,7 @@ export const MOVEMENTS: Record<string, Movement> = {
   leg_press: {
     box: MID,
     work: ['thighs'],
-    props: [{ kind: 'pad', from: [96, 159], to: [48, 129] }, { kind: 'post', x: 76, top: 150 }, { kind: 'footplate' }],
+    props: [{ kind: 'pad', from: [96, 159], to: [48, 129] }, { kind: 'post', x: 76, top: 150 }, { kind: 'footplate' }, { kind: 'handle', hand: 'N' }],
     move: [1.3, 1.1], hold: [0.4, 0.4],
     frames: [
       P({ hip: [100, 150], torso: -58, legs: R(157, 84), foot: -45, arms: A(150, 112) }),

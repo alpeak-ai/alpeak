@@ -95,7 +95,7 @@ export function lift(id: string, movement: Movement, second?: Movement): Lift {
   let grip = 19
   if (oneArm) grip = 17
   else if (oneInTwo) grip = has('ball') ? 10 : /plate/.test(id) ? 12 : 5
-  else if (/close_grip|narrow|v_bar|chin/.test(id)) grip = 10
+  else if (/close_grip|narrow(?!_stance)|v_bar|chin(?!e)/.test(id)) grip = 10
   else if (/wide|snatch|overhead_squat/.test(id)) grip = 36
   else if (has('barbell')) grip = /curl/.test(id) ? 18 : /thrust|bridge/.test(id) ? 24 : /sumo/.test(id) ? 9 : 23
   else if (hanging) grip = 23

@@ -744,13 +744,13 @@ msgstr "Quelques services de confiance font une partie du travail : l’un gèr
 msgid "A few words (optional)"
 msgstr "Un petit mot (facultatif)"
 
+#: src/components/EventCards.tsx
+msgid "A full gym"
+msgstr "Salle de sport complète"
+
 #: src/components/setupCoach.ts
 msgid "A full gym: every exercise is on the table."
 msgstr "Une salle complète : tous les exercices sont possibles."
-
-#: src/components/EventCards.tsx
-msgid "A gym"
-msgstr "Salle de sport"
 
 #: src/components/WhySheet.tsx
 msgid "A hard limit the plan never crosses, whatever else changes."
@@ -1265,6 +1265,7 @@ msgstr "Débutant"
 msgid "Behind"
 msgstr "En retard"
 
+#: src/components/EventCards.tsx
 #: src/components/ProfileCards.tsx
 msgid "Bench"
 msgstr "Banc"
@@ -1388,6 +1389,7 @@ msgstr "Quelques semaines chargées ?"
 msgid "Buy"
 msgstr "Acheter"
 
+#: src/components/EventCards.tsx
 #: src/components/ProfileCards.tsx
 msgid "Cables"
 msgstr "Poulies"
@@ -2760,10 +2762,6 @@ msgstr "stable"
 msgid "Home gym"
 msgstr "Salle à domicile"
 
-#: src/components/EventCards.tsx
-msgid "Hotel gym"
-msgstr "Salle d’hôtel"
-
 #: src/components/Consent.tsx
 msgid "How AI is used"
 msgstr "Comment l’IA est utilisée"
@@ -3230,6 +3228,10 @@ msgstr "Langues en cours de traduction"
 msgid "last {prev} kg"
 msgstr "la dernière fois : {prev} kg"
 
+#: src/components/EventCards.tsx
+msgid "Last day there"
+msgstr "Dernier jour sur place"
+
 #: src/components/ClimbMoment.tsx
 msgid "Last stretch!"
 msgstr "Dernière ligne droite !"
@@ -3517,6 +3519,7 @@ msgstr "Bas du corps"
 msgid "Lunchtime"
 msgstr "Midi"
 
+#: src/components/EventCards.tsx
 #: src/components/ProfileCards.tsx
 msgid "Machines"
 msgstr "Machines"
@@ -6054,10 +6057,6 @@ msgstr "Entraînement"
 msgid "Training at a gym"
 msgstr "Entraînement en salle"
 
-#: src/components/EventCards.tsx
-msgid "Training at a hotel gym"
-msgstr "Entraînement en salle d’hôtel"
-
 #: src/lib/traits.ts
 msgid "Training background"
 msgstr "Parcours sportif"
@@ -6081,16 +6080,12 @@ msgid "Training that fits <0>you</0>"
 msgstr "Le sport qui suit <0>ta forme</0>"
 
 #: src/components/EventCards.tsx
-msgid "Training with dumbbells"
-msgstr "Entraînement avec des haltères"
-
-#: src/components/EventCards.tsx
 msgid "Training with no equipment"
 msgstr "Entraînement sans matériel"
 
 #: src/components/EventCards.tsx
-msgid "Training with resistance bands"
-msgstr "Entraînement avec des élastiques"
+msgid "Training with: {there}"
+msgstr "Entraînement avec : {there}"
 
 #: src/lib/muscles.ts
 msgid "traps"
@@ -6536,8 +6531,8 @@ msgid "What the coach has learned"
 msgstr "Ce que le coach a appris"
 
 #: src/components/EventCards.tsx
-msgid "What will you have there?"
-msgstr "Qu’est-ce que tu auras sur place ?"
+msgid "What will you have there? Pick everything that's there."
+msgstr "Qu’est-ce que tu auras sur place ? Choisis tout ce qu’il y a."
 
 #: src/components/Feedback.tsx
 msgid "What would make it better?"

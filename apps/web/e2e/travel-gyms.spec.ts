@@ -42,7 +42,7 @@ test('a gym on a trip: pick it, see a few in that town, open one in Google Maps'
   const save = sheet.getByRole('button', { name: 'Save and adjust my workouts' })
   // Nothing is chosen for them.
   await expect(save).toBeDisabled()
-  await sheet.getByRole('button', { name: 'A gym', exact: true }).click()
+  await sheet.getByRole('button', { name: 'A full gym' }).click()
   await expect(sheet.getByText('Add the town above to see gyms there.')).toBeVisible()
   const where = sheet.getByLabel('Where (optional)')
   await where.fill('Lisbon')
@@ -55,10 +55,17 @@ test('a gym on a trip: pick it, see a few in that town, open one in Google Maps'
   // Nor is how long they're away.
   await expect(save).toBeDisabled()
   await expect(sheet.getByText('Add your last day there to save.')).toBeVisible()
-  await sheet.getByLabel('Until').fill(iso(3))
+  await sheet.getByLabel('Last day there').fill(iso(3))
   await expect(save).toBeEnabled()
-  await sheet.getByRole('button', { name: 'Hotel gym' }).click()
+  // A small gym: everything that's there, and "A full gym" no longer stands.
+  const pressed = sheet.getByRole('group', { name: 'What will you have there?' }).locator('[aria-pressed=true]')
+  await sheet.getByRole('button', { name: 'Dumbbells' }).click()
+  await sheet.getByRole('button', { name: 'Machines' }).click()
+  await expect(pressed).toHaveText(['Dumbbells', 'Machines'])
   await expect(gyms).toHaveCount(0)
+  const sent = page.waitForRequest((r) => r.method() === 'POST' && r.url().endsWith('/events'))
+  await save.click()
+  expect((await sent).postDataJSON().kit).toEqual(['dumbbells', 'machines'])
 })
 
 test('no list from the server: a link to Google Maps', async ({ page }) => {
@@ -68,7 +75,7 @@ test('no list from the server: a link to Google Maps', async ({ page }) => {
   await onboard(page)
   const sheet = await openAway(page)
   await sheet.getByLabel('Where (optional)').fill('Lisbon')
-  await sheet.getByRole('button', { name: 'A gym', exact: true }).click()
+  await sheet.getByRole('button', { name: 'A full gym' }).click()
   await expect(sheet.getByRole('link', { name: 'See gyms in Lisbon on Google Maps' })).toBeVisible()
 })
 

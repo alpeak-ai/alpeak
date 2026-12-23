@@ -36,13 +36,15 @@ export function eventMeta(e: PlannedEvent): string {
 function awayMeta(equipment: string[]): string {
   const has = new Set(equipment)
   if (has.has('barbell')) return t`Training at a gym`
-  if (has.has('bench') && has.has('dumbbell')) return t`Training at a hotel gym`
-  if (has.has('dumbbell')) return t`Training with dumbbells`
-  if (has.has('bands')) return t`Training with resistance bands`
-  return t`Training with no equipment`
+  const there = KITS.filter((k) => KIND[k] && has.has(KIND[k])).map(kitLabel).join(', ')
+  return there ? t`Training with: ${there}` : t`Training with no equipment`
 }
 
-const KITS: AwayKit[] = ['full_gym', 'hotel_gym', 'dumbbells', 'bands', 'nothing']
+const KITS: AwayKit[] = ['full_gym', 'dumbbells', 'bench', 'machines', 'cables', 'bands', 'nothing']
+/** The equipment each answer stands for, as a saved event keeps it. */
+const KIND: Partial<Record<AwayKit, string>> = { dumbbells: 'dumbbell', bench: 'bench', machines: 'machine', cables: 'cable', bands: 'bands' }
+/** Answers that say it all: picking one drops the others. */
+const whole = (k: AwayKit) => k === 'full_gym' || k === 'nothing'
 
 /** Days to open the Away sheet with (the holiday check-in's tap). */
 export interface AwayRequest { from?: string; until?: string }
@@ -87,7 +89,7 @@ export function takeDayRequest(): string | null {
   } catch { return null }
 }
 function kitLabel(k: AwayKit): string {
-  return ({ full_gym: t`A gym`, nothing: t`No equipment`, dumbbells: t`Dumbbells`, hotel_gym: t`Hotel gym`, bands: t`Resistance bands` } as Record<AwayKit, string>)[k]
+  return ({ full_gym: t`A full gym`, nothing: t`No equipment`, dumbbells: t`Dumbbells`, bench: t`Bench`, machines: t`Machines`, cables: t`Cables`, bands: t`Resistance bands` } as Record<AwayKit, string>)[k]
 }
 
 /** "easy" / "moderate" / "hard", in the app's language. */
@@ -133,10 +135,10 @@ export function EventSheet({ onClose, onSave, busy, initial }: {
   const [minutes, setMinutes] = useState('60')
   const [intensity, setIntensity] = useState<EventIntensity>('moderate')
   const [weekly, setWeekly] = useState(false)
-  const [kit, setKit] = useState<AwayKit | null>(null)
+  const [kit, setKit] = useState<AwayKit[]>([])
   const [maxMinutes, setMaxMinutes] = useState('30')
   const stretch = mode !== 'sport'
-  const ok = !!date && (stretch || activity.trim().length > 0) && (mode !== 'short' || Number(maxMinutes) >= 10) && (mode !== 'away' || (kit !== null && !!end))
+  const ok = !!date && (stretch || activity.trim().length > 0) && (mode !== 'short' || Number(maxMinutes) >= 10) && (mode !== 'away' || (kit.length > 0 && !!end))
   // The gyms there, asked for by town: the one their calendar names, or the one they typed
   // once they're done typing.
   const travelGyms = useFeature(TRAVEL_GYMS) && mode === 'away'
@@ -150,6 +152,7 @@ export function EventSheet({ onClose, onSave, busy, initial }: {
   }, [travelGyms, typed, date])
   // What's still needed, one thing at a time.
   const missing = mode !== 'away' || ok ? '' : !end ? t`Add your last day there to save.` : t`Pick what you'll have there to save.`
+  const pick = (k: AwayKit) => setKit((was) => was.includes(k) ? was.filter((x) => x !== k) : whole(k) ? [k] : [...was.filter((x) => !whole(x)), k])
   const save = () => onSave({
     activity: activity.trim() || (mode === 'short' ? 'short on time' : stretch ? 'Away' : ''),
     date,
@@ -188,7 +191,7 @@ export function EventSheet({ onClose, onSave, busy, initial }: {
         </label>
         {stretch ? (
           <label className="field">
-            <span><Trans>Until</Trans></span>
+            <span>{mode === 'away' ? t`Last day there` : t`Until`}</span>
             <input type="date" value={end} min={date} onChange={(e) => setEnd(e.target.value)} />
           </label>
         ) : (
@@ -199,16 +202,16 @@ export function EventSheet({ onClose, onSave, busy, initial }: {
         )}
       </div>
       {mode === 'away' && (
-        <div className="field" role="group" aria-label={t`What will you have there?`}>
-          <span><Trans>What will you have there?</Trans></span>
+        <div className="field" role="group" aria-label={t`What will you have there? Pick everything that's there.`}>
+          <span><Trans>What will you have there? Pick everything that's there.</Trans></span>
           <div className="chips">
             {KITS.map((k) => (
-              <button key={k} className={`chip wide${kit === k ? ' on' : ''}`} aria-pressed={kit === k} onClick={() => { setKit(k); setTown(activity.trim()) }}>{kitLabel(k)}</button>
+              <button key={k} className={`chip wide${kit.includes(k) ? ' on' : ''}`} aria-pressed={kit.includes(k)} onClick={() => { pick(k); setTown(activity.trim()) }}>{kitLabel(k)}</button>
             ))}
           </div>
         </div>
       )}
-      {travelGyms && kit === 'full_gym' && <GymsThere town={town} />}
+      {travelGyms && kit.includes('full_gym') && <GymsThere town={town} />}
       {mode === 'short' && (
         <label className="field">
           <span><Trans>Minutes per workout</Trans></span>

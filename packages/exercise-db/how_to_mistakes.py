@@ -418,6 +418,7 @@ MISTAKES: dict[str, str] = {
     "low_cable_crossover": "Using too much weight and turning it into a front raise.",
     "low_cable_triceps_extension": "Letting your elbows flare out as you straighten your arms.",
     "low_pulley_row_to_neck": "Rocking your torso back and forth to move the weight.",
+    "slow_step_down": "Dropping onto the bottom foot instead of lowering it.",
     "low_step_up": "Pushing off the bottom foot instead of the leg on the step.",
     "lunge_pass_through": "Letting your front knee cave in as you pass the kettlebell.",
     "lunge_sprint": "Standing too upright and losing drive through your legs.",

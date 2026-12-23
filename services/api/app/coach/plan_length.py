@@ -175,17 +175,18 @@ def last_plan(plan: Plan, today: date, *, lifts: dict[str, int] | None = None) -
 
 def for_build(repo: Repository, catalog: ExerciseCatalog, user: UserModel, *,
               previous: Plan | None, block_start: date, today: date,
-              said_worn_out: bool = False) -> Length:
+              said_worn_out: bool = False, ahead: tuple[PlannedEvent, ...] = ()) -> Length:
     """`choose`, with the last plan's numbers, the readiness check-ins and the big days
-    still ahead gathered from the store. `said_worn_out`: they said so at a check-in."""
+    still ahead gathered from the store. `said_worn_out`: they said so at a check-in.
+    `ahead`: days they said they want to be ready for."""
     if user.plan_weeks:
         return _asked(user.plan_weeks)
     from app.coach import forecast
 
     last = None
-    events: list[PlannedEvent] = []
+    events: list[PlannedEvent] = [*ahead]
     if previous is not None:
-        events = [e for e in previous.events if e.date >= today]
+        events += [e for e in previous.events if e.date >= today]
         lifts: dict[str, int] = {}
         if previous.blocks and previous.blocks[0].forecasts:
             observations = forecast.history_for(repo, user.user_id, previous)

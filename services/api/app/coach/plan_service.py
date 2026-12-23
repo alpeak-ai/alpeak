@@ -23,7 +23,7 @@ from app.coach import adaptation, change_log, safety, walks
 from app.coach.adaptation import DiffResult
 from app.data.exercise_db import ExerciseCatalog
 from app.data.repository import PlanNotFoundError, PlanVersionConflict, Repository
-from app.models import Plan, PlanDiff, UserModel
+from app.models import Plan, PlanDiff, PlannedEvent, UserModel
 
 
 def apply_diff_versioned(
@@ -114,6 +114,7 @@ def create_plan(
     weeks: int | None = None,
     start: date | None = None,
     from_day: date | None = None,
+    ahead: tuple[PlannedEvent, ...] = (),
 ) -> Plan:
     """Build and persist a new block for `user`, calibrated by their current profile
     (DESIGN.md §9 bridge: layoff ramp, starting loads from active e1RMs, avoided exercises,
@@ -121,7 +122,7 @@ def create_plan(
     Declared intake on `user` always wins; the planner's validator is still the single
     verdict. `from_day` starts training this week (a short lead-in week; the first plan).
     `weeks` None: the plan-length rules pick it from the last plan, the readiness check-ins
-    and the big days ahead (app/coach/plan_length.py)."""
+    and the big days ahead (app/coach/plan_length.py), those in `ahead` included."""
     from app.coach import events, forecast, next_plan, novelty, plan_length, planner
     from app.coach.profile import ProfileService
 
@@ -149,7 +150,7 @@ def create_plan(
         length = plan_length.for_build(repo, catalog, user, previous=previous,
                                        block_start=planner.block_start_for(start, from_day),
                                        today=start or from_day or clock.today(),
-                                       said_worn_out=next_plan.worn_out(said))
+                                       said_worn_out=next_plan.worn_out(said), ahead=ahead)
     plan = planner.generate_plan(user, catalog, weeks=weeks, start=start, inputs=inputs,
                                  history=history, from_day=from_day,
                                  brief=plan_brief.from_notes(user.coach_notes), length=length,
@@ -166,6 +167,8 @@ def create_plan(
     # Planned events carry over (DESIGN.md §9): one-offs still ahead from the last plan,
     # and the weekly ones on every week of the new block.
     today = start or clock.today()
+    if ahead:
+        events.add_events(plan, list(ahead))
     if previous is not None:
         events.add_events(plan, [e.model_copy(deep=True) for e in previous.events
                                  if e.series is None and (e.end_date or e.date) >= today])

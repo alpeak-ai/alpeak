@@ -3648,6 +3648,36 @@
 "one_implement": false
 },
 {
+"id": "slow_step_down",
+"name": "Slow Step-Down",
+"primary_muscles": [
+"quadriceps",
+"glutes"
+],
+"secondary_muscles": [
+"calves"
+],
+"equipment": "body only",
+"mechanic": "compound",
+"force": "push",
+"level": "beginner",
+"category": "strength",
+"movement_pattern": "lunge",
+"unilateral": true,
+"garmin_category": "squat",
+"garmin_exercise_name": null,
+"instructions": [
+"Stand on a low step with one foot, next to something you can hold.",
+"Take about three seconds to lower the other foot to the floor behind you.",
+"Touch the floor lightly, then push back up with the leg on the step."
+],
+"needs": [],
+"cue": null,
+"mistake": "Dropping onto the bottom foot instead of lowering it.",
+"seated": false,
+"one_implement": false
+},
+{
 "id": "3_4_sit_up",
 "name": "3 or 4 Sit-Up",
 "primary_muscles": [

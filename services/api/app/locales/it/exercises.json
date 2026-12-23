@@ -8386,5 +8386,14 @@
       "Rallenta fino a camminare prima di scendere."
     ],
     "mistake": "Correre troppo vicino alla parte anteriore o tenersi ai corrimano."
+  },
+  "slow_step_down": {
+    "name": "Discesa lenta dal gradino",
+    "steps": [
+      "Stai su un gradino basso con un piede, vicino a qualcosa a cui tenerti.",
+      "Abbassa l’altro piede dietro di te in circa tre secondi, fino a terra.",
+      "Sfiora il pavimento, poi risali spingendo con la gamba sul gradino."
+    ],
+    "mistake": "Lasciarsi cadere sul piede a terra invece di abbassarlo."
   }
 }

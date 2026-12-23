@@ -8386,5 +8386,14 @@
       "Werd langsamer bis zum Gehen, bevor du absteigst."
     ],
     "mistake": "Zu weit vorn laufen oder sich an den Griffen festhalten."
+  },
+  "slow_step_down": {
+    "name": "Langsamer Step-down",
+    "steps": [
+      "Stell dich mit einem Fuß auf eine niedrige Stufe, neben etwas zum Festhalten.",
+      "Senk den anderen Fuß in etwa drei Sekunden hinter dir zum Boden.",
+      "Berühr den Boden nur leicht und drück dich mit dem Bein auf der Stufe wieder hoch."
+    ],
+    "mistake": "Sich auf den unteren Fuß fallen lassen, statt ihn abzusenken."
   }
 }

@@ -12,10 +12,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.coach import planner, programme_writer, safety
+from app.coach import plan_service, planner, programme_writer, safety
 from app.coach.plan_brief import SEATED_NOTE, from_notes
 from app.coach.programme_writer import (
+    BigDay,
     Change,
+    Claimed,
     Dose,
     Need,
     Question,
@@ -28,6 +30,7 @@ from app.coach.programme_writer import (
     WrittenWorkout,
 )
 from app.data.exercise_db import get_catalog
+from app.data.repository import InMemoryRepository
 from app.models import CoachNote, SessionStatus, UserModel
 from app.models.goal import GoalKind as G
 from app.models.plan import CheckIn
@@ -94,7 +97,7 @@ def _as_answer(b) -> WrittenProgramme:
             if ex.category == "cardio" and p.superset_group is None:
                 intervals = p.sets > 1
                 minutes = p.sets * (p.work_seconds + (p.rest_seconds if intervals else 0)) / 60
-                dose = {"sets": 1, "minutes": round(minutes), "intervals": intervals}
+                dose = {"sets": 1, "minutes": round(minutes), "hard_seconds": p.work_seconds if intervals else None}
             elif p.work_seconds:
                 dose["seconds"] = p.work_seconds
             else:
@@ -276,6 +279,58 @@ def test_the_programme_reaches_the_targets_it_set():
     assert any("not one of the needs" in p for p in programme_writer.build(b, out)[1])
 
 
+def test_a_need_that_is_a_feeling_is_not_counted():
+    out = _programme(*_glutes())
+    out.needs = [NEED, Need(name="stays fun", because="x", days_a_week=3)]
+    assert programme_writer.build(_brief(PEOPLE["glutes"]), out)[1] == []
+
+
+def test_the_last_answer_is_made_to_fit_from_what_matters_least():
+    user = _user("build my glutes and legs", G.muscle, session_minutes=30)
+    days = _glutes()
+    for _, exercises in days:
+        exercises.insert(1, _e("Dumbbell Biceps Curl", serves=["extra"]))
+    days[2][1].append(_e("Push-Up", 2))
+    long = _programme(*days)
+    long.needs = [NEED, Need(name="extra", because="x", sets_a_week=30, days_a_week=3)]
+    out = programme_writer.write(Scripted(long, long, long, None), CATALOG, user, _draft(user))
+    assert out.tries == 3
+    for w in out.plan.blocks[0].weeks[1:]:
+        for s in w.sessions:
+            names = [p.display_name for p in s.prescriptions]
+            assert s.estimated_minutes <= 34 and "Dumbbell Biceps Curl" not in names
+    # What makes it unsafe or incomplete is still refused.
+    with pytest.raises(WriterGaveUp):
+        short = _programme(*_glutes()[:2])
+        programme_writer.write(Scripted(short, short, short), CATALOG, user, _draft(user))
+
+
+def test_long_efforts_are_written_as_asked():
+    days = _glutes()
+    days[2][1].append(_e("Outdoor Run", 1, minutes=20, hard_seconds=240))
+    b = _brief(PEOPLE["glutes"])
+    plan, _ = programme_writer.build(b, _programme(*days))
+    run = plan.blocks[0].weeks[-2].sessions[2].prescriptions[-1]
+    assert (run.sets, run.work_seconds, run.rest_seconds) == (3, 240, 120)
+
+
+def test_the_programme_ends_on_the_day_they_named():
+    today = date(2026, 12, 23)
+    gw = Scripted(BigDay(what="ski season", date=date(2027, 2, 3)), BigDay(what="a race"), None)
+    day = programme_writer.big_day(gw, "Ski season starts in six weeks", today)
+    assert day.peak and "23 December 2026" in gw.asked[0]["messages"][0]["content"]
+    assert programme_writer.big_day(gw, "x", today) is None
+    assert programme_writer.big_day(gw, "x", today) is None
+    repo, user = InMemoryRepository(), PEOPLE["glutes"].model_copy(update={"user_id": "ski"})
+    repo.save_user_model(user)
+    plan = plan_service.create_plan(repo, CATALOG, user, start=date(2026, 12, 28), ahead=(day,))
+    weeks = plan.blocks[0].weeks
+    assert len(weeks) == 6 and weeks[-1].is_deload
+    assert all(s.date < day.date or s.date > day.date for s in plan.all_sessions())
+    assert "ski season on 2027-02-03" in programme_writer._person(
+        programme_writer._brief(CATALOG, user, plan, None, []), [], "")
+
+
 def test_an_exercise_builds_up_over_the_weeks_and_can_be_lowered_slowly():
     days = _glutes()
     days[0][1][1] = _e("Goblet Squat", 2, 12, 15, lower_seconds=4,
@@ -357,10 +412,15 @@ def test_a_second_coach_reads_it_and_a_better_one_replaces_it():
 def test_what_they_never_said_is_written_out():
     user, good = PEOPLE["glutes"], _programme(*_glutes())
     good.idea = "Glutes after your pregnancy"
-    gw = Scripted(good, Review(assumed=["after your pregnancy"]), _programme(*_glutes()))
+    guess = Claimed(says="after your pregnancy", they_said="", about="condition", told=False)
+    known = Claimed(says="bigger legs", they_said="my glutes and legs", about="identity", told=True)
+    advice = Claimed(says="helps you stand", they_said="", about="advice", told=False)
+    gw = Scripted(good, Review(claimed=[guess, known, advice]), _programme(*_glutes()))
     out = programme_writer.write(gw, CATALOG, user, _draft(user))
     assert "after your pregnancy" in gw.asked[1]["messages"][0]["content"]
-    assert 'never told us this: "after your pregnancy"' in gw.asked[2]["messages"][-1]["content"]
+    asked = gw.asked[2]["messages"][-1]["content"]
+    assert 'never told us this: "after your pregnancy"' in asked
+    assert asked.count("never told us") == 1
     assert out.programme.idea == "Built around you"
 
 

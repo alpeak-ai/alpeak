@@ -284,19 +284,21 @@ def cardio_minutes(goal: str | None, session_minutes: int | None) -> int:
 _INTERVALS = BOOK.rule("cardio.intervals_fat_loss.v1")
 
 
-def interval_rounds(minutes: int) -> int:
+def interval_rounds(minutes: int, work: int | None = None, easy: int | None = None) -> int:
     """Rounds of hard + easy that fit the finisher's minutes, ending on a hard effort
     (cardio.intervals_fat_loss.v1)."""
-    work, easy = int(_INTERVALS["work_seconds"]), int(_INTERVALS["easy_seconds"])
+    work, easy = work or int(_INTERVALS["work_seconds"]), easy or int(_INTERVALS["easy_seconds"])
     return max(1, (minutes * 60 + easy) // (work + easy))
 
 
 def cardio_prescription(cardio: Exercise, minutes: int, goal: str | None, *,
-                        intervals: bool = False, params: PlanParams | None = None
-                        ) -> Prescription:
+                        intervals: bool = False, hard_seconds: int | None = None,
+                        params: PlanParams | None = None) -> Prescription:
     """A few minutes of cardio at the end of a workout: easy moving (cardio.weekly_minutes.v1)
     or, with `intervals`, short hard efforts with easy moving between them in the same
-    minutes (cardio.hard_efforts.v1; the dose from cardio.intervals_fat_loss.v1)."""
+    minutes (cardio.hard_efforts.v1; the dose from cardio.intervals_fat_loss.v1). Efforts of
+    `hard_seconds`: as long as that, with half as much easy moving after each, never less than
+    the rule's."""
     presc = _prescribe(cardio, params or DEFAULT_PARAMS, is_deload=False, power=False)
     presc.sets = 1
     presc.rep_low = presc.rep_high = None
@@ -305,10 +307,11 @@ def cardio_prescription(cardio: Exercise, minutes: int, goal: str | None, *,
     presc.tempo = None
     presc.why = [_CARDIO.trace("exercise", kind="cardio", minutes=minutes,
                                weekly_minutes=int(_CARDIO["weekly_minutes"]))]
-    if intervals:
-        presc.sets = interval_rounds(minutes)
-        presc.work_seconds = int(_INTERVALS["work_seconds"])
-        presc.rest_seconds = int(_INTERVALS["easy_seconds"])
+    if intervals or hard_seconds:
+        work = hard_seconds or int(_INTERVALS["work_seconds"])
+        easy = rest.easy_seconds(work)
+        presc.sets = interval_rounds(minutes, work, easy)
+        presc.work_seconds, presc.rest_seconds = work, easy
         presc.intensity_type = IntensityType.rpe
         presc.intensity_value = float(_INTERVALS["effort_rpe"])
         presc.why = [hard_efforts.interval_why(rest.goal_kind(goal).value)]

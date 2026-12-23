@@ -8386,5 +8386,14 @@
       "Ralentis jusqu’à marcher avant de descendre."
     ],
     "mistake": "Courir trop près de l’avant ou se tenir aux barres."
+  },
+  "slow_step_down": {
+    "name": "Descente de marche lente",
+    "steps": [
+      "Tiens-toi sur un pied sur une marche basse, avec un appui à portée de main.",
+      "Mets environ trois secondes pour descendre l’autre pied jusqu’au sol, derrière toi.",
+      "Effleure le sol, puis remonte en poussant avec la jambe restée sur la marche."
+    ],
+    "mistake": "Se laisser tomber sur le pied du bas au lieu de le descendre."
   }
 }

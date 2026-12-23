@@ -114,6 +114,12 @@ def _round15(seconds: float) -> int:
     return int(round(seconds / 15) * 15)
 
 
+def easy_seconds(work: int) -> int:
+    """Easy moving after a hard effort: the rule's, or half as long as the effort when that
+    is more."""
+    return max(int(_BOOK.rule("cardio.intervals_fat_loss.v1")["easy_seconds"]), work // 2)
+
+
 def is_interval(ex: Exercise | None, presc: Prescription) -> bool:
     """Short hard efforts on a cardio machine (cardio.intervals_fat_loss.v1): the time
     between efforts is easy moving set by that rule, not a rest."""
@@ -131,7 +137,7 @@ def rest_between_sets(
     ex: Exercise | None, presc: Prescription, *, goal: str | None, main: bool
 ) -> int:
     if is_interval(ex, presc):
-        return int(_BOOK.rule("cardio.intervals_fat_loss.v1")["easy_seconds"])
+        return easy_seconds(presc.work_seconds or 0)
     band = goal_band(goal)
     cls = lift_class(ex, presc, main=main)
     rest = REST_TABLE[band][cls]

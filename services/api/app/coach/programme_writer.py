@@ -26,6 +26,7 @@ import json
 import logging
 from collections import defaultdict
 from dataclasses import dataclass, field, replace
+from datetime import date as date_
 from datetime import timedelta
 from typing import Literal
 
@@ -50,6 +51,7 @@ from app.data.exercise_db import ExerciseCatalog
 from app.models import (
     Exercise,
     Plan,
+    PlannedEvent,
     Prescription,
     Session,
     SessionStatus,
@@ -116,8 +118,9 @@ class WrittenExercise(Dose):
     by_the_end: Dose | None = Field(default=None, description="the dose in this phase's last "
                                     "normal week, when more sets, reps or time is how it "
                                     "should grow; the app builds up to it week by week")
-    intervals: bool = Field(default=False, description="with minutes: short hard efforts "
-                            "with easy moving between them, instead of a steady pace")
+    hard_seconds: int | None = Field(default=None, description="with minutes, for intervals "
+                                     "instead of a steady pace: how long each hard effort "
+                                     "lasts, 20 to 480; easy moving fills the rest")
     reps_in_reserve: float | None = Field(default=None, description="reps left in the tank "
                                           "at the end of a set, in a normal week")
     group: str | None = Field(default=None, description="the same letter on neighbouring "
@@ -137,7 +140,8 @@ class WrittenPhase(BaseModel):
 
 
 class Need(BaseModel):
-    name: str = Field(description="a few plain words")
+    name: str = Field(description="a few plain words: something exercises build, not how the "
+                      "programme should feel")
     because: str = Field(description="how it follows from this person's goal, body or life")
     sets_a_week: int | None = Field(default=None, description="working sets a normal week "
                                     "reaches for it by the end of the programme")
@@ -152,6 +156,9 @@ class WrittenProgramme(BaseModel):
                               "the last one keeps the rest of the body balanced")
     idea: str = Field(description="to them: what this programme is built around, in one or "
                       "two plain sentences")
+    other_days: str | None = Field(default=None, description="to them, one plain line: only "
+                                   "when the findings ask for more than their workouts can "
+                                   "hold, the small thing to do on days without one")
     phases: list[WrittenPhase]
 
 
@@ -172,10 +179,25 @@ class Change(BaseModel):
             self.basis == "research" and self.finding in findings.titles()))
 
 
+class Claimed(BaseModel):
+    """Something the programme says about the person, held next to what they said."""
+
+    says: str = Field(description="what it says about them, quoted from the programme")
+    they_said: str = Field(description="the closest thing they told us, copied; empty if none")
+    about: Literal["condition", "past", "identity", "advice"] = Field(description="condition: a "
+        "pain, illness or state of their body; past: something that happened to them; identity: "
+        "who they are; advice: why an exercise helps, a target, or anything else")
+    told: bool = Field(description="true when what they told us means the same or makes it "
+                       "certain")
+
+    @property
+    def guessed(self) -> bool:
+        return self.about != "advice" and not self.told
+
+
 class Review(BaseModel):
-    assumed: list[str] = Field(default_factory=list, description="everything the programme says "
-                               "or implies about this person's body, health, past or family that "
-                               "they never told us, quoted from it; empty when nothing")
+    claimed: list[Claimed] = Field(default_factory=list, description="the conditions, past "
+                                   "events and identities the programme gives this person")
     changes: list[Change] = Field(default_factory=list, description="the most important first, "
                                   "at most 5; empty when you would give it to them as it is")
 
@@ -247,9 +269,9 @@ def write(gateway, catalog: ExerciseCatalog, user: UserModel, draft: Plan, *,
     review = log.complete(Review, _review_system(b), [{"role": "user", "content": (
         f"{person}\n\n{_programme_text(plan, out)}")}])
     changes = review.changes if review else []
-    assumed = [Change(change=f'They never told us this: "{a}". Leave it out, and the work chosen '
-                             "because of it", basis="person", big=True)
-               for a in (review.assumed if review else [])]
+    assumed = [Change(change=f'They never told us this: "{c.says}". Leave it out, and the work '
+                             "chosen because of it", basis="person", big=True)
+               for c in (review.claimed if review else []) if c.guessed]
     changes = [*assumed, *changes]
     if any(c.must for c in changes):
         better, new = log.answer(b, [*ask, _said(out), {"role": "user", "content": (
@@ -261,6 +283,26 @@ def write(gateway, catalog: ExerciseCatalog, user: UserModel, draft: Plan, *,
         if better is not None and new is not None:
             plan, out = better, new
     return Written(plan, out, log.tries, log.problems, log.cost, changes)
+
+
+class BigDay(BaseModel):
+    what: str | None = Field(default=None, description="a race, a season, a trip or a test "
+                             "they want to be ready for, in a few words; null when none")
+    date: date_ | None = Field(default=None, description="the day it starts, worked out from "
+                               "their words and today's date; null when they gave no time")
+
+
+def big_day(gateway, words: str, today: date_) -> PlannedEvent | None:
+    """The day they said they want to be ready for: the programme's length follows it
+    (plan_length, block.length.event.v1)."""
+    out = _Log(gateway).complete(BigDay, (
+        "Someone says what they want from training. Is there a day they want to be ready for, "
+        "and when? Only what they said: a month without a day is its first day, and no time "
+        "given is no date."),
+        [{"role": "user", "content": f"Today is {today:%A %d %B %Y}.\n\n{words.strip()}"}])
+    if out is None or not out.what or out.date is None or out.date <= today:
+        return None
+    return PlannedEvent(date=out.date, activity=out.what, peak=True)
 
 
 def questions(gateway, catalog: ExerciseCatalog, user: UserModel, draft: Plan, *,
@@ -304,7 +346,10 @@ class _Log:
 
     def answer(self, b: _Brief, ask: list[dict]
                ) -> tuple[Plan, WrittenProgramme] | tuple[None, None]:
-        """The first answer that passes the checks, out of `ATTEMPTS`."""
+        """The first answer that passes the checks, out of `ATTEMPTS`. The last one read is
+        made to fit: what is too long loses the work that matters least, and a target of its
+        own it doesn't quite reach no longer sends it back."""
+        kept: WrittenProgramme | None = None
         messages, system = ask, _system(b)
         for _ in range(ATTEMPTS):
             self.tries += 1
@@ -312,6 +357,7 @@ class _Log:
             if out is None:
                 self.problems.append(["the answer could not be read as the JSON asked for"])
                 continue
+            kept = out
             plan, problems = build(b, out)
             if plan is not None and not problems:
                 return plan, out
@@ -321,6 +367,11 @@ class _Log:
                 "The app checked it and can't use it yet:\n"
                 + "\n".join(f"- {p}" for p in problems)
                 + "\nFix these, keep the rest, and answer with the whole programme again.")}]
+        if kept is not None:
+            kept = _made_to_fit(b, kept)
+            plan, problems = build(b, kept, targets=False)
+            if plan is not None and not problems:
+                return plan, kept
         return None, None
 
 
@@ -470,7 +521,8 @@ def _programme_text(plan: Plan, out: WrittenProgramme) -> str:
         f"{e.exercise}: {e.why}": None for p in out.phases for w in p.workouts for e in w.exercises}
     lines = ["What the programme is built for: " + "; ".join(
         f"{n.name} ({_target_text(n)}): {n.because}" for n in out.needs), "",
-        "What they will read: " + " ".join([out.idea, *said]), "", "The programme:"]
+        "What they will read: " + " ".join([out.idea, *said, out.other_days or ""]), "",
+        "The programme:"]
     before = None
     for w in plan.blocks[0].weeks:
         if w.index < 1:
@@ -529,7 +581,9 @@ def _frame(b: _Brief) -> str:
         f"{safety.MAX_WEEKLY_SETS_PER_MUSCLE} hard sets a week per muscle, and at most "
         f"{safety.MAX_WEEKLY_SET_INCREASE_PER_MUSCLE} more than the week before.\n"
         f"- Every major muscle group ({', '.join(MAJOR_GROUPS)}) keeps at least {KEPT_SETS} sets "
-        f"on {KEPT_DAYS} days in every phase, as far as the draft gives it that.\n")
+        f"on {KEPT_DAYS} days in every phase, as far as the draft gives it that. A group the goal "
+        "doesn't need stays near that: little work keeps it, and the time and recovery go to "
+        "the goal.\n")
 
 
 def _review_system(b: _Brief) -> str:
@@ -539,9 +593,9 @@ def _review_system(b: _Brief) -> str:
         "one person; you read it before it goes to them. Picture this person at the end of it: "
         "did they get what they came for, and did they keep doing it? Say what you would change "
         "to make that likelier.\n"
-        "- Compare what the programme says about them with what they told us, word by word: "
-        "someone can have a baby, a pain or an age without the past or the condition that often "
-        "goes with it.\n"
+        "- First hold what it says about them next to what they told us, their setup answers "
+        "included: a fact about a life or a body often comes with others, but only what they "
+        "said is known.\n"
         "- Check the needs first: are they the ones that really decide this goal, for this "
         "person, and are the amounts right? A missing need matters more than any exercise.\n"
         "- Then the work: does the most important need get the best of the time, does the work "
@@ -611,8 +665,10 @@ def _system(b: _Brief) -> str:
 
 
 # -------------------------------------------------------------- from the answer to a plan
-def build(b: _Brief, out: WrittenProgramme) -> tuple[Plan | None, list[str]]:
-    """The programme as a plan, and what is wrong with it (in words for the model)."""
+def build(b: _Brief, out: WrittenProgramme, *, targets: bool = True
+          ) -> tuple[Plan | None, list[str]]:
+    """The programme as a plan, and what is wrong with it (in words for the model), its own
+    `targets` included."""
     problems = _shape_problems(b, out)
     if problems:
         return None, problems
@@ -637,12 +693,59 @@ def build(b: _Brief, out: WrittenProgramme) -> tuple[Plan | None, list[str]]:
                     f"minutes, over their {b.window}: " + _where_time_goes(s)))
             problems += rest.rest_issues(s)
     last = next((w for w in reversed(ahead) if not w.is_deload), ahead[-1])
-    problems += _missed_needs(out, amounts[last.index])
+    if targets:
+        problems += _missed_needs(out, amounts[last.index])
     problems += _dropped_groups(b, out, plan)
     for issue in safety.validate_plan(plan, b.catalog):
         said.setdefault((issue.kind, issue.muscle, issue.exercise), str(issue))
     problems += said.values()
     return plan, list(dict.fromkeys(problems))[:12]
+
+
+def _made_to_fit(b: _Brief, out: WrittenProgramme) -> WrittenProgramme:
+    """The programme with work taken out of its workouts until they fit the person's time:
+    first the exercises that serve the least important need, the later one of two, then sets
+    where there are most. A workout's first exercise stays, and so does what keeps a major
+    muscle group trained."""
+    out = out.model_copy(deep=True)
+    places = {n.name: i for i, n in enumerate(out.needs)}
+    plan, _ = build(b, out)
+    while plan is not None and (found := _too_long(b, out, plan)) is not None:
+        workout, short = found, len(_dropped_groups(b, out, plan))
+        everything = workout.exercises
+        order = {e.exercise: (min((places[n] for n in e.serves), default=len(places)), i)
+                 for i, e in enumerate(everything)}
+        for gone in sorted(everything[1:], key=lambda e: order[e.exercise], reverse=True):
+            workout.exercises = [e for e in everything if e is not gone]
+            pairs = [e.group for e in workout.exercises]
+            workout.exercises = [
+                e.model_copy(update={"group": None}) if pairs.count(e.group) == 1 else e
+                for e in workout.exercises]
+            plan, _ = build(b, out)
+            if plan is not None and len(_dropped_groups(b, out, plan)) <= short:
+                break
+        else:
+            workout.exercises = everything
+            most = max(everything, key=lambda e: (e.sets, order[e.exercise]))
+            if most.sets <= 2:
+                return out
+            most.sets -= 1
+            if most.by_the_end:
+                most.by_the_end.sets = min(most.by_the_end.sets, most.sets)
+            plan, _ = build(b, out)
+    return out
+
+
+def _too_long(b: _Brief, out: WrittenProgramme, plan: Plan) -> WrittenWorkout | None:
+    """The first workout that takes more than their time in some week."""
+    for week in plan.blocks[0].weeks:
+        if week.index < b.first and b.first > 1:
+            continue
+        for s in week.sessions:
+            if b.window and session_length.is_over(s.estimated_minutes, b.window):
+                return next((w for w in _phase(out, week.index).workouts
+                             if _weekday(w.day) == s.date.weekday()), None)
+    return None
 
 
 def _where_time_goes(session: Session) -> str:
@@ -681,20 +784,24 @@ def _dropped_groups(b: _Brief, out: WrittenProgramme, plan: Plan) -> list[str]:
     """The major muscle groups, and balance work, a phase leaves with less than anyone keeps. The
     draft says what this person can be given: an injury, their equipment or a short week that
     keeps a group out of it doesn't count against the programme."""
-    drafted = _group_work(b, _normal_weeks(b, b.draft)[-1])
     bad, seen = [], set()
     for week in _normal_weeks(b, plan):
         if (start := _phase(out, week.index).from_week) in seen:
             continue
         seen.add(start)
-        got = _group_work(b, week)
-        for g, (sets, days) in drafted.items():
-            keep = (1, min(days, BALANCE_DAYS)) if g == BALANCE else (
-                min(sets, KEPT_SETS), min(days, KEPT_DAYS))
-            has = got.get(g, (0, 0))
-            if has[0] < keep[0] or has[1] < keep[1]:
-                bad.append(f"from week {start}, {g} gets {has[0]} sets on {has[1]} days a week: "
-                           f"everyone keeps at least {keep[0]} on {keep[1]}")
+        bad += [f"from week {start}, {short}" for short in _short_groups(b, week)]
+    return bad
+
+
+def _short_groups(b: _Brief, week: Week) -> list[str]:
+    bad, got = [], _group_work(b, week)
+    for g, (sets, days) in _group_work(b, _normal_weeks(b, b.draft)[-1]).items():
+        keep = (1, min(days, BALANCE_DAYS)) if g == BALANCE else (
+            min(sets, KEPT_SETS), min(days, KEPT_DAYS))
+        has = got.get(g, (0, 0))
+        if has[0] < keep[0] or has[1] < keep[1]:
+            bad.append(f"{g} gets {has[0]} sets on {has[1]} days a week: "
+                       f"everyone keeps at least {keep[0]} on {keep[1]}")
     return bad
 
 
@@ -707,6 +814,8 @@ def _missed_needs(out: WrittenProgramme, amounts: dict[int, float]) -> list[str]
     bad = []
     for n in out.needs:
         mine = [(day, e, dose) for day, e, dose in work if n.name in e.serves]
+        if not mine and not (n.sets_a_week or n.minutes_a_week):
+            continue  # how the programme should feel: nothing to count
         got = {"sets": sum(d.sets for _, _, d in mine if not d.minutes),
                "minutes": sum(d.minutes or 0 for _, _, d in mine),
                "days": len({day for day, _, _ in mine})}
@@ -783,7 +892,8 @@ def _workout_problems(b: _Brief, w: WrittenWorkout, needs: list[str]) -> list[st
             bad.append(f"{ex.name} is held: give seconds")
         elif not (all(_in_range(d) for d in (e, end) if d)
                   and (e.reps_in_reserve is None or 0 <= e.reps_in_reserve <= 5)
-                  and (e.lower_seconds is None or 2 <= e.lower_seconds <= 6)):
+                  and (e.lower_seconds is None or 2 <= e.lower_seconds <= 6)
+                  and (e.hard_seconds is None or 20 <= e.hard_seconds <= 480)):
             bad.append(f"{ex.name}: sets, reps, time, speed or reps in reserve out of range")
     return bad
 
@@ -890,7 +1000,7 @@ def _write_session(b: _Brief, session: Session, workout: WrittenWorkout, share: 
         d = _dose_in(e, share, amount)
         if d.minutes:
             presc = planner.cardio_prescription(ex, d.minutes, b.goal, params=params,
-                                                intervals=e.intervals and not easy)
+                                                hard_seconds=None if easy else e.hard_seconds)
         elif ex.id in mobility.stretch_ids():
             presc = mobility.finish_prescription(ex)
             presc.sets, presc.work_seconds = d.sets, d.seconds

@@ -692,6 +692,14 @@ export const MOVEMENTS: Record<string, Movement> = {
     props: [{ kind: 'wall', x: 58 }],
     frames: [P({ hip: [74, 134], torso: 0, legs: R(120, G), arms: rel(0, 172, 140) })],
   },
+  slow_step_down: {
+    box: [-12, -30, 284, 218],
+    work: ['thighs'],
+    props: [{ kind: 'box', x: 134, y: 156, w: 70 }],
+    move: [1.5, 1.5, 0.6, 0.6], hold: [0.4, 0, 0.2, 0],
+    ghost: null,
+    frames: [3, 4, 5, 2].map((i) => stepUp(156, HANG)[i]),
+  },
   low_step_up: {
     box: [-12, -30, 284, 218],
     work: ['thighs'],

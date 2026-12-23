@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react'
 import { useBack } from '../../lib/back'
 import { Icon } from './Icon'
@@ -9,6 +9,34 @@ const LEAVE_MS = 220
 /** Dragged this far down (px), or flicked down, the sheet goes. */
 const DISMISS_PX = 90
 const FLICK = 0.6 // px per ms
+
+/** Where a sheet was scrolled to when it went, and the one it had taken the place of. */
+interface Place { title: string; top: number; under: Place | null }
+
+/** The sheet that went in this very update: one that appears now takes its place. */
+let gone: Place | null = null
+
+/** A sheet opened from another takes its place, and going back draws the first one anew: it
+ *  opens where it was left. One opened afresh starts at its top. */
+function useKeptPlace(title: string) {
+  const body = useRef<HTMLDivElement>(null)
+  const name = useRef(title)
+  name.current = title
+  useLayoutEffect(() => {
+    const el = body.current
+    if (!el) return
+    let back = gone?.under ?? null
+    while (back && back.title !== title) back = back.under
+    if (back) el.scrollTop = back.top
+    const under = back ? back.under : gone
+    return () => {
+      const place = { title: name.current, top: el.scrollTop, under }
+      gone = place
+      queueMicrotask(() => { if (gone === place) gone = null })
+    }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  return body
+}
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
@@ -31,6 +59,7 @@ export function Sheet({ title, look, onClose, onBack, children, footer }: { titl
     window.setTimeout(onClose, LEAVE_MS)
   }
   useBack({ back: onBack ?? close, close })
+  const body = useKeptPlace(title)
   // A keyboard or screen reader starts inside the sheet, and returns to what opened it.
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -70,7 +99,7 @@ export function Sheet({ title, look, onClose, onBack, children, footer }: { titl
             <Icon name="close" />
           </button>
         </div>
-        <div className="sheet-body">
+        <div ref={body} className="sheet-body">
           {look?.hero && <div className="sheet-hero">{look.hero}</div>}
           {look && <h2 className="sheet-title">{look.title}</h2>}
           {children}

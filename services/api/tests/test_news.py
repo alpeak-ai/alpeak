@@ -13,11 +13,11 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from app import clock, news, push
+from app import clock, i18n, news, push
 from app.container import get_container
 from app.data.repository import InMemoryRepository
 from app.data.repository_sql import SqliteRepository
-from app.models import Account, NewsState, PendingPush, UserModel
+from app.models import Account, AppClient, NewsState, PendingPush, UserModel
 from tests.test_push import _at, _settings, google  # noqa: F401  (fixture)
 from tests.test_tenancy import AS_BOB, BOB, OWNER, two_user_client
 
@@ -42,6 +42,9 @@ def test_every_announcement_has_words_and_a_way_to_try_it():
         assert a.title and a.body and a.action and a.route.startswith("/")
         assert len(a.body) <= push.MAX_TEXT  # whole on a lock screen
         assert not a.starter or a.route == "/coach"
+        for lang in i18n.SUPPORTED:
+            with i18n.use(lang):
+                assert len(i18n._(a.body)) <= push.MAX_TEXT, (a.id, lang)
 
 
 def test_nothing_shows_until_an_admin_sends_it_then_once(client):
@@ -227,3 +230,56 @@ def test_the_calendar_news_reaches_phone_app_members_who_havent_allowed_it_yet()
     assert got == {"notified", "from_app"}
     features.set_everyone(repo, "calendar_feed", "off")
     assert news.pending(repo, "notified") == []
+
+
+def _reached(news_id: str, *user_ids: str) -> set[str]:
+    """Release the feature to everyone, announce it, and who has the card waiting."""
+    from app import features
+
+    repo = get_container().repo
+    a = news.get(news_id)
+    assert a is not None and a.switch
+    features.set_everyone(repo, a.switch, "on")
+    for uid in user_ids:
+        _member(repo, uid, clock.now() - timedelta(days=30))
+    news.send(repo, a, push=False)
+    return {uid for uid in user_ids if [n.id for n in news.pending(repo, uid)] == [news_id]}
+
+
+@pytest.mark.parametrize("news_id", ["lock_screen_rest", "health_save"])
+def test_what_needs_a_newer_phone_app_waits_for_the_update(client, news_id):
+    """The website and an older store app can't do it: no card until they update."""
+    repo = get_container().repo
+    for uid, platform, version in (("web", "web", None), ("old", "ios", "2.6.1"),
+                                   ("ios", "ios", "2.8.0"), ("android", "android", "2.10.0")):
+        repo.save_app_client(AppClient(user_id=uid, platform=platform, app_version=version,
+                                       bundle_version="2.8.0"))
+    assert _reached(news_id, "web", "old", "ios", "android") == {"ios", "android"}
+    repo.save_app_client(AppClient(user_id="old", platform="ios", app_version="2.8.1",
+                                   bundle_version="2.8.1"))
+    assert [n.id for n in news.pending(repo, "old")] == [news_id]
+
+
+def test_the_good_days_news_reaches_those_whose_recovery_comes_in(client):
+    get_container().phone_health[0].connect("synced")
+    assert _reached("good_days", "synced", "nothing") == {"synced"}
+
+
+def test_the_morning_news_reaches_those_who_take_the_coachs_notifications(client):
+    repo = get_container().repo
+    joined = clock.now() - timedelta(days=30)
+    _phone(repo, "yes", joined)
+    _phone(repo, "no_questions", joined, push_questions=False)
+    assert _reached("morning_nudge", "yes", "no_questions", "no_phone") == {"yes"}
+
+
+@pytest.mark.parametrize("news_id", ["photo_log", "new_look"])
+def test_new_screens_are_announced_where_the_screens_are_new(client, news_id):
+    """A phone too old for the live update still shows the old screens: the card waits,
+    also for someone whose website is already new."""
+    repo = get_container().repo
+    for uid, platform, bundle in (("web", "web", "2.9.0"), ("phone", "ios", "2.10.0"),
+                                  ("old_phone", "android", "2.6.1"), ("both", "web", "2.9.0"),
+                                  ("both", "ios", "2.6.1")):
+        repo.save_app_client(AppClient(user_id=uid, platform=platform, bundle_version=bundle))
+    assert _reached(news_id, "web", "phone", "old_phone", "both", "unseen") == {"web", "phone"}

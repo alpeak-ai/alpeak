@@ -17,6 +17,10 @@ The code then:
 * checks it (what this person can and should do, the workout length, the plan checks); a
   problem goes back to the model, up to `ATTEMPTS` answers.
 
+On the way, `learned` first turns what they did and said into facts (how many workouts they
+manage, how long one really takes, what to leave out, or nothing to change), so that the weeks
+ahead are written, summed and checked for the life they turned out to have.
+
 `write` saves nothing. It raises `WriterGaveUp` when no answer passes: the draft stands.
 """
 
@@ -177,6 +181,22 @@ class Questions(BaseModel):
     questions: list[Question] = Field(default_factory=list)
 
 
+class Learned(BaseModel):
+    """What the first weeks showed that the programme was built without."""
+
+    change: bool = Field(description="false when they are happy with it and it fits their "
+                         "life: then it stays as it is; true when something should be different")
+    workouts_a_week: int | None = Field(default=None, description="how many workouts they "
+                                        "really manage in a week, when that is fewer than "
+                                        "planned and likely to stay so; null when one was "
+                                        "missed in passing, or because of what was in it")
+    minutes_taken: int | None = Field(default=None, description="how many minutes a workout "
+                                      "really takes them, when they said it")
+    leave_out: list[str] = Field(default_factory=list, description="exercises of the programme "
+                                 "that hurt them or that they won't do, and the ones in it that "
+                                 "load the same sore spot the same way; names as in the list")
+
+
 class WriterGaveUp(Exception):
     """No answer passed the checks."""
 
@@ -208,6 +228,8 @@ class _Brief:
     allowed: list[int]
     #: The first week to write; the ones before are done.
     first: int = 1
+    #: What the weeks before showed.
+    learned: Learned | None = None
 
     @property
     def goal(self) -> str | None:
@@ -216,13 +238,13 @@ class _Brief:
 
 def write(gateway, catalog: ExerciseCatalog, user: UserModel, draft: Plan, *,
           inputs: PlanningInputs | None = None, plans: list[Plan] | None = None,
-          words: str = "", from_week: int = 1) -> Written:
+          words: str = "", from_week: int = 1, learned: Learned | None = None) -> Written:
     """Write `draft` again for `user`. `words`: what they typed in setup, with their answers
     to `questions`; `plans`: their earlier programmes. `from_week` past 1: `draft` is the
     programme they are on, and only the weeks from there are written, from what they did and
-    said so far."""
+    said so far and what that taught us (`learned`)."""
     earlier = [p for p in plans or [] if p.id != draft.id]
-    b = _brief(catalog, user, draft, inputs, earlier, from_week)
+    b = _brief(catalog, user, draft, inputs, earlier, from_week, learned)
     person = _person(b, earlier, words)
     ask = [{"role": "user", "content": person + "\n\n" + _draft_text(b)}]
     log = _Log(gateway)
@@ -230,6 +252,58 @@ def write(gateway, catalog: ExerciseCatalog, user: UserModel, draft: Plan, *,
     if out is None or plan is None:
         raise WriterGaveUp("; ".join(log.problems[-1]))
     return Written(plan, out, log.tries, log.problems, log.cost)
+
+
+def learned(gateway, catalog: ExerciseCatalog, user: UserModel, plan: Plan, *,
+            from_week: int, inputs: PlanningInputs | None = None, words: str = "") -> Learned:
+    """What the weeks before `from_week` of the programme they are on say about their life and
+    body. `change` false: the weeks ahead stay as they are, and nothing needs writing."""
+    b = _brief(catalog, user, plan, inputs, [], from_week)
+    out = _Log(gateway).complete(Learned, (
+        "Someone is on a training programme. From what they did and what they said, work out "
+        "what is different from what it was built on. Only what they said or what their record "
+        "shows: one missed workout proves little, their own words prove the most."),
+        [{"role": "user", "content": f"{_person(b, [], words)}\n\n{_draft_text(b)}"}])
+    return out or Learned(change=True)
+
+
+def _with_learned(b: _Brief, learned: Learned) -> None:
+    """The weeks ahead cut to what they showed: their number of workouts (the ones they did
+    most), their real minutes, without what is to be left out."""
+    done = [s for w in b.draft.blocks[0].weeks if w.index < b.first for s in w.sessions
+            if s.status == SessionStatus.done]
+    b.learned, b.draft = learned, b.draft.model_copy(deep=True)
+    out = {name.replace(STEP_UP, "").replace(HELD, "").strip().lower()
+           for name in learned.leave_out}
+    b.names = {n: ex for n, ex in b.names.items() if n not in out}
+    left = {ex.id for ex in b.names.values()}
+    n = max(1, min(learned.workouts_a_week or len(b.schedule), len(b.schedule)))
+    kept = sorted(b.schedule, key=lambda d: -sum(s.date.weekday() == d for s in done))[:n]
+    for w in _ahead(b, b.draft):
+        if n < len(b.schedule):
+            w.sessions = [s for s in w.sessions if s.date.weekday() in kept] or w.sessions[:n]
+        for s in w.sessions:
+            s.prescriptions = [p for p in s.prescriptions if p.exercise_id in left]
+    b.schedule = sorted(kept)
+    planned = sum(s.estimated_minutes for s in done) / len(done) if done else 0
+    if b.window and learned.minutes_taken and planned:
+        # In the app's own minutes: what fills their time at the pace they really go.
+        pace = min(2.0, max(0.8, learned.minutes_taken / planned))
+        b.window = round(b.window / pace)
+        b.constraints = replace(b.constraints, window=b.window)
+        for s in (s for w in _ahead(b, b.draft) for s in w.sessions):
+            _shorten(s, b.window)
+
+
+def _shorten(session: Session, window: int) -> None:
+    """The draft's workout within the time there really is, a set at a time from where most
+    are: it stays what this person can be given (`_dropped_groups`)."""
+    while session.estimated_minutes > window and len(session.prescriptions) > 1:
+        most = max(reversed(session.prescriptions), key=lambda p: p.sets)
+        if most.sets > 1:
+            most.sets -= 1
+        else:
+            session.prescriptions.pop()
 
 
 class BigDay(BaseModel):
@@ -316,13 +390,14 @@ class _Log:
 
 # ---------------------------------------------------------------- what the model is given
 def _brief(catalog: ExerciseCatalog, user: UserModel, draft: Plan,
-           inputs: PlanningInputs | None, earlier: list[Plan], first: int = 1) -> _Brief:
+           inputs: PlanningInputs | None, earlier: list[Plan], first: int = 1,
+           learned: Learned | None = None) -> _Brief:
     window = session_length.window_minutes(user, inputs)
     user, constraints = planner.for_build(
         user, catalog, inputs=inputs, history=novelty.history_for(earlier, user, catalog),
         brief=plan_brief.from_notes(user.coach_notes))
     constraints = replace(constraints, window=window)
-    full = max((w for w in draft.blocks[0].weeks if w.index > 0), key=lambda w: len(w.sessions))
+    full = max((w for w in draft.blocks[0].weeks if w.index >= max(first, 1)), key=lambda w: len(w.sessions))
     schedule = sorted(s.date.weekday() for s in full.sessions)
     said = {planner.WEEKDAYS.index(d) for d in (inputs.training_days if inputs else [])
             if d in planner.WEEKDAYS}
@@ -331,9 +406,12 @@ def _brief(catalog: ExerciseCatalog, user: UserModel, draft: Plan,
                                      for m in w.mobility}
     allowed = next((d for d in (said, set(range(7)) - taken) if len(d) >= len(schedule)),
                    set(schedule))
-    return _Brief(user, inputs, constraints, catalog, draft,
-                  _choices(catalog, user, inputs, constraints, draft), window, schedule,
-                  sorted(allowed), first)
+    b = _Brief(user, inputs, constraints, catalog, draft,
+               _choices(catalog, user, inputs, constraints, draft), window, schedule,
+               sorted(allowed), first)
+    if learned:
+        _with_learned(b, learned)
+    return b
 
 
 def _choices(catalog: ExerciseCatalog, user: UserModel, inputs: PlanningInputs | None,
@@ -440,12 +518,15 @@ def _minutes(session: Session) -> dict[str, int]:
             for g in groups(session.prescriptions)}
 
 
-def _week_text(week: Week) -> str:
+def _week_text(week: Week, *, effort: bool = False) -> str:
     lines = []
     for s in week.sessions:
         takes = _minutes(s)
         items = "; ".join(
             f"{p.display_name} {_dose_text(p)}"
+            + (f", {p.intensity_value:g} in reserve" if effort and p.intensity_value is not None
+               and p.intensity_type == IntensityType.rir else "")
+            + (f", tempo {p.tempo}" if effort and p.tempo else "")
             + (f" [{p.superset_group}]" if p.superset_group else "")
             + (f" ({takes[p.id]} min)" if p.id in takes else "")
             for p in s.prescriptions)
@@ -456,12 +537,11 @@ def _week_text(week: Week) -> str:
 
 def _draft_text(b: _Brief) -> str:
     """One normal week of the draft: the shape and minutes to start from."""
-    weeks = [w for w in b.draft.blocks[0].weeks if w.index > 0]
-    normal = [w for w in weeks if not w.is_deload] or weeks
+    normal = _normal_weeks(b, b.draft)
     lines = [("The app's draft, a normal week (built from a few fields, so it can miss what "
               "is particular to this person):") if b.first == 1 else
              "The weeks ahead as they are now, a normal one:"]
-    return "\n".join([*lines, _week_text(normal[-1])])
+    return "\n".join([*lines, _week_text(normal[-1], effort=b.first > 1)])
 
 
 def walks_line(draft: Plan) -> str:
@@ -490,7 +570,9 @@ def _frame(b: _Brief) -> str:
                                    else "") + ".\n"
         f"- {len(b.schedule)} workouts in every week, on different days out of: {days}.\n"
         + walks_line(b.draft)
-        + (f"- Each workout lasts at most {b.window} minutes, warm-up and rests included.\n"
+        + (f"- Each workout lasts at most {b.window} minutes, warm-up and rests included"
+           + (", as the app counts them: at their own pace that fills the time they have"
+              if b.learned and b.learned.minutes_taken else "") + ".\n"
            if b.window else "")
         + "- A muscle is not trained on two days in a row, Sunday to Monday included. At most "
         f"{safety.MAX_WEEKLY_SETS_PER_MUSCLE} hard sets a week per muscle, and at most "
@@ -524,7 +606,7 @@ def _system(b: _Brief) -> str:
         "- Build only on what they told you: don't assume a condition, a sex or a past they "
         "didn't mention.\n"
         "- What they did and said about earlier weeks beats any plan on paper: more of what "
-        "worked, a real change where they said something didn't.\n"
+        "worked, effort included, and a real change where they said something didn't.\n"
         "- Build on the research findings above: they decide how much, how hard and how often, and "
         "what works for this goal. Where they say nothing, use what is well established. The "
         "person comes before the average when they differ.\n"
@@ -633,6 +715,11 @@ def settled(b: _Brief, out: WrittenProgramme) -> WrittenProgramme:
     exercises; the time is shared out here: sets are added where a muscle group or a need is
     short and taken where they matter least, one at a time, as long as it gets better."""
     out = _apart(b, out)
+    if walks_line(b.draft):  # cardio no workout holds is what the walks are for
+        served = _served(out)
+        for n in out.needs:
+            if n.name not in served:
+                n.minutes_a_week = None
     if _shape_problems(b, out):
         return out
     off = _off(b, out)
@@ -881,6 +968,10 @@ def _weekday(name: str) -> int | None:
     return planner.WEEKDAYS.index(n) if n in planner.WEEKDAYS else None
 
 
+def _served(out: WrittenProgramme) -> set[str]:
+    return {n for p in out.phases for w in p.workouts for e in w.exercises for n in e.serves}
+
+
 def _shape_problems(b: _Brief, out: WrittenProgramme) -> list[str]:
     bad: list[str] = []
     starts = [p.from_week for p in out.phases]
@@ -892,7 +983,7 @@ def _shape_problems(b: _Brief, out: WrittenProgramme) -> list[str]:
     names = [n.name for n in out.needs]
     if not names or len(set(names)) != len(names):
         bad.append("needs: at least one, each with its own name")
-    served = {n for p in out.phases for w in p.workouts for e in w.exercises for n in e.serves}
+    served = _served(out)
     bad += [f'no exercise serves the need "{n.name}"' for n in out.needs
             if (n.sets_a_week or n.minutes_a_week) and n.name not in served]
     for phase in out.phases:

@@ -18,6 +18,7 @@ from app.coach.plan_brief import SEATED_NOTE, from_notes
 from app.coach.programme_writer import (
     BigDay,
     Dose,
+    Learned,
     Need,
     Question,
     Questions,
@@ -447,6 +448,64 @@ def test_the_weeks_ahead_are_written_from_what_they_did_and_said():
     ask = gw.asked[0]["messages"][0]["content"]
     assert "Not done: Friday (" in ask and "5 of 6 workouts done" in ask and "Too much pressing" in ask
     assert "the first from week 3" in gw.asked[1]["messages"][-1]["content"]
+
+
+def _two_weeks_done(user, skipped=()):
+    plan = _draft(user)
+    for w in plan.blocks[0].weeks[:2]:
+        for i, s in enumerate(w.sessions):
+            s.status = SessionStatus.skipped if i in skipped else SessionStatus.done
+    return plan
+
+
+def test_the_weeks_ahead_follow_what_the_first_ones_showed():
+    user = PEOPLE["glutes"]
+    now = _two_weeks_done(user, skipped=(0, 2))
+    before = now.model_dump()
+    ahead = programme_writer._normal_weeks(
+        programme_writer._brief(CATALOG, user, now, None, [], 3), now)[-1]
+    hurts = ahead.sessions[1].prescriptions[0].display_name
+    real = round(2 * ahead.sessions[1].estimated_minutes)
+    showed = Learned(change=True, workouts_a_week=1, minutes_taken=real, leave_out=[hurts])
+    b = programme_writer._brief(CATALOG, user, now, None, [], 3, showed)
+    assert now.model_dump() == before
+    # The workout they do stays, in half the app's minutes, without what hurts.
+    assert b.schedule == [ahead.sessions[1].date.weekday()]
+    assert b.window is not None and 0.45 <= b.window / user.session_minutes <= 0.6
+    assert "1 workouts in every week" in programme_writer._frame(b)
+    assert hurts.lower() not in b.names
+    out = _as_answer(b)
+    out.phases[0].from_week = 3
+    out = programme_writer.settled(b, out)
+    plan, problems = programme_writer.build(b, out)
+    assert plan is not None and problems == []
+    weeks = plan.blocks[0].weeks
+    assert weeks[:2] == now.blocks[0].weeks[:2]
+    assert all(len(w.sessions) == 1 for w in weeks[2:])
+    assert hurts not in {p.display_name for w in weeks[2:] for s in w.sessions
+                         for p in s.prescriptions}
+
+
+def test_what_they_did_and_said_is_read_before_the_weeks_ahead_are_written():
+    user = PEOPLE["glutes"]
+    now = _two_weeks_done(user)
+    now.blocks[0].check_ins.append(CheckIn(kind="first_week", asked_on=MONDAY,
+                                           question="How was it?", said="Love it"))
+    gw = Scripted(Learned(change=False), None)
+    assert not programme_writer.learned(gw, CATALOG, user, now, from_week=3).change
+    ask = gw.asked[0]["messages"][0]["content"]
+    assert "Love it" in ask and "in reserve" in ask
+    # An answer that can't be read changes no facts: the weeks are written as before.
+    assert programme_writer.learned(gw, CATALOG, user, now, from_week=3) == Learned(change=True)
+
+
+def test_cardio_the_walks_already_give_needs_no_exercise():
+    b = _brief(PEOPLE["older"])
+    out = _as_answer(b)
+    out.needs.append(Need(name="walking", because="x", minutes_a_week=150, days_a_week=5))
+    assert "brisk walks" in programme_writer._frame(b)
+    _, problems = programme_writer.build(b, programme_writer.settled(b, out))
+    assert not [p for p in problems if "walking" in p]
 
 
 def test_only_questions_that_matter_are_asked():

@@ -27,6 +27,7 @@ import logging
 from collections import defaultdict
 from dataclasses import dataclass, field, replace
 from datetime import timedelta
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -55,7 +56,7 @@ from app.models import (
     UserModel,
     Week,
 )
-from app.models.plan import IntensityType
+from app.models.plan import IntensityType, estimate_session_seconds, groups
 from app.models.profile import PlanningInputs
 from app.models.usage import Feature
 from app.rulebook import findings
@@ -71,6 +72,18 @@ NEED_REACHED = 0.85
 #: How much of the added sets a week gives back at a time when they don't fit.
 BUILD_UP_STEP = 0.25
 MAX_WORDS_CHARS = 4000
+#: The major muscle groups and what each keeps in any programme, whatever its goal: sets a week
+#: (claim volume_hypertrophy_dose_response) and days (health_minimum_twice_weekly).
+MAJOR_GROUPS = {
+    "chest and shoulders": {"chest", "shoulders"},
+    "back": {"lats", "middle back"},
+    "front of the legs": {"quadriceps"},
+    "back of the legs": {"hamstrings", "glutes"},
+    "trunk": {"abdominals"},
+}
+KEPT_SETS, KEPT_DAYS = 4, 2
+#: Balance work, for those whose draft has it (claim older_adults_progressive).
+BALANCE, BALANCE_DAYS = "balance", 3
 #: Exercises shown per muscle, the best known first; any other they can do is still accepted.
 SHOWN_PER_MUSCLE = 30
 
@@ -140,7 +153,18 @@ class WrittenProgramme(BaseModel):
 class Change(BaseModel):
     change: str = Field(description="what to change, and what it does for this person: one "
                         "line")
+    basis: Literal["research", "person", "judgement"] = Field(description="research: one of the "
+                        "findings asks for it; person: something they said, or safety for their "
+                        "body; judgement: coaching habit or your own view")
+    finding: str | None = Field(default=None, description="with research: the finding's title, "
+                                "exactly as written")
     big: bool = Field(description="true when it clearly changes the result they get")
+
+    @property
+    def must(self) -> bool:
+        """Worth writing the programme again: big, and it rests on more than a view."""
+        return self.big and (self.basis == "person" or (
+            self.basis == "research" and self.finding in findings.titles()))
 
 
 class Review(BaseModel):
@@ -215,10 +239,11 @@ def write(gateway, catalog: ExerciseCatalog, user: UserModel, draft: Plan, *,
     review = log.complete(Review, _review_system(b), [{"role": "user", "content": (
         f"{person}\n\n{_programme_text(plan, out)}")}])
     changes = review.changes if review else []
-    if any(c.big for c in changes):
+    if any(c.must for c in changes):
         better, new = log.answer(b, [*ask, _said(out), {"role": "user", "content": (
             "Another coach read the finished programme and would change this:\n"
-            + "\n".join(f"- {c.change}" for c in changes)
+            + "\n".join(f"- {c.change}" + (f" (research: {c.finding})" if c.finding else "")
+                        for c in changes if c.basis != "judgement")
             + "\nUse what is right for this person, needs included, keep what already works, "
             "and answer with the whole programme again.")}])
         if better is not None and new is not None:
@@ -403,15 +428,24 @@ def _dose_text(p: Prescription) -> str:
     return f"{p.sets} x {p.rep_low}-{p.rep_high}" if p.rep_low else f"{p.sets} sets"
 
 
+def _minutes(session: Session) -> dict[str, int]:
+    """What each exercise of a workout takes, its rests included, by its id in the workout: a
+    group's minutes stand with its last exercise."""
+    return {g[-1].id: max(1, round(estimate_session_seconds(g) / 60))
+            for g in groups(session.prescriptions)}
+
+
 def _week_text(week: Week, *, effort: bool = False) -> str:
     lines = []
     for s in week.sessions:
+        takes = _minutes(s)
         items = "; ".join(
             f"{p.display_name} {_dose_text(p)}"
             + (f", {p.intensity_value:g} in reserve" if effort and p.intensity_value is not None
                and p.intensity_type == IntensityType.rir else "")
             + (f", tempo {p.tempo}" if effort and p.tempo else "")
             + (f" [{p.superset_group}]" if p.superset_group else "")
+            + (f" ({takes[p.id]} min)" if p.id in takes and not effort else "")
             for p in s.prescriptions)
         sets = sum(p.sets for p in s.prescriptions if p.rep_low)
         lines.append(f"- {s.date:%A} ({s.estimated_minutes} min, {sets} sets of reps): {items}")
@@ -448,6 +482,15 @@ def _draft_text(b: _Brief) -> str:
     return "\n".join([*lines, _week_text(normal[-1])])
 
 
+def walks_line(draft: Plan) -> str:
+    """The walking the app asks for next to the workouts, when it does."""
+    target = planner.walking_target(draft)
+    if target is None or not planner.walks_wanted(draft):
+        return ""
+    return (f"- Outside the workouts the app already gives them brisk walks, {target[0]} minutes "
+            f"a week growing to {target[1]}: that is their easy cardio.\n")
+
+
 def _frame(b: _Brief) -> str:
     """What is fixed: what the app does itself, the weeks, the days and the minutes."""
     weeks = [w for w in b.draft.blocks[0].weeks if w.index > 0]
@@ -464,15 +507,19 @@ def _frame(b: _Brief) -> str:
                                    if b.first > 1 else "") + (f"; week {', '.join(light)} is the lighter one" if light
                                    else "") + ".\n"
         f"- {len(b.schedule)} workouts in every week, on different days out of: {days}.\n"
+        + walks_line(b.draft)
         + (f"- Each workout lasts at most {b.window} minutes, warm-up and rests included.\n"
            if b.window else "")
         + "- A muscle is not trained on two days in a row, Sunday to Monday included. At most "
         f"{safety.MAX_WEEKLY_SETS_PER_MUSCLE} hard sets a week per muscle, and at most "
-        f"{safety.MAX_WEEKLY_SET_INCREASE_PER_MUSCLE} more than the week before.\n")
+        f"{safety.MAX_WEEKLY_SET_INCREASE_PER_MUSCLE} more than the week before.\n"
+        f"- Every major muscle group ({', '.join(MAJOR_GROUPS)}) keeps at least {KEPT_SETS} sets "
+        f"on {KEPT_DAYS} days in every phase, as far as the draft gives it that.\n")
 
 
 def _review_system(b: _Brief) -> str:
     return (
+        f"{findings.text()}\n\n"
         "You are one of the best coaches there is. A colleague wrote a training programme for "
         "one person; you read it before it goes to them. Picture this person at the end of it: "
         "did they get what they came for, and did they keep doing it? Say what you would change "
@@ -483,6 +530,9 @@ def _review_system(b: _Brief) -> str:
         "train the quality that is needed and not only the right muscle, does it build up "
         "over the weeks, is it right for their level, age, body and any pain, does it fit "
         "their days, other sports and life?\n"
+        "- Hold it to the research findings above, not to habit. Say for each change what it "
+        "rests on. Weights that grow are progress: sets don't have to go up every week, and "
+        "spare minutes are fine when the needs are met.\n"
         "- Every change must fit in the frame below: when you add, say what goes. Name only "
         "changes you would really make. Not wording, not taste. No change is a good answer.\n\n"
         + _frame(b))
@@ -490,6 +540,8 @@ def _review_system(b: _Brief) -> str:
 
 def _system(b: _Brief) -> str:
     return (
+        # The same for everyone, and first, so the provider can reuse it between calls.
+        f"{findings.text()}\n\n"
         "You are one of the best coaches there is, writing a training programme for one "
         "person. Write the programme that gets this person where they want to go: what they "
         "said they want decides what the work is, their body, level, time and life decide "
@@ -510,7 +562,8 @@ def _system(b: _Brief) -> str:
         "didn't mention.\n"
         "- What they did and said about earlier weeks beats any plan on paper: more of what "
         "worked, a real change where they said something didn't.\n"
-        "- Respect the research findings below on how much, how hard and how often. The "
+        "- Build on the research findings above: they decide how much, how hard and how often, and "
+        "what works for this goal. Where they say nothing, use what is well established. The "
         "person comes before the average when they differ.\n"
         "- Prefer exercises that are well known, stable and easy to add to over time, at "
         "their level. A special one earns its place by doing something for this goal a "
@@ -530,10 +583,9 @@ def _system(b: _Brief) -> str:
         "their goal, no jargon, no muscle Latin, no promises about health. Say only what the "
         "programme really holds, and only what they told you about themselves: never guess at "
         "their body, health or family.\n\n"
-        # The same for everyone up to here, so the provider can reuse it between people.
-        f"{findings.text()}\n\n" + _frame(b) +
-        "- Use the time they have, and no more: the draft shows how many sets fit in how many "
-        "minutes. Pairs (group) save rest; every set you build up to has to fit too.\n"
+        + _frame(b) +
+        "- Use the time they have, and no more: the draft shows what each exercise takes, rests "
+        "included. Add yours up before you answer. Pairs (group) save rest; every set you build up to has to fit too.\n"
         f"- The first phase starts in week {b.first}; at most {MAX_PHASES} phases.\n"
         "- Only exercises from the list, each once per workout, named exactly as written. "
         "The best-known ones come first in each line.\n\n"
@@ -564,14 +616,68 @@ def build(b: _Brief, out: WrittenProgramme) -> tuple[Plan | None, list[str]]:
             if b.window and session_length.is_over(s.estimated_minutes, b.window):
                 said.setdefault((_phase(out, week.index).from_week, s.date.weekday()), (
                     f"{s.date:%A} in week {max(week.index, 1)} takes {s.estimated_minutes} "
-                    f"minutes, over their {b.window}"))
+                    f"minutes, over their {b.window}: " + _where_time_goes(s)))
             problems += rest.rest_issues(s)
     last = next((w for w in reversed(ahead) if not w.is_deload), ahead[-1])
     problems += _missed_needs(out, amounts[last.index])
+    problems += _dropped_groups(b, out, plan)
     for issue in safety.validate_plan(plan, b.catalog):
         said.setdefault((issue.kind, issue.muscle, issue.exercise), str(issue))
     problems += said.values()
     return plan, list(dict.fromkeys(problems))[:12]
+
+
+def _where_time_goes(session: Session) -> str:
+    takes = _minutes(session)
+    parts = [f"{p.display_name}{' (with its group)' if p.superset_group else ''} {takes[p.id]}"
+             for p in session.prescriptions if p.id in takes]
+    warm_up = session.estimated_minutes - sum(takes.values())
+    return ", ".join([f"warm-up {max(warm_up, 0)}", *parts])
+
+
+def _group_work(b: _Brief, week: Week) -> dict[str, tuple[int, int]]:
+    """What each major muscle group gets in a week, and balance: (hard sets, days)."""
+    sets: dict[str, int] = defaultdict(int)
+    days: dict[str, set] = defaultdict(set)
+    for s in week.sessions:
+        for p in s.prescriptions:
+            ex = b.catalog.get(p.exercise_id)
+            if ex is None or ex.category == "cardio":
+                continue
+            if safety.is_drill(ex):
+                hit = [BALANCE] if safety.is_balance(ex) else []
+            else:
+                hit = [g for g, muscles in MAJOR_GROUPS.items() if muscles & set(ex.primary_muscles)]
+            for g in hit:
+                sets[g] += p.sets
+                days[g].add(s.date)
+    return {g: (n, len(days[g])) for g, n in sets.items()}
+
+
+def _normal_weeks(b: _Brief, plan: Plan) -> list[Week]:
+    weeks = [w for w in plan.blocks[0].weeks if w.index >= max(b.first, 1)]
+    return [w for w in weeks if not w.is_deload] or weeks
+
+
+def _dropped_groups(b: _Brief, out: WrittenProgramme, plan: Plan) -> list[str]:
+    """The major muscle groups, and balance work, a phase leaves with less than anyone keeps. The
+    draft says what this person can be given: an injury, their equipment or a short week that
+    keeps a group out of it doesn't count against the programme."""
+    drafted = _group_work(b, _normal_weeks(b, b.draft)[-1])
+    bad, seen = [], set()
+    for week in _normal_weeks(b, plan):
+        if (start := _phase(out, week.index).from_week) in seen:
+            continue
+        seen.add(start)
+        got = _group_work(b, week)
+        for g, (sets, days) in drafted.items():
+            keep = (1, min(days, BALANCE_DAYS)) if g == BALANCE else (
+                min(sets, KEPT_SETS), min(days, KEPT_DAYS))
+            has = got.get(g, (0, 0))
+            if has[0] < keep[0] or has[1] < keep[1]:
+                bad.append(f"from week {start}, {g} gets {has[0]} sets on {has[1]} days a week: "
+                           f"everyone keeps at least {keep[0]} on {keep[1]}")
+    return bad
 
 
 def _missed_needs(out: WrittenProgramme, amounts: dict[int, float]) -> list[str]:
@@ -635,6 +741,8 @@ def _workout_problems(b: _Brief, w: WrittenWorkout, needs: list[str]) -> list[st
         bad.append("no exercises")
     names = [e.exercise.strip().lower() for e in w.exercises]
     bad += [f"{n} is there twice" for n in dict.fromkeys(names) if names.count(n) > 1]
+    bad += [f"{e.exercise} is a heavy barbell lift: do it on its own, not in a group"
+            for e in w.exercises if e.group and planner.heavy_barbell(_named(b, e.exercise))]
     for e in w.exercises:
         ex = _named(b, e.exercise)
         if ex is None:

@@ -408,9 +408,12 @@ def is_drill(ex: Exercise | None) -> bool:
     """`ex` is a low-load drill rather than hard work on its muscles."""
     if ex is None:
         return False
+    return ex.category in _DRILL_CATEGORIES or is_balance(ex)
+
+
+def is_balance(ex: Exercise) -> bool:
     placed = capability.place(ex)
-    return ex.category in _DRILL_CATEGORIES or (
-        placed is not None and placed.family.key == "balance")
+    return placed is not None and placed.family.key == "balance"
 
 
 def weekly_volume(plan: Plan, catalog: ExerciseCatalog, *,

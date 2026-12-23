@@ -1407,7 +1407,7 @@ def spot(ex: Exercise | None) -> str:
                     " ".join([ex.name, *ex.instructions]))
 
 
-def _heavy_barbell(ex: Exercise | None) -> bool:
+def heavy_barbell(ex: Exercise | None) -> bool:
     """A barbell squat or hinge, done on its own: the superset review behind
     time.paired_sets.v1 advises against pairing heavy free-weight lifts."""
     return (ex is not None and ex.equipment in _EASY_PAIR["later"]
@@ -1440,7 +1440,7 @@ def superset_trailing(prescriptions: list[Prescription],
     # to small (selection.big_lifts_first.v1).
     tiers = [_lift_tier(e) for e in exs]
     # A barbell squat or hinge only when nothing else pairs.
-    pairs = [(not (_heavy_barbell(exs[i]) or _heavy_barbell(exs[j])), j, i)
+    pairs = [(not (heavy_barbell(exs[i]) or heavy_barbell(exs[j])), j, i)
              for j in range(len(window)) for i in range(j)
              if same_spot(exs[i], exs[j]) and (len(lifts) == trailing or window[i] is not lifts[0])
              and all(t == tiers[i] for t in tiers[i + 1:j])]
@@ -1480,14 +1480,14 @@ def _swap_for_partners(prescriptions: list[Prescription], catalog: ExerciseCatal
         best: tuple[int, int, Prescription] | None = None
         for i in reversed(alone):
             old = catalog.get(prescriptions[i].exercise_id)
-            if old is None or (i == 0 and _heavy_barbell(old)):
+            if old is None or (i == 0 and heavy_barbell(old)):
                 continue
             # As big a lift as the one it replaces, as well known (selection.staples_first.v1),
             # never one without weights in place of one with, nor a barbell squat or hinge.
             staples = {i for ids in _staples(old.movement_pattern, params.band) for i in ids} \
                 if old.movement_pattern is not None else set()
             for c in same_job_pool(old, catalog, equipment):
-                if c.mechanic != old.mechanic or _heavy_barbell(c) or (
+                if c.mechanic != old.mechanic or heavy_barbell(c) or (
                         c.equipment == "body only" != old.equipment) or (
                         old.id in staples and c.id not in staples):
                     continue
@@ -1553,7 +1553,7 @@ def _pair_by_region(lifts: list[Prescription], catalog: ExerciseCatalog) -> list
     while remaining:
         first = remaining.pop(0)
         ex = catalog.get(first.exercise_id)
-        if not out and _heavy_barbell(ex):
+        if not out and heavy_barbell(ex):
             out.append(first)
             continue
         region = _region(ex)

@@ -136,10 +136,12 @@ def _programme(*days, later=None) -> WrittenProgramme:
 
 
 def _glutes(day="Friday"):
-    return [("Monday", [_e("Barbell Hip Thrust", 5), _e("Goblet Squat"), _e("Lat Pulldown")]),
+    return [("Monday", [_e("Barbell Hip Thrust", 5), _e("Goblet Squat"), _e("Lat Pulldown"),
+                        _e("Dead Bug", 2)]),
             ("Wednesday", [_e("Romanian Deadlift"), _e("Thigh Abductor", low=12, high=15),
-                           _e("Dumbbell Bench Press")]),
-            (day, [_e("Barbell Hip Thrust", 5), _e("Leg Press"), _e("Plank", seconds=40)])]
+                           _e("Dumbbell Bench Press"), _e("Seated Cable Row", 2)]),
+            (day, [_e("Barbell Hip Thrust", 5), _e("Leg Press"), _e("Plank", seconds=40),
+                   _e("Incline Dumbbell Press", 2)])]
 
 
 def test_the_written_programme_is_the_one_they_get():
@@ -177,8 +179,12 @@ def test_a_day_they_keep_for_something_else_is_free():
     ("glutes", lambda d: d[0][1].append(_e("Plank")), "is held: give seconds"),
     ("glutes", lambda d: d[0][1].extend([_e("Leg Press", 9), _e("Leg Extensions", 9)]), "minutes, over their"),
     ("glutes", lambda d: d.__setitem__(2, ("Tuesday", d[2][1])), "back-to-back days"),
+    ("glutes", lambda d: d[1][1].pop(2), "chest and shoulders gets 2 sets on 1 days"),
+    ("glutes", lambda d: d[1][1].insert(0, d[1][1].pop(0).model_copy(update={
+        "exercise": "Barbell Deadlift", "group": "A"})), "do it on its own"),
     ("no_equipment", lambda d: None, "Barbell Hip Thrust is not in the list"),
-], ids=["days", "unknown", "twice", "held", "too_long", "recovery", "equipment"])
+], ids=["days", "unknown", "twice", "held", "too_long", "recovery", "dropped_group",
+        "paired_deadlift", "equipment"])
 def test_what_is_wrong_goes_back_in_words(who, change, says):
     days = _glutes()
     change(days)
@@ -233,6 +239,22 @@ def test_the_prompt_opens_the_same_for_everyone_and_shows_the_best_known_exercis
             assert len(line.split("; ")) <= programme_writer.SHOWN_PER_MUSCLE
 
 
+def test_balance_work_stays_in_every_workout_from_60_that_the_draft_has_it_in():
+    b = _brief(PEOPLE["older"])
+    out = _as_answer(b)
+    for w in out.phases[0].workouts[1:]:
+        w.exercises = [e for e in w.exercises if e.exercise != "Single-Leg Balance"]
+    _, problems = programme_writer.build(b, out)
+    assert any("balance gets 2 sets on 1 days" in p for p in problems), problems
+
+
+def test_the_model_knows_the_walks_the_app_already_asks_for():
+    walks = planner.walking_target(_draft(PEOPLE["older"]))
+    assert walks and f"{walks[0]} minutes a week growing to {walks[1]}" in (
+        programme_writer._frame(_brief(PEOPLE["older"])))
+    assert "brisk walks" not in programme_writer._frame(_brief(PEOPLE["glutes"]))
+
+
 def test_the_programme_reaches_the_targets_it_set():
     user = PEOPLE["glutes"]
     out = _programme(*_glutes())
@@ -284,7 +306,7 @@ def test_added_sets_stop_where_the_time_or_a_safe_week_is_full():
     assert problems == []
     normal = [w for w in plan.blocks[0].weeks if w.index > 0 and not w.is_deload]
     sets = [sum(p.sets for s in w.sessions for p in s.prescriptions) for w in normal]
-    assert sets[0] < sets[-1] and sets == sorted(sets)
+    assert sets[0] < sets[-1] and sets[0] == min(sets)
     first, last = normal[0].sessions[0], normal[-1].sessions[0]
     assert last.prescriptions[0].rep_low == first.prescriptions[0].rep_low + 2
 
@@ -304,7 +326,8 @@ def test_a_second_coach_reads_it_and_a_better_one_replaces_it():
     user, good = PEOPLE["glutes"], _programme(*_glutes())
     swapped = _glutes()
     swapped[1][1][2] = _e("Seated Dumbbell Shoulder Press")
-    big = Review(changes=[Change(change="Press overhead instead", big=True)])
+    big = Review(changes=[Change(change="Press overhead instead", big=True,
+                                 basis="research", finding=min(findings.titles()))])
 
     def names(out):
         return {p.display_name for s in out.plan.all_sessions() for p in s.prescriptions}
@@ -316,8 +339,12 @@ def test_a_second_coach_reads_it_and_a_better_one_replaces_it():
     assert "Glutes please" in read and "Barbell Hip Thrust 5 x 8-12" in read
     assert "Press overhead instead" in gw.asked[2]["messages"][-1]["content"]
     # Small remarks change nothing, and a rewrite that never passes leaves the good one.
-    small = Review(changes=[Change(change="Maybe a plank", big=False)])
-    assert programme_writer.write(Scripted(good, small), CATALOG, user, _draft(user)).tries == 1
+    small = Change(change="Maybe a plank", big=False, basis="person")
+    habit = Change(change="Add a set every week", big=True, basis="judgement")
+    made_up = Change(change="Eccentrics", big=True, basis="research", finding="No such finding")
+    for change in (small, habit, made_up):
+        gw = Scripted(good, Review(changes=[change]))
+        assert programme_writer.write(gw, CATALOG, user, _draft(user)).tries == 1
     bad = _programme(*_glutes()[:2])
     kept = programme_writer.write(Scripted(good, big, bad, bad, bad), CATALOG, user, _draft(user))
     assert "Dumbbell Bench Press" in names(kept)

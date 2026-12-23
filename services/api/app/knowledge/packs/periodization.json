@@ -468,6 +468,111 @@
           "note": null
         }
       }
+    },
+    {
+      "id": "llanoslagos2024_runners",
+      "title": "The Effect of Strength Training Methods on Middle-Distance and Long-Distance Runners' Athletic Performance: A Systematic Review with Meta-analysis",
+      "author": "Llanos-Lagos C, Ramirez-Campillo R, Moran J, Sáez de Villarreal E",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11258194/",
+      "publication_date": "2024-01-01",
+      "source_type": "paper",
+      "confidence": 0.8,
+      "doi": "10.1007/s40279-024-02018-z",
+      "metadata": {
+        "kind": "meta-analysis",
+        "journal": "Sports Med 54(7):1801-1833",
+        "pmid": "38627351",
+        "finding": "Heavy lifting improved running performance (ES -0.47, 95% CI -0.87 to -0.07, moderate certainty). Jump training alone did not reach significance (-0.21). Two or more methods combined gave the largest effect (-1.04), with very low certainty. Programmes ran 6-40 weeks with 1-4 sessions a week.",
+        "checked": {
+          "on": "2026-12-23",
+          "read": "abstract",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "doherty2020_marathon",
+      "title": "An evaluation of the training determinants of marathon performance: A meta-analysis with meta-regression",
+      "author": "Doherty C, Keogh A, Davenport J, Lawlor A, Smyth B, Caulfield B",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/31704026/",
+      "publication_date": "2020-01-01",
+      "source_type": "paper",
+      "confidence": 0.8,
+      "doi": "10.1016/j.jsams.2019.09.013",
+      "metadata": {
+        "kind": "meta-analysis",
+        "journal": "J Sci Med Sport 23(2):182-188",
+        "pmid": "31704026",
+        "finding": "Weekly distance, number of runs a week and longest run each went with a faster finish (R² 0.38-0.81 across the training measures). These are associations, not trials.",
+        "checked": {
+          "on": "2026-12-23",
+          "read": "abstract",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "bontemps2020_downhill",
+      "title": "Downhill Running: What Are The Effects and How Can We Adapt? A Narrative Review",
+      "author": "Bontemps B, Vercruyssen F, Gruet M, Louis J",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7674385/",
+      "publication_date": "2020-01-01",
+      "source_type": "paper",
+      "confidence": 0.8,
+      "doi": "10.1007/s40279-020-01355-z",
+      "metadata": {
+        "kind": "narrative-review",
+        "journal": "Sports Med 50(12):2083-2110",
+        "pmid": "33037592",
+        "finding": "Going downhill damages the thighs because they brake while lengthening. Earlier downhill bouts protect best; a bout of lowering work for the thighs two weeks before also cut soreness and strength loss. One study saw the protection gone after about 9 weeks.",
+        "checked": {
+          "on": "2026-12-23",
+          "read": "abstract",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "kemmler2020_bone",
+      "title": "Effects of Different Types of Exercise on Bone Mineral Density in Postmenopausal Women: A Systematic Review and Meta-analysis",
+      "author": "Kemmler W, Shojaa M, Kohl M, von Stengel S",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7546993/",
+      "publication_date": "2020-01-01",
+      "source_type": "paper",
+      "confidence": 0.8,
+      "doi": "10.1007/s00223-020-00744-w",
+      "metadata": {
+        "kind": "meta-analysis",
+        "journal": "Calcif Tissue Int 107(5):409-439",
+        "pmid": "32785775",
+        "finding": "Lifting (SMD 0.40 spine, 0.51 hip), weight-bearing exercise (0.26, 0.40) and both together (0.42, 0.34) all helped bone density, with no significant difference between them.",
+        "checked": {
+          "on": "2026-12-23",
+          "read": "abstract",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "sherrington2020_falls",
+      "title": "Evidence on physical activity and falls prevention for people aged 65+ years: systematic review to inform the WHO guidelines on physical activity and sedentary behaviour",
+      "author": "Sherrington C, Fairhall N, Kwok W, et al.",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7689963/",
+      "publication_date": "2020-01-01",
+      "source_type": "paper",
+      "confidence": 0.8,
+      "doi": "10.1186/s12966-020-01041-3",
+      "metadata": {
+        "kind": "systematic-review",
+        "journal": "Int J Behav Nutr Phys Act 17:144",
+        "pmid": "33239019",
+        "finding": "Balance and functional exercise cut the rate of falls by 24% (rate ratio 0.76, 95% CI 0.70 to 0.82, 39 studies, high certainty); 3 or more hours a week with it, by about 42%. Lifting alone or walking alone: unclear, very low certainty.",
+        "checked": {
+          "on": "2026-12-23",
+          "read": "abstract",
+          "note": null
+        }
+      }
     }
   ],
   "entries": [
@@ -835,6 +940,112 @@
         "rules": [
           "cardio.hard_efforts.v1"
         ]
+      }
+    },
+    {
+      "id": "runners-lift-heavy",
+      "title": "Lifting for runners",
+      "content": "Heavy lifting next to their running makes distance runners faster. Jump training alone was not clearly enough; heavy lifting plus jumps may do more, but that is very uncertain. Studies used 1-4 sessions a week for 6 weeks or more. Evidence (meta-analysis, moderate certainty, middle- and long-distance runners): Heavy lifting improved running performance (ES -0.47, 95% CI -0.87 to -0.07, moderate certainty). Jump training alone did not reach significance (-0.21). Two or more methods combined gave the largest effect (-1.04), with very low certainty. Programmes ran 6-40 weeks with 1-4 sessions a week.",
+      "tags": [
+        "running",
+        "endurance",
+        "strength"
+      ],
+      "citations": [
+        "llanoslagos2024_runners"
+      ],
+      "confidence": 0.75,
+      "scope": "general",
+      "metadata": {
+        "claim": "runners_lift_heavy",
+        "variable": "adding strength training to running",
+        "effect": "faster races with heavy lifting; combined methods may do more",
+        "rules": []
+      }
+    },
+    {
+      "id": "race-running-volume",
+      "title": "What long races ask for",
+      "content": "For a long race the running itself decides most: more distance a week, more runs a week and a longer longest run all go with faster marathon finishes. These are associations, so they don't show how fast to build up. Strength work adds to running and doesn't replace it. Evidence (meta-analysis, low certainty, marathon runners, recreational and elite): Weekly distance, number of runs a week and longest run each went with a faster finish (R² 0.38-0.81 across the training measures). These are associations, not trials.",
+      "tags": [
+        "running",
+        "marathon",
+        "race"
+      ],
+      "citations": [
+        "doherty2020_marathon"
+      ],
+      "confidence": 0.6,
+      "scope": "general",
+      "metadata": {
+        "claim": "race_running_volume",
+        "variable": "weekly distance, runs a week and longest run",
+        "effect": "more of each goes with faster finishes",
+        "rules": []
+      }
+    },
+    {
+      "id": "downhill-lowering-work",
+      "title": "Getting legs ready for downhill",
+      "content": "Going downhill tires and hurts the thighs because they brake while lengthening. Having gone downhill in the weeks before protects best; strength work that lowers slowly helps too. The protection fades within about two months. Studied in running, so for hiking and skiing it is a fair guess. Evidence (narrative-review, low certainty, mostly young adults running downhill): Going downhill damages the thighs because they brake while lengthening. Earlier downhill bouts protect best; a bout of lowering work for the thighs two weeks before also cut soreness and strength loss. One study saw the protection gone after about 9 weeks.",
+      "tags": [
+        "hiking",
+        "skiing",
+        "downhill",
+        "eccentric"
+      ],
+      "citations": [
+        "bontemps2020_downhill"
+      ],
+      "confidence": 0.6,
+      "scope": "general",
+      "metadata": {
+        "claim": "downhill_lowering_work",
+        "variable": "earlier downhill or lowering work",
+        "effect": "less soreness and strength loss after going downhill",
+        "rules": []
+      }
+    },
+    {
+      "id": "bone-loading-after-menopause",
+      "title": "Exercise for bones",
+      "content": "After menopause, lifting, weight-bearing exercise (on your feet, with impact when it suits the person) and the two together all help bone density at the spine and hip a little to moderately. None was clearly better, and no best amount is known. Evidence (meta-analysis, moderate certainty, women after menopause): Lifting (SMD 0.40 spine, 0.51 hip), weight-bearing exercise (0.26, 0.40) and both together (0.42, 0.34) all helped bone density, with no significant difference between them.",
+      "tags": [
+        "bone",
+        "menopause",
+        "osteoporosis"
+      ],
+      "citations": [
+        "kemmler2020_bone"
+      ],
+      "confidence": 0.75,
+      "scope": "general",
+      "metadata": {
+        "claim": "bone_loading_after_menopause",
+        "variable": "lifting and weight-bearing exercise",
+        "effect": "small to moderate gains in bone density at spine and hip",
+        "rules": []
+      }
+    },
+    {
+      "id": "balance-against-falls",
+      "title": "Preventing falls",
+      "content": "From 65, balance work and everyday movements (standing up, stepping, reaching) cut falls by about a quarter, and by more at 3 or more hours a week. Lifting alone or walking alone has not been shown to. Evidence (systematic-review, high certainty, adults 65 and over living at home): Balance and functional exercise cut the rate of falls by 24% (rate ratio 0.76, 95% CI 0.70 to 0.82, 39 studies, high certainty); 3 or more hours a week with it, by about 42%. Lifting alone or walking alone: unclear, very low certainty.",
+      "tags": [
+        "balance",
+        "falls",
+        "older adults"
+      ],
+      "citations": [
+        "sherrington2020_falls"
+      ],
+      "confidence": 0.9,
+      "scope": "general",
+      "metadata": {
+        "claim": "balance_against_falls",
+        "variable": "balance and functional exercise",
+        "effect": "about a quarter fewer falls",
+        "rules": []
       }
     }
   ],

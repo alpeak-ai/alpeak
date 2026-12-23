@@ -970,6 +970,127 @@
         "sabag2018_hiit_resistance",
         "eddens2018_sequence"
       ]
+    },
+    {
+      "id": "runners_lift_heavy",
+      "title": "Lifting for runners",
+      "topic": "periodization",
+      "tags": [
+        "running",
+        "endurance",
+        "strength"
+      ],
+      "search": "(TITLE_ABS:\"runners\" OR TITLE_ABS:\"distance running\") AND (TITLE_ABS:\"strength training\" OR TITLE_ABS:\"resistance training\" OR TITLE_ABS:\"plyometric\")",
+      "variable": "adding strength training to running",
+      "effect": "faster races with heavy lifting; combined methods may do more",
+      "population": "middle- and long-distance runners",
+      "evidence_level": "meta-analysis",
+      "certainty": "moderate",
+      "statement": "Heavy lifting next to their running makes distance runners faster. Jump training alone was not clearly enough; heavy lifting plus jumps may do more, but that is very uncertain. Studies used 1-4 sessions a week for 6 weeks or more.",
+      "sources": [
+        "llanoslagos2024_runners"
+      ]
+    },
+    {
+      "id": "race_running_volume",
+      "title": "What long races ask for",
+      "topic": "periodization",
+      "tags": [
+        "running",
+        "marathon",
+        "race"
+      ],
+      "search": "(TITLE_ABS:\"marathon\" OR TITLE_ABS:\"half marathon\" OR TITLE_ABS:\"half-marathon\") AND (TITLE_ABS:\"training volume\" OR TITLE_ABS:\"weekly distance\" OR TITLE_ABS:\"longest run\" OR TITLE_ABS:\"training behaviours\")",
+      "variable": "weekly distance, runs a week and longest run",
+      "effect": "more of each goes with faster finishes",
+      "population": "marathon runners, recreational and elite",
+      "evidence_level": "meta-analysis",
+      "certainty": "low",
+      "statement": "For a long race the running itself decides most: more distance a week, more runs a week and a longer longest run all go with faster marathon finishes. These are associations, so they don't show how fast to build up. Strength work adds to running and doesn't replace it.",
+      "sources": [
+        "doherty2020_marathon"
+      ]
+    },
+    {
+      "id": "kneecap_pain_hips_and_knees",
+      "title": "Pain around the kneecap",
+      "topic": "recovery",
+      "tags": [
+        "knee",
+        "pain",
+        "runners"
+      ],
+      "search": "(TITLE_ABS:\"patellofemoral pain\" OR TITLE_ABS:\"anterior knee pain\") AND (TITLE_ABS:\"exercise\" OR TITLE_ABS:\"hip strengthening\")",
+      "variable": "exercise for pain around the kneecap",
+      "effect": "hips and knees together beat knee work alone",
+      "population": "people with pain around or behind the kneecap",
+      "evidence_level": "guideline",
+      "certainty": "moderate",
+      "statement": "For pain around the kneecap, work for the hips (the side and back of them) together with the thighs helps more than thigh work alone; early on, start with the hips. The pain often starts when load on the knee rises faster than it recovers.",
+      "sources": [
+        "willy2019_knee"
+      ]
+    },
+    {
+      "id": "downhill_lowering_work",
+      "title": "Getting legs ready for downhill",
+      "topic": "periodization",
+      "tags": [
+        "hiking",
+        "skiing",
+        "downhill",
+        "eccentric"
+      ],
+      "search": "(TITLE_ABS:\"downhill running\" OR TITLE_ABS:\"downhill\") AND (TITLE_ABS:\"muscle damage\" OR TITLE_ABS:\"eccentric\" OR TITLE_ABS:\"repeated bout\")",
+      "variable": "earlier downhill or lowering work",
+      "effect": "less soreness and strength loss after going downhill",
+      "population": "mostly young adults running downhill",
+      "evidence_level": "narrative-review",
+      "certainty": "low",
+      "statement": "Going downhill tires and hurts the thighs because they brake while lengthening. Having gone downhill in the weeks before protects best; strength work that lowers slowly helps too. The protection fades within about two months. Studied in running, so for hiking and skiing it is a fair guess.",
+      "sources": [
+        "bontemps2020_downhill"
+      ]
+    },
+    {
+      "id": "bone_loading_after_menopause",
+      "title": "Exercise for bones",
+      "topic": "periodization",
+      "tags": [
+        "bone",
+        "menopause",
+        "osteoporosis"
+      ],
+      "search": "(TITLE_ABS:\"bone mineral density\" OR TITLE_ABS:\"osteoporosis\") AND (TITLE_ABS:\"postmenopausal\") AND (TITLE_ABS:\"exercise\" OR TITLE_ABS:\"resistance training\")",
+      "variable": "lifting and weight-bearing exercise",
+      "effect": "small to moderate gains in bone density at spine and hip",
+      "population": "women after menopause",
+      "evidence_level": "meta-analysis",
+      "certainty": "moderate",
+      "statement": "After menopause, lifting, weight-bearing exercise (on your feet, with impact when it suits the person) and the two together all help bone density at the spine and hip a little to moderately. None was clearly better, and no best amount is known.",
+      "sources": [
+        "kemmler2020_bone"
+      ]
+    },
+    {
+      "id": "balance_against_falls",
+      "title": "Preventing falls",
+      "topic": "periodization",
+      "tags": [
+        "balance",
+        "falls",
+        "older adults"
+      ],
+      "search": "(TITLE_ABS:\"falls\" OR TITLE_ABS:\"fall prevention\") AND (TITLE_ABS:\"exercise\" OR TITLE_ABS:\"balance training\") AND (TITLE_ABS:\"older adults\" OR TITLE_ABS:\"older people\" OR TITLE_ABS:\"aged 65\")",
+      "variable": "balance and functional exercise",
+      "effect": "about a quarter fewer falls",
+      "population": "adults 65 and over living at home",
+      "evidence_level": "systematic-review",
+      "certainty": "high",
+      "statement": "From 65, balance work and everyday movements (standing up, stepping, reaching) cut falls by about a quarter, and by more at 3 or more hours a week. Lifting alone or walking alone has not been shown to.",
+      "sources": [
+        "sherrington2020_falls"
+      ]
     }
   ]
 }

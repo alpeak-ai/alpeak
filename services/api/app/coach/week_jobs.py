@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 from datetime import date
 
 from app import i18n
-from app.coach import change_commit, event_service, week_writer
+from app.coach import change_commit, event_service, reply_guard, week_writer
 from app.coach.feed import MAIN_CONVERSATION_ID
 from app.data.repository import PlanVersionConflict
 from app.models import ChatMessage, ChatRole, PlannedEvent
@@ -129,7 +129,9 @@ def _write(c, job: Job) -> None:
             continue  # it no longer saves on the plan as it is now: written again
         if job.calendar and saved is None:
             return  # the calendar changed nothing in their weeks: nothing to say
-        text = w.summary or i18n._("Your week works as it is.")
+        # The writer's summary goes out as written: its dates as the reader writes them.
+        text = reply_guard.plain_dates(w.summary) if w.summary else i18n._(
+            "Your week works as it is.")
         replies = None
         if w.ask_equipment:
             text += "\n\n" + i18n._(ASK_KIT)

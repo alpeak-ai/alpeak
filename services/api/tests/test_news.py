@@ -309,3 +309,21 @@ def test_every_feature_comes_with_its_announcement():
     unseen: dict[str, str] = {}
     announced = {a.switch for a in news.ANNOUNCEMENTS}
     assert [f.id for f in features.FEATURES if f.id not in announced and f.id not in unseen] == []
+
+
+def test_whats_new_lists_what_they_have_with_what_they_test_first(client):
+    from app import features
+
+    repo = get_container().repo
+    _member(repo, BOB, clock.now() - timedelta(days=30))
+    ids = lambda: [(r["id"], r["testing"]) for r in client.get("/me/whats-new", headers=AS_BOB).json()]
+    assert ids() == []
+    news.send(repo, STRETCHING, push=False)
+    assert ids() == [("stretching", False)]
+    features.set_member(repo, "morning_nudge", BOB, True)  # a tester
+    assert ids() == [("morning_nudge", True), ("stretching", False)]
+    # Still there once seen, gone when the admin takes it back.
+    news.mark_seen(repo, BOB, ["stretching"])
+    assert ("stretching", False) in ids()
+    news.withdraw(repo, "stretching")
+    assert ids() == [("morning_nudge", True)]

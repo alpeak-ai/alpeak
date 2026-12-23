@@ -406,8 +406,11 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
     }) : null
   const lockShown = useRef(false)
   const phoneSaysGo = useRef(false)
+  const lockCounted = useRef(false)
   useEffect(() => {
     if (lockRest) {
+      // Once a workout, for how often the feature is used.
+      if (!lockCounted.current) { lockCounted.current = true; countUse('feature:lock_screen_rest') }
       workoutPhone?.showRest(JSON.parse(lockRest) as LockRest)
         .then((r) => { phoneSaysGo.current = !!r?.alerts }, () => { phoneSaysGo.current = false /* older app */ })
     } else if (lockShown.current) void workoutPhone?.endRest().catch(() => {})

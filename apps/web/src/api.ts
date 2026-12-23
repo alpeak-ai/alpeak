@@ -5,7 +5,7 @@ import type {
   GiftConfig,
   GiftOrder,
   AdminMember,
-  NewsItem,
+  NewsItem, WhatsNewItem,
   JoinSettings,
   WaitlistEntry,
   WaitlistInviteResult,
@@ -1201,21 +1201,25 @@ export async function swapExercise(
   }))
 }
 
-/** POST /feedback/prompt, right after a workout is saved: is now a good moment to ask
- *  how they like Alpeak? (The server keeps it rare.) Any failure is a no. */
-export async function feedbackPrompt(): Promise<boolean> {
+/** A new feature feedback is about. */
+export type FeedbackAbout = { id: string; title: string }
+
+/** POST /feedback/prompt, right after a workout is saved: is now a good moment to ask how
+ *  they like Alpeak, or the new feature it names? (The server keeps it rare.) Any failure
+ *  is a no. */
+export async function feedbackPrompt(): Promise<{ ask: boolean; feature?: FeedbackAbout | null }> {
   try {
     const res = await apiFetch(`${API_URL}/feedback/prompt`, { method: 'POST' })
-    return res.ok && ((await res.json()) as { ask: boolean }).ask
+    return res.ok ? await res.json() as { ask: boolean; feature?: FeedbackAbout | null } : { ask: false }
   } catch {
-    return false
+    return { ask: false }
   }
 }
 
 export type FeedbackWhere = 'after_workout' | 'settings'
 
 /** POST /feedback: stars (1-5) and/or a line of text. */
-export async function sendFeedback(body: { rating: number | null; text: string; where: FeedbackWhere }): Promise<void> {
+export async function sendFeedback(body: { rating: number | null; text: string; where: FeedbackWhere; feature?: string }): Promise<void> {
   const res = await apiFetch(`${API_URL}/feedback`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -1230,7 +1234,7 @@ export function dismissFeedback(): void {
 }
 
 /** Parts of the app only the app sees, counted as daily totals that say nobody's name. */
-export type AppUse = 'tab_today' | 'tab_plan' | 'tab_coach' | 'tab_profile' | 'tab_settings' | 'live_workout_started'
+export type AppUse = 'tab_today' | 'tab_plan' | 'tab_coach' | 'tab_profile' | 'tab_settings' | 'live_workout_started' | 'feature:lock_screen_rest'
 
 /** POST /app-use: one use, fire and forget. */
 export function countUse(name: AppUse): void {
@@ -1261,6 +1265,9 @@ export type AdminFeedback = {
   rating: number | null
   text: string
   where: FeedbackWhere
+  /** About one new feature; null: Alpeak. */
+  feature: string | null
+  feature_title: string | null
   locale: string | null
   email: string | null
   display_name: string | null
@@ -1314,6 +1321,11 @@ export async function getAdminVersions(): Promise<AdminVersions> {
 /** GET /me/news: the newest announcement of a new feature they haven't seen, or null. */
 export async function getNews(): Promise<NewsItem | null> {
   return (await json<{ item: NewsItem | null }>(await apiFetch(`${API_URL}/me/news`))).item
+}
+
+/** GET /me/whats-new: the new features they have, newest first. */
+export async function getWhatsNew(): Promise<WhatsNewItem[]> {
+  return json(await apiFetch(`${API_URL}/me/whats-new`))
 }
 
 /** GET /me/store-notes: the store's release notes for an app build, in their language, or

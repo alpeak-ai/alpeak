@@ -26,7 +26,7 @@ from datetime import date, timedelta
 from typing import TYPE_CHECKING
 
 from app import clock
-from app.coach import allowance, red_flags
+from app.coach import allowance, app_use, red_flags
 from app.coach.chat_traits import clean_text
 from app.data.dedupe import unique_activities
 from app.i18n import N_, _, ngettext, use
@@ -204,6 +204,7 @@ def _run_sync(c: Container, job: SyncJob, *, user_id: str, plan_id: str | None, 
             plan = plan_service.update_plan(c.repo, plan.id, _fold)
             matched = report.matched_sessions
             rescheduled = report.rescheduled
+            app_use.count(c.repo, user_id, app_use.of_feature("walks"), n=report.walks)
             detail = (ngettext("{n} workout matched", "{n} workouts matched", matched) + " · "
                       + ngettext("{n} set logged", "{n} sets logged", report.actuals_written)
                       if matched else _("No new workouts to match"))

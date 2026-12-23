@@ -303,6 +303,37 @@ def pending(repo: Repository, user_id: str, now: datetime | None = None) -> list
     return [a for a, _ in sorted(out, key=lambda x: _aware(x[1].at), reverse=True)]
 
 
+def topic(a: Announcement) -> str:
+    """What feedback about it is filed under: the feature, else the announcement."""
+    return a.switch or a.id
+
+
+def topics() -> dict[str, Announcement]:
+    return {topic(a): a for a in ANNOUNCEMENTS}
+
+
+def whats_new(repo: Repository, user_id: str) -> list[tuple[Announcement, bool]]:
+    """Settings > What's new: the features this member has, newest first, each with whether
+    it is still being tested. The ones in testing (for admins and testers) come first."""
+    from app import features
+
+    sent = {k: s for k, s in state(repo).sent.items() if s.withdrawn_at is None}
+    seen = set(repo.get_user_model(user_id).news_seen)
+    joined = _members(repo).get(user_id)
+    switches = features.switches(repo)
+    testing, out = [], []
+    for a in ANNOUNCEMENTS:
+        f = features.get(a.switch) if a.switch else None
+        if f and features.everyone_mode(f, switches) != "on":
+            if features.is_on(f.id, user_id, repo) and features.apps_have_it(f, repo, user_id):
+                testing.append((a, True))
+        # Seen = it reached them once, also when `applies` no longer holds (they set it up).
+        elif a.id in sent and (_reaches(repo, a, user_id, joined, _aware(sent[a.id].at)) or a.id in seen):
+            out.append((a, False))
+    out.sort(key=lambda x: _aware(sent[x[0].id].at), reverse=True)
+    return testing[::-1] + out
+
+
 def mark_seen(repo: Repository, user_id: str, ids: list[str]) -> None:
     known = {a.id for a in ANNOUNCEMENTS}
     user = repo.get_user_model(user_id)

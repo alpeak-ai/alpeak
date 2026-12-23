@@ -2007,6 +2007,10 @@ msgstr "Pro Workout"
 msgid "Earlier summary"
 msgstr "Frühere Zusammenfassung"
 
+#: src/components/WhatsNew.tsx
+msgid "Early access"
+msgstr "Vorab für dich"
+
 #: src/components/ProfileCards.tsx
 msgid "Early morning"
 msgstr "Früh morgens"
@@ -2743,6 +2747,10 @@ msgstr "Wie fühlst du dich?"
 msgid "How do you like Alpeak so far?"
 msgstr "Wie gefällt dir Alpeak bisher?"
 
+#: src/components/Feedback.tsx
+msgid "How do you like it?"
+msgstr "Wie gefällt es dir?"
+
 #: src/components/EventCards.tsx
 msgid "How hard"
 msgstr "Wie anstrengend"
@@ -2887,6 +2895,10 @@ msgstr "Erledigt"
 #: src/components/Walks.tsx
 msgid "I didn't do it"
 msgstr "Doch nicht gemacht"
+
+#: src/components/Feedback.tsx
+msgid "I haven't used it yet"
+msgstr "Ich hab’s noch nicht benutzt"
 
 #: src/components/Today.tsx
 msgid "I trained on {long} but it isn't logged. Can you help me log it?"
@@ -5607,6 +5619,10 @@ msgstr "Erzähl mehr"
 msgid "Tell me what you want from training"
 msgstr "Erzähl mir, was du mit dem Training erreichen willst"
 
+#: src/components/WhatsNew.tsx
+msgid "Tell us what you think"
+msgstr "Sag uns deine Meinung"
+
 #: src/components/Membership.tsx
 msgid "Tell your coach what you want next"
 msgstr "Sag deinem Coach, was du als Nächstes willst"
@@ -6424,6 +6440,11 @@ msgstr "Was du mit dem Training erreichen willst"
 #: src/components/EventCards.tsx
 msgid "What you'll have there"
 msgstr "Was du dort hast"
+
+#: src/components/WhatsNew.tsx
+#: src/components/You.tsx
+msgid "What's new"
+msgstr "Neuigkeiten"
 
 #: src/components/Consent.tsx
 msgid "What's new in our privacy notice"

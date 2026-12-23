@@ -397,6 +397,7 @@ h1, h2, h3 { text-wrap: balance; }
 }
 .star.on { color: var(--accent); }
 .feedback { display: grid; gap: 16px; }
+.feedback-about { margin: 0; text-align: center; font-weight: 600; }
 .feedback-stars { justify-content: center; gap: 6px; }
 .feedback-stars .star { width: 48px; height: 48px; font-size: 2.125rem; }
 .star:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
@@ -1479,6 +1480,7 @@ h1, h2, h3 { text-wrap: balance; }
 .admin-feedback-row { align-items: flex-start; }
 .admin-feedback-stars { color: var(--accent); letter-spacing: 1px; }
 .admin-feedback-stars .dim { color: var(--line); }
+.admin-feedback-about { font-weight: 600; }
 .admin-feedback-text { margin: 4px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .admin-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
 .admin-row:first-child { border-top: 0; padding-top: 2px; }
@@ -1881,6 +1883,8 @@ h1, h2, h3 { text-wrap: balance; }
 /* A new feature, announced once (WhatsNew.tsx). */
 .news-sheet h3 { font-size: 1.125rem; font-weight: 700; margin: 0 0 6px; }
 .news-sheet p { margin: 0; }
+.whats-new-list { display: grid; gap: 24px; }
+.whats-new-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 12px; }
 
 /* Workouts in your calendar (CalendarLink.tsx): one way to add it per row. */
 .calendar-actions { display: grid; gap: 8px; margin: 14px 0 10px; }

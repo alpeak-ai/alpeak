@@ -54,12 +54,23 @@ ROUTES: dict[tuple[str, str], str] = {
     ("POST", "/profile/traits/{key}/reject"): "profile_answered",
     ("POST", "/onboarding/restart"): "setup_restarted",
     ("GET", "/me/export"): "data_downloaded",
+    # New features (app.features), each under its own name: see `of_feature`.
+    ("POST", "/me/calendar"): "feature:calendar_feed",
+    ("POST", "/plans/{plan_id}/sick"): "feature:life_stretches",
+    ("POST", "/plans/{plan_id}/keep"): "feature:life_stretches",
+    ("POST", "/integrations/{provider_id}/workout-record"): "feature:health_save",
 }
+
+
+def of_feature(feature_id: str) -> str:
+    """The name a feature's daily total is kept under."""
+    return f"feature:{feature_id}"
+
 
 # What only the app sees: a tab opened, a live workout started.
 CLIENT_NAMES = frozenset({
     "tab_today", "tab_plan", "tab_coach", "tab_profile", "tab_settings",
-    "live_workout_started",
+    "live_workout_started", "feature:lock_screen_rest",
 })
 
 
@@ -78,11 +89,13 @@ def today(now: datetime | None = None) -> str:
     return (now or clock.now()).astimezone(UTC).date().isoformat()
 
 
-def count(repo: Repository, user_id: str, name: str, now: datetime | None = None) -> bool:
-    """Add one to today's total for `name`, if this person counts. True when it did."""
-    if not counted(repo, user_id):
+def count(repo: Repository, user_id: str, name: str, now: datetime | None = None,
+          n: int = 1) -> bool:
+    """Add `n` to today's total for `name`, if this person counts. True when it did."""
+    if n < 1 or not counted(repo, user_id):
         return False
-    repo.count_use(today(now), name)
+    for _ in range(n):
+        repo.count_use(today(now), name)
     return True
 
 

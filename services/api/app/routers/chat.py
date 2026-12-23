@@ -23,7 +23,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
 from app import clock, features, i18n, push, roles
 from app.auth import get_user_id
-from app.coach import allowance, budget, photo_log, timing, turn_status
+from app.coach import allowance, app_use, budget, photo_log, timing, turn_status
 from app.coach.feed import MAIN_CONVERSATION_ID
 from app.coach.schemas import (
     AllowanceOut,
@@ -290,10 +290,13 @@ def _chat(req: ChatRequest, user_id: str) -> ChatResponse:
         raise HTTPException(status_code=422, detail=i18n._("Write a message first."))
     try:
         with c.turns.turn(user_id):
-            return _model_turn(c, req, user_id)
+            out = _model_turn(c, req, user_id)
     except TurnRefusedError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.detail(),
                             headers=exc.headers()) from exc
+    if req.photo:
+        app_use.count(c.repo, user_id, app_use.of_feature(photo_log.FEATURE))
+    return out
 
 
 def _model_turn(c, req: ChatRequest, user_id: str) -> ChatResponse:

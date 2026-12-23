@@ -54,9 +54,12 @@ def _feed_profile_from_log(c, user_id: str, session: Session, entries: dict[str,
     observations (manual wins, DESIGN.md §2.6) and rebuild the persisted profile so the
     new workout shows up in traits immediately. Best-effort — logging itself already
     succeeded. A stretching workout or a walk is not training evidence: nothing to feed."""
-    from app.coach import mobility, walks
+    from app.coach import app_use, mobility, walks
 
-    if mobility.is_mobility(session) or walks.is_walk(session):
+    if walks.is_walk(session):
+        app_use.count(c.repo, user_id, app_use.of_feature(walks.FEATURE))
+        return
+    if mobility.is_mobility(session):
         return
     try:
         obs = session_log_to_observations(user_id, session, entries, local_start)

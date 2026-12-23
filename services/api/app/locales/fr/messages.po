@@ -4387,7 +4387,7 @@ msgstr "Alpeak change de look"
 
 #: app/news.py
 msgid "Your plan is now a mountain you climb, workout by workout. And exercises are in 3D: turn them with a finger."
-msgstr "Ton entraînement est maintenant une montagne à gravir, séance après séance. Et les exercices sont en 3D, à faire tourner du doigt."
+msgstr "Ton entraînement prend la forme d’une montagne : chaque séance te rapproche du sommet. Et les exercices sont en 3D : fais-les tourner du doigt."
 
 #: app/news.py
 msgid "See how far you are"

@@ -23,6 +23,7 @@ class Feedback(Base):
     id: str = Field(default_factory=new_id)
     user_id: str
     created_at: datetime = Field(default_factory=utcnow)
+    feature: str | None = None  # about one new feature (app.news.topic); None = Alpeak
     rating: int | None = Field(default=None, ge=1, le=5)
     text: str = ""
     where: FeedbackWhere = FeedbackWhere.after_workout
@@ -36,6 +37,7 @@ class FeedbackAsks(Base):
 
     user_id: str
     shown_at: list[datetime] = Field(default_factory=list)
+    features: list[str] = Field(default_factory=list)  # asked about by name, each once
     answered_at: datetime | None = None
     dismissed_at: datetime | None = None
 

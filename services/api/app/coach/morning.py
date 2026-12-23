@@ -15,7 +15,7 @@ from datetime import date
 from typing import TYPE_CHECKING
 
 from app import features, i18n, i18n_content, push
-from app.coach import athlete_state, life_stretch, recovery_ease
+from app.coach import app_use, athlete_state, life_stretch, recovery_ease
 from app.coach.readiness_ease import todays_workout
 
 if TYPE_CHECKING:
@@ -86,4 +86,7 @@ def queue_push(c: Container, user_id: str, today: date) -> bool:
         return False
     with i18n.use(c.repo.get_user_model(user_id).locale):
         text = notification(session)
-    return push.queue(c.settings, c.repo, user_id, push.MORNING, text, route="/today")
+    if not push.queue(c.settings, c.repo, user_id, push.MORNING, text, route="/today"):
+        return False
+    app_use.count(c.repo, user_id, app_use.of_feature(FEATURE))
+    return True

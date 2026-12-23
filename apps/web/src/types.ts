@@ -1151,6 +1151,14 @@ export interface GarminSetup {
 }
 
 /** A new feature announced to the members already here (services/api/app/news.py). */
+/** A new feature they have, in Settings > What's new. */
+export interface WhatsNewItem extends NewsItem {
+  /** What feedback about it is filed under. */
+  feature: string
+  /** Not released to everyone yet: they test it. */
+  testing: boolean
+}
+
 export interface NewsItem {
   id: string
   title: string

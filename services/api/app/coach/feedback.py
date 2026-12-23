@@ -10,7 +10,11 @@ decides that part), and rarely. `should_ask` says yes only when all of these hol
   or closed the ask in `DISMISSED_DAYS`;
 * it was shown fewer than `MAX_A_YEAR` times in the last year.
 
-Settings also has a "Send feedback" row, any time, which keeps none of these rules.
+When a new feature reached them `FEATURE_AFTER_DAYS` ago or more, the same ask is about that
+feature instead (`feature_to_ask`), once per feature.
+
+Settings also has a "Send feedback" row and a "What's new" list, any time, which keep none of
+these rules.
 
 A server without sign-in is run by its one user for themselves: nobody else would read
 the answers, so it never asks.
@@ -19,11 +23,15 @@ the answers, so it never asks.
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
+from typing import TYPE_CHECKING
 
 from app import clock
 from app.data.repository import Repository
 from app.models import Feedback, FeedbackAsks, FeedbackWhere, SessionStatus
 from app.tenancy import runs_own_server
+
+if TYPE_CHECKING:
+    from app.news import Announcement
 
 MIN_WORKOUTS = 3
 MIN_DAYS = 7
@@ -32,6 +40,8 @@ ANSWERED_DAYS = 90
 DISMISSED_DAYS = 30
 MAX_A_YEAR = 3
 MAX_TEXT = 2000
+FEATURE_AFTER_DAYS = 7  # time to have tried it
+FEATURE_WITHIN_DAYS = 60  # after that it's no longer new
 
 
 def _aware(dt: datetime) -> datetime:
@@ -68,16 +78,39 @@ def should_ask(repo: Repository, user_id: str, now: datetime | None = None) -> b
     return _workouts_done(repo, user_id) >= MIN_WORKOUTS
 
 
-def prompt(repo: Repository, user_id: str, now: datetime | None = None) -> bool:
-    """A workout was just saved: ask now? A yes is recorded as shown."""
+def feature_to_ask(repo: Repository, user_id: str, now: datetime) -> Announcement | None:
+    """The newest feature they were told about long enough ago, never asked or answered."""
+    from app import news
+
+    sent = news.state(repo).sent
+    seen = set(repo.get_user_model(user_id).news_seen)
+    asks = repo.get_feedback_asks(user_id)
+    done = {f.feature for f in repo.list_feedback(user_id)} | set(asks.features if asks else ())
+    for a, testing in news.whats_new(repo, user_id):
+        if not testing and a.id in seen and news.topic(a) not in done and (
+                timedelta(days=FEATURE_AFTER_DAYS) <= now - _aware(sent[a.id].at)
+                <= timedelta(days=FEATURE_WITHIN_DAYS)):
+            return a
+    return None
+
+
+def prompt(repo: Repository, user_id: str, now: datetime | None = None
+           ) -> tuple[bool, Announcement | None]:
+    """A workout was just saved: ask now, and about which new feature (None = Alpeak)? A yes
+    is recorded as shown."""
+    from app import news
+
     now = now or clock.now()
     if not should_ask(repo, user_id, now):
-        return False
+        return False, None
+    about = feature_to_ask(repo, user_id, now)
     asks = repo.get_feedback_asks(user_id) or FeedbackAsks(user_id=user_id)
     # Only the last year matters (MAX_A_YEAR): older ones are dropped.
     asks.shown_at = [t for t in asks.shown_at if now - _aware(t) < timedelta(days=365)] + [now]
+    if about:
+        asks.features.append(news.topic(about))
     repo.save_feedback_asks(asks)
-    return True
+    return True, about
 
 
 def dismiss(repo: Repository, user_id: str, now: datetime | None = None) -> None:
@@ -88,11 +121,11 @@ def dismiss(repo: Repository, user_id: str, now: datetime | None = None) -> None
 
 def answer(repo: Repository, user_id: str, *, rating: int | None, text: str,
            where: FeedbackWhere, locale: str | None, app_version: str | None,
-           now: datetime | None = None) -> Feedback:
+           feature: str | None = None, now: datetime | None = None) -> Feedback:
     now = now or clock.now()
     fb = repo.add_feedback(Feedback(
         user_id=user_id, created_at=now, rating=rating, text=text.strip()[:MAX_TEXT],
-        where=where, locale=locale, app_version=app_version,
+        where=where, locale=locale, app_version=app_version, feature=feature,
     ))
     asks = repo.get_feedback_asks(user_id) or FeedbackAsks(user_id=user_id)
     asks.answered_at = now

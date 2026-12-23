@@ -40,7 +40,7 @@ from datetime import datetime, timedelta
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from app import clock, mail, problems, roles, versions
+from app import clock, i18n, mail, news, problems, roles, versions
 from app.auth import require_admin
 from app.coach import access, allowance, app_use, came_from, red_flags, test_member, use_clock
 from app.config import get_settings
@@ -433,6 +433,8 @@ def end_test_member(user_id: str, admin: str = Depends(require_admin)) -> None:
 
 class FeedbackOut(BaseModel):
     id: str
+    feature: str | None  # about one new feature (app.news.topic); None = Alpeak
+    feature_title: str | None
     created_at: datetime
     rating: int | None
     text: str
@@ -446,10 +448,13 @@ class FeedbackOut(BaseModel):
 def all_feedback(_: str = Depends(require_admin)) -> list[FeedbackOut]:
     c = get_container()
     who = {a.user_id: a for a in c.repo.list_accounts() if a.deleted_at is None}
+    topics = news.topics()
     out = []
     for f in c.repo.list_feedback()[:500]:
         a = who.get(f.user_id)
+        about = topics.get(f.feature) if f.feature else None
         out.append(FeedbackOut(
+            feature=f.feature, feature_title=i18n._(about.title) if about else f.feature,
             id=f.id, created_at=f.created_at, rating=f.rating, text=f.text, where=f.where.value,
             locale=f.locale, email=a.email if a else None,
             display_name=a.display_name if a else None,

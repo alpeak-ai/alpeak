@@ -52,6 +52,8 @@ export function AdminUseCard() {
   }, [])
   if (failed) return null
   if (!use) return <div className="card skeleton" style={{ height: 120 }} />
+  // New features' own counts ("feature:<id>") show with the feature (Admin > Features).
+  const totals = use.totals.filter((r) => !r.name.startsWith('feature:'))
   const rows: [string, string][] = [
     [t`Joined (7 / 30 days)`, `${use.joined_7d} / ${use.joined_30d}`],
     [t`Have a plan`, share(use.with_plan, use.members)],
@@ -66,11 +68,11 @@ export function AdminUseCard() {
       <dl className="admin-kv">
         {rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className="num">{v}</dd></div>)}
       </dl>
-      {use.totals.length > 0 && (
+      {totals.length > 0 && (
         <table className="admin-use-table">
           <thead><tr><th /><th className="num"><Trans>7 days</Trans></th><th className="num"><Trans>30 days</Trans></th></tr></thead>
           <tbody>
-            {use.totals.map((r) => (
+            {totals.map((r) => (
               <tr key={r.name}>
                 <td>{USE_NAMES[r.name] ? _(USE_NAMES[r.name]) : r.name}</td>
                 <td className="num">{r.last_7_days}</td>
@@ -143,6 +145,7 @@ export function AdminFeedbackCard() {
             <div className="admin-row admin-feedback-row" key={f.id}>
               <div className="grow">
                 {f.rating != null && <div className="admin-feedback-stars" aria-label={t`${f.rating} out of 5`}>{'★'.repeat(f.rating)}<span className="dim">{'★'.repeat(5 - f.rating)}</span></div>}
+                {f.feature_title && <div className="admin-feedback-about">{f.feature_title}</div>}
                 {f.text && <p className="admin-feedback-text">{f.text}</p>}
                 <small className="muted">
                   {f.display_name || f.email || t`Deleted account`}

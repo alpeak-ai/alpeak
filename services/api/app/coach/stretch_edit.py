@@ -75,7 +75,7 @@ def with_stretches(session: Session, *, catalog: ExerciseCatalog,
     if not added:
         return None
     lifts = [p.model_copy(deep=True) for p in session.prescriptions]
-    goal = user.goals[0] if user is not None and user.goals else None
+    goal = user.training_goal() if user is not None else None
     return fit_lifts(session, lifts, added, window, catalog, goal, can_drop=True)
 
 

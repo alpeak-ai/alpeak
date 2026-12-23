@@ -767,6 +767,7 @@ def apply_answer(repo: Repository, user: UserModel, key: str, values: list[str])
             return None
         user.goals = [GOALS[v][0]]
         user.goal_choice = v
+        user.goal_kind = None
         note_life_stage(user)
         ack = s.acks[v]
     elif key == "experience":
@@ -1290,6 +1291,7 @@ def start_over(repo: Repository, user: UserModel) -> None:
             repo.delete_trait(user.user_id, t.key)
     user.goals = []
     user.goal_choice = None
+    user.goal_kind = None
     user.experience_level = None
     user.experience_choice = None
     user.age = None
@@ -1325,7 +1327,8 @@ def note_life_stage(user: UserModel) -> None:
     rules read `life_stage`, whatever the goal's words)."""
     from app.coach import rest
 
-    if any(rest.goal_kind(g) == GoalKind.after_birth for g in user.goals):
+    if any(rest.goal_kind(g) == GoalKind.after_birth
+           for g in (user.training_goal(), *user.goals)):
         user.life_stage = LifeStage.after_birth
 
 

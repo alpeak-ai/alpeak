@@ -92,7 +92,7 @@ FEATURES: tuple[Feature, ...] = (
         i18n.N_("Log from a photo"),
         i18n.N_("A photo of their gym notes or a machine's screen, sent in chat: the coach reads it and logs the workout."),
         default="admins",
-        works=Works(web="2.8.0", ios="next", android="2.8.0"),
+        works=Works(web="2.8.0", ios="2.9.0", android="2.8.0"),
     ),
     Feature(
         "morning_nudge",
@@ -119,7 +119,7 @@ FEATURES: tuple[Feature, ...] = (
         i18n.N_("Walks on the plan"),
         i18n.N_("Goals like health, fitness and losing weight get a few brisk walks a week on their plan, ticked off by hand or by the walk their phone recorded. The minutes grow with what they really did."),
         default="admins",
-        works=Works(web="next", ios="next", android="next"),
+        works=Works(web="2.9.0", ios="2.9.0", android="2.9.0"),
     ),
     Feature(
         "new_look",

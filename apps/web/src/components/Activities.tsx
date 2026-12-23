@@ -3,7 +3,7 @@ import { getActivities, undoChange } from '../api'
 import { errMsg } from '../lib/sessionOps'
 import { useStore } from '../store'
 import type { Activity, Plan, Session } from '../types'
-import { allSessions, focusLabel, fmtDay, trainedOn, weekStart } from '../lib/plan'
+import { addDays, allSessions, focusLabel, fmtDay, trainedOn, walkSessions, weekStart } from '../lib/plan'
 import { muscleName } from '../lib/muscles'
 import { intlLocale } from '../i18n'
 import { Icon } from './ui/Icon'
@@ -25,7 +25,7 @@ export function usePlanActivities(plan: Plan | null): Activity[] {
   const trained = sessions.map(trainedOn).filter((d): d is string => !!d).sort()
   const first = [days[0], trained[0]].filter(Boolean).sort()[0]
   const start = first ? weekStart(first) : undefined
-  const end = days[days.length - 1]
+  const end = days.length ? addDays(weekStart(days[days.length - 1]), 6) : undefined
   const synced = syncJob && syncJob.state !== 'running' ? syncJob.id : null
   useEffect(() => {
     if (!plan || !start || offline) return
@@ -70,7 +70,7 @@ function weekday(d: string): string {
 }
 
 /** One plain line on what it meant for the plan. */
-export function activityEffect(a: Activity, sessions: Session[]): string {
+export function activityEffect(a: Activity, sessions: Session[], walks = false): string {
   const counted = a.session_id ? sessions.find((s) => s.id === a.session_id) : undefined
   if (counted) {
     const name = focusLabel(counted.focus)
@@ -93,7 +93,7 @@ export function activityEffect(a: Activity, sessions: Session[]): string {
       ? t`Outside your plan. It worked your ${muscles}, which today's ${name} workout trains too.`
       : t`Outside your plan. It worked your ${muscles}, which ${weekday(next.date)}'s ${name} workout trains too.`
   }
-  return t`Outside your plan. Nothing to change.`
+  return walks && a.moving ? t`Outside your plan. It adds to your moving minutes this week.` : t`Outside your plan. Nothing to change.`
 }
 
 /** An imported workout outside the plan, on its day in the week list. */
@@ -145,7 +145,7 @@ export function ActivitySheet({ a, sessions, onClose, onAsk }: {
         {fmtDay(a.day, { weekday: 'long', day: 'numeric', month: 'long' })} · {time}
         {a.minutes ? ` · ${t`${a.minutes} min`}` : ''}
       </p>
-      <p className="activity-effect">{undone ? t`Outside your plan. Nothing to change.` : activityEffect(a, sessions)}</p>
+      <p className="activity-effect">{undone ? t`Outside your plan. Nothing to change.` : activityEffect(a, sessions, !!plan && walkSessions(plan).length > 0)}</p>
       {canUndo && <div className="row-end"><button className="btn ghost small" onClick={() => void undo()}><Trans>Undo</Trans></button></div>}
     </Sheet>
   )

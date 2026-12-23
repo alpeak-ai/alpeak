@@ -84,10 +84,12 @@ _SPORT_MUSCLES: list[tuple[tuple[str, ...], frozenset[str]]] = [
      frozenset({"shoulders", "chest", "quadriceps", "glutes"})),
     (("pilates", "gainage"), frozenset({"abdominals"})),
 ]
+_WALKS = ("walk", "marche", "promenade", "balade", "spazier", "camminat", "passeggiat")
+#: Activities that don't get anyone out of breath: no part of the week's moving minutes.
+_STILL = ("yoga", "stretch", "etirement", "mobility", "mobilite", "meditat", "sauna", "dehn",
+          "mobilitat", "allungament", "breath", "respir")
 #: Activities that load nothing worth planning around (a walk, yoga, stretching).
-_NO_LOAD = ("walk", "marche", "promenade", "balade", "yoga", "stretch", "etirement",
-            "mobility", "mobilite", "meditat", "golf", "sauna", "spazier", "dehn", "mobilitat",
-            "camminat", "passeggiat", "allungament")
+_NO_LOAD = (*_WALKS, *_STILL, "golf")
 def _fold(text: str) -> str:
     """Lower case, accents dropped ("Randonnée" → "randonnee")."""
     import unicodedata
@@ -101,6 +103,24 @@ def sport_known(text: str) -> bool:
     folded = f" {_fold(text)} "
     return any(w in folded for words, _ in _SPORT_MUSCLES for w in words) or any(
         w in folded for w in _NO_LOAD)
+
+
+def is_walking(sport: str | None, name: str | None) -> bool:
+    """A recorded activity that is a walk: by its sport when it says one we know, else by
+    its name (a hike is one too)."""
+    text = f" {_fold(f'{sport or ""} {name or ""}')} "
+    return any(w in text for w in (*_WALKS, "hik", "randonn", "rando ", "wander", "escursion"))
+
+
+def gets_moving(kind: str, sport: str | None, name: str | None) -> bool:
+    """A recorded activity whose minutes count as moving more (cardio.walks.v1): a walk, a
+    run, a ride, a match; not lifting, yoga or stretching, nor something nobody can place."""
+    if kind == "strength":
+        return False
+    text = _fold(f"{sport or ''} {name or ''}")
+    if any(w in text for w in _STILL):
+        return False
+    return kind == "cardio" or sport_known(text)
 
 
 def _metric(obs: Observation) -> str:

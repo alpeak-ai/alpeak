@@ -332,6 +332,17 @@ class CancelEventArgs(BaseModel):
     every_week: bool = Field(default=False, description="remove every week of a weekly one")
 
 
+class ChangeWalksArgs(BaseModel):
+    day: str = Field(default="", description="the walk's day as the athlete said it "
+                     "('today', 'yesterday', 'thursday'); empty = today")
+    walked_minutes: int | None = Field(default=None, ge=1, le=600, description=(
+        "they walked this long that day; the planned minutes when they only said it's done"))
+    move_to: str = Field(default="", description="the day it moves to, as they said it")
+    skip: bool = Field(default=False, description="leave that day's walk out")
+    weekly_minutes: int | None = Field(default=None, ge=10, le=600, description=(
+        "the walking minutes a week they want from now on"))
+
+
 class HealthConcernArgs(BaseModel):
     kind: str = Field(description=red_flags.MODEL_KINDS)
     quote: str = Field(description="the athlete's exact words in this message that say it")
@@ -508,6 +519,13 @@ TOOLS: list[ToolSpec] = [
         CancelEventArgs,
     ),
     ToolSpec(
+        "change_walks",
+        "The brisk walks on their plan (get_plan `walks`): record one they did, on any past "
+        "day or today, move one to another day, leave one out, or set how many minutes a "
+        "week they want to walk. Saved at once, no card. One thing per call.",
+        ChangeWalksArgs,
+    ),
+    ToolSpec(
         "report_health_concern",
         "The athlete's message has a health red flag (see the red flags above): chest "
         "pain or pressure, a heart problem, fainting, dizziness, numbness, a sudden severe "
@@ -520,9 +538,11 @@ TOOLS: list[ToolSpec] = [
 ]
 
 
-def tool_dicts() -> list[dict]:
-    """The tools the model sees."""
-    return [t.to_dict() for t in TOOLS]
+def tool_dicts(plan: Plan | None = None) -> list[dict]:
+    """The tools the model sees: the walks' one only with walks on the plan."""
+    walks = plan is not None and any(
+        w.walk_minutes is not None for b in plan.blocks for w in b.weeks)
+    return [t.to_dict() for t in TOOLS if walks or t.name != "change_walks"]
 
 
 @dataclass
@@ -558,11 +578,11 @@ class ToolContext:
 # whole history.
 SIDE_EFFECT_TOOLS = frozenset({
     "log_session", "log_extra_workout", "correct_logged_workout", "record_exercise_preference",
-    "clear_limitation", "plan_event", "cancel_event",
+    "clear_limitation", "plan_event", "cancel_event", "change_walks",
 })
 MAX_WRITES_PER_TURN = 4
 # Tools that change the plan: refused while a health flag pauses it.
-PLAN_CHANGE_TOOLS = frozenset({"propose_plan_change", "plan_event"})
+PLAN_CHANGE_TOOLS = frozenset({"propose_plan_change", "plan_event", "change_walks"})
 
 def _plain(text: str) -> str:
     return " ".join((text or "").casefold().replace("’", "'").split())
@@ -819,12 +839,16 @@ def _tool_get_plan(args: dict, ctx: ToolContext) -> dict:
             "each session's `minutes` is its full length (sets and rests), the number the "
             "athlete sees on the workout; propose_plan_change returns it after a change"
         )
+    from app.coach import walks
+
+    on_foot = walks.for_coach(plan, today)
     return {
         "ok": True,
         "plan_id": plan.id,
         "version": plan.version,
         "title": plan.title,
         "upcoming": upcoming,
+        **({"walks": on_foot} if on_foot else {}),
     }
 
 
@@ -1564,6 +1588,63 @@ def _tool_plan_event(args: dict, ctx: ToolContext) -> dict:
                         add=copies)
 
 
+def _tool_change_walks(args: dict, ctx: ToolContext) -> dict:
+    """The walks on the plan (app/coach/walks.py): done, moved, left out, or more or less of
+    them a week."""
+    from app.coach import ad_hoc, walks
+    from app.models import SessionStatus
+
+    parsed = ChangeWalksArgs.model_validate(args)
+    plan = ctx.plan_provider()
+    today = clock.today()
+    if plan is None or walks.for_coach(plan, today) is None:
+        return {"ok": False, "detail": "no walks on this plan"}
+    try:
+        day = ad_hoc.resolve_day(parsed.day or "today", today,
+                                 past=parsed.walked_minutes is not None)
+        to = ad_hoc.resolve_day(parsed.move_to, today) if parsed.move_to else None
+    except ad_hoc.AdHocError as exc:
+        return {"ok": False, "detail": str(exc)}
+    if parsed.walked_minutes is not None and day > today:
+        return {"ok": False, "detail": "that day is still ahead"}
+    if to is not None and to < today:
+        return {"ok": False, "detail": "a walk moves to today or a later day"}
+    problem = ""
+
+    def _mut(p: Plan) -> None:
+        nonlocal problem
+        problem = ""
+        if parsed.weekly_minutes is not None:
+            if not walks.ask_for(p, parsed.weekly_minutes, ctx.catalog, today):
+                problem = "no week ahead has walks"
+        elif parsed.walked_minutes is not None:
+            if walks.add_done(p, day, parsed.walked_minutes, ctx.catalog) is None:
+                problem = "that day is outside the plan"
+        elif to is not None or parsed.skip:
+            walk = next((s for s in p.walk_sessions()
+                         if s.date == day and s.status == SessionStatus.planned), None)
+            if walk is None:
+                problem = "no walk planned that day; get_plan `walks` lists them"
+            elif to is not None:
+                walks.move(p, walk, to)
+            else:
+                walk.status = SessionStatus.skipped
+        else:
+            problem = "say what to do: walked_minutes, move_to, skip or weekly_minutes"
+        if not problem:
+            session_log.bump(p)
+
+    try:
+        plan = plan_service.update_plan(ctx.repo, plan.id, _mut)
+    except PlanVersionConflict:
+        return {"ok": False, "conflict": True,
+                "detail": "plan changed concurrently — re-read the plan and retry"}
+    if problem:
+        return {"ok": False, "detail": problem}
+    return {"ok": True, "plan_id": plan.id, "version": plan.version,
+            "walks": walks.for_coach(plan, today)}
+
+
 def _iso_day(text: str) -> date | None:
     try:
         return date.fromisoformat((text or "")[:10])
@@ -1756,6 +1837,7 @@ _HANDLERS = {
     "clear_limitation": _tool_clear_limitation,
     "plan_event": _tool_plan_event,
     "cancel_event": _tool_cancel_event,
+    "change_walks": _tool_change_walks,
 }
 
 

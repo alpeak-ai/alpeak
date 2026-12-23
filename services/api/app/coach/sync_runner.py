@@ -228,6 +228,10 @@ def _run_sync(c: Container, job: SyncJob, *, user_id: str, plan_id: str | None, 
         from app.coach import recovery_ease
 
         recovery_ease.adjust_from_data(c, user_id)
+        # Last week's last walks may be in only now: this week's minutes follow them.
+        from app.coach import walks
+
+        walks.refresh(c.repo, user_id, c.repo.get_plan(plan.id) or plan, c.catalog, clock.today())
     if folded:
         # The next sync starts from here. Not when the workouts couldn't be matched: the
         # next one reads them again.

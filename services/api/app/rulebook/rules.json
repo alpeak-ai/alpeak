@@ -2762,6 +2762,60 @@
       ]
     },
     {
+      "id": "cardio.walks.v1",
+      "domain": "cardio",
+      "title": "Walks on the plan, growing with what the person really did",
+      "basis": "convention",
+      "status": "active",
+      "then": {
+        "walk_minutes": 25,
+        "min_walks": 2,
+        "max_walks": 5,
+        "longest_walk_minutes": 45,
+        "step_minutes": 15,
+        "most_growth": 1.5,
+        "hold_from_share": 0.5,
+        "lowest_minutes": 40,
+        "counts_from_share": 0.5
+      },
+      "range": {
+        "walk_minutes": [
+          20,
+          30
+        ],
+        "longest_walk_minutes": [
+          30,
+          60
+        ],
+        "step_minutes": [
+          10,
+          30
+        ],
+        "hold_from_share": [
+          0.4,
+          0.8
+        ]
+      },
+      "why": {
+        "start": "What you do between workouts counts as much as the workouts. You start with {minutes} minutes of walking a week, and that grows with what you really do.",
+        "ahead": "The next step toward {goal} minutes a week. It follows what you really do.",
+        "grew": "You did {did} minutes last week, so this week goes up to {minutes}.",
+        "held": "You did {did} of {last} minutes last week, so this week stays at {minutes}.",
+        "eased": "You did {did} of {last} minutes last week, so this week is a bit less: {minutes}.",
+        "goal": "{minutes} minutes a week is what health guidelines recommend for adults. Keep it there.",
+        "asked": "You asked for {minutes} minutes a week."
+      },
+      "claims": [
+        "aerobic_weekly_minutes"
+      ],
+      "used_by": [
+        "walks.add",
+        "walks.refresh",
+        "walks.fold"
+      ],
+      "note": "The weekly walking target (cardio.weekly_minutes.v1, goal.fat_loss_outside.v1) as walks on days: 2 to 5 walks of about `walk_minutes`, on rest days first, spread out, on a workout day only when a walk would pass `longest_walk_minutes`. They count apart from the workouts. A phone or watch walk of at least `counts_from_share` of the planned one fills it in; anything else that gets them moving (a run, a ride, a match) adds to the week's minutes. Each week's target follows the last one's real minutes: reached, it goes up `step_minutes`, or to what they did when that is more, never past `most_growth` times the last target; from `hold_from_share` of it, it stays; under that, it goes down a step, not under `lowest_minutes`. Nothing recorded at all: it stays, because not telling the app is not the same as not walking. A lighter week doesn't go up. The next programme carries on from there. No walks for someone who trains seated, or whose own sport already covers the minutes. The WHO's 150 minutes is the goal and its advice to start small and build up is the evidence; the steps are convention."
+    },
+    {
       "id": "cardio.intervals_fat_loss.v1",
       "domain": "cardio",
       "title": "Losing fat: every other workout ends with short hard efforts instead of steady cardio",

@@ -1,5 +1,5 @@
 import { formatNumber, i18n, intlLocale } from '../i18n'
-import type { Actual, Plan, Prescription, Session, Week } from '../types'
+import type { Activity, Actual, Plan, Prescription, Session, Week } from '../types'
 import type { MessageDescriptor } from '@lingui/core'
 import { msg, plural, t } from '@lingui/core/macro'
 
@@ -47,6 +47,7 @@ const FOCUS: Record<string, MessageDescriptor> = {
   legs: msg`Legs`,
   cardio: msg`Cardio`,
   mobility: msg`Stretching`,
+  walk: msg`Walk`,
   logged_workout: msg`Logged workout`,
 }
 
@@ -104,9 +105,35 @@ export function mobilitySessions(plan: Plan): Session[] {
 
 export const isMobility = (s: Session) => s.focus === 'mobility'
 
-/** Any session of the plan by id, workout or stretching. */
+/** The brisk walks between the workouts (rule cardio.walks.v1), apart from them the same way. */
+export function walkSessions(plan: Plan): Session[] {
+  return plan.blocks.flatMap((b) => b.weeks.flatMap((w) => w.walks ?? [])).sort((a, b) => a.date.localeCompare(b.date))
+}
+
+export const isWalk = (s: Session) => s.focus === 'walk'
+
+/** The minutes a walk takes, or took once it's done. */
+export function walkMinutes(s: Session): number {
+  const p = s.prescriptions[0]
+  const took = s.status === 'done' ? p.actuals[p.actuals.length - 1]?.duration_seconds : null
+  return Math.round((took ?? p.work_seconds ?? 0) / 60)
+}
+
+/** The week's minutes on the move: walks done, plus what a phone or watch recorded besides
+ *  (`other`). The server sets the next week's aim from the same sum (app/coach/walks.py). */
+export function weekMoved(plan: Plan, activities: Activity[], monday: string): { minutes: number; other: boolean } {
+  const sunday = addDays(monday, 6)
+  const walked = walkSessions(plan).filter((s) => s.status === 'done' && s.date >= monday && s.date <= sunday)
+  const rest = activities.filter((a) => a.moving && a.day >= monday && a.day <= sunday)
+  return {
+    minutes: [...walked.map(walkMinutes), ...rest.map((a) => a.minutes ?? 0)].reduce((n, m) => n + m, 0),
+    other: rest.length > 0,
+  }
+}
+
+/** Any session of the plan by id: workout, stretching or walk. */
 export function findSession(plan: Plan, id: string): Session | undefined {
-  return allSessions(plan).find((s) => s.id === id) ?? mobilitySessions(plan).find((s) => s.id === id)
+  return allSessions(plan).find((s) => s.id === id) ?? [...mobilitySessions(plan), ...walkSessions(plan)].find((s) => s.id === id)
 }
 
 export const isOpen = (s: Session) => s.status === 'planned' || s.status === 'synced'

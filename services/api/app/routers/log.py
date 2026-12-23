@@ -53,10 +53,10 @@ def _feed_profile_from_log(c, user_id: str, session: Session, entries: dict[str,
     """A logged workout is profile evidence: store the performed sets as manual
     observations (manual wins, DESIGN.md §2.6) and rebuild the persisted profile so the
     new workout shows up in traits immediately. Best-effort — logging itself already
-    succeeded. A stretching workout is not training evidence: nothing to feed."""
-    from app.coach import mobility
+    succeeded. A stretching workout or a walk is not training evidence: nothing to feed."""
+    from app.coach import mobility, walks
 
-    if mobility.is_mobility(session):
+    if mobility.is_mobility(session) or walks.is_walk(session):
         return
     try:
         obs = session_log_to_observations(user_id, session, entries, local_start)
@@ -325,9 +325,9 @@ def _move(c, plan_id: str, session_id: str, new_date, user_id: str
     today = clock.today()
     if new_date == today - timedelta(days=1):
         today = new_date  # the athlete's today, west of the server's clock
-    stretch = next((s for s in plan.mobility_sessions() if s.id == session_id), None)
-    if stretch is not None:
-        return _move_mobility(c, plan_id, session_id, new_date, today), "", None
+    apart = [*plan.mobility_sessions(), *plan.walk_sessions()]
+    if any(s.id == session_id for s in apart):
+        return _move_apart(c, plan_id, session_id, new_date, today), "", None
     try:
         move = session_move.plan_move(plan, session_id, new_date, c.catalog, today=today,
                                       asked=True)
@@ -363,9 +363,11 @@ def _move(c, plan_id: str, session_id: str, new_date, user_id: str
     return result.plan, move.note, result.plan.version
 
 
-def _move_mobility(c, plan_id: str, session_id: str, new_date, today) -> Plan:
-    """A stretching workout (app/coach/mobility.py) just changes day: it is never counted
-    as a workout, so no plan check or other workout follows it."""
+def _move_apart(c, plan_id: str, session_id: str, new_date, today) -> Plan:
+    """A stretching workout (app/coach/mobility.py) or a walk (app/coach/walks.py) just
+    changes day: neither counts as a workout, so no plan check or other workout follows it."""
+    from app.coach import walks
+
     if new_date < today:
         raise HTTPException(422, {"reason": "move_refused", "message": i18n._("Pick today or a later day.")})
 
@@ -376,7 +378,10 @@ def _move_mobility(c, plan_id: str, session_id: str, new_date, today) -> Plan:
         if s.status == SessionStatus.done:
             raise HTTPException(422, {"reason": "move_refused",
                                       "message": i18n._("This workout is already done.")})
-        s.date = new_date
+        if walks.is_walk(s):
+            walks.move(p, s, new_date)
+        else:
+            s.date = new_date
 
     try:
         return plan_service.update_plan(c.repo, plan_id, _mut)
@@ -401,7 +406,9 @@ def reschedule_session(
     c = get_container()
     _load_owned_plan(c, plan_id, user_id)
     plan, _, _ = _move(c, plan_id, session_id, req.new_date, user_id)
-    return next(s for s in [*plan.all_sessions(), *plan.mobility_sessions()] if s.id == session_id)
+    moved = plan.find_session(session_id)
+    assert moved is not None
+    return moved
 
 
 @router.post("/plans/{plan_id}/sessions/{session_id}/move", dependencies=[free(E.your_edits)], response_model=MoveOut)

@@ -64,7 +64,7 @@ def slide_plan(
         for block in p.blocks:
             for week in block.weeks:
                 if week.index >= req.from_week:
-                    for session in week.sessions:
+                    for session in [*week.sessions, *week.mobility, *week.walks]:
                         session.date += delta
         p.version += 1
         from app.models import utcnow

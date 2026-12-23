@@ -752,7 +752,8 @@
         "effect": "health benefits from 150 min a week, more for weight and fat loss",
         "rules": [
           "goal.fat_loss_outside.v1",
-          "cardio.weekly_minutes.v1"
+          "cardio.weekly_minutes.v1",
+          "cardio.walks.v1"
         ]
       }
     },

@@ -180,6 +180,9 @@ export interface Week {
   sessions: Session[]
   /** Short stretching workouts on rest days; not counted as workouts. */
   mobility?: Session[]
+  /** Brisk walks between the workouts (switch walks), and the minutes the week aims for. */
+  walks?: Session[]
+  walk_minutes?: number | null
 }
 
 /** An exercise new to the athlete this block (novelty budget), for the block-start card. */
@@ -875,6 +878,8 @@ export interface Activity {
   minutes: number | null
   /** The plan workout it counted as. */
   session_id: string | null
+  /** Its minutes add to the week's walking minutes (absent from older servers). */
+  moving?: boolean
   /** Outside the plan: the next plan workout (that day or the next) training muscles it worked. */
   overlap: { session_id: string; muscles: string[] } | null
   /** The plan workout it made lighter when it came in: the workout's Why line, and the

@@ -148,6 +148,7 @@ class BackgroundScheduler:
             self._run_daily_pull()
             self._run_push_top_up()
             self._run_recovery_ease(today=today)
+            self._run_walks(today=today)
             self._run_morning(today=today)
             self._mark(last_pull_day=today)
         # At most one synthesis check a day (after the pull, so new observations are in);
@@ -192,6 +193,21 @@ class BackgroundScheduler:
             lambda uid: recovery_ease.adjust_from_data(c, uid, today=day)
             if entitlements.has(c.repo, uid, c.settings, E.adapting) else None,
             user_id)
+
+    def _run_walks(self, user_id: str | None = None, *, today: date | None = None) -> None:
+        """After the morning pull: this week's walking minutes from what they did last week
+        (app/coach/walks.py, behind its feature switch)."""
+        from app.coach import walks
+
+        day = today or clock.today()
+        c = self.container
+
+        def _one(uid: str) -> None:
+            plans = c.repo.list_plans(uid)
+            if plans and entitlements.has(c.repo, uid, c.settings, E.adapting):
+                walks.refresh(c.repo, uid, plans[-1], c.catalog, day)
+
+        self._for_each_user(_one, user_id)
 
     def _run_morning(self, user_id: str | None = None, *, today: date | None = None) -> None:
         """After the morning pull: on a workout day, the morning notification

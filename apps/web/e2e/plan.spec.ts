@@ -90,11 +90,11 @@ test('without a model the days sheet changes nothing and says so', async ({ page
   await page.getByRole('button', { name: 'Plan actions' }).click()
   await page.getByRole('button', { name: 'Away or busy' }).click()
   const sheet = page.getByRole('dialog')
-  await sheet.getByPlaceholder(/Family/).fill('Family')
+  await sheet.getByLabel('Where (optional)').fill('Family')
   await sheet.getByLabel('From').fill(upcoming[0])
   await sheet.getByLabel('Until').fill(upcoming[1])
   await sheet.getByRole('button', { name: 'No equipment' }).click()
-  await sheet.getByRole('button', { name: 'Save and fit the week' }).click()
+  await sheet.getByRole('button', { name: 'Save and adjust my workouts' }).click()
   await expect(page.getByText(/nothing has changed/)).toBeVisible()
   const after = (await (await page.request.get(`${API_URL}/plans/${plan.id}`)).json()) as Plan
   expect(after.events ?? []).toHaveLength(0)

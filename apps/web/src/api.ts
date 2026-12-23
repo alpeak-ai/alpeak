@@ -1383,6 +1383,18 @@ export async function readCalendarEvents(
   }))).readings
 }
 
+export interface Gym { name: string; address: string; url: string }
+
+/** POST /me/gyms — a few gyms in a town, from Google Maps (app/gyms.py). None when the
+ *  server has no key, or can't say. */
+export async function gymsIn(place: string): Promise<Gym[]> {
+  try {
+    return (await json<{ gyms: Gym[] }>(await apiFetch(`${API_URL}/me/gyms`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ place }),
+    }))).gyms
+  } catch { return [] }
+}
+
 /** PUT /me/calendar/blocks — the phone's calendar as plain blocks (no titles). */
 export async function sendCalendarBlocks(blocks: CalendarBlock[]): Promise<CalendarReacted> {
   return json<CalendarReacted>(await apiFetch(`${API_URL}/me/calendar/blocks`, {

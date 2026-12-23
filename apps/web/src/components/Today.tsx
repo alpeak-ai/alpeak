@@ -31,7 +31,8 @@ import { savedWorkout } from './LiveWorkout'
 import { KnownWeightsSheet } from './KnownWeights'
 import { Icon } from './ui/Icon'
 import { Sheet } from './ui/Sheet'
-import { eventCovers, eventMeta, eventName, isDayRecord, openAwaySheet, takeDayRequest } from './EventCards'
+import { atAGym, eventCovers, eventMeta, eventName, isDayRecord, openAwaySheet, takeDayRequest } from './EventCards'
+import { GymsNearMe } from './TravelGyms'
 import { ProgressLink } from './Progress'
 import { MakeItYours } from './MakeItYours'
 import { LifeCard, isSick, useLifeActions } from './LifeCard'
@@ -189,6 +190,8 @@ export function Today() {
       {sickNow ? <LifeCard /> : !mountain && upNext}
       {over && !sickNow && <NextPlan plan={plan} />}
       {!sickNow && <LifeCard />}
+
+      {ts && isOpen(ts) && !sickNow && <GymsNearMe trip={(plan.events ?? []).find((e) => atAGym(e) && eventCovers(e, today))} onOpen={() => setDayFor(today)} />}
 
       <HistoryNote />
 

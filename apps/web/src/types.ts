@@ -264,7 +264,7 @@ export interface PlannedEventIn {
   max_minutes?: number | null
 }
 
-export type AwayKit = 'nothing' | 'dumbbells' | 'hotel_gym' | 'bands'
+export type AwayKit = 'full_gym' | 'nothing' | 'dumbbells' | 'hotel_gym' | 'bands'
 
 
 /** One workout a change touches, as a card lists it. */

@@ -21,7 +21,7 @@ from pydantic import ValidationError
 from app import clock
 from app.coach import events
 from app.coach.schemas import MAX_APPLY_OPS, AdaptApplyRequest, PlannedEventIn
-from app.coach.turn_limits import ReadLimiter, RowBudget, TurnRefusedError
+from app.coach.turn_limits import DailyBudget, ReadLimiter, TurnRefusedError
 from app.config import Settings
 from tests.test_auth_oidc import Issuer, signed_in_client
 
@@ -81,7 +81,7 @@ def scenario_plan():
 
 
 def test_health_uploads_have_a_daily_record_budget():
-    budget = RowBudget(Settings(upload_rows_per_day=3000))
+    budget = DailyBudget(3000, "Too much for one day.")
     budget.spend("member", 1400, "2026-11-28")
     budget.spend("member", 1400, "2026-11-28")
     with pytest.raises(TurnRefusedError) as refused:

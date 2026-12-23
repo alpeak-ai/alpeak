@@ -289,6 +289,17 @@ def test_added_sets_stop_where_the_time_or_a_safe_week_is_full():
     assert last.prescriptions[0].rep_low == first.prescriptions[0].rep_low + 2
 
 
+def test_a_lighter_week_never_has_more_cardio_than_the_one_before():
+    days = _glutes()
+    days[0][1].append(_e("Brisk Walk", 1, minutes=10, by_the_end=Dose(sets=1, minutes=40)))
+    b = _brief(PEOPLE["glutes"].model_copy(update={"session_minutes": 45}))
+    plan, _ = programme_writer.build(b, _programme(*days))
+    walks = [(w.is_deload, w.sessions[0].prescriptions[-1].work_seconds)
+             for w in plan.blocks[0].weeks if w.index > 0]
+    lighter = next(i for i, (easy, _) in enumerate(walks) if easy)
+    assert walks[lighter][1] <= walks[lighter - 1][1] < 40 * 60
+
+
 def test_a_second_coach_reads_it_and_a_better_one_replaces_it():
     user, good = PEOPLE["glutes"], _programme(*_glutes())
     swapped = _glutes()

@@ -550,7 +550,11 @@ def build(b: _Brief, out: WrittenProgramme) -> tuple[Plan | None, list[str]]:
     block = plan.blocks[0]
     ahead = [w for w in block.weeks if b.first == 1 or w.index >= b.first]
     with planning_for(b.user):
-        amounts = {week.index: _write_week(b, week, out) for week in ahead}
+        amounts: dict[int, dict[int, float]] = {}
+        for week in ahead:
+            # A lighter week follows what the weeks before it held, never past it.
+            before = amounts.get(week.index - 1, {}) if week.is_deload else {}
+            amounts[week.index] = _write_week(b, week, out, before)
     stamp_guesses(plan, b.user)
     block.novelty = planner.novelty_entries(block.weeks)
     # Said once: the same workout is too long, or a muscle over its sets, in every week alike.
@@ -693,7 +697,8 @@ def _dose_in(e: WrittenExercise, share: float, amount: float) -> Dose:
                 minutes=between(e.minutes, end.minutes, amount))
 
 
-def _write_week(b: _Brief, week: Week, out: WrittenProgramme) -> dict[int, float]:
+def _write_week(b: _Brief, week: Week, out: WrittenProgramme,
+                before: dict[int, float]) -> dict[int, float]:
     """`week` with the phase's workouts. A full week takes the days written; the days left
     before the first Monday take what the programme has on them; the days before a big day
     keep their own. Reps and holds build up as written, sets and minutes as far as the
@@ -721,7 +726,8 @@ def _write_week(b: _Brief, week: Week, out: WrittenProgramme) -> dict[int, float
             monday = session.date - timedelta(days=session.date.weekday())
             session.date = monday + timedelta(days=_weekday(workout.day) or 0)
         written.append((session, workout))
-    amounts = {_weekday(w.day) or 0: share for w in workouts}
+    days = [_weekday(w.day) or 0 for w in workouts]
+    amounts = {day: min(share, before.get(day, share)) for day in days}
     todo = written
     while todo:
         for session, workout in todo:

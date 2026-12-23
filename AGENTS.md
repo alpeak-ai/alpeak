@@ -133,8 +133,10 @@ the product contract is in [`DESIGN.md`](DESIGN.md), and how to run the app in
     cause wasn't fixed. Don't patch the one case that failed (the test that broke on a
     Saturday, the one wording the coach got wrong) and wait for the next.
 16. **A new feature ships behind a switch, with its announcement ready:** almost every new
-    feature gets a switch (`app/features.py`) and, in the same pull request, an announcement
-    naming that switch in `ANNOUNCEMENTS` (`app/news.py`): the "New in Alpeak" card, also
-    sent as the phone notification. `applies` keeps it to the people it works for (the phone
-    app version, something connected). The owner sends it when releasing the feature. Leave
-    it out only when a member would notice nothing, and say so in the pull request.
+    feature gets a switch (`app/features.py`), says there on which platforms it works
+    (`works`, "next" = the release it ships in) and, in the same pull request, gets an
+    announcement naming that switch in `ANNOUNCEMENTS` (`app/news.py`): the "New in Alpeak"
+    card, also sent as the phone notification. People whose app is too old get it when they
+    update; `applies` keeps it to those it makes sense for (something connected). The owner
+    sends it when releasing the feature. Leave it out only when a member would notice
+    nothing, and say so in the pull request.

@@ -73,10 +73,12 @@ export function platforms(v: AdminVersions): Platform[] {
     const stuckApps = v.apps.filter((a) => a.platform === platform && (a.state === 'store' || a.state === 'blocked'))
     const stuck = stuckApps.reduce((n, a) => n + a.people, 0)
     const oldest = stuckApps.map((a) => a.app_version ?? '').sort(compareVersions)[0] ?? ''
-    const behind = v.looked_up && platform === 'ios' && !!build && (!v.app_store || compareVersions(build, v.app_store) > 0)
-    // Google Play doesn't say which version is public without a key: only the newest build is known.
+    // Google Play tells its version only to a server with its key: without, only the newest build is known.
+    const inStore = platform === 'ios' ? v.app_store : v.play
+    const behind = v.looked_up && !!build && (inStore ? compareVersions(build, inStore) > 0 : platform === 'ios')
     const store = !v.looked_up ? null
       : platform === 'ios' ? (v.app_store ? t`App Store: ${v.app_store}` : t`Not on the App Store`)
+      : v.play ? t`Google Play: ${v.play}`
       : build ? t`Newest build: ${build}` : null
     const second = behind ? t`Newest build: ${build}`
       : stuck ? plural(stuck, { one: `# person still on app ${oldest}`, other: `# people still on app ${oldest}` })
@@ -113,7 +115,7 @@ export function AdminVersionsCard({ versions }: { versions: AdminVersions | null
     <section className="card admin-card" data-testid="admin-versions">
       <p className="admin-versions-head" data-testid="admin-versions-head"><strong>{todos
         ? plural(todos, { one: '# thing to do', other: '# things to do' })
-        : t`Nothing to do`}</strong></p>
+        : t`Everything is up to date`}</strong></p>
       <div className="admin-list">
         {rows.map((r) => (
           <div className="admin-row admin-version" key={r.key} data-testid={`admin-version-${r.key}`}>

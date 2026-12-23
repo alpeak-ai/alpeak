@@ -9,6 +9,7 @@ Google's side of phone notifications on a local server (tests/test_push.py).
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -113,6 +114,7 @@ def test_a_feature_switched_off_for_them_is_not_announced(monkeypatch):
     repo = InMemoryRepository()
     now = datetime(2026, 12, 10, 12, tzinfo=UTC)
     _member(repo, "u1", now - timedelta(days=3))
+    _app(repo, "u1", "web", "2.8.0")
     gated = news.Announcement("x", "X", "Y.", "Try it", switch="calendar_feed")
     monkeypatch.setattr(news, "ANNOUNCEMENTS", (gated,))
     features.set_member(repo, "calendar_feed", "u1", False)
@@ -133,6 +135,12 @@ def test_every_switch_an_announcement_names_exists_or_it_is_hidden():
 
 
 # ------------------------------------------------------------------ phone notifications
+
+
+def _app(repo, user_id: str, platform: str, version: str) -> None:
+    repo.save_app_client(AppClient(user_id=user_id, platform=platform, bundle_version=version,
+                                   app_version=None if platform == "web" else version,
+                                   seen_at=clock.now()))
 
 
 def _phone(repo, user_id: str, joined: datetime, **switches) -> None:
@@ -216,6 +224,7 @@ def test_the_calendar_news_reaches_phone_app_members_who_havent_allowed_it_yet()
     joined = clock.now() - timedelta(days=30)
     for uid in ("web", "notified", "from_app", "allowed"):
         _member(repo, uid, joined)
+        _app(repo, uid, "web" if uid == "web" else "android", "2.8.0")
     notified = UserModel(user_id="notified")
     push.add_device(notified, "phone-n", "ios", "Europe/Zurich")
     repo.save_user_model(notified)
@@ -246,17 +255,25 @@ def _reached(news_id: str, *user_ids: str) -> set[str]:
     return {uid for uid in user_ids if [n.id for n in news.pending(repo, uid)] == [news_id]}
 
 
+def _works(monkeypatch, feature_id: str, **works) -> None:
+    from app import features
+
+    monkeypatch.setattr(features, "FEATURES", tuple(
+        replace(f, works=features.Works(**works)) if f.id == feature_id else f
+        for f in features.FEATURES))
+
+
 @pytest.mark.parametrize("news_id", ["lock_screen_rest", "health_save"])
-def test_what_needs_a_newer_phone_app_waits_for_the_update(client, news_id):
-    """The website and an older store app can't do it: no card until they update."""
+def test_what_only_a_newer_phone_app_does_waits_for_the_update(client, monkeypatch, news_id):
+    """The website and an older phone app can't do it: no card until they update."""
+    _works(monkeypatch, news_id, web=None, ios="2.8.0", android="2.8.0")
     repo = get_container().repo
-    for uid, platform, version in (("web", "web", None), ("old", "ios", "2.6.1"),
-                                   ("ios", "ios", "2.8.0"), ("android", "android", "2.10.0")):
-        repo.save_app_client(AppClient(user_id=uid, platform=platform, app_version=version,
-                                       bundle_version="2.8.0"))
-    assert _reached(news_id, "web", "old", "ios", "android") == {"ios", "android"}
-    repo.save_app_client(AppClient(user_id="old", platform="ios", app_version="2.8.1",
-                                   bundle_version="2.8.1"))
+    for uid, platform, version in (("web", "web", "2.9.0"), ("old", "ios", "2.6.1"),
+                                   ("ios", "ios", "2.8.0"), ("android", "android", "2.10.0"),
+                                   ("both", "web", "2.9.0"), ("both", "ios", "2.8.0")):
+        _app(repo, uid, platform, version)
+    assert _reached(news_id, "web", "old", "ios", "android", "both") == {"ios", "android", "both"}
+    _app(repo, "old", "ios", "2.8.1")
     assert [n.id for n in news.pending(repo, "old")] == [news_id]
 
 
@@ -273,13 +290,22 @@ def test_the_morning_news_reaches_those_who_take_the_coachs_notifications(client
     assert _reached("morning_nudge", "yes", "no_questions", "no_phone") == {"yes"}
 
 
-@pytest.mark.parametrize("news_id", ["photo_log", "new_look"])
-def test_new_screens_are_announced_where_the_screens_are_new(client, news_id):
+def test_new_screens_are_announced_where_the_screens_are_new(client, monkeypatch):
     """A phone too old for the live update still shows the old screens: the card waits,
     also for someone whose website is already new."""
+    _works(monkeypatch, "new_look", web="2.8.0", ios="2.9.0", android="2.8.0")
     repo = get_container().repo
-    for uid, platform, bundle in (("web", "web", "2.9.0"), ("phone", "ios", "2.10.0"),
-                                  ("old_phone", "android", "2.6.1"), ("both", "web", "2.9.0"),
-                                  ("both", "ios", "2.6.1")):
-        repo.save_app_client(AppClient(user_id=uid, platform=platform, bundle_version=bundle))
-    assert _reached(news_id, "web", "phone", "old_phone", "both", "unseen") == {"web", "phone"}
+    for uid, platform, version in (("web", "web", "2.8.0"), ("phone", "ios", "2.10.0"),
+                                   ("early", "ios", "2.8.0"), ("old", "android", "2.6.1"),
+                                   ("both", "web", "2.9.0"), ("both", "android", "2.6.1")):
+        _app(repo, uid, platform, version)
+    assert _reached("new_look", "web", "phone", "early", "old", "both", "unseen") == {"web", "phone"}
+
+
+def test_every_feature_comes_with_its_announcement():
+    """AGENTS.md rule 16. A feature members wouldn't notice goes in `unseen`, with why."""
+    from app import features
+
+    unseen: dict[str, str] = {}
+    announced = {a.switch for a in news.ANNOUNCEMENTS}
+    assert [f.id for f in features.FEATURES if f.id not in announced and f.id not in unseen] == []

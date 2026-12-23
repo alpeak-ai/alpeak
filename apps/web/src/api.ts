@@ -1299,6 +1299,7 @@ export type AdminVersions = {
   latest_release_at: string | null
   phone_build: string | null
   app_store: string | null
+  play: string | null
   live_update: string | null
   oldest_app: string | null
   looked_up: boolean

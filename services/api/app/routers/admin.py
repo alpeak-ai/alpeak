@@ -24,7 +24,7 @@ tier, role and spend. Admins only (`require_admin`, app.roles).
   newest first, with who said it.
 * GET /admin/use — how the app is used, as totals only (app.coach.app_use).
 * GET /admin/versions — what runs where: the server's release and the newest one, the
-  newest phone build and the App Store's version, and the apps people run (app.versions).
+  newest phone build and the stores' versions, and the apps people run (app.versions).
 * GET/POST /admin/test-accounts, DELETE /admin/test-accounts/{email} — throwaway test
   accounts (store reviewers, testers): an address that signs in with a fixed code, no
   email, on the free trial (app.coach.throwaway). DELETE also deletes the account if it signed in.
@@ -585,6 +585,7 @@ class VersionsOut(BaseModel):
     latest_release_at: datetime | None
     phone_build: str | None  # the newest app-v tag: sent to TestFlight + Play internal testing
     app_store: str | None  # the version live on the App Store (None: none, or not read)
+    play: str | None  # the version Google Play gives everyone (None: not read)
     live_update: str | None  # the screens the phone apps are offered as a live update
     oldest_app: str | None  # older store apps must update from the store
     looked_up: bool  # False: this server doesn't read GitHub / the stores (tests, previews)
@@ -598,7 +599,7 @@ def versions_overview(_: str = Depends(require_admin)) -> VersionsOut:
 
     s = get_settings()
     server = app_version()
-    facts = versions.outside_facts(s.public_url) if s.is_production else {}
+    facts = versions.outside_facts(s)
     release = facts.get("release") or {}
     manifest = facts.get("live_update")
     return VersionsOut(
@@ -607,6 +608,7 @@ def versions_overview(_: str = Depends(require_admin)) -> VersionsOut:
         latest_release_at=release.get("at"),
         phone_build=facts.get("phone_build"),
         app_store=facts.get("app_store"),
+        play=facts.get("play"),
         live_update=(manifest or {}).get("version"),
         oldest_app=(manifest or {}).get("oldestApp") or None,
         looked_up=s.is_production,

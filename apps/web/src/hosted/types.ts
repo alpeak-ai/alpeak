@@ -5,7 +5,7 @@ import type { AdminMember } from '../types'
 export interface HostedAdminScreen {
   /** Its address, /settings/admin/<id>. */
   id: string
-  /** Older addresses that open it too. */
+  /** Other addresses that open it. With 'versions' it takes the place of Admin > Versions. */
   aliases?: string[]
   /** The row in Admin's Server group and the screen's title, translated. */
   title: () => string

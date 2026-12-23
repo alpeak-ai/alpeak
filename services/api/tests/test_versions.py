@@ -200,6 +200,11 @@ def test_play_notes_for_the_build_in_their_language(google: FakeGoogle, fresh_lo
     assert versions.play_notes(s, "2009000", "en") is None  # a draft
     assert versions.play_notes(s, "1", "en") is None
     assert google.open_edits == 0
+    assert versions.play_version(s) is None  # nothing for everyone yet
+    google.tracks[-1] = {"track": "production", "releases": [
+        _release("2007001", "completed"), _release("2008000", "halted")]}
+    versions._cache.clear()
+    assert versions.play_version(s) == "2.7.1"
 
 
 def test_no_play_notes_without_the_account_or_its_invitation(google: FakeGoogle, fresh_lookups: None):  # noqa: F811

@@ -3,7 +3,7 @@
 * the server: the release it runs, and the newest release (a newer one is not live yet);
 * the phone apps: the newest phone build (a release that changed the phone app's native
   parts is tagged `app-vX.Y.Z`, which sends it to TestFlight and Play internal testing)
-  and the version on the App Store;
+  and the versions on the App Store and Google Play;
 * the apps people really run (app.app_clients), grouped by version, each with what
   happens to it: up to date, gets the update when it next opens, waits for the store
   update (the live update doesn't fit its native parts), or must update from the store
@@ -16,8 +16,8 @@ for a few minutes (`_KEEP`) and is simply missing when it can't be read. Only pr
 reads them: tests and previews have no releases of their own.
 
 `store_notes` are the release notes written in the store, which the phone app shows under
-"A new version of Alpeak is on ...". Apple's come with its public lookup; Google Play's are
-the one fact here that needs a key.
+"A new version of Alpeak is on ...". Apple's come with its public lookup; Google Play's, and
+its version, are the facts here that need a key.
 """
 
 from __future__ import annotations
@@ -140,7 +140,7 @@ def _play_releases(settings: Settings) -> list[dict[str, Any]]:
             r.raise_for_status()
         finally:
             http.delete(edit)
-    return [rel for track in r.json().get("tracks", []) for rel in track.get("releases", [])
+    return [{**rel, "track": track.get("track")} for track in r.json().get("tracks", []) for rel in track.get("releases", [])
             if rel.get("status") in ("completed", "inProgress")]
 
 
@@ -177,11 +177,24 @@ def newest(versions: Iterable[str]) -> str | None:
     return max(vs, key=version_key) if vs else None
 
 
-def outside_facts(public_url: str) -> dict[str, Any]:
-    """The four public facts, read side by side (each at most 5 s)."""
+def play_version(settings: Settings) -> str | None:
+    """The version Google Play gives everyone. Its builds are numbered 2008000 for 2.8.0
+    (scripts/version.py build_number)."""
+    builds = [int(b) for rel in _kept("play", lambda: _play_releases(settings)) or []
+              if rel["track"] == "production" for b in rel.get("versionCodes", [])]
+    b = max(builds, default=0)
+    return f"{b // 1_000_000}.{b // 1_000 % 1_000}.{b % 1_000}" if b else None
+
+
+def outside_facts(settings: Settings) -> dict[str, Any]:
+    """What GitHub, the stores and our own live update say, read side by side (each at most
+    a few seconds). Empty outside production."""
+    if not settings.is_production:
+        return {}
     jobs: dict[str, Callable[[], Any]] = {
         "release": latest_release, "phone_build": latest_phone_build,
-        "app_store": app_store_version, "live_update": lambda: live_update(public_url),
+        "app_store": app_store_version, "live_update": lambda: live_update(settings.public_url),
+        "play": lambda: play_version(settings),
     }
     with ThreadPoolExecutor(max_workers=len(jobs)) as pool:
         futures = {k: pool.submit(f) for k, f in jobs.items()}

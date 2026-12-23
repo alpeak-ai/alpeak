@@ -38,6 +38,18 @@ GOAL_BAND: dict[GoalKind, str] = {
 }
 
 
+#: What each kind is for, for a model reading a goal in the athlete's own words.
+GOAL_MEANING: dict[GoalKind, str] = {
+    GoalKind.muscle: "bigger muscles, or a more muscular look",
+    GoalKind.strength: "lift heavier or get stronger, for its own sake",
+    GoalKind.fat_loss: "lose weight or fat, slim down",
+    GoalKind.fitness: "endurance, a sport, a run, a hike or another trip, or general fitness",
+    GoalKind.health: "feel or age better: energy, stress, sleep, a health condition, aches, "
+                     "bones, balance, moving easily",
+    GoalKind.after_birth: "get back in shape after having a baby",
+}
+
+
 def parse_goal_kind(value: object) -> GoalKind | None:
     """A goal kind from its value ("fat_loss", "Fat loss"), or None. For readers that
     picked a kind; free text goes through `app.coach.rest.goal_kind`."""

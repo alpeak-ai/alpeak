@@ -19,6 +19,7 @@ from pydantic import BaseModel, Field, field_validator
 from app.coach.heard import Heard, HeardReading
 from app.models import ExperienceLevel, UserModel
 from app.models.body import valid_activity_level, valid_body_mass_kg, valid_height_cm
+from app.models.goal import GOAL_TEXT, GoalKind, parse_goal_kind
 from app.models.user import AGE_BANDS, MIN_AGE
 
 # An "injury" the model wrote that says there is none ("Nothing hurts and no injuries",
@@ -172,6 +173,8 @@ class IntakeUpdates(BaseModel):
     only what it's confident about. Everything is re-validated in `apply_updates`."""
 
     goals: list[str] = Field(default_factory=list)
+    # The kind of programme their main goal needs, a GoalKind value (app/models/goal.py).
+    goal_kind: GoalKind | None = None
     experience_level: str | None = None
     days_per_week: int | None = None
     session_minutes: int | None = None
@@ -202,6 +205,11 @@ class IntakeUpdates(BaseModel):
     # empty list). One such field used to fail the whole turn, so the athlete got an error
     # (coach evals onboarding_home / onboarding_from_garmin, mostly on Claude). Coerce the
     # shape here; apply_updates still validates every value.
+    @field_validator("goal_kind", mode="before")
+    @classmethod
+    def _goal_kind(cls, v: Any) -> Any:
+        return parse_goal_kind(v)
+
     @field_validator("no_injuries", mode="before")
     @classmethod
     def _as_bool(cls, v: Any) -> Any:
@@ -315,13 +323,11 @@ def _goals_as_said(goals: list[str], message: str | None) -> list[str]:
     and independent" as "strength"): then that kind's own text, so the plan coaches the
     goal they said (goal.bands.v1)."""
     from app.coach import rest
-    from app.models.goal import GOAL_TEXT, GoalKind
 
-    if not goals or not message:
+    said = rest.named_goal_kind(message)
+    if not goals or said in (None, GoalKind.muscle) or all(
+            rest.goal_kind(g) == said for g in goals):
         return goals
-    said = rest.goal_kind(message)
-    if said == GoalKind.muscle or all(rest.goal_kind(g) == said for g in goals):
-        return goals  # muscle is also the fallback: no clear word to go by
     return [GOAL_TEXT[said]]
 
 
@@ -335,15 +341,26 @@ def apply_updates(user: UserModel, updates: IntakeUpdates, message: str | None =
     values are dropped, not trusted. Returns the onboarding steps whose values it filled
     (app/coach/onboarding.py step keys). `message`: the athlete's own words, which win over
     the model's wording of their goal."""
+    from app.coach import rest
     from app.coach.chat_traits import safe_entity_name, safe_text
 
     filled: list[str] = []
     # Goals, injuries and dislikes are read by the model from free text and go back into
     # every later prompt: cleaned, capped, and never text that talks to the model (third
     # audit L7).
-    for goal in _goals_as_said(updates.goals, message)[:MAX_GOALS]:
-        g = (safe_text(goal, 80) or "").lower()
-        if g and g not in user.goals and len(user.goals) < MAX_GOALS:
+    # The kind of programme the model read wins over any word in the message ("I lose my
+    # breath on the stairs" is no weight goal); only a birth is always taken from their
+    # words, for the caution it brings.
+    goals, kind = updates.goals, updates.goal_kind
+    if kind is None or rest.named_goal_kind(message) == GoalKind.after_birth:
+        goals, kind = _goals_as_said(goals, message), None
+    if goals and not user.goals:
+        user.goal_kind = kind  # of the main goal: the first one they gave
+    for goal in goals[:MAX_GOALS]:
+        g = safe_text(goal, 80) or ""
+        if g.lower() in GOAL_TEXT.values():
+            g = g.lower()  # a picked goal's own text; theirs stays as they wrote it ("5K")
+        if g and g.lower() not in map(str.lower, user.goals) and len(user.goals) < MAX_GOALS:
             user.goals.append(g)
     if user.goals and updates.goals:
         filled.append("goal")

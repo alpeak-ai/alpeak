@@ -77,9 +77,19 @@
           "health",
           "strength",
           "fat_loss",
-          "fitness"
+          "fitness",
+          "muscle"
         ],
-        "fallback": "hypertrophy"
+        "hypertrophy": [
+          "muscle",
+          "muscular",
+          "hypertroph",
+          "bulk",
+          "bigger",
+          "bodybuild",
+          "physique"
+        ],
+        "fallback": "fitness"
       },
       "why": {
         "strength": "Built for strength: main exercises go heavy for fewer reps, with long rests.",
@@ -98,7 +108,7 @@
         "rest.goal_band",
         "rest.goal_focus"
       ],
-      "note": "The goal kinds (app/models/goal.py GoalKind) are read in `order`, first match wins: a return after birth, then everyday strength and independence (\"stay strong and independent\" is not a heavy-strength goal), then strength, fat loss and fitness; anything else is muscle. fat_loss, health and after_birth are focuses inside the conditioning band: same dose and rests, but the coach explains the plan in the athlete's terms, never as built for growth or maximal strength."
+      "note": "The goal kinds (app/models/goal.py GoalKind) are read in `order`, first match wins: a return after birth, then everyday strength and independence (\"stay strong and independent\" is not a heavy-strength goal), then strength, fat loss and fitness; muscle comes last (\"lose fat and keep muscle\" is a fat-loss goal), and words that name none of them are fitness, never muscle. A goal typed in setup is read by the coach first (UserModel.goal_kind); these words read the taps and older accounts. fat_loss, health and after_birth are focuses inside the conditioning band: same dose and rests, but the coach explains the plan in the athlete's terms, never as built for growth or maximal strength."
     },
     {
       "id": "dose.strength.compound.v1",

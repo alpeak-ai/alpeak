@@ -39,7 +39,8 @@ class TestRestRules:
     @pytest.mark.parametrize(
         "goal,band",
         [("get stronger", "strength"), ("Strength", "strength"), ("build muscle", "hypertrophy"),
-         ("general fitness", "conditioning"), ("lose fat", "conditioning"), (None, "hypertrophy")],
+         ("general fitness", "conditioning"), ("lose fat", "conditioning"), (None, "conditioning"),
+         ("run my first 5K", "conditioning")],
     )
     def test_goal_band(self, goal, band):
         assert rest.goal_band(goal) == band
@@ -163,7 +164,7 @@ class TestTimedCircuits:
             _timed(x, 45, sets=2, superset_group="A")
             for x in ("bicycle_crunch", "side_plank", "dead_bug")
         ])
-        rest.assign_rests(session, CATALOG, None)
+        rest.assign_rests(session, CATALOG, "build muscle")
         a, b, c = session.prescriptions
         assert a.rest_after_seconds == b.rest_after_seconds == 0
         assert c.rest_seconds == rest.SUPERSET_ROUND_REST["hypertrophy"]

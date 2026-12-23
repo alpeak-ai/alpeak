@@ -51,7 +51,7 @@ def changes(plan: Plan, today: date, *, change: str, catalog: ExerciseCatalog,
             from_day: date | None = None) -> dict[str, list[Prescription]]:
     """The workouts still to do whose exercises change: session id -> new exercises."""
     workouts = stretch_edit.workouts_to_do(plan, today, from_day)
-    goal = user.goals[0] if user is not None and user.goals else None
+    goal = user.training_goal() if user is not None else None
     if change == REMOVE:
         out: dict[str, list[Prescription]] = {}
         for s in workouts:

@@ -263,6 +263,7 @@ BALANCE_FINISHER = "single_leg_balance"
 #: (population.after_birth.v1).
 PELVIC_FLOOR_FINISHER = "breathing_pelvic_floor"
 _AFTER_BIRTH_RULE = "population.after_birth.v1"
+_AFTER_BIRTH = BOOK.rule(_AFTER_BIRTH_RULE)
 _HIGH_BW = BOOK.rule("population.high_body_weight.v1")
 _CARDIO = BOOK.rule("cardio.weekly_minutes.v1")
 _SEATED = BOOK.rule("population.trains_seated.v1")
@@ -546,6 +547,7 @@ class _Constraints:
     after_birth: bool = False
     high_body_weight: bool = False
     start_low: bool = False
+    excluded_exercises: frozenset[str] = frozenset()  # safety.REGION_EXERCISES
     # The part of excluded_muscles / excluded_patterns kept out only for the lower back:
     # a back-sparing machine exercise (safety.spares_lower_back) may still train them.
     back_only_muscles: frozenset[str] = frozenset()
@@ -589,6 +591,8 @@ class _Constraints:
     def region_reason(self, ex: Exercise) -> str | None:
         """Why a known injury keeps `ex` out, or None. Machine isolation work is still fine
         for a lower back (safety.spares_lower_back) when nothing else keeps it out."""
+        if ex.id in self.excluded_exercises:
+            return "loads a region kept out for a known injury"
         spared = safety.spares_lower_back(ex)
         knee = safety.spares_knee(ex)
         hit = self.excluded_muscles & set(ex.primary_muscles or [])
@@ -700,14 +704,19 @@ class _Constraints:
             return False
         if self.seated and not ex.seated:
             return False  # population.trains_seated.v1
-        if self.older and (ex.category in _JOINT_UNFRIENDLY or is_expert_level(ex)):
-            # From 60: no jumps or expert-level lifts in automatic picks (age.older_adults).
+        placed = capability.place(ex)
+        if self.older and (ex.category in _JOINT_UNFRIENDLY or is_expert_level(ex)
+                           or (placed is not None and placed.family.key == "handstand")):
+            # From 60: no jumps, expert-level lifts or upside-down work in automatic picks
+            # (age.older_adults).
             return False
         if (self.after_birth or self.high_body_weight) and ex.category in _JOINT_UNFRIENDLY:
             # Back after a birth, or from a high body weight: no jumps, Olympic or
             # strongman lifts (population.after_birth.v1, population.high_body_weight.v1).
             return False
         if self.high_body_weight and _lifts_whole_body(ex):
+            return False
+        if self.after_birth and ex.id in _AFTER_BIRTH["not_yet_ids"]:
             return False
         if self.beginner and ex.category in _JOINT_UNFRIENDLY:
             # New to training: strength first, no jumps, Olympic or strongman lifts in
@@ -1683,6 +1692,8 @@ def _constraints_for(user: UserModel, inputs: PlanningInputs | None,
                         after_birth=after_birth(user), high_body_weight=high_body_weight(user),
                         start_low=start_low,
                         e1rm_from=dict(inputs.e1rm_sources) if inputs is not None else {},
+                        excluded_exercises=frozenset(
+                            i for r in regions for i in safety.REGION_EXERCISES.get(r, ())),
                         back_only_muscles=back_muscles, back_only_patterns=back_patterns,
                         knee_only_muscles=knee_muscles, knee_only_patterns=knee_patterns,
                         # Every path (first plan, the coach's edits, an extra workout)

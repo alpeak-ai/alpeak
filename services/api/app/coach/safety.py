@@ -177,6 +177,17 @@ REGION_MUSCLES: dict[str, set[str]] = {
     "legs": {"quadriceps", "hamstrings", "glutes", "calves"},
 }
 
+#: Exercises whose muscles and pattern don't show what they load: a run lands on the legs
+#: with every step, a handstand puts the whole body on the wrists, shoulders and neck.
+_RUNS = frozenset({"outdoor_run", "treadmill_run", "run_walk"})
+_HANDSTANDS = frozenset({"feet_elevated_pike_hold", "pike_push_up", "wall_walk", "wall_handstand_hold",
+                         "handstand_kick_up", "handstand_hold", "handstand_push_ups"})
+REGION_EXERCISES: dict[str, frozenset[str]] = {
+    **dict.fromkeys(("lower back", "knee", "hip", "ankle", "hamstring", "quad", "calf", "legs"), _RUNS),
+    **dict.fromkeys(("shoulder", "elbow", "wrist", "neck"), _HANDSTANDS),
+}
+
+
 #: A sore or injured lower back still allows machine isolation work for the legs (leg
 #: curl, leg extension, the thigh machines): the machine holds the body and no load goes
 #: through the spine. Without this a sore lower back left only core and calf moves, and

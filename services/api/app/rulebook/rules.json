@@ -2959,7 +2959,16 @@
       "when": {},
       "then": {
         "easy_weeks": 2,
-        "extra_rir": 1
+        "extra_rir": 1,
+        "not_yet_ids": [
+          "outdoor_run",
+          "treadmill_run",
+          "run_walk",
+          "wall_walk",
+          "wall_handstand_hold",
+          "handstand_kick_up",
+          "handstand_hold"
+        ]
       },
       "range": {
         "easy_weeks": [
@@ -2999,10 +3008,14 @@
         "whole_body_families": [
           "vertical_pull",
           "bodyweight_row",
-          "dip"
+          "dip",
+          "handstand"
         ],
         "whole_body_ids": [
-          "london_bridges"
+          "london_bridges",
+          "outdoor_run",
+          "treadmill_run",
+          "run_walk"
         ],
         "impact_words": [
           "battling rope",

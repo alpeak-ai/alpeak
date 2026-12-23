@@ -371,6 +371,10 @@ msgid "Balance"
 msgstr "Gleichgewicht"
 
 #: app/coach/capability.py
+msgid "Handstands"
+msgstr "Handstand"
+
+#: app/coach/capability.py
 msgid "scapular pull-up"
 msgstr "Schulterblatt-Klimmzug"
 
@@ -622,6 +626,26 @@ msgstr "Einbeiniger Stand"
 #: app/coach/capability.py
 msgid "single-leg balance with reach"
 msgstr "Einbeiniger Stand mit Greifen"
+
+#: app/coach/capability.py
+msgid "pike hold or pike push-up"
+msgstr "Pike-Halten oder Pike-Liegestütze"
+
+#: app/coach/capability.py
+msgid "wall walk"
+msgstr "Wall Walk"
+
+#: app/coach/capability.py
+msgid "wall handstand"
+msgstr "Handstand an der Wand"
+
+#: app/coach/capability.py
+msgid "free handstand"
+msgstr "freier Handstand"
+
+#: app/coach/capability.py
+msgid "handstand push-up"
+msgstr "Handstand-Liegestütz"
 
 #: app/coach/card_summary.py
 msgid "Across all {count} workouts"

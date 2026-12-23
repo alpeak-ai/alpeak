@@ -848,4 +848,13 @@ MISTAKES: dict[str, str] = {
     "step_back_burpee": "Letting the hips sag in the plank.",
     "jumping_jacks": "Landing flat-footed and stiff-legged.",
     "burpee": "Landing in the plank with the hips sagging and the back arched.",
+    "feet_elevated_pike_hold": "Letting your shoulders sink towards your ears.",
+    "pike_push_up": "Dropping your hips, so it turns into a normal push-up.",
+    "wall_walk": "Going too close to the wall and having no strength left for the way down.",
+    "wall_handstand_hold": "Bending your elbows or arching your lower back.",
+    "handstand_kick_up": "Kicking so hard that your feet slam into the wall.",
+    "handstand_hold": "Looking forward, which arches your back.",
+    "run_walk": "Starting too fast to finish the last jog.",
+    "outdoor_run": "Taking long steps that land far in front of you.",
+    "treadmill_run": "Running too close to the front or holding the rails.",
 }

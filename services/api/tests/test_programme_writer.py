@@ -271,6 +271,24 @@ def test_an_exercise_builds_up_over_the_weeks_and_can_be_lowered_slowly():
     assert any("the same way" in p for p in problems)
 
 
+def test_added_sets_stop_where_the_time_or_a_safe_week_is_full():
+    """What a week can hold is a sum, so the code stops the build-up there instead of
+    sending the programme back."""
+    days = _glutes()
+    for name, exercises in days:
+        for e in exercises:
+            if e.rep_low:
+                e.by_the_end = Dose(sets=6, rep_low=e.rep_low + 2, rep_high=e.rep_high + 2)
+    b = _brief(PEOPLE["glutes"].model_copy(update={"session_minutes": 45}))
+    plan, problems = programme_writer.build(b, _programme(*days))
+    assert problems == []
+    normal = [w for w in plan.blocks[0].weeks if w.index > 0 and not w.is_deload]
+    sets = [sum(p.sets for s in w.sessions for p in s.prescriptions) for w in normal]
+    assert sets[0] < sets[-1] and sets == sorted(sets)
+    first, last = normal[0].sessions[0], normal[-1].sessions[0]
+    assert last.prescriptions[0].rep_low == first.prescriptions[0].rep_low + 2
+
+
 def test_a_second_coach_reads_it_and_a_better_one_replaces_it():
     user, good = PEOPLE["glutes"], _programme(*_glutes())
     swapped = _glutes()

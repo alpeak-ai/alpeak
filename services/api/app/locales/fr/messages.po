@@ -371,6 +371,10 @@ msgid "Balance"
 msgstr "Équilibre"
 
 #: app/coach/capability.py
+msgid "Handstands"
+msgstr "Équilibre sur les mains"
+
+#: app/coach/capability.py
 msgid "scapular pull-up"
 msgstr "traction scapulaire"
 
@@ -622,6 +626,26 @@ msgstr "équilibre sur une jambe"
 #: app/coach/capability.py
 msgid "single-leg balance with reach"
 msgstr "équilibre sur une jambe en allant toucher loin"
+
+#: app/coach/capability.py
+msgid "pike hold or pike push-up"
+msgstr "V inversé tenu ou pompes en V inversé"
+
+#: app/coach/capability.py
+msgid "wall walk"
+msgstr "montée au mur, pieds en premier"
+
+#: app/coach/capability.py
+msgid "wall handstand"
+msgstr "équilibre sur les mains au mur"
+
+#: app/coach/capability.py
+msgid "free handstand"
+msgstr "équilibre sur les mains sans appui"
+
+#: app/coach/capability.py
+msgid "handstand push-up"
+msgstr "pompes en équilibre sur les mains"
 
 #: app/coach/card_summary.py
 msgid "Across all {count} workouts"

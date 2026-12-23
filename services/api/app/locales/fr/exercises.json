@@ -8305,5 +8305,86 @@
       "Saute en l’air bras au-dessus de la tête, réceptionne-toi en douceur et enchaîne directement le suivant."
     ],
     "mistake": "Atterrir en planche hanches affaissées, dos cambré."
+  },
+  "feet_elevated_pike_hold": {
+    "name": "V inversé tenu, pieds surélevés",
+    "steps": [
+      "Pose les mains au sol et les pieds sur une chaise solide derrière toi.",
+      "Rapproche les mains jusqu’à avoir les hanches au-dessus des épaules, bras tendus.",
+      "Repousse le sol et tiens la position en respirant calmement."
+    ],
+    "mistake": "Laisser les épaules remonter vers les oreilles."
+  },
+  "pike_push_up": {
+    "name": "Pompes en V inversé",
+    "steps": [
+      "Pars en position de pompe, puis avance les pieds jusqu’à avoir les hanches bien hautes.",
+      "Plie les coudes et descends la tête vers le sol, un peu en avant des mains.",
+      "Repousse jusqu’à tendre les bras."
+    ],
+    "mistake": "Laisser descendre les hanches, ce qui en fait une pompe classique."
+  },
+  "wall_walk": {
+    "name": "Montée au mur, pieds en premier",
+    "steps": [
+      "Mets-toi en position de pompe, les pieds contre un mur.",
+      "Monte les pieds sur le mur pendant que tes mains s’en rapprochent.",
+      "Arrête-toi tant que tu te sens stable, puis redescends lentement."
+    ],
+    "mistake": "Monter trop près du mur et ne plus avoir de force pour redescendre."
+  },
+  "wall_handstand_hold": {
+    "name": "Équilibre sur les mains au mur",
+    "steps": [
+      "Pose les mains au sol, à environ une main du mur.",
+      "Lance les jambes jusqu’à poser les talons au mur, bras tendus.",
+      "Grandis-toi en poussant dans les épaules et tiens, puis redescends une jambe après l’autre."
+    ],
+    "mistake": "Plier les coudes ou cambrer le bas du dos."
+  },
+  "handstand_kick_up": {
+    "name": "Montée en équilibre sur les mains",
+    "steps": [
+      "Face à un mur, pose les mains au sol juste devant, bras tendus.",
+      "Lance une jambe vers le haut et pousse doucement avec l’autre.",
+      "Effleure le mur avec les talons, trouve l’équilibre un instant, puis redescends une jambe après l’autre."
+    ],
+    "mistake": "Lancer si fort que les pieds tapent dans le mur."
+  },
+  "handstand_hold": {
+    "name": "Équilibre sur les mains sans appui",
+    "steps": [
+      "Dans un espace dégagé, monte en équilibre, bras tendus.",
+      "Aligne mains, épaules, hanches et pieds, et regarde le sol entre tes mains.",
+      "Équilibre-toi avec les doigts. Pour sortir, redescends une jambe, ou tourne sur le côté et repose les pieds."
+    ],
+    "mistake": "Regarder devant soi, ce qui fait cambrer le dos."
+  },
+  "run_walk": {
+    "name": "Course et marche en alternance",
+    "steps": [
+      "Trottine tranquillement une minute ou deux.",
+      "Marche jusqu’à retrouver ton souffle.",
+      "Recommence, et allonge les passages en courant quand ça devient plus facile."
+    ],
+    "mistake": "Partir trop vite pour tenir jusqu’à la dernière course."
+  },
+  "outdoor_run": {
+    "name": "Course à pied en extérieur",
+    "steps": [
+      "Commence par quelques minutes de marche rapide ou de petit trot.",
+      "Cours à un rythme où tu peux encore parler, à petits pas rapides.",
+      "Termine en marchant pendant une minute ou deux."
+    ],
+    "mistake": "Faire de grandes foulées qui atterrissent loin devant toi."
+  },
+  "treadmill_run": {
+    "name": "Course sur tapis",
+    "steps": [
+      "Commence en marchant, puis augmente la vitesse petit à petit.",
+      "Cours au milieu du tapis, à un rythme où tu peux encore parler.",
+      "Ralentis jusqu’à marcher avant de descendre."
+    ],
+    "mistake": "Courir trop près de l’avant ou se tenir aux barres."
   }
 }

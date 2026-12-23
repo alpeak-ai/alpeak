@@ -1358,6 +1358,55 @@ function handstandPushUp(): Movement {
     ],
   }
 }
+/** Handstand held still: the back against a wall, or free with the body in one line. */
+function handstand(wall: boolean): Movement {
+  const { frames, props } = handstandPushUp()
+  return {
+    box: TALL, work: ['upperArms', 'torso'], props: wall ? props : [],
+    frames: [wall ? frames[0] : P({ hip: [132, 53], torso: 180, head: 180, legs: A(0, 0), foot: 0, arms: R(132, G, 1) })],
+  }
+}
+/** Hands down in front of a wall, one leg swings up, the other pushes off and follows. */
+function handstandKickUp(): Movement {
+  const arms = R(132, G, 1)
+  return {
+    ...handstandPushUp(), work: ['upperArms', 'torso'], ghost: null, smooth: true,
+    move: [0.5, 0.5, 1.4], hold: [0.5, 0, 0.8],
+    frames: [
+      P({ hip: [77, 89], torso: 110, head: 130, legN: A(180, 180), legF: A(215, 215), footN: 90, footF: 170, arms }),
+      P({ hip: [101, 60], torso: 150, head: 160, legN: A(240, 240), legF: A(345, 345), footN: 240, footF: 345, arms }),
+      P({ hip: [136, 52], torso: 180, head: 180, legs: A(362, 362), foot: 360, arms }),
+    ],
+  }
+}
+/** From a plank with the feet at a wall: the feet walk up it as the hands walk in. */
+function wallWalk(): Movement {
+  const at = (ankle: Pt, beta: number, hand: number, foot: number) => P({ ...straight(ankle, beta), foot, arms: R(hand, G, 1) })
+  const up = [at([42, 166], 66, 177, 165), at([42, 54], 112, 179, 230), at([42, 0], 140, 140, 280), at([42, -34], 168, 76, 320)]
+  return {
+    box: TALL, work: ['upperArms', 'torso'], props: [{ kind: 'wall', x: 30 }], ghost: null, smooth: true,
+    move: [0.9, 0.9, 0.9, 0.9, 0.9, 0.9], hold: [0.4, 0, 0, 0.6, 0, 0],
+    frames: [...up, up[2], up[1]],
+  }
+}
+/** Hips high over the hands, feet on a chair: half a handstand. */
+function pikeHold(): Movement {
+  return {
+    box: TALL, work: ['upperArms', 'torso'], props: [{ kind: 'box', x: 152, y: 121, w: 56 }],
+    frames: [P({ hip: [106, 54], torso: 188, head: 188, legs: R(168, 112), foot: 110, arms: R(98, G, 1) })],
+  }
+}
+/** Hips high, legs straight: the head lowers in front of the hands and pushes back up. */
+function pikePushUp(): Movement {
+  return {
+    box: MID, work: ['upperArms'], planted: ['handN', 'ankleN'],
+    move: [1.3, 1.0], hold: [0.3, 0.4],
+    frames: [
+      P({ hip: [128, 92], torso: 215, legs: R(150, 172), foot: 120, arms: R(40, 176, 1) }),
+      P({ hip: [110, 97], torso: 205, legs: R(150, 172), foot: 120, arms: R(40, 176, 1) }),
+    ],
+  }
+}
 /** Push-up, then turn into a side plank with the top arm reaching to the ceiling. */
 function pushUpToSidePlank(): Movement {
   const top = P({ ...straight([46, 166], 66), foot: 165, arms: R(177, G, 1) })
@@ -1624,6 +1673,18 @@ function run(o: { heels?: boolean; lean?: number; both?: boolean; arms?: boolean
     ? [standX(X), P({ hip: [X, 70], torso: 0, legs: R(X - 26, 112), foot: 160, arms: A(160, 100) })]
     : [side(true), side(false)]
   return { box: TALL, work: ['thighs', 'shins'], move: [0.3, 0.3], hold: [0.02, 0.02], ghost: null, frames, ...(o.on ? { travel: [54, 54] } : {}) }
+}
+/** An easy run: the foot lands under the hips, pushes off behind, and folds up on its way
+ *  forward. `on`: over the floor, not on a belt. */
+function jog(on: boolean): Movement {
+  const legs = [R(X + 12, G), R(X - 30, 168), R(X - 34, 128), R(X + 28, 138)]
+  const feet = [undefined, 125, 200, 110]
+  const arms = [A(190, 100), A(155, 60), A(200, 110), A(228, 140)]
+  const frames = [0, 1, 2, 3].map((i) => {
+    const far = (i + 2) % 4
+    return P({ hip: [X, i % 2 ? 86 : 90], torso: 7, legN: legs[i], legF: legs[far], footN: feet[i], footF: feet[far], armN: arms[i], armF: arms[far] })
+  })
+  return { box: TALL, work: ['thighs', 'shins'], move: [0.2, 0.16, 0.2, 0.16], hold: [0, 0, 0, 0], ghost: null, frames, ...(on ? { travel: [42, 34, 42, 34] } : {}) }
 }
 /** Leaning into a wall with straight arms, driving the knees up in turn. */
 function wallDrill(): Movement {
@@ -2338,6 +2399,15 @@ export const VARIANTS: Record<string, Movement> = {
   wide_grip_decline_barbell_pullover: pullover('barbell', false),
   cable_incline_pushdown: { ...pullover('handle', false), props: [{ kind: 'post', x: 30, top: 60 }, { kind: 'cable', from: [34, 70], hand: 'N' }, ...onBench(0).props, ...one('handle')], frames: [...pullover('handle', false).frames].reverse() },
   handstand_push_ups: handstandPushUp(),
+  pike_push_up: pikePushUp(),
+  feet_elevated_pike_hold: pikeHold(),
+  wall_walk: wallWalk(),
+  handstand_kick_up: handstandKickUp(),
+  wall_handstand_hold: handstand(true),
+  handstand_hold: handstand(false),
+  outdoor_run: jog(true),
+  treadmill_run: { ...jog(false), props: MOVEMENTS.incline_treadmill_walk.props },
+  run_walk: jog(true),
   bodyweight_flyes: like('push_up'),
   clock_push_up: like('push_up'),
   plyo_kettlebell_pushups: like('push_up'),

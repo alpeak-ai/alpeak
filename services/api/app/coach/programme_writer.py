@@ -68,6 +68,8 @@ MAX_PHASES = 3
 STEP_UP, HELD = "(a step up)", "(held)"
 #: The share of its own target a need must get.
 NEED_REACHED = 0.85
+#: How much of the added sets a week gives back at a time when they don't fit.
+BUILD_UP_STEP = 0.25
 MAX_WORDS_CHARS = 4000
 #: Exercises shown per muscle, the best known first; any other they can do is still accepted.
 SHOWN_PER_MUSCLE = 30
@@ -548,8 +550,7 @@ def build(b: _Brief, out: WrittenProgramme) -> tuple[Plan | None, list[str]]:
     block = plan.blocks[0]
     ahead = [w for w in block.weeks if b.first == 1 or w.index >= b.first]
     with planning_for(b.user):
-        for week in ahead:
-            _write_week(b, week, out)
+        amounts = {week.index: _write_week(b, week, out) for week in ahead}
     stamp_guesses(plan, b.user)
     block.novelty = planner.novelty_entries(block.weeks)
     # Said once: the same workout is too long, or a muscle over its sets, in every week alike.
@@ -561,17 +562,20 @@ def build(b: _Brief, out: WrittenProgramme) -> tuple[Plan | None, list[str]]:
                     f"{s.date:%A} in week {max(week.index, 1)} takes {s.estimated_minutes} "
                     f"minutes, over their {b.window}"))
             problems += rest.rest_issues(s)
-    problems += _missed_needs(out)
+    last = next((w for w in reversed(ahead) if not w.is_deload), ahead[-1])
+    problems += _missed_needs(out, amounts[last.index])
     for issue in safety.validate_plan(plan, b.catalog):
         said.setdefault((issue.kind, issue.muscle, issue.exercise), str(issue))
     problems += said.values()
     return plan, list(dict.fromkeys(problems))[:12]
 
 
-def _missed_needs(out: WrittenProgramme) -> list[str]:
-    """The needs the last phase, built up, does not reach: the programme against its own
-    targets."""
-    work = [(w.day, e, e.by_the_end or e) for w in out.phases[-1].workouts for e in w.exercises]
+def _missed_needs(out: WrittenProgramme, amounts: dict[int, float]) -> list[str]:
+    """The needs the last phase, built up as far as it fits (`amounts`), does not reach: the
+    programme against its own targets."""
+    last = max(out.phases, key=lambda p: p.from_week)
+    work = [(w.day, e, _dose_in(e, 1.0, amounts.get(_weekday(w.day) or 0, 1.0)))
+            for w in last.workouts for e in w.exercises]
     bad = []
     for n in out.needs:
         mine = [(day, e, dose) for day, e, dose in work if n.name in e.serves]
@@ -582,7 +586,7 @@ def _missed_needs(out: WrittenProgramme) -> list[str]:
         short = [f"{got[k]} of {v} {k}" for k, v in asked.items()
                  if v and got[k] < v * NEED_REACHED]
         if short:
-            bad.append(f'the need "{n.name}" gets {", ".join(short)} a week by the end: give it '
+            bad.append(f'the need "{n.name}" gets {", ".join(short)} a week by the end, as far as time allows: give it '
                        "more, or set the amount that is right in their week")
     return bad
 
@@ -675,24 +679,25 @@ def _built_up(b: _Brief, out: WrittenProgramme, week: int) -> float:
     return min(1.0, max(0.0, (week - normal[0]) / (normal[-1] - normal[0])))
 
 
-def _dose_in(e: WrittenExercise, share: float) -> Dose:
-    """The dose that far into the build-up."""
+def _dose_in(e: WrittenExercise, share: float, amount: float) -> Dose:
+    """The dose that far into the build-up; `amount`: how far its sets and minutes are."""
     end = e.by_the_end
     if end is None:
         return e
-    def between(a: int | None, z: int | None) -> int | None:
+    def between(a: int | None, z: int | None, share: float = share) -> int | None:
         return None if a is None or z is None else round(a + (z - a) * share)
-    return Dose(sets=between(e.sets, end.sets) or e.sets,
+    return Dose(sets=between(e.sets, end.sets, amount) or e.sets,
                 rep_low=between(e.rep_low, end.rep_low),
                 rep_high=between(e.rep_high or e.rep_low, end.rep_high or end.rep_low),
                 seconds=between(e.seconds, end.seconds),
-                minutes=between(e.minutes, end.minutes))
+                minutes=between(e.minutes, end.minutes, amount))
 
 
-def _write_week(b: _Brief, week: Week, out: WrittenProgramme) -> None:
+def _write_week(b: _Brief, week: Week, out: WrittenProgramme) -> dict[int, float]:
     """`week` with the phase's workouts. A full week takes the days written; the days left
     before the first Monday take what the programme has on them; the days before a big day
-    keep their own."""
+    keep their own. Reps and holds build up as written, sets and minutes as far as the
+    person's time and a week's safe sets allow: returns how far, by weekday."""
     share = _built_up(b, out, week.index)
     workouts = sorted(_phase(out, week.index).workouts, key=lambda w: _weekday(w.day) or 0)
     c = b.constraints
@@ -706,6 +711,7 @@ def _write_week(b: _Brief, week: Week, out: WrittenProgramme) -> None:
         if ahead := [w for w in workouts if (_weekday(w.day) or 0) >= start]:
             workouts, full = ahead, True
             week.sessions = week.sessions[:len(ahead)]
+    written: list[tuple[Session, WrittenWorkout]] = []
     for i, session in enumerate(week.sessions):
         slot = i
         if week.index > 0 and session.date.weekday() in b.schedule:
@@ -714,20 +720,41 @@ def _write_week(b: _Brief, week: Week, out: WrittenProgramme) -> None:
         if full:
             monday = session.date - timedelta(days=session.date.weekday())
             session.date = monday + timedelta(days=_weekday(workout.day) or 0)
-        _write_session(b, session, workout, share, is_deload=week.is_deload, is_ramp=is_ramp,
-                       age_easy=age_easy)
+        written.append((session, workout))
+    amounts = {_weekday(w.day) or 0: share for w in workouts}
+    todo = written
+    while todo:
+        for session, workout in todo:
+            _write_session(b, session, workout, share, amounts[_weekday(workout.day) or 0],
+                           is_deload=week.is_deload, is_ramp=is_ramp, age_easy=age_easy)
+        too_much = written if _over_the_ceiling(b, week) else [
+            (s, w) for s, w in written
+            if b.window and session_length.is_over(s.estimated_minutes, b.window)]
+        todo = [(s, w) for s, w in too_much if amounts[_weekday(w.day) or 0] > 0]
+        for _, w in todo:
+            day = _weekday(w.day) or 0
+            amounts[day] = max(0.0, amounts[day] - BUILD_UP_STEP)
     week.sessions.sort(key=lambda s: s.date)
+    return amounts
 
 
-def _write_session(b: _Brief, session: Session, workout: WrittenWorkout, share: float, *,
-                   is_deload: bool, is_ramp: bool, age_easy: bool) -> None:
+def _over_the_ceiling(b: _Brief, week: Week) -> bool:
+    """Does a muscle get more hard sets than a week may hold?"""
+    block = b.draft.blocks[0].model_copy(update={"weeks": [week]})
+    volume = safety.weekly_volume(b.draft.model_copy(update={"blocks": [block]}), b.catalog)
+    return any(n > safety.MAX_WEEKLY_SETS_PER_MUSCLE
+               for muscles in volume.values() for n in muscles.values())
+
+
+def _write_session(b: _Brief, session: Session, workout: WrittenWorkout, share: float,
+                   amount: float, *, is_deload: bool, is_ramp: bool, age_easy: bool) -> None:
     params = planner.params_for(b.goal, b.window)
     easy = is_deload or is_ramp or (age_easy and b.constraints.age_rule is not None)
     out: list[Prescription] = []
     for e in workout.exercises:
         ex = _named(b, e.exercise)
         assert ex is not None  # _shape_problems
-        d = _dose_in(e, share)
+        d = _dose_in(e, share, amount)
         if d.minutes:
             presc = planner.cardio_prescription(ex, d.minutes, b.goal, params=params,
                                                 intervals=e.intervals and not easy)

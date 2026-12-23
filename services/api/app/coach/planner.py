@@ -342,7 +342,8 @@ def high_body_weight(user: UserModel) -> bool:
 def after_birth(user: UserModel) -> bool:
     """Back to training after having a baby: the life stage, or a goal that says so."""
     return user.life_stage == LifeStage.after_birth or any(
-        rest.goal_kind(g) == GoalKind.after_birth for g in user.goals)
+        rest.goal_kind(g) == GoalKind.after_birth
+        for g in (user.training_goal(), *user.goals))
 
 
 def starts_low(user: UserModel, experience: str | None) -> bool:
@@ -2330,7 +2331,7 @@ def _event_schedules(
     sport = [e for e in recurring if not e.get("unavailable") and e.get("muscles")]
     hard = {wd(e) for e in recurring
             if not e.get("unavailable") and str(e.get("intensity")) == "hard"}
-    goal = user.goals[0] if user.goals else None
+    goal = user.training_goal()
     params = params_for(goal, minutes)
     kinds = day_kinds(days, user.split_choice)
     monday = _next_monday(start or clock.today())
@@ -2571,7 +2572,7 @@ def _assemble(
     peak_day: date | None = None,
     any_day: bool = False,
 ) -> Plan:
-    goal_text = user.goals[0] if user.goals else None
+    goal_text = user.training_goal()
     params = params_for(goal_text, minutes)
     block_start = block_start_for(start, from_day)
     constraints = replace(constraints, window=minutes)
@@ -2860,15 +2861,15 @@ def _assemble(
             session.why.insert(0, day_why(slot))
         built_weeks.insert(0, lead_in)
 
-    goal = plan_goal_words(user.goals[0] if user.goals else "strength")
+    goal = plan_goal_words(user.training_goal() or "strength")
     shape = (i18n._("push, pull and legs") if ppl
              else i18n._("upper and lower body") if splits_upper_lower(days)
              else i18n._("full body"))
     plan = Plan(
         user_id=user.user_id,
         lighter_weekdays=sorted(constraints.lighter_days),
-        # The title is read, in the reader's language; block.goal stays English (code
-        # reads its band from it).
+        # The title is read, in the reader's language; block.goal is the kind of
+        # programme it is built as (code reads its band from it).
         title=i18n._("{goal}: {weeks} weeks, {shape}", goal=plan_goal_words(
             user.goals[0] if user.goals else "strength", shown=True), weeks=weeks, shape=shape),
         discipline=Discipline.strength,

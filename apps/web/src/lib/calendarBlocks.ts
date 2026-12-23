@@ -1,15 +1,15 @@
-/** Calendar events turned into plain blocks, on the phone, before anything is sent
- *  (server: app/coach/calendar_read.py).
+/** Calendar events turned into plain blocks, on the phone (server:
+ *  app/coach/calendar_read.py).
  *
- *  A block is only when (local time) and what kind: `busy`, `travel` or `sport`. Titles,
- *  places, notes and guests never leave the phone: the title is read here, once, to pick
- *  the kind, then dropped.
+ *  A block is when (local time) and what kind: `busy`, `travel` or `sport`, with the sport
+ *  and how hard it is. What an event is comes from its reading: the coach's model reads
+ *  the event's name once (app/coach/calendar_events.py), or the person said it themselves
+ *  in Settings › Plan around my calendar. The phone keeps the readings, the server doesn't
+ *  keep the names.
  *
+ *  - An event without a reading (names not shared, no model, offline) counts by its hours:
+ *    busy when it has some, left out when it lasts all day.
  *  - Our own workouts (the "Alpeak workouts" calendar link) are left out.
- *  - An all-day event counts only as travel (a trip, a holiday away): birthdays, reminders
- *    and bank holidays don't fill a day.
- *  - Travel and sport are told by words in the title, in the languages the app speaks and
- *    the neighbours' (EN, FR, DE, IT, ES); everything else timed is just busy.
  *  - Three weeks ahead, the most the server keeps. */
 
 export type BlockKind = 'busy' | 'travel' | 'sport'
@@ -19,7 +19,22 @@ export interface CalendarBlock {
   end: string
   kind: BlockKind
   all_day: boolean
+  sport?: string
+  effort?: Effort
 }
+
+export type Effort = 'easy' | 'moderate' | 'hard'
+
+/** What an event means for training. `kind` null: nothing to plan around. `mine`: the
+ *  person said so, so it's never read again. */
+export interface EventReading {
+  kind: BlockKind | null
+  sport?: string
+  effort?: Effort | null
+  mine?: boolean
+}
+
+export type Readings = Record<string, EventReading>
 
 /** What the plugin gives (only what this needs). Dates in epoch milliseconds. */
 export interface PhoneEvent {
@@ -38,40 +53,33 @@ const MAX_BLOCKS = 300
 const OWN_CALENDARS = /^(alpeak workouts|entraînements alpeak)$/i
 const OWN_TITLE = /^alpeak\s*:/i
 
-const TRAVEL = new RegExp(
-  '\\b(' + [
-    'flight', 'airport', 'train to', 'trip', 'travel', 'travelling', 'traveling',
-    'holiday', 'holidays', 'vacation', 'away', 'hotel', 'boarding',
-    'vol', 'avion', 'aéroport', 'aeroport', 'tgv', 'voyage', 'vacances', 'congés', 'conges',
-    'déplacement', 'deplacement', 'séjour', 'sejour',
-    'flug', 'flughafen', 'reise', 'urlaub', 'ferien',
-    'volo', 'aeroporto', 'viaggio', 'vacanze',
-    'vuelo', 'aeropuerto', 'viaje', 'vacaciones',
-  ].join('|') + ')\\b',
-  'iu',
-)
+/** Events with the same name, in the same calendar, are read once ("Football" every week). */
+export function readingKey(e: PhoneEvent): string {
+  return JSON.stringify([e.title?.trim() ?? '', e.calendarName ?? '', !!e.isAllDay])
+}
 
-const SPORT = new RegExp(
-  '\\b(' + [
-    'football', 'soccer', 'match', 'running', 'jogging', 'race', 'marathon', 'tennis',
-    'padel', 'squash', 'badminton', 'ski', 'skiing', 'climbing', 'bouldering', 'swim',
-    'swimming', 'cycling', 'bike', 'hike', 'hiking', 'yoga', 'pilates', 'basketball',
-    'volleyball', 'rugby', 'hockey', 'golf', 'triathlon',
-    'course à pied', 'courir', 'escalade', 'grimpe', 'natation', 'nage', 'piscine', 'vélo',
-    'velo', 'randonnée', 'randonnee', 'rando', 'trail',
-    'fussball', 'laufen', 'lauf', 'klettern', 'schwimmen', 'radfahren', 'wandern',
-    'calcio', 'corsa', 'nuoto', 'arrampicata', 'escursione',
-    'fútbol', 'futbol', 'carrera', 'natación', 'natacion', 'escalada', 'senderismo',
-  ].join('|') + ')\\b',
-  'iu',
-)
+/** The events that count: well formed, from `now` to three weeks ahead, not our own
+ *  workouts, not in a calendar left out (`skip`: ids, Settings › Plan around my calendar).
+ *  Earliest first. */
+export function upcoming(events: PhoneEvent[], now: Date = new Date(), skip: ReadonlySet<string> = new Set()): PhoneEvent[] {
+  const from = now.getTime()
+  const until = from + DAYS_AHEAD * 24 * 3600 * 1000
+  return events
+    .filter((e) => e.endDate > e.startDate && e.endDate >= from && e.startDate <= until
+      && !OWN_CALENDARS.test(e.calendarName ?? '') && !OWN_TITLE.test(e.title ?? '')
+      && !(e.calendarId && skip.has(e.calendarId)))
+    .sort((a, b) => a.startDate - b.startDate)
+}
 
-export function kindOf(title: string, allDay: boolean): BlockKind | null {
-  const words = title.trim()
-  if (TRAVEL.test(words)) return 'travel'
-  if (allDay) return null
-  if (SPORT.test(words)) return 'sport'
-  return 'busy'
+/** One event of each kind to read, soonest first: those with a name and no reading yet. */
+export function unread(events: PhoneEvent[], readings: Readings): PhoneEvent[] {
+  const seen = new Set(Object.keys(readings))
+  return events.filter((e) => {
+    const key = readingKey(e)
+    if (!e.title?.trim() || seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
 }
 
 function local(ms: number): string {
@@ -80,21 +88,18 @@ function local(ms: number): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`
 }
 
-/** The blocks to send, from `now` to three weeks ahead, earliest first. */
-/** `skip`: ids of the phone's calendars the person left out (Settings › Plan around my calendar). */
-export function toBlocks(events: PhoneEvent[], now: Date = new Date(), skip: ReadonlySet<string> = new Set()): CalendarBlock[] {
-  const from = now.getTime()
-  const until = from + DAYS_AHEAD * 24 * 3600 * 1000
+/** The blocks to send. */
+export function toBlocks(events: PhoneEvent[], readings: Readings = {}): CalendarBlock[] {
   const out: CalendarBlock[] = []
   for (const e of events) {
-    if (!(e.endDate > e.startDate) || e.endDate < from || e.startDate > until) continue
-    if (OWN_CALENDARS.test(e.calendarName ?? '') || OWN_TITLE.test(e.title ?? '')) continue
-    if (e.calendarId && skip.has(e.calendarId)) continue
     const allDay = !!e.isAllDay
-    const kind = kindOf(e.title ?? '', allDay)
-    if (kind === null) continue
-    out.push({ start: local(e.startDate), end: local(e.endDate), kind, all_day: allDay })
+    const read = readings[readingKey(e)] ?? { kind: allDay ? null : 'busy' }
+    if (read.kind === null) continue
+    out.push({
+      start: local(e.startDate), end: local(e.endDate), kind: read.kind, all_day: allDay,
+      ...(read.kind === 'sport' && read.sport ? { sport: read.sport } : {}),
+      ...(read.kind === 'sport' && read.effort ? { effort: read.effort } : {}),
+    })
   }
-  out.sort((a, b) => a.start.localeCompare(b.start))
   return out.slice(0, MAX_BLOCKS)
 }

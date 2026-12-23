@@ -4314,8 +4314,8 @@ msgid "Workouts that fit your calendar"
 msgstr "Workouts, die zu deinem Kalender passen"
 
 #: app/news.py
-msgid "Your coach can now move workouts around busy evenings and trips in your phone's calendar. The app only sees when you're busy."
-msgstr "Dein Coach kann deine Workouts jetzt um volle Abende und Reisen in deinem Handy-Kalender herum verschieben. Die App sieht nur, wann du keine Zeit hast."
+msgid "Your coach can now move workouts around the busy evenings, trips and other sports in your phone's calendar."
+msgstr "Dein Coach kann deine Workouts jetzt um volle Abende, Reisen und anderen Sport in deinem Handy-Kalender herum verschieben."
 
 #: app/news.py
 msgid "Open Settings"

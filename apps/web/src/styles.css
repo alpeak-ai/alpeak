@@ -667,6 +667,9 @@ h1, h2, h3 { text-wrap: balance; }
 .settings-group-title { padding: 0 4px; font-size: 0.875rem; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
 .settings-card:empty, .settings-group:has(> .settings-card:empty) { display: none; }
 .setting svg { color: var(--dim); }
+/* What a calendar event counts as (Settings › Plan around my calendar). */
+.calendar-event .grow { min-width: 0; overflow-wrap: anywhere; }
+.calendar-event select { flex: none; height: 40px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); }
 /* An on/off row shows a switch (its state is aria-checked), so it reads as something to flip. */
 .setting[role="switch"]::after {
   content: ""; flex: none; width: 44px; height: 26px; border-radius: 13px;

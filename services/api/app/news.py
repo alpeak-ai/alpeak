@@ -138,7 +138,7 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
     Announcement(
         "calendar",
         i18n.N_("Workouts that fit your calendar"),
-        i18n.N_("Your coach can now move workouts around busy evenings and trips in your phone's calendar. The app only sees when you're busy."),
+        i18n.N_("Your coach can now move workouts around the busy evenings, trips and other sports in your phone's calendar."),
         i18n.N_("Open Settings"),
         route="/settings",
         switch="calendar_feed",

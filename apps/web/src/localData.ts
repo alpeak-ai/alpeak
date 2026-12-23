@@ -5,6 +5,7 @@
  *  to sign in never sees the previous one's plan, and logs queued by one account are never
  *  sent under another. Signing out removes both (auth.ts). */
 import { accountId } from './auth'
+import { forgetCalendarReadings } from './calendar'
 import { forgetFeatures } from './lib/features'
 import { forgetMembership } from './lib/membership'
 import { clearQueue, dropOtherAccountsLogs } from './offlineQueue'
@@ -43,6 +44,7 @@ export async function forgetLocalData(): Promise<void> {
   forgetMembership()
   clearPendingSetup()
   clearPendingAgreement()
+  forgetCalendarReadings()
   await clearQueue().catch(() => { /* no IndexedDB (private mode): nothing stored */ })
 }
 

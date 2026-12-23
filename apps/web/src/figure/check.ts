@@ -57,6 +57,14 @@ export function problems(m: Movement): string[] {
       else if (Math.hypot(was[0] - body[j][0], was[1] - body[j][1]) > 1.5) out.add(`${j} should stay put but moves`)
     }
   }
+  // A foot that stays down while the body goes on stays where it is on the floor.
+  if (m.travel && m.travel.length !== m.frames.length) out.add('travel needs one distance for each frame')
+  m.travel?.forEach((by, i) => {
+    const from = solve(m.frames[i], view).body, to = solve(m.frames[(i + 1) % m.frames.length], view).body
+    const slips = (['N', 'F'] as const).filter((s) => Math.min(from[`toe${s}`][1], to[`toe${s}`][1]) > FLOOR - 6)
+      .map((s) => Math.min(...(['ankle', 'toe'] as const).map((p) => Math.abs(to[`${p}${s}`][0] - from[`${p}${s}`][0] + by))))
+    if (slips.length && Math.min(...slips) > 3) out.add(`the foot on the floor slides (${Math.min(...slips).toFixed(1)} from frame ${i})`)
+  })
   if (worst > 0.6) out.add(`a limb can't reach its target (up to ${worst.toFixed(1)} short)`)
   return [...out]
 }

@@ -112,7 +112,7 @@ const LOW: [number, number, number, number] = [0, 84, 260, 110]
 const MID: [number, number, number, number] = [0, 44, 260, 150]
 const TALL: [number, number, number, number] = [-34, -70, 328, 252]
 
-/** A walking step cycle on the spot (four key positions). */
+/** A walking step cycle (four key positions). */
 function walk(armsSwing: boolean, torso = 2): Pose[] {
   const sw = (a: number) => (armsSwing ? A(180 + a, 180 + a * 1.4 - (a < 0 ? 25 : 0)) : HANG)
   const hip: Pt = [X, 88]
@@ -124,6 +124,8 @@ function walk(armsSwing: boolean, torso = 2): Pose[] {
   ]
 }
 const WALK_TIMES = { move: [0.32, 0.32, 0.32, 0.32], hold: [0, 0, 0, 0] }
+/** The same steps over the floor. */
+const WALK_ON = { ...WALK_TIMES, travel: [21, 23, 21, 23] }
 
 /** Stepping onto a box whose top is at `top`, near leg first, and back down. */
 function stepUp(top: number, arms: Limb): Pose[] {
@@ -139,12 +141,41 @@ function stepUp(top: number, arms: Limb): Pose[] {
 }
 const STEP_TIMES = { move: [0.9, 0.5, 0.5, 0.5, 0.5, 0.9], hold: [0.4, 0, 0, 0.4, 0, 0] }
 
-/** Lunge: `front` foot planted at x `fx`, the other foot back on its toes at `bx`. */
-function lunge(hipX: number, fx: number, bx: number, front: 'N' | 'F', arms: Limb): Pose {
+/** Hips in a lunge whose back knee stops just short of the floor. */
+const LUNGE_CLEAR = 121
+/** Lunge: `front` foot planted at x `fx`, the other foot back on its toes at `bx`; hips at
+ *  `hipY`, which leaves the back knee on the floor unless it is higher (LUNGE_CLEAR). */
+function lunge(hipX: number, fx: number, bx: number, front: 'N' | 'F', arms: Limb, hipY = 128): Pose {
   const f = R(fx, G), b = R(bx, 166)
   return front === 'N'
-    ? P({ hip: [hipX, 128], torso: 2, legN: f, legF: b, footF: 128, arms })
-    : P({ hip: [hipX, 128], torso: 2, legN: b, legF: f, footN: 128, arms })
+    ? P({ hip: [hipX, hipY], torso: 2, legN: f, legF: b, footF: 128, arms })
+    : P({ hip: [hipX, hipY], torso: 2, legN: b, legF: f, footN: 128, arms })
+}
+/** Walking lunges: up from one lunge and straight into the next, the back foot swinging
+ *  through to land in front. */
+function lungeWalk(arms: Limb): Pick<Movement, 'frames' | 'move' | 'hold' | 'smooth' | 'travel' | 'ghost'> {
+  const steps = (front: 'N' | 'F'): Pose[] => {
+    const stride = (hip: Pt, down: Pt, swing: Pt, foot: number) => {
+      const legs = [R(...down), R(...swing)]
+      return front === 'N'
+        ? P({ hip, torso: 2, legN: legs[0], legF: legs[1], footF: foot, arms })
+        : P({ hip, torso: 2, legN: legs[1], legF: legs[0], footN: foot, arms })
+    }
+    return [lunge(112, 154, 70, front, arms, LUNGE_CLEAR), stride([117, 89], [120, G], [116, 152], 110), stride([114, 97], [100, G], [150, 163], 84)]
+  }
+  return { frames: [...steps('N'), ...steps('F')], move: [0.8, 0.45, 0.75, 0.8, 0.45, 0.75], hold: [0.35, 0, 0, 0.35, 0, 0], smooth: true, travel: [34, 20, 33, 34, 20, 33], ghost: null }
+}
+/** Crawling on hands and feet, opposite hand and foot together. */
+function crawl(): Movement {
+  const hip: Pt = [84, 118]
+  // The hand and the other foot that are down pass under the body while the rest come forward.
+  const step = (n: boolean, hands: [Pt, Pt], feet: [Pt, Pt]) => P({
+    hip, torso: 80, head: 76,
+    armN: R(...hands[n ? 0 : 1], 1), armF: R(...hands[n ? 1 : 0], 1),
+    legF: R(...feet[n ? 0 : 1]), legN: R(...feet[n ? 1 : 0]), foot: 130,
+  })
+  const pair = (n: boolean) => [step(n, [[151, G], [123, G]], [[70, 168], [42, 168]]), step(n, [[137, G], [137, 162]], [[56, 168], [56, 160]])]
+  return { work: ['torso', 'thighs'], frames: [...pair(true), ...pair(false)], move: [0.45, 0.45, 0.45, 0.45], hold: [0, 0, 0, 0], travel: [14, 14, 14, 14], ghost: null }
 }
 /** Standing with feet at x; optionally one foot lifted to a point. */
 function standAt(x: number, arms: Limb, lift?: { leg: 'N' | 'F'; to: Pt }): Pose {
@@ -435,22 +466,7 @@ export const MOVEMENTS: Record<string, Movement> = {
       P({ hip: [100, 140], torso: -12, legs: R(140, G), arms: R(106, 86, 1) }),
     ],
   },
-  walking_lunge: {
-    work: ['thighs'],
-    props: [{ kind: 'dumbbell', hand: 'N' }],
-    move: [0.5, 0.9, 1.0, 0.5, 0.5, 0.9, 1.0, 0.5], hold: [0.3, 0, 0.3, 0, 0.3, 0, 0.3, 0],
-    ghost: null,
-    frames: [
-      standAt(X, HANG),
-      standAt(X, HANG, { leg: 'N', to: [142, 158] }),
-      lunge(138, 162, 124, 'N', HANG),
-      standAt(X, HANG, { leg: 'N', to: [142, 158] }),
-      standAt(X, HANG),
-      standAt(X, HANG, { leg: 'F', to: [142, 158] }),
-      lunge(138, 162, 124, 'F', HANG),
-      standAt(X, HANG, { leg: 'F', to: [142, 158] }),
-    ],
-  },
+  walking_lunge: { work: ['thighs'], props: [{ kind: 'dumbbell', hand: 'N' }], ...lungeWalk(HANG) },
   reverse_lunge: {
     work: ['thighs'],
     props: [{ kind: 'dumbbell', hand: 'N' }],
@@ -478,7 +494,7 @@ export const MOVEMENTS: Record<string, Movement> = {
   farmers_carry: {
     work: ['forearms', 'torso'],
     props: [{ kind: 'dumbbell', hand: 'N' }],
-    ...WALK_TIMES,
+    ...WALK_ON,
     ghost: null,
     frames: walk(false),
   },
@@ -741,7 +757,7 @@ export const MOVEMENTS: Record<string, Movement> = {
   },
   heel_to_toe_walk: {
     work: ['shins'],
-    move: [0.6, 0.6, 0.6, 0.6], hold: [0.3, 0, 0.3, 0],
+    move: [0.6, 0.6, 0.6, 0.6], hold: [0.3, 0, 0.3, 0], travel: [7, 8, 7, 8],
     ghost: null,
     frames: [
       P({ hip: [X, 88], torso: 0, legN: R(128, G), legF: R(113, G), armN: A(192, 186), armF: A(168, 174) }),
@@ -774,7 +790,7 @@ export const MOVEMENTS: Record<string, Movement> = {
       P({ hip: LIE, torso: 270, legN: R(170, 172), legF: R(218, 172), arms: A(92, 92) }),
     ],
   },
-  brisk_walk: { work: ['thighs', 'shins'], ...WALK_TIMES, ghost: null, frames: walk(true) },
+  brisk_walk: { work: ['thighs', 'shins'], ...WALK_ON, ghost: null, frames: walk(true) },
   incline_treadmill_walk: {
     work: ['thighs', 'shins'],
     props: [{ kind: 'post', x: 200, top: 70 }, { kind: 'rail', x: 70, w: 140 }],
@@ -1238,5 +1254,5 @@ export const NO_FIGURE: Record<string, string> = {
 /** Shared with variants.ts, which builds the rest of the catalog from these. */
 export {
   G, X, K, A, R, OUT, rel, P, along, straight, FEET, HANG, STAND, LIE, SEAT, SEAT_FEET, CHAIR,
-  LOW, MID, TALL, walk, WALK_TIMES, stepUp, STEP_TIMES, lunge, standAt, ON_HIPS, sweep, fly, aimBoth, FLY_CHEST,
+  LOW, MID, TALL, walk, WALK_ON, lungeWalk, crawl, stepUp, STEP_TIMES, lunge, LUNGE_CLEAR, standAt, ON_HIPS, sweep, fly, aimBoth, FLY_CHEST,
 }

@@ -16,6 +16,8 @@ export interface View {
   yaw: number
   pitch: number
   dark: boolean
+  /** How far the figure has got over the floor; null when it stays where it is. */
+  gone: number | null
 }
 
 const FIELD = `
@@ -96,9 +98,13 @@ void main(){
 const FRAGMENT = `#version 300 es
 precision highp float; precision highp int;
 in vec3 vP, vN; in vec4 vC; out vec4 o;
-uniform int uMode, uLook; uniform vec3 uKey, uRim, uRim2, uEye, uAt; uniform float uDark, uAlpha;
+uniform int uMode, uLook; uniform vec3 uKey, uRim, uRim2, uEye, uAt; uniform float uDark, uAlpha, uGone, uMarks;
 void main(){
-  if(uMode==3){ float a=min(.62,vC.x)*(1.-smoothstep(.6,1.,length(vP.xz-uAt.xz)/uAlpha)); o=vec4(mix(vec3(.05,.15,.20),vec3(0.),uDark)*a,a); return; }
+  if(uMode==3){
+    float far=1.-smoothstep(.6,1.,length(vP.xz-uAt.xz)/uAlpha), a=min(.62,vC.x)*far;
+    // Marks across the path, which pass under a figure that goes somewhere.
+    float d=abs(fract((vP.x+uGone)/44.)-.5)*44., s=uMarks*far*(1.-smoothstep(2.5,3.5,d))*(1.-smoothstep(26.,30.,abs(vP.z-uAt.z)))*mix(.42,.6,uDark)*(1.-a);
+    o=vec4(mix(vec3(.05,.15,.20),vec3(0.),uDark)*a+mix(vec3(.05,.25,.32),vec3(.45,.85,.92),uDark)*s,a+s); return; }
   vec3 n=normalize(vN), r=normalize(vP-uEye); if(uMode==0&&dot(n,r)>.25) n=normalize(n-r*dot(n,r));
   vec3 al; float gloss, hard=60.;
   if(uMode==0){
@@ -270,7 +276,7 @@ export class Renderer {
     }
     const spread = 130
     place([at[0], -0.4, at[2]], [[1, 0, 0], [0, 1, 0], [0, 0, 1]], [spread, 1, spread])
-    gl.uniform1f(this.u('uAlpha'), spread); gl.depthMask(false)
+    gl.uniform1f(this.u('uAlpha'), spread); gl.uniform1f(this.u('uGone'), (view.gone ?? 0) % 44); gl.uniform1f(this.u('uMarks'), view.gone === null ? 0 : 1); gl.depthMask(false)
     mesh('floor', 3); gl.depthMask(true)
   }
 }

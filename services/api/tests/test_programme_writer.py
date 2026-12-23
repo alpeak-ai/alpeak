@@ -1,0 +1,211 @@
+"""The programme writer (app/coach/programme_writer.py): what code does with an answer.
+
+Whether the programmes are good is for the evals; here the answers are written by the test.
+The first check is the wide one: the planner's own programme, written back as an answer,
+passes for very different people, so the frame never refuses a sound programme."""
+
+from __future__ import annotations
+
+from datetime import date
+from types import SimpleNamespace
+
+import pytest
+
+from app.coach import planner, programme_writer, safety
+from app.coach.plan_brief import SEATED_NOTE, from_notes
+from app.coach.programme_writer import (
+    WriterGaveUp,
+    WrittenExercise,
+    WrittenPhase,
+    WrittenProgramme,
+    WrittenWorkout,
+)
+from app.data.exercise_db import get_catalog
+from app.models import CoachNote, UserModel
+from app.models.goal import GoalKind as G
+from app.models.profile import PlanningInputs
+
+CATALOG = get_catalog()
+GYM = ["barbell", "dumbbell", "machine", "cable", "kettlebell", "body only", "bench",
+       "pull-up bar"]
+MONDAY = date(2027, 1, 4)
+
+
+def _user(goal: str, kind: G, notes: tuple = (), **kw) -> UserModel:
+    base = {"equipment": GYM, "days_per_week": 3, "session_minutes": 60, "age": 34}
+    return UserModel(user_id="u", goals=[goal], goal_kind=kind, coach_notes=list(notes),
+                     **{**base, **kw})
+
+
+PEOPLE = {
+    "glutes": _user("build my glutes and legs", G.muscle, sex="female"),
+    "arms": _user("bigger arms and chest", G.muscle, sex="male"),
+    "strength_4_days": _user("a bigger squat", G.strength, days_per_week=4,
+                             experience_level="advanced"),
+    "six_days": _user("build muscle", G.muscle, days_per_week=6, split_choice="ppl",
+                      experience_level="advanced"),
+    "one_day": _user("get fitter", G.fitness, days_per_week=1, session_minutes=30),
+    "home_beginner": _user("lose fat", G.fat_loss, equipment=["dumbbell", "body only"],
+                           experience_level="beginner", session_minutes=30),
+    "no_equipment": _user("get fitter", G.fitness, equipment=["body only"],
+                          session_minutes=45),
+    "older": _user("stay independent", G.health, age=72, experience_level="beginner"),
+    "after_birth": _user("get my strength back", G.after_birth, life_stage="after_birth",
+                         session_minutes=30),
+    "back_after_a_break": _user("build muscle", G.muscle, experience_level="returning"),
+    "sore_knee": _user("get stronger", G.strength, injuries=["knee"]),
+    "seated": _user("get stronger", G.strength,
+                    notes=(CoachNote(kind="condition", text=SEATED_NOTE),)),
+    "tired_fridays": _user("get fitter", G.fitness, notes=(CoachNote(
+        kind="schedule_note", text="Wiped on Fridays", weekday="friday", effort="lighter"),)),
+}
+
+
+def _draft(user, inputs=None, **kw):
+    return planner.generate_plan(user, CATALOG, inputs=inputs, start=kw.pop("start", MONDAY),
+                                 brief=from_notes(user.coach_notes), **kw)
+
+
+def _brief(user, inputs=None, **kw):
+    return programme_writer._brief(CATALOG, user, _draft(user, inputs, **kw), inputs, [])
+
+
+def _as_answer(b) -> WrittenProgramme:
+    """The draft's normal week, as the model would write it."""
+    week = [w for w in b.draft.blocks[0].weeks if w.index > 0 and not w.is_deload][-1]
+    workouts = []
+    for s in week.sessions:
+        items = []
+        for p in s.prescriptions:
+            ex = CATALOG.get(p.exercise_id)
+            dose: dict = {"sets": p.sets}
+            if ex.category == "cardio" and p.superset_group is None:
+                intervals = p.sets > 1
+                minutes = p.sets * (p.work_seconds + (p.rest_seconds if intervals else 0)) / 60
+                dose = {"sets": 1, "minutes": round(minutes), "intervals": intervals}
+            elif p.work_seconds:
+                dose["seconds"] = p.work_seconds
+            else:
+                dose |= {"rep_low": p.rep_low, "rep_high": p.rep_high,
+                         "reps_in_reserve": p.intensity_value}
+            items.append(WrittenExercise(exercise=ex.name, group=p.superset_group, why="x",
+                                         **dose))
+        workouts.append(WrittenWorkout(day=f"{s.date:%A}", exercises=items))
+    return WrittenProgramme(needs="", idea="x", phases=[
+        WrittenPhase(from_week=1, purpose="x", workouts=workouts)])
+
+
+@pytest.mark.parametrize("who", PEOPLE)
+def test_a_sound_programme_is_never_refused(who):
+    b = _brief(PEOPLE[who], from_day=date(2026, 12, 31), start=None)
+    plan, problems = programme_writer.build(b, _as_answer(b))
+    assert problems == []
+    before, after = b.draft.all_sessions(), plan.all_sessions()
+    assert [s.date for s in after] == [s.date for s in before]
+    assert [s.id for s in after] == [s.id for s in before]
+    assert all(s.warm_up is not None for s in after)
+    if who == "seated":
+        assert all(ex.seated for ex in b.names.values())
+
+
+def _e(name, sets=3, low=8, high=12, **kw):
+    dose = {} if kw.keys() & {"seconds", "minutes"} else {"rep_low": low, "rep_high": high}
+    return WrittenExercise(exercise=name, sets=sets, why="For you", **dose, **kw)
+
+
+def _programme(*days, later=None) -> WrittenProgramme:
+    phases = [WrittenPhase(from_week=1, purpose="Start", workouts=[
+        WrittenWorkout(day=d, exercises=x) for d, x in days])]
+    if later:
+        phases.append(WrittenPhase(from_week=later[0], purpose="Next", workouts=[
+            WrittenWorkout(day=d, exercises=x) for d, x in later[1]]))
+    return WrittenProgramme(needs="", idea="Built around you", phases=phases)
+
+
+def _glutes(day="Friday"):
+    return [("Monday", [_e("Barbell Hip Thrust", 5), _e("Goblet Squat"), _e("Lat Pulldown")]),
+            ("Wednesday", [_e("Romanian Deadlift"), _e("Thigh Abductor", low=12, high=15),
+                           _e("Dumbbell Bench Press")]),
+            (day, [_e("Barbell Hip Thrust", 5), _e("Leg Press"), _e("Plank", seconds=40)])]
+
+
+def test_the_written_programme_is_the_one_they_get():
+    later = _glutes()
+    later[1][1][2] = _e("Seated Dumbbell Shoulder Press")
+    b = _brief(PEOPLE["glutes"])
+    plan, problems = programme_writer.build(b, _programme(*_glutes(), later=(3, later)))
+    assert problems == []
+    weeks = plan.blocks[0].weeks
+    names = [[p.display_name for p in w.sessions[1].prescriptions] for w in weeks]
+    assert names[0][2] == names[1][2] == "Dumbbell Bench Press"
+    assert {n[2] for n in names[2:]} == {"Seated Dumbbell Shoulder Press"}
+    assert weeks[0].sessions[0].prescriptions[0].sets == 5
+    assert weeks[-1].is_deload and weeks[-1].sessions[0].prescriptions[0].sets < 5
+    assert all(p.rest_seconds for s in plan.all_sessions() for p in s.prescriptions)
+    assert plan.all_sessions()[0].prescriptions[0].guess_kg
+    volume = safety.weekly_volume(plan, CATALOG)[1]
+    drafted = safety.weekly_volume(b.draft, CATALOG)[1]
+    assert volume["glutes"] > drafted["glutes"]
+
+
+def test_a_day_they_keep_for_something_else_is_free():
+    yoga = PlanningInputs(recurring_events=[
+        {"weekday": "wednesday", "activity": "yoga", "minutes": 60, "intensity": "easy",
+         "muscles": []}])
+    b = _brief(PEOPLE["glutes"], yoga)
+    _, problems = programme_writer.build(b, _programme(*_glutes()))
+    assert any("own day" in p for p in problems)
+
+
+@pytest.mark.parametrize(("who", "change", "says"), [
+    ("glutes", lambda d: d.pop(), "2 workouts, it needs 3"),
+    ("glutes", lambda d: d[0][1].append(_e("Moon Press")), "Moon Press is not in the list"),
+    ("glutes", lambda d: d[0][1].append(_e("Goblet Squat")), "there twice"),
+    ("glutes", lambda d: d[0][1].append(_e("Plank")), "is held: give seconds"),
+    ("glutes", lambda d: d[0][1].extend([_e("Leg Press", 9), _e("Leg Extensions", 9)]), "minutes, over their"),
+    ("glutes", lambda d: d.__setitem__(2, ("Tuesday", d[2][1])), "back-to-back days"),
+    ("no_equipment", lambda d: None, "Barbell Hip Thrust is not in the list"),
+], ids=["days", "unknown", "twice", "held", "too_long", "recovery", "equipment"])
+def test_what_is_wrong_goes_back_in_words(who, change, says):
+    days = _glutes()
+    change(days)
+    _, problems = programme_writer.build(_brief(PEOPLE[who]), _programme(*days))
+    assert any(says in p for p in problems), problems
+
+
+class Scripted:
+    def __init__(self, *answers):
+        self.answers, self.asked = list(answers), []
+
+    def complete_json(self, **kw):
+        self.asked.append(kw)
+        return self.answers.pop(0), SimpleNamespace(cost_usd=0.01)
+
+
+def test_a_refused_answer_is_fixed_and_never_replaces_the_draft_unfixed():
+    user = PEOPLE["glutes"]
+    draft = _draft(user)
+    kept = draft.model_dump()
+    bad, good = _programme(*_glutes()[:2]), _programme(*_glutes())
+    gw = Scripted(bad, None, good)
+    out = programme_writer.write(gw, CATALOG, user, draft)
+    assert out.tries == 3 and out.cost_usd == pytest.approx(0.03)
+    assert "it needs 3" in gw.asked[1]["messages"][-1]["content"]
+    with pytest.raises(WriterGaveUp):
+        programme_writer.write(Scripted(bad, bad, bad), CATALOG, user, draft)
+    assert draft.model_dump() == kept
+
+
+def test_the_model_reads_what_they_said_and_only_what_they_can_do():
+    user = _user("ski without sore legs", G.fitness, injuries=["shoulder"],
+                 equipment=["dumbbell", "body only"],
+                 notes=(CoachNote(kind="other_activity", text="Runs twice a week"),))
+    gw = Scripted(None, None, None)
+    with pytest.raises(WriterGaveUp):
+        programme_writer.write(gw, CATALOG, user, _draft(user), words="My knees burn on skis")
+    ask = gw.asked[0]["messages"][0]["content"]
+    assert "ski without sore legs" in ask and "Runs twice a week" in ask
+    assert "My knees burn on skis" in ask
+    listed = gw.asked[0]["system"].split("The exercises this person can do")[1]
+    assert "Goblet Squat" in listed
+    assert "Leg Press" not in listed and "Seated Dumbbell Shoulder Press" not in listed

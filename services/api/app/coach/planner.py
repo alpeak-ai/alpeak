@@ -801,6 +801,46 @@ def set_start(presc: Prescription, ex: Exercise, load: float,
     ))
 
 
+def _for_week(presc: Prescription, ex: Exercise, params: PlanParams, constraints: _Constraints,
+              *, lead: bool, is_ramp: bool, age_easy: bool) -> None:
+    """What the week and the person add to a dose: the ramp-up or easy start, the note for a
+    sore knee, and the starting weight."""
+    if is_ramp:
+        # Ease in: one set fewer on the session's main lift (kept to one exercise per
+        # session so week 1 → 2 stays inside the validator's progression cap) and an
+        # extra rep in reserve everywhere.
+        if lead:
+            presc.sets = max(int(_RAMP["min_sets"]), presc.sets - int(_RAMP["main_sets_minus"]))
+        if presc.intensity_type == IntensityType.rir:
+            presc.intensity_value = (presc.intensity_value or 0) + float(_RAMP["extra_rir"])
+            drop_why(presc.why, "dose")
+            presc.why[1:1] = dose_why(presc, params.band, isolation=ex.mechanic == "isolation")
+        if (reserve := _ramp_reserve(presc, params, ex)) is not None:
+            presc.why.append(_RAMP.trace("exercise", kind="phase",
+                                         in_reserve=in_reserve(reserve), sets=presc.sets))
+    if age_easy and not is_ramp and constraints.easy_rule \
+            and presc.intensity_type == IntensityType.rir:
+        # The first weeks at this age, or new to training: an extra rep in reserve
+        # (age.* rules, effort.beginner_start.v1).
+        easy = BOOK.rule(constraints.easy_rule)
+        presc.intensity_value = (presc.intensity_value or 0) + float(easy["extra_rir"])
+        drop_why(presc.why, "dose")
+        presc.why[1:1] = dose_why(presc, params.band, isolation=ex.mechanic == "isolation")
+        presc.why.append(easy.trace(
+            "exercise", kind=easy.domain, in_reserve=in_reserve(presc.intensity_value),
+            age_band=_AGE_LABEL.get(constraints.age_group or "", "your age")))
+    if (note := constraints.knee_note(ex)) is not None:
+        presc.notes = f"{presc.notes} {note}" if presc.notes else note
+    load = _starting_load(ex, presc, constraints)
+    if load:
+        set_start(presc, ex, load, constraints)
+
+
+def easy_weeks(constraints: _Constraints) -> int:
+    """How many first weeks keep an extra rep in reserve for this person."""
+    return int(BOOK.rule(constraints.easy_rule)["easy_weeks"]) if constraints.easy_rule else 0
+
+
 def _build_session(
     session_date: date,
     slot: int,
@@ -1004,36 +1044,8 @@ def _build_session(
             presc.sets = params.main_sets
             presc.why.append(BOOK.pick("volume", goal_band=params.band).trace(
                 kind="volume", sets=presc.sets))
-        if is_ramp:
-            # Ease in: one set fewer on the session's main lift (kept to one exercise per
-            # session so week 1 → 2 stays inside the validator's progression cap) and an
-            # extra rep in reserve everywhere.
-            if not prescriptions:
-                presc.sets = max(int(_RAMP["min_sets"]), presc.sets - int(_RAMP["main_sets_minus"]))
-            if presc.intensity_type == IntensityType.rir:
-                presc.intensity_value = (presc.intensity_value or 0) + float(_RAMP["extra_rir"])
-                drop_why(presc.why, "dose")
-                presc.why[1:1] = dose_why(presc, params.band,
-                                          isolation=ex.mechanic == "isolation")
-            if (reserve := _ramp_reserve(presc, params, ex)) is not None:
-                presc.why.append(_RAMP.trace("exercise", kind="phase",
-                                             in_reserve=in_reserve(reserve), sets=presc.sets))
-        if age_easy and not is_ramp and constraints.easy_rule \
-                and presc.intensity_type == IntensityType.rir:
-            # The first weeks at this age, or new to training: an extra rep in reserve
-            # (age.* rules, effort.beginner_start.v1).
-            easy = BOOK.rule(constraints.easy_rule)
-            presc.intensity_value = (presc.intensity_value or 0) + float(easy["extra_rir"])
-            drop_why(presc.why, "dose")
-            presc.why[1:1] = dose_why(presc, params.band, isolation=ex.mechanic == "isolation")
-            presc.why.append(easy.trace(
-                "exercise", kind=easy.domain, in_reserve=in_reserve(presc.intensity_value),
-                age_band=_AGE_LABEL.get(constraints.age_group or "", "your age")))
-        if (note := constraints.knee_note(ex)) is not None:
-            presc.notes = f"{presc.notes} {note}" if presc.notes else note
-        load = _starting_load(ex, presc, constraints)
-        if load:
-            set_start(presc, ex, load, constraints)
+        _for_week(presc, ex, params, constraints, lead=not prescriptions,
+                  is_ramp=is_ramp, age_easy=age_easy)
         prescriptions.append(presc)
         if ex.mechanic == "isolation" or n >= fill_from:
             trained.update(ex.primary_muscles)
@@ -2094,6 +2106,17 @@ def generate_plan(
     return stamp_guesses(plan, user)
 
 
+def for_build(user: UserModel, catalog: ExerciseCatalog, *, inputs: PlanningInputs | None = None,
+              history: novelty.History | None = None, brief: PlanBrief | None = None
+              ) -> tuple[UserModel, _Constraints]:
+    """The person with the kit they really have, and what their programme must respect."""
+    kit = implied_kit(user.equipment, inputs)
+    if kit != list(user.equipment):
+        user = user.model_copy(update={"equipment": kit})
+    constraints = _with_brief(_constraints_for(user, inputs, history), brief, catalog, user)
+    return user, _with_weekly_events(constraints, inputs)
+
+
 def _build_plan(
     user: UserModel,
     catalog: ExerciseCatalog,
@@ -2121,11 +2144,8 @@ def _build_plan(
         length = (plan_length.default(user) if weeks is None else plan_length.Length(
             weeks, BOOK.rule("block.length.v1").trace(kind="block", weeks=weeks),
             can_ramp=False))
-    kit = implied_kit(user.equipment, inputs)
-    if kit != list(user.equipment):
-        user = user.model_copy(update={"equipment": kit})
-    constraints = _with_brief(_constraints_for(user, inputs, history), brief, catalog, user)
-    constraints = replace(_with_weekly_events(constraints, inputs), walk_from=walk_from)
+    user, constraints = for_build(user, catalog, inputs=inputs, history=history, brief=brief)
+    constraints = replace(constraints, walk_from=walk_from)
     # A ramp-up week after a break comes on top of the plan's weeks (block.length.ramp.v1).
     ramped = constraints.ramp and length.can_ramp
     weeks = length.weeks + (int(_RAMP_WEEKS["extra_weeks"]) if ramped else 0)
@@ -2795,14 +2815,14 @@ def _assemble(
         constraints = replace(constraints, swaps=_novelty_swaps(
             probes, catalog, user.equipment, constraints))
 
-    easy_weeks = int(BOOK.rule(constraints.easy_rule)["easy_weeks"]) if constraints.easy_rule else 0
+    easing = easy_weeks(constraints)
     built_weeks: list[Week] = []
     for w in range(weeks):
         # The last week is lighter; always when the plan builds up to a big day (taper).
         is_deload = w == weeks - 1 and (weeks >= int(_DELOAD["min_block_weeks"])
                                         or peak_day is not None)
         is_ramp = constraints.ramp and w == 0 and not is_deload
-        age_easy = w < easy_weeks and not is_deload
+        age_easy = w < easing and not is_deload
         easy_week = is_deload or is_ramp or (age_easy and constraints.age_rule is not None)
         sessions = [
             _build_session(
@@ -2869,7 +2889,7 @@ def _assemble(
     lead_in = _lead_in_week(schedule, block_start, from_day, any_day, lambda slot, day: _build_session(
         day, slot, catalog, user.equipment, per_slot[slot], is_deload=False,
         day_type=day_type(slot), constraints=constraints, is_ramp=constraints.ramp,
-        goal=goal_text, age_easy=easy_weeks > 0, finisher=finisher,
+        goal=goal_text, age_easy=easing > 0, finisher=finisher,
         cardio=cardio[slot], cardio_minutes=cardio_by_slot[slot], stretches=stretches[slot],
     ))
     if lead_in is not None:

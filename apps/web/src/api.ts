@@ -1315,6 +1315,12 @@ export async function getNews(): Promise<NewsItem | null> {
   return (await json<{ item: NewsItem | null }>(await apiFetch(`${API_URL}/me/news`))).item
 }
 
+/** GET /me/store-notes: the store's release notes for an app build, in their language, or
+ *  null (none written, or the server can't read them). */
+export async function getStoreNotes(platform: string, build: string): Promise<string | null> {
+  return (await json<{ notes: string | null }>(await apiFetch(`${API_URL}/me/store-notes?platform=${platform}&build=${encodeURIComponent(build)}`))).notes
+}
+
 /** POST /me/news/seen: closed or tried; it never shows again. */
 export async function markNewsSeen(): Promise<void> {
   await apiFetch(`${API_URL}/me/news/seen`, { method: 'POST' })

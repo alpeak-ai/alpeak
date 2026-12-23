@@ -5,7 +5,7 @@ import { angleOf, solve, type Limb, type Movement, type Pose, type Prop, type Pt
 import {
   MOVEMENTS, NO_FIGURE as CORE_NO_FIGURE,
   G, X, A, R, OUT, rel, P, straight, FEET, HANG, STAND, LIE, SEAT, SEAT_FEET, CHAIR, LOW, MID, TALL,
-  lunge, sweep, fly, aim, aimBoth, FLY_CHEST, standAt, walk, WALK_TIMES,
+  lunge, LUNGE_CLEAR, sweep, fly, aim, aimBoth, FLY_CHEST, standAt, ON_HIPS, walk, WALK_ON, lungeWalk, crawl,
 } from './movements'
 
 const rad = (d: number) => (d * Math.PI) / 180
@@ -165,6 +165,12 @@ function thruster(props: Prop[]): Movement {
       P({ ...STAND, arms: A(-4, -4) }),
     ],
   }
+}
+
+/** Lunges on the spot: step forward, lower, push back to the start, then the other leg. */
+function forwardLunge(arms: Limb, kind: Held): Movement {
+  const side = (leg: 'N' | 'F') => [standAt(X, arms), standAt(X, arms, { leg, to: [154, 158] }), lunge(165, 207, 123, leg, arms, LUNGE_CLEAR), standAt(X, arms, { leg, to: [154, 158] })]
+  return { work: ['thighs'], props: one(kind), move: [0.5, 0.9, 1.0, 0.5, 0.5, 0.9, 1.0, 0.5], hold: [0.3, 0, 0.3, 0, 0.3, 0, 0.3, 0], ghost: null, frames: [...side('N'), ...side('F')] }
 }
 
 // ---------- Hinges ----------
@@ -1601,9 +1607,10 @@ function starJump(): Movement {
     ],
   }
 }
-/** Running stride on the spot, knees driving up, arms bent: one leg, then the other.
+/** Running stride, knees driving up, arms bent: one leg, then the other; `on` over the
+ *  floor, otherwise on the spot.
  *  `heels` kicks the heels up to the backside instead. */
-function run(o: { heels?: boolean; lean?: number; both?: boolean; arms?: boolean } = {}): Movement {
+function run(o: { heels?: boolean; lean?: number; both?: boolean; arms?: boolean; on?: boolean } = {}): Movement {
   const lean = o.lean ?? 8
   const up = (x: number): Limb => (o.heels ? R(x - 26, 110) : R(x + 38, 132))
   const fwd = A(140, 50), back = A(220, 150)
@@ -1616,7 +1623,7 @@ function run(o: { heels?: boolean; lean?: number; both?: boolean; arms?: boolean
   const frames = o.both
     ? [standX(X), P({ hip: [X, 70], torso: 0, legs: R(X - 26, 112), foot: 160, arms: A(160, 100) })]
     : [side(true), side(false)]
-  return { box: TALL, work: ['thighs', 'shins'], move: [0.3, 0.3], hold: [0.02, 0.02], ghost: null, frames }
+  return { box: TALL, work: ['thighs', 'shins'], move: [0.3, 0.3], hold: [0.02, 0.02], ghost: null, frames, ...(o.on ? { travel: [54, 54] } : {}) }
 }
 /** Leaning into a wall with straight arms, driving the knees up in turn. */
 function wallDrill(): Movement {
@@ -1685,13 +1692,13 @@ function sledPush(): Movement {
     legN: n ? R(66, 172) : R(132, 150), legF: n ? R(132, 150) : R(66, 172), footN: n ? 110 : 150, footF: n ? 150 : 110,
     arms: R(208, 52, 1),
   })
-  return { work: ['thighs', 'shins'], props: [{ kind: 'post', x: 210, top: 50 }, { kind: 'box', x: 186, y: 150, w: 60 }], move: [0.5, 0.5], hold: [0.05, 0.05], ghost: null, frames: [p(true), p(false)] }
+  return { work: ['thighs', 'shins'], props: [{ kind: 'post', x: 210, top: 50 }, { kind: 'box', x: 186, y: 150, w: 60 }], move: [0.5, 0.5], hold: [0.05, 0.05], travel: [60, 60], ghost: null, frames: [p(true), p(false)] }
 }
 /** Walking with something held: on the back, on the chest, overhead, or straps to a sled in
  *  front (walking backward) or a harness behind. */
 function carry(arms: Limb | null, o: { props?: Prop[]; lean?: number; backward?: boolean } = {}): Movement {
   const frames = walk(false, o.lean ?? 2).map((p) => (arms ? { ...p, armN: arms, armF: arms } : p))
-  return { work: ['torso', 'thighs'], props: o.props ?? [], ...WALK_TIMES, ghost: null, frames: o.backward ? [...frames].reverse() : frames }
+  return { work: ['torso', 'thighs'], props: o.props ?? [], ...WALK_ON, ghost: null, frames, ...(o.backward ? { frames: [...frames].reverse(), travel: [-21, -23, -21, -23] } : {}) }
 }
 /** Hugging a stone (keg, sandbag) up from the floor and loading it onto a box. */
 function stoneLoad(): Movement {
@@ -1892,10 +1899,10 @@ export const VARIANTS: Record<string, Movement> = {
   barbell_step_ups: { ...holding('step_up', 'barbell'), frames: MOVEMENTS.step_up.frames.map((p) => ({ ...p, armN: BACK_BAR(p.torso), armF: BACK_BAR(p.torso) })) },
   dumbbell_step_ups: like('step_up'),
   // Lunges
-  barbell_lunge: { ...holding('walking_lunge', 'barbell'), frames: MOVEMENTS.walking_lunge.frames.map((p) => ({ ...p, armN: BACK_BAR(p.torso), armF: BACK_BAR(p.torso) })) },
-  barbell_walking_lunge: { ...holding('walking_lunge', 'barbell'), frames: MOVEMENTS.walking_lunge.frames.map((p) => ({ ...p, armN: BACK_BAR(p.torso), armF: BACK_BAR(p.torso) })) },
-  bodyweight_walking_lunge: holding('walking_lunge', null),
-  dumbbell_lunges: like('walking_lunge'),
+  barbell_lunge: forwardLunge(BACK_BAR(2), 'barbell'),
+  dumbbell_lunges: forwardLunge(HANG, 'dumbbell'),
+  barbell_walking_lunge: { ...like('walking_lunge'), props: one('barbell'), ...lungeWalk(BACK_BAR(2)) },
+  bodyweight_walking_lunge: { ...like('walking_lunge'), props: [], ...lungeWalk(ON_HIPS(2)) },
   dumbbell_rear_lunge: like('reverse_lunge'),
   // Hinges
   barbell_deadlift: deadlift({}),
@@ -2306,7 +2313,7 @@ export const VARIANTS: Record<string, Movement> = {
   gorilla_chin_crunch: like('pull_up', { work: ['torso', 'upperArms'], pose: (p, i) => ({ ...p, legN: i ? A(70, 170) : A(186, 225), legF: i ? A(70, 170) : A(186, 225) }) }),
   knee_hip_raise_on_parallel_bars: kneesUpOnBars(),
   isometric_wipers: like('plank'),
-  spider_crawl: like('mountain_climbers'),
+  spider_crawl: crawl(),
   push_up_to_side_plank: pushUpToSidePlank(),
   // Shoulders and presses
   alternating_deltoid_raise: altFrontRaise(both('dumbbell')),
@@ -2481,17 +2488,17 @@ export const VARIANTS: Record<string, Movement> = {
   star_jump: starJump(),
   kneeling_jump_squat: { work: ['thighs'], move: [0.4, 0.3, 0.5], hold: [0.3, 0, 0.4], ghost: null, frames: [P({ hip: fromKnee([120, 176], 180), torso: 10, legs: R(70, G, -1), foot: 270, arms: A(210, 220) }), { ...flight(124, 70), footN: 300, footF: 300 }, { ...landX(140), footN: 450, footF: 450 }], box: JUMP_BOX },
   // Sprints and drills
-  wind_sprints: run({ lean: 14 }),
-  fast_skipping: run(),
+  wind_sprints: run({ lean: 14, on: true }),
+  fast_skipping: run({ on: true }),
   moving_claw_series: run({ lean: 2 }),
   carioca_quick_step: run({ lean: 2 }),
   bench_sprint: { ...run({ lean: 4 }), props: [{ kind: 'box', x: 140, y: 150, w: 60 }] },
   box_skip: { ...run({ lean: 4 }), props: [{ kind: 'box', x: 140, y: 150, w: 60 }] },
   power_stairs: { ...like('step_up') },
   single_leg_push_off: { ...run({ lean: 2, arms: false }), props: [{ kind: 'box', x: 140, y: 150, w: 60 }] },
-  linear_3_part_start_technique: run({ lean: 30 }),
+  linear_3_part_start_technique: run({ lean: 30, on: true }),
   lunge_sprint: run({ lean: 20 }),
-  single_cone_sprint_drill: run({ lean: 14 }),
+  single_cone_sprint_drill: run({ lean: 14, on: true }),
   side_hop_sprint: sideHops(),
   single_leg_butt_kick: run({ heels: true, lean: 2 }),
   double_leg_butt_kick: run({ heels: true, both: true }),
@@ -2517,10 +2524,10 @@ export const VARIANTS: Record<string, Movement> = {
   incline_push_up_depth_jump: pushUpOn('hands'),
   // Strongman
   sled_push: sledPush(),
-  bear_crawl_sled_drags: { ...like('mountain_climbers') },
+  bear_crawl_sled_drags: crawl(),
   sled_drag_harness: carry(null, { lean: 14 }),
   backward_drag: carry(A(90, 90), { lean: -6, backward: true }),
-  forward_drag_with_press: carry(A(90, 90), { lean: 10 }),
+  forward_drag_with_press: carry(A(90, 90), { lean: -6, backward: true }),
   sled_overhead_backward_walk: { ...carry(A(-4, -4), { backward: true }), box: TALL },
   sled_overhead_triceps_extension: overheadExtension(one('handle')),
   yoke_walk: carry(BACK_BAR(2)),

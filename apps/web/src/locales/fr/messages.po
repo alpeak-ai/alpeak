@@ -1887,6 +1887,7 @@ msgid "Dislikes"
 msgstr "N’aime pas"
 
 #: src/components/SyncBar.tsx
+#: src/components/Today.tsx
 msgid "Dismiss"
 msgstr "Ignorer"
 
@@ -3395,6 +3396,10 @@ msgstr "Gérer mon abonnement"
 #: src/components/setupCoach.ts
 msgid "Many years in: harder versions and more work from the start."
 msgstr "Des années de pratique : des variantes plus dures et plus de travail dès le départ."
+
+#: src/components/SessionSheets.tsx
+msgid "Mark as not done"
+msgstr "Marquer comme non faite"
 
 #: src/components/Admin.tsx
 #: src/components/Membership.tsx
@@ -6315,6 +6320,10 @@ msgstr "Ce que tu auras sur place"
 #: src/components/Consent.tsx
 msgid "What's new in our privacy notice"
 msgstr "Ce qui change dans notre politique de confidentialité"
+
+#: src/components/Today.tsx
+msgid "What’s new:"
+msgstr "Nouveautés :"
 
 #: src/components/SetupFlow.tsx
 msgid "When can you train?"

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import {
   getChatMessages,
@@ -199,12 +199,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setSection(null)
     if (window.location.pathname !== TAB_PATH[t]) window.history.pushState({ tab: t }, '', TAB_PATH[t])
   }, [])
+  // Back from a profile section, the profile is where it was left.
+  const profileTop = useRef(0)
+  const at = useRef({ tab, section })
+  at.current = { tab, section }
+  useLayoutEffect(() => { if (tab === 'profile') window.scrollTo({ top: section ? 0 : profileTop.current }) }, [section]) // eslint-disable-line react-hooks/exhaustive-deps
   const openSection = useCallback((s: string | null) => {
+    if (s && !at.current.section) profileTop.current = at.current.tab === 'profile' ? window.scrollY : 0
     setTabState('profile')
     setSection(s)
     const path = s ? `${TAB_PATH.profile}/${s}` : TAB_PATH.profile
     if (window.location.pathname !== path) window.history.pushState({ tab: 'profile' }, '', path)
-    window.scrollTo({ top: 0 })
   }, [])
   const openSettings = useCallback((s: string | null = null) => {
     setTabState('settings')

@@ -14,6 +14,10 @@ alpeak repo (releases, tags), Apple's public lookup for the App Store version, a
 server's own `/app-updates/latest.json` (the live update the phones read). Each is kept
 for a few minutes (`_KEEP`) and is simply missing when it can't be read. Only production
 reads them: tests and previews have no releases of their own.
+
+`store_notes` are the release notes written in the store, which the phone app shows under
+"A new version of Alpeak is on ...". Apple's come with its public lookup; Google Play's are
+the one fact here that needs a key.
 """
 
 from __future__ import annotations
@@ -26,8 +30,10 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import httpx
+import jwt
 
-from app import clock
+from app import clock, push
+from app.config import Settings
 from app.models import AppClient
 
 logger = logging.getLogger(__name__)
@@ -35,6 +41,9 @@ logger = logging.getLogger(__name__)
 REPO = "alpeak-ai/alpeak"
 BUNDLE_ID = "ai.alpeak.app"
 APP_STORE_COUNTRY = "ch"
+# Apple's lookup answers in the language of the country asked for.
+APP_STORE_BY_LANGUAGE = {"en": "gb", "fr": "fr", "de": "de", "it": "it"}
+APPLE_LOOKUP = "https://itunes.apple.com/lookup"
 ACTIVE_DAYS = 30  # apps seen within this many days are counted
 _KEEP = 300.0
 _cache: dict[str, tuple[float, Any]] = {}
@@ -71,7 +80,7 @@ def _kept(key: str, read: Callable[[], Any]) -> Any:
         return hit[1]
     try:
         value = read()
-    except (httpx.HTTPError, ValueError, KeyError, TypeError, IndexError) as exc:
+    except (httpx.HTTPError, jwt.PyJWTError, ValueError, KeyError, TypeError, IndexError) as exc:
         logger.warning("versions: can't read %s (%s)", key, exc)
         value = None
     _cache[key] = (time.monotonic(), value)
@@ -92,12 +101,16 @@ def latest_phone_build() -> str | None:
     return _kept("phone-build", read)
 
 
+def _app_store(country: str) -> dict[str, Any]:
+    """The app as one country's App Store shows it (`version`, `releaseNotes`), or empty."""
+    def read() -> dict[str, Any]:
+        r = _get_json(f"{APPLE_LOOKUP}?bundleId={BUNDLE_ID}&country={country}")
+        return (r.get("results") or [{}])[0]
+    return _kept(f"app-store:{country}", read) or {}
+
+
 def app_store_version() -> str | None:
-    def read() -> str | None:
-        r = _get_json(f"https://itunes.apple.com/lookup?bundleId={BUNDLE_ID}&country={APP_STORE_COUNTRY}")
-        results = r.get("results") or []
-        return str(results[0]["version"]) if results else None
-    return _kept("app-store", read)
+    return _app_store(APP_STORE_COUNTRY).get("version")
 
 
 def live_update(public_url: str) -> dict[str, Any] | None:
@@ -105,6 +118,58 @@ def live_update(public_url: str) -> dict[str, Any] | None:
         return None
     url = public_url.rstrip("/") + "/app-updates/latest.json"
     return _kept(f"live-update:{url}", lambda: _get_json(url))
+
+
+PLAY_SCOPE = "https://www.googleapis.com/auth/androidpublisher"
+
+
+def _play_releases(settings: Settings) -> list[dict[str, Any]]:
+    """Every release people can get, on every track, as Google Play has them now. Its API
+    reads them through an "edit" (a draft of changes), dropped again without changes."""
+    account = push.fcm_account(settings)
+    if account is None:
+        return []
+    edits = f"{settings.play_host.rstrip('/')}/androidpublisher/v3/applications/{BUNDLE_ID}/edits"
+    token = push.google_access_token(account, PLAY_SCOPE)
+    with httpx.Client(timeout=5.0, headers={"Authorization": f"Bearer {token}"}) as http:
+        r = http.post(edits)
+        r.raise_for_status()
+        edit = f"{edits}/{r.json()['id']}"
+        try:
+            r = http.get(f"{edit}/tracks")
+            r.raise_for_status()
+        finally:
+            http.delete(edit)
+    return [rel for track in r.json().get("tracks", []) for rel in track.get("releases", [])
+            if rel.get("status") in ("completed", "inProgress")]
+
+
+def app_store_notes(version: str, locale: str) -> str | None:
+    """The App Store's release notes for `version`, from the store of a country that speaks
+    `locale`, else the English one, else our own."""
+    for country in (APP_STORE_BY_LANGUAGE.get(locale), APP_STORE_BY_LANGUAGE["en"], APP_STORE_COUNTRY):
+        app = _app_store(country) if country else {}
+        if app.get("version") == version and str(app.get("releaseNotes", "")).strip():
+            return str(app["releaseNotes"]).strip()
+    return None
+
+
+def store_notes(settings: Settings, platform: str, build: str, locale: str) -> str | None:
+    if platform == "ios":
+        return app_store_notes(build, locale)
+    return play_notes(settings, build, locale) if platform == "android" else None
+
+
+def play_notes(settings: Settings, build: str, locale: str) -> str | None:
+    """Google Play's release notes for one build (its version code), in `locale`, else in
+    English, else none."""
+    notes = [n for rel in _kept("play", lambda: _play_releases(settings)) or []
+             if build in rel.get("versionCodes", []) for n in rel.get("releaseNotes", [])]
+    for lang in (locale, "en"):
+        for n in notes:
+            if str(n.get("language", "")).split("-")[0] == lang and str(n.get("text", "")).strip():
+                return str(n["text"]).strip()
+    return None
 
 
 def newest(versions: Iterable[str]) -> str | None:

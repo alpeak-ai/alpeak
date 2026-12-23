@@ -58,6 +58,15 @@ name: Rest on the lock screen
           visible: "Done"
           timeout: 20000
       - tapOn: "Done"
+      # Only a range to go by ("6–12"): it asks how many first (the low end of the range).
+      - runFlow:
+          when:
+            visible: "How many reps\\?"
+          commands:
+            - tapOn:
+                text: "[0-9]+"
+                below: "How many reps\\?"
+                index: 2
       - extendedWaitUntil:
           visible: "Start next set"
           timeout: 10000

@@ -1887,6 +1887,7 @@ msgid "Dislikes"
 msgstr "Dislikes"
 
 #: src/components/SyncBar.tsx
+#: src/components/Today.tsx
 msgid "Dismiss"
 msgstr "Dismiss"
 
@@ -3395,6 +3396,10 @@ msgstr "Manage membership"
 #: src/components/setupCoach.ts
 msgid "Many years in: harder versions and more work from the start."
 msgstr "Many years in: harder versions and more work from the start."
+
+#: src/components/SessionSheets.tsx
+msgid "Mark as not done"
+msgstr "Mark as not done"
 
 #: src/components/Admin.tsx
 #: src/components/Membership.tsx
@@ -6315,6 +6320,10 @@ msgstr "What you'll have there"
 #: src/components/Consent.tsx
 msgid "What's new in our privacy notice"
 msgstr "What's new in our privacy notice"
+
+#: src/components/Today.tsx
+msgid "What’s new:"
+msgstr "What’s new:"
 
 #: src/components/SetupFlow.tsx
 msgid "When can you train?"

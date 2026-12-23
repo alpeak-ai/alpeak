@@ -4,7 +4,7 @@ import { CalendarAsk } from './CalendarAsk'
 import { WhatsNew } from './WhatsNew'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
-import { deleteEvent, getHistoryNote, redoChange, setSessionStatus, getSyncedSleep, markHistoryNoteSeen, saveReadiness, undoChange } from '../api'
+import { deleteEvent, getHistoryNote, getStoreNotes, redoChange, setSessionStatus, getSyncedSleep, markHistoryNoteSeen, saveReadiness, undoChange } from '../api'
 import { trialNudge } from '../lib/membership'
 import { planOver, planProgress } from '../lib/climb'
 import { useFeatureState } from '../lib/features'
@@ -12,8 +12,7 @@ import { NextPlan } from './NextPlan'
 import { Peak } from './Peak'
 import { useMembership } from './Membership'
 import { syncQueue } from '../offlineQueue'
-import { Browser } from '@capacitor/browser'
-import { onStoreUpdate } from '../liveUpdate'
+import { onStoreUpdate, openStore, type StoreUpdate } from '../liveUpdate'
 import { isNative, nativePlatform } from '../native'
 import { useStore } from '../store'
 import type { Activity, Plan, PlannedEvent, Session } from '../types'
@@ -912,6 +911,9 @@ function Readiness({ onEased }: { onEased: (e: Eased) => void }) {
   )
 }
 
+/** The day (YYYY-MM-DD) they last put away the line about a newer store app, on this phone. */
+const STORE_LATER_KEY = 'alpeak.storeUpdateLater'
+
 /** A one-line banner only when something is wrong: logs waiting to sync, a failed sync,
  *  or a member's coaching running out. Questions live in Profile (first outside tester,
  *  2026-11-29: a "Needs you" card asking about things they had just answered). */
@@ -923,8 +925,16 @@ function Attention() {
   const allow = chatStatus?.allowance
   // Read when the app opened: Today doesn't ask again right after.
   const [membership] = useMembership(60_000)
-  const [storeUrl, setStoreUrl] = useState<string | null>(null)
-  useEffect(() => (isNative ? onStoreUpdate(setStoreUrl) : undefined), [])
+  const [storeUpdate, setStoreUpdate] = useState<StoreUpdate | null>(null)
+  useEffect(() => (isNative ? onStoreUpdate(setStoreUpdate) : undefined), [])
+  // What it brings: the release notes written in the store.
+  const [storeNotes, setStoreNotes] = useState<string | null>(null)
+  const storeBuild = storeUpdate?.build
+  useEffect(() => {
+    if (storeBuild && nativePlatform) getStoreNotes(nativePlatform, storeBuild).then(setStoreNotes).catch(() => {})
+  }, [storeBuild])
+  // The cross puts it away until the app is opened on another day.
+  const [storeLater, setStoreLater] = useState(() => { try { return localStorage.getItem(STORE_LATER_KEY) } catch { return null } })
   const items: ReactElement[] = []
 
   if (pendingLogs > 0) {
@@ -983,12 +993,16 @@ function Attention() {
     )
   }
   // A newer store app (other native parts): this one keeps working, the store has the update.
-  if (storeUrl) {
+  if (storeUpdate && storeLater !== isoDay()) {
     items.push(
       <div className="need" key="store-update" data-testid="store-update">
-        <Icon name="sync" />
         <span className="grow"><span className="need-title">{nativePlatform === 'ios' ? t`A new version of Alpeak is on the App Store` : t`A new version of Alpeak is on Google Play`}</span></span>
-        <button className="btn small" onClick={() => { void Browser.open({ url: storeUrl }) }}><Trans>Update</Trans></button>
+        <button className="btn small" onClick={() => { void openStore(storeUpdate.url) }}><Trans>Update</Trans></button>
+        <button className="icon-btn" aria-label={t`Dismiss`} onClick={() => {
+          setStoreLater(isoDay())
+          try { localStorage.setItem(STORE_LATER_KEY, isoDay()) } catch { /* storage blocked: away until the next start */ }
+        }}><Icon name="close" size={18} /></button>
+        {storeNotes && <span className="need-sub notes"><Trans>What’s new:</Trans>{`\n${storeNotes}`}</span>}
       </div>,
     )
   }

@@ -501,6 +501,11 @@ export function SessionMenu({ session, onClose, onLog, onDetails }: { session: S
               void run(() => skipSession(planId, session), t`Workout skipped`)
             } }]
           : []),
+        ...(done && !manual && !offline
+          ? [{ label: t`Mark as not done`, onClick: () => {
+              void run(() => setSessionStatus(planId, session.id, 'planned'), t`Workout back on ${fmtDay(session.date, { weekday: 'long' })}`)
+            } }]
+          : []),
         ...(manual && !offline
           ? [{ label: deleteRemovesSession(session) ? t`Delete workout` : t`Delete log`, danger: true, keepOpen: true, onClick: () => setDeleting(true) }]
           : []),

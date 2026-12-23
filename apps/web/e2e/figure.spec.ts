@@ -10,9 +10,8 @@ import { MOVEMENTS } from '../src/figure/movements'
 import { FIGURES, NO_FIGURE, SECOND_ANGLE, VARIANTS } from '../src/figure/variants'
 
 const curated = JSON.parse(readFileSync(new URL('../../../packages/exercise-db/curated_exercises.json', import.meta.url), 'utf8')) as { id: string }[]
-const known = new Set(
-  (JSON.parse(readFileSync(new URL('../../../packages/exercise-db/seed_exercises.json', import.meta.url), 'utf8')) as { id: string }[]).map((e) => e.id),
-)
+const catalog = JSON.parse(readFileSync(new URL('../../../packages/exercise-db/seed_exercises.json', import.meta.url), 'utf8')) as { id: string; instructions: string[] }[]
+const known = new Set(catalog.map((e) => e.id))
 
 test('every figure moves like a body can', () => {
   const found = Object.fromEntries(Object.entries(FIGURES).map(([id, m]) => [id, problems(m)]).filter(([, p]) => p.length))
@@ -24,6 +23,14 @@ test('every usual exercise has a figure or a reason it has none', () => {
   expect(missing).toEqual([])
   const both = Object.keys(NO_FIGURE).filter((id) => id in FIGURES)
   expect(both).toEqual([])
+})
+
+test('an exercise that goes somewhere has a figure that does too', () => {
+  // These step out to the sides, which their front and side views can't travel along.
+  const sideways = ['carioca_quick_step', 'monster_walk']
+  const goes = catalog.filter((e) => e.id in FIGURES && /distance( or time)? set|keep walking|crawl forward/i.test(e.instructions.join(' '))).map((e) => e.id)
+  expect(goes).toContain('bodyweight_walking_lunge')
+  expect(goes.filter((id) => !FIGURES[id].travel && !sideways.includes(id))).toEqual([])
 })
 
 test('figures are only for exercises that exist', () => {

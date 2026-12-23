@@ -98,7 +98,8 @@ export function SolidFigure({ id, movement, bare = false }: { id: string; moveme
       raf = requestAnimationFrame(tick)
       const gap = last ? (at - last) / 1000 : 0
       last = at
-      const dt = Math.min(0.05, gap)
+      // Real time even when frames come slowly, or a slow phone plays it in slow motion.
+      const dt = Math.min(0.25, gap)
       if (n.playing) n.time += dt * (n.slow ? 0.4 : 1)
       if (!n.held && n.speed) {
         n.turn += n.speed * dt

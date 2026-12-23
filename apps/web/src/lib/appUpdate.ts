@@ -8,8 +8,6 @@ export type Manifest = {
   shell: string
   oldestApp: string | null
   stores?: { android?: string; ios?: string }
-  /** What the newest store app brings, one sentence per language (app-updates.json). */
-  whatsNew?: Record<string, string>
 }
 
 /** The server's latest.json as the app may trust it. An app built with a public key
@@ -49,7 +47,7 @@ export type Decision =
   | { kind: 'install'; url: string }
   /** A newer release needs a newer store app (other native parts): this one keeps working,
    *  and the store has the update. */
-  | { kind: 'store-newer'; url: string; whatsNew: Record<string, string> }
+  | { kind: 'store-newer'; url: string }
 
 /** What to do with the server's latest bundle. The app follows the server's release
  *  exactly (also back down after a rollback), so its screens always match the API.
@@ -64,7 +62,7 @@ export function decide(m: Manifest, o: { running: string; appVersion: string; sh
   if (!o.shell) return { kind: 'none' }
   if (m.shell !== o.shell) {
     const url = o.platform === 'ios' ? m.stores?.ios : o.platform === 'android' ? m.stores?.android : undefined
-    return url && compareVersions(m.version, o.running) > 0 ? { kind: 'store-newer', url, whatsNew: m.whatsNew ?? {} } : { kind: 'none' }
+    return url && compareVersions(m.version, o.running) > 0 ? { kind: 'store-newer', url } : { kind: 'none' }
   }
   return { kind: 'install', url: new URL(`app-updates/${m.zip}`, o.base).href }
 }

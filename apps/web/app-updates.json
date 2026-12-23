@@ -1,11 +1,6 @@
 {
   "oldestApp": "",
   "key": "-----BEGIN PUBLIC KEY-----\nMIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAva3emUJq0STvBqnhlh1Y\ndEpSW36yvCVyRgSxKNlhRk6Eo96jYWnPjS5O04b7mxT2WCppKsoyZR5ONriT8D3V\nFhD6rPkwg/wTHcvnfiqSBjhvEJkrXofPV3At7WfZfqnnMFHqDJIZ+wbKlQ03wZdq\nDM8oqsi0WRqOBLXFmeESFYi/okTS8DZ28dVsvfhVlVL/hjyh+cLItvPqQyK2DfVe\ntb+jcwZ2WlFhbyJ/u6GW50PNIvgKCDfT7IDDwbaqfkYqAN8LlmRzwvM0JSKuxJOO\nm7XA2o5gTMfC3Ep7jemLdkJQxYRDg7Iel5TY/65l9ZN0Y/FO27hVsL/cIzdAXThU\nNrJU2A5LM4fMRins5qoxHTewYq5q/PYTR9AO9KDmCrQbMfVEfvykMctq8vEQtceU\nLRCVVjubvPUB4ZhMkxQiZMVkpraoKtWWvYYL+b3awrcWD7S2Y1noU+oo9Ux6pS7e\n0x5zYwT/g/Wn1tuT89IejTqBdU27ZdnVE9fwCyYKsHn2+PjkR9C4FswGg+t+SNrD\nUeDFbqdQ06U5gOB/BecAVRXsb+ZfJLC7fNdmoTKZ3MSz1rsTFeRKhifioSJzZizY\ngmqo7UyqrkPqFqUHyMP42UeN8JxUlFTx8ja6U7W/rTci8L0jNL9ipEzNWYky61ZR\nXvBRK9w4ReI5aXerlfz6Yg8CAwEAAQ==\n-----END PUBLIC KEY-----",
-  "whatsNew": {
-    "shell": "cea637e5ee40963d",
-    "en": "Your rest timer now shows on the lock screen.",
-    "fr": "Le temps de repos s’affiche maintenant sur l’écran verrouillé."
-  },
   "stores": {
     "android": "https://play.google.com/store/apps/details?id=ai.alpeak.app",
     "ios": "https://apps.apple.com/app/id6844726779"

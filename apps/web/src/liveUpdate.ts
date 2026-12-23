@@ -73,12 +73,11 @@ export function onUpdateReady(listener: (version: string | null) => void): () =>
 }
 
 /** The store page with a newer app (store-newer), once it's had a day to get there. */
-export type StoreUpdate = { url: string; whatsNew: Record<string, string> }
-let storeUpdate: StoreUpdate | null = null
-const storeListeners = new Set<(update: StoreUpdate | null) => void>()
+let storeUpdate: string | null = null
+const storeListeners = new Set<(url: string | null) => void>()
 
 /** A newer store app this one can't update to by itself (Today offers it). */
-export function onStoreUpdate(listener: (update: StoreUpdate | null) => void): () => void {
+export function onStoreUpdate(listener: (url: string | null) => void): () => void {
   storeListeners.add(listener)
   listener(storeUpdate)
   return () => storeListeners.delete(listener)
@@ -169,9 +168,9 @@ async function check(): Promise<void> {
       return
     }
     if (d.kind === 'store-newer') {
-      if (storeHasHadADay(m.shell) && storeUpdate?.url !== d.url) {
-        storeUpdate = { url: d.url, whatsNew: d.whatsNew }
-        storeListeners.forEach((l) => l(storeUpdate))
+      if (storeHasHadADay(m.shell) && storeUpdate !== d.url) {
+        storeUpdate = d.url
+        storeListeners.forEach((l) => l(d.url))
       }
       return
     }

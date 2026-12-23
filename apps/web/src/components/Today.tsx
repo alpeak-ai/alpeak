@@ -1,4 +1,4 @@
-import { currentLocale, formatNumber, i18n, intlLocale } from '../i18n'
+import { formatNumber, i18n, intlLocale } from '../i18n'
 import { PushAsk } from './PushAsk'
 import { CalendarAsk } from './CalendarAsk'
 import { WhatsNew } from './WhatsNew'
@@ -13,7 +13,7 @@ import { Peak } from './Peak'
 import { useMembership } from './Membership'
 import { syncQueue } from '../offlineQueue'
 import { Browser } from '@capacitor/browser'
-import { onStoreUpdate, type StoreUpdate } from '../liveUpdate'
+import { onStoreUpdate } from '../liveUpdate'
 import { isNative, nativePlatform } from '../native'
 import { useStore } from '../store'
 import type { Activity, Plan, PlannedEvent, Session } from '../types'
@@ -923,8 +923,8 @@ function Attention() {
   const allow = chatStatus?.allowance
   // Read when the app opened: Today doesn't ask again right after.
   const [membership] = useMembership(60_000)
-  const [storeUpdate, setStoreUpdate] = useState<StoreUpdate | null>(null)
-  useEffect(() => (isNative ? onStoreUpdate(setStoreUpdate) : undefined), [])
+  const [storeUrl, setStoreUrl] = useState<string | null>(null)
+  useEffect(() => (isNative ? onStoreUpdate(setStoreUrl) : undefined), [])
   const items: ReactElement[] = []
 
   if (pendingLogs > 0) {
@@ -983,14 +983,12 @@ function Attention() {
     )
   }
   // A newer store app (other native parts): this one keeps working, the store has the update.
-  if (storeUpdate) {
-    // Written with the release, so it's in the server's list, not in this older app's words.
-    const brings = storeUpdate.whatsNew[currentLocale()] ?? storeUpdate.whatsNew.en
+  if (storeUrl) {
     items.push(
       <div className="need" key="store-update" data-testid="store-update">
         <Icon name="sync" />
-        <span className="grow"><span className="need-title">{nativePlatform === 'ios' ? t`A new version of Alpeak is on the App Store` : t`A new version of Alpeak is on Google Play`}</span>{brings && <span className="need-sub wrap">{brings}</span>}</span>
-        <button className="btn small" onClick={() => { void Browser.open({ url: storeUpdate.url }) }}><Trans>Update</Trans></button>
+        <span className="grow"><span className="need-title">{nativePlatform === 'ios' ? t`A new version of Alpeak is on the App Store` : t`A new version of Alpeak is on Google Play`}</span></span>
+        <button className="btn small" onClick={() => { void Browser.open({ url: storeUrl }) }}><Trans>Update</Trans></button>
       </div>,
     )
   }

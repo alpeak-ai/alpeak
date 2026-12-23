@@ -36,8 +36,7 @@ test('after a rollback on the server, the app follows it back down', () => {
 
 test('a bundle built for other native parts waits for the store update', () => {
   // Not installed: the store has the newer app, so the app points there.
-  const whatsNew = { en: 'A rest timer on the lock screen.' }
-  expect(decide({ ...latest, shell: 'shell-b', whatsNew }, phone)).toEqual({ kind: 'store-newer', url: 'https://play.example/alpeak', whatsNew })
+  expect(decide({ ...latest, shell: 'shell-b' }, phone)).toEqual({ kind: 'store-newer', url: 'https://play.example/alpeak' })
   // No store page for this platform yet, or this app is already ahead (a store build
   // installed before the server's deploy): nothing to say.
   expect(decide({ ...latest, shell: 'shell-b' }, { ...phone, platform: 'ios' })).toEqual({ kind: 'none' })

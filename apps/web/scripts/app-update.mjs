@@ -2,7 +2,7 @@
 // apps (src/liveUpdate.ts), served by the web server under /app-updates/:
 //
 //   app-updates/<version>.zip   the bundle (index.html at the top), never changes
-//   app-updates/latest.json     { version, zip, sha256, shell, oldestApp, stores, whatsNew }
+//   app-updates/latest.json     { version, zip, sha256, shell, oldestApp, stores }
 //
 // Signed updates: when app-updates.json holds a public `key`, the app is built with it
 // and takes only a latest.json signed with the matching private key, given here as
@@ -17,10 +17,6 @@
 // update. `oldestApp` (app-updates.json, empty by default) is the oldest store version the
 // server still works with; older apps ask to be updated from the store (`stores`: each
 // store's page for the app). Set it only when a change can't keep older apps working.
-// `whatsNew` (app-updates.json) is what the newest store app brings, one short sentence per
-// language, shown by Today's "A new version of Alpeak is on ..." on the older apps. Its
-// `shell` is the fingerprint it was written for: a change to the native parts needs a new
-// store app, so it says there what that app brings (scripts/app-update.test.mjs checks).
 //
 //   node scripts/app-update.mjs <out-dir>        (after npm run build:native)
 //
@@ -101,7 +97,7 @@ function filesOf(dir) {
 /** Writes <out>/app-updates/{<version>.zip,latest.json} from the native build in `dist`;
  *  returns the manifest. `key`: the public key the app is built with (app-updates.json),
  *  `privateKey`: its private half. */
-export function packUpdate({ dist, out, version, shell, oldestApp, stores, whatsNew, key, privateKey }) {
+export function packUpdate({ dist, out, version, shell, oldestApp, stores, key, privateKey }) {
   const files = filesOf(dist)
   if (!files.some(([name]) => name === 'index.html')) throw new Error(`${dist} has no index.html: run npm run build:native first`)
   const index = files.find(([name]) => name === 'index.html')[1].toString('utf8')
@@ -116,7 +112,6 @@ export function packUpdate({ dist, out, version, shell, oldestApp, stores, whats
     shell,
     oldestApp: oldestApp || null,
     stores: stores ?? {},
-    whatsNew: whatsNew ?? {},
   }
   const dir = join(out, 'app-updates')
   mkdirSync(dir, { recursive: true })
@@ -142,7 +137,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     process.exit(2)
   }
   const version = readFileSync(join(WEB, '../../VERSION'), 'utf8').trim()
-  const { oldestApp, stores, whatsNew, key } = JSON.parse(readFileSync(join(WEB, 'app-updates.json'), 'utf8'))
-  const m = packUpdate({ dist: join(WEB, 'dist'), out, version, shell: nativeShell(), oldestApp, stores, whatsNew, key, privateKey: process.env.APP_UPDATE_KEY })
+  const { oldestApp, stores, key } = JSON.parse(readFileSync(join(WEB, 'app-updates.json'), 'utf8'))
+  const m = packUpdate({ dist: join(WEB, 'dist'), out, version, shell: nativeShell(), oldestApp, stores, key, privateKey: process.env.APP_UPDATE_KEY })
   console.log(`app update ${m.version} (shell ${m.shell}, ${m.sha256.slice(0, 12)}${key ? ', signed' : ''}) -> ${join(out, 'app-updates')}`)
 }

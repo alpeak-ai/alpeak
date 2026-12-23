@@ -25,23 +25,27 @@ function isDark(theme: Theme): boolean {
 }
 
 /** A picture is under the status bar (components/Peak.tsx). */
-let picture = false
+let pictures = 0
 
 /** The status bar's icons: light on dark (or on a picture), dark on light; the device decides
  *  on 'auto'. */
 function syncSystemBars(theme: Theme) {
   if (!isNative) return
-  const style = picture ? SystemBarsStyle.Dark : theme === 'auto' ? SystemBarsStyle.Default : theme === 'dark' ? SystemBarsStyle.Dark : SystemBarsStyle.Light
+  const style = pictures ? SystemBarsStyle.Dark : theme === 'auto' ? SystemBarsStyle.Default : theme === 'dark' ? SystemBarsStyle.Dark : SystemBarsStyle.Light
   void SystemBars.setStyle({ style }).catch(() => { /* older shell: the device's style stays */ })
 }
 
-/** A picture fills the top of the screen, or no longer does: the strip under the status bar
- *  goes (styles.css), and its icons turn light. */
-export function overPicture(on: boolean) {
-  if (on === picture) return
-  picture = on
-  document.documentElement.toggleAttribute('data-picture', on)
-  syncSystemBars(currentTheme())
+/** A picture fills the top of the screen, until what this returns is called: the strip under the
+ *  status bar goes (styles.css), and its icons turn light. Two do while a swipe goes from one to
+ *  the other. */
+export function overPicture(): () => void {
+  const count = (by: 1 | -1) => {
+    pictures += by
+    document.documentElement.toggleAttribute('data-picture', pictures > 0)
+    syncSystemBars(currentTheme())
+  }
+  count(1)
+  return () => count(-1)
 }
 
 export function setTheme(theme: Theme) {

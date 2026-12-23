@@ -6,8 +6,7 @@ import { syncAccountLocale } from './i18n/account'
 import { StoreProvider, tabFromPath, useStore } from './store'
 import { startPush } from './push'
 import { reducedMotion } from './lib/motion'
-import { slideIn, useSwipe } from './lib/swipe'
-import type { Way } from './lib/swipe'
+import { useSwipe } from './lib/swipe'
 import { openNewsFromPush, useTryNews } from './components/WhatsNew'
 import type { Tab } from './store'
 import { Today } from './components/Today'
@@ -49,12 +48,7 @@ function Shell() {
   // Each tab keeps its place: back on it, the page is where it was left. Tapping the tab
   // that is open goes to its top.
   const places = useRef<Partial<Record<Tab, number>>>({})
-  const swiped = useRef<Way | null>(null)
-  useLayoutEffect(() => {
-    window.scrollTo({ top: section ? 0 : places.current[tab] ?? 0 })
-    if (swiped.current) slideIn(swiped.current)
-    swiped.current = null
-  }, [tab]) // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => { window.scrollTo({ top: section ? 0 : places.current[tab] ?? 0 }) }, [tab]) // eslint-disable-line react-hooks/exhaustive-deps
   const openTab = (to: Tab) => {
     // A profile or settings section closes when its tab is left: the tab opens at its top.
     places.current[tab] = section ? 0 : window.scrollY
@@ -66,10 +60,19 @@ function Shell() {
   const settingUp = !plan && tab === 'coach' && !!onboarding && !!(onboarding.question || onboarding.recap)
   // A swipe goes to the tab beside this one. Not from a profile or settings section: that is
   // a page deeper, left with its Back.
-  const beside = (way: Way) => TABS[TABS.findIndex((t) => t.id === tab) + way]?.id
-  useSwipe(!section && !settingUp, (way) => !!beside(way), (way) => {
-    swiped.current = way
-    openTab(beside(way))
+  const { beside, came } = useSwipe<Tab>({
+    on: !section && !settingUp,
+    tab,
+    next: (way) => TABS[TABS.findIndex((t) => t.id === tab) + way]?.id,
+    open: openTab,
+    place: (t) => places.current[t] ?? 0,
+  })
+  const shows = (t: Tab) => t === tab || t === beside?.tab
+  // One box per tab, the same one beside the page and as the page, so it isn't drawn again.
+  const box = (t: Tab, name = 'main') => ({
+    'data-page': t,
+    className: `${name}${t === beside?.tab ? ' beside' : ''}${t === beside?.tab || t === came ? ' swiped' : ''}`,
+    inert: t === beside?.tab,
   })
   // Which tabs get opened, as daily totals that say nobody's name (app/coach/app_use.py).
   useEffect(() => { if (plan) countUse(`tab_${tab}`) }, [tab, !!plan]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -117,25 +120,18 @@ function Shell() {
   }
   return (
     <div className={`app${syncJob ? ' has-sync' : ''}${tourOpen ? ' touring' : ''}${settingUp ? ' setting-up' : ''}`}>
-      <main className={tab === 'coach' ? 'main coach-main' : 'main'}>
-        {tab === 'today' && <Today />}
-        {tab === 'plan' && <Plan />}
+      <main>
+        {shows('today') && <div {...box('today')}><Today /></div>}
+        {shows('plan') && <div {...box('plan')}><Plan /></div>}
         <LiveHost />
         {/* Coach stays mounted so the thread and scroll position survive tab switches. */}
         {/* Over the live workout too (its chat button), which stays open underneath. */}
-        <div className={`coach-host${coachOverWorkout ? ' over' : ''}`} hidden={tab !== 'coach' && !coachOverWorkout}>
-          <Coach active={tab === 'coach' || coachOverWorkout} />
+        <div {...box('coach', `coach-host${coachOverWorkout ? ' over' : ''}${beside ? ' moving' : ''}`)} hidden={!shows('coach') && !coachOverWorkout}>
+          <Coach active={shows('coach') || coachOverWorkout} />
         </div>
-        {tab === 'profile' && <Profile />}
-        {tab === 'settings' && <Settings />}
+        {shows('profile') && <div {...box('profile')}><Profile /></div>}
+        {shows('settings') && <div {...box('settings')}><Settings /></div>}
       </main>
-      {/* Where a swipe leads, in the space the page leaves (lib/swipe.ts shows it). */}
-      {TABS.filter((t) => t.id === beside(-1) || t.id === beside(1)).map((t) => (
-        <span key={t.id} className="beside" data-way={t.id === beside(1) ? 1 : -1} aria-hidden="true">
-          <Icon name={t.icon} size={22} />
-          {_(t.label)}
-        </span>
-      ))}
       <nav className="tabbar" aria-label="Main" hidden={settingUp}>
         {TABS.map((t) => (
           <button

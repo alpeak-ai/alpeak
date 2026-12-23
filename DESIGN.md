@@ -733,7 +733,7 @@ the week writer as a note in their words (`Plan.day_notes`). A strong model then
 affected weeks again from the programme (each workout's own day and exercises,
 `Session.base_date` / `base_prescriptions`) and every note, in the background: the reply
 says "On it" and the coach posts the week it wrote with Undo. Code checks the answer
-(plan rules, no workout on a day off) and builds each day's version (`away.adapt_session`
+(plan rules, no workout on a day off or before the day they said they train next) and builds each day's version (`away.adapt_session`
 for other equipment, `days.fit_minutes` for less time), so the model never picks
 exercises. An answer that breaks a rule three times saves nothing and says so; so does a
 moment with no model (keyless install, allowance used up). A weekly event goes on every

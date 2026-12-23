@@ -14,6 +14,9 @@ alpeak repo (releases, tags), Apple's public lookup for the App Store version, a
 server's own `/app-updates/latest.json` (the live update the phones read). Each is kept
 for a few minutes (`_KEEP`) and is simply missing when it can't be read. Only production
 reads them: tests and previews have no releases of their own.
+
+`play_notes` is the one that needs a key: the release notes written in Google Play, which
+the Android app shows under "A new version of Alpeak is on Google Play".
 """
 
 from __future__ import annotations
@@ -26,8 +29,10 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import httpx
+import jwt
 
-from app import clock
+from app import clock, push
+from app.config import Settings
 from app.models import AppClient
 
 logger = logging.getLogger(__name__)
@@ -71,7 +76,7 @@ def _kept(key: str, read: Callable[[], Any]) -> Any:
         return hit[1]
     try:
         value = read()
-    except (httpx.HTTPError, ValueError, KeyError, TypeError, IndexError) as exc:
+    except (httpx.HTTPError, jwt.PyJWTError, ValueError, KeyError, TypeError, IndexError) as exc:
         logger.warning("versions: can't read %s (%s)", key, exc)
         value = None
     _cache[key] = (time.monotonic(), value)
@@ -105,6 +110,42 @@ def live_update(public_url: str) -> dict[str, Any] | None:
         return None
     url = public_url.rstrip("/") + "/app-updates/latest.json"
     return _kept(f"live-update:{url}", lambda: _get_json(url))
+
+
+PLAY_SCOPE = "https://www.googleapis.com/auth/androidpublisher"
+
+
+def _play_releases(settings: Settings) -> list[dict[str, Any]]:
+    """Every release people can get, on every track, as Google Play has them now. Its API
+    reads them through an "edit" (a draft of changes), dropped again without changes."""
+    account = push.fcm_account(settings)
+    if account is None:
+        return []
+    edits = f"{settings.play_host.rstrip('/')}/androidpublisher/v3/applications/{BUNDLE_ID}/edits"
+    token = push.google_access_token(account, PLAY_SCOPE)
+    with httpx.Client(timeout=5.0, headers={"Authorization": f"Bearer {token}"}) as http:
+        r = http.post(edits)
+        r.raise_for_status()
+        edit = f"{edits}/{r.json()['id']}"
+        try:
+            r = http.get(f"{edit}/tracks")
+            r.raise_for_status()
+        finally:
+            http.delete(edit)
+    return [rel for track in r.json().get("tracks", []) for rel in track.get("releases", [])
+            if rel.get("status") in ("completed", "inProgress")]
+
+
+def play_notes(settings: Settings, build: str, locale: str) -> str | None:
+    """Google Play's release notes for one build (its version code), in `locale`, else in
+    English, else none."""
+    notes = [n for rel in _kept("play", lambda: _play_releases(settings)) or []
+             if build in rel.get("versionCodes", []) for n in rel.get("releaseNotes", [])]
+    for lang in (locale, "en"):
+        for n in notes:
+            if str(n.get("language", "")).split("-")[0] == lang and str(n.get("text", "")).strip():
+                return str(n["text"]).strip()
+    return None
 
 
 def newest(versions: Iterable[str]) -> str | None:

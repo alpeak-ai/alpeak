@@ -42,11 +42,14 @@ EC_KEY = ec.generate_private_key(ec.SECP256R1())
 
 
 class FakeGoogle:
-    """A local HTTP server answering like Google's token endpoint and FCM's send."""
+    """A local HTTP server answering like Google's token endpoint, FCM's send and Google
+    Play's list of tracks (`tracks`, None = this account isn't invited)."""
 
     def __init__(self) -> None:
         self.sent: list[dict] = []
         self.assertions: list[str] = []
+        self.tracks: list[dict] | None = None
+        self.open_edits = 0
         outer = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -54,11 +57,18 @@ class FakeGoogle:
                 pass
 
             def do_POST(self) -> None:
-                body = self.rfile.read(int(self.headers["Content-Length"]))
+                body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
                 if self.path == "/token":
                     form = parse_qs(body.decode())
                     outer.assertions.append(form["assertion"][0])
                     self._send(200, {"access_token": "at-1", "expires_in": 3600})
+                    return
+                if self.path.endswith("/applications/ai.alpeak.app/edits"):
+                    if outer.tracks is None:
+                        self._send(403, {"error": {"status": "PERMISSION_DENIED"}})
+                        return
+                    outer.open_edits += 1
+                    self._send(200, {"id": "e1"})
                     return
                 msg = json.loads(body)["message"]
                 if self.headers.get("authorization") != "Bearer at-1":
@@ -68,6 +78,14 @@ class FakeGoogle:
                 else:
                     outer.sent.append(msg)
                     self._send(200, {"name": "projects/p/messages/1"})
+
+            def do_GET(self) -> None:
+                assert self.path.endswith("/edits/e1/tracks")
+                self._send(200, {"tracks": outer.tracks})
+
+            def do_DELETE(self) -> None:
+                outer.open_edits -= 1
+                self._send(200, {})
 
             def _send(self, code: int, obj: dict) -> None:
                 data = json.dumps(obj).encode()
@@ -101,7 +119,8 @@ def _settings(google: FakeGoogle | None = None, **extra) -> Settings:
                           "token_uri": f"{google.url}/token" if google else ""})
     return Settings(_env_file=None, tz="Europe/Zurich",  # pyright: ignore[reportCallIssue]
                     fcm_service_account=account if google else "",
-                    fcm_host=google.url if google else "", **extra)
+                    fcm_host=google.url if google else "",
+                    play_host=google.url if google else "", **extra)
 
 
 def _repo(token: str = "phone-1", platform: str = "android") -> InMemoryRepository:

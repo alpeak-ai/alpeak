@@ -6,7 +6,8 @@
    next open, waits for the store update (other native parts), must update (too old);
 3. groups count people per version, problems first, and leave out apps not seen lately;
 4. the Admin endpoint answers with the server's version and the apps (no outside lookups
-   outside production), the record goes with the account and is in the download.
+   outside production), the record goes with the account and is in the download;
+5. Google Play's release notes for a build, in the reader's language.
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ from app.data.repository import InMemoryRepository
 from app.models import AppClient, JoinMode
 from app.version import app_version
 from tests.test_auth_oidc import OWNER_SUB, Issuer, signed_in_client
+from tests.test_push import FakeGoogle, _settings, google  # noqa: F401 (the fixture)
 
 NOW = datetime(2026, 12, 19, 8, tzinfo=UTC)
 PHONE = "platform=android; app=2.4.0; bundle=2.4.1; shell=0123456789abcdef"
@@ -166,3 +168,41 @@ def test_sql_repository_keeps_and_wipes_apps(tmp_path):
     assert len(repo.list_app_clients()) == 3
     repo.wipe_user_data("u1")
     assert [c.user_id for c in repo.list_app_clients()] == ["u10"]
+
+
+# --- 5. Google Play's release notes ----------------------------------------------------------
+
+@pytest.fixture
+def fresh_lookups() -> Iterator[None]:
+    versions._cache.clear()
+    yield
+    versions._cache.clear()
+
+
+def _release(build: str, status: str, **notes: str) -> dict:
+    return {"versionCodes": [build], "status": status,
+            "releaseNotes": [{"language": k.replace("_", "-"), "text": v} for k, v in notes.items()]}
+
+
+def test_play_notes_for_the_build_in_their_language(google: FakeGoogle, fresh_lookups: None):  # noqa: F811
+    s = _settings(google)
+    google.tracks = [
+        # The upload itself has no notes; they are written when it goes to the testers.
+        {"track": "internal", "releases": [_release("2008000", "completed")]},
+        {"track": "alpha", "releases": [
+            _release("2009000", "draft", en_US="Not out yet"),
+            _release("2008000", "completed", en_US="Rest timer on the lock screen\n", fr_FR="Le repos")]},
+        {"track": "production"},
+    ]
+    assert versions.play_notes(s, "2008000", "fr") == "Le repos"
+    assert versions.play_notes(s, "2008000", "en") == "Rest timer on the lock screen"
+    assert versions.play_notes(s, "2008000", "de") == "Rest timer on the lock screen"
+    assert versions.play_notes(s, "2009000", "en") is None  # a draft
+    assert versions.play_notes(s, "1", "en") is None
+    assert google.open_edits == 0
+
+
+def test_no_play_notes_without_the_account_or_its_invitation(google: FakeGoogle, fresh_lookups: None):  # noqa: F811
+    assert versions.play_notes(_settings(), "2008000", "en") is None
+    versions._cache.clear()
+    assert versions.play_notes(_settings(google), "2008000", "en") is None

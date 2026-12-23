@@ -153,3 +153,52 @@ test('"Make the coach yours" leads the first day, then waits under the week', as
   await expect(yours).toBeVisible()
   expect(await above()).toBe(false)
 })
+
+test('an app the store has a newer version of says so, with its release notes', async ({ page }) => {
+  // The phone shell as the app sees it (Capacitor's bridge), on a release for newer native
+  // parts; `store` is what Google Play answers.
+  const store = { updateAvailability: 1, availableVersionCode: '1' }
+  await page.exposeFunction('askStore', () => store)
+  await page.addInitScript(() => {
+    localStorage.setItem('alpeak.nativeShell', 'shell-a')
+    const w = window as unknown as Record<string, unknown>
+    const promise = (name: string) => ({ name, rtype: 'promise' })
+    w.CapacitorCustomPlatform = { name: 'android' }
+    w.Capacitor = {
+      PluginHeaders: [
+        { name: 'App', methods: [{ name: 'addListener', rtype: 'callback' }, promise('getInfo')] },
+        { name: 'AppUpdate', methods: ['getAppUpdateInfo', 'openAppStore'].map(promise) },
+        { name: 'CapacitorUpdater', methods: ['notifyAppReady', 'current', 'cancelDelay'].map(promise) },
+      ],
+      nativeCallback: (_plugin: string, _method: string, o: { eventName: string }) => o.eventName,
+      nativePromise: async (_plugin: string, method: string) => {
+        if (method === 'getAppUpdateInfo') return (w.askStore as () => Promise<unknown>)()
+        if (method === 'openAppStore') w.storeOpened = true
+        return method === 'getInfo' ? { version: '1.0.0' } : method === 'current' ? { bundle: { id: 'downloaded' } } : {}
+      },
+    }
+  })
+  await page.route('**/app-updates/latest.json', (r) => r.fulfill({
+    json: {
+      version: '999.0.0', zip: '999.0.0.zip', sha256: 'f'.repeat(64), shell: 'shell-b', oldestApp: null,
+      stores: { android: 'https://play.example/alpeak' },
+    },
+  }))
+  await page.route('**/me/store-notes?build=2008000', (r) => r.fulfill({ json: { notes: '• Rest timer on the lock screen\n• Log a workout from a photo' } }))
+
+  // Google Play doesn't have it yet: nothing to say.
+  const asked = page.waitForResponse('**/app-updates/latest.json')
+  await page.reload()
+  await asked
+  await expect(page.getByRole('button', { name: 'Start workout' })).toBeVisible()
+  const update = page.getByTestId('store-update')
+  await expect(update).toHaveCount(0)
+
+  Object.assign(store, { updateAvailability: 2, availableVersionCode: '2008000' })
+  await page.reload()
+  await expect(update).toContainText('A new version of Alpeak is on Google Play')
+  await expect(update).toContainText(/What’s new:\s*• Rest timer on the lock screen/)
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/update-en.png` })
+  await update.getByRole('button', { name: 'Update' }).click()
+  await expect.poll(() => page.evaluate(() => (window as unknown as { storeOpened?: boolean }).storeOpened)).toBe(true)
+})

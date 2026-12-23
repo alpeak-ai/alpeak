@@ -210,6 +210,10 @@ class Settings(BaseSettings):
     fcm_service_account: str = ""
     # Where Firebase is reached (tests point it at a local server).
     fcm_host: str = "https://fcm.googleapis.com"
+    # Google Play's release notes, for the phone app's "new version" line (app.versions):
+    # read with the same service account, once it is invited in Play Console (Users and
+    # permissions, view only).
+    play_host: str = "https://androidpublisher.googleapis.com"
     # Email (app.mail): the few emails the app sends (the reminder before an account unused
     # for three months is deleted). Plain SMTP, so any provider works (an Infomaniak
     # mailbox, Scaleway TEM, Postmark...). Empty SMTP_HOST: no email at all, and nothing

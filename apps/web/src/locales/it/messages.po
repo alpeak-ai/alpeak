@@ -6317,6 +6317,10 @@ msgstr "Cosa avrai a disposizione"
 msgid "What's new in our privacy notice"
 msgstr "Cosa cambia nella nostra informativa sulla privacy"
 
+#: src/components/Today.tsx
+msgid "What’s new:"
+msgstr "Novità:"
+
 #: src/components/SetupFlow.tsx
 msgid "When can you train?"
 msgstr "Quando puoi allenarti?"

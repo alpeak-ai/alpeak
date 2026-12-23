@@ -12,4 +12,7 @@ compatible with distributing Alpeak under AGPL-3.0-only.
 | OFL-1.1 | Bricolage Grotesque font |
 | Garmin FIT Protocol Licence | garmin-fit-sdk (optional `garmin` extra, installed from PyPI, not vendored) |
 
+The Android app also links Google's own SDKs, under Google's terms: Play Billing (through
+RevenueCat), Firebase Messaging and Play In-App Updates (through @capawesome/capacitor-app-update, MIT).
+
 Re-check when adding a dependency: no GPL-incompatible or "non-commercial" licences.

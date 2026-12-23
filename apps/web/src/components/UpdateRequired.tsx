@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Browser } from '@capacitor/browser'
 import { Trans } from '@lingui/react/macro'
-import { onUpdateRequired } from '../liveUpdate'
+import { onUpdateRequired, openStore } from '../liveUpdate'
 import { BrandMark } from './ui/BrandMark'
 
 /** In the store app only: this app version is older than the oldest one the server still
@@ -18,7 +17,7 @@ export function UpdateRequired({ children }: { children: React.ReactNode }) {
         <h1 className="welcome-title"><Trans>Update Alpeak</Trans></h1>
         <p className="muted"><Trans>This version of the app no longer works. Update it to carry on with your programme.</Trans></p>
         {store.url && (
-          <button className="btn block primary" onClick={() => { void Browser.open({ url: store.url! }) }}>
+          <button className="btn block primary" onClick={() => { void openStore(store.url!) }}>
             <Trans>Update</Trans>
           </button>
         )}

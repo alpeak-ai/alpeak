@@ -18,6 +18,8 @@ from app.coach.programme_writer import (
     Change,
     Dose,
     Need,
+    Question,
+    Questions,
     Review,
     WriterGaveUp,
     WrittenExercise,
@@ -26,8 +28,9 @@ from app.coach.programme_writer import (
     WrittenWorkout,
 )
 from app.data.exercise_db import get_catalog
-from app.models import CoachNote, UserModel
+from app.models import CoachNote, SessionStatus, UserModel
 from app.models.goal import GoalKind as G
+from app.models.plan import CheckIn
 from app.models.profile import PlanningInputs
 from app.rulebook import findings
 
@@ -289,3 +292,44 @@ def test_a_second_coach_reads_it_and_a_better_one_replaces_it():
     bad = _programme(*_glutes()[:2])
     kept = programme_writer.write(Scripted(good, big, bad, bad, bad), CATALOG, user, _draft(user))
     assert "Dumbbell Bench Press" in names(kept)
+
+
+def test_the_days_before_the_first_monday_follow_the_written_days_too():
+    user = PEOPLE["strength_4_days"]
+    b = _brief(user, from_day=date(2026, 12, 31), start=None)
+    assert [f"{b.draft.all_sessions()[i].date:%a}" for i in (0, 1)] == ["Thu", "Fri"]
+    back, legs = [_e("Lat Pulldown"), _e("Plank", seconds=30)], [_e("Barbell Back Squat")]
+    out = _programme(("Monday", back), ("Tuesday", legs), ("Thursday", back), ("Saturday", back))
+    plan, problems = programme_writer.build(b, out)
+    assert [f"{s.date:%a}" for s in plan.all_sessions()[:2]] == ["Thu", "Sat"]
+    assert not any("2026-12-31" in p for p in problems), problems
+
+
+def test_the_weeks_ahead_are_written_from_what_they_did_and_said():
+    user = PEOPLE["glutes"]
+    now = _draft(user)
+    weeks = now.blocks[0].weeks
+    for i, s in enumerate([*weeks[0].sessions, *weeks[1].sessions]):
+        s.status = SessionStatus.skipped if i == 2 else SessionStatus.done
+    now.blocks[0].check_ins.append(CheckIn(kind="first_week", asked_on=MONDAY,
+                                           question="How was it?", said="Too much pressing"))
+    early, late = _programme(*_glutes()), _programme(*_glutes())
+    late.phases[0].from_week = 3
+    gw = Scripted(early, late, Review())
+    out = programme_writer.write(gw, CATALOG, user, now, from_week=3)
+    after = out.plan.blocks[0].weeks
+    assert after[0] == weeks[0] and after[1] == weeks[1]
+    assert after[2].sessions[0].prescriptions[0].display_name == "Barbell Hip Thrust"
+    ask = gw.asked[0]["messages"][0]["content"]
+    assert "5 of 6 workouts done" in ask and "Too much pressing" in ask
+    assert "the first from week 3" in gw.asked[1]["messages"][-1]["content"]
+
+
+def test_only_questions_that_matter_are_asked():
+    user = PEOPLE["glutes"]
+    q = Question(ask="Where do you feel it?", answers=["Hips", "Thighs"], decides="the lead lift")
+    ask = programme_writer.questions
+    gw = Scripted(Questions(questions=[q] * 5))
+    assert ask(gw, CATALOG, user, _draft(user), words="Glutes please") == [q] * 3
+    assert "Glutes please" in gw.asked[0]["messages"][0]["content"]
+    assert ask(Scripted(None), CATALOG, user, _draft(user)) == []

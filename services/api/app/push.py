@@ -406,10 +406,10 @@ def send_apns(settings: Settings, token: str, text: str, route: str) -> str:
 # ------------------------------------------------------------------ Google
 
 
-def fcm_assertion(account: dict, now: float | None = None) -> str:
+def google_assertion(account: dict, scope: str, now: float | None = None) -> str:
     """The signed request for an access token (Google's service-account flow)."""
     iat = int(now or time.time())
-    return jwt.encode({"iss": account["client_email"], "scope": FCM_SCOPE,
+    return jwt.encode({"iss": account["client_email"], "scope": scope,
                        "aud": account.get("token_uri") or "https://oauth2.googleapis.com/token",
                        "iat": iat, "exp": iat + 3600},
                       account["private_key"], algorithm="RS256",
@@ -417,18 +417,18 @@ def fcm_assertion(account: dict, now: float | None = None) -> str:
                       else None)
 
 
-def _fcm_access_token(account: dict) -> str:
+def google_access_token(account: dict, scope: str) -> str:
     def make() -> str:
         r = httpx.post(account.get("token_uri") or "https://oauth2.googleapis.com/token",
                        data={"grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer",
-                             "assertion": fcm_assertion(account)}, timeout=_TIMEOUT)
+                             "assertion": google_assertion(account, scope)}, timeout=_TIMEOUT)
         r.raise_for_status()
         token = _json(r).get("access_token")
         if not token:
             raise ValueError("no access token from Google")
         return str(token)
 
-    return _cached(f"fcm:{account['client_email']}", make, 50 * 60)
+    return _cached(f"google:{scope}:{account['client_email']}", make, 50 * 60)
 
 
 def fcm_message(token: str, text: str, route: str) -> dict:
@@ -442,7 +442,7 @@ def send_fcm(settings: Settings, account: dict, token: str, text: str, route: st
     host = (settings.fcm_host or FCM_HOST).rstrip("/")
     r = httpx.post(f"{host}/v1/projects/{account['project_id']}/messages:send",
                    json=fcm_message(token, text, route),
-                   headers={"authorization": f"Bearer {_fcm_access_token(account)}"},
+                   headers={"authorization": f"Bearer {google_access_token(account, FCM_SCOPE)}"},
                    timeout=_TIMEOUT)
     if r.status_code == 200:
         return "sent"

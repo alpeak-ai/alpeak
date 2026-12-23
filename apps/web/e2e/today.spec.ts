@@ -1,6 +1,6 @@
 /** Today: the week at a glance, tappable days, the next workout and the check-in. */
 import { expect, onboard, tab, test } from './fixtures'
-import { API_URL } from './env'
+import { API_URL, appNow } from './env'
 
 type PlanDates = { blocks: { weeks: { sessions: { date: string }[] }[] }[] }
 /** Every workout day of the plan, in order. */
@@ -152,4 +152,77 @@ test('"Make the coach yours" leads the first day, then waits under the week', as
   await page.reload()
   await expect(yours).toBeVisible()
   expect(await above()).toBe(false)
+})
+
+test('an app the store has a newer version of says so, with its release notes', async ({ page }) => {
+  // The phone shell as the app sees it (Capacitor's bridge), on a release for newer native
+  // parts; `store` is what Google Play answers.
+  const store = { updateAvailability: 1, availableVersionCode: '1' }
+  await page.exposeFunction('askStore', () => store)
+  await page.addInitScript(() => {
+    localStorage.setItem('alpeak.nativeShell', 'shell-a')
+    const w = window as unknown as Record<string, unknown>
+    const promise = (name: string) => ({ name, rtype: 'promise' })
+    w.CapacitorCustomPlatform = { name: 'android' }
+    w.Capacitor = {
+      PluginHeaders: [
+        { name: 'App', methods: [{ name: 'addListener', rtype: 'callback' }, promise('getInfo')] },
+        { name: 'AppUpdate', methods: ['getAppUpdateInfo', 'openAppStore'].map(promise) },
+        { name: 'CapacitorUpdater', methods: ['notifyAppReady', 'current', 'cancelDelay'].map(promise) },
+      ],
+      nativeCallback: (_plugin: string, _method: string, o: { eventName: string }) => o.eventName,
+      nativePromise: async (_plugin: string, method: string) => {
+        if (method === 'getAppUpdateInfo') return (w.askStore as () => Promise<unknown>)()
+        if (method === 'openAppStore') w.storeOpened = true
+        return method === 'getInfo' ? { version: '1.0.0' } : method === 'current' ? { bundle: { id: 'downloaded' } } : {}
+      },
+    }
+  })
+  await page.route('**/app-updates/latest.json', (r) => r.fulfill({
+    json: {
+      version: '999.0.0', zip: '999.0.0.zip', sha256: 'f'.repeat(64), shell: 'shell-b', oldestApp: null,
+      stores: { android: 'https://play.example/alpeak' },
+    },
+  }))
+  await page.route('**/me/store-notes?platform=android&build=2008000', (r) => r.fulfill({
+    json: {
+      notes: r.request().headers()['accept-language'] === 'fr'
+        ? '• Le temps de repos sur l’écran verrouillé\n• Des figures pour chaque exercice'
+        : '• Rest timer on the lock screen\n• A figure for every exercise',
+    },
+  }))
+
+  // Google Play doesn't have it yet: nothing to say.
+  const asked = page.waitForResponse('**/app-updates/latest.json')
+  await page.reload()
+  await asked
+  await expect(page.getByRole('button', { name: 'Start workout' })).toBeVisible()
+  const update = page.getByTestId('store-update')
+  await expect(update).toHaveCount(0)
+
+  Object.assign(store, { updateAvailability: 2, availableVersionCode: '2008000' })
+  await page.reload()
+  await expect(update).toContainText('A new version of Alpeak is on Google Play')
+  await expect(update).toContainText(/What’s new:\s*• Rest timer on the lock screen/)
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/update-en.png` })
+  if (process.env.SHOTS) {
+    await page.evaluate(() => { localStorage.setItem('alpeak.locale', 'fr'); localStorage.setItem('alpeak.locale.picked', 'fr') })
+    await page.reload()
+    await expect(update).toContainText('Nouveautés')
+    await page.screenshot({ path: `${process.env.SHOTS}/update-fr.png` })
+    await page.evaluate(() => { localStorage.setItem('alpeak.locale', 'en'); localStorage.setItem('alpeak.locale.picked', 'en') })
+    await page.reload()
+  }
+  await update.getByRole('button', { name: 'Update' }).click()
+  await expect.poll(() => page.evaluate(() => (window as unknown as { storeOpened?: boolean }).storeOpened)).toBe(true)
+
+  // Put away for the day, back the next.
+  await update.getByRole('button', { name: 'Dismiss' }).click()
+  await expect(update).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Start workout' })).toBeVisible()
+  await expect(update).toHaveCount(0)
+  await page.clock.setFixedTime(new Date(appNow().getTime() + 86_400_000))
+  await page.reload()
+  await expect(update).toBeVisible()
 })

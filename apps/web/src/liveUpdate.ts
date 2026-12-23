@@ -17,10 +17,12 @@
  *  Only native parts (Capacitor, a plugin, the Android/iOS projects) still need a store
  *  release: a bundle built for another native shell (scripts/native-inputs.mjs) is not
  *  installed, the app keeps its own until the store update brings the new shell; once the
- *  store has had a day to publish it, Today says a new version is ready (onStoreUpdate). When a
+ *  store says it has it, Today says a new version is ready (onStoreUpdate). When a
  *  release can't keep older store apps working, latest.json names the oldest one that still
  *  works (`oldestApp`) and older apps ask to be updated from the store (UpdateRequired). */
+import { AppUpdate, AppUpdateAvailability } from '@capawesome/capacitor-app-update'
 import { App } from '@capacitor/app'
+import { Browser } from '@capacitor/browser'
 import { CapacitorUpdater } from '@capgo/capacitor-updater'
 import { decide, onPhone, readManifest } from './lib/appUpdate'
 import { isNative, nativePlatform } from './native'
@@ -38,11 +40,6 @@ const CHECK_EVERY_MS = 2 * 60 * 1000
 const AT_OPEN_MS = 15 * 1000
 /** Back after at least this long away: switched to at once, like a fresh start. */
 const AWAY_MS = 5 * 60 * 1000
-/** When the app saw a release that needs a newer store app, per native shell: Today waits
- *  a day before saying so, the time the stores take to publish it. */
-const STORE_SEEN_KEY = 'alpeak.storeUpdateSeen'
-const STORE_DELAY_MS = 24 * 60 * 60 * 1000
-
 /** Where the server keeps its bundles: next to the API (/api -> /app-updates/). */
 function updatesBase(): string | null {
   const api = import.meta.env.VITE_API_URL as string | undefined
@@ -72,26 +69,35 @@ export function onUpdateReady(listener: (version: string | null) => void): () =>
   return () => readyListeners.delete(listener)
 }
 
-/** The store page with a newer app (store-newer), once it's had a day to get there. */
-let storeUpdate: string | null = null
-const storeListeners = new Set<(url: string | null) => void>()
+/** The store page with a newer app (store-newer), once the store has it. `build`: Google
+ *  Play's number for it, or the App Store's version, to look up its release notes. */
+export type StoreUpdate = { url: string; build: string | null }
+let storeUpdate: StoreUpdate | null = null
+const storeListeners = new Set<(update: StoreUpdate | null) => void>()
 
 /** A newer store app this one can't update to by itself (Today offers it). */
-export function onStoreUpdate(listener: (url: string | null) => void): () => void {
+export function onStoreUpdate(listener: (update: StoreUpdate | null) => void): () => void {
   storeListeners.add(listener)
   listener(storeUpdate)
   return () => storeListeners.delete(listener)
 }
 
-/** True once this shell's store update was first seen a day ago (the stores have it). */
-function storeHasHadADay(shell: string): boolean {
+/** What this phone's store has for this person right now, when it is newer than their app.
+ *  Google Play answers for their account (testers included), the App Store for its public
+ *  version. */
+async function newerInStore(url: string): Promise<StoreUpdate | null> {
+  const s = await AppUpdate.getAppUpdateInfo({ country: 'ch' })
+  if (s.updateAvailability !== AppUpdateAvailability.UPDATE_AVAILABLE) return null
+  return { url, build: s.availableVersionCode ?? s.availableVersionName ?? null }
+}
+
+/** Open the app's page in the store app itself, or on the web when that fails. */
+export async function openStore(url: string): Promise<void> {
   try {
-    const raw = localStorage.getItem(STORE_SEEN_KEY)
-    const seen = raw ? (JSON.parse(raw) as { shell?: string; at?: number }) : null
-    if (seen?.shell === shell && typeof seen.at === 'number') return Date.now() - seen.at >= STORE_DELAY_MS
-    localStorage.setItem(STORE_SEEN_KEY, JSON.stringify({ shell, at: Date.now() }))
-  } catch { /* storage blocked: say nothing */ }
-  return false
+    await AppUpdate.openAppStore({ appId: /\/id(\d+)/.exec(url)?.[1] })
+  } catch {
+    await Browser.open({ url })
+  }
 }
 
 let openedAt = 0
@@ -168,10 +174,8 @@ async function check(): Promise<void> {
       return
     }
     if (d.kind === 'store-newer') {
-      if (storeHasHadADay(m.shell) && storeUpdate !== d.url) {
-        storeUpdate = d.url
-        storeListeners.forEach((l) => l(d.url))
-      }
+      storeUpdate = await newerInStore(d.url)
+      storeListeners.forEach((l) => l(storeUpdate))
       return
     }
     if (d.kind !== 'install') return

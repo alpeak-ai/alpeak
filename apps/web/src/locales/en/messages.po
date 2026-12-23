@@ -1887,6 +1887,7 @@ msgid "Dislikes"
 msgstr "Dislikes"
 
 #: src/components/SyncBar.tsx
+#: src/components/Today.tsx
 msgid "Dismiss"
 msgstr "Dismiss"
 
@@ -6319,6 +6320,10 @@ msgstr "What you'll have there"
 #: src/components/Consent.tsx
 msgid "What's new in our privacy notice"
 msgstr "What's new in our privacy notice"
+
+#: src/components/Today.tsx
+msgid "What’s new:"
+msgstr "What’s new:"
 
 #: src/components/SetupFlow.tsx
 msgid "When can you train?"

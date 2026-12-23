@@ -80,12 +80,12 @@
 "garmin_exercise_name": null,
 "instructions": [
 "Sit with your back flat on the pad and your feet hip width in the middle of the platform.",
-"Release the safety and bend your knees towards your chest until your hips start to lift.",
+"Release the safety and bend your knees towards your chest, stopping before your hips lift.",
 "Press the platform away without locking your knees."
 ],
 "needs": [],
 "cue": "Keep your lower back on the pad.",
-"mistake": "Locking your knees out hard at the top of each rep.",
+"mistake": "Locking your knees at the top of each rep.",
 "seated": false,
 "one_implement": false
 },
@@ -509,7 +509,7 @@
 ],
 "needs": [],
 "cue": "Keep your ribs down and your back against the pad if seated.",
-"mistake": "Cutting the reps short instead of lowering to about ear height.",
+"mistake": "Cutting the reps short instead of lowering to shoulder height.",
 "seated": true,
 "one_implement": false
 },
@@ -874,7 +874,7 @@
 ],
 "needs": [],
 "cue": "Shoulders back and down; don't let the weights pull you sideways.",
-"mistake": "Taking short, rushed shuffling steps instead of walking tall and steady.",
+"mistake": "Rushing and shuffling instead of walking tall and steady.",
 "seated": false,
 "one_implement": false
 },
@@ -10449,7 +10449,7 @@
 "Keep going for the distance or time set."
 ],
 "cue": "Stand tall with your shoulders back.",
-"mistake": "Taking short, rushed steps that make the weights swing.",
+"mistake": "Rushing, so the weights swing.",
 "needs": [],
 "seated": false,
 "one_implement": false
@@ -24452,7 +24452,7 @@
 "Lower slowly."
 ],
 "cue": "Elbows lead.",
-"mistake": "Pulling the bar too high so your shoulders pinch.",
+"mistake": "Carrying on up when your shoulders pinch.",
 "needs": [],
 "seated": false,
 "one_implement": false
@@ -24481,7 +24481,7 @@
 "Lower slowly."
 ],
 "cue": "Elbows lead.",
-"mistake": "Pulling the hands too high so your shoulders pinch.",
+"mistake": "Carrying on up when your shoulders pinch.",
 "needs": [
 "bands"
 ],

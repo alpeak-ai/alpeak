@@ -23,11 +23,11 @@
     "name": "Beinpresse",
     "steps": [
       "Setz dich mit geradem Rücken ans Polster, Füße hüftbreit in der Mitte der Plattform.",
-      "Löse die Sicherung und beug die Knie Richtung Brust, bis die Hüfte abzuheben beginnt.",
+      "Löse die Sicherung und beug die Knie Richtung Brust, ohne dass die Hüfte vom Sitz abhebt.",
       "Drück die Plattform weg, ohne die Knie durchzustrecken."
     ],
     "cue": "Der untere Rücken bleibt am Polster.",
-    "mistake": "Oben bei jeder Wiederholung die Knie hart durchdrücken."
+    "mistake": "Oben bei jeder Wiederholung die Knie durchstrecken."
   },
   "bulgarian_split_squat": {
     "name": "Bulgarische Kniebeuge",
@@ -166,7 +166,7 @@
       "Senk sie langsam zurück auf Schulterhöhe."
     ],
     "cue": "Rippen unten lassen, im Sitzen den Rücken am Polster.",
-    "mistake": "Die Wiederholungen abkürzen, statt etwa bis auf Ohrhöhe abzusenken."
+    "mistake": "Die Wiederholungen abkürzen, statt bis auf Schulterhöhe abzusenken."
   },
   "lateral_raise": {
     "name": "Seitheben mit Kurzhanteln",
@@ -286,7 +286,7 @@
       "Stell die Gewichte mit geradem Rücken ab."
     ],
     "cue": "Schultern zurück und tief; lass dich von den Gewichten nicht zur Seite ziehen.",
-    "mistake": "Kurze, hektische Trippelschritte machen, statt aufrecht und ruhig zu gehen."
+    "mistake": "Hetzen und schlurfen, statt aufrecht und ruhig zu gehen."
   },
   "plank": {
     "name": "Plank",
@@ -3414,7 +3414,7 @@
       "Mach weiter für die vorgegebene Strecke oder Zeit."
     ],
     "cue": "Aufrecht, Schultern zurück.",
-    "mistake": "Kurze, hektische Schritte machen, sodass die Gewichte schwingen."
+    "mistake": "Hetzen, sodass die Gewichte schwingen."
   },
   "fast_skipping": {
     "name": "Schnelles Skipping",
@@ -8014,7 +8014,7 @@
       "Langsam absenken."
     ],
     "cue": "Die Ellbogen führen.",
-    "mistake": "Die Stange zu hoch ziehen, sodass die Schultern zwicken."
+    "mistake": "Weiter hochziehen, obwohl die Schultern zwicken."
   },
   "upright_row_with_bands": {
     "name": "Aufrechtes Rudern mit Band",
@@ -8024,7 +8024,7 @@
       "Langsam absenken."
     ],
     "cue": "Die Ellbogen führen.",
-    "mistake": "Die Hände zu hoch ziehen, sodass die Schultern zwicken."
+    "mistake": "Weiter hochziehen, obwohl die Schultern zwicken."
   },
   "v_bar_pulldown": {
     "name": "Latziehen mit V-Griff",

@@ -4264,10 +4264,6 @@ msgstr "Solo quello che serve per allenarti: obiettivi, profilo e programma di a
 msgid "Only you see this list. It comes from your phone's calendar. Change anything that's wrong."
 msgstr "Questa lista viene dal calendario del telefono e la vedi solo tu. Correggi quello che non va."
 
-#: src/components/LiveWorkout.tsx
-msgid "Open Alpeak on your watch to do your sets from there."
-msgstr ""
-
 #: src/components/AdminVersions.tsx
 msgid "Open App Store Connect"
 msgstr ""

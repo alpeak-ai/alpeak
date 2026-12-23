@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 
 from app.coach import draft
+from tests.test_planned_events import catalog, client  # noqa: F401  (fixtures)
 
 
 def test_plain_text_shows_as_it_grows():
@@ -81,3 +82,84 @@ def test_a_setup_reply_shows_from_its_json():
     sink('{"health_concern": null, "health_quote": "", "reply": "Got it, bouldering and run')
     assert turn_status.current_draft(who) == "Got it, bouldering and run"
     turn_status.clear(who)
+
+
+class _Coach:
+    """A stand-in model: reads the message as `plan_request`, calls `tool` in its first
+    round when given one, and writes `words` as it goes in every round (as a streamed call
+    does). `shown` is what the athlete saw while each round was written."""
+
+    def __init__(self, who: str, plan_request: str, tool: dict | None) -> None:
+        self.who, self.plan_request, self.tool = who, plan_request, tool
+        self.shown: list[str | None] = []
+
+    def is_offline(self, _feature) -> bool:
+        return False
+
+    def complete_json(self, *, schema, **_kw):
+        from app.coach.conversation_analyzer import MessageReading
+        from app.llm.gateway import LLMResult
+        from app.models.usage import Feature
+
+        out = schema(plan_request=self.plan_request) if schema is MessageReading else None
+        return out, LLMResult(text="", model="test", feature=Feature.chat)
+
+    def complete_with_tools(self, **_kw):
+        import time
+
+        from app.coach import turn_status
+        from app.llm import streaming
+        from app.llm.gateway import LLMResult
+        from app.models.usage import Feature
+
+        first = not self.shown
+        time.sleep(0.3)  # the reading, beside this call, is in
+        sink = streaming.current_draft()
+        assert sink is not None
+        words = "Your squat has gone up every week this month"
+        sink(words)
+        self.shown.append(turn_status.current_draft(self.who))
+        calls = [{"id": "1", **self.tool}] if first and self.tool else []
+        return LLMResult(text=words, model="test", feature=Feature.chat, tool_calls=calls)
+
+
+@pytest.fixture
+def ask(client, monkeypatch):  # noqa: F811
+    from app.coach import turn_status, week_jobs
+    from app.container import get_container
+    from tests.test_planned_events import _api_plan
+
+    c = get_container()
+    plan = _api_plan(4)
+
+    def go(plan_request: str, tool: dict | None = None):
+        m = _Coach(plan.user_id, plan_request, tool)
+        for owner in (c, c.orchestrator, c.orchestrator.conversation_analyzer):
+            monkeypatch.setattr(owner, "gateway", m)
+        try:
+            with c.turns.turn(plan.user_id):
+                out = c.orchestrator.handle_message(plan.user_id, "About my week", None)
+        finally:
+            turn_status.clear(plan.user_id)
+            week_jobs.wait()
+        return m.shown, out.reply
+    return go
+
+
+def test_an_answer_to_a_question_shows_while_it_is_written(ask):
+    shown, reply = ask("none")
+    assert shown == [reply]
+
+
+@pytest.mark.parametrize("plan_request", ["change_plan", "none"])
+def test_words_the_app_replaces_never_show(ask, plan_request):
+    """Days ahead: the app answers "On it" itself, so what the model writes after the tool
+    is never seen and taken away, whether or not the reading said a change was asked."""
+    from app.coach import week_jobs
+
+    shown, reply = ask(plan_request, {"name": "plan_event", "input": {
+        "activity": "busy", "day": "tomorrow", "unavailable": True}})
+    assert reply == week_jobs.ON_IT
+    assert shown[-1] is None
+    if plan_request == "change_plan":
+        assert shown == [None, None]  # nor the words before the tool

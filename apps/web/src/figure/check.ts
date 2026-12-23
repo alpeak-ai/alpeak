@@ -38,6 +38,10 @@ export function problems(m: Movement): string[] {
         // Knees only bend one way: the shin turns back relative to the thigh.
         const flex = norm(angle(knee, ankle) - angle(hip, knee))
         if (flex < -8 || flex > 165) out.add(`knee ${side} bends the wrong way (${flex.toFixed(0)}°)`)
+        // Hips fold forward; backwards, back and hip together only arch so far.
+        const arch = norm(angle(knee, hip) - angle(hip, body.neck))
+        // Past 160 it is a deep fold forward (a toe touch), measured the long way round.
+        if (arch > 50 && arch < 160) out.add(`the back bends backwards (${arch.toFixed(0)}°)`)
       }
       const elbowFlex = Math.abs(norm(angle(sh, elbow) - angle(elbow, hand)))
       if (elbowFlex > 165) out.add(`elbow ${side} folds too far`)

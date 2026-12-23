@@ -1381,19 +1381,23 @@ function handstandKickUp(): Movement {
 }
 /** From a plank with the feet at a wall: the feet walk up it as the hands walk in. */
 function wallWalk(): Movement {
-  const at = (ankle: Pt, beta: number, hand: number, foot: number) => P({ ...straight(ankle, beta), foot, arms: R(hand, G, 1) })
-  const up = [at([42, 166], 66, 177, 165), at([42, 54], 112, 179, 230), at([42, 0], 140, 140, 280), at([42, -34], 168, 76, 320)]
+  // Straight at every step, shoulders over the hands and feet on the wall.
+  const at = (beta: number) => {
+    const ankle: Pt = [42, 108 + 143.6 * Math.cos(rad(beta))]
+    return P({ ...straight(ankle, beta), foot: 165 + (beta - 66) * 1.5, arms: R(42 + 143.6 * Math.sin(rad(beta)) + 3, G, 1) })
+  }
+  const up = [66, 80, 94, 108, 122, 136, 150, 166].map(at)
+  const frames = [...up, ...up.slice(1, -1).reverse()]
   return {
     box: TALL, work: ['upperArms', 'torso'], props: [{ kind: 'wall', x: 30 }], ghost: null, smooth: true,
-    move: [0.9, 0.9, 0.9, 0.9, 0.9, 0.9], hold: [0.4, 0, 0, 0.6, 0, 0],
-    frames: [...up, up[2], up[1]],
+    move: frames.map(() => 0.4), hold: frames.map((_, k) => (k === 0 ? 0.4 : k === up.length - 1 ? 0.6 : 0)), frames,
   }
 }
 /** Hips high over the hands, feet on a chair: half a handstand. */
 function pikeHold(): Movement {
   return {
-    box: TALL, work: ['upperArms', 'torso'], props: [{ kind: 'box', x: 152, y: 121, w: 56 }],
-    frames: [P({ hip: [106, 54], torso: 188, head: 188, legs: R(168, 112), foot: 110, arms: R(98, G, 1) })],
+    box: TALL, work: ['upperArms', 'torso'], props: [{ kind: 'box', x: 52, y: 121, w: 56 }],
+    frames: [P({ hip: [152, 54], torso: 172, head: 172, legs: R(84, 112), foot: 110, arms: R(162, G, 1) })],
   }
 }
 /** Hips high, legs straight: the head lowers in front of the hands and pushes back up. */
@@ -1402,8 +1406,8 @@ function pikePushUp(): Movement {
     box: MID, work: ['upperArms'], planted: ['handN', 'ankleN'],
     move: [1.3, 1.0], hold: [0.3, 0.4],
     frames: [
-      P({ hip: [128, 92], torso: 215, legs: R(150, 172), foot: 120, arms: R(40, 176, 1) }),
-      P({ hip: [110, 97], torso: 205, legs: R(150, 172), foot: 120, arms: R(40, 176, 1) }),
+      P({ hip: [130, 85], torso: 136, legs: R(110, 172), foot: 120, arms: R(208, 176, 1) }),
+      P({ hip: [161, 103], torso: 140, legs: R(110, 172), foot: 120, arms: R(208, 176, 1) }),
     ],
   }
 }

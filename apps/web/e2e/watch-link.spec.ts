@@ -1,6 +1,7 @@
 /** A watch following the live workout (lib/watchLink.ts), with a stand-in watch on the page
  *  in place of the phone app's native link: what the watch is sent, and its presses moving
  *  the workout. The link is slow and can lose a message, so the phone must recover. */
+import { API_URL } from './env'
 import { expect, onboard, test, workoutToday, type Page } from './fixtures'
 
 type Screen = { scr: string; on: string; name?: string; kg?: number; last?: string; end?: number; go?: number }
@@ -311,4 +312,21 @@ test('with the questions turned off, the watch asks nothing either', async ({ pa
   const path = screensOf(await startWithAll(page))
   expect(path.length).toBeGreaterThan(5)
   expect(path.filter((v) => 'ask' in v)).toEqual([])
+})
+
+test('with the feature off for them, the watch hears nothing', async ({ page }) => {
+  const set = (mode: 'off' | null) => page.request.put(`${API_URL}/debug/features/garmin_watch`, { data: { mode } })
+  expect((await set('off')).ok()).toBeTruthy()
+  try {
+    await page.evaluate(() => localStorage.removeItem('alpeak.features'))
+    const read = page.waitForResponse((r) => r.url().endsWith('/me/features'))
+    await page.reload()
+    await read
+    await page.getByRole('button', { name: 'Start workout' }).click()
+    await expect(page.locator('.live-screen')).toBeVisible()
+    await page.waitForTimeout(1000)
+    expect(await page.evaluate(() => (window as unknown as { watch: Watch }).watch)).toMatchObject({ sent: [], starts: [] })
+  } finally {
+    await set(null)
+  }
 })

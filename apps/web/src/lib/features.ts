@@ -59,6 +59,9 @@ export function useFeatureState(id: string): boolean | undefined {
   return on
 }
 
+/** The same outside a screen, as last read on this device. */
+export const featureOn = (id: string): boolean => !!cached()?.[id]
+
 /** Is a feature switch on for this person? Off until known. */
 export function useFeature(id: string): boolean {
   return useFeatureState(id) ?? false

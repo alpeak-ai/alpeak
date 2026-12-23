@@ -3672,6 +3672,14 @@ msgid "In the phone app, the rest between two sets counts down on the lock scree
 msgstr "Sur téléphone, le repos entre deux séries défile sur l’écran verrouillé, avec la série suivante juste en dessous."
 
 #: app/features.py
+msgid "Garmin watch app"
+msgstr "Application pour montres Garmin"
+
+#: app/features.py
+msgid "With the Alpeak app on their Garmin watch, they do the whole workout from the watch, with or without the phone nearby."
+msgstr "Avec l’application Alpeak sur leur montre Garmin, toute la séance se fait depuis la montre, avec ou sans le téléphone à côté."
+
+#: app/features.py
 msgid "Walks on the plan"
 msgstr "Marches dans l’entraînement"
 
@@ -4382,6 +4390,14 @@ msgid "Between sets, the rest counts down on your lock screen, with your next se
 msgstr "Entre deux séries, le compte à rebours du repos s’affiche sur ton écran verrouillé, avec la série suivante juste en dessous."
 
 #: app/news.py
+msgid "Alpeak on your Garmin watch"
+msgstr "Alpeak sur ta montre Garmin"
+
+#: app/news.py
+msgid "Do your workouts from your watch, even without your phone. Get the Alpeak app for your watch in the Connect IQ Store."
+msgstr "Fais tes séances depuis ta montre, même sans ton téléphone. L’application Alpeak pour ta montre est dans le Connect IQ Store."
+
+#: app/news.py
 msgid "Alpeak has a new look"
 msgstr "Alpeak change de look"
 
@@ -4436,6 +4452,10 @@ msgstr "Concerne les membres qui reçoivent les notifications de leur coach."
 #: app/news.py
 msgid "Reaches members whose membership includes it."
 msgstr "Concerne les membres dont l’abonnement le comprend."
+
+#: app/news.py
+msgid "Reaches members who connected Garmin and use the Android app. Send it once the watch app is in the Connect IQ Store."
+msgstr "Pour les membres qui ont connecté Garmin et utilisent l’application Android. À envoyer une fois l’application pour montre dans le Connect IQ Store."
 
 #: app/news.py
 msgid "Reaches members whose goal comes with walking, like health, fitness or losing weight. Programmes already running get their walks from the next week."

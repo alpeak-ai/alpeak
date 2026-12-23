@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { inflateRawSync } from 'node:zlib'
 import { createHash } from 'node:crypto'
 import { packUpdate, zip } from './app-update.mjs'
-import { nativeShell } from './native-inputs.mjs'
+import { nativePackages, nativeShell } from './native-inputs.mjs'
 
 /** Every file of a zip, read back through its central directory. */
 function unzip(buf) {
@@ -77,4 +77,14 @@ test("a hosted build's Firebase config doesn't change the shell", () => {
   } finally {
     rmSync(file)
   }
+})
+
+test("a hosted build's own plugin, a dev dependency, doesn't change the shell", () => {
+  const web = mkdtempSync(join(tmpdir(), 'web-'))
+  for (const name of ['shared', 'own']) {
+    mkdirSync(join(web, 'node_modules', name), { recursive: true })
+    writeFileSync(join(web, 'node_modules', name, 'package.json'), JSON.stringify({ version: '1.0.0', capacitor: {} }))
+  }
+  writeFileSync(join(web, 'package.json'), JSON.stringify({ dependencies: { shared: '1' }, devDependencies: { own: '1' } }))
+  assert.deepEqual(nativePackages(web), ['shared@1.0.0'])
 })

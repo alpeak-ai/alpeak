@@ -2,9 +2,10 @@ import { useEffect, useMemo, useState } from 'react'
 import { getHowTo } from '../api'
 import type { Movement } from '../figure/skeleton'
 import { useAsks } from '../lib/asks'
+import { useFeature } from '../lib/features'
 import { ctxFor, startOf } from '../lib/liveWorkout'
 import { afterWorkout, allSessions, findSession, fmtDay, focusLabel, isOpen, isoDay } from '../lib/plan'
-import { hasWatchLink, readWatch, useWatchIdle, watchFollows, watchPlan } from '../lib/watchLink'
+import { hasWatchLink, readWatch, useWatchIdle, WATCH_FEATURE, watchFollows, watchPlan } from '../lib/watchLink'
 import { weightStep } from '../lib/weights'
 import type { ExerciseHowTo, Plan } from '../types'
 import { useStore } from '../store'
@@ -24,7 +25,7 @@ export function LiveHost() {
     setLive({ session, shown: false })
     return true
   }
-  const idle = !live && (!!plan || planLoaded)
+  const idle = useFeature(WATCH_FEATURE) && !live && (!!plan || planLoaded)
   const { coming, onWatch } = useComing(plan, idle)
   useWatchIdle(idle, {
     ready: planLoaded, coming, onWatch, pickUp,

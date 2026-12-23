@@ -13,6 +13,7 @@ test and reuse from the router.
 
 from __future__ import annotations
 
+import re
 from datetime import UTC, datetime
 
 from app import clock
@@ -27,6 +28,9 @@ from app.models import (
     SessionStatus,
     utcnow,
 )
+
+#: What a sync adds to the focus of a workout done on another day ("Upper body (done 2026-11-26)").
+DONE_NOTE = re.compile(r"\s*\(done \d{4}-\d{2}-\d{2}\)")
 
 
 class LogError(ValueError):
@@ -132,12 +136,27 @@ def log_session(
     return session
 
 
+def back_to_planned(session: Session) -> None:
+    """A workout a sync marked done is still to do: everything the sync wrote on it goes,
+    what was logged by hand stays."""
+    session.focus = DONE_NOTE.sub("", session.focus or "").strip() or "full_body"
+    for p in session.prescriptions:
+        p.actuals = [a for a in p.actuals if a.source != "garmin"]
+    session.activity_id = None
+    session.status = SessionStatus.planned
+
+
 def set_session_status(plan: Plan, session_id: str, status: SessionStatus) -> Session:
     """Mark a session planned / synced / done / skipped without logging numbers
-    (e.g. "I skipped leg day", or reopening a session logged by mistake)."""
+    (e.g. "I skipped leg day", or reopening a session logged by mistake). A workout a sync
+    wrongly marked done goes back to planned for good: that activity never counts again."""
     session = find_session(plan, session_id)
     if session is None:
         raise LogError(f"session {session_id!r} not in plan {plan.id!r}")
+    if session.status == SessionStatus.done and status == SessionStatus.planned:
+        if session.activity_id:
+            session.not_activity_ids.append(session.activity_id)
+        back_to_planned(session)
     session.status = status
     bump(plan)
     return session

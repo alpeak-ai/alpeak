@@ -140,7 +140,7 @@ FEATURES: tuple[Feature, ...] = (
         i18n.N_("Gyms when they travel"),
         i18n.N_("When they say they'll train at a gym on a trip, the app lists a few in that town, and Today has a link to the gyms near them while they're there. The list needs a Google Maps key on the server; without one they get a link to Google Maps."),
         default="admins",
-        works=Works(web="next", ios="next", android="next"),
+        works=Works(web="2.12.0", ios="2.12.0", android="2.12.0"),
     ),
 )
 

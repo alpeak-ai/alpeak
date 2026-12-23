@@ -6,6 +6,10 @@ person, in their own words, with the research findings and the exercises they ca
 writes the programme: exercises, sets, reps, effort, order, days and how it changes over
 the weeks. The planner's programme is its first draft.
 
+It starts from needs: what the goal asks of this person, with amounts. Each exercise says which
+needs it serves, so the code can hold the programme to its own targets. Then the model reads
+the finished programme as another coach would, and writes it again when something big is off.
+
 The code then:
 * works out what a model shouldn't: starting weights, rests, warm-ups, the easy first
   weeks, the ramp-up after a break, the lighter last week, dates and programme length;
@@ -21,7 +25,7 @@ import difflib
 import json
 import logging
 from collections import defaultdict
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import timedelta
 
 from pydantic import BaseModel, Field
@@ -60,13 +64,14 @@ logger = logging.getLogger("alpeak.programme_writer")
 
 ATTEMPTS = 3
 MAX_PHASES = 3
+#: The share of its own target a need must get.
+NEED_REACHED = 0.85
 MAX_WORDS_CHARS = 4000
 #: Exercises shown per muscle, the best known first; any other they can do is still accepted.
 SHOWN_PER_MUSCLE = 30
 
 
-class WrittenExercise(BaseModel):
-    exercise: str = Field(description="its name, exactly as in the list")
+class Dose(BaseModel):
     sets: int = Field(description="working sets (rounds, inside a group)")
     rep_low: int | None = Field(default=None, description="for work counted in reps")
     rep_high: int | None = None
@@ -74,6 +79,21 @@ class WrittenExercise(BaseModel):
                                 "of reps: how long one set lasts (per side if one-sided)")
     minutes: int | None = Field(default=None, description="for cardio instead of reps or "
                                 "seconds: how long in all, with sets 1")
+
+    @property
+    def given(self) -> list[str]:
+        """How its work is counted: one of these, in a sound answer."""
+        return [k for k in ("rep_low", "seconds", "minutes") if getattr(self, k)]
+
+
+class WrittenExercise(Dose):
+    exercise: str = Field(description="its name, exactly as in the list")
+    serves: list[str] = Field(description="the needs it works on, named exactly as in needs")
+    lower_seconds: int | None = Field(default=None, description="only when lowering slowly is "
+                                      "part of what helps: seconds on the way down, 2 to 6")
+    by_the_end: Dose | None = Field(default=None, description="the dose in this phase's last "
+                                    "normal week, when more sets, reps or time is how it "
+                                    "should grow; the app builds up to it week by week")
     intervals: bool = Field(default=False, description="with minutes: short hard efforts "
                             "with easy moving between them, instead of a steady pace")
     reps_in_reserve: float | None = Field(default=None, description="reps left in the tank "
@@ -94,12 +114,34 @@ class WrittenPhase(BaseModel):
     workouts: list[WrittenWorkout] = Field(description="one full week, in order of days")
 
 
+class Need(BaseModel):
+    name: str = Field(description="a few plain words")
+    because: str = Field(description="how it follows from this person's goal, body or life")
+    sets_a_week: int | None = Field(default=None, description="working sets a normal week "
+                                    "reaches for it by the end of the programme")
+    minutes_a_week: int | None = Field(default=None, description="minutes of cardio a normal "
+                                       "week reaches for it, when that is how it is built")
+    days_a_week: int = Field(description="on how many days")
+
+
 class WrittenProgramme(BaseModel):
-    needs: str = Field(description="think first: what this person's goal, body and life ask "
-                       "of a programme, and what the draft gets wrong or misses for them")
+    needs: list[Need] = Field(description="think first: what has to change in this person for "
+                              "them to get what they want, the most important first, 2 to 6; "
+                              "the last one keeps the rest of the body balanced")
     idea: str = Field(description="to them: what this programme is built around, in one or "
                       "two plain sentences")
     phases: list[WrittenPhase]
+
+
+class Change(BaseModel):
+    change: str = Field(description="what to change, and what it does for this person: one "
+                        "line")
+    big: bool = Field(description="true when it clearly changes the result they get")
+
+
+class Review(BaseModel):
+    changes: list[Change] = Field(default_factory=list, description="the most important first, "
+                                  "at most 5; empty when you would give it to them as it is")
 
 
 class WriterGaveUp(Exception):
@@ -114,6 +156,8 @@ class Written:
     tries: int
     problems: list[list[str]]
     cost_usd: float
+    #: What the review asked to change.
+    review: list[Change]
 
 
 @dataclass
@@ -144,31 +188,66 @@ def write(gateway, catalog: ExerciseCatalog, user: UserModel, draft: Plan, *,
     earlier programmes."""
     earlier = [p for p in plans or [] if p.id != draft.id]
     b = _brief(catalog, user, draft, inputs, earlier)
-    system = reply_language.add(_system(b))
-    ask = _person(b, earlier, words) + "\n\n" + _draft_text(b)
-    messages = [{"role": "user", "content": ask}]
-    found: list[list[str]] = []
-    cost = 0.0
-    for attempt in range(1, ATTEMPTS + 1):
-        out, res = gateway.complete_json(
-            schema=WrittenProgramme, messages=messages, system=system,
+    person = _person(b, earlier, words)
+    ask = [{"role": "user", "content": person + "\n\n" + _draft_text(b)}]
+    log = _Log(gateway)
+    plan, out = log.answer(b, ask)
+    if out is None or plan is None:
+        raise WriterGaveUp("; ".join(log.problems[-1]))
+    review = log.complete(Review, _review_system(b), [{"role": "user", "content": (
+        f"{person}\n\n{_programme_text(plan, out)}")}])
+    changes = review.changes if review else []
+    if any(c.big for c in changes):
+        better, new = log.answer(b, [*ask, _said(out), {"role": "user", "content": (
+            "Another coach read the finished programme and would change this:\n"
+            + "\n".join(f"- {c.change}" for c in changes)
+            + "\nUse what is right for this person, needs included, keep what already works, "
+            "and answer with the whole programme again.")}])
+        if better is not None and new is not None:
+            plan, out = better, new
+    return Written(plan, out, log.tries, log.problems, log.cost, changes)
+
+
+def _said(out: WrittenProgramme) -> dict:
+    return {"role": "assistant", "content": out.model_dump_json(exclude_none=True)}
+
+
+@dataclass
+class _Log:
+    """The calls for one programme: what they cost and what was wrong with the answers."""
+
+    gateway: object
+    tries: int = 0
+    cost: float = 0.0
+    problems: list[list[str]] = field(default_factory=list)
+
+    def complete(self, schema, system: str, messages: list[dict]):
+        out, res = self.gateway.complete_json(  # type: ignore[attr-defined]
+            schema=schema, messages=messages, system=reply_language.add(system),
             feature=Feature.plan_generation, max_tokens=12000, retry_unusable=False)
-        cost += float(getattr(res, "cost_usd", 0.0) or 0.0)
-        if out is None:
-            found.append(["the answer could not be read as the JSON asked for"])
-            continue
-        plan, problems = build(b, out)
-        if plan is not None and not problems:
-            return Written(plan, out, attempt, found, cost)
-        found.append(problems)
-        logger.info("programme answer %d sent back: %d problems", attempt, len(problems))
-        messages = [
-            {"role": "user", "content": ask},
-            {"role": "assistant", "content": out.model_dump_json(exclude_none=True)},
-            {"role": "user", "content": "The app checked it and can't use it yet:\n"
-             + "\n".join(f"- {p}" for p in problems)
-             + "\nFix these, keep the rest, and answer with the whole programme again."}]
-    raise WriterGaveUp("; ".join(found[-1]))
+        self.cost += float(getattr(res, "cost_usd", 0.0) or 0.0)
+        return out
+
+    def answer(self, b: _Brief, ask: list[dict]
+               ) -> tuple[Plan, WrittenProgramme] | tuple[None, None]:
+        """The first answer that passes the checks, out of `ATTEMPTS`."""
+        messages, system = ask, _system(b)
+        for _ in range(ATTEMPTS):
+            self.tries += 1
+            out = self.complete(WrittenProgramme, system, messages)
+            if out is None:
+                self.problems.append(["the answer could not be read as the JSON asked for"])
+                continue
+            plan, problems = build(b, out)
+            if plan is not None and not problems:
+                return plan, out
+            self.problems.append(problems)
+            logger.info("programme answer %d sent back: %d problems", self.tries, len(problems))
+            messages = [*ask, _said(out), {"role": "user", "content": (
+                "The app checked it and can't use it yet:\n"
+                + "\n".join(f"- {p}" for p in problems)
+                + "\nFix these, keep the rest, and answer with the whole programme again.")}]
+        return None, None
 
 
 # ---------------------------------------------------------------- what the model is given
@@ -282,28 +361,89 @@ def _dose_text(p: Prescription) -> str:
     return f"{p.sets} x {p.rep_low}-{p.rep_high}" if p.rep_low else f"{p.sets} sets"
 
 
+def _week_text(week: Week, *, effort: bool = False) -> str:
+    lines = []
+    for s in week.sessions:
+        items = "; ".join(
+            f"{p.display_name} {_dose_text(p)}"
+            + (f", {p.intensity_value:g} in reserve" if effort and p.intensity_value is not None
+               and p.intensity_type == IntensityType.rir else "")
+            + (f", tempo {p.tempo}" if effort and p.tempo else "")
+            + (f" [{p.superset_group}]" if p.superset_group else "")
+            for p in s.prescriptions)
+        lines.append(f"- {s.date:%A} ({s.estimated_minutes} min): {items}")
+    return "\n".join(lines)
+
+
+def _programme_text(plan: Plan, out: WrittenProgramme) -> str:
+    """The finished programme, each different week once."""
+    lines = ["What the programme is built for: " + "; ".join(
+        f"{n.name} ({_target_text(n)}): {n.because}" for n in out.needs), "", "The programme:"]
+    before = None
+    for w in plan.blocks[0].weeks:
+        if w.index < 1:
+            continue
+        text = _week_text(w, effort=True)
+        head = f"Week {w.index}" + (" (lighter)" if w.is_deload else "")
+        lines.append(f"{head}: the same" if text == before else f"{head}\n{text}")
+        before = text
+    return "\n".join(lines)
+
+
+def _target_text(n: Need) -> str:
+    amounts = [f"{v} {k}" for v, k in ((n.sets_a_week, "sets"), (n.minutes_a_week, "minutes")) if v]
+    return f"{' and '.join(amounts)} a week on {n.days_a_week} days"
+
+
 def _draft_text(b: _Brief) -> str:
     """One normal week of the draft: the shape and minutes to start from."""
     weeks = [w for w in b.draft.blocks[0].weeks if w.index > 0]
     normal = [w for w in weeks if not w.is_deload] or weeks
     lines = [("The app's draft, a normal week (built from a few fields, so it can miss what "
               "is particular to this person):")]
-    for s in normal[-1].sessions:
-        items = "; ".join(f"{p.display_name} {_dose_text(p)}"
-                          + (f" [{p.superset_group}]" if p.superset_group else "")
-                          for p in s.prescriptions)
-        lines.append(f"- {s.date:%A} ({s.estimated_minutes} min): {items}")
-    return "\n".join(lines)
+    return "\n".join([*lines, _week_text(normal[-1])])
 
 
-def _system(b: _Brief) -> str:
+def _frame(b: _Brief) -> str:
+    """What is fixed: what the app does itself, the weeks, the days and the minutes."""
     weeks = [w for w in b.draft.blocks[0].weeks if w.index > 0]
     light = [str(w.index) for w in weeks if w.is_deload]
     easy = planner.easy_weeks(b.constraints)
     days = ", ".join(planner.WEEKDAYS[d].capitalize() for d in b.allowed)
-    length = (f"- Each workout lasts at most {b.window} minutes, warm-up and rests included. "
-              "Use the time they have: the draft shows how much work fits.\n"
-              if b.window else "")
+    return (
+        "What the app does by itself: warm-ups, starting weights, raising the weights within a "
+        "rep range as they get stronger, rests, an extra rep in reserve"
+        + (f" in the first {easy} weeks" if easy else " when someone eases in")
+        + ", fewer sets in the lighter week and on days they said they are tired.\n\n"
+        "The frame:\n"
+        f"- {len(weeks)} weeks" + (f"; week {', '.join(light)} is the lighter one" if light
+                                   else "") + ".\n"
+        f"- {len(b.schedule)} workouts in every week, on different days out of: {days}.\n"
+        + (f"- Each workout lasts at most {b.window} minutes, warm-up and rests included.\n"
+           if b.window else "")
+        + "- A muscle is not trained on two days in a row, Sunday to Monday included. At most "
+        f"{safety.MAX_WEEKLY_SETS_PER_MUSCLE} hard sets a week per muscle, and at most "
+        f"{safety.MAX_WEEKLY_SET_INCREASE_PER_MUSCLE} more than the week before.\n")
+
+
+def _review_system(b: _Brief) -> str:
+    return (
+        "You are one of the best coaches there is. A colleague wrote a training programme for "
+        "one person; you read it before it goes to them. Picture this person at the end of it: "
+        "did they get what they came for, and did they keep doing it? Say what you would change "
+        "to make that likelier.\n"
+        "- Check the needs first: are they the ones that really decide this goal, for this "
+        "person, and are the amounts right? A missing need matters more than any exercise.\n"
+        "- Then the work: does the most important need get the best of the time, does the work "
+        "train the quality that is needed and not only the right muscle, does it build up "
+        "over the weeks, is it right for their level, age, body and any pain, does it fit "
+        "their days, other sports and life?\n"
+        "- Every change must fit in the frame below: when you add, say what goes. Name only "
+        "changes you would really make. Not wording, not taste. No change is a good answer.\n\n"
+        + _frame(b))
+
+
+def _system(b: _Brief) -> str:
     return (
         "You are one of the best coaches there is, writing a training programme for one "
         "person. Write the programme that gets this person where they want to go: what they "
@@ -312,9 +452,12 @@ def _system(b: _Brief) -> str:
         "programme.\n\n"
         "How to think about it:\n"
         "- Start from the goal itself, not its category: which movements, muscles and "
-        "qualities bring this person there, and which of them hold them back today. Give "
-        "those the first places in the workouts and the most weekly work; keep enough of "
-        "everything else to stay balanced and healthy.\n"
+        "qualities bring this person there, and which of them hold them back today. Those are "
+        "the needs. Set for each the amount that would really change it, that fits in their "
+        "week. Then give them the first places in the workouts and the most weekly work; keep "
+        "enough of everything else to stay balanced and healthy.\n"
+        "- Train the quality a need asks for, not only the muscle: strength, endurance, power, "
+        "control, range and stamina each want their own reps, effort and speed.\n"
         "- Everything they told you shows in the programme, or has a good reason not to. "
         "Their other sports and tiring days count as training: keep those days free of "
         "workouts while the other days have room, and build what those sports don't.\n"
@@ -328,10 +471,10 @@ def _system(b: _Brief) -> str:
         "recover from, more work brings less.\n"
         "- In a workout, the lift that matters most comes first, then anything fast or "
         "jumping, the other big lifts, the small ones, and trunk work and stretches last.\n"
-        "- Weeks go somewhere. Weights and reps already grow by themselves within a rep "
-        "range; use a new phase only when changing exercises, sets or reps serves the goal, "
-        "and keep the main exercises through it so progress carries over. One phase is "
-        "fine.\n"
+        "- Weeks go somewhere. Weights already grow by themselves; where the goal is reached "
+        "by more reps, time or sets, say where the exercise ends up (by_the_end). Use a new "
+        "phase only when changing exercises serves the goal, and keep the main ones through it "
+        "so progress carries over. One phase is fine.\n"
         "- The draft is a safe start, not a target. Keep what already serves this person, "
         "change everything that doesn't.\n\n"
         "Words to them (idea, purpose, why): plain and warm, speaking to them as \"you\", about "
@@ -339,20 +482,9 @@ def _system(b: _Brief) -> str:
         "programme really holds, and only what they told you about themselves: never guess at "
         "their body, health or family.\n\n"
         # The same for everyone up to here, so the provider can reuse it between people.
-        f"{findings.text()}\n\n"
-        "What the app does with your answer, so leave it out: warm-ups, weights, rests, an "
-        "extra rep in reserve"
-        + (f" in the first {easy} weeks" if easy else " when someone eases in")
-        + ", fewer sets in the lighter week and on days they said they are tired.\n\n"
-        "The frame:\n"
-        f"- {len(weeks)} weeks" + (f"; week {', '.join(light)} is the lighter one" if light
-                                   else "") + ". The first phase starts in week 1; "
-        f"at most {MAX_PHASES} phases.\n"
-        f"- {len(b.schedule)} workouts in every week, on different days out of: {days}.\n"
-        + length +
-        "- A muscle is not trained on two days in a row, Sunday to Monday included. At most "
-        f"{safety.MAX_WEEKLY_SETS_PER_MUSCLE} hard sets a week per muscle, and at most "
-        f"{safety.MAX_WEEKLY_SET_INCREASE_PER_MUSCLE} more than the week before.\n"
+        f"{findings.text()}\n\n" + _frame(b) +
+        "- Use the time they have: the draft shows how much work fits.\n"
+        f"- The first phase starts in week 1; at most {MAX_PHASES} phases.\n"
         "- Only exercises from the list, each once per workout, named exactly as written. "
         "The best-known ones come first in each line.\n\n"
         f"The exercises this person can do, by what they mainly train:\n{_choices_text(b)}")
@@ -368,7 +500,7 @@ def build(b: _Brief, out: WrittenProgramme) -> tuple[Plan | None, list[str]]:
     block = plan.blocks[0]
     with planning_for(b.user):
         for week in block.weeks:
-            _write_week(b, week, _phase(out, week.index))
+            _write_week(b, week, out)
     stamp_guesses(plan, b.user)
     block.novelty = planner.novelty_entries(block.weeks)
     # Said once: the same workout is too long, or a muscle over its sets, in every week alike.
@@ -380,10 +512,30 @@ def build(b: _Brief, out: WrittenProgramme) -> tuple[Plan | None, list[str]]:
                     f"{s.date:%A} in week {max(week.index, 1)} takes {s.estimated_minutes} "
                     f"minutes, over their {b.window}"))
             problems += rest.rest_issues(s)
+    problems += _missed_needs(out)
     for issue in safety.validate_plan(plan, b.catalog):
         said.setdefault((issue.kind, issue.muscle, issue.exercise), str(issue))
     problems += said.values()
     return plan, list(dict.fromkeys(problems))[:12]
+
+
+def _missed_needs(out: WrittenProgramme) -> list[str]:
+    """The needs the last phase, built up, does not reach: the programme against its own
+    targets."""
+    work = [(w.day, e, e.by_the_end or e) for w in out.phases[-1].workouts for e in w.exercises]
+    bad = []
+    for n in out.needs:
+        mine = [(day, e, dose) for day, e, dose in work if n.name in e.serves]
+        got = {"sets": sum(d.sets for _, _, d in mine if not d.minutes),
+               "minutes": sum(d.minutes or 0 for _, _, d in mine),
+               "days": len({day for day, _, _ in mine})}
+        asked = {"sets": n.sets_a_week, "minutes": n.minutes_a_week, "days": n.days_a_week}
+        short = [f"{got[k]} of {v} {k}" for k, v in asked.items()
+                 if v and got[k] < v * NEED_REACHED]
+        if short:
+            bad.append(f'the need "{n.name}" gets {", ".join(short)} a week by the end: give it '
+                       "more, or set the amount that is right in their week")
+    return bad
 
 
 def _phase(out: WrittenProgramme, week: int) -> WrittenPhase:
@@ -404,6 +556,9 @@ def _shape_problems(b: _Brief, out: WrittenProgramme) -> list[str]:
             or len(set(starts)) != len(starts) or max(starts) > last:
         return [(f"phases: 1 to {MAX_PHASES}, the first from week 1, each from another week, "
                  f"none after week {last}")]
+    names = [n.name for n in out.needs]
+    if not names or len(set(names)) != len(names):
+        bad.append("needs: at least one, each with its own name")
     for phase in out.phases:
         where = f"phase from week {phase.from_week}"
         days = [_weekday(w.day) for w in phase.workouts]
@@ -413,11 +568,11 @@ def _shape_problems(b: _Brief, out: WrittenProgramme) -> list[str]:
             bad.append(f"{where}: put each workout on its own day, out of "
                        + ", ".join(planner.WEEKDAYS[d] for d in b.allowed))
         for w in phase.workouts:
-            bad += [f"{where}, {w.day}: {p}" for p in _workout_problems(b, w)]
+            bad += [f"{where}, {w.day}: {p}" for p in _workout_problems(b, w, names)]
     return list(dict.fromkeys(bad))[:12]
 
 
-def _workout_problems(b: _Brief, w: WrittenWorkout) -> list[str]:
+def _workout_problems(b: _Brief, w: WrittenWorkout, needs: list[str]) -> list[str]:
     bad: list[str] = []
     if not w.exercises:
         bad.append("no exercises")
@@ -431,30 +586,65 @@ def _workout_problems(b: _Brief, w: WrittenWorkout) -> list[str]:
                        + (f" (close: {', '.join(b.names[n].name for n in near)})" if near
                           else ""))
             continue
-        given = [x for x in (e.rep_low, e.seconds, e.minutes) if x]
-        if len(given) != 1:
+        if unknown := [n for n in e.serves if n not in needs]:
+            bad.append(f"{ex.name} serves {', '.join(unknown)}, which is not one of the needs")
+        end = e.by_the_end
+        if len(e.given) != 1:
             bad.append(f"{ex.name}: give reps, or seconds, or minutes, and only one of them")
+        elif end and end.given != e.given:
+            bad.append(f"{ex.name}: by_the_end counts the work the same way, all of it given")
         elif e.minutes and ex.category != "cardio":
             bad.append(f"{ex.name}: minutes are for cardio")
         elif e.rep_low and ex.force == "static":
             bad.append(f"{ex.name} is held: give seconds")
-        elif not (1 <= e.sets <= safety.MAX_SETS_PER_SESSION
-                  and (not e.rep_low or 1 <= e.rep_low <= (e.rep_high or e.rep_low) <= 50)
-                  and (not e.seconds or 5 <= e.seconds <= 300)
-                  and (not e.minutes or 2 <= e.minutes <= 90)
-                  and (e.reps_in_reserve is None or 0 <= e.reps_in_reserve <= 5)):
-            bad.append(f"{ex.name}: sets, reps, time or reps in reserve out of range")
+        elif not (all(_in_range(d) for d in (e, end) if d)
+                  and (e.reps_in_reserve is None or 0 <= e.reps_in_reserve <= 5)
+                  and (e.lower_seconds is None or 2 <= e.lower_seconds <= 6)):
+            bad.append(f"{ex.name}: sets, reps, time, speed or reps in reserve out of range")
     return bad
+
+
+def _in_range(d: Dose) -> bool:
+    return (1 <= d.sets <= safety.MAX_SETS_PER_SESSION
+            and (not d.rep_low or 1 <= d.rep_low <= (d.rep_high or d.rep_low) <= 50)
+            and (not d.seconds or 5 <= d.seconds <= 300)
+            and (not d.minutes or 2 <= d.minutes <= 90))
 
 
 def _named(b: _Brief, name: str) -> Exercise | None:
     return b.names.get(name.replace("(a step up)", "").strip().lower())
 
 
-def _write_week(b: _Brief, week: Week, phase: WrittenPhase) -> None:
+def _built_up(b: _Brief, out: WrittenProgramme, week: int) -> float:
+    """How far `week` is into its phase's build-up: 0 in its first week, 1 in its last normal
+    one (and in a lighter week after it, which takes sets off)."""
+    phase = _phase(out, week)
+    normal = [w.index for w in b.draft.blocks[0].weeks
+              if w.index > 0 and not w.is_deload and _phase(out, w.index) is phase]
+    if len(normal) < 2:
+        return 1.0
+    return min(1.0, max(0.0, (week - normal[0]) / (normal[-1] - normal[0])))
+
+
+def _dose_in(e: WrittenExercise, share: float) -> Dose:
+    """The dose that far into the build-up."""
+    end = e.by_the_end
+    if end is None:
+        return e
+    def between(a: int | None, z: int | None) -> int | None:
+        return None if a is None or z is None else round(a + (z - a) * share)
+    return Dose(sets=between(e.sets, end.sets) or e.sets,
+                rep_low=between(e.rep_low, end.rep_low),
+                rep_high=between(e.rep_high or e.rep_low, end.rep_high or end.rep_low),
+                seconds=between(e.seconds, end.seconds),
+                minutes=between(e.minutes, end.minutes))
+
+
+def _write_week(b: _Brief, week: Week, out: WrittenProgramme) -> None:
     """`week` with the phase's workouts. A full week takes the days written; a short one (the
     days left before the first Monday, the days before a big day) keeps its own."""
-    workouts = sorted(phase.workouts, key=lambda w: _weekday(w.day) or 0)
+    share = _built_up(b, out, week.index)
+    workouts = sorted(_phase(out, week.index).workouts, key=lambda w: _weekday(w.day) or 0)
     c = b.constraints
     full = week.index > 0 and len(week.sessions) == len(b.schedule)
     opening = next(w.index for w in b.draft.blocks[0].weeks if w.index > 0)
@@ -468,34 +658,37 @@ def _write_week(b: _Brief, week: Week, phase: WrittenPhase) -> None:
         if full:
             monday = session.date - timedelta(days=session.date.weekday())
             session.date = monday + timedelta(days=_weekday(workout.day) or 0)
-        _write_session(b, session, workout, is_deload=week.is_deload, is_ramp=is_ramp,
+        _write_session(b, session, workout, share, is_deload=week.is_deload, is_ramp=is_ramp,
                        age_easy=age_easy)
     week.sessions.sort(key=lambda s: s.date)
 
 
-def _write_session(b: _Brief, session: Session, workout: WrittenWorkout, *, is_deload: bool,
-                   is_ramp: bool, age_easy: bool) -> None:
+def _write_session(b: _Brief, session: Session, workout: WrittenWorkout, share: float, *,
+                   is_deload: bool, is_ramp: bool, age_easy: bool) -> None:
     params = planner.params_for(b.goal, b.window)
     easy = is_deload or is_ramp or (age_easy and b.constraints.age_rule is not None)
     out: list[Prescription] = []
     for e in workout.exercises:
         ex = _named(b, e.exercise)
         assert ex is not None  # _shape_problems
-        if e.minutes:
-            presc = planner.cardio_prescription(ex, e.minutes, b.goal, params=params,
+        d = _dose_in(e, share)
+        if d.minutes:
+            presc = planner.cardio_prescription(ex, d.minutes, b.goal, params=params,
                                                 intervals=e.intervals and not easy)
         elif ex.id in mobility.stretch_ids():
             presc = mobility.finish_prescription(ex)
-            presc.sets, presc.work_seconds = e.sets, e.seconds
+            presc.sets, presc.work_seconds = d.sets, d.seconds
         else:
-            dose = replace(params, sets=e.sets, rep_low=e.rep_low or 1,
+            dose = replace(params, sets=d.sets, rep_low=d.rep_low or 1,
                            rir=params.rir if e.reps_in_reserve is None else e.reps_in_reserve)
             presc = planner._prescribe(ex, dose, is_deload=is_deload, power=False)
             if is_deload:
-                presc.sets = min(presc.sets, e.sets)
-            presc.rep_low, presc.rep_high = e.rep_low, e.rep_high or e.rep_low
-            presc.work_seconds = e.seconds
-            if e.seconds:
+                presc.sets = min(presc.sets, d.sets)
+            presc.rep_low, presc.rep_high = d.rep_low, d.rep_high or d.rep_low
+            presc.work_seconds = d.seconds
+            if e.lower_seconds and d.rep_low:
+                presc.tempo = f"{e.lower_seconds}-0-1"
+            if d.seconds:
                 presc.intensity_type, presc.intensity_value = IntensityType.bodyweight, None
             presc.why = planner.dose_why(presc, params.band,
                                          isolation=ex.mechanic == "isolation")

@@ -15,6 +15,10 @@ import pytest
 from app.coach import planner, programme_writer, safety
 from app.coach.plan_brief import SEATED_NOTE, from_notes
 from app.coach.programme_writer import (
+    Change,
+    Dose,
+    Need,
+    Review,
     WriterGaveUp,
     WrittenExercise,
     WrittenPhase,
@@ -72,6 +76,9 @@ def _brief(user, inputs=None, **kw):
     return programme_writer._brief(CATALOG, user, _draft(user, inputs, **kw), inputs, [])
 
 
+NEED = Need(name="all", because="x", days_a_week=1)
+
+
 def _as_answer(b) -> WrittenProgramme:
     """The draft's normal week, as the model would write it."""
     week = [w for w in b.draft.blocks[0].weeks if w.index > 0 and not w.is_deload][-1]
@@ -90,10 +97,10 @@ def _as_answer(b) -> WrittenProgramme:
             else:
                 dose |= {"rep_low": p.rep_low, "rep_high": p.rep_high,
                          "reps_in_reserve": p.intensity_value}
-            items.append(WrittenExercise(exercise=ex.name, group=p.superset_group, why="x",
+            items.append(WrittenExercise(exercise=ex.name, serves=["all"], group=p.superset_group, why="x",
                                          **dose))
         workouts.append(WrittenWorkout(day=f"{s.date:%A}", exercises=items))
-    return WrittenProgramme(needs="", idea="x", phases=[
+    return WrittenProgramme(needs=[NEED], idea="x", phases=[
         WrittenPhase(from_week=1, purpose="x", workouts=workouts)])
 
 
@@ -112,7 +119,8 @@ def test_a_sound_programme_is_never_refused(who):
 
 def _e(name, sets=3, low=8, high=12, **kw):
     dose = {} if kw.keys() & {"seconds", "minutes"} else {"rep_low": low, "rep_high": high}
-    return WrittenExercise(exercise=name, sets=sets, why="For you", **dose, **kw)
+    return WrittenExercise(**{"exercise": name, "sets": sets, "why": "For you",
+                              "serves": ["all"], **dose, **kw})
 
 
 def _programme(*days, later=None) -> WrittenProgramme:
@@ -121,7 +129,7 @@ def _programme(*days, later=None) -> WrittenProgramme:
     if later:
         phases.append(WrittenPhase(from_week=later[0], purpose="Next", workouts=[
             WrittenWorkout(day=d, exercises=x) for d, x in later[1]]))
-    return WrittenProgramme(needs="", idea="Built around you", phases=phases)
+    return WrittenProgramme(needs=[NEED], idea="Built around you", phases=phases)
 
 
 def _glutes(day="Friday"):
@@ -189,9 +197,9 @@ def test_a_refused_answer_is_fixed_and_never_replaces_the_draft_unfixed():
     draft = _draft(user)
     kept = draft.model_dump()
     bad, good = _programme(*_glutes()[:2]), _programme(*_glutes())
-    gw = Scripted(bad, None, good)
+    gw = Scripted(bad, None, good, Review())
     out = programme_writer.write(gw, CATALOG, user, draft)
-    assert out.tries == 3 and out.cost_usd == pytest.approx(0.03)
+    assert out.tries == 3 and out.cost_usd == pytest.approx(0.04)
     assert "it needs 3" in gw.asked[1]["messages"][-1]["content"]
     with pytest.raises(WriterGaveUp):
         programme_writer.write(Scripted(bad, bad, bad), CATALOG, user, draft)
@@ -220,3 +228,64 @@ def test_the_prompt_opens_the_same_for_everyone_and_shows_the_best_known_exercis
     for b in briefs:
         for line in programme_writer._choices_text(b).splitlines():
             assert len(line.split("; ")) <= programme_writer.SHOWN_PER_MUSCLE
+
+
+def test_the_programme_reaches_the_targets_it_set():
+    user = PEOPLE["glutes"]
+    out = _programme(*_glutes())
+    out.needs = [NEED, Need(name="hips", because="x", sets_a_week=16, days_a_week=2)]
+    for w in out.phases[0].workouts:
+        for e in w.exercises:
+            if e.exercise == "Barbell Hip Thrust":
+                e.serves = ["hips"]
+    b = _brief(user)
+    _, problems = programme_writer.build(b, out)
+    assert any('"hips" gets 10 of 16 sets' in p for p in problems), problems
+    out.needs[1].sets_a_week = 10
+    assert programme_writer.build(b, out)[1] == []
+    out.phases[0].workouts[0].exercises[0].serves = ["power"]
+    assert any("not one of the needs" in p for p in programme_writer.build(b, out)[1])
+
+
+def test_an_exercise_builds_up_over_the_weeks_and_can_be_lowered_slowly():
+    days = _glutes()
+    days[0][1][1] = _e("Goblet Squat", 2, 12, 15, lower_seconds=4,
+                       by_the_end=Dose(sets=3, rep_low=20, rep_high=25))
+    days[2][1][2] = _e("Plank", seconds=30, by_the_end=Dose(sets=3, seconds=60))
+    plan, problems = programme_writer.build(_brief(PEOPLE["glutes"]), _programme(*days))
+    assert problems == []
+    weeks = plan.blocks[0].weeks
+    squats = [w.sessions[0].prescriptions[1] for w in weeks if not w.is_deload]
+    assert (squats[0].sets, squats[0].rep_low, squats[0].rep_high) == (2, 12, 15)
+    assert (squats[-1].sets, squats[-1].rep_low, squats[-1].rep_high) == (3, 20, 25)
+    lows = [p.rep_low for p in squats]
+    assert lows == sorted(lows) and len(set(lows)) > 2
+    assert {p.tempo for p in squats} == {"4-0-1"}
+    planks = [w.sessions[2].prescriptions[2].work_seconds for w in weeks if not w.is_deload]
+    assert planks[0] == 30 and planks[-1] == 60
+    days[2][1][2].by_the_end = Dose(sets=3, rep_low=10)
+    _, problems = programme_writer.build(_brief(PEOPLE["glutes"]), _programme(*days))
+    assert any("the same way" in p for p in problems)
+
+
+def test_a_second_coach_reads_it_and_a_better_one_replaces_it():
+    user, good = PEOPLE["glutes"], _programme(*_glutes())
+    swapped = _glutes()
+    swapped[1][1][2] = _e("Seated Dumbbell Shoulder Press")
+    big = Review(changes=[Change(change="Press overhead instead", big=True)])
+
+    def names(out):
+        return {p.display_name for s in out.plan.all_sessions() for p in s.prescriptions}
+
+    gw = Scripted(good, big, _programme(*swapped))
+    out = programme_writer.write(gw, CATALOG, user, _draft(user), words="Glutes please")
+    assert "Seated Dumbbell Shoulder Press" in names(out) and out.review == big.changes
+    read = gw.asked[1]["messages"][0]["content"]
+    assert "Glutes please" in read and "Barbell Hip Thrust 5 x 8-12" in read
+    assert "Press overhead instead" in gw.asked[2]["messages"][-1]["content"]
+    # Small remarks change nothing, and a rewrite that never passes leaves the good one.
+    small = Review(changes=[Change(change="Maybe a plank", big=False)])
+    assert programme_writer.write(Scripted(good, small), CATALOG, user, _draft(user)).tries == 1
+    bad = _programme(*_glutes()[:2])
+    kept = programme_writer.write(Scripted(good, big, bad, bad, bad), CATALOG, user, _draft(user))
+    assert "Dumbbell Bench Press" in names(kept)

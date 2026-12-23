@@ -166,8 +166,9 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
         i18n.N_("Send a photo"),
         route="/coach",
         switch="photo_log",
-        applies=lambda repo, user_id: _screens_since("2.8.0", repo, user_id),
-        note=i18n.N_("Reaches members once every app they use has the screens of version 2.8.0."),
+        # 2.9.0: the first iPhone app allowed to open the camera.
+        applies=lambda repo, user_id: _screens_since("2.9.0", repo, user_id),
+        note=i18n.N_("Release it once version 2.9.0 is on the App Store: an older iPhone app closes when they take a photo. The card reaches members once every app they use has the screens of 2.9.0."),
     ),
     Announcement(
         "morning_nudge",

@@ -10,6 +10,8 @@
     <string>Your coach moves workouts around what's in your calendar, like a trip or a busy evening. Only busy times leave your phone, never event names or details.</string>
     <key>NSCalendarsUsageDescription</key>
     <string>Your coach moves workouts around what's in your calendar, like a trip or a busy evening. Only busy times leave your phone, never event names or details.</string>
+    <key>NSCameraUsageDescription</key>
+    <string>Take a photo of your gym notes or a machine's screen, and your coach logs the workout.</string>
     <key>NSHealthUpdateUsageDescription</key>
     <string>If you turn it on, Alpeak saves the workouts you do in the app to Apple Health, so they count there too. It never changes anything else.</string>
     <key>NSHealthShareUsageDescription</key>

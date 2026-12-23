@@ -4390,8 +4390,8 @@ msgid "Reaches members whose sleep and recovery come in from a health app or a w
 msgstr "Concerne les membres dont le sommeil et la récupération arrivent d’une application santé ou d’une montre."
 
 #: app/news.py
-msgid "Reaches members once every app they use has the screens of version 2.8.0."
-msgstr "Concerne les membres dont toutes les applications affichent les écrans de la version 2.8.0."
+msgid "Release it once version 2.9.0 is on the App Store: an older iPhone app closes when they take a photo. The card reaches members once every app they use has the screens of 2.9.0."
+msgstr "À ouvrir quand la version 2.9.0 est sur l’App Store : une application iPhone plus ancienne se ferme quand on prend une photo. La carte arrive quand toutes les applications du membre affichent les écrans de la 2.9.0."
 
 #: app/news.py
 msgid "Reaches members who get notifications from their coach."
@@ -4404,6 +4404,10 @@ msgstr "Concerne les abonnés dont l’application sur téléphone est en versio
 #: app/news.py
 msgid "Reaches members whose phone app is version 2.8.0 or newer. The others get the card when they update, for a month."
 msgstr "Concerne les membres dont l’application sur téléphone est en version 2.8.0 ou plus. Les autres voient la carte quand ils font la mise à jour, pendant un mois."
+
+#: app/news.py
+msgid "Reaches members once every app they use has the screens of version 2.8.0."
+msgstr "Concerne les membres dont toutes les applications affichent les écrans de la version 2.8.0."
 
 #: app/push.py
 msgid "Your new week is ready."

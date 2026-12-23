@@ -278,8 +278,8 @@ def test_new_screens_are_announced_where_the_screens_are_new(client, news_id):
     """A phone too old for the live update still shows the old screens: the card waits,
     also for someone whose website is already new."""
     repo = get_container().repo
-    for uid, platform, bundle in (("web", "web", "2.8.0"), ("phone", "ios", "2.9.0"),
-                                  ("old_phone", "android", "2.6.1"), ("both", "web", "2.8.0"),
+    for uid, platform, bundle in (("web", "web", "2.9.0"), ("phone", "ios", "2.10.0"),
+                                  ("old_phone", "android", "2.6.1"), ("both", "web", "2.9.0"),
                                   ("both", "ios", "2.6.1")):
         repo.save_app_client(AppClient(user_id=uid, platform=platform, bundle_version=bundle))
     assert _reached(news_id, "web", "phone", "old_phone", "both", "unseen") == {"web", "phone"}

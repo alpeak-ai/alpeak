@@ -4390,8 +4390,8 @@ msgid "Reaches members whose sleep and recovery come in from a health app or a w
 msgstr "Erreicht Mitglieder, deren Schlaf und Erholung aus einer Gesundheits-App oder von einer Uhr kommen."
 
 #: app/news.py
-msgid "Reaches members once every app they use has the screens of version 2.8.0."
-msgstr "Erreicht Mitglieder, sobald alle ihre Apps die Bildschirme von Version 2.8.0 haben."
+msgid "Release it once version 2.9.0 is on the App Store: an older iPhone app closes when they take a photo. The card reaches members once every app they use has the screens of 2.9.0."
+msgstr "Erst freigeben, wenn Version 2.9.0 im App Store ist: Eine ältere iPhone-App schließt sich beim Fotografieren. Die Karte erscheint, sobald alle Apps eines Mitglieds die Bildschirme von 2.9.0 haben."
 
 #: app/news.py
 msgid "Reaches members who get notifications from their coach."
@@ -4404,6 +4404,10 @@ msgstr "Erreicht Mitglieder mit Mitgliedschaft, deren App auf dem Handy Version 
 #: app/news.py
 msgid "Reaches members whose phone app is version 2.8.0 or newer. The others get the card when they update, for a month."
 msgstr "Erreicht Mitglieder, deren App auf dem Handy Version 2.8.0 oder neuer ist. Die anderen sehen die Karte nach dem Update, einen Monat lang."
+
+#: app/news.py
+msgid "Reaches members once every app they use has the screens of version 2.8.0."
+msgstr "Erreicht Mitglieder, sobald alle ihre Apps die Bildschirme von Version 2.8.0 haben."
 
 #: app/push.py
 msgid "Your new week is ready."

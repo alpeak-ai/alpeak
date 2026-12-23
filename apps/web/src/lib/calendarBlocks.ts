@@ -31,6 +31,8 @@ export interface EventReading {
   kind: BlockKind | null
   sport?: string
   effort?: Effort | null
+  /** For travel: the town the event's name says. Stays on the phone. */
+  place?: string
   mine?: boolean
 }
 
@@ -86,6 +88,15 @@ function local(ms: number): string {
   const d = new Date(ms)
   const p = (n: number) => String(n).padStart(2, '0')
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`
+}
+
+/** The town they travel to on `day` ("2026-12-19"), as the first trip on that day says it. */
+export function placeOn(events: PhoneEvent[], readings: Readings, day: string): string {
+  for (const e of events) {
+    const read = readings[readingKey(e)]
+    if (read?.kind === 'travel' && read.place && local(e.startDate).slice(0, 10) <= day && local(e.endDate - 1).slice(0, 10) >= day) return read.place
+  }
+  return ''
 }
 
 /** The blocks to send. */

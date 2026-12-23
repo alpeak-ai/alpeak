@@ -50,12 +50,12 @@ def equipment_for(kit: str | list[str] | None) -> list[str]:
 
 
 #: What the athlete can tap when they didn't say what they'll have (kit, label).
-KIT_CHOICES = ("nothing", "dumbbells", "bands", "hotel_gym")
+KIT_CHOICES = ("full_gym", "hotel_gym", "dumbbells", "bands", "nothing")
 
 
 def kit_label(kit: str) -> str:
     """A kit choice as a quick reply, in the reader's language."""
-    return {"nothing": i18n._("No equipment"), "dumbbells": i18n._("Dumbbells"),
+    return {"full_gym": i18n._("A gym"), "nothing": i18n._("No equipment"), "dumbbells": i18n._("Dumbbells"),
             "bands": i18n._("Resistance bands"), "hotel_gym": i18n._("Hotel gym")}.get(kit, kit)
 
 

@@ -10,11 +10,13 @@ write them (keyless install, allowance used up), nothing is saved and the answer
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
 
-from app import clock, i18n
+from app import clock, features, gyms, i18n
 from app.auth import get_user_id, plan_not_on_hold
 from app.coach import away, event_service, events, week_jobs, week_writer
 from app.coach.schemas import PlannedEventIn, PlannedEventOut
+from app.coach.turn_limits import TurnRefusedError
 from app.container import get_container
 from app.data.repository import PlanVersionConflict
 from app.entitlements import Entitlement as E
@@ -105,3 +107,27 @@ def delete_event(plan_id: str, event_id: str, series: bool = False,
         said=week_writer.note_for(event, removed=True, weekly=weekly),
         through=reach if weekly else event.end_date or event.date))
     return plan
+
+
+class GymsIn(BaseModel):
+    place: str = Field(min_length=2, max_length=80)
+
+
+class GymsOut(BaseModel):
+    gyms: list[gyms.Gym]
+
+
+@router.post("/me/gyms", dependencies=[member(E.adapting)], response_model=GymsOut)
+def gyms_there(req: GymsIn, user_id: str = Depends(get_user_id)) -> GymsOut:
+    """Gyms in the town they travel to (app/gyms.py). In the body, not the address: where
+    someone goes stays out of the request logs."""
+    c = get_container()
+    if not features.is_on(gyms.FEATURE, user_id, c.repo):
+        raise HTTPException(404, "not available")
+    if not c.settings.google_places_api_key:
+        return GymsOut(gyms=[])
+    try:
+        c.gym_searches.spend(user_id, 1, clock.today().isoformat())
+    except TurnRefusedError as exc:
+        raise HTTPException(exc.status_code, exc.detail(), headers=exc.headers()) from exc
+    return GymsOut(gyms=gyms.search(c.settings.google_places_api_key, req.place, i18n.current()))

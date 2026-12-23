@@ -12,7 +12,7 @@
  *  out calendars the person doesn't want counted (shared or family ones), on this phone. */
 import { Calendar } from '@capacitor/calendar'
 import { dropCalendarBlocks, myFeatures, readCalendarEvents, sendCalendarBlocks, type CalendarReacted } from './api'
-import { DAYS_AHEAD, readingKey, toBlocks, unread, upcoming, type EventReading, type PhoneEvent, type Readings } from './lib/calendarBlocks'
+import { DAYS_AHEAD, placeOn, readingKey, toBlocks, unread, upcoming, type EventReading, type PhoneEvent, type Readings } from './lib/calendarBlocks'
 import { isNative } from './native'
 
 export const FEATURE = 'calendar_feed'
@@ -140,6 +140,12 @@ async function readNew(events: PhoneEvent[]): Promise<Readings> {
   } catch { /* not read this time: they count by their hours */ }
   write(READINGS_KEY, JSON.stringify(readings))
   return readings
+}
+
+/** The town their calendar says they travel to on `day`, or '' when it doesn't. */
+export async function tripPlace(day: string): Promise<string> {
+  if (!isNative || !calendarOn() || (await calendarPermission()) !== 'granted') return ''
+  try { return placeOn(await calendarEvents(), calendarReadings(), day) } catch { return '' }
 }
 
 export interface PhoneCalendar { id: string; name: string; account?: string }

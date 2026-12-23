@@ -231,6 +231,15 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
         applies=lambda repo, user_id: _walks_on_their_plan(repo, user_id),
         note=i18n.N_("Reaches members whose goal comes with walking, like health, fitness or losing weight. Programmes already running get their walks from the next week."),
     ),
+    Announcement(
+        "travel_gyms",
+        i18n.N_("Going away? Find a gym there"),
+        i18n.N_("Add your trip on your Plan page and pick “A gym”: you'll see gyms in that town, and your workouts stay full gym workouts."),
+        i18n.N_("Open my plan"),
+        route="/plan",
+        switch="travel_gyms",
+        note=i18n.N_("Send it once the server has its Google Maps key: without one there is no list, only a link to Google Maps."),
+    ),
 )
 
 

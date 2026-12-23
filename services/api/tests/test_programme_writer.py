@@ -179,16 +179,14 @@ def test_a_day_they_keep_for_something_else_is_free():
 
 
 @pytest.mark.parametrize(("who", "change", "says"), [
-    ("glutes", lambda d: d.pop(), "2 workouts, it needs 3"),
+    ("glutes", lambda d: d.append(("Sunday", [_e("Plank", seconds=30)])),
+     "4 workouts, it takes 1 to 3"),
     ("glutes", lambda d: d[0][1].append(_e("Moon Press")), "Moon Press is not in the list"),
     ("glutes", lambda d: d[0][1].append(_e("Goblet Squat")), "there twice"),
     ("glutes", lambda d: d[0][1].append(_e("Plank")), "is held: give seconds"),
     ("glutes", lambda d: d[0][1].extend([_e("Leg Press", 9), _e("Leg Extensions", 9)]), "minutes, over their"),
-    ("glutes", lambda d: d.__setitem__(2, ("Tuesday", d[2][1])), "back-to-back days"),
-    ("glutes", lambda d: d[1][1].pop(2), "chest and shoulders gets 2 sets on 1 days"),
     ("no_equipment", lambda d: None, "Barbell Hip Thrust is not in the list"),
-], ids=["days", "unknown", "twice", "held", "too_long", "recovery", "dropped_group",
-        "equipment"])
+], ids=["days", "unknown", "twice", "held", "too_long", "equipment"])
 def test_what_is_wrong_goes_back_in_words(who, change, says):
     days = _glutes()
     change(days)
@@ -209,11 +207,11 @@ def test_a_refused_answer_is_fixed_and_never_replaces_the_draft_unfixed():
     user = PEOPLE["glutes"]
     draft = _draft(user)
     kept = draft.model_dump()
-    bad, good = _programme(*_glutes()[:2]), _programme(*_glutes())
+    bad, good = _programme(*_glutes(), _glutes()[0]), _programme(*_glutes())
     gw = Scripted(bad, None, good)
     out = programme_writer.write(gw, CATALOG, user, draft)
     assert out.tries == 3 and out.cost_usd == pytest.approx(0.03)
-    assert "it needs 3" in gw.asked[1]["messages"][-1]["content"]
+    assert "it takes 1 to 3" in gw.asked[1]["messages"][-1]["content"]
     with pytest.raises(WriterGaveUp):
         programme_writer.write(Scripted(bad, bad, bad), CATALOG, user, draft)
     assert draft.model_dump() == kept
@@ -243,13 +241,19 @@ def test_the_prompt_opens_the_same_for_everyone_and_shows_the_best_known_exercis
             assert len(line.split("; ")) <= programme_writer.SHOWN_PER_MUSCLE
 
 
-def test_balance_work_stays_in_every_workout_from_60_that_the_draft_has_it_in():
-    b = _brief(PEOPLE["older"])
-    out = _as_answer(b)
-    for w in out.phases[0].workouts[1:]:
-        w.exercises = [e for e in w.exercises if e.exercise != "Single-Leg Balance"]
-    _, problems = programme_writer.build(b, out)
-    assert any("balance gets 2 sets on 1 days" in p for p in problems), problems
+def test_what_is_a_coachs_call_is_advice_and_never_refused():
+    """Fewer workouts, two days in a row, a muscle group left out: no finding forbids it, so
+    it is the model's to decide for this person."""
+    b = _brief(PEOPLE["glutes"])
+    days = _glutes()
+    days[1][1].pop(2)
+    plan, problems = programme_writer.build(b, _programme(days[0], ("Tuesday", days[1][1])))
+    assert problems == [] and plan is not None
+    weeks = [w for w in plan.blocks[0].weeks if w.index > 0]
+    assert all([f"{s.date:%a}" for s in w.sessions] == ["Mon", "Tue"] for w in weeks)
+    assert "yours to weigh" in programme_writer._frame(b)
+    assert "Balance work" in programme_writer._frame(_brief(PEOPLE["older"]))
+    assert "Balance work" not in programme_writer._frame(b)
 
 
 def test_the_model_knows_the_walks_the_app_already_asks_for():
@@ -304,16 +308,34 @@ def test_a_target_their_time_cannot_hold_becomes_what_it_reaches():
     assert _sets(fixed, "all") >= fixed.needs[0].sets_a_week > _sets(out, "all")
 
 
-def test_a_missing_muscle_group_and_a_paired_deadlift_are_put_right():
+def test_a_circuit_too_long_loses_a_round():
+    """One set out of a round saves no time: the whole round goes."""
+    names = ["Goblet Squat", "Dumbbell Bench Press", "Seated Cable Row", "Lat Pulldown"]
+    days = [(d, [_e(n, 4, group="A") for n in names]) for d in ("Monday", "Wednesday", "Friday")]
+    _, plan = _settled(PEOPLE["glutes"].model_copy(update={"session_minutes": 20}),
+                       _programme(*days))
+    assert {len(s.prescriptions) for s in plan.blocks[0].weeks[-1].sessions} == {4}
+
+
+def test_a_run_in_many_short_efforts_is_not_too_many_sets():
+    presc = _draft(PEOPLE["glutes"]).blocks[0].weeks[1].sessions[0].prescriptions[0]
+    run = next(e for e in CATALOG.all() if e.name == "Treadmill Run")
+    b = _brief(PEOPLE["glutes"])
+    for ex, refused in ((run, False), (CATALOG.get(presc.exercise_id), True)):
+        plan = b.draft.model_copy(deep=True)
+        plan.blocks[0].weeks[1].sessions[0].prescriptions[0] = presc.model_copy(
+            update={"exercise_id": ex.id, "sets": 12})
+        kinds = {i.kind for i in programme_writer._unsafe(b, plan)}
+        assert ("session_sets" in kinds) is refused
+
+
+def test_a_paired_deadlift_is_done_on_its_own():
     days = _glutes()
-    days[1][1].pop(2)
     days[1][1][0] = _e("Barbell Deadlift", low=5, high=5, group="A")
     days[1][1][1].group = "A"
-    fixed, plan = _settled(PEOPLE["glutes"], _programme(*days))
+    _, plan = _settled(PEOPLE["glutes"], _programme(*days))
     wednesday = plan.blocks[0].weeks[0].sessions[1].prescriptions
     assert wednesday[0].superset_group is None and wednesday[1].superset_group is None
-    assert any(e.why == programme_writer.KEPT_WHY for w in fixed.phases[0].workouts
-               for e in w.exercises)
 
 
 @pytest.mark.parametrize("who", PEOPLE)
@@ -472,7 +494,7 @@ def test_the_weeks_ahead_follow_what_the_first_ones_showed():
     # The workout they do stays, in half the app's minutes, without what hurts.
     assert b.schedule == [ahead.sessions[1].date.weekday()]
     assert b.window is not None and 0.45 <= b.window / user.session_minutes <= 0.6
-    assert "1 workouts in every week" in programme_writer._frame(b)
+    assert "Up to 1 workouts a week" in programme_writer._frame(b)
     assert hurts.lower() not in b.names
     out = _as_answer(b)
     out.phases[0].from_week = 3

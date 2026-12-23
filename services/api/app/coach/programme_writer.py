@@ -30,7 +30,7 @@ import difflib
 import json
 import logging
 from collections import defaultdict
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field, replace
 from datetime import date as date_
 from datetime import timedelta
@@ -81,25 +81,15 @@ NEED_REACHED = 0.85
 #: How much of the added sets a week gives back at a time when they don't fit.
 BUILD_UP_STEP = 0.25
 MAX_WORDS_CHARS = 4000
-#: The major muscle groups and what each keeps in any programme, whatever its goal: sets a week
-#: (claim volume_hypertrophy_dose_response) and days (health_minimum_twice_weekly).
-MAJOR_GROUPS = {
-    "chest and shoulders": {"chest", "shoulders"},
-    "back": {"lats", "middle back"},
-    "front of the legs": {"quadriceps"},
-    "back of the legs": {"hamstrings", "glutes"},
-    "trunk": {"abdominals"},
-}
-KEPT_SETS, KEPT_DAYS = 4, 2
 #: Below this many reps a barbell squat or hinge is heavy: never in a group (claims
 #: load_strength_heavy, time_efficient_supersets).
 HEAVY_REPS = 8
 #: The code's own sums (`settled`): how many changes at most, how many cuts to make room for
-#: one addition, the most sets it gives an exercise, and what it says of one it adds.
+#: one addition, and the most sets it gives an exercise.
 MAX_EDITS, MAX_SWAPS, MOST_SETS = 40, 4, 5
-KEPT_WHY = "Keeps the rest of your body trained."
-#: Balance work, for those whose draft has it (claim older_adults_progressive).
-BALANCE, BALANCE_DAYS = "balance", 3
+#: What the plan checks (safety.validate_plan) find that is a coach's call, not a danger: no
+#: finding forbids it, so the model reads the advice and decides for this person.
+COACHS_CALL = {"recovery", "jump"}
 #: Exercises shown per muscle, the best known first; any other they can do is still accepted.
 SHOWN_PER_MUSCLE = 30
 
@@ -291,19 +281,6 @@ def _with_learned(b: _Brief, learned: Learned) -> None:
         pace = min(2.0, max(0.8, learned.minutes_taken / planned))
         b.window = round(b.window / pace)
         b.constraints = replace(b.constraints, window=b.window)
-        for s in (s for w in _ahead(b, b.draft) for s in w.sessions):
-            _shorten(s, b.window)
-
-
-def _shorten(session: Session, window: int) -> None:
-    """The draft's workout within the time there really is, a set at a time from where most
-    are: it stays what this person can be given (`_dropped_groups`)."""
-    while session.estimated_minutes > window and len(session.prescriptions) > 1:
-        most = max(reversed(session.prescriptions), key=lambda p: p.sets)
-        if most.sets > 1:
-            most.sets -= 1
-        else:
-            session.prescriptions.pop()
 
 
 class BigDay(BaseModel):
@@ -559,6 +536,8 @@ def _frame(b: _Brief) -> str:
     light = [str(w.index) for w in weeks if w.is_deload]
     easy = planner.easy_weeks(b.constraints)
     days = ", ".join(planner.WEEKDAYS[d].capitalize() for d in b.allowed)
+    balance = any((ex := b.catalog.get(p.exercise_id)) and safety.is_balance(ex)
+                  for s in b.draft.all_sessions() for p in s.prescriptions)
     return (
         "What the app does by itself: warm-ups, starting weights, raising the weights within a "
         "rep range as they get stronger, rests, an extra rep in reserve"
@@ -568,19 +547,23 @@ def _frame(b: _Brief) -> str:
         f"- {len(weeks)} weeks" + (f"; {b.first - 1} done, you write from week {b.first}"
                                    if b.first > 1 else "") + (f"; week {', '.join(light)} is the lighter one" if light
                                    else "") + ".\n"
-        f"- {len(b.schedule)} workouts in every week, on different days out of: {days}.\n"
+        f"- Up to {len(b.schedule)} workouts a week, on different days out of: {days}. That is "
+        "what they asked for: give fewer only when it serves them better.\n"
         + walks_line(b.draft)
         + (f"- Each workout lasts at most {b.window} minutes, warm-up and rests included"
            + (", as the app counts them: at their own pace that fills the time they have"
               if b.learned and b.learned.minutes_taken else "") + ".\n"
            if b.window else "")
-        + "- A muscle is not trained on two days in a row, Sunday to Monday included. At most "
-        f"{safety.MAX_WEEKLY_SETS_PER_MUSCLE} hard sets a week per muscle, and at most "
-        f"{safety.MAX_WEEKLY_SET_INCREASE_PER_MUSCLE} more than the week before.\n"
-        f"- Every major muscle group ({', '.join(MAJOR_GROUPS)}) keeps at least {KEPT_SETS} sets "
-        f"on {KEPT_DAYS} days in every phase, as far as the draft gives it that. A group the goal "
-        "doesn't need stays near that: little work keeps it, and the time and recovery go to "
-        "the goal.\n")
+        + f"- At most {safety.MAX_WEEKLY_SETS_PER_MUSCLE} hard sets a week per muscle.\n\n"
+        "Usually right, and yours to weigh for this person:\n"
+        "- Every major muscle group gets some work, about 4 sets on 2 days a week. One the "
+        "goal doesn't need stays near that, or below it when their time is short or they won't "
+        "do it: a programme they keep doing beats a complete one.\n"
+        "- A muscle worked hard rests a day before it is worked hard again.\n"
+        f"- A muscle's weekly sets grow by about {safety.MAX_WEEKLY_SET_INCREASE_PER_MUSCLE} at "
+        "most from one week to the next.\n"
+        + ("- Balance work belongs in every workout at their age.\n" if balance else "")
+        + "\n")
 
 
 def _system(b: _Brief) -> str:
@@ -656,13 +639,18 @@ def build(b: _Brief, out: WrittenProgramme) -> tuple[Plan | None, list[str]]:
                     f"{s.date:%A} in week {max(week.index, 1)} takes {s.estimated_minutes} "
                     f"minutes, over their {b.window}: " + _where_time_goes(s)))
             problems += rest.rest_issues(s)
-    problems += [f"from week {start}, {g} gets {has[0]} sets on {has[1]} days a week: everyone "
-                 f"keeps at least {keep[0]} on {keep[1]}"
-                 for start, g, has, keep in _dropped_groups(b, out)]
-    for issue in safety.validate_plan(plan, b.catalog):
+    for issue in _unsafe(b, plan):
         said.setdefault((issue.kind, issue.muscle, issue.exercise), str(issue))
     problems += said.values()
     return plan, list(dict.fromkeys(problems))[:12]
+
+
+def _unsafe(b: _Brief, plan: Plan) -> list[safety.Issue]:
+    """What the plan checks refuse, less the coach's calls. The most sets of one exercise is
+    about lifting: a run in twelve short efforts is fine."""
+    return [i for i in safety.validate_plan(plan, b.catalog) if i.kind not in COACHS_CALL
+            and not (i.kind == "session_sets" and (ex := b.catalog.get(i.exercise))
+                     and ex.category == "cardio")]
 
 
 def _ahead(b: _Brief, plan: Plan) -> list[Week]:
@@ -698,8 +686,6 @@ class _Off:
 
     unsafe: int
     minutes: int
-    #: Sets and days missing for the major muscle groups.
-    groups: int
     #: What each need misses of its amount (0 to 1), the most important first.
     needs: list[float]
     #: How far the last normal week is built up, by weekday.
@@ -707,13 +693,13 @@ class _Off:
 
     @property
     def any(self) -> bool:
-        return bool(self.unsafe or self.minutes or self.groups or any(self.needs))
+        return bool(self.unsafe or self.minutes or any(self.needs))
 
 
 def settled(b: _Brief, out: WrittenProgramme) -> WrittenProgramme:
     """The programme with its sums done. The model says what matters, in order, and with which
-    exercises; the time is shared out here: sets are added where a muscle group or a need is
-    short and taken where they matter least, one at a time, as long as it gets better."""
+    exercises; the time is shared out here: sets are added where a need is short and taken
+    where they matter least, one at a time, as long as it gets better."""
     out = _apart(b, out)
     if walks_line(b.draft):  # cardio no workout holds is what the walks are for
         served = _served(out)
@@ -759,15 +745,12 @@ def _off(b: _Brief, out: WrittenProgramme) -> _Off:
     volume = safety.weekly_volume(plan, b.catalog)
     excess = sum(max(0, n - safety.MAX_WEEKLY_SETS_PER_MUSCLE)
                  for muscles in volume.values() for n in muscles.values())
-    return _Off(len(safety.validate_plan(plan, b.catalog)) + round(excess),
-                sum(_too_long(b, out, plan).values()), *_short(b, out, amounts), amounts)
+    return _Off(len(_unsafe(b, plan)) + round(excess),
+                sum(_too_long(b, out, plan).values()), _short(out, amounts), amounts)
 
 
-def _short(b: _Brief, out: WrittenProgramme, amounts: dict[int, float]
-           ) -> tuple[int, list[float]]:
-    """What the major muscle groups miss, and each need (see `_Off`)."""
-    groups = sum(max(0, keep[0] - has[0]) + max(0, keep[1] - has[1])
-                 for _, _, has, keep in _dropped_groups(b, out))
+def _short(out: WrittenProgramme, amounts: dict[int, float]) -> list[float]:
+    """What each need misses (see `_Off`)."""
     missing = [0.0] * len(out.needs)
     for phase in out.phases:
         got = _got(out, phase, amounts)
@@ -776,7 +759,7 @@ def _short(b: _Brief, out: WrittenProgramme, amounts: dict[int, float]
             share = min((got[n.name][k] / v for k, v in asked.items() if v), default=1.0)
             if share < NEED_REACHED:
                 missing[i] = max(missing[i], round(1 - share, 3))
-    return groups, missing
+    return missing
 
 
 def _too_long(b: _Brief, out: WrittenProgramme, plan: Plan) -> dict[tuple[int, int], int]:
@@ -806,16 +789,16 @@ def _got(out: WrittenProgramme, phase: WrittenPhase, amounts: dict[int, float]
 
 def _better(b: _Brief, out: WrittenProgramme, off: _Off) -> tuple[WrittenProgramme, _Off] | None:
     """One change that brings it closer: work taken out where it is unsafe or too long, else
-    some added where a group or a need is short, in place of what matters least if it must."""
+    some added where a need is short, in place of what matters least if it must."""
     if off.unsafe or off.minutes:
         where = None if off.unsafe else set(_too_long(b, out, _compose(b, out)[0]))
         # The cut that costs the goal least first, not the one that saves most.
-        for less in sorted(_less(out, where), key=lambda o: _short(b, o, off.amounts)):
+        for less in sorted(_less(out, where), key=lambda o: _short(o, off.amounts)):
             new = _off(b, less)
             if (new.unsafe, new.minutes) < (off.unsafe, off.minutes):
                 return less, new
         return None
-    for more in _more(b, out, off):
+    for more in _more(out, off):
         swap: tuple[WrittenProgramme, _Off] | None = (more, _off(b, more))
         for _ in range(MAX_SWAPS):
             if swap is None or not (swap[1].unsafe or swap[1].minutes):
@@ -827,8 +810,9 @@ def _better(b: _Brief, out: WrittenProgramme, off: _Off) -> tuple[WrittenProgram
 
 
 def _less(out: WrittenProgramme, where: set[tuple[int, int]] | None) -> list[WrittenProgramme]:
-    """The programme with one set less somewhere, or without an exercise that is down to two,
-    never a workout's first. `where`: only in the workouts of this phase and weekday."""
+    """The programme with one set less somewhere, one round less of a group (a single set out
+    of a round saves no time), or without an exercise that is down to two sets, never a
+    workout's first. `where`: only in the workouts of this phase and weekday."""
     options = []
     for pi, phase in enumerate(out.phases):
         for wi, w in enumerate(phase.workouts):
@@ -838,40 +822,39 @@ def _less(out: WrittenProgramme, where: set[tuple[int, int]] | None) -> list[Wri
                 new = out.model_copy(deep=True)
                 there = new.phases[pi].workouts[wi]
                 e = there.exercises[ei]
-                end = e.by_the_end
-                if e.minutes or max(e.sets, end.sets if end else 0) <= 2:
+                if e.minutes or _most_sets(e) <= 2:
                     if ei == 0:
                         continue
                     del there.exercises[ei]
                     _no_lone_groups(there)
                 else:
-                    if end:
-                        end.sets -= 1
-                    if not end or e.sets > end.sets:
-                        e.sets -= 1
+                    _a_set_less(e)
                 options.append(new)
+            for group in sorted({e.group for e in w.exercises if e.group}):
+                new = out.model_copy(deep=True)
+                together = [e for e in new.phases[pi].workouts[wi].exercises if e.group == group]
+                rounds = max(_most_sets(e) for e in together)
+                if rounds > 2:
+                    for e in together:
+                        if _most_sets(e) == rounds:
+                            _a_set_less(e)
+                    options.append(new)
     return options
 
 
-def _more(b: _Brief, out: WrittenProgramme, off: _Off) -> Iterator[WrittenProgramme]:
-    """The programme with a little more where it is short: a major muscle group first (a set,
-    or an exercise of the draft on a day without it), then each need, in order."""
-    dropped = _dropped_groups(b, out)
-    for pi, phase in enumerate(out.phases):
-        for g in [g for start, g, _, _ in dropped if start == phase.from_week]:
-            yield from _a_set_more(out, pi, lambda e, g=g: (
-                (ex := _named(b, e.exercise)) is not None and g in _groups_of(ex)))
-            for wi, w in enumerate(phase.workouts):
-                names = {e.exercise for e in w.exercises}
-                if any((ex := _named(b, name)) and g in _groups_of(ex) for name in names):
-                    continue
-                for ex, p in _drafted_for(b, g, names):
-                    new = out.model_copy(deep=True)
-                    new.phases[pi].workouts[wi].exercises.append(WrittenExercise(
-                        exercise=ex.name, serves=[out.needs[-1].name], sets=2, rep_low=p.rep_low,
-                        rep_high=p.rep_high, seconds=p.work_seconds,
-                        reps_in_reserve=p.intensity_value if p.rep_low else None, why=KEPT_WHY))
-                    yield _apart(b, new)
+def _most_sets(e: WrittenExercise) -> int:
+    return max(e.sets, e.by_the_end.sets if e.by_the_end else 0)
+
+
+def _a_set_less(e: WrittenExercise) -> None:
+    if e.by_the_end:
+        e.by_the_end.sets -= 1
+    if not e.by_the_end or e.sets > e.by_the_end.sets:
+        e.sets -= 1
+
+
+def _more(out: WrittenProgramme, off: _Off) -> Iterator[WrittenProgramme]:
+    """The programme with a little more for a need that is short, the first need first."""
     for n, miss in zip(out.needs, off.needs, strict=True):
         for pi in range(len(out.phases)) if miss else ():
             yield from _a_set_more(out, pi, lambda e, name=n.name: name in e.serves)
@@ -894,16 +877,6 @@ def _a_set_more(out: WrittenProgramme, phase: int, fits: Callable[[WrittenExerci
             yield new
 
 
-def _drafted_for(b: _Brief, group: str, but: set[str]) -> list[tuple[Exercise, Prescription]]:
-    found: dict[str, tuple[Exercise, Prescription]] = {}
-    for s in _normal_weeks(b, b.draft)[-1].sessions:
-        for p in s.prescriptions:
-            ex = b.catalog.get(p.exercise_id)
-            if ex and group in _groups_of(ex) and ex.name not in but:
-                found.setdefault(ex.id, (ex, p))
-    return list(found.values())
-
-
 def _where_time_goes(session: Session) -> str:
     takes = _minutes(session)
     parts = [f"{p.display_name}{' (with its group)' if p.superset_group else ''} {takes[p.id]}"
@@ -912,50 +885,9 @@ def _where_time_goes(session: Session) -> str:
     return ", ".join([f"warm-up {max(warm_up, 0)}", *parts])
 
 
-def _groups_of(ex: Exercise) -> list[str]:
-    """The major muscle groups an exercise trains, or balance."""
-    if ex.category == "cardio":
-        return []
-    if safety.is_drill(ex):
-        return [BALANCE] if safety.is_balance(ex) else []
-    return [g for g, muscles in MAJOR_GROUPS.items() if muscles & set(ex.primary_muscles)]
-
-
-def _group_work(work: Iterable[tuple[object, Exercise | None, int]]) -> dict[str, tuple[int, int]]:
-    """What each major muscle group gets, and balance, from (day, exercise, sets): (sets, days)."""
-    sets: dict[str, int] = defaultdict(int)
-    days: dict[str, set] = defaultdict(set)
-    for day, ex, n in work:
-        for g in _groups_of(ex) if ex else []:
-            sets[g] += n
-            days[g].add(day)
-    return {g: (n, len(days[g])) for g, n in sets.items()}
-
-
 def _normal_weeks(b: _Brief, plan: Plan) -> list[Week]:
     weeks = [w for w in plan.blocks[0].weeks if w.index >= max(b.first, 1)]
     return [w for w in weeks if not w.is_deload] or weeks
-
-
-def _dropped_groups(b: _Brief, out: WrittenProgramme
-                    ) -> list[tuple[int, str, tuple[int, int], tuple[int, int]]]:
-    """The major muscle groups, and balance work, a phase leaves with less than anyone keeps:
-    (its first week, group, what it gets, what it keeps), in sets and days. The draft says what
-    this person can be given: an injury, their equipment or a short week that keeps a group out
-    of it doesn't count against the programme."""
-    drafted = _group_work((s.date, b.catalog.get(p.exercise_id), p.sets)
-                          for s in _normal_weeks(b, b.draft)[-1].sessions for p in s.prescriptions)
-    bad = []
-    for phase in out.phases:
-        got = _group_work((w.day, _named(b, e.exercise), e.sets)
-                          for w in phase.workouts for e in w.exercises)
-        for g, (sets, days) in drafted.items():
-            keep = (1, min(days, BALANCE_DAYS)) if g == BALANCE else (
-                min(sets, KEPT_SETS), min(days, KEPT_DAYS))
-            has = got.get(g, (0, 0))
-            if has[0] < keep[0] or has[1] < keep[1]:
-                bad.append((phase.from_week, g, has, keep))
-    return bad
 
 
 def _phase(out: WrittenProgramme, week: int) -> WrittenPhase:
@@ -989,8 +921,8 @@ def _shape_problems(b: _Brief, out: WrittenProgramme) -> list[str]:
     for phase in out.phases:
         where = f"phase from week {phase.from_week}"
         days = [_weekday(w.day) for w in phase.workouts]
-        if len(days) != len(b.schedule):
-            bad.append(f"{where}: {len(days)} workouts, it needs {len(b.schedule)}")
+        if not 1 <= len(days) <= len(b.schedule):
+            bad.append(f"{where}: {len(days)} workouts, it takes 1 to {len(b.schedule)}")
         if len(set(days)) != len(days) or any(d not in b.allowed for d in days):
             bad.append(f"{where}: put each workout on its own day, out of "
                        + ", ".join(planner.WEEKDAYS[d] for d in b.allowed))
@@ -1087,12 +1019,14 @@ def _write_week(b: _Brief, week: Week, out: WrittenProgramme,
         if ahead := [w for w in workouts if (_weekday(w.day) or 0) >= start]:
             workouts, full = ahead, True
             week.sessions = week.sessions[:len(ahead)]
+    elif full:  # they may get fewer workouts than the draft had
+        week.sessions = week.sessions[:len(workouts)]
     written: list[tuple[Session, WrittenWorkout]] = []
     for i, session in enumerate(week.sessions):
         slot = i
-        if week.index > 0 and session.date.weekday() in b.schedule:
+        if not full and week.index > 0 and session.date.weekday() in b.schedule:
             slot = b.schedule.index(session.date.weekday())
-        workout = workouts[slot]
+        workout = workouts[min(slot, len(workouts) - 1)]
         if full:
             monday = session.date - timedelta(days=session.date.weekday())
             session.date = monday + timedelta(days=_weekday(workout.day) or 0)

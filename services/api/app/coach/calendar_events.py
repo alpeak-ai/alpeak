@@ -3,10 +3,11 @@
 The phone sends an event's title, the name of the calendar it's in, whether it lasts all
 day and how long, and gets back what that means for training: they're busy, they're away,
 they do a sport (which one, how hard), or nothing to plan around; and the town, when the
-name of a trip says one, for the phone to fill in when they plan it. The phone keeps the
-answer and sends plain blocks from then on (app/coach/calendar_read.py), so each event is
-read once. Nothing sent here is stored or logged, and places, notes and guests never leave
-the phone.
+name of a trip says one, for the phone to fill in when they plan it, and whether
+the event is where they sleep: its address is then the one to look for gyms around. The
+phone keeps the answer and sends plain blocks from then on (app/coach/calendar_read.py), so
+each event is read once. Nothing sent here is stored or logged. Notes and guests never leave
+the phone, and an event's address only does to find gyms there (app/gyms.py).
 
 An event the model couldn't read (no model, allowance used up, an answer left out) comes
 back as null: the phone counts it by its hours alone and asks again next time.
@@ -46,6 +47,7 @@ class EventReading(BaseModel):
     sport: str = ""
     effort: SportEffort | None = None
     place: str = ""
+    stay: bool = False
 
 
 class _Read(BaseModel):
@@ -57,6 +59,8 @@ class _Read(BaseModel):
                                        "the title says or clearly implies it; else null")
     place: str = Field(default="", description="for travel: the town or city they are going to, "
                        "when the title says which (an airport's code counts); never guessed")
+    stay: bool = Field(default=False, description="for travel: true when the event is where they "
+                       "sleep (a hotel, a rental, someone's home), not the way there")
 
 
 class _ReadAll(BaseModel):
@@ -110,7 +114,8 @@ def read(gateway: LLMGateway, events: list[PhoneEvent]) -> list[EventReading | N
         if r.kind == "sport":
             out[r.n] = EventReading(kind="sport", sport=plain(r.sport), effort=r.effort)
         elif r.kind == "travel":
-            out[r.n] = EventReading(kind="travel", place=plain(r.place, words=5, length=50))
+            out[r.n] = EventReading(kind="travel", place=plain(r.place, words=5, length=50),
+                                       stay=r.stay)
         elif r.kind == "busy":
             out[r.n] = EventReading(kind="busy")
         elif r.kind == "nothing":

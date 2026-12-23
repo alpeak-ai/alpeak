@@ -46,9 +46,9 @@ def test_each_event_comes_back_read_and_nothing_is_kept(client, monkeypatch, cap
         r = client.post("/me/calendar/read", json={"events": EVENTS})
     assert r.status_code == 200, r.text
     assert r.json()["readings"] == [
-        {"kind": "sport", "sport": "run", "effort": "easy", "place": ""},
-        {"kind": "busy", "sport": "", "effort": None, "place": ""},
-        {"kind": None, "sport": "", "effort": None, "place": ""},
+        {"kind": "sport", "sport": "run", "effort": "easy", "place": "", "stay": False},
+        {"kind": "busy", "sport": "", "effort": None, "place": "", "stay": False},
+        {"kind": None, "sport": "", "effort": None, "place": "", "stay": False},
         None,  # left out by the model: asked again next time
     ]
     assert "Easy Run 8km" in m.asked[0] and "Runna" in m.asked[0]

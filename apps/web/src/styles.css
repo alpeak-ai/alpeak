@@ -1870,6 +1870,9 @@ h1, h2, h3 { text-wrap: balance; }
 /* Gyms on a trip: the list in the days-away sheet, and the link on Today. */
 .gyms { margin-top: 4px; }
 .gyms-from { white-space: nowrap; }
+.gym-row .pill { margin-left: 8px; }
+.gyms-why { margin: 12px 0 0; }
+.place-ideas .gyms-from { padding: 8px 0; }
 .gyms-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-weight: 550; }
 .gym-row { display: flex; align-items: center; gap: 12px; color: inherit; }
 .gyms-near .btn, .gyms a { text-decoration: none; }

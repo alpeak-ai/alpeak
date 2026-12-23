@@ -33,6 +33,8 @@ export interface EventReading {
   effort?: Effort | null
   /** For travel: the town the event's name says. Stays on the phone. */
   place?: string
+  /** For travel: the event is where they sleep (a hotel booking), not the way there. */
+  stay?: boolean
   mine?: boolean
 }
 
@@ -41,6 +43,7 @@ export type Readings = Record<string, EventReading>
 /** What the plugin gives (only what this needs). Dates in epoch milliseconds. */
 export interface PhoneEvent {
   title?: string
+  location?: string
   startDate: number
   endDate: number
   isAllDay?: boolean
@@ -78,7 +81,9 @@ export function unread(events: PhoneEvent[], readings: Readings): PhoneEvent[] {
   const seen = new Set(Object.keys(readings))
   return events.filter((e) => {
     const key = readingKey(e)
-    if (!e.title?.trim() || seen.has(key)) return false
+    // A trip read before `stay` was asked for is read once more.
+    const old = readings[key]?.kind === 'travel' && readings[key].stay === undefined && !readings[key].mine
+    if (!e.title?.trim() || (seen.has(key) && !old)) return false
     seen.add(key)
     return true
   })
@@ -97,6 +102,20 @@ export function placeOn(events: PhoneEvent[], readings: Readings, day: string): 
     if (read?.kind === 'travel' && read.place && local(e.startDate).slice(0, 10) <= day && local(e.endDate - 1).slice(0, 10) >= day) return read.place
   }
   return ''
+}
+
+/** The address where they stay between `from` and `until`, as their calendar has it: the
+ *  hotel booking's, else that of a trip lasting whole days. A flight's address is an airport,
+ *  so it doesn't count. */
+export function stayBetween(events: PhoneEvent[], readings: Readings, from: string, until: string): string {
+  const there = events.filter((e) => readings[readingKey(e)]?.kind === 'travel' && local(e.startDate).slice(0, 10) <= until && local(e.endDate - 1).slice(0, 10) >= from)
+  const stay = there.find((e) => readings[readingKey(e)].stay && address(e)) ?? there.find((e) => e.isAllDay && address(e))
+  return stay ? address(stay) : ''
+}
+
+function address(e: PhoneEvent): string {
+  const said = (e.location ?? '').replace(/\s+/g, ' ').trim()
+  return said.includes('://') ? '' : said.slice(0, 200)
 }
 
 /** The blocks to send. */

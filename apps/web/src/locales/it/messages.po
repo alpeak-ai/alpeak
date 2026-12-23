@@ -794,6 +794,14 @@ msgstr "abduttori"
 msgid "About {0} minutes of training."
 msgstr "Circa {0} minuti in tutto."
 
+#: src/components/TravelGyms.tsx
+msgid "about {km} km away"
+msgstr "a circa {km} km"
+
+#: src/components/TravelGyms.tsx
+msgid "about {m} m away"
+msgstr "a circa {m} m"
+
 #: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
 #: src/lib/watchLink.ts
@@ -862,10 +870,6 @@ msgstr "Aggiungi qualcosa"
 #: src/components/Coach.tsx
 msgid "Add something or ask a question"
 msgstr "Aggiungi qualcosa o fai una domanda"
-
-#: src/components/TravelGyms.tsx
-msgid "Add the town above to see gyms there."
-msgstr "Aggiungi la città qui sopra per vedere le palestre del posto."
 
 #: src/components/SessionSheets.tsx
 msgid "Add the weights you usually use"
@@ -1258,6 +1262,10 @@ msgstr "Prima di iniziare"
 msgid "Before week 1"
 msgstr "Prima della settimana 1"
 
+#: src/components/TravelGyms.tsx
+msgid "Before you go, check that it has what you need, sells day passes and is open if there's a public holiday."
+msgstr "Prima di andare, controlla che abbia quello che ti serve, che venda ingressi giornalieri e che sia aperta nei giorni festivi."
+
 #: src/components/ProfileCards.tsx
 msgid "Beginner"
 msgstr "Principiante"
@@ -1560,6 +1568,18 @@ msgstr "Si toglie da solo dopo 4 giorni, o appena mi dici che è passato."
 #: src/components/ui/Sheet.tsx
 msgid "Close"
 msgstr "Chiudi"
+
+#: src/components/TravelGyms.tsx
+msgid "closed at your usual times"
+msgstr "chiusa ai tuoi orari abituali"
+
+#: src/components/TravelGyms.tsx
+msgid "closed for your {time} workouts"
+msgstr "chiusa per i tuoi allenamenti delle {time}"
+
+#: src/components/TravelGyms.tsx
+msgid "closed on some workout days"
+msgstr "chiusa in alcuni giorni di allenamento"
 
 #: src/App.tsx
 #: src/components/Admin.tsx
@@ -2606,12 +2626,20 @@ msgid "Great"
 msgstr "Ottimo"
 
 #: src/components/TravelGyms.tsx
-msgid "Gym ideas in {town}"
-msgstr "Idee di palestre a {town}"
+msgid "Gyms in {where}"
+msgstr "Palestre: {where}"
 
 #: src/components/TravelGyms.tsx
 msgid "Gyms near me"
 msgstr "Palestre vicino a me"
+
+#: src/components/TravelGyms.tsx
+msgid "Gyms near where you're staying"
+msgstr "Palestre vicino a dove alloggi"
+
+#: src/components/TravelGyms.tsx
+msgid "Gyms there"
+msgstr "Palestre sul posto"
 
 #: src/components/ProfileCards.tsx
 #: src/lib/traits.ts
@@ -2762,6 +2790,10 @@ msgstr "stabile"
 #: src/components/ProfileCards.tsx
 msgid "Home gym"
 msgstr "Palestra in casa"
+
+#: src/components/TravelGyms.tsx
+msgid "Hotel or address"
+msgstr "Hotel o indirizzo"
 
 #: src/components/Consent.tsx
 msgid "How AI is used"
@@ -3468,8 +3500,8 @@ msgid "Longest recent run"
 msgstr "Corsa più lunga di recente"
 
 #: src/components/TravelGyms.tsx
-msgid "Looking for gyms in {town}…"
-msgstr "Cerco palestre a {town}…"
+msgid "Looking for gyms…"
+msgstr "Cerco palestre…"
 
 #: src/components/Membership.tsx
 msgid "Looking for your membership…"
@@ -3564,6 +3596,10 @@ msgstr "Mappa"
 #: src/components/SessionSheets.tsx
 msgid "Mark as not done"
 msgstr "Segna come non fatto"
+
+#: src/components/TravelGyms.tsx
+msgid "Matching addresses"
+msgstr "Indirizzi trovati"
 
 #: src/components/Admin.tsx
 #: src/components/Membership.tsx
@@ -4271,6 +4307,14 @@ msgstr "Questa lista viene dal calendario del telefono e la vedi solo tu. Correg
 msgid "Open App Store Connect"
 msgstr ""
 
+#: src/components/TravelGyms.tsx
+msgid "open at your usual times"
+msgstr "aperta ai tuoi orari abituali"
+
+#: src/components/TravelGyms.tsx
+msgid "open for your {time} workouts"
+msgstr "aperta per i tuoi allenamenti delle {time}"
+
 #: src/components/Integrations.tsx
 msgid "Open Health Connect"
 msgstr "Apri Connessione Salute"
@@ -4278,6 +4322,10 @@ msgstr "Apri Connessione Salute"
 #: src/components/GiftPage.tsx
 msgid "Open my gift"
 msgstr "Apri il mio regalo"
+
+#: src/components/TravelGyms.tsx
+msgid "open on your workout days"
+msgstr "aperta nei tuoi giorni di allenamento"
 
 #: src/components/AdminVersions.tsx
 msgid "Open Play Console"
@@ -4360,6 +4408,18 @@ msgstr "Altri obiettivi"
 #: src/components/MakeItYours.tsx
 msgid "Other sports I do"
 msgstr "Altri sport che faccio"
+
+#: src/components/TravelGyms.tsx
+msgid "Our pick"
+msgstr "La nostra scelta"
+
+#: src/components/TravelGyms.tsx
+msgid "Our pick is the closest one that's open for your workouts and well rated on Google."
+msgstr "La nostra scelta è la più vicina tra quelle aperte per i tuoi allenamenti e con buone recensioni su Google."
+
+#: src/components/TravelGyms.tsx
+msgid "Our pick is the closest one that's well rated on Google."
+msgstr "La nostra scelta è la più vicina con buone recensioni su Google."
 
 #. placeholder {0}: weekday(eased.date)
 #: src/components/Activities.tsx
@@ -5006,8 +5066,8 @@ msgid "See each workout"
 msgstr "Vedi ogni allenamento"
 
 #: src/components/TravelGyms.tsx
-msgid "See gyms in {town} on Google Maps"
-msgstr "Vedi le palestre a {town} su Google Maps"
+msgid "See gyms there on Google Maps"
+msgstr "Vedi le palestre su Google Maps"
 
 #: src/components/NextPlan.tsx
 msgid "See membership"
@@ -6589,8 +6649,8 @@ msgid "When you connect your phone's health app, it shares your workouts, sleep 
 msgstr "Quando colleghi l’app per la salute del telefono, condivide con l’app i tuoi allenamenti, il sonno e il battito. Lì scegli cosa può leggere l’app. Scollega qualsiasi app in Impostazioni → App collegate."
 
 #: src/components/Consent.tsx
-msgid "When you plan a trip and say you'll train at a gym there, Google Maps finds gyms in the town you're going to. It gets the town's name, never who you are. If your calendar event names the town, the app fills it in for you."
-msgstr "Quando aggiungi un viaggio e scegli di allenarti in palestra, Google Maps cerca le palestre nella città dove vai. Riceve il nome della città, mai chi sei. Se l’evento del tuo calendario nomina la città, l’app la inserisce per te."
+msgid "When you plan a trip and say you'll train at a gym there, Google Maps finds gyms near where you're staying, or in the town. It gets the address or the town, and what you type to find it, never who you are. If your calendar has the address or the town of your trip, the app fills it in for you."
+msgstr "Quando aggiungi un viaggio e scegli di allenarti in palestra, Google Maps cerca le palestre vicino a dove alloggi, o nella città. Riceve l’indirizzo o la città, e quello che scrivi per trovarlo, mai chi sei. Se il tuo calendario contiene l’indirizzo o la città del viaggio, l’app lo inserisce per te."
 
 #: src/components/SetupFlow.tsx
 msgid "Where"
@@ -6620,6 +6680,10 @@ msgstr "Dove ti alleni"
 #: src/components/Forecast.tsx
 msgid "Where you're heading"
 msgstr "Dove puoi arrivare"
+
+#: src/components/TravelGyms.tsx
+msgid "Where you're staying, to find gyms nearby"
+msgstr "Dove alloggi, per trovare palestre vicine"
 
 #: src/components/SetupFlow.tsx
 msgid "Where?"

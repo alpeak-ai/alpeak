@@ -211,7 +211,7 @@ export function EventSheet({ onClose, onSave, busy, initial }: {
           </div>
         </div>
       )}
-      {travelGyms && kit.includes('full_gym') && <GymsThere town={town} />}
+      {travelGyms && kit.includes('full_gym') && <GymsThere town={town} from={date} until={end} />}
       {mode === 'short' && (
         <label className="field">
           <span><Trans>Minutes per workout</Trans></span>

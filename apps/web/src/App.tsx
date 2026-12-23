@@ -129,6 +129,13 @@ function Shell() {
         {tab === 'profile' && <Profile />}
         {tab === 'settings' && <Settings />}
       </main>
+      {/* Where a swipe leads, in the space the page leaves (lib/swipe.ts shows it). */}
+      {TABS.filter((t) => t.id === beside(-1) || t.id === beside(1)).map((t) => (
+        <span key={t.id} className="beside" data-way={t.id === beside(1) ? 1 : -1} aria-hidden="true">
+          <Icon name={t.icon} size={22} />
+          {_(t.label)}
+        </span>
+      ))}
       <nav className="tabbar" aria-label="Main" hidden={settingUp}>
         {TABS.map((t) => (
           <button

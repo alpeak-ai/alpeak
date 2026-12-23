@@ -201,6 +201,11 @@ test('a swipe across the page goes to the tab beside it, and only that', async (
     expect(await page.evaluate(() => [window.innerWidth, document.documentElement.scrollWidth])).toEqual([390, 390])
   })
   await open('Today')
+  // On its way to a tab, the space beside the page says which one.
+  await finger(page, [330, 400], [130, 410], () => expect(page.locator('.beside', { hasText: 'Plan' })).toHaveCSS('opacity', '1'))
+  await open('Plan')
+  await expect(page.locator('.beside', { hasText: 'Coach' })).toHaveCSS('opacity', '0')
+  await right()
   for (const name of ['Plan', 'Coach', 'Profile', 'Settings', 'Settings'] as const) { await left(); await open(name) }
   await expect(page).toHaveURL(/\/settings$/)
   for (const name of ['Profile', 'Coach', 'Plan'] as const) { await right(); await open(name) }

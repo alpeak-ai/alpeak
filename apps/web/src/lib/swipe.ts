@@ -1,5 +1,5 @@
 /** A finger across the page goes to the tab beside it, as in the tab bar's order: the page
- *  gives with the finger, and let go, the next one slides in from that side. */
+ *  gives with the finger and shows where it leads; let go, and that tab slides in. */
 import { useEffect, useRef } from 'react'
 import { nativePlatform } from '../native'
 import { EDGE, somethingOpen } from './back'
@@ -17,6 +17,14 @@ const SLIDE = { duration: 220, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }
 
 /** The page on screen: the coach stays mounted under the other tabs, hidden. */
 const pageShown = () => document.querySelector<HTMLElement>('.main > .screen, .coach-host:not([hidden]) > .coach')
+
+/** Move the page this far (px), and say in the space it opens which tab is there (App.tsx). */
+function pull(page: HTMLElement, px: number): void {
+  page.style.translate = px ? `${px}px 0` : ''
+  for (const el of document.querySelectorAll<HTMLElement>('.beside')) {
+    el.style.opacity = String(Math.min(1, Math.max(0, (-px * Number(el.dataset.way) - 24) / 40)))
+  }
+}
 
 /** Something under the finger that uses a sideways drag itself: a row that scrolls, a text box. */
 function dragsItself(target: EventTarget | null): boolean {
@@ -58,9 +66,8 @@ export function useSwipe(on: boolean, has: (way: Way) => boolean, go: (way: Way)
         if (Math.abs(dx) < 1.5 * dy) { from = null; return }
         from.across = true
       }
-      // It gives a third of the way, so no empty screen opens beside it; barely, with no tab there.
-      const pull = dx / (now.current.has(dx < 0 ? 1 : -1) ? 3 : 10)
-      if (!reducedMotion()) from.page.style.translate = `${pull}px 0`
+      // It gives half as far as the finger goes; barely, with no tab on that side.
+      if (!reducedMotion()) pull(from.page, dx / (now.current.has(dx < 0 ? 1 : -1) ? 2 : 10))
     }
     /** Not a swipe after all: the page goes back to its place. */
     const drop = () => {
@@ -68,7 +75,7 @@ export function useSwipe(on: boolean, has: (way: Way) => boolean, go: (way: Way)
       from = null
       if (!page?.style.translate) return
       page.animate([{ translate: page.style.translate }, { translate: '0 0' }], SLIDE)
-      page.style.translate = ''
+      pull(page, 0)
     }
     const end = (e: TouchEvent) => {
       if (!from?.across) { from = null; return }
@@ -77,7 +84,7 @@ export function useSwipe(on: boolean, has: (way: Way) => boolean, go: (way: Way)
       const far = Math.abs(dx)
       const speed = far / Math.max(1, e.timeStamp - from.at)
       if (!now.current.has(way) || (far < FAR * window.innerWidth && (far < 3 * SLOP || speed < FLICK))) return drop()
-      from.page.style.translate = ''
+      pull(from.page, 0)
       from = null
       now.current.go(way)
     }

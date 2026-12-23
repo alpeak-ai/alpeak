@@ -71,6 +71,19 @@ def _can_connect(provider_id: str, user_id: str) -> bool:
     return p is not None and getattr(p, "available_to", lambda _u: True)(user_id)
 
 
+def _walks_on_their_plan(repo: Repository, user_id: str) -> bool:
+    """Their programme has walks, or gets them from its next week (app/coach/walks.py)."""
+    from app import entitlements
+    from app.coach import walks
+    from app.container import get_container
+
+    plans = repo.list_plans(user_id)
+    return bool(plans) and (bool(plans[-1].walk_sessions()) or (
+        walks.to_come(plans[-1], clock.today())
+        and entitlements.has(repo, user_id, get_container().settings,
+                             entitlements.Entitlement.adapting)))
+
+
 ANNOUNCEMENTS: tuple[Announcement, ...] = (
     Announcement(
         "stretching",
@@ -107,6 +120,16 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
         i18n.N_("Open Settings"),
         route="/settings",
         applies=lambda repo, user_id: _can_connect("garmin", user_id),
+    ),
+    Announcement(
+        "walks",
+        i18n.N_("Walks in your week"),
+        i18n.N_("Brisk walks now have their place between your workouts. Tick them off, or let your phone's health data do it."),
+        i18n.N_("See my week"),
+        route="/plan",
+        switch="walks",
+        applies=lambda repo, user_id: _walks_on_their_plan(repo, user_id),
+        note=i18n.N_("Reaches members whose goal comes with walking, like health, fitness or losing weight. Programmes already running get their walks from the next week."),
     ),
 )
 

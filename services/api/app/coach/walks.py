@@ -212,6 +212,13 @@ def next_minutes(last: int, walked: int, goal: int) -> tuple[int, str]:
     return last, "held" if walked else "goal" if last >= goal else "ahead"
 
 
+def to_come(plan: Plan, today: date) -> bool:
+    """A plan from before walks that gets them from its next week."""
+    return (planner.walking_target(plan) is not None and planner.walks_wanted(plan)
+            and not any(w.walk_minutes is not None for w in _weeks(plan))
+            and any((m := monday_of(w)) is not None and m > today for w in _weeks(plan)))
+
+
 def refresh(repo: Repository, user_id: str, plan: Plan, catalog: ExerciseCatalog,
             today: date) -> Plan:
     """This week's minutes from what they did last week, and the weeks ahead from there.
@@ -224,9 +231,7 @@ def refresh(repo: Repository, user_id: str, plan: Plan, catalog: ExerciseCatalog
     target = planner.walking_target(plan)
     if target is None or not planner.walks_wanted(plan):
         return plan
-    if not any(w.walk_minutes is not None for w in _weeks(plan)):
-        if not any((m := monday_of(w)) is not None and m > today for w in _weeks(plan)):
-            return plan
+    if to_come(plan, today):
         return plan_service.update_plan(repo, plan.id, lambda p: _bumped(p, add(p, catalog, today)))
     week, last = _week_on(plan, today), _week_on(plan, today - _WEEK)
     if (week is None or last is None or last.index < 1 or last.walk_minutes is None

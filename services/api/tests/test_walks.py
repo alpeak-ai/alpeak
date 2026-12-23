@@ -283,8 +283,28 @@ def test_a_plan_from_before_gets_walks_from_its_next_week(repo):
     features.set_everyone(repo, walks.FEATURE, "off")
     plan = _plan(repo)
     features.set_everyone(repo, walks.FEATURE, "on")
+    assert walks.to_come(plan, MONDAY)
+    last = max(w.sessions[0].date for w in _weeks(plan))
+    assert not walks.to_come(plan, last)  # nothing left to put them on
     plan = walks.refresh(repo, "u", plan, CATALOG, MONDAY + timedelta(days=2))
     assert not _weeks(plan)[0].walks and _weeks(plan)[1].walk_minutes == 60
+
+
+def test_the_announcement_reaches_people_whose_programme_has_or_gets_walks(repo):
+    from app import news
+
+    a = news.get("walks")
+    assert a is not None and a.applies is not None
+    today = clock.today()
+    monday = today - timedelta(days=today.weekday())
+    assert not a.applies(repo, "u")  # no programme yet
+    _plan(repo, goal="build muscle", from_day=monday)
+    assert not a.applies(repo, "u")
+    _plan(repo, from_day=monday)
+    assert a.applies(repo, "u")
+    features.set_everyone(repo, walks.FEATURE, "off")
+    _plan(repo, from_day=monday)  # one from before: walks come with its next week
+    assert not repo.list_plans("u")[-1].walk_sessions() and a.applies(repo, "u")
 
 
 def test_sick_nothing_is_reworked(repo):

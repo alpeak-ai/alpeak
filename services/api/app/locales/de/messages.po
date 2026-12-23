@@ -4322,6 +4322,18 @@ msgid "Your workouts, sleep and recovery come in from your watch, and your worko
 msgstr "Deine Workouts, dein Schlaf und deine Erholung kommen von deiner Uhr – und deine Workouts landen direkt auf ihr."
 
 #: app/news.py
+msgid "Walks in your week"
+msgstr "Spaziergänge in deiner Woche"
+
+#: app/news.py
+msgid "Brisk walks now have their place between your workouts. Tick them off, or let your phone's health data do it."
+msgstr "Zügige Spaziergänge haben jetzt ihren Platz zwischen deinen Workouts. Hak sie ab oder überlass das den Gesundheitsdaten deines Handys."
+
+#: app/news.py
+msgid "See my week"
+msgstr "Meine Woche ansehen"
+
+#: app/news.py
 msgid "I'd like a few stretches at the end of my workouts."
 msgstr "Ich hätte gern ein paar Dehnübungen am Ende meiner Workouts."
 
@@ -4340,6 +4352,10 @@ msgstr "Schon drin, wenn das Ziel Fitterwerden oder Abnehmen ist. Wer danach fra
 #: app/news.py
 msgid "Reaches members who use the phone app and haven't allowed calendar access yet. Send it once the app version that reads the calendar is in the stores."
 msgstr "Erreicht Mitglieder, die die Handy-App nutzen und den Kalenderzugriff noch nicht erlaubt haben. Erst senden, wenn die App-Version, die den Kalender liest, in den Stores ist."
+
+#: app/news.py
+msgid "Reaches members whose goal comes with walking, like health, fitness or losing weight. Programmes already running get their walks from the next week."
+msgstr "Erreicht Mitglieder, zu deren Ziel Gehen gehört, etwa Gesundheit, Fitness oder Abnehmen. In laufenden Trainings kommen die Spaziergänge ab der nächsten Woche dazu."
 
 #: app/push.py
 msgid "Your new week is ready."

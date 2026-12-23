@@ -100,3 +100,12 @@ def test_prompt_hides_file_names_and_gives_only_the_situation(tmp_path):
 def test_the_empty_template_fails():
     template = (REPO / ".github" / "pull_request_template.md").read_text()
     assert len(ur.check(template, SCREEN)) == 2
+
+
+def test_another_repository_names_its_own_screens():
+    """The watch app's repository runs the same check on its own files."""
+    watch = ["garmin/app/source/*", "garmin/app/resources*"]
+    assert ur.check("No section.", ["garmin/app/source/WorkoutView.mc"], watch)
+    assert ur.check("No section.", ["garmin/app/resources-fre/strings/strings.xml"], watch)
+    assert not ur.check("No section.", ["garmin/sim/run.sh"], watch)
+    assert not ur.check(REVIEW, ["garmin/app/source/WorkoutView.mc"], watch)

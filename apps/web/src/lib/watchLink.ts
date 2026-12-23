@@ -308,8 +308,6 @@ export interface WatchWorkout {
   play: (presses: WatchPress[], got: number | undefined, began: number) => void
   /** The last press run before this screen opened, if any. */
   got?: number
-  /** This person's watch says nothing: its app isn't open. */
-  silent: () => void
   figures: Record<string, Movement> | null
   tips: Record<string, ExerciseHowTo | null>
 }
@@ -389,13 +387,11 @@ export function useWatchLink(workout: WatchWorkout) {
     }
     /** The watch has gone on to a workout begun after this one (still to be saved here). */
     const elsewhere = () => readKept().some((k) => k.w !== latest.current.view.w && k.t0 > latest.current.view.t0)
-    const quiet = open && readWatch() ? setTimeout(() => latest.current.silent(), 15_000) : 0
     // The watch asks "Open?" only when its app isn't open: an open one answers in a moment (it
     // is given longer when it has just spoken).
     const start = (open: boolean) => { void WatchLink.start({ title: latest.current.title, open }).catch(() => {}) }
     const ask = open ? setTimeout(() => start(true), !readWatch() ? 0 : Date.now() - heardAt > OPEN_MS ? 4000 : 8000) : 0
     const unhear = hear(WatchLink, (m) => {
-      clearTimeout(quiet)
       clearTimeout(ask)
       re = m.id
       if (m.k === 'hello') { sentFigs.clear(); labelled = false; has = [] }
@@ -421,7 +417,6 @@ export function useWatchLink(workout: WatchWorkout) {
     return () => {
       live = false
       push.current = null
-      clearTimeout(quiet)
       clearTimeout(ask)
       document.removeEventListener('visibilitychange', seen)
       unhear()

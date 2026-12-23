@@ -13,6 +13,7 @@ the screens tell them as a person using the app.
            section in its description. Reads PR_BODY and the changed files (one per line)
            on stdin.
              git diff --name-only BASE...HEAD | PR_BODY="..." python3 scripts/user_review.py check
+           --ui PATTERN (repeatable): another repository's screens, instead of this one's.
 
 Standard library only.
 """
@@ -26,6 +27,7 @@ import re
 import shutil
 import sys
 import tempfile
+from collections.abc import Sequence
 from pathlib import Path
 
 # Files whose changes can change what a person sees or reads in the app.
@@ -67,6 +69,8 @@ For each screen, answer briefly:
 4. Which words would a normal person not use, or sound like the app talking about
    itself rather than about my workouts and my week?
 5. Is anything I need missing (e.g. did what I just did work, what changed)?
+6. Does a message, sign or question take my attention with nothing for me to do about it,
+   above all in the middle of a workout? That is a CONFUSES at least, however true it is.
 
 Then list every problem, one per line, starting with its weight:
 - BLOCKS: I'd get it wrong, be stuck, or not trust what happened.
@@ -90,13 +94,13 @@ def make_prompt(situation: str, shots: list[Path]) -> str:
     return BRIEF.format(situation=situation.strip(), count=len(shots), files="\n".join(names))
 
 
-def touches_ui(paths: list[str]) -> list[str]:
+def touches_ui(paths: list[str], ui_files: Sequence[str] = UI_FILES) -> list[str]:
     hits = []
     for path in paths:
         path = path.strip()
         if not path or ".test." in path or ".spec." in path:
             continue
-        for pattern in UI_FILES:
+        for pattern in ui_files:
             # fnmatch's * crosses folders, so "src/*.tsx" covers every component.
             if fnmatch.fnmatch(path, pattern):
                 hits.append(path)
@@ -109,9 +113,9 @@ def section_text(body: str) -> str | None:
     return match.group(1).strip() if match else None
 
 
-def check(body: str, changed: list[str]) -> list[str]:
+def check(body: str, changed: list[str], ui_files: Sequence[str] = UI_FILES) -> list[str]:
     """Problems with the PR description; empty when it passes."""
-    ui = touches_ui(changed)
+    ui = touches_ui(changed, ui_files)
     if not ui:
         return []
     text = section_text(body.replace("\r\n", "\n"))
@@ -146,7 +150,8 @@ def main() -> int:
     p = sub.add_parser("prompt")
     p.add_argument("--situation", required=True, help="one line: the person's real-life situation")
     p.add_argument("shots", nargs="+", type=Path)
-    sub.add_parser("check")
+    c = sub.add_parser("check")
+    c.add_argument("--ui", action="append", help="a pattern of files that are screens or text")
     args = parser.parse_args()
 
     if args.cmd == "prompt":
@@ -157,7 +162,7 @@ def main() -> int:
         print(make_prompt(args.situation, args.shots))
         return 0
 
-    problems = check(os.environ.get("PR_BODY", ""), sys.stdin.read().splitlines())
+    problems = check(os.environ.get("PR_BODY", ""), sys.stdin.read().splitlines(), args.ui or UI_FILES)
     for problem in problems:
         print(f"::error::{problem}")
     if not problems:

@@ -84,7 +84,10 @@ h1, h2, h3 { text-wrap: balance; }
 .screen-head h1, .hero-title, .upnext-title, .coach-head h1, .sheet-head h2, .welcome-title, .signin-card h1, .consent-card h1 { font-family: var(--font-display); }
 
 /* ---------- Shell ---------- */
-.app { max-width: 560px; margin: 0 auto; min-height: 100dvh; }
+/* Sideways is ours (lib/swipe.ts: a swipe goes to the tab beside), up and down the phone's.
+   A page on its way out to the side doesn't make the screen scroll sideways. */
+.app, .thread { touch-action: pan-y pinch-zoom; }
+.app { max-width: 560px; margin: 0 auto; min-height: 100dvh; overflow-x: clip; }
 .main { padding: calc(env(safe-area-inset-top) + 8px) 16px calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 24px); }
 .tabbar {
   position: fixed;

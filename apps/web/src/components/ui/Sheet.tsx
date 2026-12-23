@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react'
 import { useBack } from '../../lib/back'
+import { reducedMotion } from '../../lib/motion'
 import { Icon } from './Icon'
 import { t } from '@lingui/core/macro'
 
@@ -9,8 +10,6 @@ const LEAVE_MS = 220
 /** Dragged this far down (px), or flicked down, the sheet goes. */
 const DISMISS_PX = 90
 const FLICK = 0.6 // px per ms
-
-const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
 /** Bottom sheet (modal on desktop widths). It rises from the bottom like the phone's own
  *  sheets, follows a finger dragging its top down and goes past a short pull or a flick.

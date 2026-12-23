@@ -5,6 +5,9 @@ import { useLingui } from '@lingui/react'
 import { syncAccountLocale } from './i18n/account'
 import { StoreProvider, tabFromPath, useStore } from './store'
 import { startPush } from './push'
+import { reducedMotion } from './lib/motion'
+import { slideIn, useSwipe } from './lib/swipe'
+import type { Way } from './lib/swipe'
 import { openNewsFromPush, useTryNews } from './components/WhatsNew'
 import type { Tab } from './store'
 import { Today } from './components/Today'
@@ -46,13 +49,28 @@ function Shell() {
   // Each tab keeps its place: back on it, the page is where it was left. Tapping the tab
   // that is open goes to its top.
   const places = useRef<Partial<Record<Tab, number>>>({})
-  useLayoutEffect(() => { window.scrollTo({ top: section ? 0 : places.current[tab] ?? 0 }) }, [tab]) // eslint-disable-line react-hooks/exhaustive-deps
+  const swiped = useRef<Way | null>(null)
+  useLayoutEffect(() => {
+    window.scrollTo({ top: section ? 0 : places.current[tab] ?? 0 })
+    if (swiped.current) slideIn(swiped.current)
+    swiped.current = null
+  }, [tab]) // eslint-disable-line react-hooks/exhaustive-deps
   const openTab = (to: Tab) => {
     // A profile or settings section closes when its tab is left: the tab opens at its top.
     places.current[tab] = section ? 0 : window.scrollY
-    if (to === tab) window.scrollTo({ top: 0, behavior: section || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    if (to === tab) window.scrollTo({ top: 0, behavior: section || reducedMotion() ? 'auto' : 'smooth' })
     setTab(to)
   }
+  // Setup (questions, then the plan before it's built) takes the whole screen: the other
+  // tabs have nothing in them yet.
+  const settingUp = !plan && tab === 'coach' && !!onboarding && !!(onboarding.question || onboarding.recap)
+  // A swipe goes to the tab beside this one. Not from a profile or settings section: that is
+  // a page deeper, left with its Back.
+  const beside = (way: Way) => TABS[TABS.findIndex((t) => t.id === tab) + way]?.id
+  useSwipe(!section && !settingUp, (way) => !!beside(way), (way) => {
+    swiped.current = way
+    openTab(beside(way))
+  })
   // Which tabs get opened, as daily totals that say nobody's name (app/coach/app_use.py).
   useEffect(() => { if (plan) countUse(`tab_${tab}`) }, [tab, !!plan]) // eslint-disable-line react-hooks/exhaustive-deps
   // Notifications from the coach (push.ts): a tap opens the tab it points to; one about a
@@ -93,9 +111,6 @@ function Shell() {
       </div>
     )
   }
-  // Setup (questions, then the plan before it's built) takes the whole screen: the other
-  // tabs have nothing in them yet.
-  const settingUp = !plan && tab === 'coach' && !!onboarding && !!(onboarding.question || onboarding.recap)
   const badge: Partial<Record<Tab, boolean>> = {
     profile: (profile?.to_confirm ?? []).length > 0,
     today: pendingLogs > 0,

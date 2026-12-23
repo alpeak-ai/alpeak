@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { MouseEvent, PointerEvent } from 'react'
 import { t } from '@lingui/core/macro'
+import { reducedMotion } from '../lib/motion'
 import { renderer } from './gl'
 import { drawScene, scene } from './scene'
 import { restTime, type Movement } from './skeleton'
@@ -40,7 +41,6 @@ export function useSolid(movement: Movement): boolean {
 }
 
 const dark = () => document.documentElement.getAttribute('data-theme') === 'dark'
-const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
 /** Draw into the figure's own canvas, sized to what it takes on screen. */
 function paint(canvas: HTMLCanvasElement, sharp: number, draw: (r: NonNullable<ReturnType<typeof renderer>>, w: number, h: number) => void) {
@@ -79,12 +79,12 @@ const turned = new Map<string, number>()
 /** `bare`: during a set, no controls, and a tap goes to the button around it. */
 export function SolidFigure({ id, movement, bare = false }: { id: string; movement: Movement; bare?: boolean }) {
   const still = movement.frames.length < 2
-  const [playing, setPlaying] = useState(() => !still && !calm())
+  const [playing, setPlaying] = useState(() => !still && !reducedMotion())
   const [slow, setSlow] = useState(false)
   const [used, setUsed] = useState(turned.size > 0)
   const ref = useRef<HTMLCanvasElement>(null)
   /** What the drawing loop reads: the finger moves it, not React. */
-  const now = useRef({ time: calm() ? restTime(movement) : 0, turn: turned.get(id) ?? 0, speed: 0, held: false, moved: 0, last: 0, dirty: true, playing, slow })
+  const now = useRef({ time: reducedMotion() ? restTime(movement) : 0, turn: turned.get(id) ?? 0, speed: 0, held: false, moved: 0, last: 0, dirty: true, playing, slow })
   useEffect(() => { Object.assign(now.current, { playing, slow, dirty: true }) }, [playing, slow])
 
   useEffect(() => {
@@ -93,7 +93,7 @@ export function SolidFigure({ id, movement, bare = false }: { id: string; moveme
     const s = scene(id, movement, SECOND_ANGLE[id]), n = now.current
     let raf = 0, last = 0, drawn = 0, sharp = pixels(), late = 0, seen = 0
     // A how-to opens a little turned and settles: it's a body, not a picture.
-    let opening = bare || calm() || turned.has(id) ? 0 : 1
+    let opening = bare || reducedMotion() || turned.has(id) ? 0 : 1
     const tick = (at: number) => {
       raf = requestAnimationFrame(tick)
       const gap = last ? (at - last) / 1000 : 0
@@ -138,7 +138,7 @@ export function SolidFigure({ id, movement, bare = false }: { id: string; moveme
     // Across the figure is about half a turn; the front follows the finger.
     const by = -dx * Math.PI / Math.max(200, e.currentTarget.clientWidth) * 1.1
     n.turn += by
-    n.speed = calm() ? 0 : n.speed * 0.6 + by * 60 * 0.4
+    n.speed = reducedMotion() ? 0 : n.speed * 0.6 + by * 60 * 0.4
     if (n.moved > 6) { turned.set(id, n.turn); if (!used) setUsed(true) }
   }
   const up = () => { const n = now.current; n.held = false; if (n.moved <= 6) n.speed = 0 }

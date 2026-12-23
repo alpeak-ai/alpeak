@@ -34,12 +34,15 @@ export function goBack(): boolean {
   return !!top
 }
 
+/** A sheet, the live workout, a setup question… is over the tabs. */
+export const somethingOpen = () => layers.length > 0
+
 /** A swipe counts as back when it starts this close to the left edge (px) and goes this far. */
-const EDGE = 24
+export const EDGE = 24
 const SWIPE = 60
 
 /** iPhone has no back button: people swipe in from the left edge. The web view leaves that
- *  gesture to us. Only what is open on top goes, as in iPhone apps: tabs don't swipe. */
+ *  gesture to us. With nothing open it is a swipe between tabs like any other (swipe.ts). */
 function startEdgeSwipe(): void {
   let from: { x: number; y: number } | null = null
   window.addEventListener('touchstart', (e) => {

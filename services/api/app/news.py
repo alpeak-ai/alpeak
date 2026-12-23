@@ -1,7 +1,7 @@
 """Announcements of new features to the members who were already here.
 
-A new feature is announced only when an admin chooses to (Admin > What's new): nothing
-goes out by itself, and most changes are never announced.
+A feature behind a switch comes with its announcement (AGENTS.md rule 16), and an admin
+chooses to send it when releasing the feature (Admin > Features): nothing goes out by itself.
 
 * **What one is.** Registered here (`ANNOUNCEMENTS`), in the code that ships the feature,
   so its words are translated like every other sentence: a title, one sentence, and what
@@ -62,6 +62,37 @@ def _uses_the_phone_app(repo: Repository, user_id: str) -> bool:
     return came is not None and came.platform in ("ios", "android")
 
 
+def _phone_app_since(version: str, repo: Repository, user_id: str) -> bool:
+    """Runs a store app of at least `version`, for what an older one can't do."""
+    from app.versions import newer
+
+    apps = (repo.get_app_client(user_id, p) for p in ("ios", "android"))
+    return any(a is not None and a.app_version and not newer(version, a.app_version) for a in apps)
+
+
+def _gets_morning_notes(repo: Repository, user_id: str) -> bool:
+    """Has a phone that gets notifications, and takes the coach's (app/coach/morning.py)."""
+    user = repo.get_user_model(user_id)
+    return bool(user.push_devices) and user.push_questions
+
+
+def _can_save_to_health(repo: Repository, user_id: str) -> bool:
+    """Their phone app can write workouts to its health store, and their plan includes it."""
+    from app import entitlements
+    from app.container import get_container
+
+    return _phone_app_since("2.8.0", repo, user_id) and entitlements.has(
+        repo, user_id, get_container().settings, entitlements.Entitlement.sync)
+
+
+def _shares_recovery(user_id: str) -> bool:
+    """Something connected brings in their sleep and recovery."""
+    from app.container import get_container
+    from app.integrations.registry import integrations_of
+
+    return any("recovery" in p.capabilities for p in integrations_of(get_container()).sources(user_id))
+
+
 def _can_connect(provider_id: str, user_id: str) -> bool:
     """This server offers them the provider (Garmin is only on the hosted service)."""
     from app.container import get_container
@@ -107,6 +138,59 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
         i18n.N_("Open Settings"),
         route="/settings",
         applies=lambda repo, user_id: _can_connect("garmin", user_id),
+    ),
+    Announcement(
+        "good_days",
+        i18n.N_("A little more on good days"),
+        i18n.N_("When your health data shows you slept and recovered well, that day's workout gets one more set on its first exercise. Today tells you when it does."),
+        i18n.N_("Got it"),
+        switch="good_days",
+        applies=lambda repo, user_id: _shares_recovery(user_id),
+        note=i18n.N_("Reaches members whose sleep and recovery come in from a health app or a watch."),
+    ),
+    Announcement(
+        "photo_log",
+        i18n.N_("Log a workout from a photo"),
+        i18n.N_("Send a photo of your gym notes or the machine's screen in the chat: your coach logs the workout for you."),
+        i18n.N_("Send a photo"),
+        route="/coach",
+        switch="photo_log",
+    ),
+    Announcement(
+        "morning_nudge",
+        i18n.N_("A morning reminder on workout days"),
+        i18n.N_("A notification in the morning tells you which workout is planned. You can turn it off in Settings."),
+        i18n.N_("Got it"),
+        switch="morning_nudge",
+        applies=_gets_morning_notes,
+        note=i18n.N_("Reaches members who get notifications from their coach."),
+    ),
+    Announcement(
+        "health_save",
+        i18n.N_("Your workouts in your health app too"),
+        i18n.N_("Workouts you do with Alpeak can now be saved to Apple Health or Health Connect. There's a new switch for it in Settings, under Connected apps."),
+        i18n.N_("Open Settings"),
+        route="/settings",
+        switch="health_save",
+        applies=_can_save_to_health,
+        note=i18n.N_("Reaches members with a membership whose phone app is version 2.8.0 or newer. The others get the card when they update, for a month."),
+    ),
+    Announcement(
+        "lock_screen_rest",
+        i18n.N_("Your rest timer on the lock screen"),
+        i18n.N_("Between two sets, the rest counts down on your lock screen, with your next set right under it."),
+        i18n.N_("Got it"),
+        switch="lock_screen_rest",
+        applies=lambda repo, user_id: _phone_app_since("2.8.0", repo, user_id),
+        note=i18n.N_("Reaches members whose phone app is version 2.8.0 or newer. The others get the card when they update, for a month."),
+    ),
+    Announcement(
+        "new_look",
+        i18n.N_("Alpeak has a new look"),
+        i18n.N_("Your plan is now a mountain you climb, workout by workout. And exercises are in 3D: turn them with a finger."),
+        i18n.N_("See how far you are"),
+        route="/plan",
+        switch="new_look",
     ),
 )
 

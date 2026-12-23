@@ -4306,6 +4306,66 @@ msgid "Your workouts, sleep and recovery come in from your watch, and your worko
 msgstr "Tes séances, ton sommeil et ta récupération arrivent depuis ta montre, et tes séances partent dessus."
 
 #: app/news.py
+msgid "A little more on good days"
+msgstr "Les jours de forme, tu en fais un peu plus"
+
+#: app/news.py
+msgid "When your health data shows you slept and recovered well, that day's workout gets one more set on its first exercise. Today tells you when it does."
+msgstr "Quand tes données de santé montrent que tu as bien dormi et bien récupéré, ta séance du jour a une série de plus sur le premier exercice. C’est indiqué dans Aujourd’hui."
+
+#: app/news.py
+msgid "Got it"
+msgstr "Compris"
+
+#: app/news.py
+msgid "Log a workout from a photo"
+msgstr "Enregistre ta séance avec une photo"
+
+#: app/news.py
+msgid "Send a photo of your gym notes or the machine's screen in the chat: your coach logs the workout for you."
+msgstr "Envoie une photo de tes notes ou de l’écran de la machine dans le chat : ton coach enregistre la séance pour toi."
+
+#: app/news.py
+msgid "Send a photo"
+msgstr "Envoyer une photo"
+
+#: app/news.py
+msgid "A morning reminder on workout days"
+msgstr "Ta séance du jour, dès le matin"
+
+#: app/news.py
+msgid "A notification in the morning tells you which workout is planned. You can turn it off in Settings."
+msgstr "Les jours de séance, une notification te dit le matin ce qui t’attend. Tu peux la couper dans les réglages."
+
+#: app/news.py
+msgid "Your workouts in your health app too"
+msgstr "Tes séances, aussi dans ton application santé"
+
+#: app/news.py
+msgid "Workouts you do with Alpeak can now be saved to Apple Health or Health Connect. There's a new switch for it in Settings, under Connected apps."
+msgstr "Les séances que tu fais avec Alpeak peuvent maintenant s’enregistrer dans Santé ou Health Connect. Un nouveau bouton l’active dans les réglages, sous « Applications connectées »."
+
+#: app/news.py
+msgid "Your rest timer on the lock screen"
+msgstr "Le chrono de repos sur l’écran verrouillé"
+
+#: app/news.py
+msgid "Between two sets, the rest counts down on your lock screen, with your next set right under it."
+msgstr "Entre deux séries, le compte à rebours du repos s’affiche sur ton écran verrouillé, avec la série suivante juste en dessous."
+
+#: app/news.py
+msgid "Alpeak has a new look"
+msgstr "Alpeak change de look"
+
+#: app/news.py
+msgid "Your plan is now a mountain you climb, workout by workout. And exercises are in 3D: turn them with a finger."
+msgstr "Ton entraînement est maintenant une montagne à gravir, séance après séance. Et les exercices sont en 3D, à faire tourner du doigt."
+
+#: app/news.py
+msgid "See how far you are"
+msgstr "Voir où j’en suis"
+
+#: app/news.py
 msgid "I'd like a few stretches at the end of my workouts."
 msgstr "J’aimerais quelques étirements à la fin de mes séances."
 
@@ -4324,6 +4384,22 @@ msgstr "Déjà en place pour se remettre en forme ou perdre du poids. Pour les a
 #: app/news.py
 msgid "Reaches members who use the phone app and haven't allowed calendar access yet. Send it once the app version that reads the calendar is in the stores."
 msgstr "Concerne les membres qui utilisent l’application sur téléphone et n’ont pas encore autorisé l’accès à l’agenda. À envoyer quand la version de l’application qui lit l’agenda est dans les stores."
+
+#: app/news.py
+msgid "Reaches members whose sleep and recovery come in from a health app or a watch."
+msgstr "Concerne les membres dont le sommeil et la récupération arrivent d’une application santé ou d’une montre."
+
+#: app/news.py
+msgid "Reaches members who get notifications from their coach."
+msgstr "Concerne les membres qui reçoivent les notifications de leur coach."
+
+#: app/news.py
+msgid "Reaches members with a membership whose phone app is version 2.8.0 or newer. The others get the card when they update, for a month."
+msgstr "Concerne les abonnés dont l’application sur téléphone est en version 2.8.0 ou plus. Les autres voient la carte quand ils font la mise à jour, pendant un mois."
+
+#: app/news.py
+msgid "Reaches members whose phone app is version 2.8.0 or newer. The others get the card when they update, for a month."
+msgstr "Concerne les membres dont l’application sur téléphone est en version 2.8.0 ou plus. Les autres voient la carte quand ils font la mise à jour, pendant un mois."
 
 #: app/push.py
 msgid "Your new week is ready."

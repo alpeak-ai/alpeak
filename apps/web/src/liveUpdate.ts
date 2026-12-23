@@ -69,8 +69,8 @@ export function onUpdateReady(listener: (version: string | null) => void): () =>
   return () => readyListeners.delete(listener)
 }
 
-/** The store page with a newer app (store-newer), once the store has it. */
-/** `build`: Google Play's number for the newer app, to look up its release notes. */
+/** The store page with a newer app (store-newer), once the store has it. `build`: Google
+ *  Play's number for it, or the App Store's version, to look up its release notes. */
 export type StoreUpdate = { url: string; build: string | null }
 let storeUpdate: StoreUpdate | null = null
 const storeListeners = new Set<(update: StoreUpdate | null) => void>()
@@ -88,7 +88,7 @@ export function onStoreUpdate(listener: (update: StoreUpdate | null) => void): (
 async function newerInStore(url: string): Promise<StoreUpdate | null> {
   const s = await AppUpdate.getAppUpdateInfo({ country: 'ch' })
   if (s.updateAvailability !== AppUpdateAvailability.UPDATE_AVAILABLE) return null
-  return { url, build: s.availableVersionCode ?? null }
+  return { url, build: s.availableVersionCode ?? s.availableVersionName ?? null }
 }
 
 /** Open the app's page in the store app itself, or on the web when that fails. */

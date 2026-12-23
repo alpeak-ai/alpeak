@@ -7,7 +7,7 @@
 3. groups count people per version, problems first, and leave out apps not seen lately;
 4. the Admin endpoint answers with the server's version and the apps (no outside lookups
    outside production), the record goes with the account and is in the download;
-5. Google Play's release notes for a build, in the reader's language.
+5. the stores' release notes for a build, in the reader's language.
 """
 
 from __future__ import annotations
@@ -170,7 +170,7 @@ def test_sql_repository_keeps_and_wipes_apps(tmp_path):
     assert [c.user_id for c in repo.list_app_clients()] == ["u10"]
 
 
-# --- 5. Google Play's release notes ----------------------------------------------------------
+# --- 5. The stores' release notes ----------------------------------------------------------
 
 @pytest.fixture
 def fresh_lookups() -> Iterator[None]:
@@ -206,3 +206,18 @@ def test_no_play_notes_without_the_account_or_its_invitation(google: FakeGoogle,
     assert versions.play_notes(_settings(), "2008000", "en") is None
     versions._cache.clear()
     assert versions.play_notes(_settings(google), "2008000", "en") is None
+
+
+def test_app_store_notes_for_the_version_in_their_language(google: FakeGoogle, fresh_lookups: None,  # noqa: F811
+                                                           monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(versions, "APPLE_LOOKUP", f"{google.url}/lookup")
+    google.app_store = {"gb": {"version": "2.9.0", "releaseNotes": "Rest timer\n"},
+                        "fr": {"version": "2.9.0", "releaseNotes": "Le repos"},
+                        "it": {"version": "2.8.0", "releaseNotes": "Vecchio"}}
+    s = _settings()
+    assert versions.store_notes(s, "ios", "2.9.0", "fr") == "Le repos"
+    assert versions.store_notes(s, "ios", "2.9.0", "en") == "Rest timer"
+    assert versions.store_notes(s, "ios", "2.9.0", "de") == "Rest timer"  # not in that store
+    assert versions.store_notes(s, "ios", "2.9.0", "it") == "Rest timer"  # not there yet
+    assert versions.store_notes(s, "ios", "3.0.0", "en") is None
+    assert versions.store_notes(s, "web", "2.9.0", "en") is None

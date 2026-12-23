@@ -50,6 +50,7 @@ class FakeGoogle:
         self.assertions: list[str] = []
         self.tracks: list[dict] | None = None
         self.open_edits = 0
+        self.app_store: dict[str, dict] = {}  # by country, for Apple's lookup
         outer = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -80,6 +81,10 @@ class FakeGoogle:
                     self._send(200, {"name": "projects/p/messages/1"})
 
             def do_GET(self) -> None:
+                if self.path.startswith("/lookup"):
+                    app = outer.app_store.get(parse_qs(self.path.split("?", 1)[1])["country"][0])
+                    self._send(200, {"results": [app] if app else []})
+                    return
                 assert self.path.endswith("/edits/e1/tracks")
                 self._send(200, {"tracks": outer.tracks})
 

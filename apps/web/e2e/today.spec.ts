@@ -1,6 +1,6 @@
 /** Today: the week at a glance, tappable days, the next workout and the check-in. */
 import { expect, onboard, tab, test } from './fixtures'
-import { API_URL } from './env'
+import { API_URL, appNow } from './env'
 
 type PlanDates = { blocks: { weeks: { sessions: { date: string }[] }[] }[] }
 /** Every workout day of the plan, in order. */
@@ -184,7 +184,13 @@ test('an app the store has a newer version of says so, with its release notes', 
       stores: { android: 'https://play.example/alpeak' },
     },
   }))
-  await page.route('**/me/store-notes?build=2008000', (r) => r.fulfill({ json: { notes: '• Rest timer on the lock screen\n• Log a workout from a photo' } }))
+  await page.route('**/me/store-notes?platform=android&build=2008000', (r) => r.fulfill({
+    json: {
+      notes: r.request().headers()['accept-language'] === 'fr'
+        ? '• Le temps de repos sur l’écran verrouillé\n• Des figures pour chaque exercice'
+        : '• Rest timer on the lock screen\n• A figure for every exercise',
+    },
+  }))
 
   // Google Play doesn't have it yet: nothing to say.
   const asked = page.waitForResponse('**/app-updates/latest.json')
@@ -199,6 +205,24 @@ test('an app the store has a newer version of says so, with its release notes', 
   await expect(update).toContainText('A new version of Alpeak is on Google Play')
   await expect(update).toContainText(/What’s new:\s*• Rest timer on the lock screen/)
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/update-en.png` })
+  if (process.env.SHOTS) {
+    await page.evaluate(() => { localStorage.setItem('alpeak.locale', 'fr'); localStorage.setItem('alpeak.locale.picked', 'fr') })
+    await page.reload()
+    await expect(update).toContainText('Nouveautés')
+    await page.screenshot({ path: `${process.env.SHOTS}/update-fr.png` })
+    await page.evaluate(() => { localStorage.setItem('alpeak.locale', 'en'); localStorage.setItem('alpeak.locale.picked', 'en') })
+    await page.reload()
+  }
   await update.getByRole('button', { name: 'Update' }).click()
   await expect.poll(() => page.evaluate(() => (window as unknown as { storeOpened?: boolean }).storeOpened)).toBe(true)
+
+  // Put away for the day, back the next.
+  await update.getByRole('button', { name: 'Dismiss' }).click()
+  await expect(update).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Start workout' })).toBeVisible()
+  await expect(update).toHaveCount(0)
+  await page.clock.setFixedTime(new Date(appNow().getTime() + 86_400_000))
+  await page.reload()
+  await expect(update).toBeVisible()
 })

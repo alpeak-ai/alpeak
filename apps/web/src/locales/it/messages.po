@@ -1888,6 +1888,7 @@ msgid "Dislikes"
 msgstr "Non piace"
 
 #: src/components/SyncBar.tsx
+#: src/components/Today.tsx
 msgid "Dismiss"
 msgstr "Chiudi"
 

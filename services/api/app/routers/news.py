@@ -1,7 +1,7 @@
 """Announcements of new features (app.news).
 
 * GET /me/news — the newest announcement this member hasn't seen, or null.
-* GET /me/store-notes — Google Play's release notes for a newer build of the phone app.
+* GET /me/store-notes — the store's release notes for a newer build of the phone app.
 * POST /me/news/seen — closed or tried: every waiting one counts as seen.
 
 The hosted service's admins send them (its Admin > Features screen, app.hosted).
@@ -54,8 +54,8 @@ def my_news(user_id: str = Depends(get_user_id)) -> MyNewsOut:
 
 
 @router.get("/me/store-notes", response_model=StoreNotesOut)
-def store_notes(build: str, _: str = Depends(get_user_id)) -> StoreNotesOut:
-    return StoreNotesOut(notes=versions.play_notes(get_settings(), build, i18n.current()))
+def store_notes(platform: str, build: str, _: str = Depends(get_user_id)) -> StoreNotesOut:
+    return StoreNotesOut(notes=versions.store_notes(get_settings(), platform, build, i18n.current()))
 
 
 @router.post("/me/news/seen", response_model=MyNewsOut)

@@ -315,7 +315,6 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
   useWatchLink({
     view: watch, asks, open: !hidden, title: focusLabel(session.focus), figures, tips, got: resumed?.watchGot,
     ahead: () => screensAhead(liveNow.current, ctx.current, weightStep),
-    silent: () => toast(t`Open Alpeak on your watch to do your sets from there.`, 'info'),
     play: (presses, got, began) => {
       watchGot.current = got
       if (presses.some((x) => x.a === 'done')) setDone()

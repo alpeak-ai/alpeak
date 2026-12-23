@@ -238,14 +238,6 @@ test('watch first: started there, it opens on the phone, and the watch hears whe
   await expect.poll(async () => await heard(page)).toMatchObject({ k: 'idle' })
 })
 
-test('a watch that says nothing: the phone says to open its app there', async ({ page }) => {
-  await page.evaluate(() => localStorage.setItem('alpeak.watch', '1'))
-  await page.addInitScript(() => { (window as unknown as { alpeakWatchLink: { start: unknown } }).alpeakWatchLink.start = async () => {} })
-  await page.reload()
-  await page.getByRole('button', { name: 'Start workout' }).click()
-  await expect(page.getByText('Open Alpeak on your watch')).toBeVisible({ timeout: 20_000 })
-})
-
 test('a lost message is sent again, and a press on an old screen gets the current one', async ({ page }) => {
   await page.getByRole('button', { name: 'Start workout' }).click()
   await expect.poll(async () => (await lastView(page))?.scr).toBeTruthy()

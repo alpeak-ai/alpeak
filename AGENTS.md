@@ -114,7 +114,8 @@ the product contract is in [`DESIGN.md`](DESIGN.md), and how to run the app in
     the owner has agreed otherwise: an action shows that it happened and what it did (a
     plan change says "Plan updated", lists what changed and offers Undo; the changed
     workouts say so too), the result is clear, buttons say what they do, and the copy is
-    plain, with no internals or numbers the user doesn't need. Before asking to merge a
+    plain, with no internals or numbers the user doesn't need. Nothing interrupts someone,
+    above all mid-workout, unless there is something for them to do about it. Before asking to merge a
     change that touches the UI, go through the real flow as a user (an e2e test, plus
     screenshots of each step: before, the tap, after) and check it against this rule. Show
     the walkthrough with the pull request.

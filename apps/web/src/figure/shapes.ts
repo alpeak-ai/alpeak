@@ -213,6 +213,7 @@ export function things(b: Body3, l: Lift, low: number): Thing[] {
       const flat: V3 = unit([sole[0], sole[1], 0]), n: V3 = [flat[1], -flat[0], 0]
       const away = dot(sub(j.ankleN, j.kneeN), n) > 0 ? n : mul(n, -1)
       out.push(box(add(a, away, 5.4), [21, 1.6, 24], 'metal', [flat, away, Z]))
+      if (p.rail) out.push(...rails(p.rail, j))
       continue
     }
     if (!('hand' in p)) { out.push(...fixed(p, l).map((o) => ({ stands: { wide: 22 }, ...o }))); continue }
@@ -288,6 +289,20 @@ export function things(b: Body3, l: Lift, low: number): Thing[] {
     }
   }
   return out
+}
+
+/** What a leg press slides on, and its safety: the handles beside the seat, each on a rod that
+ *  runs up the rail to the catch that stops the plate. */
+function rails([from, to]: [Pt, Pt], j: Body3['j']): Thing[] {
+  const wide = 16
+  return SIDES.flatMap((s) => {
+    const z = wide * sign(s), a: V3 = [from[0] - 130, FLOOR - from[1], z], b: V3 = [to[0] - 130, FLOOR - to[1], z]
+    const u = unit(sub(b, a)), foot = mid(a, b, 0.8), stop = mid(a, b, 0.42), hand = j[`hand${s}`], out: V3 = [stop[0], stop[1], hand[2]]
+    return [
+      tube(a, b, 1.7), tube(foot, [foot[0], 0, z], 1.7), box([foot[0], 1.4, z], [9, 1.4, 3], 'metal'),
+      tube(hand, out, 1.1), box(mid(stop, out), [2.4, 3.4, Math.abs(hand[2] - z) / 2 + 2.4], 'metal', [u, unit(cross(Z, u)), Z]),
+    ]
+  })
 }
 
 const plates = (c: V3, dir: V3, at: number, low: number): Thing[] => {

@@ -23,11 +23,11 @@
     "name": "Leg press",
     "steps": [
       "Siediti con la schiena ben appoggiata allo schienale e i piedi alla larghezza delle anche al centro della pedana.",
-      "Sblocca la sicura e piega le ginocchia verso il petto finché il bacino non inizia a sollevarsi.",
+      "Sblocca la sicura e piega le ginocchia verso il petto, senza staccare il bacino dal sedile.",
       "Spingi via la pedana senza bloccare le ginocchia."
     ],
     "cue": "Tieni la zona lombare appoggiata allo schienale.",
-    "mistake": "Bloccare con forza le ginocchia in cima a ogni ripetizione."
+    "mistake": "Bloccare le ginocchia in cima a ogni ripetizione."
   },
   "bulgarian_split_squat": {
     "name": "Squat bulgaro",
@@ -166,7 +166,7 @@
       "Riabbassali piano all’altezza delle spalle."
     ],
     "cue": "Costole basse e schiena contro lo schienale se ti alleni da seduti.",
-    "mistake": "Accorciare le ripetizioni invece di scendere circa all’altezza delle orecchie."
+    "mistake": "Accorciare le ripetizioni invece di scendere all’altezza delle spalle."
   },
   "lateral_raise": {
     "name": "Alzate laterali con manubri",
@@ -286,7 +286,7 @@
       "Appoggia i pesi a terra con la schiena piatta."
     ],
     "cue": "Spalle indietro e in basso: non farti tirare di lato dai pesi.",
-    "mistake": "Fare passetti rapidi e trascinati invece di camminare eretti e regolari."
+    "mistake": "Andare di fretta e trascinare i piedi invece di camminare eretti e regolari."
   },
   "plank": {
     "name": "Plank",
@@ -3414,7 +3414,7 @@
       "Continua per la distanza o il tempo indicati."
     ],
     "cue": "Busto eretto e spalle indietro.",
-    "mistake": "Fare passi corti e affrettati che fanno oscillare i pesi."
+    "mistake": "Andare di fretta, così i pesi oscillano."
   },
   "fast_skipping": {
     "name": "Skip veloce",
@@ -8014,7 +8014,7 @@
       "Scendi piano."
     ],
     "cue": "Guidano i gomiti.",
-    "mistake": "Tirare la barra troppo in alto, così le spalle fanno male."
+    "mistake": "Continuare a salire anche se le spalle fanno male."
   },
   "upright_row_with_bands": {
     "name": "Tirate al mento con elastico",
@@ -8024,7 +8024,7 @@
       "Scendi piano."
     ],
     "cue": "Guidano i gomiti.",
-    "mistake": "Tirare le mani troppo in alto, così le spalle fanno male."
+    "mistake": "Continuare a salire anche se le spalle fanno male."
   },
   "v_bar_pulldown": {
     "name": "Lat machine con barra a V",

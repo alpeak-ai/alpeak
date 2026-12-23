@@ -71,8 +71,18 @@ export function bodyParts(b: Body3, l: Lift): Parts {
     return { s, g, hip, knee, ankle, sh, elbow, hand, legDown, shinDown, toes, armDown, foreDown, sole: unit(across(shinDown, toes)) }
   })
 
+  // Folded at the hips, the pelvis turns part of the way with the legs, and the lower back
+  // rounds between it and the ribs. `fold`: 0 standing tall, 1 bent at a right angle or more.
+  const legs = unit(mid(limbs[0].legDown, limbs[1].legDown))
+  const ahead = Math.max(0, dot(legs, front)), fold = smooth(0, 1, ahead)
+  const turn = 0.45 * Math.atan2(ahead, Math.max(-dot(legs, up), 0.2))
+  const pUp = add(mul(up, Math.cos(turn)), front, -Math.sin(turn))
+  const pFront = add(mul(front, Math.cos(turn)), up, Math.sin(turn))
+  const pelvis = (u: number, f = 0, r = 0): V3 => add(add(add(j.hip, pUp, u), pFront, f), right, r)
+
   // The big parts.
-  p.egg(t, at(4, -0.3), up, front, [10, 7.8, 12.6], 6)
+  p.egg(t, pelvis(4, -0.3), pUp, pFront, [10, 7.8, 12.6], 6)
+  p.egg(t, at(9, -1 - 2.2 * fold), up, front, [10, 7, 10.6], 7, T * 0.35)
   p.egg(t, at(18, 0.3), up, front, [14, 7.2, 10.8], 7, T * 0.7)
   p.egg(t, at(36, -0.2), up, front, [15.5, 8.8, 12.8], 7, T)
   p.cone(t, at(47.5, -1, -11), at(47.5, -1, 11), 5.2, 5.2, 6, T)
@@ -89,7 +99,7 @@ export function bodyParts(b: Body3, l: Lift): Parts {
 
   // What gives them their shape.
   for (const g of [1, -1]) {
-    p.egg(t, at(-0.5, -4.6, 6 * g), up, front, [8.6, 7, 7], 4, L * 0.8)
+    p.egg(t, pelvis(-0.5, -4.6, 6 * g), pUp, pFront, [8.6 + 1.6 * fold, 7, 7], 4, L * 0.8)
     p.egg(t, at(41.5, 4.6, 6.2 * g), right, up, [8, 6.2, 4.2], 4, T)
     p.egg(t, at(34, -3.2, 9.4 * g), add(up, right, 0.18 * g), front, [12.5, 5.4, 4.8], 4, T)
     p.cone(t, at(56, -1.8, 2.4 * g), at(49.5, -1.2, 12.5 * g), 3.1, 3.4, 5, T * 0.6)

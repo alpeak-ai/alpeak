@@ -91,6 +91,9 @@ class WriterWorkout(BaseModel):
 
 
 class WriterOut(BaseModel):
+    next_workout: str | None = Field(default=None, description="ISO date, only when they "
+                                     "said when they train next, or that they won't before a "
+                                     "day: that day. Null otherwise")
     days: list[WriterDay] = Field(default_factory=list)
     workouts: list[WriterWorkout] = Field(default_factory=list)
     ask_equipment: bool = Field(default=False, description="true when they train away but "
@@ -252,13 +255,14 @@ def write(repo: Repository, catalog: ExerciseCatalog, gateway, plan: Plan, said:
         if out is None:
             problems = "your answer couldn't be read as the JSON asked for"
             continue
+        _keep_free(out, today)
         placed, wrong = _placed(out, pool, first, last, today)
         written = _events(out, first, last, plan)
         ops = _ops(plan, pool, placed, written, catalog, ctx)
         # Checked against the weeks as written: its own days and sports, not the old ones.
         probe = plan.model_copy(deep=True)
         probe.events = [e for e in probe.events
-                        if e.series or not _inside(e, first, last)] + written
+                        if e.series or not _inside(e, today, last)] + written
         result = adaptation.validate_and_apply(probe, PlanDiff(ops=ops), catalog, today=today)
         if not wrong and result.applied:
             if reviewed:
@@ -283,9 +287,10 @@ def write(repo: Repository, catalog: ExerciseCatalog, gateway, plan: Plan, said:
         p.events = [e for e in p.events if e.id not in drop] + [
             e for e in add if all(x.id != e.id for x in p.events)]
         # The unusual days are the model's reading of every note: they replace the
-        # one-off days and sports in these weeks (weekly sports stay, and are shown to it).
+        # one-off days and sports still ahead in these weeks (weekly sports stay, and are
+        # shown to it; days already over stay as they were).
         p.events = [e for e in p.events
-                    if e.series or not _inside(e, first, last)] + written
+                    if e.series or not _inside(e, today, last)] + written
         for s in p.all_sessions():
             if s.id in pool:
                 s.base_date = s.base_date or s.date
@@ -299,8 +304,11 @@ def write(repo: Repository, catalog: ExerciseCatalog, gateway, plan: Plan, said:
                                        catalog, today=today))
     result = adaptation.validate_and_apply(saved, PlanDiff(ops=ops), catalog, today=today,
                                            accepted=allowed)
-    focus = written[0] if written else events.make_event(
-        activity="busy", iso=today.isoformat(), unavailable=True, today=today)
+    # The card is about what this note changed, not the first unusual day of the weeks.
+    known = {_days_of(e) for e in plan.events}
+    focus = next((e for e in written if _days_of(e) not in known), None) or (
+        written[0] if written else events.make_event(
+            activity="busy", iso=today.isoformat(), unavailable=True, today=today))
     return Written(plan=saved, event=focus, ops=ops, accepted=sorted(allowed),
                    changes=changed_workouts(result.plan, ops) if result.applied else [],
                    summary=out.summary.strip(), ask_equipment=out.ask_equipment, before=before)
@@ -457,7 +465,7 @@ def _ask(gateway, plan: Plan, notes: list[DayNote], pool: dict[str, Session], fi
     sports = [events.describe(e) for e in plan.events
               if e.series and _inside(e, first, last)]
     days_now = [events.describe(e) for e in plan.events
-                if not e.series and _inside(e, first, last)]
+                if not e.series and _inside(e, today, last)]
     weeks = [f"{(first + timedelta(days=7 * i)).isoformat()} to "
              f"{(first + timedelta(days=7 * i + 6)).isoformat()}"
              for i in range(((last - first).days + 1) // 7)]
@@ -486,6 +494,12 @@ def _ask(gateway, plan: Plan, notes: list[DayNote], pool: dict[str, Session], fi
         "a day named after another (\"that Saturday\") is in the same week as it, and "
         "\"the week after\" a day is the Monday-to-Sunday week that follows that day's "
         "week.\n"
+        "- next_workout: when a note says which day they train next, or that they don't "
+        "before some day, give that day: no workout goes between today and it, whatever else is on "
+        "those days, and when they named it as a training day a workout goes on it. A "
+        "newer note that has them training sooner replaces it.\n"
+        "- Days before today are over: leave them out of days and of the summary (a stretch "
+        "still running keeps its first day).\n"
         "- Their days as you wrote them last time are given: keep the dates you gave the "
         "older notes then; only the newest note is new to place.\n"
         "- workouts: every workout listed, each with the date it goes on or null to skip it. "
@@ -499,8 +513,8 @@ def _ask(gateway, plan: Plan, notes: list[DayNote], pool: dict[str, Session], fi
         "one, the workout goes on the easiest sport day. Never put two workouts on one day. Workouts on equipment or short days stay there: the app builds their "
         "version for that day.\n"
         "- The app checks your answer and saves nothing if: a workout listed is missing, or "
-        "on a day they can't train, or before today, or outside the weeks; two workouts "
-        "share a day; or two workouts that work the same muscles fall on consecutive days. "
+        "on a day they can't train, or between today and next_workout, or before today, or "
+        "outside the weeks; two workouts share a day; or two workouts that work the same muscles fall on consecutive days. "
         "Consecutive includes Sunday and the next Monday: the weeks run on, so look at the "
         "days around each week's edges too. Go through these before you answer.\n"
         "- Their phone calendar, when given, is what it shows now for these weeks (only "
@@ -568,6 +582,21 @@ def _each_day(out: WriterOut) -> list[tuple[date, WriterDay]]:
     return sorted(by_day.items(), key=lambda r: r[0])
 
 
+def _keep_free(out: WriterOut, today: date) -> None:
+    """The days before the workout they said is their next one, as days off (unless the
+    answer says something else about them): kept with the plan, so nothing else puts a
+    workout there later. Today's own workout isn't the next one: the answer places it."""
+    until = _iso(out.next_workout)
+    if until is None:
+        return
+    named = {d for d, _ in _each_day(out)}
+    d = today + timedelta(days=1)
+    while d < min(until, today + timedelta(days=7 * MAX_WEEKS)):
+        if d not in named:
+            out.days.append(WriterDay(date=d.isoformat(), kind="off"))
+        d += timedelta(days=1)
+
+
 def _placed(out: WriterOut, pool: dict[str, Session], first: date, last: date, today: date
             ) -> tuple[dict[str, date | None], list[str]]:
     """Each workout's day (None: skipped), and what was wrong with the model's answer."""
@@ -576,6 +605,7 @@ def _placed(out: WriterOut, pool: dict[str, Session], first: date, last: date, t
     wrong: list[str] = []
     told = {w.id: w for w in out.workouts}
     used: set[date] = set()
+    next_on = _iso(out.next_workout)
     for sid, s in pool.items():
         w = told.get(sid)
         if w is None:
@@ -593,6 +623,11 @@ def _placed(out: WriterOut, pool: dict[str, Session], first: date, last: date, t
             wrong.append(f"workout {sid} is on {d.isoformat()}, a day they can't train")
             placed[sid] = None
             continue
+        if next_on is not None and today < d < next_on:
+            wrong.append(f"workout {sid} is on {d.isoformat()}, before {next_on.isoformat()}, "
+                         "the day they train next")
+            placed[sid] = None
+            continue
         if d in used:
             wrong.append(f"two workouts on {d.isoformat()}")
         used.add(d)
@@ -603,7 +638,8 @@ def _placed(out: WriterOut, pool: dict[str, Session], first: date, last: date, t
 def _events(out: WriterOut, first: date, last: date, plan: Plan | None = None
             ) -> list[PlannedEvent]:
     """The unusual days as plan events, a run of the same kind of day as one (a sport is one
-    day each; a weekly sport already on that day isn't written twice)."""
+    day each; a weekly sport already on that day isn't written twice). Days already over
+    are left out: the plan keeps what it has for them."""
     weekly = {e.date for e in (plan.events if plan else []) if e.series}
     rows = sorted(((d, x) for d, x in _each_day(out) if first <= d <= last),
                   key=lambda r: r[0])
@@ -618,7 +654,7 @@ def _events(out: WriterOut, first: date, last: date, plan: Plan | None = None
             merged.append((d, d, x))
     out_events: list[PlannedEvent] = []
     for a, b, x in merged:
-        if x.kind == "usual":
+        if x.kind == "usual" or b < clock.today():
             continue
         if x.kind == "sport":
             if a in weekly:
@@ -646,6 +682,12 @@ def _events(out: WriterOut, first: date, last: date, plan: Plan | None = None
 
 def _inside(e: PlannedEvent, first: date, last: date) -> bool:
     return e.date <= last and (e.end_date or e.date) >= first
+
+
+def _days_of(e: PlannedEvent) -> tuple:
+    """Which days an event is about and what they hold, whatever it's called."""
+    return (e.date, e.end_date or e.date, e.unavailable, e.max_minutes,
+            None if e.equipment is None else tuple(sorted(e.equipment)))
 
 
 def _ops(plan: Plan, pool: dict[str, Session], placed: dict[str, date | None],

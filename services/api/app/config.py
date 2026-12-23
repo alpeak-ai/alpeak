@@ -237,6 +237,10 @@ class Settings(BaseSettings):
     # trials can't pause the coach for members on Coach (1 = no separate trial limit).
     trial_ceiling_share: float = 0.5
 
+    # Google Maps key for the gyms in the town they travel to (app/gyms.py; Places API (New)
+    # only). Empty = no list, a link to Google Maps instead.
+    google_places_api_key: str = ""
+
     # Abuse guards on the routes that call the model.
     # Each member may start this many model turns (chat, message-driven adapt) per
     # window; Included is exempt. Everyone runs one model turn at a time.
@@ -257,6 +261,8 @@ class Settings(BaseSettings):
     read_rate_limit_window_seconds: int = 600
     # Records a member's phone may upload per day (the first sync sends about 1,400).
     upload_rows_per_day: int = 6000
+    # Gym searches a member may make per day (app/gyms.py): Google charges for each.
+    gym_searches_per_day: int = 20
     # One chat turn stops calling the model once it has cost this much (USD).
     chat_turn_max_usd: float = 0.10
 

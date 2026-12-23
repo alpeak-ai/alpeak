@@ -280,6 +280,10 @@ msgid "with resistance bands"
 msgstr "con gli elastici"
 
 #: app/coach/away.py
+msgid "A gym"
+msgstr "Una palestra"
+
+#: app/coach/away.py
 #: app/coach/onboarding.py
 msgid "No equipment"
 msgstr "Nessuna attrezzatura"
@@ -3539,6 +3543,10 @@ msgstr "Sono tante richieste in poco tempo. Riprova tra qualche minuto."
 msgid "That's a lot of health data for one day. Please try again tomorrow."
 msgstr "Sono tanti dati sulla salute per un giorno solo. Riprova domani."
 
+#: app/coach/turn_limits.py
+msgid "That's a lot of searches for one day. Please try again tomorrow."
+msgstr "Sono tante ricerche per un solo giorno. Riprova domani."
+
 #: app/coach/turn_status.py
 msgid "Reading your message"
 msgstr "Leggo il tuo messaggio"
@@ -3718,6 +3726,14 @@ msgstr "Nuovo look"
 #: app/features.py
 msgid "A mountain on the main screens shows how far they are in their plan, and a 3D figure they can turn with a finger shows each exercise. The first screen, before sign-in, changes once it's released to everyone."
 msgstr "Una montagna nelle schermate principali mostra a che punto sono del loro programma, e una figura 3D che si gira con un dito mostra ogni esercizio. La prima schermata, prima dell’accesso, cambia quando è aperto a tutti."
+
+#: app/features.py
+msgid "Gyms when they travel"
+msgstr "Palestre in viaggio"
+
+#: app/features.py
+msgid "When they say they'll train at a gym on a trip, the app lists a few in that town, and Today has a link to the gyms near them while they're there. The list needs a Google Maps key on the server; without one they get a link to Google Maps."
+msgstr "Quando qualcuno vuole allenarsi in palestra durante un viaggio, l’app ne mostra alcune in quella città e, sul posto, Oggi ha un link alle palestre vicine. L’elenco richiede una chiave di Google Maps sul server; senza, c’è un link a Google Maps."
 
 #: app/i18n.py
 msgctxt "list"
@@ -4446,6 +4462,14 @@ msgid "See my week"
 msgstr "Vedi la mia settimana"
 
 #: app/news.py
+msgid "Going away? Find a gym there"
+msgstr "Parti? Trova una palestra sul posto"
+
+#: app/news.py
+msgid "Add your trip on your Plan page and pick “A gym”: you'll see gyms in that town, and your workouts stay full gym workouts."
+msgstr "Aggiungi il viaggio in “Programma” e scegli “Una palestra”: vedi le palestre in quella città, e i tuoi allenamenti restano da palestra."
+
+#: app/news.py
 msgid "I'd like a few stretches at the end of my workouts."
 msgstr "Vorrei qualche allungamento alla fine dei miei allenamenti."
 
@@ -4484,6 +4508,10 @@ msgstr "Arriva ai membri che hanno collegato Garmin e usano l’app Android. Da 
 #: app/news.py
 msgid "Reaches members whose goal comes with walking, like health, fitness or losing weight. Programmes already running get their walks from the next week."
 msgstr "Raggiunge i membri il cui obiettivo prevede di camminare, come salute, forma fisica o perdita di peso. Nei programmi già iniziati le camminate arrivano dalla settimana successiva."
+
+#: app/news.py
+msgid "Send it once the server has its Google Maps key: without one there is no list, only a link to Google Maps."
+msgstr "Da inviare quando il server ha la chiave di Google Maps: senza, non c’è l’elenco, solo un link a Google Maps."
 
 #: app/push.py
 msgid "Your new week is ready."

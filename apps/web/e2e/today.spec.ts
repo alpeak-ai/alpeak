@@ -42,7 +42,7 @@ test('a day ahead offers Away or busy, which opens the Plan sheet on Away from t
   await page.getByRole('dialog').getByRole('button', { name: 'Away or busy' }).click()
 
   const sheet = page.getByRole('dialog')
-  await expect(sheet.getByRole('heading', { name: 'Add an event' })).toBeVisible()
+  await expect(sheet.getByRole('heading', { name: 'Away or busy' })).toBeVisible()
   await expect(sheet.getByRole('tab', { name: 'Away' })).toHaveAttribute('aria-selected', 'true')
   await expect(sheet.getByLabel('From')).toHaveValue(day.toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' }))
 })

@@ -11,7 +11,7 @@ test('the Away sheet\'s equipment buttons hold their words', async ({ page }) =>
   await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Plan', exact: true }).click()
   await page.getByRole('button', { name: 'Plan actions' }).click()
   await page.getByRole('button', { name: 'Away or busy' }).click()
-  const group = page.getByRole('dialog').getByRole('group', { name: 'What you\'ll have there' })
+  const group = page.getByRole('dialog').getByRole('group', { name: 'What will you have there?' })
   await expect(group.getByRole('button', { name: 'No equipment' })).toBeVisible()
   const spills = await group.getByRole('button').evaluateAll((els) =>
     els.filter((el) => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1).map((el) => el.textContent))

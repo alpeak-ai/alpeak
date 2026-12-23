@@ -737,6 +737,7 @@ h1, h2, h3 { text-wrap: balance; }
 /* The page behind a sheet or the workout stays put while a finger scrolls over them. */
 @media (hover: none) { :root:has(.sheet-backdrop, .live-screen) { overflow: hidden; } }
 .sheet-foot { padding: 12px 20px 16px; border-top: 1px solid var(--line); }
+.foot-hint { text-align: center; margin-bottom: 8px; }
 .sheet-actions { display: flex; flex-direction: column; gap: 8px; }
 .action-list { display: flex; flex-direction: column; }
 .action-row { text-align: left; padding: 14px 0; border-top: 1px solid var(--line); font-size: 1.0938rem; font-weight: 550; }
@@ -1865,6 +1866,16 @@ h1, h2, h3 { text-wrap: balance; }
 .day-record-title { font-weight: 620; }
 .day-record-moved { display: block; margin-top: 6px; text-align: left; }
 .day-record .row-end { margin-top: 10px; gap: 8px; }
+
+/* Gyms on a trip: the list in the days-away sheet, and the link on Today. */
+.gyms { margin-top: 4px; }
+.gyms-from { white-space: nowrap; }
+.gyms-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-weight: 550; }
+.gym-row { display: flex; align-items: center; gap: 12px; color: inherit; }
+.gyms-near .btn, .gyms a { text-decoration: none; }
+.gyms-near .btn { color: inherit; }
+.gyms-trip { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; }
+.gyms-near { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .week-strip .day .mark { position: absolute; bottom: -4px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--muted); }
 .recent-activities { margin-top: 16px; }
 .recent-activities h3 { font-size: 0.9375rem; margin: 0 0 6px; }

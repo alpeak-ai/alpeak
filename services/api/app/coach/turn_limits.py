@@ -183,25 +183,29 @@ class ReadLimiter:
             started.append(now)
 
 
-class RowBudget:
-    """Per-member cap on records stored per day by bulk uploads (the phone's health
-    data): the write limiter counts requests, and one request can carry 1,400 records
-. Process local; Included is exempt."""
+TOO_MANY_SEARCHES_MESSAGE = i18n.N_("That's a lot of searches for one day. Please try again tomorrow.")
 
-    def __init__(self, settings: Settings, exempt: Callable[[str], bool] = _nobody) -> None:
-        self._settings = settings
+
+class DailyBudget:
+    """Per-member cap on something counted by the day: records stored by bulk uploads (the
+    write limiter counts requests, and one request can carry 1,400 of the phone's health
+    records), gym searches (each one is paid for). `limit` 0 = none. Process local;
+    Included is exempt."""
+
+    def __init__(self, limit: int, message: str, exempt: Callable[[str], bool] = _nobody) -> None:
+        self._limit = limit
+        self._message = message
         self._exempt = exempt
         self._lock = threading.Lock()
         self._used: dict[str, tuple[str, int]] = {}
 
-    def spend(self, user_id: str, rows: int, today: str) -> None:
-        limit = self._settings.upload_rows_per_day
-        if limit <= 0 or rows <= 0 or self._exempt(user_id):
+    def spend(self, user_id: str, amount: int, today: str) -> None:
+        if self._limit <= 0 or amount <= 0 or self._exempt(user_id):
             return
         with self._lock:
             day, used = self._used.get(user_id, (today, 0))
             if day != today:
                 used = 0
-            if used + rows > limit:
-                raise TurnRefusedError("slow_down", TOO_MUCH_DATA_MESSAGE, 3600)
-            self._used[user_id] = (today, used + rows)
+            if used + amount > self._limit:
+                raise TurnRefusedError("slow_down", self._message, 3600)
+            self._used[user_id] = (today, used + amount)

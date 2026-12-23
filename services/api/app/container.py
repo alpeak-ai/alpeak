@@ -11,7 +11,14 @@ from app.coach import allowance
 from app.coach.memory.store import DefaultMemoryStore
 from app.coach.orchestrator import Orchestrator
 from app.coach.sync_jobs import SyncJobRegistry
-from app.coach.turn_limits import ReadLimiter, RowBudget, TurnLimiter, WriteLimiter
+from app.coach.turn_limits import (
+    TOO_MANY_SEARCHES_MESSAGE,
+    TOO_MUCH_DATA_MESSAGE,
+    DailyBudget,
+    ReadLimiter,
+    TurnLimiter,
+    WriteLimiter,
+)
 from app.config import get_settings
 from app.data.exercise_db import get_catalog
 from app.data.repository import make_repository
@@ -73,7 +80,8 @@ class Container:
         self.turns = TurnLimiter(self.settings, included)
         self.writes = WriteLimiter(self.settings, included)
         self.reads = ReadLimiter(self.settings, included)
-        self.upload_rows = RowBudget(self.settings, included)
+        self.upload_rows = DailyBudget(self.settings.upload_rows_per_day, TOO_MUCH_DATA_MESSAGE, included)
+        self.gym_searches = DailyBudget(self.settings.gym_searches_per_day, TOO_MANY_SEARCHES_MESSAGE, included)
 
     def _record_usage(self, event: UsageEvent) -> None:
         self.repo.record_usage(event)

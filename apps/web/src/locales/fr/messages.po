@@ -638,6 +638,10 @@ msgstr "{v} % de ton max sur une répétition"
 msgid "{weekday}'s workout"
 msgstr "Séance de {weekday}"
 
+#: src/components/TravelGyms.tsx
+msgid "{where} until {until}"
+msgstr "{where}, jusqu’au {until}"
+
 #. placeholder {0}: kg(gain)
 #: src/components/Progress.tsx
 msgid "+{0} kg"
@@ -743,6 +747,10 @@ msgstr "Un petit mot (facultatif)"
 #: src/components/setupCoach.ts
 msgid "A full gym: every exercise is on the table."
 msgstr "Une salle complète : tous les exercices sont possibles."
+
+#: src/components/EventCards.tsx
+msgid "A gym"
+msgstr "Salle de sport"
 
 #: src/components/WhySheet.tsx
 msgid "A hard limit the plan never crosses, whatever else changes."
@@ -854,6 +862,10 @@ msgstr "Ajouter quelque chose"
 msgid "Add something or ask a question"
 msgstr "Ajoute quelque chose ou pose une question"
 
+#: src/components/TravelGyms.tsx
+msgid "Add the town above to see gyms there."
+msgstr "Ajoute la ville plus haut pour y voir les salles."
+
 #: src/components/SessionSheets.tsx
 msgid "Add the weights you usually use"
 msgstr "Indique les poids que tu utilises d’habitude"
@@ -869,6 +881,10 @@ msgstr "Ajouter aux exercices que j’aime"
 #: src/components/ProfileCards.tsx
 msgid "Add to never"
 msgstr "Ajouter aux exercices à éviter"
+
+#: src/components/EventCards.tsx
+msgid "Add your last day there to save."
+msgstr "Ajoute ton dernier jour sur place pour enregistrer."
 
 #: src/components/ValueEditor.tsx
 msgid "Add…"
@@ -1131,6 +1147,7 @@ msgctxt "calendar event"
 msgid "Away"
 msgstr "En voyage"
 
+#: src/components/EventCards.tsx
 #: src/components/Plan.tsx
 #: src/components/Today.tsx
 msgid "Away or busy"
@@ -2585,6 +2602,14 @@ msgctxt "check-in scale end"
 msgid "Great"
 msgstr "Excellent"
 
+#: src/components/TravelGyms.tsx
+msgid "Gym ideas in {town}"
+msgstr "Idées de salles à {town}"
+
+#: src/components/TravelGyms.tsx
+msgid "Gyms near me"
+msgstr "Salles près de moi"
+
 #: src/components/ProfileCards.tsx
 #: src/lib/traits.ts
 msgid "h"
@@ -3368,6 +3393,10 @@ msgstr "Lien copié"
 msgid "Link copied: paste it in Google Calendar"
 msgstr "Lien copié : colle-le dans Google Agenda"
 
+#: src/components/EventCards.tsx
+msgid "Lisbon, Chamonix…"
+msgstr "Lisbonne, Chamonix…"
+
 #: src/components/AdminInsights.tsx
 msgid "Live workouts started"
 msgstr "Séances en direct lancées"
@@ -3434,6 +3463,10 @@ msgstr "Séances enregistrées supprimées"
 #: src/lib/traits.ts
 msgid "Longest recent run"
 msgstr "Plus longue course récente"
+
+#: src/components/TravelGyms.tsx
+msgid "Looking for gyms in {town}…"
+msgstr "Recherche de salles à {town}…"
 
 #: src/components/Membership.tsx
 msgid "Looking for your membership…"
@@ -3519,6 +3552,10 @@ msgstr "Gérer mon abonnement"
 #: src/components/setupCoach.ts
 msgid "Many years in: harder versions and more work from the start."
 msgstr "Des années de pratique : des variantes plus dures et plus de travail dès le départ."
+
+#: src/components/TravelGyms.tsx
+msgid "Map"
+msgstr "Carte"
 
 #: src/components/SessionSheets.tsx
 msgid "Mark as not done"
@@ -4226,10 +4263,6 @@ msgstr "Seulement ce dont il a besoin pour te coacher : tes objectifs, ton prof
 msgid "Only you see this list. It comes from your phone's calendar. Change anything that's wrong."
 msgstr "Cette liste vient de l’agenda de ton téléphone et ne s’affiche que pour toi. Corrige ce qui ne va pas."
 
-#: src/components/LiveWorkout.tsx
-msgid "Open Alpeak on your watch to do your sets from there."
-msgstr "Ouvre Alpeak sur ta montre pour faire tes séries depuis ton poignet."
-
 #: src/components/AdminVersions.tsx
 msgid "Open App Store Connect"
 msgstr "Ouvre App Store Connect"
@@ -4444,6 +4477,10 @@ msgstr "Choisis la version la plus difficile que tu peux faire pour chacun, pour
 #: src/components/SetupFlow.tsx
 msgid "Pick the one that matters most right now."
 msgstr "Choisis celui qui compte le plus en ce moment."
+
+#: src/components/EventCards.tsx
+msgid "Pick what you'll have there to save."
+msgstr "Choisis ce que tu auras sur place pour enregistrer."
 
 #: src/components/ProfileCards.tsx
 msgid "Pick where you train first, then fine-tune each kind below."
@@ -4866,8 +4903,8 @@ msgid "Save"
 msgstr "Enregistrer"
 
 #: src/components/EventCards.tsx
-msgid "Save and fit the week"
-msgstr "Enregistrer et adapter la semaine"
+msgid "Save and adjust my workouts"
+msgstr "Enregistrer et adapter mes séances"
 
 #: src/components/ProfileCards.tsx
 msgid "Save and next"
@@ -4964,9 +5001,17 @@ msgstr "Voir"
 msgid "See each workout"
 msgstr "Voir chaque séance"
 
+#: src/components/TravelGyms.tsx
+msgid "See gyms in {town} on Google Maps"
+msgstr "Voir les salles à {town} sur Google Maps"
+
 #: src/components/NextPlan.tsx
 msgid "See membership"
 msgstr "Voir l’abonnement"
+
+#: src/components/TravelGyms.tsx
+msgid "See more on Google Maps"
+msgstr "En voir plus sur Google Maps"
 
 #: src/components/Coach.tsx
 msgid "See my first workout"
@@ -6164,6 +6209,10 @@ msgstr "Erreur inconnue"
 msgid "Until"
 msgstr "Jusqu’au"
 
+#: src/components/TravelGyms.tsx
+msgid "Until then, your workouts use gym equipment"
+msgstr "D’ici là, tes séances se font en salle"
+
 #: src/components/Consent.tsx
 msgid "Until you delete your account, which you can do any time. Chat messages older than 90 days are summed up and removed; your most recent messages always stay."
 msgstr "Jusqu’à ce que tu supprimes ton compte, ce que tu peux faire à tout moment. Les messages de chat de plus de 90 jours sont résumés puis supprimés ; tes messages les plus récents restent toujours."
@@ -6486,6 +6535,10 @@ msgstr "Ce que l’application conserve"
 msgid "What the coach has learned"
 msgstr "Ce que le coach a appris"
 
+#: src/components/EventCards.tsx
+msgid "What will you have there?"
+msgstr "Qu’est-ce que tu auras sur place ?"
+
 #: src/components/Feedback.tsx
 msgid "What would make it better?"
 msgstr "Qu’est-ce qu’on pourrait améliorer ?"
@@ -6505,10 +6558,6 @@ msgstr "Ce que tu choisis ici passe en premier."
 #: src/components/SetupFlow.tsx
 msgid "What you want from training"
 msgstr "Ce que tu attends de l’entraînement"
-
-#: src/components/EventCards.tsx
-msgid "What you'll have there"
-msgstr "Ce que tu auras sur place"
 
 #: src/components/CalendarAsk.tsx
 msgid "What your coach plans around"
@@ -6542,6 +6591,10 @@ msgstr "Quand tu connectes Garmin, tu choisis sur la page de Garmin ce qu’il p
 #: src/components/Consent.tsx
 msgid "When you connect your phone's health app, it shares your workouts, sleep and heart rate with the app. You choose there what the app may read. Disconnect any app in Settings → Connected apps."
 msgstr "Quand tu connectes l’application santé de ton téléphone, elle partage tes séances, ton sommeil et ta fréquence cardiaque avec Alpeak. C’est là que tu choisis ce qu’Alpeak peut lire. Déconnecte une application à tout moment dans Réglages → Applications connectées."
+
+#: src/components/Consent.tsx
+msgid "When you plan a trip and say you'll train at a gym there, Google Maps finds gyms in the town you're going to. It gets the town's name, never who you are. If your calendar event names the town, the app fills it in for you."
+msgstr "Quand tu prévois un voyage et que tu comptes t’entraîner en salle sur place, Google Maps cherche les salles de la ville où tu vas. Il reçoit le nom de la ville, jamais ton identité. Si l’événement de ton agenda cite la ville, l’application la remplit pour toi."
 
 #: src/components/SetupFlow.tsx
 msgid "Where"

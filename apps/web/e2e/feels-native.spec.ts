@@ -17,6 +17,27 @@ test('a tab keeps its place, and tapping it again goes to its top', async ({ pag
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
 })
 
+test('back from a profile section, the profile is where it was left', async ({ page }) => {
+  await onboard(page)
+  await page.setViewportSize({ width: 390, height: 560 })
+  await tab(page, 'Profile').click()
+  const top = () => page.evaluate(() => window.scrollY)
+  const equipment = page.getByRole('button', { name: /^Equipment/ })
+  await expect(equipment).toBeVisible()
+  await equipment.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  for (const back of [() => page.getByRole('button', { name: 'Back to Profile' }).click(), () => page.goBack()]) {
+    const left = await top()
+    expect(left).toBeGreaterThan(50)
+    // Clicked where it is: Playwright's own click may scroll the page first.
+    await equipment.evaluate((el: HTMLElement) => el.click())
+    await expect(page).toHaveURL(/\/profile\/equipment$/)
+    expect(await top()).toBe(0)
+    await back()
+    await expect(page).toHaveURL(/\/profile$/)
+    await expect.poll(top).toBe(left)
+  }
+})
+
 test('Escape leaves only the sheet on top, and the button that opened it is ready again', async ({ page }) => {
   await onboard(page)
   await workoutToday(page)

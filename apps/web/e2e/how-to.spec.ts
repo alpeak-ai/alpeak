@@ -41,6 +41,45 @@ test('a how-to opened from a workout: Back returns to the workout, Close shuts b
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })
 
+test('back from an exercise, the workout is where it was left', async ({ page }) => {
+  // Thib (2026-12-23): back from an exercise went to the top of the workout.
+  await page.setViewportSize({ width: 390, height: 560 })
+  await page.getByRole('button', { name: /details$/ }).first().click()
+  const dialog = page.getByRole('dialog')
+  const body = dialog.locator('.sheet-body')
+  const top = () => body.evaluate((el) => el.scrollTop)
+  const last = dialog.getByRole('button', { name: /^How to do / }).last()
+  await last.scrollIntoViewIfNeeded()
+  const left = await top()
+  expect(left).toBeGreaterThan(50)
+  const back = dialog.getByRole('button', { name: 'Back' })
+
+  await last.click()
+  await expect(page.getByTestId('how-to').locator('ol li').first()).toBeVisible()
+  // The exercise itself opens at its top.
+  expect(await top()).toBe(0)
+  await back.click()
+  await expect(last).toBeInViewport()
+  expect(await top()).toBe(left)
+
+  // Two sheets deep ("Why this exercise?" has the exercise's own name as its title).
+  await last.click()
+  await dialog.getByRole('button', { name: 'Why this exercise?' }).click()
+  await expect(page.getByTestId('how-to')).toHaveCount(0)
+  await back.click()
+  await expect(page.getByTestId('how-to')).toBeVisible()
+  await back.click()
+  await expect(last).toBeInViewport()
+  expect(await top()).toBe(left)
+
+  // Closed and opened again, it starts at its top.
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  await expect(dialog).toHaveCount(0)
+  await page.getByRole('button', { name: /details$/ }).first().click()
+  await expect(dialog).toBeVisible()
+  expect(await top()).toBe(0)
+})
+
 test('a how-to shows the movement as a moving figure you can pause', async ({ page }) => {
   await page.getByRole('button', { name: /details$/ }).first().click()
   const workout = page.getByRole('dialog')

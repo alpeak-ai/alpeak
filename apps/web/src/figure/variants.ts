@@ -1883,7 +1883,7 @@ export const VARIANTS: Record<string, Movement> = {
   hack_squat: hackSquat(),
   narrow_stance_hack_squats: hackSquat(),
   lying_machine_squat: hackSquat(),
-  smith_machine_leg_press: like('leg_press'),
+  smith_machine_leg_press: like('leg_press', { props: MOVEMENTS.leg_press.props!.map((p) => (p.kind === 'footplate' ? { kind: 'footplate' } : p)) }),
   narrow_stance_leg_press: like('leg_press'),
   calf_press_on_the_leg_press_machine: legPressCalf(),
   calf_press: legPressCalf(),

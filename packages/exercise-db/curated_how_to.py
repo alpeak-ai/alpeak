@@ -19,9 +19,9 @@ HOW_TO: dict[str, tuple[list[str], str]] = {
         "Push through your whole foot to stand tall.",
     ], "Keep the weight close to your chest."),
     "leg_press": ([
-        "Sit with your back flat on the pad and your feet hip width in the middle of the platform.",
-        "Release the safety and bend your knees towards your chest, stopping before your hips lift.",
-        "Press the platform away without locking your knees.",
+        "Sit with your back flat on the pad and your feet hip-width apart in the middle of the platform.",
+        "Push the platform up a little, then turn the handles by your hips to unlock it. Bend your knees towards your chest, stopping before your hips lift off the seat.",
+        "Press the platform away without locking your knees. After your last rep, turn the handles back to lock the platform, then relax your legs.",
     ], "Keep your lower back on the pad."),
     "bulgarian_split_squat": ([
         "Hold a dumbbell in each hand and rest the top of your back foot on a bench behind you.",

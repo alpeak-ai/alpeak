@@ -22,12 +22,12 @@
   "leg_press": {
     "name": "Presse à cuisses",
     "steps": [
-      "Assieds-toi le dos plaqué contre le dossier, pieds à largeur de hanches au milieu de la plateforme.",
-      "Déverrouille la sécurité et ramène les genoux vers la poitrine, sans laisser les hanches décoller du siège.",
-      "Repousse la plateforme sans verrouiller les genoux."
+      "Assieds-toi le dos plaqué contre le dossier, pieds écartés à la largeur des hanches, au milieu de la plateforme.",
+      "Pousse un peu la plateforme vers le haut, puis tourne les poignées près de tes hanches pour la déverrouiller. Ramène les genoux vers la poitrine, sans décoller les fesses du siège.",
+      "Repousse la plateforme sans tendre complètement les jambes. Après ta dernière répétition, tourne les poignées dans l’autre sens pour bloquer la plateforme, puis relâche les jambes."
     ],
     "cue": "Garde le bas du dos contre le dossier.",
-    "mistake": "Verrouiller les genoux en haut de chaque répétition."
+    "mistake": "Tendre complètement les jambes à chaque répétition."
   },
   "bulgarian_split_squat": {
     "name": "Squat bulgare",

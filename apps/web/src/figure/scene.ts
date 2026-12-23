@@ -1,7 +1,7 @@
 /** One movement ready to draw in 3D: the body at any moment, and where the camera stands so
  *  the whole movement stays in the picture however it is turned. */
-import { loopLength, travelled, type Movement } from './skeleton'
-import { SIDES, add, bodyAt, lift, mid, samples, type Lift, type V3 } from './lift'
+import { FLOOR, loopLength, travelled, type Movement } from './skeleton'
+import { SIDES, add, bodyAt, lift, mid, samples, sub, unit, type Lift, type V3 } from './lift'
 import { bodyParts, things } from './shapes'
 import type { Renderer, View } from './gl'
 
@@ -23,6 +23,10 @@ export function scene(id: string, movement: Movement, second?: Movement, only?: 
   const cloud: V3[] = []
   let low = 99
   const holds = (movement.props ?? []).some((p) => 'hand' in p)
+  // The plate faces the feet: seen from the head's side, it doesn't hide them.
+  const footplate = (movement.props ?? []).find((p) => p.kind === 'footplate')
+  const rail = footplate?.kind === 'footplate' && footplate.rail?.[1]
+  if (rail) cloud.push([rail[0] - 130, FLOOR - rail[1], 0])
   const times = loopLength(movement) ? samples(movement, 10) : [0]
   for (const t of times) {
     const { j } = bodyAt(l, t)
@@ -31,14 +35,15 @@ export function scene(id: string, movement: Movement, second?: Movement, only?: 
   for (const t of only === undefined ? times : [only]) {
     const { j } = bodyAt(l, t)
     cloud.push(...Object.values(j))
-    // Room for what the hands hold.
+    // Room for what the feet push and the hands hold.
+    if (footplate) for (const g of [1, -1]) cloud.push(add(mid(j.ankleN, j.toeN), unit(sub(j.toeN, j.ankleN)), 21 * g))
     if (l.bar === 'across') for (const g of [1, -1]) for (const y of [-15, 15]) cloud.push(add(mid(j.handN, j.handF), [0, y, 54 * g]))
     else if (holds) for (const s of SIDES) for (const y of [-10, 14]) cloud.push(add(j[`hand${s}`], [0, y, 0]))
   }
   const centre = (i: 0 | 2) => (Math.min(...cloud.map((p) => p[i])) + Math.max(...cloud.map((p) => p[i]))) / 2
   const front = movement.view === 'front'
   const facesWall = (movement.props ?? []).some((p) => p.kind === 'wall' && p.x > 130)
-  return { lift: l, low, centre: [centre(0), 0, centre(2)], cloud, yaw: front ? -1.12 : facesWall ? 0.5 : -0.6 }
+  return { lift: l, low, centre: [centre(0), 0, centre(2)], cloud, yaw: front ? -1.12 : footplate || facesWall ? 0.5 : -0.6 }
 }
 
 /** The camera for a picture `aspect` times as wide as it is high. `turns`: it stands far

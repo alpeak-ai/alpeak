@@ -72,8 +72,9 @@ export type Prop =
   | { kind: 'dumbbell' | 'kettlebell' | 'barbell' | 'handle' | 'ball'; hand: 'N' | 'F' }
   /** A cable or band from a fixed point to a hand. */
   | { kind: 'cable' | 'band'; from: Pt; hand: 'N' | 'F' }
-  /** A plate under the near foot (leg press). */
-  | { kind: 'footplate' }
+  /** A plate under the feet (leg press). `rail`: what it slides on, from beside the seat up;
+   *  the handle in the hands is then its safety. */
+  | { kind: 'footplate'; rail?: [Pt, Pt] }
   /** Fixed things: a bench or box (top at y; a box goes down to the floor unless h is set), a wall (x), a bar to hang from, a post. */
   | { kind: 'bench' | 'box'; x: number; y: number; w: number; h?: number }
   | { kind: 'wall'; x: number }

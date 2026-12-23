@@ -112,10 +112,10 @@ function Drawing({ movement, time, still, bare = false }: { movement: Movement; 
       {/* Going somewhere: marks on the floor pass under the figure. */}
       {!movement.turn && <line className="fig-floor" x1={box[0] + 8} y1={FLOOR} x2={box[0] + box[2] - 8} y2={FLOOR} {...(movement.travel ? { strokeDasharray: '30 10', strokeDashoffset: travelled(movement, time) } : {})} />}
       <g transform={movement.turn ? `rotate(${movement.turn} ${cx} ${cy})` : undefined}>
-        {(movement.props ?? []).filter(isFixed).map((p, i) => <FixedProp key={i} prop={p} />)}
+        {(movement.props ?? []).map((p, i) => <FixedProp key={i} prop={p} />)}
         {ghost && <BodyLines body={ghost} work={[]} className="fig-ghost" />}
         <BodyLines body={body} work={movement.work} view={view} />
-        {(movement.props ?? []).filter((p) => !isFixed(p)).map((p, i) => <HeldProp key={i} prop={p} body={body} />)}
+        {(movement.props ?? []).map((p, i) => <HeldProp key={i} prop={p} body={body} />)}
       </g>
     </svg>
   )
@@ -138,14 +138,12 @@ function FlatThumb({ movement }: { movement: Movement }) {
   return (
     <svg className="fig-thumb" viewBox={`${x0} ${y0} ${x1 - x0} ${y1 - y0}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
       <line className="fig-floor" x1={Math.min(x0, box[0])} y1={FLOOR} x2={Math.max(x1, box[0] + box[2])} y2={FLOOR} />
-      {(movement.props ?? []).filter(isFixed).map((p, i) => <FixedProp key={i} prop={p} />)}
+      {(movement.props ?? []).map((p, i) => <FixedProp key={i} prop={p} />)}
       <BodyLines body={body} work={movement.work} view={view} />
-      {(movement.props ?? []).filter((p) => !isFixed(p)).map((p, i) => <HeldProp key={i} prop={p} body={body} />)}
+      {(movement.props ?? []).map((p, i) => <HeldProp key={i} prop={p} body={body} />)}
     </svg>
   )
 }
-
-const isFixed = (p: Prop) => !('hand' in p) && p.kind !== 'footplate'
 
 function Seg({ a, b, cls, w }: { a: Pt; b: Pt; cls: string; w: number }) {
   return <line className={cls} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} strokeWidth={w} />
@@ -196,6 +194,8 @@ function FixedProp({ prop: p }: { prop: Prop }) {
       return <line className="fig-prop-line" x1={p.from[0]} y1={p.from[1]} x2={p.to[0]} y2={p.to[1]} strokeWidth={8} />
     case 'rail':
       return <rect className="fig-prop" x={p.x} y={FLOOR - 6} width={p.w} height={6} rx={2} />
+    case 'footplate':
+      return p.rail ? <line className="fig-prop-line" x1={p.rail[0][0]} y1={p.rail[0][1]} x2={p.rail[1][0]} y2={p.rail[1][1]} /> : null
     default:
       return null
   }

@@ -6,6 +6,7 @@ passes for very different people, so the frame never refuses a sound programme."
 
 from __future__ import annotations
 
+import os
 from datetime import date
 from types import SimpleNamespace
 
@@ -24,6 +25,7 @@ from app.data.exercise_db import get_catalog
 from app.models import CoachNote, UserModel
 from app.models.goal import GoalKind as G
 from app.models.profile import PlanningInputs
+from app.rulebook import findings
 
 CATALOG = get_catalog()
 GYM = ["barbell", "dumbbell", "machine", "cable", "kettlebell", "body only", "bench",
@@ -209,3 +211,12 @@ def test_the_model_reads_what_they_said_and_only_what_they_can_do():
     listed = gw.asked[0]["system"].split("The exercises this person can do")[1]
     assert "Goblet Squat" in listed
     assert "Leg Press" not in listed and "Seated Dumbbell Shoulder Press" not in listed
+
+
+def test_the_prompt_opens_the_same_for_everyone_and_shows_the_best_known_exercises():
+    briefs = [_brief(PEOPLE[who]) for who in ("glutes", "older")]
+    shared = os.path.commonprefix([programme_writer._system(b) for b in briefs])
+    assert findings.text() in shared
+    for b in briefs:
+        for line in programme_writer._choices_text(b).splitlines():
+            assert len(line.split("; ")) <= programme_writer.SHOWN_PER_MUSCLE

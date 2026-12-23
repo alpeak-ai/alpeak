@@ -61,6 +61,8 @@ logger = logging.getLogger("alpeak.programme_writer")
 ATTEMPTS = 3
 MAX_PHASES = 3
 MAX_WORDS_CHARS = 4000
+#: Exercises shown per muscle, the best known first; any other they can do is still accepted.
+SHOWN_PER_MUSCLE = 30
 
 
 class WrittenExercise(BaseModel):
@@ -217,7 +219,7 @@ def _choices_text(b: _Brief) -> str:
                else (ex.primary_muscles or ["other"])[0])
         step_up = b.constraints.verdict(ex).gap == 1
         groups[key].append(ex.name + (" (a step up)" if step_up else ""))
-    return "\n".join(f"{k}: {'; '.join(v)}" for k, v in sorted(groups.items()))
+    return "\n".join(f"{k}: {'; '.join(v[:SHOWN_PER_MUSCLE])}" for k, v in sorted(groups.items()))
 
 
 _USER_FACTS = {
@@ -314,19 +316,30 @@ def _system(b: _Brief) -> str:
         "those the first places in the workouts and the most weekly work; keep enough of "
         "everything else to stay balanced and healthy.\n"
         "- Everything they told you shows in the programme, or has a good reason not to. "
-        "Their other sports and tiring days count as training: fit around them, and build "
-        "what those sports don't.\n"
+        "Their other sports and tiring days count as training: keep those days free of "
+        "workouts while the other days have room, and build what those sports don't.\n"
         "- Respect the research findings below on how much, how hard and how often. The "
         "person comes before the average when they differ.\n"
         "- Prefer exercises that are well known, stable and easy to add to over time, at "
         "their level. A special one earns its place by doing something for this goal a "
         "common one doesn't. Repeating the important work across the week beats variety.\n"
+        "- A set counts for every muscle that does a good share of the work, not only the "
+        "main one. Add those up over the week before giving an area more: past what they can "
+        "recover from, more work brings less.\n"
+        "- In a workout, the lift that matters most comes first, then anything fast or "
+        "jumping, the other big lifts, the small ones, and trunk work and stretches last.\n"
         "- Weeks go somewhere. Weights and reps already grow by themselves within a rep "
         "range; use a new phase only when changing exercises, sets or reps serves the goal, "
         "and keep the main exercises through it so progress carries over. One phase is "
         "fine.\n"
         "- The draft is a safe start, not a target. Keep what already serves this person, "
         "change everything that doesn't.\n\n"
+        "Words to them (idea, purpose, why): plain and warm, speaking to them as \"you\", about "
+        "their goal, no jargon, no muscle Latin, no promises about health. Say only what the "
+        "programme really holds, and only what they told you about themselves: never guess at "
+        "their body, health or family.\n\n"
+        # The same for everyone up to here, so the provider can reuse it between people.
+        f"{findings.text()}\n\n"
         "What the app does with your answer, so leave it out: warm-ups, weights, rests, an "
         "extra rep in reserve"
         + (f" in the first {easy} weeks" if easy else " when someone eases in")
@@ -342,9 +355,6 @@ def _system(b: _Brief) -> str:
         f"{safety.MAX_WEEKLY_SET_INCREASE_PER_MUSCLE} more than the week before.\n"
         "- Only exercises from the list, each once per workout, named exactly as written. "
         "The best-known ones come first in each line.\n\n"
-        "Words to them (idea, purpose, why): plain and warm, about them and their goal, no "
-        "jargon, no muscle Latin, no promises about health.\n\n"
-        f"{findings.text()}\n\n"
         f"The exercises this person can do, by what they mainly train:\n{_choices_text(b)}")
 
 

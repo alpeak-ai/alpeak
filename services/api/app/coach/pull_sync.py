@@ -12,12 +12,13 @@ for Garmin now and Strava/Whoop/Terra later.
 
 from __future__ import annotations
 
-import re
 from collections import Counter
 from dataclasses import dataclass
 from datetime import date as date_
 from typing import TYPE_CHECKING
 
+from app.coach.athlete_state import session_day
+from app.coach.session_log import DONE_NOTE, back_to_planned, manual_edits
 from app.models import (
     ActivityKind,
     ActivitySummary,
@@ -37,7 +38,11 @@ if TYPE_CHECKING:
 # exact-date match misses. This handles the common case of doing a Friday workout on
 # Saturday (or skipping a session and doing it the next day).
 _FUZZY_WINDOW_DAYS = 3
-_DONE_NOTE = re.compile(r"\s*\(done (\d{4}-\d{2}-\d{2})\)")
+# A recording shorter than this share of the workout isn't that workout: the watch was
+# started and stopped, or tried out.
+_MIN_SHARE = 1 / 3
+# The name Alpeak's own watch app gives its recordings.
+_OWN_RECORDING = "alpeak"
 
 
 @dataclass
@@ -112,11 +117,16 @@ def _find_session_fuzzy(plan: Plan, day, window: int = _FUZZY_WINDOW_DAYS) -> Se
     return None
 
 
-def _trained_on(session: Session) -> date_:
-    """The day a done session was trained: a fuzzy match keeps the planned date and notes
-    the real one in the focus ("Upper body (done 2026-11-26)")."""
-    m = _DONE_NOTE.search(session.focus or "")
-    return date_.fromisoformat(m.group(1)) if m else session.date
+def _long_enough(act: ActivitySummary, session: Session) -> bool:
+    """Whether the recording lasted long enough to be this workout (unknown length: yes)."""
+    return act.duration_seconds is None or (
+        act.duration_seconds >= session.estimated_minutes * 60 * _MIN_SHARE)
+
+
+def _own_recording(act: ActivitySummary) -> bool:
+    """Recorded by Alpeak's own watch app. Alpeak knows which workout that was and logs it
+    itself, so another day's workout is never guessed from it."""
+    return (act.name or "").strip().lower() == _OWN_RECORDING
 
 
 def _write_actuals(session: Session, act: ActivitySummary) -> int:
@@ -151,28 +161,41 @@ def _undo_duplicate_matches(plan: Plan, activities: list[ActivitySummary]) -> in
     undone = 0
     for day, n_activities in per_day.items():
         done = [s for s in plan.all_sessions()
-                if s.status == SessionStatus.done and _trained_on(s) == day]
+                if s.status == SessionStatus.done and session_day(s) == day]
         surplus = len(done) - n_activities
         if surplus <= 0:
             continue
         dupes = [s for s in done
-                 if s.activity_id is None and s.date != day and _DONE_NOTE.search(s.focus or "")]
+                 if s.activity_id is None and s.date != day and DONE_NOTE.search(s.focus or "")]
         dupes.sort(key=lambda s: abs((s.date - day).days), reverse=True)
         for s in dupes[:surplus]:
-            s.focus = _DONE_NOTE.sub("", s.focus or "").strip() or "full_body"
-            for p in s.prescriptions:
-                p.actuals = [a for a in p.actuals if a.source != "garmin"]
-            s.status = SessionStatus.planned
+            back_to_planned(s)
             undone += 1
     return undone
 
 
+def _undo_wrong_guesses(plan: Plan, activities: list[ActivitySummary]) -> int:
+    """Another day's workout marked done from a recording that can't be it (too short, or
+    Alpeak's own) goes back to planned, unless the athlete logged something on it."""
+    by_id = {a.external_id: a for a in activities}
+    undone = 0
+    for s in plan.all_sessions():
+        act = by_id.get(s.activity_id or "")
+        if (act is None or s.status != SessionStatus.done or not DONE_NOTE.search(s.focus or "")
+                or manual_edits(s) or (_long_enough(act, s) and not _own_recording(act))):
+            continue
+        back_to_planned(s)
+        undone += 1
+    return undone
+
+
 def _unclaimed_done_on(plan: Plan, day: date_) -> Session | None:
-    """A session already done on this day that no activity has claimed: the athlete logged
-    this workout by hand, or it was matched before sessions kept their activity id. The
+    """A session done on this day, or planned for it and done, that no activity has claimed:
+    the athlete logged this workout by hand (maybe days early), or it was matched before sessions kept their activity id. The
     session planned on that day wins over a fuzzy match noted for it."""
     found = [s for s in plan.all_sessions()
-             if s.status == SessionStatus.done and s.activity_id is None and _trained_on(s) == day]
+             if s.status == SessionStatus.done and s.activity_id is None
+             and day in (session_day(s), s.date)]
     found.sort(key=lambda s: (s.date != day, s.date))
     return found[0] if found else None
 
@@ -205,24 +228,27 @@ def apply_activities(
     matched before ids were kept) claims the activity instead of letting the fuzzy search
     mark another session done. Only an activity with nothing on its day falls through to the
     fuzzy window (a Friday workout done on Saturday); the session's focus then records the
-    real date so the adaptation loop has signal.
+    real date so the adaptation loop has signal. A recording too short to be the workout
+    counts as none, and one from Alpeak's own watch app only as its own day's.
 
     Pass activities through `dedupe.unique_activities` first (with its `same_as`): the
     phone health stores repeat other providers' workouts.
     """
     report = MatchReport()
 
-    report.repaired = _undo_duplicate_matches(plan, activities)
+    report.repaired = _undo_duplicate_matches(plan, activities) + _undo_wrong_guesses(plan, activities)
     changed = report.repaired > 0
     if same_as and _hand_over(plan, activities, same_as):
         changed = True
     claimed = {s.activity_id for s in plan.all_sessions() if s.activity_id}
+    refused = {i for s in plan.all_sessions() for i in s.not_activity_ids}
+    claimed |= refused | {(same_as or {}).get(i, i) for i in refused}
     for act in activities:
         if act.kind != ActivityKind.strength or act.external_id in claimed:
             continue
 
         already = _unclaimed_done_on(plan, act.day)
-        if already is not None:
+        if already is not None and _long_enough(act, already):
             already.activity_id = act.external_id
             claimed.add(act.external_id)
             if not any(p.actuals for p in already.prescriptions):
@@ -231,16 +257,15 @@ def apply_activities(
             continue
 
         session = _find_session_by_date(plan, act.day)
-        if session is None:
+        if session is None and not _own_recording(act):
             # Fuzzy match: look forward/backward for a still-planned session.
             session = _find_session_fuzzy(plan, act.day)
-            if session is not None:
-                report.rescheduled += 1
-                old_note = session.focus or ""
-                session.focus = f"{old_note} (done {act.day})"
-            else:
-                report.unmatched_activities += 1
-                continue
+        if session is None or not _long_enough(act, session):
+            report.unmatched_activities += 1
+            continue
+        if session.date != act.day:
+            report.rescheduled += 1
+            session.focus = f"{session.focus or ''} (done {act.day})"
 
         report.actuals_written += _write_actuals(session, act)
         session.status = SessionStatus.done

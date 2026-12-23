@@ -3396,6 +3396,10 @@ msgstr "Manage membership"
 msgid "Many years in: harder versions and more work from the start."
 msgstr "Many years in: harder versions and more work from the start."
 
+#: src/components/SessionSheets.tsx
+msgid "Mark as not done"
+msgstr "Mark as not done"
+
 #: src/components/Admin.tsx
 #: src/components/Membership.tsx
 msgid "Member"

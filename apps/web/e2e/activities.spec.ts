@@ -65,6 +65,33 @@ test('a run shows on its day and a strength workout on the plan workout it count
   await expect(sheet).not.toContainText(/health_connect|observation|session_id/i)
 })
 
+test('a workout the watch wrongly counted goes back on the plan, and the next sync leaves it there', async ({ page }) => {
+  await onboard(page)
+  const { plan, first } = await firstWorkoutOn(page, day(1))
+  const lift = [workout('hc-lift', day(0), 6, 50, 'traditionalStrengthTraining')]
+  await upload(page, plan.id, lift)
+  const status = async () => {
+    const p = await (await page.request.get(`${API_URL}/plans/${plan.id}`)).json()
+    return p.blocks.flatMap((b: { weeks: { sessions: { id: string; status: string }[] }[] }) => b.weeks.flatMap((w) => w.sessions))
+      .find((s: { id: string }) => s.id === first.id).status
+  }
+  expect(await status()).toBe('done')
+
+  await page.reload()
+  await tab(page, 'Plan').click()
+  const row = page.locator('.srow').filter({ hasText: 'Via Health Connect · 50 min' })
+  await expect(row).toBeVisible()
+  if (!(await page.getByRole('button', { name: 'Edit log' }).isVisible())) await row.locator('.srow-main').click()
+  await page.getByRole('button', { name: 'Workout actions' }).click()
+  await page.getByRole('button', { name: 'Mark as not done' }).click()
+  await expect(page.getByText(/^Workout back on /)).toBeVisible()
+  await expect(row).toHaveCount(0)
+  expect(await status()).toBe('planned')
+
+  await upload(page, plan.id, lift)
+  expect(await status()).toBe('planned')
+})
+
 test('a strength workout done the day before counts as the next one, even before the plan starts', async ({ page }) => {
   // Set up on a Sunday, the plan starts on Monday: a workout that Sunday counts as Monday's,
   // and Monday's row shows where it came from (it once showed nothing, and the raw date).

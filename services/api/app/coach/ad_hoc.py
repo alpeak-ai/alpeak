@@ -404,7 +404,7 @@ def build_session(
     order += _FILL_PATTERNS
     max_lower = MAX_LOWER if day_type == "full" else len(main)
 
-    params = planner.params_for(user.goals[0] if user.goals else None)
+    params = planner.params_for(user.training_goal())
     prescriptions: list[Prescription] = []
     used: set[str] = set()
     lower = 0
@@ -443,7 +443,7 @@ def build_session(
         prescriptions=prescriptions,
         ad_hoc=True,
     )
-    rest.assign_rests(session, catalog, user.goals[0] if user.goals else None)
+    rest.assign_rests(session, catalog, user.training_goal())
     if plan.lighter_weekdays:
         # An extra session on a day the athlete is tired on is lighter too (lighter_day.py).
         from app.coach import lighter_day
@@ -630,7 +630,7 @@ def more_after(
     from app.data.exercise_db import fits
 
     constraints = planner._constraints_for(user, inputs)
-    goal = user.goals[0] if user.goals else None
+    goal = user.training_goal()
     if query is None:
         kit = planner.implied_kit(user.equipment, inputs)
         in_workout = {p.exercise_id for p in session.prescriptions}

@@ -742,7 +742,7 @@ def _resolve_short_loop(
     screen = session_edit.Screen.for_user(
         user, injuries=injuries, inputs=inputs, equipment=equipment, asked=asked,
     )
-    goal = user.goals[0] if user is not None and user.goals else None
+    goal = user.training_goal() if user is not None else None
 
     from app.coach import ad_hoc
 

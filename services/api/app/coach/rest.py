@@ -50,22 +50,29 @@ _EASY = _BOOK.rule("rest.easy_sets.v1")
 _HEAVY_PATTERNS = {MP.squat, MP.hinge}
 
 
-def goal_kind(goal: str | None) -> GoalKind:
-    """What the athlete is training for, from the goal's words (goal.bands.v1): the kinds
-    are tried in the rule's order and the first whose words appear wins; anything else
-    reads as building muscle."""
+def named_goal_kind(goal: str | None) -> GoalKind | None:
+    """The goal kind the words name (goal.bands.v1): the kinds are tried in the rule's
+    order and the first whose words appear wins; None when they name none."""
     g = (goal or "").lower()
     rule = _BOOK.rule("goal.bands.v1")
     words = {
         GoalKind.after_birth: rule["after_birth"], GoalKind.health: rule["health"],
         GoalKind.strength: rule[STRENGTH], GoalKind.fat_loss: rule[FAT_LOSS],
-        GoalKind.fitness: rule[CONDITIONING],
+        GoalKind.fitness: rule[CONDITIONING], GoalKind.muscle: rule[HYPERTROPHY],
     }
     for name in rule["order"]:
         kind = GoalKind(name)
         if any(k in g for k in words[kind]):
             return kind
-    return GoalKind.muscle
+    return None
+
+
+def goal_kind(goal: str | None) -> GoalKind:
+    """What the athlete is training for, from the goal's words; a goal that names none of
+    the kinds ("run my first 5K") is all-round fitness, never building muscle
+    (goal.bands.v1). For an athlete, pass `UserModel.training_goal()`: it holds the kind
+    the coach read from their own words."""
+    return named_goal_kind(goal) or GoalKind(_BOOK.rule("goal.bands.v1")["fallback"])
 
 
 def goal_band(goal: str | None) -> str:

@@ -964,7 +964,7 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
         replaced=replaced, state=state, asked=parsed.asked_for,
     )
     diff.ops, revised = pending_proposal.fold(
-        diff.ops, extras, replaced, ctx.catalog, user.goals[0] if user.goals else None
+        diff.ops, extras, replaced, ctx.catalog, user.training_goal()
     )
     diff.ops, reshape_revised = pending_proposal.fold_reshapes(
         diff.ops, reshaped, plan, base, ctx.catalog

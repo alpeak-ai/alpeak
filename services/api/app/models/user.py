@@ -10,6 +10,7 @@ from app.i18n import N_
 
 from .body import ActivityLevel, LifeStage
 from .common import SINGLE_USER_ID, Base, new_id, utcnow
+from .goal import GOAL_TEXT, GoalKind
 
 
 class ExperienceLevel(str, Enum):
@@ -141,6 +142,9 @@ class UserModel(Base):
     # The goal tile they picked, when two tiles plan the same ("Get back in shape" and
     # "Get fitter overall"): the recap says what they picked.
     goal_choice: str | None = None
+    # The kind of programme the coach read a goal in their own words as ("run my first 5K"
+    # -> fitness); None = the goal's own words say it (a tap, or an older account).
+    goal_kind: GoalKind | None = None
     days_per_week: int | None = None
     # How a week of 4+ days is split, when they said (setup): "auto" (the coach's pick),
     # "upper_lower" or "ppl" (push/pull/legs). None = never asked; planned as "auto".
@@ -262,6 +266,14 @@ class UserModel(Base):
         if self.age is not None:
             return age_band_of(self.age)
         return self.age_band if self.age_band in AGE_BANDS else None
+
+    def training_goal(self) -> str | None:
+        """The goal the planner builds for, in words `app.coach.rest.goal_kind` reads: the
+        kind read from what they typed, else their goal as stored. What they see is
+        `goals`, in their own words."""
+        if self.goals and self.goal_kind is not None:
+            return GOAL_TEXT[self.goal_kind]
+        return self.goals[0] if self.goals else None
 
     def intake_complete(self) -> bool:
         """Minimum slots needed before the Planner can draft a first plan.

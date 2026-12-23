@@ -81,6 +81,7 @@ from app.models import (
     UserModel,
 )
 from app.models.body import parse_measurements
+from app.models.goal import GOAL_MEANING
 from app.models.user import MIN_AGE
 from app.rulebook import findings
 from app.tenancy import conversation_key
@@ -195,7 +196,7 @@ def goal_notes(user: UserModel) -> str:
     goals = " ".join(user.goals or [])
     if not goals:
         return ""
-    focus = rest.goal_focus(goals)
+    focus = rest.goal_focus(user.training_goal())
     if focus == rest.FAT_LOSS:
         return FAT_LOSS_NOTE
     if focus in (rest.HEALTH, rest.AFTER_BIRTH, "conditioning"):
@@ -1729,6 +1730,12 @@ class Orchestrator:
             "- \"What's a good split for a beginner?\" → updates={} (a question about "
             "training, not about themselves: answer it in `reply`)\n"
             "- \"Is 3 days enough to build muscle?\" → updates={}\n"
+            "Write `goals` in their language, in a few words that keep what they said (an "
+            "event, a sport, a condition), main goal first. goal_kind is the plan their "
+            "main goal needs:\n"
+            + "".join(f"- {k.value}: {what}\n" for k, what in GOAL_MEANING.items())
+            + "Pick muscle or strength only when that is what they want in itself, never "
+            "because training would help; unsure → fitness.\n"
             "experience_level is one of beginner (new, or under a year), intermediate (a "
             "few years), advanced (many years), returning (coming back after a break): "
             "pick the closest for what they say (\"I've lifted for a few years\" → "
@@ -1775,7 +1782,9 @@ class Orchestrator:
             "exercises that load it out of the plan, and another sport they do is noted "
             "and counts toward their weekly activity, and training seated (a wheelchair, "
             "can't stand) keeps every exercise seated, with seated cardio; the app says "
-            "that itself. Anything else (an event ahead, life around training, a medical "
+            "that itself. For a goal that is a sport or an event (a run, a hike, a season), "
+            "say the plan builds the strength and fitness for it, and that the runs, hikes or "
+            "practice stay theirs to do. Anything else (an event ahead, life around training, a medical "
             "condition, medicines): say you've noted it, and never promise the plan will "
             "be adapted, accessible or safe for it; the app adds its own line about what "
             "it can't do yet.\n\n"

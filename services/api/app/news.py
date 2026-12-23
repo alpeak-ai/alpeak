@@ -70,6 +70,17 @@ def _phone_app_since(version: str, repo: Repository, user_id: str) -> bool:
     return any(a is not None and a.app_version and not newer(version, a.app_version) for a in apps)
 
 
+def _screens_since(version: str, repo: Repository, user_id: str) -> bool:
+    """Every app they used lately runs the screens of `version`. A phone whose store app is
+    too old for the live update keeps its old screens: no card there about new ones."""
+    from app.versions import ACTIVE_DAYS, newer
+
+    since = clock.now() - timedelta(days=ACTIVE_DAYS)
+    apps = [a for p in ("web", "ios", "android")
+            if (a := repo.get_app_client(user_id, p)) and _aware(a.seen_at) >= since]
+    return bool(apps) and not any(newer(version, a.bundle_version) for a in apps)
+
+
 def _gets_morning_notes(repo: Repository, user_id: str) -> bool:
     """Has a phone that gets notifications, and takes the coach's (app/coach/morning.py)."""
     user = repo.get_user_model(user_id)
@@ -155,6 +166,8 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
         i18n.N_("Send a photo"),
         route="/coach",
         switch="photo_log",
+        applies=lambda repo, user_id: _screens_since("2.8.0", repo, user_id),
+        note=i18n.N_("Reaches members once every app they use has the screens of version 2.8.0."),
     ),
     Announcement(
         "morning_nudge",
@@ -191,6 +204,8 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
         i18n.N_("See how far you are"),
         route="/plan",
         switch="new_look",
+        applies=lambda repo, user_id: _screens_since("2.8.0", repo, user_id),
+        note=i18n.N_("Reaches members once every app they use has the screens of version 2.8.0."),
     ),
 )
 

@@ -4390,6 +4390,10 @@ msgid "Reaches members whose sleep and recovery come in from a health app or a w
 msgstr "Concerne les membres dont le sommeil et la récupération arrivent d’une application santé ou d’une montre."
 
 #: app/news.py
+msgid "Reaches members once every app they use has the screens of version 2.8.0."
+msgstr "Concerne les membres dont toutes les applications affichent les écrans de la version 2.8.0."
+
+#: app/news.py
 msgid "Reaches members who get notifications from their coach."
 msgstr "Concerne les membres qui reçoivent les notifications de leur coach."
 

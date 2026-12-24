@@ -37,7 +37,12 @@ export function scene(id: string, movement: Movement, second?: Movement, only?: 
   const near = only === undefined && movement.near
   for (const t of only === undefined ? times : [only]) {
     const { j } = bodyAt(l, t)
-    if (near) { cloud.push(j.elbowN, j.elbowF, ...(near === 'hands' ? [j.handN, j.handF] : [j.head, j.neck, j.shoulderN, j.shoulderF])); continue }
+    if (near) {
+      cloud.push(...(near === 'hands' ? [j.handN, j.handF] : [j.head, j.neck, j.shoulderN, j.shoulderF, j.elbowN, j.elbowF]))
+      // Sitting, with what they sit on and where the hands rest.
+      if (near === 'shoulders' && movement.props) cloud.push(j.hip, j.handN, j.handF)
+      continue
+    }
     cloud.push(...Object.values(j))
     // Room for what the feet push and the hands hold.
     if (footplate) for (const g of [1, -1]) cloud.push(add(mid(j.ankleN, j.toeN), unit(sub(j.toeN, j.ankleN)), 21 * g))
@@ -62,7 +67,7 @@ export function camera(s: Scene, yaw: number, aspect: number, dark: boolean, tur
     top = Math.max(top, y); bottom = Math.min(bottom, y)
   }
   const half = Math.max((top - bottom) / 2 + 18, (wide + 17) / aspect, s.near ? 0 : 58)
-  return { centre: [s.centre[0], (top + bottom) / 2 + 1, s.centre[2]], half, yaw, pitch: PITCH, dark }
+  return { centre: [s.centre[0], (top + bottom) / 2 + 1, s.centre[2]], half, yaw, pitch: PITCH, dark, near: s.near }
 }
 
 /** Draw the movement `t` seconds in, `w` by `h` pixels. */

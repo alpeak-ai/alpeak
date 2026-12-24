@@ -70,10 +70,10 @@ const turning = (chest: number, head: number, arms: Limb): Movement => ({
 const KNEE_CROSSED = { legN: R(140, 124), footN: 60, legF: R(135, G) }
 
 export const EVERYDAY: Record<string, Movement> = {
-  // Up to the ears, back, and down: seen from the side, where the roll shows.
+  // Up, back, down and round to the front again: seen from the side, where the roll shows.
   shoulder_rolls: {
-    work: ['upperArms'], near: 'shoulders', planted: ['ankleN'], move: [0.8, 0.7, 0.9], hold: [0.2, 0, 0], ghost: null, smooth: true,
-    frames: ([[-1, 4], [11, 2], [5, -8]] as Pt[]).map((shoulders) => stand({ shoulders, arms: A(184, 172) })),
+    work: ['upperArms'], near: 'shoulders', planted: ['ankleN'], move: [0.7, 0.6, 0.6, 0.8], hold: [0.2, 0, 0, 0], ghost: null, smooth: true,
+    frames: ([[-1, 6], [9, 4], [8, -6], [-1, -8]] as Pt[]).map((shoulders) => stand({ shoulders, arms: A(184, 172) })),
   },
   arm_circles: {
     view: 'front', box: [-6, -30, 272, 218], work: ['upperArms'], move: [0.45, 0.45, 0.45, 0.45], hold: [0, 0, 0, 0], ghost: null,
@@ -109,7 +109,7 @@ export const EVERYDAY: Record<string, Movement> = {
     frames: [[34, 84], [8, 64]].map(([top, low]) => stand({ armN: { to: [106, top], bend: 1, out: true }, armF: { to: [110, low], bend: 1, out: true } })),
   },
   neck_turns: {
-    view: 'front', work: ['torso'], near: 'shoulders', props: [FRONT_CHAIR], ...LEFT_RIGHT,
+    view: 'front', work: ['neck'], near: 'shoulders', props: [FRONT_CHAIR], ...LEFT_RIGHT,
     frames: [0, 1, 2, 3].map(() => P({ torso: 0, ...frontSit, armN: { a: [190, 172], s: [0.95, 0.6] }, armF: { a: [170, 188], s: [0.95, 0.6] } })),
     turns: { head: [0, 65, 0, -65] },
   },
@@ -235,7 +235,7 @@ export const EVERYDAY: Record<string, Movement> = {
   chair_nohands: { ...standUp(FOLDED, { hip: [88, 124], top: 132 }), crossed: true },
   chair_low: standUp(() => A(152, 112), { hip: [92, 138], top: 146 }),
   // ---- Look over the shoulder, as at the wheel
-  look_turn: { ...turning(0, 66, R(140, 92, 1)), props: [CHAIR, { kind: 'wheel', at: [144, 92], r: 13 }] },
+  look_turn: { ...turning(0, 66, R(140, 92, 1)), work: ['neck'], near: 'shoulders', props: [CHAIR, { kind: 'wheel', at: [144, 92], r: 13 }] },
   look_turn_far: { ...turning(38, 48, FOLDED(2)), crossed: true },
   // ---- Socks and shoes
   sock_stool: {

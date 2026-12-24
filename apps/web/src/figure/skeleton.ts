@@ -67,7 +67,7 @@ export type Joint =
 
 export type Body = Record<Joint, Pt>
 
-export type Part = 'thighs' | 'shins' | 'torso' | 'upperArms' | 'forearms'
+export type Part = 'neck' | 'thighs' | 'shins' | 'torso' | 'upperArms' | 'forearms'
 
 export type Prop =
   /** Held in a hand (a ball: medicine ball, stone, sandbag). A stick, a rolled towel and a jar take both. */

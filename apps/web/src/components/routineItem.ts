@@ -5,7 +5,7 @@ import type { RoutineItem } from '../types'
 /** How far the gentle version goes, for the ones whose words say to go less far: the picture
  *  must not show more than the words ask. */
 const LESS_FAR: Record<string, number> = {
-  wall_slide: 0.15, shoulder_rolls: 0.8, seated_trunk_turns: 0.5, reach_table: 0.6, seated_chest_opener: 0.5,
+  wall_slide: 0.15, shoulder_rolls: 0.6, seated_trunk_turns: 0.5, reach_table: 0.6, seated_chest_opener: 0.5,
   neck_turns: 0.5, standing_side_bend: 0.5, seated_side_bend: 0.5, supported_squat: 0.4, butt_lift_bridge: 0.5,
   look_turn: 0.5, sit_tall: 0.5,
 }

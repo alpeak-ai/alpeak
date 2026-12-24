@@ -18,6 +18,8 @@ export interface View {
   /** What points up in the picture, when it isn't the room's up. */
   top?: V3
   dark: boolean
+  /** Seen from near: more points, or the shade between arm and body gets ragged edges. */
+  near?: boolean
   /** How far the figure has got over the floor; null when it stays where it is. */
   gone: number | null
 }
@@ -151,6 +153,7 @@ const TAU = Math.PI * 2
 const shapes = {
   // A ball of size 1; the normal carries the unit circle for limbs.
   body: () => grid(18, 14, soft),
+  bodyNear: () => grid(26, 20, soft),
   // The same for fingers, too small to need as many points.
   small: () => grid(8, 8, soft),
   ball: () => grid(28, 18, (u, v) => {
@@ -271,7 +274,7 @@ export class Renderer {
     const place = (p: V3, axes: V3[], size: V3) => {
       gl.uniform3fv(this.u('uAt'), p); gl.uniform3fv(this.u('uX'), axes[0]); gl.uniform3fv(this.u('uY'), axes[1]); gl.uniform3fv(this.u('uZ'), axes[2]); gl.uniform3fv(this.u('uSize'), size)
     }
-    gl.uniform1i(this.u('uFirst'), 0); mesh('body', 0, parts.big)
+    gl.uniform1i(this.u('uFirst'), 0); mesh(view.near ? 'bodyNear' : 'body', 0, parts.big)
     gl.uniform1i(this.u('uFirst'), parts.big); mesh('small', 0, parts.count - parts.big)
     // What stands between the viewer and the body goes see-through, drawn after the rest.
     const seen = around.map((o) => {

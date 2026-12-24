@@ -1109,7 +1109,7 @@ export const MOVEMENTS: Record<string, Movement> = {
   },
   neck_side_stretch: {
     view: 'front',
-    work: ['torso'], near: 'shoulders',
+    work: ['neck'], near: 'shoulders',
     move: [2.0, 2.0], hold: [0.6, 1.4],
     frames: [
       P({ hip: [130, 88], torso: 0, legN: A(184, 180), legF: A(176, 180), armN: A(184, 182), armF: A(176, 178) }),

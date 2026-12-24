@@ -78,7 +78,7 @@ export function bodyParts(b: Body3, l: Lift): Parts {
   const { j, up, front, right } = b
   const p = new Builder()
   const work = l.movement.work
-  const T = work.includes('torso') ? 1 : 0, L = work.includes('thighs') ? 1 : 0, S = work.includes('shins') ? 1 : 0
+  const K = work.includes('neck') ? 1 : 0, T = work.includes('torso') ? 1 : 0, L = work.includes('thighs') ? 1 : 0, S = work.includes('shins') ? 1 : 0
   const U = work.includes('upperArms') ? 1 : 0, W = work.includes('forearms') ? 1 : 0
   const tall = len(sub(j.neck, j.hip)) / 54
   const at = (u: number, f = 0, r = 0): V3 => add(add(add(j.hip, up, u * tall), front, f), right, r)
@@ -116,7 +116,7 @@ export function bodyParts(b: Body3, l: Lift): Parts {
   p.egg(t, at(18, 0.3), up, front, [14, 7.2, 10.8], 7, T * 0.7)
   p.egg(t, at(36, -0.2), up, front, [15.5, 8.8, 12.8], 7, T)
   p.cone(t, at(47.5, -1, -11), at(47.5, -1, 11), 5.2, 5.2, 6, T)
-  p.cone(t, add(j.neck, up, -3), head(-6, -1.4), 5.6, 4.9, 4)
+  p.cone(t, add(j.neck, up, -3), head(-6, -1.4), 5.6, 4.9, 4, K)
   p.egg(t, head(2.4, -0.6), nod, face, [9.6, 9.8, 7.9], 3)
   for (const { s, hip, knee, ankle, sh, elbow, wrist, legDown, toes, sole } of limbs) {
     p.cone(SEG[`thigh${s}`], add(hip, legDown, 2), knee, 8.6, 5.4, 5, L)
@@ -135,7 +135,7 @@ export function bodyParts(b: Body3, l: Lift): Parts {
     const sh = sub(g > 0 ? j.shoulderN : j.shoulderF, j.neck), moved = add(mul(up, dot(sh, up) + 3.5), front, dot(sh, front))
     p.egg(t, add(at(41.5, 4.6, 6.2 * g), moved, 0.4), right, up, [8, 6.2, 4.2], 4, T)
     p.egg(t, add(at(34, -3.2, 9.4 * g), moved, 0.4), add(up, right, 0.18 * g), front, [12.5, 5.4, 4.8], 4, T)
-    p.cone(t, at(56, -1.8, 2.4 * g), add(at(49.5, -1.2, 12.5 * g), moved), 3.1, 3.4, 5, T * 0.6)
+    p.cone(t, at(56, -1.8, 2.4 * g), add(at(49.5, -1.2, 12.5 * g), moved), 3.1, 3.4, 5, Math.max(T * 0.6, K * 0.7))
   }
   // The head: jaw, nose and ears. No eyes or mouth: it's anyone.
   p.egg(t, head(-4.2, 2.6), add(nod, face, -0.22), face, [7, 5.6, 5.3], 4)

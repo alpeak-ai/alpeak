@@ -39,7 +39,7 @@ test('Back goes to the previous stop, and Skip ends the tour where it began', as
   await page.getByRole('button', { name: 'Show me around' }).click()
   await page.getByRole('dialog', { name: 'Your plan' }).getByRole('button', { name: 'Next' }).click()
   const today = page.getByRole('dialog', { name: 'Today' })
-  await today.getByRole('button', { name: 'Back', exact: true }).click()
+  await today.getByRole('button', { name: 'Back' }).click()
   await expect(page.getByRole('dialog', { name: 'Your plan' })).toBeVisible()
   await expect(page).toHaveURL(/\/plan$/)
 

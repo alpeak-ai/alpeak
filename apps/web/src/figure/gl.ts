@@ -55,7 +55,7 @@ float nearest(vec3 p){ float r=1e5; for(int i=0;i<uShade;i++) r=min(r,part(i,p).
 const VERTEX = `#version 300 es
 precision highp float; precision highp int;
 layout(location=0) in vec3 aP; layout(location=1) in vec3 aN;
-uniform int uMode; uniform mat4 uCam; uniform vec3 uKey;
+uniform int uMode, uFirst; uniform mat4 uCam; uniform vec3 uKey;
 uniform vec3 uAt, uX, uY, uZ, uSize;
 out vec3 vP, vN; out vec4 vC;
 ${FIELD}
@@ -70,7 +70,7 @@ void light(vec3 p, vec3 n){
 void main(){
   vec3 p, n; vC=vec4(1.,1.,0.,0.);
   if(uMode==0){
-    int i=gl_InstanceID; vec4 a=uB[i*3], b=uB[i*3+1], c=uB[i*3+2]; int seg=int(c.w);
+    int i=uFirst+gl_InstanceID; vec4 a=uB[i*3], b=uB[i*3+1], c=uB[i*3+2]; int seg=int(c.w);
     if(c.z<0.){
       vec3 z=normalize(b.xyz-a.xyz), x=normalize(abs(z.y)>.8?cross(z,vec3(1,0,0)):cross(z,vec3(0,1,0))), y=cross(z,x);
       // The middle of the mesh is the length of the limb, the ends its two caps.
@@ -129,6 +129,13 @@ void main(){
 
 interface Mesh { vao: WebGLVertexArrayObject; count: number }
 
+/** A point of a soft part's mesh; the shader melts it into its neighbours. */
+const soft = (u: number, v: number) => {
+  const a = u * TAU, z = v * 2 - 1, lat = z * Math.PI / 2
+  // Height is kept evenly spaced for limbs, so eggs get theirs from sin/cos of it.
+  return [Math.cos(a) * Math.cos(lat) / 2, Math.sin(a) * Math.cos(lat) / 2, z / 2, Math.cos(a), Math.sin(a), 0]
+}
+
 /** A mesh from a grid: `at(u, v)` gives position and normal (six numbers). */
 function grid(nu: number, nv: number, at: (u: number, v: number) => number[]): { data: number[]; index: number[] } {
   const data: number[] = [], index: number[] = []
@@ -141,11 +148,9 @@ function grid(nu: number, nv: number, at: (u: number, v: number) => number[]): {
 const TAU = Math.PI * 2
 const shapes = {
   // A ball of size 1; the normal carries the unit circle for limbs.
-  body: () => grid(18, 14, (u, v) => {
-    const a = u * TAU, z = v * 2 - 1, lat = z * Math.PI / 2
-    // Height is kept evenly spaced for limbs, so eggs get theirs from sin/cos of it.
-    return [Math.cos(a) * Math.cos(lat) / 2, Math.sin(a) * Math.cos(lat) / 2, z / 2, Math.cos(a), Math.sin(a), 0]
-  }),
+  body: () => grid(18, 14, soft),
+  // The same for fingers, too small to need as many points.
+  small: () => grid(8, 8, soft),
   ball: () => grid(28, 18, (u, v) => {
     const a = u * TAU, lat = (v - 0.5) * Math.PI, n = [Math.cos(a) * Math.cos(lat), Math.sin(a) * Math.cos(lat), Math.sin(lat)]
     return [...n.map((x) => x / 2), ...n]
@@ -264,7 +269,8 @@ export class Renderer {
     const place = (p: V3, axes: V3[], size: V3) => {
       gl.uniform3fv(this.u('uAt'), p); gl.uniform3fv(this.u('uX'), axes[0]); gl.uniform3fv(this.u('uY'), axes[1]); gl.uniform3fv(this.u('uZ'), axes[2]); gl.uniform3fv(this.u('uSize'), size)
     }
-    mesh('body', 0, parts.count)
+    gl.uniform1i(this.u('uFirst'), 0); mesh('body', 0, parts.big)
+    gl.uniform1i(this.u('uFirst'), parts.big); mesh('small', 0, parts.count - parts.big)
     // What stands between the viewer and the body goes see-through, drawn after the rest.
     const seen = around.map((o) => {
       if (!o.stands) return { o, alpha: 1 }

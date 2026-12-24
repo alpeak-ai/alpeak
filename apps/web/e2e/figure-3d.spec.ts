@@ -59,7 +59,8 @@ test('the list shows stills, and a how-to turns under the finger', async ({ page
   const turned = await picture(canvas)
   await figure.getByRole('button', { name: 'Play' }).click()
   await expect(figure.getByRole('button', { name: 'Pause' })).toBeVisible()
-  await expect.poll(() => picture(canvas)).not.toBe(turned)
+  // Without a graphics chip a frame takes a second or more, and it holds still before it moves.
+  await expect.poll(() => picture(canvas), { timeout: 15_000 }).not.toBe(turned)
 })
 
 test('during a set a drag turns the figure, and a tap opens the how-to', async ({ page, request }) => {

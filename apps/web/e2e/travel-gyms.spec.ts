@@ -1,9 +1,8 @@
 /** Finding a gym on a trip (src/components/TravelGyms.tsx): the days-away sheet, the town the
  *  phone's calendar names, and Today while they're there. Google itself is never asked. */
-import { expect, onboard, test, type Page } from './fixtures'
+import { appDay } from './env'
+import { expect, onboard, test, workoutToday, type Page } from './fixtures'
 import { placeOn, readingKey, stayBetween, toBlocks, unread, type PhoneEvent } from '../src/lib/calendarBlocks'
-
-const iso = (days: number) => { const d = new Date(); d.setDate(d.getDate() + days); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 
 async function switchedOn(page: Page) {
   await page.route('**/me/features', (r) => r.fulfill({ json: { features: { travel_gyms: true, calendar_feed: true } } }))
@@ -90,7 +89,7 @@ test('a gym on a trip: pick it, see a few in that town, open one in Google Maps'
   // Nor is how long they're away.
   await expect(save).toBeDisabled()
   await expect(sheet.getByText('Add your last day there to save.')).toBeVisible()
-  await sheet.getByLabel('Last day there').fill(iso(3))
+  await sheet.getByLabel('Last day there').fill(appDay(3))
   await expect(save).toBeEnabled()
   // A small gym: everything that's there, and "A full gym" no longer stands.
   const pressed = sheet.getByRole('group', { name: 'What will you have there?' }).locator('[aria-pressed=true]')
@@ -143,7 +142,7 @@ test("the calendar's town is filled in, and theirs to change", async ({ page }) 
   await sheet.getByRole('button', { name: 'A full gym' }).click()
   await expect(sheet.getByLabel(/Where you're staying/)).toHaveValue('Hotel Sol, Rua A, Lisboa')
   await where.fill('Porto')
-  await sheet.getByLabel('From').fill(iso(1))
+  await sheet.getByLabel('From').fill(appDay(1))
   await expect(where).toHaveValue('Porto')
 })
 
@@ -154,12 +153,14 @@ test('Today on the trip: the gyms around them', async ({ page }) => {
     const res = await r.fetch()
     const body = await res.json() as unknown
     for (const p of (Array.isArray(body) ? body : [body]) as { events?: unknown[] }[]) {
-      p.events = [{ id: 'trip', activity: 'Lisbon', date: iso(0), end_date: iso(3), minutes: null, intensity: 'moderate', unavailable: false, muscles: [], equipment: ['barbell', 'dumbbell', 'bench', 'machine', 'cable'] }]
+      p.events = [{ id: 'trip', activity: 'Lisbon', date: appDay(0), end_date: appDay(3), minutes: null, intensity: 'moderate', unavailable: false, muscles: [], equipment: ['barbell', 'dumbbell', 'bench', 'machine', 'cable'] }]
     }
     await r.fulfill({ response: res, json: body })
   })
   await page.goto('/')
   await onboard(page)
+  // The card is for a day with a workout, and a plan built late in the week starts on Monday.
+  await workoutToday(page)
   await page.goto('/today')
   const near = page.getByTestId('gyms-near')
   await expect(near).toContainText('Lisbon until')

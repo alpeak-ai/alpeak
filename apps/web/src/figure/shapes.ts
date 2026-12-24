@@ -11,8 +11,9 @@ type Seg = (typeof SEG)[keyof typeof SEG]
 
 /** Room for this many soft parts (12 numbers each) in the shader. */
 export const MAX_PARTS = 60
-/** The first `shade` parts are the big ones: the ones that cast shade. */
-export interface Parts { data: Float32Array; count: number; shade: number }
+/** The first `shade` parts are the big ones: the ones that cast shade. Those
+ *  after the first `big` are fingers, drawn with fewer points. */
+export interface Parts { data: Float32Array; count: number; shade: number; big: number }
 
 /** 0 to 1: how much of the accent colour a part carries; SHOE: a shoe. */
 const SHOE = 2
@@ -22,6 +23,7 @@ class Builder implements Parts {
   data = new Float32Array(MAX_PARTS * 12)
   count = 0
   shade = 0
+  big = 0
   private put(...n: number[]) {
     if (this.count >= MAX_PARTS) return
     this.data.set(n, this.count++ * 12)
@@ -71,7 +73,7 @@ export function handParts(b: Body3): Parts {
     p.cone(seg, elbow, add(hand, reach, -5), 4.4, 2.5, 2.5)
     p.grip(seg, hand, reach, b.thumb[s], inside(b.thumb[s], reach, s), true)
   }
-  p.shade = p.count
+  p.shade = p.big = p.count
   return p
 }
 
@@ -117,6 +119,7 @@ export function bodyParts(b: Body3, l: Lift): Parts {
   p.shade = p.count
 
   // What gives them their shape.
+  const grips: (() => void)[] = []
   for (const g of [1, -1]) {
     p.egg(t, at(-0.5, -4.6, 6 * g), up, front, [8.6, 7, 7], 4, L * 0.8)
     p.egg(t, at(41.5, 4.6, 6.2 * g), right, up, [8, 6.2, 4.2], 4, T)
@@ -154,11 +157,13 @@ export function bodyParts(b: Body3, l: Lift): Parts {
     const thumb = unit(across(add(mul(b.thumb[s], 1 - flat), right, -g * flat), reach))
     const palm = add(hand, reach, -0.6 + 2.1 * flat)
     if (flat) p.cone(fore, add(hand, foreDown, -6), hand, 2.4, 2.2, 2)
-    if (holds) { p.grip(fore, hand, reach, thumb, inside(thumb, reach, s)); continue }
+    if (holds) { grips.push(() => p.grip(fore, hand, reach, thumb, inside(thumb, reach, s))); continue }
     p.egg(fore, palm, reach, thumb, [4.6, 3.6, 2.5], 2)
     p.egg(fore, add(add(palm, reach, 5), thumb, -0.4), reach, thumb, [4.8, 3, 1.6], 1.2)
     p.cone(fore, add(add(palm, reach, -1.4), thumb, 2.6), add(add(palm, reach, 3.4), thumb, 4.8), 1.5, 1.1, 0.8)
   }
+  p.big = p.count
+  for (const grip of grips) grip()
   return p
 }
 

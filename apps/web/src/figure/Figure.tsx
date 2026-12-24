@@ -174,6 +174,7 @@ function BodyLines({ body: j, work, className, view = 'side' }: { body: Body; wo
       {view === 'front' && <Seg a={j.hipN} b={j.hipF} cls={c('torso')} w={7} />}
       {view === 'front' && <Seg a={j.shoulderN} b={j.shoulderF} cls={c('torso')} w={7} />}
       <Seg a={j.hip} b={j.neck} cls={c('torso')} w={view === 'front' ? 10 : 9} />
+      {work.includes('neck') && <Seg a={j.neck} b={j.head} cls={c('neck')} w={6} />}
       <circle className={className ?? 'fig-head'} cx={j.head[0]} cy={j.head[1]} r={LEN.head + 1} />
       <Seg a={j.ankleN} b={j.toeN} cls={c(null)} w={5} />
       <Seg a={j.kneeN} b={j.ankleN} cls={c('shins')} w={6} />

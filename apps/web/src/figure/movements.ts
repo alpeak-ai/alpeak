@@ -65,6 +65,7 @@ interface Spec {
   hip: Pt
   torso: number
   torsoS?: number
+  shoulders?: Pt
   head?: number
   legs?: Limb
   legN?: Limb
@@ -83,7 +84,7 @@ function P(s: Spec): Pose {
     return l
   }
   return {
-    hip: s.hip, torso: s.torso, head: s.head, ...(s.torsoS !== undefined ? { torsoS: s.torsoS } : {}),
+    hip: s.hip, torso: s.torso, head: s.head, ...(s.torsoS !== undefined ? { torsoS: s.torsoS } : {}), ...(s.shoulders ? { shoulders: s.shoulders } : {}),
     legN: pick(s.legN, s.legs), legF: pick(s.legF, s.legs),
     armN: pick(s.armN, s.arms), armF: pick(s.armF, s.arms),
     footN: s.footN ?? s.foot, footF: s.footF ?? s.foot,
@@ -1041,13 +1042,13 @@ export const MOVEMENTS: Record<string, Movement> = {
     ],
   },
   seated_chest_opener: {
-    work: ['torso'],
+    work: ['torso'], near: 'shoulders',
     planted: ['handN'],
     props: [CHAIR],
     move: [2.0, 2.0], hold: [0.6, 1.4],
     frames: [
-      P({ hip: SEAT, torso: 2, ...SEAT_FEET, arms: R(76, 130, 1) }),
-      P({ hip: [96, 124], torso: -4, head: -10, ...SEAT_FEET, arms: R(76, 130, 1) }),
+      P({ hip: SEAT, torso: 8, shoulders: [0, 3], ...SEAT_FEET, arms: R(76, 130, 1) }),
+      P({ hip: SEAT, torso: -5, head: -12, shoulders: [0, -5], ...SEAT_FEET, arms: R(76, 130, 1) }),
     ],
   },
   childs_pose: {
@@ -1108,7 +1109,7 @@ export const MOVEMENTS: Record<string, Movement> = {
   },
   neck_side_stretch: {
     view: 'front',
-    work: ['torso'],
+    work: ['neck'], near: 'shoulders',
     move: [2.0, 2.0], hold: [0.6, 1.4],
     frames: [
       P({ hip: [130, 88], torso: 0, legN: A(184, 180), legF: A(176, 180), armN: A(184, 182), armF: A(176, 178) }),

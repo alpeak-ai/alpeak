@@ -7,6 +7,7 @@ import type { APIRequestContext, Locator } from '@playwright/test'
 import { API_URL } from './env'
 import { expect, onboard, skipLighter, startWorkout, tab, test, workoutToday, type Page } from './fixtures'
 import { HAND, add, bodyAt, len, lift, samples, sub, type V3 } from '../src/figure/lift'
+import { camera, scene } from '../src/figure/scene'
 import { FIGURES, SECOND_ANGLE } from '../src/figure/variants'
 
 const everyone = async (request: APIRequestContext, mode: 'on' | 'off' | null) =>
@@ -122,4 +123,17 @@ test('every movement stands up in 3D: limbs keep their length, nothing goes thro
     if (wrong.size) found[id] = [...wrong]
   }
   expect(found).toEqual({})
+})
+
+test('a figure that moves is seen to move', () => {
+  // Held in place: that's the exercise.
+  const HELD = ['standing_quad_stretch', 'wall_push_hold']
+  // The largest move of any joint, as a part of the picture's height.
+  const shown = Object.entries(FIGURES).filter(([, m]) => m.frames.length > 1 && !m.turns && !m.wrists && !m.grasp && !m.palms).map(([id, m]) => {
+    const s = scene(id, m, SECOND_ANGLE[id]), bodies = samples(m, 12).map((t) => bodyAt(s.lift, t).j)
+    const joints = Object.keys(bodies[0]) as (keyof (typeof bodies)[0])[]
+    const far = Math.max(...joints.flatMap((k) => bodies.flatMap((a) => bodies.map((b) => Math.hypot(a[k][0] - b[k][0], a[k][1] - b[k][1], a[k][2] - b[k][2])))))
+    return { id, part: far / (2 * camera(s, s.yaw, 1, false, true).half) }
+  })
+  expect(shown.filter((f) => f.part < 0.03).map((f) => f.id).sort()).toEqual(HELD)
 })

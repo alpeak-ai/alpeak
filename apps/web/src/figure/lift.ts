@@ -264,10 +264,11 @@ function fromSide(l: Lift, pose: Pose, b: Body, other: Body | null): Limbs {
   j.hip = at(b.hip, 0); j.neck = at(b.neck, 0); j.head = at(b.head, 0)
   const f = frame(j.hip, j.neck, false)
   if (l.onSide) return onSide(j, b, f.up)
+  const [lifted, ahead] = pose.shoulders ?? [0, 0]
   for (const s of SIDES) {
     const g = sign(s)
     j[`hip${s}`] = add(j.hip, f.right, HIP * g)
-    const sh = (j[`shoulder${s}`] = add(add(j.neck, f.up, -3.5), f.right, SHOULDER * g))
+    const sh = (j[`shoulder${s}`] = add(add(add(j.neck, f.up, lifted - 3.5), f.front, ahead), f.right, SHOULDER * g))
     const footZ = wide(`ankle${s}`) ?? l.stance * g
     const ankle = at(b[`ankle${s}`], footZ)
     // Knees go where they are drawn, over the feet rather than straight ahead.
@@ -355,10 +356,11 @@ function fromFront(l: Lift, pose: Pose, b: Body): Limbs {
   j.hip = at(b.hip, back); j.neck = at(b.neck, back * 0.4); j.head = at(b.head, back * 0.4 + 1)
   if (sat) for (const k of ['hip', 'neck', 'head'] as const) j[k] = add(j[k], [0, 1, 0], -11)
   const f = frame(j.hip, j.neck, true)
+  const [lifted, ahead] = pose.shoulders ?? [0, 0]
   for (const s of SIDES) {
     const g = sign(s)
     j[`hip${s}`] = add(j.hip, f.right, HIP * g)
-    const sh = (j[`shoulder${s}`] = add(add(j.neck, f.up, -3.5), f.right, SHOULDER * g))
+    const sh = (j[`shoulder${s}`] = add(add(add(j.neck, f.up, lifted - 3.5), f.front, ahead), f.right, SHOULDER * g))
     const leg = pose[`leg${s}`]
     const hip = j[`hip${s}`]
     if ('a' in leg) {

@@ -8305,5 +8305,499 @@
     ],
     "cue": "Braccio sul cuscino.",
     "mistake": "Dimenticare di girare il palmo prima di scendere."
+  },
+  "seated_march": {
+    "name": "Marcia da seduti",
+    "steps": [
+      "Siediti con il busto eretto verso il bordo di una sedia stabile, piedi a terra.",
+      "Alza un po’ un ginocchio, appoggia piano il piede, poi alza l’altro.",
+      "Lascia che le braccia accompagnino il movimento."
+    ],
+    "mistake": "Inclinarsi indietro quando il ginocchio sale."
+  },
+  "hand_open_close": {
+    "name": "Aprire e chiudere le mani",
+    "steps": [
+      "Appoggia gli avambracci sulle cosce o su un tavolo.",
+      "Allarga bene le dita, poi chiudile piano a pugno.",
+      "Mantieni un ritmo lento e sciolto."
+    ],
+    "mistake": "Stringere forte il pugno."
+  },
+  "wall_slide": {
+    "name": "Scivolamento delle braccia al muro",
+    "steps": [
+      "In piedi di fronte a un muro, avambracci appoggiati, gomiti piegati.",
+      "Fai scivolare le mani verso l’alto fin dove è facile: il muro regge le braccia.",
+      "Torna giù piano."
+    ],
+    "mistake": "Inarcare la parte bassa della schiena per arrivare più in alto."
+  },
+  "pendulum_swing": {
+    "name": "Oscillazione del braccio",
+    "steps": [
+      "Piegati in avanti con una mano su un tavolo e lascia pendere l’altro braccio.",
+      "Dondola piano il corpo, così il braccio oscilla da solo.",
+      "Cambia braccio."
+    ],
+    "mistake": "Far oscillare il braccio con i suoi muscoli."
+  },
+  "towel_behind_back": {
+    "name": "Asciugamano dietro la schiena",
+    "steps": [
+      "Passa un asciugamano sopra una spalla e afferra l’altro capo dietro la schiena.",
+      "Tira piano con la mano in alto: l’altra mano scivola su lungo la schiena.",
+      "Torna giù piano. Cambia braccio dopo le tue ripetizioni."
+    ],
+    "mistake": "Tirare su con forza la mano in basso."
+  },
+  "neck_turns": {
+    "name": "Rotazioni lente della testa",
+    "steps": [
+      "Seduti o in piedi con il busto eretto, spalle rilassate.",
+      "Gira piano la testa da un lato, fin dove è facile.",
+      "Torna al centro, poi gira dall’altro lato."
+    ],
+    "mistake": "Inclinare la testa invece di girarla."
+  },
+  "wrist_circles": {
+    "name": "Rotazioni dei polsi",
+    "steps": [
+      "Piega i gomiti e tieni le mani sciolte davanti a te.",
+      "Disegna cerchi lenti con entrambe le mani.",
+      "Cambia senso a metà."
+    ],
+    "mistake": "Muovere tutto l’avambraccio invece del polso."
+  },
+  "seated_curl_and_arch": {
+    "name": "Schiena curva e distesa da seduti",
+    "steps": [
+      "Siediti sul bordo di una sedia, mani sulle ginocchia.",
+      "Espira e incurva la schiena guardando la pancia.",
+      "Inspira, solleva il petto e guarda avanti."
+    ],
+    "mistake": "Muovere solo la testa."
+  },
+  "wall_push_hold": {
+    "name": "Spinta contro il muro",
+    "steps": [
+      "In piedi accanto a un muro, gomito piegato contro il fianco, dorso della mano al muro.",
+      "Spingi a metà forza per cinque secondi. Nulla si muove.",
+      "Rilascia e respira. Cambia braccio dopo le tue ripetizioni."
+    ],
+    "mistake": "Trattenere il respiro mentre spingi."
+  },
+  "seated_push_hold": {
+    "name": "Palmi uno contro l’altro",
+    "steps": [
+      "Siediti con il busto eretto, gomiti piegati, palmi uniti davanti al petto.",
+      "Premi a metà forza per cinque secondi.",
+      "Rilascia e respira."
+    ],
+    "mistake": "Alzare le spalle verso le orecchie."
+  },
+  "towel_squeeze": {
+    "name": "Stringere un asciugamano",
+    "steps": [
+      "Arrotola un piccolo asciugamano e tienilo con due mani.",
+      "Stringilo per tre secondi, poi apri bene le mani."
+    ],
+    "mistake": "Lasciare che i polsi si pieghino mentre stringi."
+  },
+  "shoulder_blade_squeeze": {
+    "name": "Avvicinare le scapole",
+    "steps": [
+      "Seduti o in piedi con il busto eretto, braccia rilassate.",
+      "Porta le scapole indietro e un po’ in basso, e mantieni per cinque secondi.",
+      "Rilascia piano."
+    ],
+    "mistake": "Alzare le spalle."
+  },
+  "seated_band_diagonal": {
+    "name": "Tirata in diagonale con elastico",
+    "steps": [
+      "Siediti con il busto eretto e tieni un elastico con due mani vicino a un’anca.",
+      "Tieni ferma la mano in basso e tira l’altra in alto e in fuori, attraverso il corpo.",
+      "Torna piano. Cambia lato dopo le tue ripetizioni."
+    ],
+    "mistake": "Ruotare le anche invece di muovere il braccio."
+  },
+  "seated_hinge_lift": {
+    "name": "Piegarsi in avanti e raddrizzarsi",
+    "steps": [
+      "Siediti sul bordo di una sedia, braccia incrociate sul petto.",
+      "Inclinati in avanti dalle anche, con la schiena lunga.",
+      "Torna su piano, con il busto eretto."
+    ],
+    "mistake": "Incurvare la schiena mentre scendi."
+  },
+  "reach_table": {
+    "name": "Far scivolare le mani sul tavolo",
+    "steps": [
+      "Siediti davanti a un tavolo, le due mani su un piccolo asciugamano.",
+      "Fai scivolare l’asciugamano lontano da te: il tavolo regge le braccia.",
+      "Torna indietro."
+    ],
+    "mistake": "Premere forte sul tavolo."
+  },
+  "reach_wall": {
+    "name": "Camminare con le dita sul muro",
+    "steps": [
+      "In piedi di fronte a un muro, appoggia la punta delle dita all’altezza della vita.",
+      "Fai camminare le dita verso l’alto fin dove è facile.",
+      "Torna giù allo stesso modo. Cambia braccio dopo le tue ripetizioni."
+    ],
+    "mistake": "Alzare la spalla per salire di più."
+  },
+  "reach_shelf": {
+    "name": "Raggiungere una mensola a mani vuote",
+    "steps": [
+      "In piedi davanti a una mensola o a un armadietto, abbastanza vicino da arrivarci.",
+      "Alza piano il braccio e appoggia la mano sulla mensola.",
+      "Abbassalo altrettanto piano. Cambia braccio dopo le tue ripetizioni."
+    ],
+    "mistake": "Inclinarsi indietro per arrivare più in alto."
+  },
+  "reach_shelf_light": {
+    "name": "Mettere un oggetto leggero su una mensola",
+    "steps": [
+      "Tieni in una mano un oggetto leggero, come una tazza vuota.",
+      "Mettilo piano sulla mensola, lascialo, poi riprendilo.",
+      "Cambia braccio dopo le tue ripetizioni."
+    ],
+    "mistake": "Lasciar cadere il braccio in fretta."
+  },
+  "reach_shelf_half": {
+    "name": "Mettere un pacco di farina su una mensola",
+    "steps": [
+      "Tieni con due mani qualcosa che pesa al massimo un chilo, come un pacco di farina.",
+      "Mettilo piano sulla mensola, lascialo, poi riprendilo.",
+      "Tienilo vicino al corpo salendo e scendendo."
+    ],
+    "mistake": "Inarcare la parte bassa della schiena per arrivare alla mensola."
+  },
+  "coat_arm_back": {
+    "name": "Cercare la manica dietro di sé",
+    "steps": [
+      "Seduti o in piedi con il busto eretto, un braccio lungo il fianco.",
+      "Porta il braccio indietro e un po’ in basso, come per trovare la manica di un cappotto.",
+      "Torna piano. Cambia braccio dopo le tue ripetizioni."
+    ],
+    "mistake": "Lasciare che la spalla ruoti in avanti."
+  },
+  "coat_slow": {
+    "name": "Mettere e togliere un cappotto, piano",
+    "steps": [
+      "Prendi un cappotto o una camicia larga. Il braccio più rigido entra per primo.",
+      "Infilalo piano, poi toglilo partendo dall’altro braccio.",
+      "Ripeti con calma."
+    ],
+    "mistake": "Avere fretta con la seconda manica."
+  },
+  "floor_half": {
+    "name": "Passo indietro e discesa a metà",
+    "steps": [
+      "Tieniti a una sedia stabile e porta un piede indietro.",
+      "Piega le ginocchia e scendi a metà strada verso terra.",
+      "Risali e riporta il piede avanti. Cambia gamba dopo le tue ripetizioni."
+    ],
+    "mistake": "Mettere tutto il peso sulla sedia."
+  },
+  "floor_knee": {
+    "name": "Giù su un ginocchio e di nuovo su",
+    "steps": [
+      "Tieniti a una sedia stabile e porta un piede indietro. Metti un cuscino sotto quel ginocchio.",
+      "Scendi finché il ginocchio appoggia sul cuscino.",
+      "Spingi sul piede davanti per alzarti. Cambia gamba dopo le tue ripetizioni."
+    ],
+    "mistake": "Lasciarsi cadere sul ginocchio."
+  },
+  "floor_full": {
+    "name": "Giù a terra e di nuovo in piedi",
+    "steps": [
+      "Tieniti a una sedia stabile, appoggia un ginocchio, poi l’altro, poi siediti a terra.",
+      "Per alzarti torna in ginocchio, appoggia un piede e spingi aiutandoti con la sedia.",
+      "Ripeti con calma."
+    ],
+    "mistake": "Girarsi per alzarsi invece di mettersi prima in ginocchio."
+  },
+  "chair_hands": {
+    "name": "Alzarsi aiutandosi con le mani",
+    "steps": [
+      "Siediti sul bordo di una sedia stabile, mani sulla seduta o sui braccioli.",
+      "Inclinati in avanti e alzati, spingendo con le mani quanto vuoi.",
+      "Risiediti piano."
+    ],
+    "mistake": "Lasciarsi cadere sulla sedia."
+  },
+  "chair_nohands": {
+    "name": "Alzarsi senza mani",
+    "steps": [
+      "Siediti sul bordo di una sedia stabile, braccia incrociate sul petto.",
+      "Inclinati in avanti e alzati.",
+      "Risiediti piano."
+    ],
+    "mistake": "Dondolarsi avanti e indietro per darsi slancio."
+  },
+  "chair_low": {
+    "name": "Alzarsi da una seduta più bassa",
+    "steps": [
+      "Siediti su qualcosa di basso e stabile, come il bordo del divano o uno sgabello.",
+      "Porta i piedi un po’ indietro, inclinati in avanti e alzati.",
+      "Risiediti piano."
+    ],
+    "mistake": "Lasciare che le ginocchia cadano verso l’interno."
+  },
+  "look_turn": {
+    "name": "Guardare sopra la spalla, da seduti",
+    "steps": [
+      "Siediti con il busto eretto come al volante, mani davanti a te.",
+      "Gira la testa e guarda sopra una spalla.",
+      "Torna al centro, poi guarda sopra l’altra."
+    ],
+    "mistake": "Abbassare la testa mentre giri."
+  },
+  "look_turn_far": {
+    "name": "Guardare dietro di sé girando il petto",
+    "steps": [
+      "Siediti con il busto eretto come al volante, mani davanti a te.",
+      "Gira la testa e il petto, e guarda qualcosa dietro di te.",
+      "Torna piano, poi gira dall’altro lato."
+    ],
+    "mistake": "Far scivolare le anche sulla sedia."
+  },
+  "sock_stool": {
+    "name": "Piede su uno sgabello, mani verso la caviglia",
+    "steps": [
+      "Siediti su una sedia e appoggia un piede su uno sgabello basso.",
+      "Inclinati dalle anche con la schiena lunga e fai scivolare le mani verso la caviglia.",
+      "Raddrizzati. Cambia gamba dopo le tue ripetizioni."
+    ],
+    "mistake": "Incurvare la schiena per avvicinarsi."
+  },
+  "sock_reach": {
+    "name": "Piede sul ginocchio, mani alle dita",
+    "steps": [
+      "Siediti su una sedia e appoggia una caviglia sull’altro ginocchio.",
+      "Prendi le dita del piede con due mani e resta per un respiro.",
+      "Riappoggia il piede. Cambia gamba dopo le tue ripetizioni."
+    ],
+    "mistake": "Tirare su il piede con forza."
+  },
+  "sock_on": {
+    "name": "Infilare un calzino, piano",
+    "steps": [
+      "Siediti su una sedia e appoggia una caviglia sull’altro ginocchio.",
+      "Infila piano un calzino con due mani, poi toglilo.",
+      "Cambia gamba."
+    ],
+    "mistake": "Trattenere il respiro mentre ti pieghi."
+  },
+  "stairs_down_low": {
+    "name": "Scendere da un gradino basso",
+    "steps": [
+      "Sali sul primo gradino e tieniti al corrimano.",
+      "Piega piano il ginocchio d’appoggio finché l’altro piede arriva a terra.",
+      "Risali. Cambia gamba dopo le tue ripetizioni."
+    ],
+    "mistake": "Lasciarsi cadere sul piede in basso."
+  },
+  "stairs_down_few": {
+    "name": "Scendere tre gradini, due piedi su ognuno",
+    "steps": [
+      "Sali tre gradini e tieniti al corrimano.",
+      "Scendi con un piede, porta l’altro accanto e fermati un attimo.",
+      "La volta dopo parti con l’altro piede."
+    ],
+    "mistake": "Guardare lontano invece del gradino successivo."
+  },
+  "stairs_down": {
+    "name": "Scendere le scale, un piede per gradino",
+    "steps": [
+      "Tieni il corrimano con una mano.",
+      "Scendi piano, un piede per gradino, piegando il ginocchio per frenare.",
+      "Risali e ripeti con calma."
+    ],
+    "mistake": "Atterrare pesantemente su ogni gradino."
+  },
+  "pick_seat": {
+    "name": "Prendere un oggetto da una sedia",
+    "steps": [
+      "In piedi davanti a una sedia con sopra qualcosa di leggero.",
+      "Porta le anche indietro, piega un po’ le ginocchia e prendilo con due mani.",
+      "Raddrizzati, poi rimettilo giù allo stesso modo."
+    ],
+    "mistake": "Piegarsi con la schiena invece che con le anche."
+  },
+  "pick_low": {
+    "name": "Prendere un oggetto da un gradino basso",
+    "steps": [
+      "Mettiti vicino a un gradino o a una cassetta bassa con sopra qualcosa di leggero.",
+      "Porta le anche indietro e piega le ginocchia finché riesci a prenderlo con due mani.",
+      "Raddrizzati tenendolo vicino, poi rimettilo giù."
+    ],
+    "mistake": "Cercare di prenderlo da troppo lontano."
+  },
+  "pick_floor": {
+    "name": "Raccogliere una borsa da terra",
+    "steps": [
+      "Mettiti vicino a una borsa leggera, piedi alla larghezza delle anche.",
+      "Porta le anche indietro, piega le ginocchia e prendi i manici.",
+      "Alzati con la borsa vicino al corpo, poi rimettila giù piano."
+    ],
+    "mistake": "Sollevare con la schiena curva e le gambe tese."
+  },
+  "squat_half": {
+    "name": "Squat verso una sedia con pausa",
+    "steps": [
+      "In piedi davanti a una sedia, piedi alla larghezza delle anche.",
+      "Scendi finché senti la seduta e fermati per un respiro, senza sederti.",
+      "Torna su."
+    ],
+    "mistake": "Sedersi e riposare sulla sedia."
+  },
+  "squat_deep": {
+    "name": "Squat profondo e risalita",
+    "steps": [
+      "In piedi, piedi un po’ più larghi delle anche.",
+      "Scendi in squat il più basso possibile con i talloni a terra.",
+      "Fermati per un respiro, poi torna su."
+    ],
+    "mistake": "Lasciarsi cadere in basso invece di scendere."
+  },
+  "bed_edge": {
+    "name": "Sul bordo del letto, poi in piedi",
+    "steps": [
+      "Siediti sul bordo del letto, piedi a terra.",
+      "Dondola due volte il bacino avanti e indietro, poi inclinati e alzati.",
+      "Allungati verso l’alto, poi risiediti."
+    ],
+    "mistake": "Alzarsi di scatto."
+  },
+  "bed_roll": {
+    "name": "Girarsi sul fianco e mettersi seduti",
+    "steps": [
+      "Sdraiati sul letto, ginocchia piegate, e girati su un fianco.",
+      "Fai scivolare i piedi giù dal letto e spingi con le mani per metterti a sedere.",
+      "Torna giù allo stesso modo. Cambia lato dopo le tue ripetizioni."
+    ],
+    "mistake": "Tirarsi su dritti dalla schiena."
+  },
+  "sit_tall": {
+    "name": "Allungarsi, poi inclinarsi di lato",
+    "steps": [
+      "Siediti sul bordo della sedia e allungati verso l’alto.",
+      "Inclinati un po’ da un lato e porta quella mano verso terra.",
+      "Torna su, poi fai l’altro lato."
+    ],
+    "mistake": "Afflosciarsi sulla sedia tra un lato e l’altro."
+  },
+  "sit_reset": {
+    "name": "Alzarsi, allungarsi, risedersi piano",
+    "steps": [
+      "Alzati dalla sedia.",
+      "Porta le braccia in alto fin dove è facile e fai un respiro.",
+      "Abbassa le braccia e risiediti piano."
+    ],
+    "mistake": "Inarcare la parte bassa della schiena mentre ti allunghi."
+  },
+  "jar_turn": {
+    "name": "Girare il coperchio di un barattolo aperto",
+    "steps": [
+      "Tieni un barattolo con il coperchio solo appoggiato, non chiuso.",
+      "Gira piano il coperchio da un lato, poi dall’altro.",
+      "Cambia mano dopo le tue ripetizioni."
+    ],
+    "mistake": "Girare con il gomito, tenendo la mano rigida."
+  },
+  "jar_loose": {
+    "name": "Aprire un barattolo chiuso piano",
+    "steps": [
+      "Chiudi un barattolo senza stringere e tienilo contro il corpo.",
+      "Aprilo piano, poi richiudilo senza stringere.",
+      "Cambia mano dopo le tue ripetizioni."
+    ],
+    "mistake": "Chiuderlo più forte ogni volta."
+  },
+  "jar_firm": {
+    "name": "Aprire un barattolo chiuso bene",
+    "steps": [
+      "Chiudi un barattolo come fai di solito e tienilo contro il corpo.",
+      "Aprilo con un movimento regolare, poi richiudilo.",
+      "Cambia mano dopo le tue ripetizioni."
+    ],
+    "mistake": "Girare il coperchio a strappi."
+  },
+  "overhead_stick": {
+    "name": "Braccia in alto con un bastone",
+    "steps": [
+      "Tieni un manico di scopa con due mani, più largo delle spalle.",
+      "Portalo sopra la testa con le costole basse e la schiena dritta.",
+      "Abbassalo piano."
+    ],
+    "mistake": "Inarcare la parte bassa della schiena per finire il movimento."
+  },
+  "overhead_squat_stick": {
+    "name": "Squat con un bastone sopra la testa",
+    "steps": [
+      "Tieni un manico di scopa sopra la testa con le braccia larghe e tese.",
+      "Scendi in squat finché il bastone resta sopra i piedi.",
+      "Torna su."
+    ],
+    "mistake": "Lasciare che il bastone vada in avanti."
+  },
+  "chair_reach": {
+    "name": "Allungarsi di lato e indietro, da seduti",
+    "steps": [
+      "Siediti con il busto eretto e tieniti con una mano.",
+      "Gira il petto e allunga l’altra mano di lato e un po’ indietro.",
+      "Torna piano. Cambia lato dopo le tue ripetizioni."
+    ],
+    "mistake": "Muovere solo il braccio."
+  },
+  "chair_reach_light": {
+    "name": "Prendere qualcosa di leggero accanto a sé",
+    "steps": [
+      "Siediti con il busto eretto, con qualcosa di leggero su un tavolo o una sedia accanto.",
+      "Girati, prendilo e portalo in grembo.",
+      "Rimettilo a posto allo stesso modo. Cambia lato dopo le tue ripetizioni."
+    ],
+    "mistake": "Sollevarlo con il braccio lontano dal corpo."
+  },
+  "hold_steady": {
+    "name": "Braccio avanti, ben fermo",
+    "steps": [
+      "Seduti o in piedi con il busto eretto, porta un braccio avanti all’altezza della spalla.",
+      "Tienilo fermo per tre secondi, senza muovere la scapola.",
+      "Abbassalo piano. Cambia braccio dopo le tue ripetizioni."
+    ],
+    "mistake": "Bloccare il gomito del tutto."
+  },
+  "lift_overhead_slow": {
+    "name": "Sollevare qualcosa di leggero, piano",
+    "steps": [
+      "Tieni una bottiglietta all’altezza della spalla.",
+      "Portala sopra la testa in tre secondi e fermati prima di stendere del tutto il gomito.",
+      "Abbassala in tre secondi. Cambia braccio dopo le tue ripetizioni."
+    ],
+    "mistake": "Lasciar cadere la bottiglia durante la discesa."
+  },
+  "standing_ankle_rocks": {
+    "name": "Ginocchio verso il muro",
+    "steps": [
+      "In piedi di fronte a un muro, mani appoggiate, un piede a un palmo dal muro.",
+      "Porta quel ginocchio verso il muro con il tallone a terra, poi torna.",
+      "Cambia gamba dopo le tue ripetizioni."
+    ],
+    "mistake": "Lasciare che il tallone si alzi."
+  },
+  "chair_band_row": {
+    "name": "Rematore con elastico da seduti",
+    "steps": [
+      "Siediti con il busto eretto e fissa un elastico a un punto stabile, all’altezza del petto.",
+      "Tira le mani verso le costole, con i gomiti vicini al corpo.",
+      "Torna piano."
+    ],
+    "mistake": "Inclinarsi indietro per finire la tirata."
   }
 }

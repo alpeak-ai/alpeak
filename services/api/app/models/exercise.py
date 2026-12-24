@@ -54,6 +54,9 @@ class Exercise(Base):
     # Done sitting in a chair or wheelchair: no standing, no getting onto a bench or the
     # floor (population.trains_seated.v1).
     seated: bool = False
+    # Made for the daily mobility routine only (app/coach/daily_routine.py): a shelf to
+    # reach, a sock to put on. Never picked for a workout, offered as a swap or found.
+    routine_only: bool = False
     # Done with a single dumbbell or kettlebell (goblet squat, one-arm row, swing): its
     # weight is that one implement's ("a 14 kg dumbbell", not "14 kg per dumbbell").
     one_implement: bool = False

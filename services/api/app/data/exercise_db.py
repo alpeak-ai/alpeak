@@ -55,7 +55,9 @@ def _find_seed() -> Path:
 
 class ExerciseCatalog:
     def __init__(self, exercises: list[Exercise]) -> None:
-        self._exercises = exercises
+        self._everything = exercises
+        # What a workout can be built from: the routine's own moves are only found by id.
+        self._exercises = [e for e in exercises if not e.routine_only]
         self._by_id = {e.id: e for e in exercises}
         # The catalog never changes once loaded, and building one plan asks for the
         # same few equipment/pattern pools thousands of times: filter each once.
@@ -69,6 +71,10 @@ class ExerciseCatalog:
 
     def all(self) -> list[Exercise]:
         return list(self._exercises)
+
+    def everything(self) -> list[Exercise]:
+        """Every exercise, the daily mobility routine's own moves included."""
+        return list(self._everything)
 
     def get(self, exercise_id: str) -> Exercise | None:
         return self._by_id.get(exercise_id)

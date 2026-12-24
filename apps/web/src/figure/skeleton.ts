@@ -43,9 +43,11 @@ export interface Pose {
   hip: Pt
   /** Hips to neck. */
   torso: number
-  /** How much of the torso's length shows (1 = all; a little more for shoulders lifted in a
-   *  shrug). */
+  /** How much of the torso's length shows (1 = all). */
   torsoS?: number
+  /** The shoulders moved on the ribs, arms and all: how far up towards the ears, and how far
+   *  forward (back when negative). */
+  shoulders?: Pt
   /** Neck to head; defaults to the torso's angle. */
   head?: number
   /** N = near side (drawn in front), F = far side (drawn behind, lighter). */
@@ -109,6 +111,8 @@ export interface Movement {
   props?: Prop[]
   /** Body parts drawn in the accent colour: where the athlete should feel it. */
   work: Part[]
+  /** Only the head and shoulders, or only the hands, move: shown from near in 3D, or it hardly shows. */
+  near?: 'shoulders' | 'hands'
   /** Joints that must not move at all (feet on the floor, hands on a bar). Tested. */
   planted?: Joint[]
   /** Frame drawn faintly behind the figure to show where the movement goes. */
@@ -184,8 +188,10 @@ export function solve(p: Pose, view: 'side' | 'front' = 'side'): { body: Body; s
   const side = (pt: Pt, half: number, s: 1 | -1): Pt => (view === 'front' ? add(pt, p.torso + 90 * s, half) : pt)
   const hipN = side(p.hip, HIP_HALF, -1)
   const hipF = side(p.hip, HIP_HALF, 1)
-  const shoulderN = side(neck, SHOULDER_HALF, -1)
-  const shoulderF = side(neck, SHOULDER_HALF, 1)
+  const [lift, ahead] = p.shoulders ?? [0, 0]
+  const girdle = add(add(neck, p.torso, lift), p.torso + 90, view === 'front' ? 0 : ahead)
+  const shoulderN = side(girdle, SHOULDER_HALF, -1)
+  const shoulderF = side(girdle, SHOULDER_HALF, 1)
   const ln = limb(hipN, p.legN, LEN.thigh, LEN.shin)
   const lf = limb(hipF, p.legF, LEN.thigh, LEN.shin)
   const an = limb(shoulderN, p.armN, LEN.upper, LEN.fore)
@@ -222,6 +228,7 @@ export function mix(a: Pose, b: Pose, t: number): Pose {
     hip: lerpPt(a.hip, b.hip, t),
     torso: lerp(a.torso, b.torso, t),
     ...(a.torsoS !== undefined || b.torsoS !== undefined ? { torsoS: lerp(a.torsoS ?? 1, b.torsoS ?? 1, t) } : {}),
+    ...(a.shoulders || b.shoulders ? { shoulders: lerpPt(a.shoulders ?? [0, 0], b.shoulders ?? [0, 0], t) } : {}),
     head: lerp(a.head ?? a.torso, b.head ?? b.torso, t),
     legN: lerpLimb(a.legN, b.legN, t),
     legF: lerpLimb(a.legF, b.legF, t),
@@ -255,7 +262,11 @@ export function paced(m: Movement, seconds: number): Movement {
 
 /** The same movement going only part of the way (0 to 1). */
 export function smaller(m: Movement, part: number): Movement {
-  return { ...m, frames: m.frames.map((f) => mix(m.frames[0], f, part)) }
+  const less = (by?: number[]) => by?.map((a) => by[0] + (a - by[0]) * part)
+  return {
+    ...m, frames: m.frames.map((f) => mix(m.frames[0], f, part)),
+    ...(m.turns && { turns: { chest: less(m.turns.chest), head: less(m.turns.head) } }),
+  }
 }
 
 /** The movement stopped where it is deepest: a stretch being held. */

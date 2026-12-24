@@ -70,12 +70,10 @@ const turning = (chest: number, head: number, arms: Limb): Movement => ({
 const KNEE_CROSSED = { legN: R(140, 124), footN: 60, legF: R(135, G) }
 
 export const EVERYDAY: Record<string, Movement> = {
+  // Up to the ears, back, and down: seen from the side, where the roll shows.
   shoulder_rolls: {
-    view: 'front', work: ['upperArms'], move: [0.9, 0.9], hold: [0.1, 0.3],
-    frames: [
-      P({ hip: [130, 88], torso: 0, legN: A(184, 180), legF: A(176, 180), armN: A(186, 183), armF: A(174, 177) }),
-      P({ hip: [130, 88], torso: 0, torsoS: 1.1, legN: A(184, 180), legF: A(176, 180), armN: A(190, 184), armF: A(170, 176) }),
-    ],
+    work: ['upperArms'], near: 'shoulders', planted: ['ankleN'], move: [0.8, 0.7, 0.9], hold: [0.2, 0, 0], ghost: null, smooth: true,
+    frames: ([[-1, 4], [11, 2], [5, -8]] as Pt[]).map((shoulders) => stand({ shoulders, arms: A(184, 172) })),
   },
   arm_circles: {
     view: 'front', box: [-6, -30, 272, 218], work: ['upperArms'], move: [0.45, 0.45, 0.45, 0.45], hold: [0, 0, 0, 0], ghost: null,
@@ -111,7 +109,7 @@ export const EVERYDAY: Record<string, Movement> = {
     frames: [[34, 84], [8, 64]].map(([top, low]) => stand({ armN: { to: [106, top], bend: 1, out: true }, armF: { to: [110, low], bend: 1, out: true } })),
   },
   neck_turns: {
-    view: 'front', work: ['torso'], props: [FRONT_CHAIR], ...LEFT_RIGHT,
+    view: 'front', work: ['torso'], near: 'shoulders', props: [FRONT_CHAIR], ...LEFT_RIGHT,
     frames: [0, 1, 2, 3].map(() => P({ torso: 0, ...frontSit, armN: { a: [190, 172], s: [0.95, 0.6] }, armF: { a: [170, 188], s: [0.95, 0.6] } })),
     turns: { head: [0, 65, 0, -65] },
   },
@@ -134,8 +132,8 @@ export const EVERYDAY: Record<string, Movement> = {
     ],
   },
   shoulder_blade_squeeze: {
-    work: ['torso'], props: [CHAIR], ...SLOW, hold: [0.4, 1.6],
-    frames: [sit({ torso: 5, arms: A(172, 130) }), sit({ torso: -1, arms: A(204, 140) })],
+    work: ['torso'], near: 'shoulders', props: [CHAIR], ...SLOW, hold: [0.4, 1.6],
+    frames: [sit({ torso: 4, shoulders: [1, 3], arms: A(176, 130) }), sit({ torso: 0, shoulders: [-1, -7], arms: A(196, 138) })],
   },
   seated_band_diagonal: {
     view: 'front', box: TALL, work: ['torso', 'upperArms'], props: [FRONT_CHAIR, { kind: 'band', from: [150, 116], hand: 'N' }], move: [1.3, 1.6], hold: [0.3, 0.5],
@@ -160,18 +158,19 @@ export const EVERYDAY: Record<string, Movement> = {
     ],
   },
   hand_open_close: {
-    work: ['forearms'], props: [CHAIR], move: [0.8, 0.8], hold: [0.6, 0.6],
+    work: ['forearms'], near: 'hands', props: [CHAIR], move: [0.8, 0.8], hold: [0.6, 0.6],
     frames: [sit({ arms: R(134, 118, 1) }), sit({ arms: R(134, 118, 1) })],
     grasp: [0, 1],
   },
   wrist_circles: {
-    work: ['forearms'], move: [0.45, 0.45, 0.45, 0.45], hold: [0, 0, 0, 0], ghost: null,
+    work: ['forearms'], near: 'hands', move: [0.45, 0.45, 0.45, 0.45], hold: [0, 0, 0, 0], ghost: null,
     frames: [[92, 0], [88, 4], [84, 0], [88, -4]].map(([y, x]) => stand({ arms: R(146 + x, y - 22, 1) })),
     wrists: [30, 0, -30, 0],
   },
   towel_squeeze: {
-    work: ['forearms'], props: [CHAIR, { kind: 'towel', hand: 'N' }], move: [0.6, 0.6], hold: [0.6, 1.8], ghost: null,
+    work: ['forearms'], near: 'hands', props: [CHAIR, { kind: 'towel', hand: 'N' }], move: [0.6, 0.6], hold: [0.6, 1.8], ghost: null,
     frames: [sit({ arms: R(134, 108, 1) }), sit({ arms: R(131, 106, 1) })],
+    grasp: [0, 1],
   },
   jar_turn: jar(26),
   jar_loose: jar(34),
@@ -331,7 +330,7 @@ export const EVERYDAY: Record<string, Movement> = {
 /** Turning the lid of a jar held in front of the belly. */
 function jar(by: number): Movement {
   return {
-    work: ['forearms'], props: [{ kind: 'jar', hand: 'N' }], move: [1.0, 1.0], hold: [0.3, 0.5], ghost: null,
+    work: ['forearms'], near: 'hands', props: [{ kind: 'jar', hand: 'N' }], move: [1.0, 1.0], hold: [0.3, 0.5], ghost: null,
     frames: [stand({ arms: R(144, 66, 1) }), stand({ arms: R(144, 66, 1) })],
     wrists: [-by, by],
   }

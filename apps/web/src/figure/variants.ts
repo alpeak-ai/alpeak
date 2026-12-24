@@ -929,8 +929,7 @@ function sideLying(top: (s: number) => Limb, props: Prop[] = [], bench = false):
 
 // ---------- Shrugs ----------
 
-/** Shrug (front view): arms hang, the shoulders lift toward the ears (the torso shows a
- *  little longer). */
+/** Shrug (front view): arms hang, the shoulders lift toward the ears. */
 function shrug(props: Prop[] = both('handle')): Movement {
   const arms = { armN: A(186, 182), armF: A(174, 178) }
   return {
@@ -938,7 +937,7 @@ function shrug(props: Prop[] = both('handle')): Movement {
     work: ['torso'],
     props,
     move: [0.7, 1.0], hold: [0.2, 0.6],
-    frames: [1, 1.25].map((k) => P({ hip: [130, 88], torso: 0, torsoS: k, legN: A(184, 180), legF: A(176, 180), ...arms })),
+    frames: [0, 11].map((up) => P({ hip: [130, 88], torso: 0, shoulders: [up, 0], legN: A(184, 180), legF: A(176, 180), ...arms })),
   }
 }
 
@@ -2391,7 +2390,7 @@ export const VARIANTS: Record<string, Movement> = {
   cable_shrugs: shrug(),
   leverage_shrug: shrug(),
   calf_machine_shoulder_shrug: shrug([]),
-  middle_back_shrug: { ...proneRaise(both('dumbbell')), work: ['torso'], frames: [0, 1].map((i) => P({ hip: [95, 121], torso: 50, torsoS: i ? 0.94 : 1, legs: R(70, G), arms: A(176, 176) })) },
+  middle_back_shrug: { ...proneRaise(both('dumbbell')), work: ['torso'], frames: [0, 1].map((i) => P({ hip: [95, 121], torso: 50, shoulders: [0, i ? -5 : 3], legs: R(70, G), arms: A(176, 176) })) },
   // Twists, chops, side bends
   standing_cable_lift: chop(one('handle'), STANDING_WIDE, true),
   standing_cable_wood_chop: chop(one('handle')),

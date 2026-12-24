@@ -183,7 +183,7 @@ export function SolidFigure({ id, movement, bare = false, paused = false }: { id
 
   return (
     <div className="fig solid" data-testid={bare ? undefined : 'how-to-figure'}>
-      <canvas ref={ref} role={bare ? undefined : 'img'} aria-hidden={bare || undefined} aria-label={bare ? undefined : t`How the movement looks`}
+      <canvas ref={ref} className={movement.near} role={bare ? undefined : 'img'} aria-hidden={bare || undefined} aria-label={bare ? undefined : t`How the movement looks`}
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={click} />
       {/* A turntable under the feet, until they've turned it once. */}
       <svg className={`fig-turn${used ? ' used' : ''}`} viewBox="0 0 120 26" aria-hidden="true">

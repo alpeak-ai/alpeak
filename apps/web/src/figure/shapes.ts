@@ -131,9 +131,11 @@ export function bodyParts(b: Body3, l: Lift): Parts {
   const grips: (() => void)[] = []
   for (const g of [1, -1]) {
     p.egg(t, pelvis(-0.5, -4.6, 6 * g), pUp, pFront, [8.6 + 1.6 * fold, 7, 7], 4, L * 0.8)
-    p.egg(t, at(41.5, 4.6, 6.2 * g), right, up, [8, 6.2, 4.2], 4, T)
-    p.egg(t, at(34, -3.2, 9.4 * g), add(up, right, 0.18 * g), front, [12.5, 5.4, 4.8], 4, T)
-    p.cone(t, at(56, -1.8, 2.4 * g), at(49.5, -1.2, 12.5 * g), 3.1, 3.4, 5, T * 0.6)
+    // The chest and the upper back go along when the shoulders move on the ribs.
+    const sh = sub(g > 0 ? j.shoulderN : j.shoulderF, j.neck), moved = add(mul(up, dot(sh, up) + 3.5), front, dot(sh, front))
+    p.egg(t, add(at(41.5, 4.6, 6.2 * g), moved, 0.4), right, up, [8, 6.2, 4.2], 4, T)
+    p.egg(t, add(at(34, -3.2, 9.4 * g), moved, 0.4), add(up, right, 0.18 * g), front, [12.5, 5.4, 4.8], 4, T)
+    p.cone(t, at(56, -1.8, 2.4 * g), add(at(49.5, -1.2, 12.5 * g), moved), 3.1, 3.4, 5, T * 0.6)
   }
   // The head: jaw, nose and ears. No eyes or mouth: it's anyone.
   p.egg(t, head(-4.2, 2.6), add(nod, face, -0.22), face, [7, 5.6, 5.3], 4)
@@ -157,7 +159,7 @@ export function bodyParts(b: Body3, l: Lift): Parts {
     // Hands: closed around what they hold, flat on the floor or a wall, or open.
     const next = (x: number) => side && Math.abs(hand[0] + 130 - x) < 9
     const empty = l.oneArm ? s === 'F' : !l.onBar && !l.together && !l.oneInTwo && props.some((q) => 'hand' in q) && !props.some((q) => 'hand' in q && q.hand === s)
-    const holds = (l.fists && !empty) || props.some((q) => q.kind === 'post' && next(q.x))
+    const holds = (l.fists && !empty && !(l.movement.grasp && b.grasp < 0.5)) || props.some((q) => q.kind === 'post' && next(q.x))
     const wall = !holds && props.some((q) => q.kind === 'wall' && (next(q.x) || next(q.x + 8)))
     // 0 to 1: how flat it lies. It bends at the wrist as it comes down to the floor.
     const flat = holds ? 0 : wall ? 1 : (1 - smooth(7, 13, hand[1])) * smooth(0.2, 0.5, -foreDown[1])

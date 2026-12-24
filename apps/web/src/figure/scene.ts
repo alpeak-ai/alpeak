@@ -13,6 +13,8 @@ export interface Scene {
   cloud: V3[]
   /** Where the camera starts. */
   yaw: number
+  /** Shown from near: only the moving part has to fit. */
+  near: boolean
 }
 
 export const PITCH = 0.1
@@ -32,8 +34,10 @@ export function scene(id: string, movement: Movement, second?: Movement, only?: 
     const { j } = bodyAt(l, t)
     for (const s of SIDES) low = Math.min(low, j[`hand${s}`][1])
   }
+  const near = only === undefined && movement.near
   for (const t of only === undefined ? times : [only]) {
     const { j } = bodyAt(l, t)
+    if (near) { cloud.push(j.elbowN, j.elbowF, ...(near === 'hands' ? [j.handN, j.handF] : [j.head, j.neck, j.shoulderN, j.shoulderF])); continue }
     cloud.push(...Object.values(j))
     // Room for what the feet push and the hands hold.
     if (footplate) for (const g of [1, -1]) cloud.push(add(mid(j.ankleN, j.toeN), unit(sub(j.toeN, j.ankleN)), 21 * g))
@@ -43,7 +47,7 @@ export function scene(id: string, movement: Movement, second?: Movement, only?: 
   const centre = (i: 0 | 2) => (Math.min(...cloud.map((p) => p[i])) + Math.max(...cloud.map((p) => p[i]))) / 2
   const front = movement.view === 'front'
   const facesWall = (movement.props ?? []).some((p) => p.kind === 'wall' && p.x > 130)
-  return { lift: l, low, centre: [centre(0), 0, centre(2)], cloud, yaw: front ? -1.12 : footplate || facesWall ? 0.5 : -0.6 }
+  return { lift: l, low, centre: [centre(0), 0, centre(2)], cloud, near: !!near, yaw: front ? -1.12 : footplate || facesWall ? 0.5 : -0.6 }
 }
 
 /** The camera for a picture `aspect` times as wide as it is high. `turns`: it stands far
@@ -57,7 +61,7 @@ export function camera(s: Scene, yaw: number, aspect: number, dark: boolean, tur
     const y = p[1] * cp + (x * n - z * c) * sp
     top = Math.max(top, y); bottom = Math.min(bottom, y)
   }
-  const half = Math.max((top - bottom) / 2 + 18, (wide + 17) / aspect, 58)
+  const half = Math.max((top - bottom) / 2 + 18, (wide + 17) / aspect, s.near ? 0 : 58)
   return { centre: [s.centre[0], (top + bottom) / 2 + 1, s.centre[2]], half, yaw, pitch: PITCH, dark }
 }
 

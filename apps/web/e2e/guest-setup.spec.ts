@@ -55,7 +55,7 @@ test('a newcomer sees their plan before signing in, then signs in to build it', 
   await expect(save).toBeVisible()
   // Already agreed: not asked again here.
   await expect(save.getByRole('checkbox')).toHaveCount(0)
-  await save.getByRole('button', { name: 'Sign in' }).click()
+  await save.getByRole('button', { name: 'Create account or sign in' }).click()
 
   // Already agreed: no second privacy screen after signing in.
   await expect(page.getByRole('heading', { name: 'Before we start' })).toHaveCount(0)
@@ -90,6 +90,10 @@ test('the first week the coach picks is the one they get after signing in', asyn
   await expect(plan).toContainText('Strong legs for the stairs')
   const names = await plan.locator('.reveal-exercises').first().locator('li').allInnerTexts()
   expect(names).toHaveLength(3)
+  // How to do one of them, before any account.
+  await plan.getByRole('button', { name: names[0] }).first().click()
+  await expect(page.getByTestId('how-to').getByRole('listitem').first()).toBeVisible()
+  await page.getByRole('dialog', { name: names[0] }).getByRole('button', { name: 'Close' }).click()
 
   // A reload, or Finish with nothing changed, keeps that week: the coach isn't asked again.
   await page.reload()
@@ -100,7 +104,7 @@ test('the first week the coach picks is the one they get after signing in', asyn
   expect(asked).toBe(1)
 
   await page.getByRole('button', { name: 'Save my week' }).click()
-  await page.getByRole('dialog', { name: 'Save your week' }).getByRole('button', { name: 'Sign in' }).click()
+  await page.getByRole('dialog', { name: 'Save your week' }).getByRole('button', { name: 'Create account or sign in' }).click()
   await expect(page.getByText(/^(Your first workout: |Next · )/)).toBeVisible()
   // Today's workout has the exercises they were shown.
   await page.getByRole('button', { name: /details$/ }).first().click()
@@ -142,7 +146,7 @@ test('a tick for an older privacy notice is asked again after signing in', async
   await tick.check()
   // The notice changes between the tick and the sign-in: the full screen asks again.
   await page.evaluate(old)
-  await save.getByRole('button', { name: 'Sign in' }).click()
+  await save.getByRole('button', { name: 'Create account or sign in' }).click()
   await expect(page.getByRole('heading', { name: 'Before we start' })).toBeVisible()
   await page.getByRole('checkbox', { name: /I agree/ }).check()
   await page.getByRole('checkbox', { name: "I'm 18 or older." }).check()
@@ -166,7 +170,7 @@ test('someone who agreed to the last notice is shown only what changed', async (
   const save = page.getByRole('dialog', { name: 'Save your week' })
   await save.getByRole('checkbox', { name: /18 or older, and I agree/ }).check()
   await page.evaluate(() => localStorage.removeItem('coach.pending-agreement'))
-  await save.getByRole('button', { name: 'Sign in' }).click()
+  await save.getByRole('button', { name: 'Create account or sign in' }).click()
 
   const changed = page.getByTestId('consent-changes')
   await expect(changed.getByRole('heading', { name: "What's new in our privacy notice" })).toBeVisible()
@@ -210,7 +214,7 @@ test('a goal and a sore spot in their own words get a plan too, never the first 
   // words: no model), straight to Today, never the questions again.
   await reveal.getByRole('button', { name: 'Save my week' }).click()
   const save = page.getByRole('dialog', { name: 'Save your week' })
-  await save.getByRole('button', { name: 'Sign in' }).click()
+  await save.getByRole('button', { name: 'Create account or sign in' }).click()
   await expect(page.getByText(/^(Your first workout: |Next · )/)).toBeVisible()
   await expect(page.getByTestId('setup-flow').filter({ visible: true })).toHaveCount(0)
   // Their words reached the coach.

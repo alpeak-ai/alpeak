@@ -64,6 +64,16 @@ def test_the_week_shown_is_the_week_kept(user):
         == [[p.exercise_id for p in s.prescriptions] for s in plan.all_sessions()]
 
 
+def test_nothing_they_cant_do_yet():
+    user = UserModel(user_id="u", goals=["do my first pull-up"], goal_kind="strength")
+    draft = _draft(user)
+    day = planner.WEEKDAYS[pw._brief(CATALOG, user, draft, None, []).schedule[0]]
+    model = Model(PickedWeek=first_week.PickedWeek(idea="Go", workouts=[first_week.PickedWorkout(
+        day=day, builds="pulling", exercises=["Pull-Up", "Band Assisted Pull-Up", "Lat Pulldown"])]))
+    shown, _ = first_week.pick(model, CATALOG, user, draft)
+    assert shown.workouts[0].exercises == ["band_assisted_pull_up", "lat_pulldown"]
+
+
 def test_nothing_usable_shows_no_week():
     user = PEOPLE["glutes"]
     draft = _draft(user)

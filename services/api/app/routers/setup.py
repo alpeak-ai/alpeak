@@ -10,11 +10,12 @@ device until then and sends them as a normal `form` tap afterwards).
 * POST /setup/first-week — public, once they agree that AI reads their answers: the same,
   with the first week the model picks (app/coach/first_week.py). The app keeps it on the
   device and sends it with the answers after sign-in, so it is the week they get.
+* GET /setup/exercises/{id} — public: how to do one of its exercises.
 
 None stores anything or reads any account: the answers are applied to a throwaway user in
 a throwaway in-memory store, the same code the signed-in `form` tap runs
-(app/coach/onboarding.py), so the preview says what the real build will. Only the last one
-calls a model.
+(app/coach/onboarding.py), so the preview says what the real build will. Only
+/setup/first-week calls a model.
 """
 
 from __future__ import annotations
@@ -33,6 +34,7 @@ from app.coach import first_week, onboarding, plan_service
 from app.coach.consent import CURRENT_VERSION, GUEST
 from app.coach.first_week import FirstWeek
 from app.coach.onboarding import Question, Recap
+from app.coach.schemas import ExerciseHowTo
 from app.coach.turn_limits import TurnRefusedError
 from app.data.exercise_db import get_catalog
 from app.data.repository import InMemoryRepository
@@ -41,6 +43,7 @@ from app.entitlements import free
 from app.models import UserModel
 from app.models.plan import Plan, Session
 from app.models.profile import PlanningInputs
+from app.routers.profile import how_to
 from app.routers.waitlist import client_address
 from app.tenancy import acting_as
 
@@ -144,6 +147,11 @@ def _first_days(plan: Plan) -> list[Session]:
 @router.get("/setup/questions", response_model=QuestionsOut)
 def setup_questions() -> QuestionsOut:
     return QuestionsOut(form=onboarding.form(_guest(), PlanningInputs()))
+
+
+@router.get("/setup/exercises/{exercise_id}", response_model=ExerciseHowTo)
+def setup_how_to(exercise_id: str) -> ExerciseHowTo:
+    return how_to(exercise_id)
 
 
 def _preview(req: PreviewIn) -> tuple[PreviewOut, InMemoryRepository, UserModel]:

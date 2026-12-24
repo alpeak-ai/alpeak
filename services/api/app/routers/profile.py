@@ -175,6 +175,10 @@ def search_exercises(
 @router.get("/exercises/{exercise_id}", response_model=ExerciseHowTo)
 def exercise_how_to(exercise_id: str, _: str = Depends(get_user_id)) -> ExerciseHowTo:
     """How to do one exercise (the workout and log screens' how-to)."""
+    return how_to(exercise_id)
+
+
+def how_to(exercise_id: str) -> ExerciseHowTo:
     ex = get_container().catalog.get(exercise_id)
     if ex is None:
         raise HTTPException(404, "no such exercise")

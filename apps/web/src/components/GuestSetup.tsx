@@ -12,6 +12,7 @@ import { FigureThumb } from '../figure/Figure'
 import { fmtDay, focusLabel, isoDay, relDay } from '../lib/plan'
 import { Building, useCoachStatus } from './Coach'
 import { FirstScreen } from './FirstScreen'
+import { HowToSheet } from './HowToSheet'
 import { SCREENS, screenOf, SetupFlow, type SetupAnswers } from './SetupFlow'
 import { SignInButtons } from './SignIn'
 import { useBack } from '../lib/back'
@@ -216,9 +217,9 @@ function SaveSheet({ onClose }: { onClose: () => void }) {
   return (
     <Sheet title={t`Save your week`} onClose={onClose}>
       <div className="guest-save" data-testid="guest-save">
-        <p className="muted">{t`Sign in to keep this week, and your coach plans the ones after it. No account yet? This creates one, no credit card needed.`}</p>
+        <p className="muted">{t`Keep this week, and your coach plans the ones after it. No credit card needed.`}</p>
         {ask && <AgreeTick agreed={agreed} onChange={tick} onNotice={() => setNotice(true)} />}
-        <SignInButtons locked={!agreed} />
+        <SignInButtons locked={!agreed} joining />
       </div>
     </Sheet>
   )
@@ -275,11 +276,14 @@ function firstDay(date: string): string {
   return date < isoDay() ? fmtDay(date, { weekday: 'long' }) : date === isoDay() ? relDay(date) : fmtDay(date, { weekday: 'long', day: 'numeric', month: 'long' })
 }
 
+const aboutMinutes = (minutes: number | null | undefined) => (minutes ? ` · ${t`~${minutes} min`}` : '')
+
 /** Their first week at a high level: each workout's day, what it builds, and its exercises
  *  with a still of each. `builds` (by workout id) comes with the coach's week;
  *  without it, only the days and what they train. */
 function FirstWeek({ week, builds }: { week: Session[]; builds?: Record<string, string> }) {
   const [figures, setFigures] = useState<Record<string, Movement> | null>(null)
+  const [open, setOpen] = useState<{ id: string; name: string } | null>(null)
   useEffect(() => {
     let live = true
     // Loaded on demand, like the workout details, so the first screens stay light.
@@ -292,7 +296,7 @@ function FirstWeek({ week, builds }: { week: Session[]; builds?: Record<string, 
         {week.map((s) => (
           <li key={s.id} className="reveal-day">
             <span className="reveal-day-body">
-              <span className="reveal-week-title">{firstDay(s.date)}</span>
+              <span className="reveal-week-title">{firstDay(s.date)}{builds ? aboutMinutes(s.estimated_minutes) : ''}</span>
               <span className="srow-title">{builds?.[s.id] ?? focusLabel(s.focus)}</span>
               {builds && (
                 <ul className="reveal-exercises">
@@ -300,8 +304,11 @@ function FirstWeek({ week, builds }: { week: Session[]; builds?: Record<string, 
                     const fig = figures?.[p.exercise_id]
                     return (
                       <li key={p.id}>
-                        <span className="wo-thumb" aria-hidden="true">{fig ? <FigureThumb movement={fig} /> : <Icon name="dumbbell" size={18} />}</span>
-                        {p.display_name}
+                        <button onClick={() => setOpen({ id: p.exercise_id, name: p.display_name })}>
+                          <span className="wo-thumb" aria-hidden="true">{fig ? <FigureThumb movement={fig} /> : <Icon name="dumbbell" size={18} />}</span>
+                          <span>{p.display_name}</span>
+                          <Icon name="chevron" size={14} />
+                        </button>
                       </li>
                     )
                   })}
@@ -311,6 +318,7 @@ function FirstWeek({ week, builds }: { week: Session[]; builds?: Record<string, 
           </li>
         ))}
       </ul>
+      {open && <HowToSheet exerciseId={open.id} name={open.name} guest onClose={() => setOpen(null)} />}
     </section>
   )
 }

@@ -42,8 +42,9 @@ const PROVIDER_LABEL = (): Record<SignInOption['kind'], string> => ({
 })
 
 /** The sign-in buttons: each one-tap provider, then email. `locked`: shown but not yet
- *  usable (the privacy agreement isn't ticked). */
-export function SignInButtons({ locked = false }: { locked?: boolean }) {
+ *  usable (the privacy agreement isn't ticked). `joining`: most have no account yet, and
+ *  signing in makes it. */
+export function SignInButtons({ locked = false, joining = false }: { locked?: boolean; joining?: boolean }) {
   // Which button is opening its page ('' = the general one), null = none.
   const [busy, setBusy] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
@@ -74,7 +75,7 @@ export function SignInButtons({ locked = false }: { locked?: boolean }) {
         onClick={() => go()}
         disabled={locked || busy !== null}
       >
-        {busy === '' ? t`Opening sign-in…` : options.length ? t`Sign in with email` : t`Sign in`}
+        {busy === '' ? t`Opening sign-in…` : options.length ? (joining ? t`Continue with email` : t`Sign in with email`) : joining ? t`Create account or sign in` : t`Sign in`}
       </button>
       {failed && <p className="signin-error"><Trans>Couldn't reach the sign-in page. Check your connection and try again.</Trans></p>}
     </>

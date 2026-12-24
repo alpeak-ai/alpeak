@@ -833,9 +833,9 @@ export async function searchExercises(q: string, limit = 8): Promise<ExerciseSug
   return json<ExerciseSuggestion[]>(await apiFetch(`${API_URL}/exercises?${params}`))
 }
 
-/** GET /exercises/{id} — how to do one exercise. */
-export async function getHowTo(id: string): Promise<ExerciseHowTo> {
-  return json<ExerciseHowTo>(await apiFetch(`${API_URL}/exercises/${encodeURIComponent(id)}`))
+/** GET /exercises/{id} — how to do one exercise. `guest`: not signed in yet. */
+export async function getHowTo(id: string, guest = false): Promise<ExerciseHowTo> {
+  return json<ExerciseHowTo>(await apiFetch(`${API_URL}${guest ? '/setup' : ''}/exercises/${encodeURIComponent(id)}`))
 }
 
 /** POST /profile/traits/{key}/confirm — promote a candidate trait to active. */

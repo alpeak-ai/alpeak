@@ -719,6 +719,7 @@ msgstr "<0>L’AI non riceve mai il tuo nome né la tua email, e i tuoi dati non
 msgid "~{0} min"
 msgstr "~{0} min"
 
+#: src/components/GuestSetup.tsx
 #: src/components/Today.tsx
 msgid "~{minutes} min"
 msgstr "~{minutes} min"
@@ -1816,6 +1817,10 @@ msgstr "Vai al pagamento"
 msgid "Continue with Apple"
 msgstr "Continua con Apple"
 
+#: src/components/SignIn.tsx
+msgid "Continue with email"
+msgstr "Continua con l’email"
+
 #: src/components/LoginPage.tsx
 #: src/components/SignIn.tsx
 msgid "Continue with Google"
@@ -1921,6 +1926,10 @@ msgstr "Contato come il tuo allenamento {name} previsto {0}."
 #: src/components/Activities.tsx
 msgid "Counted as your {name} workout."
 msgstr "Contato come il tuo allenamento {name}."
+
+#: src/components/SignIn.tsx
+msgid "Create account or sign in"
+msgstr "Crea un account o accedi"
 
 #: src/components/ProfileCards.tsx
 msgid "Custom"
@@ -3381,6 +3390,10 @@ msgstr "Da tenere presente"
 #: src/components/Admin.tsx
 msgid "Keep the push address private: anyone who has it can send data in your members' names."
 msgstr "Tieni privato l’indirizzo push: chiunque lo abbia può mandare dati a nome dei tuoi membri."
+
+#: src/components/GuestSetup.tsx
+msgid "Keep this week, and your coach plans the ones after it. No credit card needed."
+msgstr "Tieni questa settimana e il tuo coach prepara le successive. Senza carta di credito."
 
 #: src/components/Today.tsx
 msgid "Keeping your usual workout"
@@ -5575,10 +5588,6 @@ msgstr "Accedi di nuovo"
 #: src/components/LoginPage.tsx
 msgid "Sign in or create your account"
 msgstr "Accedi o crea il tuo account"
-
-#: src/components/GuestSetup.tsx
-msgid "Sign in to keep this week, and your coach plans the ones after it. No account yet? This creates one, no credit card needed."
-msgstr "Accedi per tenere questa settimana e il tuo coach prepara le successive. Non hai ancora un account? Lo crei così, senza carta di credito."
 
 #: src/components/SignIn.tsx
 msgid "Sign in to pick up where you left off."

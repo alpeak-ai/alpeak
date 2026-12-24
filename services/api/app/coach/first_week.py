@@ -17,6 +17,7 @@ from app.coach import mobility, output_guard, planner, reply_language
 from app.coach import programme_writer as pw
 from app.coach.chat_traits import safe_text
 from app.data.exercise_db import ExerciseCatalog
+from app.llm.routing import ModelTier
 from app.models import Exercise, Plan, UserModel
 from app.models.plan import ShownWorkout
 from app.models.profile import PlanningInputs
@@ -27,7 +28,7 @@ logger = logging.getLogger("alpeak.first_week")
 
 #: The answer is short, and nobody waits on a long one.
 MAX_TOKENS = 1500
-MAX_LINE = 160
+MAX_LINE = 240
 #: What cardio and a hold get here, in minutes and seconds.
 CARDIO_MINUTES, HOLD_SECONDS = 10, 30
 WEEK = "the week"
@@ -41,7 +42,7 @@ class PickedWorkout(BaseModel):
 
 class PickedWeek(BaseModel):
     idea: str = Field(description="to them: how this week starts them towards what they want, "
-                      "one plain sentence")
+                      "one plain sentence of at most 25 words")
     workouts: list[PickedWorkout]
 
 
@@ -60,8 +61,13 @@ def pick(gateway, catalog: ExerciseCatalog, user: UserModel, draft: Plan, *,
     """The first week for this person, and the programme that starts with it. None when the
     answer can't be used: one try, nobody waits for a second."""
     b = pw._brief(catalog, user, draft, inputs, [])
+    # A first week holds what they can do now: the harder steps come in the weeks after.
+    b.names = {name: ex for name, ex in b.names.items() if b.constraints.verdict(ex).gap < 1}
+    # The chat model: 2 s against 15 for the one that writes the programme, whose reasoning
+    # often ran out of room before the answer (8 people, 2026-12-24).
     out, _ = gateway.complete_json(
-        schema=PickedWeek, system=reply_language.add(_system(b)), feature=Feature.plan_generation,
+        schema=PickedWeek, system=reply_language.add(_system(b)),
+        feature=Feature.plan_generation, tier=ModelTier.cheap,
         messages=[{"role": "user", "content": f"{pw._person(b, [], words)}\n\n{pw._draft_text(b)}"}],
         max_tokens=MAX_TOKENS, retry_unusable=False)
     if out is None:
@@ -98,6 +104,8 @@ def _system(b: pw._Brief) -> str:
         "reps and weights come later.\n"
         "- What they said they want decides the exercises; their body, level, equipment and life "
         "decide which version. Someone with another goal should get a visibly different week.\n"
+        "- Only what they can do today: when what they want is an exercise they can't do yet, "
+        "the week holds the easier ones that lead to it.\n"
         "- Everything they told you shows in it, or has a good reason not to. Build only on "
         "what they told you.\n"
         "- What matters most comes first in a workout and more than once in the week; every "

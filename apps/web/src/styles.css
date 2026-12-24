@@ -1761,7 +1761,8 @@ h1, h2, h3 { text-wrap: balance; }
 .reveal-day + .reveal-day { border-top: 1px solid var(--line); }
 .reveal-day-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 .reveal-exercises { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
-.reveal-exercises li { display: flex; align-items: center; gap: 12px; }
+.reveal-exercises button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.reveal-exercises button > span:nth-child(2) { flex: 1; }
 .reveal-exercises .wo-thumb { width: 44px; height: 38px; flex: none; }
 .reveal-why { font-size: 0.9688rem; }
 /* Workout done: the figure celebrates (arms up, a little jump), on a small summit. */

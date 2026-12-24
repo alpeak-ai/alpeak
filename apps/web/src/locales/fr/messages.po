@@ -718,6 +718,7 @@ msgstr "<0>L’IA n’a jamais ton nom ni ton e-mail, et tes données n’entra�
 msgid "~{0} min"
 msgstr "~{0} min"
 
+#: src/components/GuestSetup.tsx
 #: src/components/Today.tsx
 msgid "~{minutes} min"
 msgstr "~{minutes} min"
@@ -1815,6 +1816,10 @@ msgstr "Passer au paiement"
 msgid "Continue with Apple"
 msgstr "Continuer avec Apple"
 
+#: src/components/SignIn.tsx
+msgid "Continue with email"
+msgstr "Continuer avec mon e-mail"
+
 #: src/components/LoginPage.tsx
 #: src/components/SignIn.tsx
 msgid "Continue with Google"
@@ -1920,6 +1925,10 @@ msgstr "Ça compte pour ta séance « {name} » prévue {0}."
 #: src/components/Activities.tsx
 msgid "Counted as your {name} workout."
 msgstr "Ça compte pour ta séance « {name} »."
+
+#: src/components/SignIn.tsx
+msgid "Create account or sign in"
+msgstr "Créer mon compte ou me connecter"
 
 #: src/components/ProfileCards.tsx
 msgid "Custom"
@@ -3380,6 +3389,10 @@ msgstr "À garder en tête"
 #: src/components/Admin.tsx
 msgid "Keep the push address private: anyone who has it can send data in your members' names."
 msgstr "Garde l’adresse d’envoi secrète : avec elle, n’importe qui peut envoyer des données au nom de tes membres."
+
+#: src/components/GuestSetup.tsx
+msgid "Keep this week, and your coach plans the ones after it. No credit card needed."
+msgstr "Garde cette semaine, et ton coach prépare les suivantes. Sans carte bancaire."
 
 #: src/components/Today.tsx
 msgid "Keeping your usual workout"
@@ -5574,10 +5587,6 @@ msgstr "Se reconnecter"
 #: src/components/LoginPage.tsx
 msgid "Sign in or create your account"
 msgstr "Connecte-toi ou crée ton compte"
-
-#: src/components/GuestSetup.tsx
-msgid "Sign in to keep this week, and your coach plans the ones after it. No account yet? This creates one, no credit card needed."
-msgstr "Connecte-toi pour garder cette semaine, et ton coach prépare les suivantes. Pas encore de compte ? Il se crée au passage, sans carte bancaire."
 
 #: src/components/SignIn.tsx
 msgid "Sign in to pick up where you left off."

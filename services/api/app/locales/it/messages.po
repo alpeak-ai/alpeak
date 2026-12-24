@@ -2702,8 +2702,12 @@ msgid "Easy start: you stop each set one rep earlier while you settle in"
 msgstr "Inizio tranquillo: ti fermi una ripetizione prima in ogni serie, mentre prendi il ritmo"
 
 #: app/coach/programme_jobs.py
-msgid "I'm now shaping it around what you told me. I'll post here when it's done."
-msgstr "Ora lo adatto a quello che mi hai detto. Ti scrivo qui appena è pronto."
+msgid "You can start with it as it is. I'm also fitting it closer to what you told me, which takes a minute or two."
+msgstr "Puoi già iniziare. Intanto lo adatto ancora meglio a quello che mi hai detto, ci vuole un minuto o due."
+
+#: app/coach/programme_jobs.py
+msgid "Thanks, I'm working that into your plan. It takes a minute or two."
+msgstr "Grazie, ne tengo conto nel tuo programma. Ci vuole un minuto o due."
 
 #: app/coach/programme_jobs.py
 msgid "I'm looking at your weeks ahead with that in mind. I'll post here when it's done."
@@ -2718,8 +2722,17 @@ msgid "I couldn't rework your weeks ahead this time, so they stay as they are."
 msgstr "Questa volta non sono riuscito a rivedere le tue prossime settimane, quindi restano come sono."
 
 #: app/coach/programme_jobs.py
-msgid "To make it fit you even better: {question}"
-msgstr "Per adattarlo ancora meglio a te: {question}"
+msgid "Done, with your answers in it: {answers}."
+msgstr "Fatto, con le tue risposte: {answers}."
+
+#: app/coach/programme_jobs.py
+msgid "One more thing, so it fits you even better."
+msgstr "Ancora una domanda, per adattarlo ancora meglio a te."
+
+#: app/coach/programme_jobs.py
+#: app/coach/quick_replies.py
+msgid "See my first workout"
+msgstr "Vedi il mio primo allenamento"
 
 #: app/coach/programme_jobs.py
 msgid "Your weeks ahead are updated."
@@ -2792,10 +2805,6 @@ msgstr "Più varietà"
 #: app/coach/quick_replies.py
 msgid "Exercises I like"
 msgstr "Esercizi che mi piacciono"
-
-#: app/coach/quick_replies.py
-msgid "See my first workout"
-msgstr "Vedi il mio primo allenamento"
 
 #: app/coach/quick_replies.py
 msgid "Sync"

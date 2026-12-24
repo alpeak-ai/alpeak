@@ -160,6 +160,7 @@ export function Coach({ active = true }: { active?: boolean }) {
   // while the reader is at the bottom (else offer a jump button); keep the position when
   // older messages are prepended on scroll-up.
   const atBottom = useRef(true)
+  const lastTop = useRef(0)
   const [showJump, setShowJump] = useState(false)
   const [loadingOlder, setLoadingOlder] = useState(false)
   const prepend = useRef<{ height: number; top: number } | null>(null)
@@ -198,15 +199,19 @@ export function Coach({ active = true }: { active?: boolean }) {
     else if (!busy) setShowJump(true)
   }, [messages, busy, messagesLoaded, toBottom])
 
-  // The reply being written grows: keep it in view for a reader at the bottom.
+  // The reply being written grows, or the line about the plan being written appears: keep
+  // it in view for a reader at the bottom.
   useEffect(() => {
-    if (draft && atBottom.current) toBottom()
-  }, [draft, toBottom])
+    if ((draft || weekOnly) && atBottom.current) toBottom()
+  }, [draft, weekOnly, toBottom])
 
   async function onScroll() {
     const el = threadRef.current
     if (!el) return
-    atBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < NEAR_BOTTOM
+    // Only scrolling up leaves the bottom: on the way down the latest message is still ahead.
+    const near = el.scrollHeight - el.scrollTop - el.clientHeight < NEAR_BOTTOM
+    atBottom.current = near || (atBottom.current && el.scrollTop >= lastTop.current)
+    lastTop.current = el.scrollTop
     if (atBottom.current) setShowJump(false)
     if (el.scrollTop < 300 && hasOlder && !loadingOlder) {
       setLoadingOlder(true)
@@ -984,7 +989,7 @@ const STAGED: Record<Exclude<Waiting, null>, [number, MessageDescriptor][]> = {
   photo: [[0, msg`Reading your photo`], [4000, msg`Thinking it over`], [9000, msg`Putting your answer together`]],
   tap: [[1200, msg`Noting that`]],
   build: [[0, msg`Building your plan`], [3000, msg`Picking exercises that fit you`], [7000, msg`Setting up your first week`]],
-  week: [[0, msg`Reworking your weeks`]],
+  week: [[0, msg`Working on your plan`]],
 }
 /** A line that has held this long starts taking turns with these, for as long as the wait
  *  runs (a plan change written around their days can take half a minute): the screen never

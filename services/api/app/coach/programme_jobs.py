@@ -44,7 +44,10 @@ from app.models.plan import SetupQuestion
 logger = logging.getLogger("alpeak.programme_jobs")
 
 #: Added to the "your plan is ready" message while the model writes.
-WRITING = i18n.N_("I'm now shaping it around what you told me. I'll post here when it's done.")
+WRITING = i18n.N_("You can start with it as it is. I'm also fitting it closer to what you told me, "
+                  "which takes a minute or two.")
+#: The questions are answered: it is written once more.
+ANSWERED = i18n.N_("Thanks, I'm working that into your plan. It takes a minute or two.")
 AHEAD = i18n.N_("I'm looking at your weeks ahead with that in mind. I'll post here when it's done.")
 FITS = i18n.N_("Your weeks ahead already fit what you told me, so they stay as they are.")
 GAVE_UP = i18n.N_("I couldn't rework your weeks ahead this time, so they stay as they are.")
@@ -79,8 +82,11 @@ def ahead(container, plan: Plan) -> None:
 
 def answered(container, plan: Plan) -> None:
     """The questions are answered: the programme again, or its weeks not started."""
-    begun = any(s.status != SessionStatus.planned for s in plan.all_sessions())
-    _start(container, plan, _write_ahead if begun else _write_first)
+    _start(container, plan, _write_ahead if _begun(plan) else _write_first)
+
+
+def _begun(plan: Plan) -> bool:
+    return any(s.status != SessionStatus.planned for s in plan.all_sessions())
 
 
 def _start(container, plan: Plan, work: Callable, **kw) -> None:
@@ -96,11 +102,13 @@ def _write_first(c, job: Job) -> None:
         return
     user = done[0]
     text = [_line(w.programme.idea), _first_workout(w.plan), _line(w.programme.other_days)]
-    replies, asked = None, _questions(c, user, w.plan) if job.ask else []
+    if said := [x.said for x in w.plan.blocks[0].check_ins if x.kind == "setup" and x.said]:
+        text.insert(0, i18n._("Done, with your answers in it: {answers}.",
+                              answers=", ".join(_line(x).rstrip(".") for x in said)))
+    replies, asked = _open_first(), _questions(c, user, w.plan) if job.ask else []
     if asked:
         check_in = _ask_next(c, w.plan, asked)
-        text.append(i18n._("To make it fit you even better: {question}",
-                           question=check_in.question))
+        text += [i18n._("One more thing, so it fits you even better."), check_in.question]
         replies = chips(check_in)
     week_jobs.post(c, job.user_id, "\n\n".join(x for x in text if x), quick_replies=replies)
 
@@ -108,6 +116,8 @@ def _write_first(c, job: Job) -> None:
 def first_version(c, job: Job, plan: Plan, user: UserModel) -> programme_writer.Written:
     """The programme just built, written around them; built again first up to a day they
     named, so its length fits. Nothing is saved."""
+    if _begun(plan):  # a workout logged while this was being written stays as they did it
+        raise programme_writer.WriterGaveUp("they have started")
     draft = plan
     words = plan.blocks[0].asked
     if job.from_day and words and (
@@ -194,6 +204,10 @@ def _ask_next(c, plan: Plan, asked: list[SetupQuestion]) -> CheckIn:
     return check_in
 
 
+def _open_first() -> list[dict[str, object]]:
+    return [{"label": i18n._("See my first workout"), "action": "open_today"}]
+
+
 def chips(check_in: CheckIn) -> list[dict[str, object]]:
     return [{"label": x, "action": "send"} for x in check_in.choices]
 
@@ -212,7 +226,7 @@ def follow_up(c, plan: Plan, check_in: CheckIn, said: str
         nxt = _ask_next(c, plan, check_in.then)
         return nxt.question, chips(nxt)
     answered(c, plan)
-    return i18n._(WRITING), None
+    return i18n._(ANSWERED), _open_first()
 
 
 # ----------------------------------------------------------------------- the weeks ahead

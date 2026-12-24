@@ -160,7 +160,8 @@ class WrittenProgramme(BaseModel):
                               "them to get what they want, the most important first, 2 to 6; "
                               "the last one keeps the rest of the body balanced")
     idea: str = Field(description="to them: what this programme is built around, in one or "
-                      "two plain sentences")
+                      "two plain sentences; when they answered questions, what their answers "
+                      "decided in it")
     other_days: str | None = Field(default=None, description="to them, one plain line: only "
                                    "when the findings ask for more than their workouts can "
                                    "hold, the small thing to do on days without one")

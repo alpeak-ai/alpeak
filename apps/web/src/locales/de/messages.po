@@ -4925,10 +4925,6 @@ msgstr "Meinen Fortschritt ansehen"
 msgid "Rework"
 msgstr "Umbauen"
 
-#: src/components/Coach.tsx
-msgid "Reworking your weeks"
-msgstr "Ich plane deine Wochen um"
-
 #: src/components/LiveWorkout.tsx
 #: src/lib/watchLink.ts
 msgid "Right"
@@ -6786,6 +6782,10 @@ msgstr "mit {0} Wiederholungen in Reserve"
 #: src/lib/traits.ts
 msgid "Worked out from the rest of your profile."
 msgstr "Aus dem Rest deines Profils berechnet."
+
+#: src/components/Coach.tsx
+msgid "Working on your plan"
+msgstr "Ich arbeite an deinem Training"
 
 #: src/components/Activities.tsx
 msgid "Workout"

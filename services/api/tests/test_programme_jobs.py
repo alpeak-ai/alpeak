@@ -94,8 +94,10 @@ def test_the_first_programme_is_written_then_asks_one_thing_at_a_time(c, monkeyp
     assert again.reply == "Any favourite?" and [q.label for q in again.quick_replies] == ["Squats", "Hinges"]
     assert len(m.asked) == n
     done = orch.handle_message(plan.user_id, "Squats", key)
-    assert "I'm now shaping it" in done.reply
-    assert "Built around you" in _posts(c)[-1].content
+    assert "working that into your plan" in done.reply
+    last = _posts(c)[-1]
+    assert "Built around you" in last.content and "Hips, Squats" in last.content
+    assert [x["action"] for x in last.quick_replies] == ["open_today"]
     kind, said = m.asked[-1]
     assert kind == "WrittenProgramme"
     assert WORDS in said and "Where do you feel it? Hips" in said and "Any favourite? Squats" in said
@@ -119,6 +121,22 @@ def test_no_usable_answer_leaves_their_programme_and_says_nothing(c, monkeypatch
     plan = _build(c)
     programme_jobs.first(c, plan, ask=True)
     assert _posts(c) == [] and c.repo.get_plan(plan.id).version == plan.version
+
+
+def test_a_workout_logged_meanwhile_stays_as_they_did_it(c, monkeypatch):
+    plan = _build(c)
+
+    def _logs_first():
+        def _log(p):
+            p.all_sessions()[0].status = SessionStatus.done
+            p.version += 1  # as session_log does
+        plan_service.update_plan(c.repo, plan.id, _log)
+        return _programme(*_glutes())
+    _use(c, monkeypatch, WrittenProgramme=_logs_first)
+    programme_jobs.first(c, plan, ask=True)
+    assert _posts(c) == []
+    now = c.repo.get_plan(plan.id)
+    assert now.all_sessions()[0].status == SessionStatus.done and _names(now) == _names(plan)
 
 
 def _started(c, weeks_ago: int = 1):

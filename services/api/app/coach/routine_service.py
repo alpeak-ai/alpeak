@@ -5,6 +5,7 @@ set it up, answer how they feel, tick it off, look back every four weeks. Saved 
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
@@ -66,7 +67,8 @@ def known(repo: Repository, user: UserModel) -> dict[str, Any]:
         limits, sore = [x.value for x in before.limits], list(before.sore)
     return {"sore": list(dict.fromkeys(sore)), "limits": limits,
             "minutes": before.minutes if before else 8,
-            "picks": [p.id for p in before.picks] if before else []}
+            "picks": [p.id for p in before.picks] if before else [],
+            "hidden": len(before.hidden) if before else 0}
 
 
 def options() -> dict[str, Any]:
@@ -79,7 +81,8 @@ def options() -> dict[str, Any]:
 
 
 def set_up(repo: Repository, user: UserModel, day: date, *, picks: dict[str, Ease],
-           sore: list[str], limits: list[Limit], minutes: int) -> Routine:
+           sore: list[str], limits: list[Limit], minutes: int,
+           unhide: bool = False) -> Routine:
     """Start the routine, or change what it's for. Someone who had one keeps their days,
     and where they are on the things they keep."""
     if minutes not in MINUTES:
@@ -90,6 +93,8 @@ def set_up(repo: Repository, user: UserModel, day: date, *, picks: dict[str, Eas
     if not kept:
         routine.started = day
     routine.stopped = False
+    if unhide:
+        routine.hidden = []
     routine.minutes = minutes
     routine.sore = [a for a in dict.fromkeys(sore) if a in AREAS]
     routine.limits = list(dict.fromkeys(limits))
@@ -122,8 +127,17 @@ def strength_today(plan: Plan | None, day: date) -> bool:
         for s in plan.all_sessions())
 
 
+@dataclass(frozen=True)
+class Answered:
+    eased: readiness_ease.Eased | None = None
+    #: The plan, with today's workout put back as it was.
+    back: Plan | None = None
+    #: Why it couldn't be put back.
+    stays: str = ""
+
+
 def answer(repo: Repository, catalog: ExerciseCatalog, user: UserModel, day: date, feel: Feel,
-           area: str | None, *, adapting: bool) -> tuple[readiness_ease.Eased | None, Plan | None]:
+           area: str | None, *, adapting: bool) -> Answered:
     """How they feel today: it shapes today's routine and is the day's check-in. Sore
     somewhere, today's workout goes easier on it; a corrected answer puts it back (the plan
     then, second)."""
@@ -133,9 +147,11 @@ def answer(repo: Repository, catalog: ExerciseCatalog, user: UserModel, day: dat
     if feel == Feel.sore and area not in AREAS:
         raise RoutineError(i18n._("Say where it's sore."))
     today = routine.day(day)
-    back = None
+    back, stays = None, ""
     if today.eased_version is not None and (feel != Feel.sore or area != today.area):
         back = _put_back(repo, user, today, day)
+        if back is None:
+            stays = i18n._("Your plan changed since, so today's workout stays as it is.")
     today.feel, today.area = feel, area if feel == Feel.sore else None
     repo.save_routine(routine)
     entry = _check_in(repo, user.user_id, day, feel)
@@ -147,7 +163,7 @@ def answer(repo: Repository, catalog: ExerciseCatalog, user: UserModel, day: dat
             routine = repo.get_routine(user.user_id) or routine
             routine.day(day).eased_version = eased.undo_version
             repo.save_routine(routine)
-    return eased, back
+    return Answered(eased, back, stays)
 
 
 def _check_in(repo: Repository, user_id: str, day: date, feel: Feel) -> ReadinessEntry:
@@ -164,15 +180,15 @@ def _put_back(repo: Repository, user: UserModel, today: RoutineDay, day: date) -
     plan = todays_plan(repo, user.user_id)
     if plan is None:
         return None
-    try:
-        restored = change_commit.undo(repo, user.user_id, plan.id, version)
-    except change_commit.UndoError:
-        return None
-    ids = {s.id for s in restored.all_sessions() if s.date == day}
+    # Either way another answer may ease it again.
+    ids = {s.id for s in plan.all_sessions() if s.date == day}
     fresh = repo.get_user_model(user.user_id)
     fresh.readiness_eased = [i for i in fresh.readiness_eased if i not in ids]
     repo.save_user_model(fresh)
-    return restored
+    try:
+        return change_commit.undo(repo, user.user_id, plan.id, version)
+    except change_commit.UndoError:
+        return None
 
 
 def did(repo: Repository, user_id: str, day: date, *, done: list[str], minutes: int,
@@ -226,7 +242,7 @@ def _items(built: daily_routine.Today, catalog: ExerciseCatalog, sore: str | Non
         out.append({
             "exercise_id": m.id, "name": _name(catalog, m.id), "role": i.role, "pick": i.pick,
             "reps": i.reps or None, "seconds": i.seconds, "sides": m.sides, "rounds": i.rounds,
-            "own_time": "own_time" in m.flags, "floor": m.pos == "floor",
+            "own_time": "own_time" in m.flags, "pos": m.pos,
             "note": i18n._(note) if note else "",
         })
     return out
@@ -267,6 +283,7 @@ def day_view(repo: Repository, catalog: ExerciseCatalog, user: UserModel, routin
     return {
         "day": day, "feel": today.feel, "area": today.area, "done": today.done,
         "finished": today.finished, "minutes": today.minutes, "strength_day": strength,
+        "eased": today.eased_version is not None,
         "full": built(False), "short": built(True),
     }
 

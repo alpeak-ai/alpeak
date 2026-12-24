@@ -239,6 +239,8 @@ class Pick:
     common: bool = False
     #: Only for people who sit in a wheelchair ("seated"), or whose joints bend far ("bendy").
     only: str | None = None
+    #: Worth doing sitting, though its last step isn't.
+    sitting: bool = False
 
     @property
     def areas(self) -> frozenset[str]:
@@ -246,8 +248,8 @@ class Pick:
 
     @property
     def standing(self) -> bool:
-        """It can't be done sitting."""
-        return not any(suits_seated(MOVES[i]) for i in self.ladder)
+        """Sitting never gets there: its last step is done standing."""
+        return not self.sitting and not suits_seated(MOVES[self.ladder[-1]])
 
 
 def suits_seated(move: Move) -> bool:
@@ -255,9 +257,9 @@ def suits_seated(move: Move) -> bool:
 
 
 def _pick(id: str, title: str, ladder: str, loosen: str, strengthen: str, *,
-          common: bool = False, only: str | None = None) -> Pick:
+          common: bool = False, only: str | None = None, sitting: bool = False) -> Pick:
     return Pick(id, title, tuple(ladder.split()), tuple(loosen.split()),
-                tuple(strengthen.split()), common, only)
+                tuple(strengthen.split()), common, only, sitting)
 
 
 PICKS: dict[str, Pick] = {p.id: p for p in (
@@ -308,7 +310,7 @@ PICKS: dict[str, Pick] = {p.id: p for p in (
     _pick("sit", N_("Sit through the day without stiffening"),
           "sit_tall sit_reset",
           "seated_chest_opener seated_trunk_turns standing_hip_flexor_stretch standing_side_bend",
-          "shoulder_blade_squeeze sit_to_stand chair_band_row seated_hinge_lift"),
+          "shoulder_blade_squeeze sit_to_stand chair_band_row seated_hinge_lift", sitting=True),
     _pick("squat", N_("Squat down comfortably"),
           "squat_half deep_squat_hold squat_deep",
           "standing_ankle_rocks wall_calf_stretch butterfly_stretch kneeling_hip_flexor_stretch",

@@ -618,7 +618,7 @@ SIDE_EFFECT_TOOLS = frozenset({
 })
 MAX_WRITES_PER_TURN = 4
 # Tools that change the plan: refused while a health flag pauses it.
-PLAN_CHANGE_TOOLS = frozenset({"propose_plan_change", "plan_event", "change_walks"})
+PLAN_CHANGE_TOOLS = frozenset({"propose_plan_change", "plan_event", "change_walks", "change_routine"})
 
 def _plain(text: str) -> str:
     return " ".join((text or "").casefold().replace("’", "'").split())

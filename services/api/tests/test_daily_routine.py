@@ -184,7 +184,7 @@ def test_hard_holds_the_step_and_hard_twice_goes_back():
 
 
 def test_sorer_the_next_morning_does_not_count_and_wipes_nothing():
-    r = _routine("shelf", sore=["shoulder"])
+    r = _routine("shelf")
     who = dr.person(r, _user())
     for n in range(8):
         if n == 3:
@@ -221,7 +221,7 @@ def test_weak_bones_and_poor_balance_go_up_slowly_and_only_when_it_is_easy():
     assert "pick_floor" not in [m.id for m in dr.ladder(PICKS["pickup"], who)]
 
 
-def test_a_week_away_starts_gentler_and_loses_nothing():
+def test_a_week_away_is_one_step_back_and_up_again_from_there():
     r = _routine("shelf")
     who = dr.person(r, _user())
     for n in range(8):
@@ -230,8 +230,54 @@ def test_a_week_away_starts_gentler_and_loses_nothing():
     back = MONDAY + timedelta(days=20)
     assert dr.build(r, who, back, CATALOG).changed == ("away", None)
     assert _step(r, who, 20) == 0
-    _do(r, who, 20)
-    assert _step(r, who, 21) == 1
+    for n in range(20, 24):
+        _do(r, who, n)
+        assert _step(r, who, n + 1) == 0, "not just on the first day"
+    for n in range(24, 28):
+        _do(r, who, n)
+    assert _step(r, who, 28) == 1
+
+
+def test_older_people_and_a_sore_area_go_up_slowly_and_one_thing_at_a_time():
+    for kw, sore in (({"age": 63}, []), ({"age": 45}, ["knee", "shoulder"])):
+        r = _routine("floor", "shelf", start=Ease.hard, sore=sore)
+        who = dr.person(r, _user(**kw))
+        was, last_up = {"floor": 0, "shelf": 0}, None
+        for n in range(60):
+            _do(r, who, n, effort=Effort.easy)
+            now = dr.progress(r, who, MONDAY + timedelta(days=n + 1)).steps
+            ups = [p for p in now if now[p] > was[p]]
+            assert len(ups) <= 1 and not (ups and last_up is not None and n - last_up < 3)
+            assert not ups or n >= 6
+            was, last_up = now, n if ups else last_up
+        assert was["floor"] == 2
+
+
+def test_easier_works_however_much_it_has_grown():
+    r = _routine("look")
+    who = dr.person(r, _user())
+    for n in range(40):
+        _do(r, who, n)
+    ex, level = max(dr.progress(r, who, MONDAY + timedelta(days=40)).levels.items(), key=lambda x: x[1])
+    assert level == 3
+    r.day(MONDAY + timedelta(days=40)).changed = {ex: -1}
+    assert dr.progress(r, who, MONDAY + timedelta(days=41)).levels[ex] == 2
+
+
+def test_nobody_who_could_fall_stands_on_one_leg_and_sitting_picks_get_somewhere():
+    for limit in (Limit.balance, Limit.bones):
+        assert not dr.suits(MOVES["single_leg_balance"], dr.Person(limits=frozenset({limit})))
+    seated = dr.Person(limits=frozenset({Limit.seated}))
+    open_to = {p.id for p in PICKS.values() if dr.possible(p, seated)}
+    assert open_to == {"look", "coat", "jar", "sit", "chair_reach"}
+
+
+def test_an_exercise_hidden_stays_hidden_even_when_it_is_also_a_step():
+    r = _routine("shelf", start=Ease.fine, hidden=["reach_table"])
+    who = dr.person(r, _user())
+    for n in range(40):
+        built = _do(r, who, n)
+        assert not any(i.move.id == "reach_table" and i.role != PRACTISE for i in built.items)
 
 
 def test_strength_grows_and_then_turns_into_a_harder_exercise():
@@ -274,7 +320,7 @@ def test_a_sore_shoulder_eases_only_what_works_it_and_good_puts_it_back(repo):
     _set_up(repo)
     session = next(s for s in plan.all_sessions() if s.date == MONDAY)
     before = {p.id: (p.sets, p.intensity_value) for p in session.prescriptions}
-    eased, _ = _answer(repo, Feel.sore, "shoulder")
+    eased = _answer(repo, Feel.sore, "shoulder").eased
     assert eased is not None and eased.note
     now = {p.id: p for s in eased.plan.all_sessions() if s.id == session.id for p in s.prescriptions}
     touched = {i for i, was in before.items() if (now[i].sets, now[i].intensity_value) != was}
@@ -284,13 +330,25 @@ def test_a_sore_shoulder_eases_only_what_works_it_and_good_puts_it_back(repo):
     assert touched and touched == works and len(works) < len(before)
     assert repo.get_readiness("u", MONDAY.isoformat()).soreness == 4
 
-    _, back = _answer(repo, Feel.good)
+    back = _answer(repo, Feel.good).back
     assert back is not None
     after = {p.id: (p.sets, p.intensity_value) for s in back.all_sessions()
              if s.id == session.id for p in s.prescriptions}
     assert after == before
-    eased, _ = _answer(repo, Feel.sore, "shoulder")
+    eased = _answer(repo, Feel.sore, "shoulder").eased
     assert eased is not None, "sore after all: it eases again"
+
+
+def test_a_plan_changed_since_keeps_the_easier_workout_and_says_so(repo):
+    repo.save_plan(planner.generate_plan(repo.get_user_model("u"), CATALOG, start=MONDAY))
+    _set_up(repo)
+    assert _answer(repo, Feel.sore, "shoulder").eased
+    plan = repo.list_plans("u")[-1].model_copy(deep=True)
+    plan.version += 1
+    repo.save_plan(plan)
+    said = _answer(repo, Feel.sore, "knee")
+    assert said.back is None and said.stays
+    assert said.eased is not None, "the knee gets its easier workout all the same"
 
 
 def test_the_answer_keeps_the_rest_of_the_check_in(repo):

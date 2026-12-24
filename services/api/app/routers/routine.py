@@ -20,8 +20,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from app import clock, entitlements
-from app.auth import get_user_id
-from app.coach import daily_routine, routine_service
+from app.auth import get_user_id, plan_not_on_hold
+from app.coach import daily_routine, red_flags, routine_service
 from app.container import get_container
 from app.entitlements import Entitlement as E
 from app.entitlements import free, member
@@ -50,6 +50,7 @@ class KnownOut(BaseModel):
     limits: list[str]
     minutes: int
     picks: list[str]
+    hidden: int  # exercises they asked not to see again
 
 
 class AnswerOut(BaseModel):
@@ -78,7 +79,7 @@ class ItemOut(BaseModel):
     sides: bool
     rounds: int
     own_time: bool
-    floor: bool
+    pos: str  # stand, sit, any (either), floor, bed
     note: str
 
 
@@ -96,6 +97,7 @@ class DayOut(BaseModel):
     finished: bool
     minutes: int
     strength_day: bool
+    eased: bool  # today's workout goes easier on the sore area
     full: BuiltOut
     short: BuiltOut
 
@@ -111,6 +113,8 @@ class RoutineOut(BaseModel):
     look_back: bool = False
     #: Today's workout, made easier on a sore area or put back.
     note: str = ""
+    #: Why training waits (a health flag): no routine until it's lifted.
+    hold: str = ""
     plan: Plan | None = None
     undo_version: int | None = None
 
@@ -135,6 +139,7 @@ def _state(user_id: str, day: date, **more: Any) -> RoutineOut:
                            "known": routine_service.known(c.repo, user), **more}
     if routine is not None:
         out |= {
+            "hold": red_flags.plan_pause(user) or "",
             "mine": routine_service.picks_view(c.catalog, user, routine, day),
             "today": routine_service.day_view(c.repo, c.catalog, user, routine, day),
             "week": daily_routine.week_days(routine, day),
@@ -154,15 +159,17 @@ class SetUpIn(BaseModel):
     sore: list[str] = Field(default=[], max_length=8)
     limits: list[Limit] = []
     minutes: int = 8
+    unhide: bool = False
 
 
 @router.put("/routine", response_model=RoutineOut, dependencies=[member(E.adapting)])
-def set_up(req: SetUpIn, user_id: str = Depends(_on)) -> RoutineOut:
+def set_up(req: SetUpIn, user_id: str = Depends(_on),
+           _hold: None = Depends(plan_not_on_hold)) -> RoutineOut:
     c = get_container()
     try:
         routine_service.set_up(c.repo, c.repo.get_user_model(user_id), _day(req.day),
                                picks=req.picks, sore=req.sore, limits=req.limits,
-                               minutes=req.minutes)
+                               minutes=req.minutes, unhide=req.unhide)
     except routine_service.RoutineError as exc:
         raise HTTPException(422, str(exc)) from exc
     return _state(user_id, req.day)
@@ -181,18 +188,20 @@ class FeelIn(BaseModel):
 
 
 @router.post("/routine/feel", response_model=RoutineOut, dependencies=[free(E.your_plan)])
-def answer(req: FeelIn, user_id: str = Depends(_on)) -> RoutineOut:
+def answer(req: FeelIn, user_id: str = Depends(_on),
+           _hold: None = Depends(plan_not_on_hold)) -> RoutineOut:
     c = get_container()
     try:
-        eased, back = routine_service.answer(
+        said = routine_service.answer(
             c.repo, c.catalog, c.repo.get_user_model(user_id), _day(req.day), req.feel, req.area,
             # Easing the workout is Alpeak adapting: part of a membership (app.entitlements).
             adapting=entitlements.has(c.repo, user_id, c.settings, E.adapting))
     except routine_service.RoutineError as exc:
         raise HTTPException(422, str(exc)) from exc
-    more: dict[str, Any] = {"plan": back} if back else {}
-    if eased:
-        more = {"note": eased.note, "plan": eased.plan, "undo_version": eased.undo_version}
+    more: dict[str, Any] = {"plan": said.back, "note": said.stays}
+    if said.eased:
+        more = {"note": said.eased.note, "plan": said.eased.plan,
+                "undo_version": said.eased.undo_version}
     return _state(user_id, req.day, **more)
 
 

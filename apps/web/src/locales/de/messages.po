@@ -5082,7 +5082,7 @@ msgstr "Runde {round} von {rounds}"
 
 #: src/components/Routine.tsx
 msgid "Routine options"
-msgstr ""
+msgstr "Optionen der Routine"
 
 #. placeholder {0}: PRIVACY.controller
 #. placeholder {1}: PRIVACY.contact

@@ -5081,7 +5081,7 @@ msgstr "Tour {round} sur {rounds}"
 
 #: src/components/Routine.tsx
 msgid "Routine options"
-msgstr ""
+msgstr "Options de la routine"
 
 #. placeholder {0}: PRIVACY.controller
 #. placeholder {1}: PRIVACY.contact

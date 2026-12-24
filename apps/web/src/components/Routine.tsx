@@ -135,7 +135,7 @@ export function RoutineSetup({ state, figures, onSaved, onClose }: { state: Stat
       {step === 1 && asked.map((p) => <EaseRow key={p.id} title={p.title} value={ease[p.id]} onChange={(e) => setEase({ ...ease, [p.id]: e })} />)}
       {step === 2 && (
         <div data-testid="routine-around">
-          <h3 className="routine-sub"><Trans>Sore most days</Trans></h3>
+          <h3 className="routine-sub"><Trans>Often sore</Trans></h3>
           <Areas state={state} on={sore} onTap={(a) => setSore(toggle(sore, a))} />
           <h3 className="routine-sub"><Trans>Anything else</Trans></h3>
           <div className="routine-limits">
@@ -240,7 +240,7 @@ function LookBack({ state, onSaved, onChange, onClose }: { state: State; onSaved
   if (!after) {
     return (
       <Sheet title={t`How is it now?`} onClose={onClose}
-        footer={<button className="btn primary block" disabled={busy || state.mine.some((m) => !ease[m.id])} onClick={() => void save()}><Trans>See then and now</Trans></button>}>
+        footer={<button className="btn primary block" disabled={busy || state.mine.some((m) => !ease[m.id])} onClick={() => void save()}><Trans>Compare with the start</Trans></button>}>
         {state.mine.map((m) => <EaseRow key={m.id} title={m.title} was={m.start} value={ease[m.id]} onChange={(e) => setEase({ ...ease, [m.id]: e })} />)}
       </Sheet>
     )
@@ -373,6 +373,8 @@ export function RoutineCard({ state, save: keep, did, workoutOpen, onEased }: {
   const asked = (built: typeof lead) => minutesOn(built, built === today.short ? 3 : state.known.minutes)
   const minutes = asked(lead), otherMinutes = asked(other)
   const daysNow = state.week.length
+  /** Which of their things today works on: not all of them fit in a day. */
+  const practised = state.mine.filter((m) => lead.items.some((i) => i.role === 'practise' && i.pick === m.id)).map((m) => m.title).join(', ')
   const eased = !state.hold && today.eased && workoutOpen && <p className="routine-changed"><Trans>Today's workout goes easier on it too.</Trans></p>
   const reached = state.mine.find((m) => m.reached)
   const week = daysNow > 0 && <p className="muted small-note" data-testid="routine-week">{plural(daysNow, { one: '# day this week', other: '# days this week' })}</p>
@@ -381,7 +383,7 @@ export function RoutineCard({ state, save: keep, did, workoutOpen, onEased }: {
       <div className="upnext-row">
         <div className="grow">
           <h2 className="upnext-title"><Trans>Today's routine</Trans></h2>
-          <p className="muted">{today.finished ? t`Done · ${today.minutes} min` : workoutOpen ? t`${minutes} min, before your workout` : t`${minutes} min`}</p>
+          <p className="muted">{today.finished ? t`Done · ${today.minutes} min` : workoutOpen ? t`${minutes} min on a workout day` : t`${minutes} min`}</p>
         </div>
         <button className="icon-btn" onClick={() => setOpen('menu')} aria-label={t`Routine options`}><Icon name="more" /></button>
       </div>
@@ -391,6 +393,7 @@ export function RoutineCard({ state, save: keep, did, workoutOpen, onEased }: {
         <>
           {lead.changed && <p className="routine-changed" role="status">{lead.changed}</p>}
           {eased}
+          {practised && <p className="routine-for">{t`Today: ${practised}`}</p>}
           <button className="routine-strip" onClick={() => setOpen('list')} aria-label={t`See what's in it`}>
             {lead.items.slice(0, 4).map((i) => <Thumb key={i.exercise_id} id={i.exercise_id} figures={figures} item={i} />)}
             {lead.items.length > 4 && <span className="routine-plus">+{lead.items.length - 4}</span>}

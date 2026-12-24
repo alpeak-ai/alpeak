@@ -70,3 +70,4 @@
 .routine-fig .fig-turn { display: none; }
 .routine-side { font-size: 1.625rem; font-weight: 600; color: var(--accent-text); line-height: 1.25; }
 .routine-stage h1:focus { outline: none; }
+.routine-for { font-weight: 600; }

@@ -2823,8 +2823,8 @@ msgid "{lead}: {rest}"
 msgstr "{lead}: {rest}"
 
 #: app/coach/readiness_ease.py
-msgid "{area}: on {exercises}, stop each set one rep earlier today."
-msgstr "{area}: Hör bei {exercises} heute in jedem Satz eine Wiederholung früher auf."
+msgid "{area}: {exercises} today. Stop each set one rep earlier than planned."
+msgstr "{area}: heute {exercises}. Hör in jedem Satz eine Wiederholung früher auf als geplant."
 
 #: app/coach/readiness_ease.py
 msgid "Short night, so today's workout is a little lighter"
@@ -2843,12 +2843,16 @@ msgid "you stop each set one rep earlier."
 msgstr "du hörst bei jedem Satz eine Wiederholung früher auf."
 
 #: app/coach/readiness_ease.py
-msgid "{area}: one set fewer on {exercises} today, and stop each set one rep earlier."
-msgstr "{area}: heute ein Satz weniger bei {exercises}, und hör in jedem Satz eine Wiederholung früher auf."
-
-#: app/coach/readiness_ease.py
 msgid "And {minutes} more minutes of warm-up."
 msgstr "Und {minutes} Minuten mehr Aufwärmen."
+
+#: app/coach/readiness_ease.py
+msgid "{sets} sets of {exercise} instead of {usual}"
+msgstr "{sets} statt {usual} Sätze {exercise}"
+
+#: app/coach/readiness_ease.py
+msgid "fewer reps of {exercise}"
+msgstr "weniger Wiederholungen bei {exercise}"
 
 #: app/coach/red_flags.py
 msgid "Please stop training for today. What you describe can be a sign of something that needs a doctor, not a coach. If it's happening now, is severe, or comes with trouble breathing, call your local emergency number (112 in Europe) right away. Otherwise, please see a doctor before your next workout. I've put your plan on hold, and once a doctor has checked you and says you're fine to train, tell me and we'll pick it up again."
@@ -3288,11 +3292,11 @@ msgstr "Sag, wo es weh tut."
 
 #: app/coach/routine_service.py
 msgid "Your plan changed since, so today's workout stays as it is."
-msgstr "Dein Plan hat sich inzwischen geändert, darum bleibt das heutige Workout, wie es ist."
+msgstr "Dein Trainingsplan hat sich inzwischen geändert, darum bleibt das heutige Workout, wie es ist."
 
 #: app/coach/routine_service.py
-msgid "Nothing hard on it today, and something gentle for it first."
-msgstr "Heute nichts Hartes für diese Stelle, und zuerst etwas Sanftes."
+msgid "A gentler routine for it today. Stop anything that makes it hurt more."
+msgstr "Heute eine sanftere Routine dafür. Hör mit allem auf, was mehr wehtut."
 
 #: app/coach/safety.py
 msgid "Go only as deep as feels fine for your knee, and skip it if it hurts."

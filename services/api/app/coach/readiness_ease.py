@@ -138,15 +138,21 @@ def _note(entry: ReadinessEntry, signs: int, fewer: bool, warm_up: int = 0) -> s
     return note
 
 
-def _area_note(session: Session, ops: list[DiffOp], fewer: bool, area: str) -> str:
+def _area_note(session: Session, ops: list[DiffOp], area: str) -> str:
+    """With the numbers: "2 sets of Bench Press instead of 3"."""
+    fewer = {op.prescription_id: op.sets_delta or 0 for op in ops if op.op == DiffOpType.adjust_sets}
     changed = {op.prescription_id for op in ops if op.prescription_id}
-    names = i18n.join_and([exercise_name(p.exercise_id, p.display_name)
-                           for p in session.prescriptions if p.id in changed])
-    if fewer:
-        return i18n._("{area}: one set fewer on {exercises} today, and stop each set one rep earlier.",
-                      area=i18n._(AREAS[area]), exercises=names)
-    return i18n._("{area}: on {exercises}, stop each set one rep earlier today.",
-                  area=i18n._(AREAS[area]), exercises=names)
+    names = []
+    for p in session.prescriptions:
+        if p.id not in changed:
+            continue
+        name = exercise_name(p.exercise_id, p.display_name)
+        cut = -fewer.get(p.id, 0)
+        names.append(i18n._("{sets} sets of {exercise} instead of {usual}",
+                            sets=p.sets - cut, exercise=name, usual=p.sets)
+                     if cut else i18n._("fewer reps of {exercise}", exercise=name))
+    return i18n._("{area}: {exercises} today. Stop each set one rep earlier than planned.",
+                  area=i18n._(AREAS[area]), exercises=i18n.join_and(names))
 
 
 def ease_today(repo: Repository, catalog: ExerciseCatalog, user: UserModel,
@@ -172,7 +178,7 @@ def ease_today(repo: Repository, catalog: ExerciseCatalog, user: UserModel,
         warm = next((op.warm_up_style.extra_minutes for op in ops
                      if op.op == DiffOpType.set_warm_up and op.warm_up_style is not None), 0)
         fewer = any(op.op == DiffOpType.adjust_sets for op in ops)
-        note = _area_note(session, ops, fewer, area) if area else _note(entry, signs, fewer, warm)
+        note = _area_note(session, ops, area) if area else _note(entry, signs, fewer, warm)
     diff = PlanDiff(ops=ops, scope="session", rationale=note)
     result = plan_service.apply_diff_versioned(repo, catalog, plan.id, diff,
                                                expected_version=plan.version, today=today)

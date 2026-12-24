@@ -342,7 +342,7 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, onPea
   /** Plan workouts counted from a watch or phone workout, by id. */
   counted?: Map<string, Activity>
   onUndone?: () => void
-  /** The toast's Undo took "Keep my usual workout" back: the changed workout is on again. */
+  /** The toast's Undo took "Do the full workout" back: the changed workout is on again. */
   onRestored?: (e: Eased) => void
   onLog: (s: Session) => void; onStart: (s: Session) => void; onMenu: (s: Session) => void; onOpen: (s: Session) => void
 }) {
@@ -416,7 +416,7 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, onPea
       {lighter && (
         <p className="eased-note" data-testid="eased-note">
           <span>{lighter.note}</span>
-          <button className="link" disabled={undoing} onClick={() => undo(lighter)}><Trans>Keep my usual workout</Trans></button>
+          <button className="link" disabled={undoing} onClick={() => undo(lighter)}><Trans>Do the full workout</Trans></button>
         </p>
       )}
       {/* Only when the card can't already say what to lift: a first-guess weight is in

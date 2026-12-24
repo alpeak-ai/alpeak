@@ -443,8 +443,8 @@ msgid "{minutes} min"
 msgstr "{minutes} min"
 
 #: src/components/Routine.tsx
-msgid "{minutes} min, before your workout"
-msgstr "{minutes} min, prima dell’allenamento"
+msgid "{minutes} min on a workout day"
+msgstr "{minutes} min nei giorni di allenamento"
 
 #: src/components/Walks.tsx
 msgid "{minutes} min, fast enough to breathe harder but still talk"
@@ -601,6 +601,10 @@ msgstr "{planned, plural, one {{done} di # allenamento} other {{done} di # allen
 #: src/components/Today.tsx
 msgid "{planned, plural, one {# workout} other {# workouts}}"
 msgstr "{planned, plural, one {# allenamento} other {# allenamenti}}"
+
+#: src/components/RoutinePlayer.tsx
+msgid "{practised}: how did it go?"
+msgstr "{practised}: com’è andata?"
 
 #: src/lib/plan.ts
 msgid "{range} reps"
@@ -1738,6 +1742,10 @@ msgstr "In arrivo"
 msgid "Common mistake:"
 msgstr "Errore comune:"
 
+#: src/components/Routine.tsx
+msgid "Compare with the start"
+msgstr "Confronta con l’inizio"
+
 #: src/components/You.tsx
 msgid "Confirm delete"
 msgstr "Conferma l’eliminazione"
@@ -2087,6 +2095,10 @@ msgid "Do it today"
 msgstr "Fallo oggi"
 
 #: src/components/Today.tsx
+msgid "Do the full workout"
+msgstr "Fai l’allenamento completo"
+
+#: src/components/Today.tsx
 msgid "done"
 msgstr "fatto"
 
@@ -2175,10 +2187,6 @@ msgstr "In anteprima"
 msgid "Early morning"
 msgstr "Mattina presto"
 
-#: src/components/RoutinePlayer.tsx
-msgid "Easier"
-msgstr "Più facile"
-
 #: src/components/WhySheet.tsx
 msgid "Easing back in"
 msgstr "Si riparte con calma"
@@ -2229,6 +2237,10 @@ msgstr "Sforzo"
 #: src/lib/plan.ts
 msgid "effort {v} out of 10"
 msgstr "sforzo {v} su 10"
+
+#: src/components/RoutinePlayer.tsx
+msgid "Either side first"
+msgstr "Un lato a scelta"
 
 #: src/components/SetupFlow.tsx
 msgid "Elbow"
@@ -2460,10 +2472,6 @@ msgstr "Completa la configurazione"
 #: src/components/SyncBar.tsx
 msgid "Finished after {elapsed}"
 msgstr "Finito dopo {elapsed}"
-
-#: src/components/RoutinePlayer.tsx
-msgid "First side"
-msgstr "Primo lato"
 
 #: src/components/Admin.tsx
 msgid "First week check-in"
@@ -2813,10 +2821,6 @@ msgctxt "how it went"
 msgid "Hard"
 msgstr "Difficile"
 
-#: src/components/RoutinePlayer.tsx
-msgid "Harder"
-msgstr "Più difficile"
-
 #: src/components/ProfileCards.tsx
 msgid "Have"
 msgstr "Ce l’ho"
@@ -2973,10 +2977,6 @@ msgstr "Com’è andata?"
 #: src/components/Today.tsx
 msgctxt "workout card button"
 msgid "How did it feel?"
-msgstr "Com’è andata?"
-
-#: src/components/RoutinePlayer.tsx
-msgid "How did it go?"
 msgstr "Com’è andata?"
 
 #: src/components/Today.tsx
@@ -3388,10 +3388,6 @@ msgstr "Continua"
 msgid "Keep in mind"
 msgstr "Da tenere presente"
 
-#: src/components/Today.tsx
-msgid "Keep my usual workout"
-msgstr "Tieni il mio allenamento abituale"
-
 #: src/components/Admin.tsx
 msgid "Keep the push address private: anyone who has it can send data in your members' names."
 msgstr "Tieni privato l’indirizzo push: chiunque lo abbia può mandare dati a nome dei tuoi membri."
@@ -3769,6 +3765,14 @@ msgstr "Crea un account di prova"
 #: src/components/Admin.tsx
 msgid "Make admin"
 msgstr "Rendi admin"
+
+#: src/components/RoutinePlayer.tsx
+msgid "Make it easier"
+msgstr "Più facile"
+
+#: src/components/RoutinePlayer.tsx
+msgid "Make it harder"
+msgstr "Più difficile"
 
 #: src/components/MakeItYours.tsx
 msgid "Make the coach yours"
@@ -4460,6 +4464,10 @@ msgstr "Offline. Coach non disponibile."
 #: src/components/Plan.tsx
 msgid "Offline. Showing the saved plan; logs are queued."
 msgstr "Offline. Vedi il programma salvato; gli allenamenti segnati si sincronizzeranno appena torni online."
+
+#: src/components/Routine.tsx
+msgid "Often sore"
+msgstr "Fa spesso male"
 
 #: src/components/RoutinePlayer.tsx
 msgctxt "how it went"
@@ -5341,10 +5349,6 @@ msgid "See the week"
 msgstr "Vedi la settimana"
 
 #: src/components/Routine.tsx
-msgid "See then and now"
-msgstr "Vedi prima e adesso"
-
-#: src/components/Routine.tsx
 msgid "See what's in it"
 msgstr "Vedi gli esercizi"
 
@@ -5742,10 +5746,6 @@ msgstr "Doloranti"
 msgctxt "how the body feels"
 msgid "Sore"
 msgstr "Dolorante"
-
-#: src/components/Routine.tsx
-msgid "Sore most days"
-msgstr "Fa male quasi ogni giorno"
 
 #: src/components/ProfileCards.tsx
 msgid "Sore right now"
@@ -6361,6 +6361,14 @@ msgstr "Oggi {0} su {1}"
 #: src/components/AdminInsights.tsx
 msgid "Today tab"
 msgstr "Pagina Oggi"
+
+#: src/components/Routine.tsx
+msgid "Today: {practised}"
+msgstr "Oggi: {practised}"
+
+#: src/components/RoutinePlayer.tsx
+msgid "Today's main exercise"
+msgstr "L’esercizio principale di oggi"
 
 #: src/components/Routine.tsx
 #: src/components/RoutinePlayer.tsx

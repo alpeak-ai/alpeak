@@ -254,7 +254,7 @@ def _changed(built: daily_routine.Today, catalog: ExerciseCatalog) -> str:
     what, about = built.changed
     if what == "sore":
         if any(about in i.move.moves for i in built.items):
-            return i18n._("Nothing hard on it today, and something gentle for it first.")
+            return i18n._("A gentler routine for it today. Stop anything that makes it hurt more.")
         return i18n._("Nothing that works it today.")
     if what == "stiff":
         return i18n._("A longer warm-up today.")

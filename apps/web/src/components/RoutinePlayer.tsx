@@ -182,8 +182,8 @@ export function RoutinePlayer({ run: from, figures, days, already, onDid, onClos
           <p className="muted">{plural(daysNow, { one: '# day this week', other: '# days this week' })}</p>
           {worked && (
             <div className="routine-ease">
-              <p>{practised}</p>
-              <p className="muted"><Trans>How did it go?</Trans></p>
+              <p className="muted"><Trans>Today's main exercise</Trans></p>
+              <p>{t`${practised}: how did it go?`}</p>
               <div className="seg" role="radiogroup" aria-label={practised}>
                 {(['easy', 'ok', 'hard'] as const).map((e) => (
                   <button key={e} role="radio" aria-checked={effort === e} className={effort === e ? 'on' : ''} onClick={() => { setEffort(e); void onDid(report(run, true, e)) }}>{words[e]}</button>
@@ -202,7 +202,7 @@ export function RoutinePlayer({ run: from, figures, days, already, onDid, onClos
   const { reps } = item
   const by = run.changed[item.exercise_id] ?? 0
   const own = phase === 'go' && item.own_time
-  const side = step.side === 1 ? t`First side` : step.side === 2 ? t`Other side` : ''
+  const side = step.side === 1 ? t`Either side first` : step.side === 2 ? t`Other side` : ''
   const total = run.items.length, place = step.index + 1
   const under = phase === 'ready' ? t`Get ready` : reps ? t`of ${reps}` : t`seconds`
   const { round } = step, { rounds } = item
@@ -232,9 +232,9 @@ export function RoutinePlayer({ run: from, figures, days, already, onDid, onClos
         <div className="live-foot routine-paused" data-testid="routine-paused">
           <button className="btn primary block live-cta" onClick={() => { cue.unlockSound(); setPaused(false) }}>{t({ context: 'workout card button', message: 'Resume' })}</button>
           <div className="routine-grid">
-            {!item.own_time && <button className="btn secondary" disabled={by <= -2} onClick={() => nudge(-1)}><Trans>Easier</Trans></button>}
-            {!item.own_time && <button className="btn secondary" disabled={by >= 2} onClick={() => nudge(1)}><Trans>Harder</Trans></button>}
-            <button className="btn secondary" onClick={back}><Trans>Previous</Trans></button>
+            {!item.own_time && <button className="btn secondary" disabled={by <= -2} onClick={() => nudge(-1)}><Trans>Make it easier</Trans></button>}
+            {!item.own_time && <button className="btn secondary" disabled={by >= 2} onClick={() => nudge(1)}><Trans>Make it harder</Trans></button>}
+            <button className="btn secondary" disabled={at === 0} onClick={back}><Trans>Previous</Trans></button>
             <button className="btn secondary" onClick={skip}><Trans>Skip</Trans></button>
           </div>
           <div className="routine-links">

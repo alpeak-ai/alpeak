@@ -2603,7 +2603,7 @@
       "Zieh sie zur oberen Brust.",
       "Lass sie langsam zurück."
     ],
-    "cue": "Die Ellbogen führen.",
+    "cue": "Zieh die Ellbogen zu den Rippen.",
     "mistake": "Weit nach hinten lehnen, sodass aus dem Latziehen ein Rudern wird."
   },
   "close_grip_push_up_off_of_a_dumbbell": {
@@ -7993,7 +7993,7 @@
       "Zieh die Stange zur Brust.",
       "Lass sie langsam hoch."
     ],
-    "cue": "Mit den Ellbogen führen.",
+    "cue": "Zieh die Ellbogen zu den Rippen.",
     "mistake": "Weit nach hinten lehnen, bis daraus ein Rudern wird."
   },
   "upright_barbell_row": {
@@ -8033,7 +8033,7 @@
       "Zieh ihn zur oberen Brust.",
       "Lass ihn langsam hoch."
     ],
-    "cue": "Mit den Ellbogen führen.",
+    "cue": "Zieh die Ellbogen zu den Rippen.",
     "mistake": "Weit nach hinten lehnen und mit Schwung ziehen."
   },
   "v_bar_pullup": {
@@ -8149,7 +8149,7 @@
   "wide_grip_barbell_bench_press": {
     "name": "Bankdrücken mit weitem Griff",
     "steps": [
-      "Leg dich auf die Bank und greif die Stange weit.",
+      "Leg dich auf die Bank und greif die Stange weiter als sonst, deutlich breiter als die Schultern.",
       "Senk sie zur Brust.",
       "Drück sie hoch."
     ],
@@ -8159,7 +8159,7 @@
   "wide_grip_decline_barbell_bench_press": {
     "name": "Negativbankdrücken mit weitem Griff",
     "steps": [
-      "Leg dich auf eine Negativbank und greif die Stange weit.",
+      "Leg dich auf eine Negativbank und greif die Stange deutlich breiter als die Schultern.",
       "Senk sie zur unteren Brust.",
       "Drück sie hoch."
     ],
@@ -8169,7 +8169,7 @@
   "wide_grip_decline_barbell_pullover": {
     "name": "Überzüge auf der Negativbank mit weitem Griff",
     "steps": [
-      "Leg dich auf eine Negativbank, eine Stange im weiten Griff über der Brust.",
+      "Leg dich auf eine Negativbank, eine Stange über der Brust, Hände breiter als die Schultern.",
       "Senk sie hinter den Kopf.",
       "Zieh sie zurück über die Brust."
     ],
@@ -8179,17 +8179,17 @@
   "wide_grip_lat_pulldown": {
     "name": "Latziehen mit weitem Griff",
     "steps": [
-      "Setz dich ans Latziehen und greif die Stange weit.",
+      "Setz dich ans Latziehen, Oberschenkel unter die Polster, und greif die Stange breiter als die Schultern, dort wo sie sich biegt.",
       "Zieh sie zur oberen Brust.",
       "Lass sie langsam hoch."
     ],
-    "cue": "Mit den Ellbogen führen.",
+    "cue": "Zieh die Ellbogen zu den Rippen.",
     "mistake": "Weit nach hinten lehnen und die Stange mit Schwung reißen."
   },
   "wide_grip_pulldown_behind_the_neck": {
     "name": "Nackenziehen mit weitem Griff",
     "steps": [
-      "Setz dich ans Latziehen und greif die Stange weit.",
+      "Setz dich ans Latziehen, Oberschenkel unter die Polster, und greif die Stange breiter als die Schultern.",
       "Zieh sie hinter den Kopf runter.",
       "Lass sie langsam hoch."
     ],
@@ -8199,7 +8199,7 @@
   "wide_grip_rear_pull_up": {
     "name": "Nackenklimmzug mit weitem Griff",
     "steps": [
-      "Häng dich im weiten Griff an eine Stange.",
+      "Häng dich an eine Stange, Hände breiter als die Schultern.",
       "Zieh dich hoch, sodass die Stange hinter den Kopf kommt.",
       "Langsam absenken."
     ],
@@ -8209,7 +8209,7 @@
   "wide_grip_standing_barbell_curl": {
     "name": "Langhantelcurls mit weitem Griff",
     "steps": [
-      "Steh mit einer Langhantel im weiten Griff.",
+      "Steh mit einer Langhantel, Hände breiter als die Schultern.",
       "Beug die Arme.",
       "Langsam absenken."
     ],

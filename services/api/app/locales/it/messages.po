@@ -4082,6 +4082,181 @@ msgctxt "feel it in"
 msgid "the back of your upper arms"
 msgstr "nella parte posteriore delle braccia"
 
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Overhand, palms facing away from you."
+msgstr "dall’alto (prona), palmi in avanti."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Overhand, palms facing your legs."
+msgstr "dall’alto (prona), palmi verso le gambe."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Overhand, palms facing down."
+msgstr "dall’alto (prona), palmi in giù."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Overhand, palms facing your feet."
+msgstr "dall’alto (prona), palmi verso i piedi."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Overhand, palms facing back."
+msgstr "dall’alto (prona), palmi all’indietro."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Underhand, palms facing you."
+msgstr "dal basso (supina), palmi verso di te."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Underhand, palms facing up."
+msgstr "dal basso (supina), palmi in su."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Underhand, palms facing forward."
+msgstr "dal basso (supina), palmi in avanti."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Underhand, palms facing your head."
+msgstr "dal basso (supina), palmi verso la testa."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "One palm facing you, the other facing away."
+msgstr "mista, un palmo verso di te e l’altro in avanti."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palms facing each other."
+msgstr "palmi uno di fronte all’altro."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palms facing your body."
+msgstr "palmi verso il corpo."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palms facing your body, then down as your arms come up."
+msgstr "palmi verso il corpo, poi in giù quando le braccia salgono."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palms facing forward."
+msgstr "palmi in avanti."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palms facing your feet."
+msgstr "palmi verso i piedi."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palms facing your legs."
+msgstr "palmi verso le gambe."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palms facing down."
+msgstr "palmi in giù."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palms facing up."
+msgstr "palmi in su."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palms facing forward, then up as you curl."
+msgstr "palmi in avanti, poi in su mentre pieghi le braccia."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palm facing your body."
+msgstr "palmo verso il corpo."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palm facing your body, then down as your arm comes up."
+msgstr "palmo verso il corpo, poi in giù quando il braccio sale."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palm facing forward."
+msgstr "palmo in avanti."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palm facing your feet."
+msgstr "palmo verso i piedi."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palm facing your head."
+msgstr "palmo verso la testa."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palm facing your legs."
+msgstr "palmo verso le gambe."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palm facing you."
+msgstr "palmo verso di te."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palm facing down."
+msgstr "palmo in giù."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palm facing up."
+msgstr "palmo in su."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palms facing you at the bottom, facing forward at the top."
+msgstr "palmi verso di te in basso, in avanti in alto."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palm facing you at the bottom, facing forward at the top."
+msgstr "palmo verso di te in basso, in avanti in alto."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palms up on the way up, palms down on the way down."
+msgstr "palmi in su mentre sali, in giù mentre scendi."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palm up on the way up, palm down on the way down."
+msgstr "palmo in su mentre sali, in giù mentre scendi."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palm facing up, then turned down."
+msgstr "palmo in su, poi girato in giù."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palm facing down, then turned up."
+msgstr "palmo in giù, poi girato in su."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palms facing each other, turned towards you as your hands meet."
+msgstr "palmi uno di fronte all’altro, girati verso di te quando le mani si avvicinano."
+
 #: app/integrations/phone_health.py
 msgid "Not connected"
 msgstr "Non collegato"

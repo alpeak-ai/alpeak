@@ -159,7 +159,7 @@ test('Today on the trip: the gyms around them', async ({ page }) => {
   })
   await page.goto('/')
   await onboard(page)
-  // Today names the trip next to a workout to do there.
+  // The card is for a day with a workout, and a plan built late in the week starts on Monday.
   await workoutToday(page)
   await page.goto('/today')
   const near = page.getByTestId('gyms-near')

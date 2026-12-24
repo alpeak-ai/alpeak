@@ -1318,6 +1318,10 @@ msgstr "Body weight"
 msgid "Body weight only"
 msgstr "Body weight only"
 
+#: src/figure/Solid.tsx
+msgid "Bottom"
+msgstr "Bottom"
+
 #: src/components/EventCards.tsx
 msgid "Bouldering, football, a long ride…"
 msgstr "Bouldering, football, a long ride…"
@@ -2623,6 +2627,10 @@ msgstr "Google sign-in didn't go through. Try again, or use your email."
 msgctxt "check-in scale end"
 msgid "Great"
 msgstr "Great"
+
+#: src/components/HowToSheet.tsx
+msgid "Grip:"
+msgstr "Grip:"
 
 #: src/components/TravelGyms.tsx
 msgid "Gyms in {where}"
@@ -6103,6 +6111,10 @@ msgstr "Too many tries. Ask for a new code."
 #: src/components/SessionSheets.tsx
 msgid "took {tk}"
 msgstr "took {tk}"
+
+#: src/figure/Solid.tsx
+msgid "Top"
+msgstr "Top"
 
 #: src/components/LifeCard.tsx
 msgid "Train less for now"

@@ -2603,7 +2603,7 @@
       "Tirala fino alla parte alta del petto.",
       "Lasciala risalire piano."
     ],
-    "cue": "Guida con i gomiti.",
+    "cue": "Porta i gomiti verso le costole.",
     "mistake": "Inclinarsi molto indietro e trasformare l’esercizio in un rematore."
   },
   "close_grip_push_up_off_of_a_dumbbell": {
@@ -6049,7 +6049,7 @@
   "reverse_grip_bent_over_rows": {
     "name": "Rematore con bilanciere a presa supina",
     "steps": [
-      "Piegati in avanti tenendo un bilanciere con i palmi in su.",
+      "Piegati in avanti tenendo un bilanciere con i palmi in avanti.",
       "Tiralo verso la pancia.",
       "Scendi piano."
     ],
@@ -6099,7 +6099,7 @@
   "reverse_triceps_bench_press": {
     "name": "Panca a presa inversa",
     "steps": [
-      "Sdraiati su una panca tenendo un bilanciere con i palmi in su.",
+      "Sdraiati su una panca tenendo un bilanciere con i palmi verso la testa.",
       "Abbassalo al petto.",
       "Spingilo in alto."
     ],
@@ -7993,7 +7993,7 @@
       "Tira la barra al petto.",
       "Lasciala risalire piano."
     ],
-    "cue": "Guida con i gomiti.",
+    "cue": "Porta i gomiti verso le costole.",
     "mistake": "Inclinarsi molto indietro, trasformandolo in un rematore."
   },
   "upright_barbell_row": {
@@ -8033,7 +8033,7 @@
       "Tirala verso la parte alta del petto.",
       "Lasciala risalire piano."
     ],
-    "cue": "Guida con i gomiti.",
+    "cue": "Porta i gomiti verso le costole.",
     "mistake": "Inclinarsi molto indietro e tirare di slancio."
   },
   "v_bar_pullup": {
@@ -8149,7 +8149,7 @@
   "wide_grip_barbell_bench_press": {
     "name": "Panca piana presa larga",
     "steps": [
-      "Sdraiati sulla panca con una presa larga.",
+      "Sdraiati sulla panca con le mani più larghe del solito sul bilanciere, ben oltre le spalle.",
       "Abbassa il bilanciere al petto.",
       "Spingilo su."
     ],
@@ -8159,7 +8159,7 @@
   "wide_grip_decline_barbell_bench_press": {
     "name": "Panca declinata presa larga",
     "steps": [
-      "Sdraiati su una panca declinata con una presa larga.",
+      "Sdraiati su una panca declinata con le mani ben più larghe delle spalle sul bilanciere.",
       "Abbassa il bilanciere alla parte bassa del petto.",
       "Spingilo su."
     ],
@@ -8169,7 +8169,7 @@
   "wide_grip_decline_barbell_pullover": {
     "name": "Pullover con bilanciere presa larga su panca declinata",
     "steps": [
-      "Sdraiati su una panca declinata con un bilanciere sopra il petto, presa larga.",
+      "Sdraiati su una panca declinata con un bilanciere sopra il petto, mani più larghe delle spalle.",
       "Portalo indietro sopra la testa.",
       "Riportalo sopra il petto."
     ],
@@ -8179,17 +8179,17 @@
   "wide_grip_lat_pulldown": {
     "name": "Lat machine presa larga",
     "steps": [
-      "Siediti alla lat machine con una presa larga.",
+      "Siediti alla lat machine, cosce sotto i cuscini, e impugna la barra più larga delle spalle, dove si piega.",
       "Tira la barra verso la parte alta del petto.",
       "Lasciala risalire piano."
     ],
-    "cue": "Guida con i gomiti.",
+    "cue": "Porta i gomiti verso le costole.",
     "mistake": "Inclinarsi molto indietro e strattonare la barra di slancio."
   },
   "wide_grip_pulldown_behind_the_neck": {
     "name": "Lat machine dietro la nuca",
     "steps": [
-      "Siediti alla lat machine con una presa larga.",
+      "Siediti alla lat machine, cosce sotto i cuscini, e impugna la barra più larga delle spalle.",
       "Tira la barra giù dietro la testa.",
       "Lasciala risalire piano."
     ],
@@ -8199,7 +8199,7 @@
   "wide_grip_rear_pull_up": {
     "name": "Trazioni dietro la nuca",
     "steps": [
-      "Appenditi a una sbarra con una presa larga.",
+      "Appenditi a una sbarra con le mani più larghe delle spalle.",
       "Tirati su facendo passare la sbarra dietro la testa.",
       "Scendi piano."
     ],
@@ -8209,7 +8209,7 @@
   "wide_grip_standing_barbell_curl": {
     "name": "Curl con bilanciere presa larga",
     "steps": [
-      "In piedi con un bilanciere, presa larga.",
+      "In piedi con un bilanciere, mani più larghe delle spalle.",
       "Piega le braccia e portalo su.",
       "Scendi piano."
     ],

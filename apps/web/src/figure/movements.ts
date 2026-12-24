@@ -1247,8 +1247,6 @@ export const NO_FIGURE: Record<string, string> = {
   standing_palms_up_barbell_behind_the_back_wrist_curl: 'only the wrist moves, the figure has no hands',
   wrist_roller: 'only the wrist moves, the figure has no hands',
   wrist_rotations_with_straight_bar: 'only the wrist moves, the figure has no hands',
-  dumbbell_lying_pronation: 'the forearm turns on itself, nothing visible moves',
-  dumbbell_lying_supination: 'the forearm turns on itself, nothing visible moves',
 }
 
 /** Shared with variants.ts, which builds the rest of the catalog from these. */

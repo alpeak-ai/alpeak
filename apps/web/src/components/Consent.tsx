@@ -136,7 +136,7 @@ function BlockedScreen() {
  *  agree to again (app/coach/consent.py CURRENT_VERSION) adds its line here. */
 const NOTICE_CHANGES: { version: string; text: () => string }[] = [
   { version: '2026-12-19.1', text: () => t`If something goes wrong in the app, we save a short error report on our servers to fix it: what went wrong, when and on which screen. Never your workouts, messages or health data. These reports are deleted after 30 days.` },
-  { version: '2026-12-24.1', text: () => t`Your training plan is written by the AI, from what you told Alpeak and how your training goes. The app then checks it against your equipment, injuries and time, and sets the weights and rests.` },
+  { version: '2026-12-24.1', text: () => t`The AI now writes your training plan itself, from what you told Alpeak and how your training goes. Before, fixed rules built it and the AI only made small adjustments. It's the same AI service as before, and Alpeak still checks that the plan fits your equipment, injuries and time.` },
 ]
 const CHANGES_LISTED_SINCE = '2026-12-09.1'
 

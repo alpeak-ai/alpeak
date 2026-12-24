@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { plural, t } from '@lingui/core/macro'
+import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { Figure } from '../figure/Figure'
 import { held, loopLength, paced, type Movement } from '../figure/skeleton'
@@ -7,7 +7,7 @@ import { useBack } from '../lib/back'
 import * as cue from '../lib/cue'
 import { minutesOf, runDone, saveRun, steps, type RoutineRun, type Step } from '../lib/routine'
 import { useWakeLock } from '../lib/wakeLock'
-import type { RoutineDone, RoutineEffort, RoutineItem } from '../types'
+import type { RoutineAfter, RoutineDone, RoutineItem } from '../types'
 import { HowToSheet } from './HowToSheet'
 import { dose, shownAs } from './routineItem'
 import { Icon } from './ui/Icon'
@@ -42,22 +42,16 @@ const readyFor = (all: Step[], at: number): number => {
 /** The routine, one exercise at a time, to follow without touching the phone: the figure moves
  *  at the pace of the reps, a sound marks each rep, the other side and the next exercise.
  *  A tap pauses it, and that is where easier, harder and skip are. */
-export function RoutinePlayer({ run: from, figures, days, already, onDid, onClose }: {
+export function RoutinePlayer({ run: from, figures, onDid, onClose }: {
   run: RoutineRun; figures: Record<string, Movement> | null
-  /** Days done this week, before this one. */
-  days: number
-  /** What today already had done. */
-  already: string[]
   onDid: (d: RoutineDone) => Promise<void>; onClose: () => void
 }) {
   const [run, setRun] = useState(from)
   const [phase, setPhase] = useState<'ready' | 'go'>('ready')
   const [paused, setPaused] = useState(false)
   const [over, setOver] = useState(false)
-  const [effort, setEffort] = useState<RoutineEffort | null>(null)
+  const [after, setAfter] = useState<RoutineAfter | null>(null)
   const [howTo, setHowTo] = useState(false)
-  // Counted once: this routine makes today a day, unless today was one already.
-  const [daysNow] = useState(days + (already.length ? 0 : 1))
   const all = useMemo(() => steps(run.items), [run.items])
   const at = Math.min(run.at, all.length - 1)
   const step = all[at]
@@ -71,7 +65,7 @@ export function RoutinePlayer({ run: from, figures, days, already, onDid, onClos
   const title = useRef<HTMLHeadingElement>(null)
   useEffect(() => { title.current?.focus({ preventScroll: true }) }, [])
 
-  const report = useCallback((r: RoutineRun, finished: boolean, how?: RoutineEffort) => runDone({ ...r, spent: spent.current }, finished, how), [])
+  const report = useCallback((r: RoutineRun, finished: boolean, how?: RoutineAfter) => runDone({ ...r, spent: spent.current }, finished, how), [])
 
   /** On to the go at `to`. `did`: the one here was done, not skipped. */
   const go = useCallback((to: number, did: boolean) => {
@@ -140,6 +134,11 @@ export function RoutinePlayer({ run: from, figures, days, already, onDid, onClos
     clock.current = { gone: 0, last: 0, said: -1 }
     setGone(0); setPhase('ready'); setPaused(false)
   }
+  const liked = run.liked[step.item.exercise_id] ?? step.item.liked
+  const like = () => {
+    const next = { ...run, liked: { ...run.liked, [step.item.exercise_id]: !liked } }
+    setRun(next); saveRun(next)
+  }
   const hide = () => {
     const id = step.item.exercise_id
     const next = { ...run, hidden: [...run.hidden, id] }
@@ -170,29 +169,24 @@ export function RoutinePlayer({ run: from, figures, days, already, onDid, onClos
 
   if (over) {
     const minutes = minutesOf(spent.current)
-    const worked = run.items.some((i) => i.role === 'practise' && run.done.includes(i.exercise_id))
-    const words: Record<RoutineEffort, string> = {
-      easy: t({ context: 'how it went', message: 'Easy' }), ok: t({ context: 'how it went', message: 'OK' }), hard: t({ context: 'how it went', message: 'Hard or sore' }),
+    const words: Record<RoutineAfter, string> = {
+      looser: t({ context: 'how the body feels after', message: 'Looser' }),
+      same: t({ context: 'how the body feels after', message: 'The same' }),
+      worse: t({ context: 'how the body feels after', message: 'Worse' }),
     }
-    const practised = run.items.filter((i) => i.role === 'practise' && run.done.includes(i.exercise_id)).map((i) => i.name).join(', ')
     return (
-      <div className="live-screen routine-play" role="dialog" aria-modal="true" aria-label={t`Today's routine`}>
+      <div className="live-screen routine-play" role="dialog" aria-modal="true" aria-label={t`Loosen up`}>
         <div className="routine-over" data-testid="routine-over">
-          <h1>{plural(minutes, { one: '# minute done', other: '# minutes done' })}</h1>
-          <p className="muted">{plural(daysNow, { one: '# routine this week', other: '# routines this week' })}</p>
-          {worked && (
-            <div className="routine-ease">
-              <p className="muted"><Trans>Today's main exercise</Trans></p>
-              <p>{t`${practised}: how did it go?`}</p>
-              <div className="seg" role="radiogroup" aria-label={practised}>
-                {(['easy', 'ok', 'hard'] as const).map((e) => (
-                  <button key={e} role="radio" aria-checked={effort === e} className={effort === e ? 'on' : ''} onClick={() => { setEffort(e); void onDid(report(run, true, e)) }}>{words[e]}</button>
-                ))}
-              </div>
-            </div>
-          )}
+          <p className="muted">{t`Done · ${minutes} min`}</p>
+          <h1>{run.ask}</h1>
+          <div className="routine-after" role="radiogroup" aria-label={run.ask}>
+            {(['looser', 'same', 'worse'] as const).map((a) => (
+              <button key={a} role="radio" aria-checked={after === a} className={`btn secondary block${after === a ? ' on' : ''}`} onClick={() => { setAfter(a); void onDid(report(run, true, a)); if (a !== 'worse') onClose() }}>{words[a]}</button>
+            ))}
+          </div>
+          <p className="routine-next muted" role="status">{after === 'worse' && t`The next one will be gentler.`}</p>
         </div>
-        <div className="live-foot"><button className="btn primary block live-cta" onClick={onClose}><Trans>Done</Trans></button></div>
+        <div className="live-foot"><button className={`btn ${after ? 'primary' : 'ghost'} block live-cta`} onClick={onClose}>{after ? <Trans>Done</Trans> : <Trans>Skip</Trans>}</button></div>
       </div>
     )
   }
@@ -208,11 +202,11 @@ export function RoutinePlayer({ run: from, figures, days, already, onDid, onClos
   const { round } = step, { rounds } = item
   const where = [side, rounds > 1 && t`Round ${round} of ${rounds}`].filter(Boolean).join(' · ')
   return (
-    <div className="live-screen routine-play" role="dialog" aria-modal="true" aria-label={t`Today's routine`} data-testid="routine-player">
+    <div className="live-screen routine-play" role="dialog" aria-modal="true" aria-label={t`Loosen up`} data-testid="routine-player">
       <div className="live-top">
         <button className="live-round" onClick={leave} aria-label={t`Close`}><Icon name="close" size={20} /></button>
         <span className="live-title">{t`${place} of ${total}`}</span>
-        <span className="live-round placeholder" />
+        {phase === 'ready' && !liked ? <span className="live-round placeholder" /> : <button className={`routine-like${liked ? ' on' : ''}`} aria-pressed={liked} onClick={like}><Icon name="heart" size={20} /><Trans>Feels good</Trans></button>}
       </div>
       <div className="routine-bar" aria-hidden="true">{run.items.map((_, i) => <i key={i} className={i < step.index ? 'done' : i === step.index ? 'on' : ''} />)}</div>
       <div className="routine-stage" onClick={() => setPaused((p) => !p)}>
@@ -224,6 +218,7 @@ export function RoutinePlayer({ run: from, figures, days, already, onDid, onClos
         <p className="sr-only" aria-live="polite">{[item.name, where, dose({ ...item, rounds: 1, sides: false }), item.note].filter(Boolean).join('. ')}</p>
         {where && <p className="routine-side">{where}</p>}
         <p className="routine-note">{[phase === 'ready' && !item.own_time && dose({ ...item, rounds: 1, sides: false }), item.note].filter(Boolean).join(' · ')}</p>
+        {run.liked[item.exercise_id] && <p className="routine-more" role="status"><Trans>You'll get this one more often.</Trans></p>}
         {own ? <p className="routine-own"><Trans>In your own time</Trans></p> : (
           <p aria-hidden="true" className={`routine-count${phase === 'ready' ? ' wait' : ''}`} data-testid="routine-count"><b>{count}</b><span>{under}</span></p>
         )}

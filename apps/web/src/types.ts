@@ -1191,26 +1191,12 @@ export interface NewsItem {
 }
 
 /** The daily mobility routine (services/api/app/routers/routine.py). */
-export type RoutineFeel = 'good' | 'stiff' | 'sore'
-export type RoutineEase = 'hard' | 'bit' | 'fine'
-export type RoutineEffort = 'easy' | 'ok' | 'hard'
+export type RoutineAfter = 'looser' | 'same' | 'worse'
 export type RoutineLimit = 'no_floor' | 'seated' | 'bones' | 'bendy' | 'balance'
-export interface RoutinePickOption {
-  id: string
-  title: string
-  common: boolean
-  /** Only offered with this limit ticked. */
-  only: RoutineLimit | null
-  /** It can't be done sitting. */
-  standing: boolean
-  /** The exercise whose figure stands for it. */
-  figure: string
-}
 export interface RoutineItem {
   exercise_id: string
   name: string
   role: 'warm' | 'open' | 'strong' | 'practise'
-  pick: string | null
   reps: number | null
   /** One round on one side. */
   seconds: number
@@ -1220,69 +1206,59 @@ export interface RoutineItem {
   /** Where it's done; 'any': sitting or standing. */
   pos: 'stand' | 'sit' | 'any' | 'floor' | 'bed'
   note: string
-  /** The gentle version, for a sore area. */
+  /** The gentle version, for where they feel it. */
   gentle: boolean
+  /** Feels good to them. */
+  liked: boolean
 }
-export interface RoutineBuilt { seconds: number; changed: string; items: RoutineItem[] }
 export interface RoutineToday {
   day: string
-  feel: RoutineFeel | null
-  area: string | null
+  /** Where they feel it; none: all over. */
+  areas: string[]
+  worse: boolean
   done: string[]
   finished: boolean
   minutes: number
-  strength_day: boolean
-  /** Today's workout goes easier on the sore area. */
+  after: RoutineAfter | null
+  /** Today's workout goes easier on it too. */
   eased: boolean
-  full: RoutineBuilt
-  /** The three-minute one. */
-  short: RoutineBuilt
-}
-export interface RoutineMine {
-  id: string
-  title: string
-  since: string
-  start: RoutineEase
-  /** The exercise they practised first, and the one they practise now. */
-  first: string
-  now: string
-  reached: boolean
-  answers: { day: string; ease: RoutineEase }[]
+  seconds: number
+  /** The question right after. */
+  ask: string
+  changed: string
+  items: RoutineItem[]
 }
 export interface Routine {
-  /** They have a routine. */
   on: boolean
-  picks: RoutinePickOption[]
+  /** They have said where, or done one, before. */
+  started: boolean
   areas: { id: string; name: string }[]
-  known: { sore: string[]; limits: RoutineLimit[]; minutes: number; picks: string[]; /** Exercises they asked not to see again. */ hidden: number }
-  mine: RoutineMine[]
-  today: RoutineToday | null
+  minutes: number
+  limits: RoutineLimit[]
+  /** Exercises they asked not to see again. */
+  hidden: number
+  /** How many of the last ones they answered for left them looser. */
+  looser: number
+  answered: number
   /** The days they did it this week. */
-  week: string[]
-  look_back: boolean
+  days: string[]
+  today: RoutineToday
   /** Why training waits (a health flag); '' when it doesn't. */
   hold: string
-  /** Today's workout made easier on a sore area (with its Undo), or put back. */
+  /** Today's workout made easier on it (with its Undo), or put back. */
   note: string
   plan: Plan | null
   undo_version: number | null
 }
-export interface RoutineSetup {
-  day: string
-  picks: Record<string, RoutineEase>
-  sore: string[]
-  limits: RoutineLimit[]
-  minutes: number
-  unhide?: boolean
-}
 export interface RoutineDone {
   day: string
+  areas: string[]
   done: string[]
   minutes: number
   finished: boolean
-  short: boolean
-  effort?: RoutineEffort
+  after?: RoutineAfter
   /** Made easier (-1) or harder (+1), for next time too. */
   changed: Record<string, number>
+  liked: Record<string, boolean>
   hidden: string[]
 }

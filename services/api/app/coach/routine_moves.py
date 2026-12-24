@@ -1,5 +1,5 @@
-"""The exercises of the daily mobility routine (rule book `mobility.daily_routine.v1`), and
-the everyday things it practises: data only, `daily_routine.py` puts them together.
+"""The exercises of the daily routine (rule book `mobility.daily_routine.v1`), and the everyday
+movements each area works towards: data only, `daily_routine.py` puts them together.
 
 `hard` says which joints an exercise loads or stretches a lot, checked against published
 measurements of joint load and muscle work (sources in the rule). `gentle` has the words for
@@ -18,13 +18,25 @@ WARM, OPEN, STRONG, PRACTISE = "warm", "open", "strong", "practise"
 #: Where it can be sore, as a person says it.
 AREAS: dict[str, str] = {
     "neck": N_("Neck"),
-    "shoulder": N_("Shoulder"),
+    "shoulder": N_("Shoulders"),
     "upper_back": N_("Upper back"),
     "low_back": N_("Lower back"),
-    "hip": N_("Hip"),
-    "knee": N_("Knee"),
-    "ankle": N_("Ankle or foot"),
-    "hand": N_("Wrist or hand"),
+    "hip": N_("Hips"),
+    "knee": N_("Knees"),
+    "ankle": N_("Ankles or feet"),
+    "hand": N_("Wrists or hands"),
+}
+
+#: Asked right after, by where they feel it.
+HOW_NOW: dict[str, str] = {
+    "neck": N_("How does your neck feel now?"),
+    "shoulder": N_("How do your shoulders feel now?"),
+    "upper_back": N_("How does your upper back feel now?"),
+    "low_back": N_("How does your lower back feel now?"),
+    "hip": N_("How do your hips feel now?"),
+    "knee": N_("How do your knees feel now?"),
+    "ankle": N_("How do your ankles and feet feel now?"),
+    "hand": N_("How do your wrists and hands feel now?"),
 }
 
 
@@ -236,123 +248,109 @@ for _id in ("floor_half", "floor_knee", "squat_half", "supported_squat", "low_st
 
 @dataclass(frozen=True)
 class Pick:
-    """Something people want to do more easily. `ladder`: how it is practised, each step a
-    little closer to the real thing. `loosen` and `strengthen`: what helps it, best first."""
+    """An everyday movement, practised in steps. `ladder`: each step a little closer to the
+    real thing. `loosen` and `strengthen`: what helps it, best first. Nobody picks one: it
+    comes with where they feel it (`AREA_PICKS`)."""
 
     id: str
-    title: str
     ladder: tuple[str, ...]
     loosen: tuple[str, ...]
     strengthen: tuple[str, ...]
-    #: Shown with the first six; the others under "Show more".
-    common: bool = False
-    #: The step whose figure stands for it, when the last one doesn't show it best.
-    picture: str | None = None
     #: Only for people who sit in a wheelchair ("seated"), or whose joints bend far ("bendy").
     only: str | None = None
-    #: Worth doing sitting, though its last step isn't.
-    sitting: bool = False
-
-    @property
-    def areas(self) -> frozenset[str]:
-        return MOVES[self.ladder[0]].moves
-
-    @property
-    def standing(self) -> bool:
-        """Sitting never gets there: its last step is done standing."""
-        return not self.sitting and not suits_seated(MOVES[self.ladder[-1]])
 
 
 def suits_seated(move: Move) -> bool:
     return move.pos in ("sit", "any") and "stands" not in move.flags
 
 
-def _pick(id: str, title: str, ladder: str, loosen: str, strengthen: str, *,
-          common: bool = False, only: str | None = None, sitting: bool = False,
-          picture: str | None = None) -> Pick:
-    return Pick(id, title, tuple(ladder.split()), tuple(loosen.split()),
-                tuple(strengthen.split()), common, picture, only, sitting)
+def _pick(id: str, ladder: str, loosen: str, strengthen: str, *, only: str | None = None) -> Pick:
+    return Pick(id, tuple(ladder.split()), tuple(loosen.split()), tuple(strengthen.split()), only)
 
 
 PICKS: dict[str, Pick] = {p.id: p for p in (
-    _pick("shelf", N_("Reach a high shelf"),
-          "reach_table reach_wall reach_shelf reach_shelf_light reach_shelf_half",
-          "wall_slide seated_chest_opener doorway_chest_stretch reach_table",
-          "external_rotation_with_band chair_band_row band_pull_apart shoulder_blade_squeeze "
-          "wall_push_up seated_push_hold", common=True),
-    _pick("floor", N_("Get down on the floor and back up"),
+    _pick("floor",
           "floor_half floor_knee floor_full",
           "standing_ankle_rocks standing_hip_flexor_stretch wall_calf_stretch deep_squat_hold",
-          "sit_to_stand low_step_up supported_calf_raise supported_squat", common=True),
-    _pick("stairs", N_("Walk down stairs with ease"),
+          "sit_to_stand low_step_up supported_calf_raise supported_squat"),
+    _pick("stairs",
           "stairs_down_low stairs_down_few stairs_down",
           "standing_ankle_rocks wall_calf_stretch standing_hip_flexor_stretch",
-          "sit_to_stand supported_calf_raise low_step_up standing_hip_abduction wall_sit",
-          common=True),
-    _pick("look", N_("Look over my shoulder when driving"),
-          "look_turn look_turn_far",
-          "neck_turns seated_trunk_turns seated_chest_opener neck_side_stretch",
-          "shoulder_blade_squeeze chair_band_row band_pull_apart wall_push_up", common=True,
-          picture="look_turn"),
-    _pick("bed", N_("Get out of bed without feeling stiff"),
-          "bed_edge bed_roll",
-          "seated_trunk_turns seated_curl_and_arch standing_side_bend standing_hip_flexor_stretch",
-          "sit_to_stand butt_lift_bridge seated_hinge_lift shoulder_blade_squeeze", common=True),
-    _pick("pickup", N_("Pick things up from the floor"),
-          "pick_seat pick_low pick_floor",
-          "standing_hip_flexor_stretch seated_trunk_turns lying_hamstring_stretch "
-          "seated_figure_four_stretch",
-          "bodyweight_good_morning sit_to_stand butt_lift_bridge seated_hinge_lift", common=True),
-    _pick("chair", N_("Get up from a low chair"),
-          "chair_hands chair_nohands chair_low",
-          "standing_ankle_rocks standing_hip_flexor_stretch seated_figure_four_stretch",
-          "supported_squat supported_calf_raise low_step_up butt_lift_bridge"),
-    _pick("socks", N_("Put on socks and shoes"),
+          "sit_to_stand supported_calf_raise low_step_up standing_hip_abduction wall_sit"),
+    _pick("socks",
           "sock_reach sock_on",
           "seated_figure_four_stretch standing_hip_flexor_stretch lying_figure_four_stretch "
           "seated_trunk_turns butterfly_stretch",
           "seated_hinge_lift sit_to_stand standing_hip_abduction butt_lift_bridge"),
-    _pick("coat", N_("Put on a coat"),
+    _pick("shelf",
+          "reach_table reach_wall reach_shelf reach_shelf_light reach_shelf_half",
+          "wall_slide seated_chest_opener doorway_chest_stretch reach_table",
+          "external_rotation_with_band chair_band_row band_pull_apart shoulder_blade_squeeze "
+          "wall_push_up seated_push_hold"),
+    _pick("look",
+          "look_turn look_turn_far",
+          "neck_turns seated_trunk_turns seated_chest_opener neck_side_stretch",
+          "shoulder_blade_squeeze chair_band_row band_pull_apart wall_push_up"),
+    _pick("pickup",
+          "pick_seat pick_low pick_floor",
+          "standing_hip_flexor_stretch seated_trunk_turns lying_hamstring_stretch "
+          "seated_figure_four_stretch",
+          "bodyweight_good_morning sit_to_stand butt_lift_bridge seated_hinge_lift"),
+    _pick("chair",
+          "chair_hands chair_nohands chair_low",
+          "standing_ankle_rocks standing_hip_flexor_stretch seated_figure_four_stretch",
+          "supported_squat supported_calf_raise low_step_up butt_lift_bridge"),
+    _pick("coat",
           "coat_arm_back coat_slow",
           "seated_chest_opener wall_slide towel_behind_back doorway_chest_stretch",
           "external_rotation_with_band chair_band_row shoulder_blade_squeeze seated_push_hold"),
-    _pick("jar", N_("Open jars"),
+    _pick("jar",
           "jar_turn jar_loose jar_firm",
           "hand_open_close wrist_circles seated_chest_opener",
           "towel_squeeze chair_band_row wall_push_up shoulder_blade_squeeze"),
-    _pick("sit", N_("Sit through the day without stiffening"),
+    _pick("sit",
           "sit_tall sit_reset",
           "seated_chest_opener seated_trunk_turns standing_hip_flexor_stretch standing_side_bend",
-          "shoulder_blade_squeeze sit_to_stand chair_band_row seated_hinge_lift", sitting=True),
-    _pick("squat", N_("Squat down comfortably"),
+          "shoulder_blade_squeeze sit_to_stand chair_band_row seated_hinge_lift"),
+    _pick("squat",
           "squat_half deep_squat_hold squat_deep",
           "standing_ankle_rocks wall_calf_stretch butterfly_stretch kneeling_hip_flexor_stretch",
           "supported_squat supported_calf_raise low_step_up wall_sit"),
-    _pick("overhead", N_("Reach overhead with a straight back"),
-          "overhead_stick overhead_squat_stick",
-          "wall_slide doorway_chest_stretch cobra seated_chest_opener",
-          "band_pull_apart external_rotation_with_band wall_push_up front_dumbbell_raise"),
-    _pick("chair_reach", N_("Reach things from my wheelchair"),
+    _pick("chair_reach",
           "chair_reach chair_reach_light",
           "seated_trunk_turns seated_side_bend seated_chest_opener reach_table",
           "chair_band_row shoulder_blade_squeeze seated_push_hold seated_band_diagonal",
           only="seated"),
-    _pick("steady", N_("Lift things with steady shoulders"),
+    _pick("steady",
           "hold_steady lift_overhead_slow",
           "seated_trunk_turns shoulder_rolls",
           "external_rotation_with_band chair_band_row shoulder_blade_squeeze wall_push_up",
           only="bendy"),
 )}
 
-#: With osteoporosis the sock is practised with the foot on a stool: no rounded back.
+#: What helps each area for good, beyond loosening it: the everyday movement it is needed for.
+AREA_PICKS: dict[str, tuple[str, ...]] = {
+    "neck": ("look",),
+    "shoulder": ("shelf", "coat", "steady", "chair_reach"),
+    "upper_back": ("sit", "look", "chair_reach"),
+    "low_back": ("sit", "pickup"),
+    "hip": ("chair", "socks", "floor", "squat"),
+    "knee": ("chair", "stairs", "floor", "squat"),
+    "ankle": ("squat", "stairs"),
+    "hand": ("jar",),
+}
+#: Nothing named: all over.
+ALL_OVER = ("shoulder", "low_back", "hip", "neck")
+
+#: With osteoporosis nothing is lifted off the floor: no rounded back.
 BONES_LADDERS: dict[str, tuple[str, ...]] = {
     "socks": ("sock_stool",),
     "pickup": ("pick_seat", "pick_low"),
 }
 
-#: What a bad day offers a sore area first.
+#: What loosens each area, gentle enough for a bad day, best first.
 SOOTHE: dict[str, tuple[str, ...]] = {
-    "neck": ("neck_turns", "shoulder_rolls"),
+    "neck": ("neck_turns", "shoulder_rolls", "shoulder_blade_squeeze"),
     "shoulder": ("pendulum_swing", "reach_table", "wall_push_hold", "seated_push_hold"),
     "upper_back": ("seated_trunk_turns", "seated_chest_opener", "shoulder_rolls"),
     "low_back": ("seated_trunk_turns", "seated_curl_and_arch", "butt_lift_bridge"),
@@ -362,8 +360,8 @@ SOOTHE: dict[str, tuple[str, ...]] = {
     "hand": ("hand_open_close", "wrist_circles"),
 }
 
-#: Practised instead when a bad day rules out everything they picked.
-STAND_INS = ("sit_tall", "chair_hands", "look_turn", "chair_reach", "bed_edge", "jar_turn")
+#: Practised instead when a bad day rules out the rest.
+STAND_INS = ("sit_tall", "chair_hands", "look_turn", "chair_reach", "jar_turn")
 
 WARM_UPS = ("shoulder_rolls", "marching_in_place", "seated_march", "seated_trunk_turns",
             "standing_ankle_rocks", "arm_circles", "hand_open_close", "leg_swings")

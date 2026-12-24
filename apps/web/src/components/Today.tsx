@@ -89,11 +89,10 @@ export function Today() {
   // Sleep and recovery data ease the workout on their own and say so on its card: the raw
   // baseline numbers leave Today (they stay in Progress and Profile).
   const life = useLifeActions()
-  // The daily mobility routine (switch mobility_routine): it asks how they feel in place of the
-  // check-in, and its exercises take the place of the stretches on rest days.
+  // The daily routine (switch mobility_routine) takes the place of the stretches on rest days.
   const { routine, save: saveRoutine, did: didRoutine } = useRoutine(offline, backOnScreen)
   const workoutToday = plan && todaySession(plan, today)
-  const routineCard = routine && (
+  const routineCard = routine?.on && (
     <RoutineCard state={routine} save={saveRoutine} did={didRoutine} workoutOpen={!!workoutToday && isOpen(workoutToday)}
       onEased={(e) => plan && setEased(e && { ...e, planId: plan.id, at: Date.now(), stay: true })} />
   )
@@ -205,7 +204,7 @@ export function Today() {
 
       <HistoryNote />
 
-      {routine?.on && !sickNow && routineCard}
+      {!sickNow && routineCard}
 
       {stretchToday && !sickNow && !routine?.on && (
         <StretchCard session={stretchToday} onOpen={setDetailFor} onStart={(s) => setLive({ session: s, shown: true })} onMenu={setMenuFor} />
@@ -213,7 +212,7 @@ export function Today() {
 
       {walkToday && !sickNow && <WalkCard session={walkToday} from={countedFrom(activities).get(walkToday.id)} onOpen={setDetailFor} />}
 
-      {!(ts && ts.status === 'done') && !sickNow && routine !== undefined && !routine?.on && <Readiness onEased={setEased} />}
+      {!(ts && ts.status === 'done') && !sickNow && !routine?.today.finished && <Readiness onEased={setEased} />}
 
       {/* Once, with a plan: may the coach plan around their calendar? One ask at a time,
           so the notifications one waits for this card to go. */}
@@ -232,15 +231,13 @@ export function Today() {
       {/* The week, and one line into Progress: everything else (sets per muscle, watch
           numbers, every lift) is one tap away. The main exercises' targets live on Plan;
           the last workout is a tap on its day. */}
-      <WeekCard sessions={sessions} stretches={[...stretches, ...walks]} events={plan.events ?? []} today={today} onDay={openDay} active={new Set([...outside.map((a) => a.day), ...(routine?.week ?? [])])}>
+      <WeekCard sessions={sessions} stretches={[...stretches, ...walks]} events={plan.events ?? []} today={today} onDay={openDay} active={new Set([...outside.map((a) => a.day), ...(routine?.days ?? [])])}>
         <WalkWeek plan={plan} activities={activities} monday={shownWeek(sessions, today).start}
           week={allWeeks(plan).find((w) => weekMonday(w.week) === shownWeek(sessions, today).start)?.week} />
         <ProgressLink version={plan.version} thisWeek={weekCounts(sessions, weekStart(today))}>
           {cw && <VolumeCard weekIndex={cw.week.index} upcoming={cw.week.sessions.length > 0 && weekStart(cw.week.sessions.map((s) => s.date).sort()[0]) > weekStart(today)} />}
         </ProgressLink>
       </WeekCard>
-
-      {routine && !routine.on && !sickNow && routineCard}
 
       {!yoursFirst && yours}
     </>

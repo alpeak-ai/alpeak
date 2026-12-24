@@ -2,7 +2,7 @@
  *  does the melting), and the equipment around it. Made for this app from the joints alone;
  *  no outside models. */
 import { FLOOR, type Joint, type Prop, type Pt } from './skeleton'
-import { SIDES, across, add, cross, dot, len, mid, mul, sign, sub, unit, type Body3, type Lift, type V3 } from './lift'
+import { HAND, SIDES, across, add, cross, dot, inside, len, mid, mul, sign, smooth, sub, unit, type Body3, type Lift, type V3 } from './lift'
 
 /** Parts only melt into the ones they grow from (gl.ts JOINED): a hand resting on a thigh
  *  stays a hand on a thigh. */
@@ -11,8 +11,9 @@ type Seg = (typeof SEG)[keyof typeof SEG]
 
 /** Room for this many soft parts (12 numbers each) in the shader. */
 export const MAX_PARTS = 60
-/** The first `shade` parts are the big ones: the ones that cast shade. */
-export interface Parts { data: Float32Array; count: number; shade: number }
+/** The first `shade` parts are the big ones: the ones that cast shade. Those
+ *  after the first `big` are fingers, drawn with fewer points. */
+export interface Parts { data: Float32Array; count: number; shade: number; big: number }
 
 /** 0 to 1: how much of the accent colour a part carries; SHOE: a shoe. */
 const SHOE = 2
@@ -22,6 +23,7 @@ class Builder implements Parts {
   data = new Float32Array(MAX_PARTS * 12)
   count = 0
   shade = 0
+  big = 0
   private put(...n: number[]) {
     if (this.count >= MAX_PARTS) return
     this.data.set(n, this.count++ * 12)
@@ -44,6 +46,32 @@ class Builder implements Parts {
       : [(y[2] - z[1]) * s, (z[0] - x[2]) * s, (x[1] - y[0]) * s, q[3] * s]
     this.put(...c, k, ...quat, ...r, paint(seg, colour))
   }
+  /** A hand closed around a bar: the back of the hand on one side of it, the fingertips and
+   *  the thumb over them on the other, so it shows which way the palm (`inside`) faces.
+   *  `close`: seen from near, with every part of the fingers. */
+  grip(seg: Seg, hand: V3, reach: V3, thumb: V3, inside: V3, close = false) {
+    const at = (r: number, t: number, i: number): V3 => add(add(add(hand, reach, r), thumb, t), inside, i)
+    this.egg(seg, at(-1.2, 0, -1.8), reach, thumb, [4.9, 4.1, 2.1], 1.6)
+    for (const t of [-3, -1, 1, 3]) {
+      if (!close) { this.cone(seg, at(3.1, t, -0.6), at(0, t, 2.3), 1.3, 1, 0.35); continue }
+      this.cone(seg, at(0.6, t, -3), at(2.9, t, -1.2), 1.25, 1.15, 0.45)
+      this.cone(seg, at(2.9, t, -1.2), at(2.3, t, 1.7), 1.15, 1.1, 0.35)
+      this.cone(seg, at(2.1, t, 1.9), at(-1, t, 2.1), 1.1, 0.95, 0.35)
+    }
+    if (close) this.cone(seg, at(-3, 3, -0.6), at(-1.6, 3.6, 2.6), 1.5, 1.2, 0.8)
+    this.cone(seg, close ? at(-1.6, 3.6, 2.6) : at(-2.6, 3.6, 0), at(0.4, 0.8, 3.4), close ? 1.2 : 1.5, 1, 0.5)
+  }
+}
+/** Only the forearms and hands, to be seen from near. */
+export function handParts(b: Body3): Parts {
+  const p = new Builder()
+  for (const s of SIDES) {
+    const hand = b.j[`hand${s}`], elbow = b.j[`elbow${s}`], reach = b.hand[s], seg = SEG[`fore${s}`]
+    p.cone(seg, elbow, add(hand, reach, -HAND), 4.4, 2.5, 2.5)
+    p.grip(seg, hand, reach, b.thumb[s], inside(b.thumb[s], reach, s), true)
+  }
+  p.shade = p.big = p.count
+  return p
 }
 
 export function bodyParts(b: Body3, l: Lift): Parts {
@@ -67,8 +95,8 @@ export function bodyParts(b: Body3, l: Lift): Parts {
     const hip = j[`hip${s}`], knee = j[`knee${s}`], ankle = j[`ankle${s}`], toe = j[`toe${s}`]
     const sh = j[`shoulder${s}`], elbow = j[`elbow${s}`], hand = j[`hand${s}`]
     const legDown = unit(sub(knee, hip)), shinDown = unit(sub(ankle, knee)), toes = unit(sub(toe, ankle))
-    const armDown = unit(sub(elbow, sh)), foreDown = unit(sub(hand, elbow))
-    return { s, g, hip, knee, ankle, sh, elbow, hand, legDown, shinDown, toes, armDown, foreDown, sole: unit(across(shinDown, toes)) }
+    const armDown = unit(sub(elbow, sh)), wrist = add(hand, b.hand[s], -HAND), foreDown = unit(sub(wrist, elbow))
+    return { s, g, hip, knee, ankle, sh, elbow, wrist, hand, legDown, shinDown, toes, armDown, foreDown, sole: unit(across(shinDown, toes)) }
   })
 
   // Folded at the hips, the pelvis turns part of the way with the legs, and the lower back
@@ -88,16 +116,17 @@ export function bodyParts(b: Body3, l: Lift): Parts {
   p.cone(t, at(47.5, -1, -11), at(47.5, -1, 11), 5.2, 5.2, 6, T)
   p.cone(t, add(j.neck, up, -3), head(-6, -1.4), 5.6, 4.9, 4)
   p.egg(t, head(2.4, -0.6), nod, face, [9.6, 9.8, 7.9], 3)
-  for (const { s, hip, knee, ankle, sh, elbow, hand, legDown, toes, foreDown, sole } of limbs) {
+  for (const { s, hip, knee, ankle, sh, elbow, wrist, legDown, toes, sole } of limbs) {
     p.cone(SEG[`thigh${s}`], add(hip, legDown, 2), knee, 8.6, 5.4, 5, L)
     p.cone(SEG[`shin${s}`], knee, ankle, 4.7, 2.9, 3, S)
     p.cone(SEG[`foot${s}`], add(add(ankle, toes, -3.4), sole, 0.2), add(add(ankle, toes, 6), sole, 0.2), 3.5, 3.4, 2, SHOE)
     p.cone(SEG[`arm${s}`], sh, elbow, 5, 3.9, 3, U)
-    p.cone(SEG[`fore${s}`], elbow, add(hand, foreDown, -5), 4, 2.5, 2.5, W)
+    p.cone(SEG[`fore${s}`], elbow, wrist, 4, 2.5, 2.5, W)
   }
   p.shade = p.count
 
   // What gives them their shape.
+  const grips: (() => void)[] = []
   for (const g of [1, -1]) {
     p.egg(t, pelvis(-0.5, -4.6, 6 * g), pUp, pFront, [8.6 + 1.6 * fold, 7, 7], 4, L * 0.8)
     p.egg(t, at(41.5, 4.6, 6.2 * g), right, up, [8, 6.2, 4.2], 4, T)
@@ -118,29 +147,30 @@ export function bodyParts(b: Body3, l: Lift): Parts {
     p.egg(shin, add(knee, cap, 1.2), legDown, cap, [5.4, 4.7, 4.8], 3.5, L * 0.15)
     p.egg(shin, add(mid(knee, ankle, 0.3), capLow, -2.3), shinDown, capLow, [11.5, 4.3, 4.8], 4, S)
     p.egg(SEG[`foot${s}`], add(add(ankle, toes, 10), sole, 0.8), toes, sole, [7, 2.7, 4.3], 3, SHOE)
-    const inside = unit(across(add(foreDown, front, 0.25), armDown))
+    const bent = unit(across(add(foreDown, front, 0.25), armDown))
     p.egg(arm, add(add(sh, armDown, 2.5), right, 0.6 * g), armDown, front, [8.6, 6.3, 6.1], 5, Math.max(U, T * 0.5))
-    p.egg(arm, add(mid(sh, elbow, 0.56), inside, 1.7), armDown, inside, [10.5, 3.8, 4], 3, U)
-    p.egg(arm, add(mid(sh, elbow, 0.5), inside, -2), armDown, inside, [12, 3.8, 4.3], 3, U)
-    p.egg(fore, mid(elbow, hand, 0.27), foreDown, inside, [10, 4.2, 4.5], 3, W)
+    p.egg(arm, add(mid(sh, elbow, 0.56), bent, 1.7), armDown, bent, [10.5, 3.8, 4], 3, U)
+    p.egg(arm, add(mid(sh, elbow, 0.5), bent, -2), armDown, bent, [12, 3.8, 4.3], 3, U)
+    p.egg(fore, mid(elbow, hand, 0.27), foreDown, bent, [10, 4.2, 4.5], 3, W)
     // Hands: closed around what they hold, flat on the floor or a wall, or open.
     const next = (x: number) => side && Math.abs(hand[0] + 130 - x) < 9
-    const holds = l.fists || props.some((q) => q.kind === 'post' && next(q.x))
+    const empty = l.oneArm ? s === 'F' : !l.onBar && !l.together && !l.oneInTwo && props.some((q) => 'hand' in q) && !props.some((q) => 'hand' in q && q.hand === s)
+    const holds = (l.fists && !empty) || props.some((q) => q.kind === 'post' && next(q.x))
     const wall = !holds && props.some((q) => q.kind === 'wall' && (next(q.x) || next(q.x + 8)))
     // 0 to 1: how flat it lies. It bends at the wrist as it comes down to the floor.
     const flat = holds ? 0 : wall ? 1 : (1 - smooth(7, 13, hand[1])) * smooth(0.2, 0.5, -foreDown[1])
     const ahead: V3 = Math.hypot(up[0], up[2]) > 0.5 ? up : front
-    const reach = unit(mid(foreDown, wall ? Y : unit([ahead[0], 0, ahead[2]]), flat))
-    // Thumbs point ahead with the arms down, and to each other (or away, in a curl) as they turn.
-    const turned = l.onBar ? 1 : Math.max(flat, smooth(-0.6, 0.25, foreDown[1]))
-    const thumb = unit(across(add(mul(front, 1 - turned), right, turned * (l.flare < 0.2 ? g : -g) + 0.02), reach))
+    const reach = unit(mid(b.hand[s], wall ? Y : unit([ahead[0], 0, ahead[2]]), flat))
+    const thumb = unit(across(add(mul(b.thumb[s], 1 - flat), right, -g * flat), reach))
     const palm = add(hand, reach, -0.6 + 2.1 * flat)
     if (flat) p.cone(fore, add(hand, foreDown, -6), hand, 2.4, 2.2, 2)
+    if (holds) { grips.push(() => p.grip(fore, hand, reach, thumb, inside(thumb, reach, s))); continue }
     p.egg(fore, palm, reach, thumb, [4.6, 3.6, 2.5], 2)
-    if (holds) p.cone(fore, add(add(hand, reach, 2.2), thumb, -2.1), add(add(hand, reach, 2.4), thumb, 1.9), 2.3, 2.4, 1.2)
-    else p.egg(fore, add(add(palm, reach, 5), thumb, -0.4), reach, thumb, [4.8, 3, 1.6], 1.2)
-    p.cone(fore, add(add(palm, reach, -1.4), thumb, 2.6), add(add(palm, reach, 3.4), thumb, holds ? 3.7 : 4.8), 1.5, 1.1, 0.8)
+    p.egg(fore, add(add(palm, reach, 5), thumb, -0.4), reach, thumb, [4.8, 3, 1.6], 1.2)
+    p.cone(fore, add(add(palm, reach, -1.4), thumb, 2.6), add(add(palm, reach, 3.4), thumb, 4.8), 1.5, 1.1, 0.8)
   }
+  p.big = p.count
+  for (const grip of grips) grip()
   return p
 }
 
@@ -164,7 +194,6 @@ function tube(a: V3, b: V3, r: number, look: Thing['look'] = 'metal'): Thing {
 }
 const disc = (c: V3, axis: V3, r: number, half: number) => tube(add(c, axis, -half), add(c, axis, half), r)
 const box = (at: V3, size: V3, look: Thing['look'] = 'pad', axes: Thing['axes'] = [X, Y, Z]): Thing => ({ shape: 'box', at, axes, size, look })
-const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 
 function fixed(p: Prop, l: Lift): Thing[] {
   const facing = l.movement.view === 'front'
@@ -231,9 +260,9 @@ export function things(b: Body3, l: Lift, low: number): Thing[] {
     const hands: Joint[] = l.oneInTwo ? [] : both && !props.some((q) => q !== p && 'hand' in q && q.kind === p.kind) ? ['handN', 'handF'] : [`hand${p.hand}`]
     const spots = hands.map((h) => {
       const s = h === 'handN' ? 'N' : 'F'
-      return { at: j[h], fore: unit(sub(j[h], j[`elbow${s}`])), g: sign(s) }
+      return { at: j[h], fore: unit(sub(j[h], j[`elbow${s}`])), g: sign(s), thumb: b.thumb[s] }
     })
-    if (l.oneInTwo) spots.push({ at: middle, fore: unit(sub(middle, mid(j.elbowN, j.elbowF))), g: 0 })
+    if (l.oneInTwo) spots.push({ at: middle, fore: unit(sub(middle, mid(j.elbowN, j.elbowF))), g: 0, thumb: unit(across(Z, unit(sub(middle, mid(j.elbowN, j.elbowF))))) })
     switch (p.kind) {
       case 'cable':
       case 'band': {
@@ -250,20 +279,26 @@ export function things(b: Body3, l: Lift, low: number): Thing[] {
         if (plate) { out.push(disc(add(middle, spots[0].fore, 2), Z, 11, 2)); break }
         if ((has('cable') && l.together && l.onBar) || l.oneInTwo) {
           const d = unit(sub(j.handN, j.handF)), w = len(sub(j.handN, j.handF)) / 2 + 5
+          if (l.longBar) { out.push(...latBar(middle, d)); break }
           out.push(tube(add(middle, d, -w), add(middle, d, w), 1.4))
           break
         }
         for (const s of spots) {
-          const d = unit(across(Math.abs(s.fore[1]) > 0.75 ? front : Y, s.fore))
+          const d = l.palms ? s.thumb : unit(across(Math.abs(s.fore[1]) > 0.75 ? front : Y, s.fore))
           out.push(tube(add(s.at, d, -6.5), add(s.at, d, 6.5), 1.6))
         }
         break
       }
+      case 'roller': {
+        // A bar with the weight on a cord: wound up in the first half of the loop, let down in the second.
+        const d = unit(sub(j.handN, j.handF)), w = len(sub(j.handN, j.handF)) / 2 + 7, up = 1 - Math.abs(1 - 2 * b.share)
+        const end = add(middle, Y, -14 - 46 * (1 - up))
+        out.push(tube(add(middle, d, -w), add(middle, d, w), 1.6), tube(middle, end, 0.5), disc(add(end, Y, -2), Y, 8, 2.4))
+        break
+      }
       case 'dumbbell':
         for (const s of spots) {
-          // Palms face each other with the arms down and turn to the front as the hands come up.
-          const turned = smooth(-0.6, 0.25, s.fore[1])
-          const d = s.g === 0 ? unit(across(s.fore, Z)) : unit(across(add(mul(front, 1 - turned), right, turned + 0.02), s.fore))
+          const d = s.g === 0 ? unit(across(s.fore, Z)) : s.thumb
           const c = s.g === 0 ? add(s.at, d, 5) : s.at
           out.push(tube(add(c, d, -8), add(c, d, 8), 1.4))
           for (const g of [1, -1]) out.push(disc(add(c, d, 9.5 * g), d, 5.6, 3.4))
@@ -313,6 +348,12 @@ function rails([from, to]: [Pt, Pt], j: Body3['j']): Thing[] {
       tube(hand, out, 1.1), box(mid(stop, out), [2.4, 3.4, Math.abs(hand[2] - z) / 2 + 2.4], 'metal', [u, unit(cross(Z, u)), Z]),
     ]
   })
+}
+
+/** A pulldown bar: long, its ends bent down, whatever the width of the hands on it. */
+function latBar(c: V3, d: V3): Thing[] {
+  const end = (g: number, w: number, y: number) => add(add(c, d, w * g), Y, y)
+  return [tube(end(-1, 34, 0), end(1, 34, 0), 1.4), ...[1, -1].map((g) => tube(end(g, 33.6, 0.1), end(g, 50, -6), 1.4))]
 }
 
 const plates = (c: V3, dir: V3, at: number, low: number): Thing[] => {

@@ -1425,6 +1425,12 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* How to do an exercise */
 .how-to-steps { margin: 14px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; line-height: 1.45; }
+/* The hand up close and which way the palms face. */
+.how-to-grip { display: flex; align-items: center; gap: 14px; margin: 14px 0 0; line-height: 1.4; }
+.how-to-grip p { margin: 0; }
+.grip-pic { flex: none; position: relative; width: 92px; height: 92px; border-radius: 14px; background: var(--surface-2); overflow: hidden; }
+.grip-pic canvas { display: block; width: 100%; height: 100%; }
+.grip-pic span { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 0; text-align: center; font-size: 12px; background: var(--surface-2); }
 .how-to-cue { margin: 14px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); line-height: 1.4; }
 .how-to-note { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); line-height: 1.4; }
 /* The moving figure on a how-to (src/figure): drawn from the theme colours. */
@@ -1995,6 +2001,7 @@ canvas.fig-thumb { display: block; width: 100%; height: 100%; }
 .sheet-hero .fig.solid canvas { flex: 1; min-height: 0; }
 .sheet-hero .fig.solid .fig-turn { bottom: 44px; }
 .sheet-hero .fig-ctrl { justify-content: center; padding: 6px 0 14px; }
+.sheet.look .how-to-grip { margin: 0 0 20px; }
 .sheet.look .how-to-steps { list-style: none; margin: 0; padding: 0; gap: 12px; counter-reset: step; }
 .sheet.look .how-to-steps li { counter-increment: step; display: flex; gap: 14px; }
 .sheet.look .how-to-steps li::before { content: counter(step); flex: none; min-width: 14px; font-family: var(--font-display); font-weight: 750; font-size: 1.25rem; line-height: 1.2; color: var(--accent-text); }

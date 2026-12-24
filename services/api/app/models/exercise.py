@@ -41,6 +41,9 @@ class Exercise(Base):
     cue: str | None = None
     # The most common mistake on it ("Letting your knees cave in as you stand up").
     mistake: str | None = None
+    # Which way the palms face on what is held ("over_away"), where it could be more than one
+    # way (packages/exercise-db/grips.py); said in words by app.i18n_content.grip.
+    grip: str | None = None
 
     # ---- enrichment (added by us) ----
     movement_pattern: MovementPattern | None = None

@@ -2279,7 +2279,7 @@
   "cable_wrist_curl": {
     "name": "Curl per i polsi al cavo",
     "steps": [
-      "Siediti con gli avambracci sulle cosce tenendo una barra al cavo basso, palmi in su.",
+      "Siediti con gli avambracci sulle cosce e le mani oltre le ginocchia, tenendo una barra al cavo basso, palmi in su.",
       "Fletti i polsi verso l’alto.",
       "Abbassali piano."
     ],
@@ -2603,7 +2603,7 @@
       "Tirala fino alla parte alta del petto.",
       "Lasciala risalire piano."
     ],
-    "cue": "Guida con i gomiti.",
+    "cue": "Porta i gomiti verso le costole.",
     "mistake": "Inclinarsi molto indietro e trasformare l’esercizio in un rematore."
   },
   "close_grip_push_up_off_of_a_dumbbell": {
@@ -5549,9 +5549,9 @@
   "palms_down_dumbbell_wrist_curl_over_a_bench": {
     "name": "Estensione del polso con manubrio sulla panca",
     "steps": [
-      "In ginocchio accanto a una panca, avambraccio appoggiato, tieni un manubrio con il palmo in giù.",
-      "Solleva il polso.",
-      "Scendi piano."
+      "In ginocchio accanto a una panca, avambraccio appoggiato e mano oltre il bordo, tieni un manubrio con il palmo in giù.",
+      "Solleva il dorso della mano.",
+      "Scendi piano. Fai tutte le ripetizioni, poi cambia braccio."
     ],
     "cue": "Si muove solo il polso.",
     "mistake": "Usare troppo peso e accorciare il movimento."
@@ -5559,8 +5559,8 @@
   "palms_down_wrist_curl_over_a_bench": {
     "name": "Estensione dei polsi con bilanciere sulla panca",
     "steps": [
-      "In ginocchio accanto a una panca, avambracci appoggiati, tieni un bilanciere con i palmi in giù.",
-      "Solleva i polsi.",
+      "In ginocchio accanto a una panca, avambracci appoggiati e mani oltre il bordo, tieni un bilanciere con i palmi in giù.",
+      "Solleva il dorso delle mani.",
       "Scendi piano."
     ],
     "cue": "Si muovono solo i polsi.",
@@ -5569,7 +5569,7 @@
   "palms_up_barbell_wrist_curl_over_a_bench": {
     "name": "Curl dei polsi con bilanciere sulla panca",
     "steps": [
-      "In ginocchio accanto a una panca, avambracci appoggiati, tieni un bilanciere con i palmi in su.",
+      "In ginocchio accanto a una panca, avambracci appoggiati e mani oltre il bordo, tieni un bilanciere con i palmi in su.",
       "Fletti i polsi verso l’alto.",
       "Scendi piano."
     ],
@@ -5579,9 +5579,9 @@
   "palms_up_dumbbell_wrist_curl_over_a_bench": {
     "name": "Curl del polso con manubrio sulla panca",
     "steps": [
-      "In ginocchio accanto a una panca, avambraccio appoggiato, tieni un manubrio con il palmo in su.",
+      "In ginocchio accanto a una panca, avambraccio appoggiato e mano oltre il bordo, tieni un manubrio con il palmo in su.",
       "Fletti il polso verso l’alto.",
-      "Scendi piano."
+      "Scendi piano. Fai tutte le ripetizioni, poi cambia braccio."
     ],
     "cue": "Si muove solo il polso.",
     "mistake": "Far rimbalzare il manubrio veloce invece di muoverti piano in entrambe le direzioni."
@@ -6049,7 +6049,7 @@
   "reverse_grip_bent_over_rows": {
     "name": "Rematore con bilanciere a presa supina",
     "steps": [
-      "Piegati in avanti tenendo un bilanciere con i palmi in su.",
+      "Piegati in avanti tenendo un bilanciere con i palmi in avanti.",
       "Tiralo verso la pancia.",
       "Scendi piano."
     ],
@@ -6099,7 +6099,7 @@
   "reverse_triceps_bench_press": {
     "name": "Panca a presa inversa",
     "steps": [
-      "Sdraiati su una panca tenendo un bilanciere con i palmi in su.",
+      "Sdraiati su una panca tenendo un bilanciere con i palmi verso la testa.",
       "Abbassalo al petto.",
       "Spingilo in alto."
     ],
@@ -6359,7 +6359,7 @@
   "seated_dumbbell_palms_down_wrist_curl": {
     "name": "Estensione dei polsi con manubri da seduti",
     "steps": [
-      "Da seduti, avambracci sulle cosce, tieni dei manubri con i palmi in giù.",
+      "Da seduti, avambracci sulle cosce e mani oltre le ginocchia, tieni dei manubri con i palmi in giù.",
       "Solleva i polsi.",
       "Scendi piano."
     ],
@@ -6369,8 +6369,8 @@
   "seated_dumbbell_palms_up_wrist_curl": {
     "name": "Curl dei polsi con manubri da seduti",
     "steps": [
-      "Da seduti, avambracci sulle cosce, tieni dei manubri con i palmi in su.",
-      "Fletti i polsi.",
+      "Da seduti, avambracci sulle cosce e mani oltre le ginocchia, tieni dei manubri con i palmi in su.",
+      "Fletti i polsi verso l’alto.",
       "Scendi piano."
     ],
     "cue": "Si muovono solo i polsi.",
@@ -6439,7 +6439,7 @@
   "seated_one_arm_dumbbell_palms_down_wrist_curl": {
     "name": "Estensione del polso a un braccio con manubrio da seduti",
     "steps": [
-      "Da seduti, un avambraccio sulla coscia, tieni un manubrio con il palmo in giù.",
+      "Da seduti, un avambraccio sulla coscia e mano oltre il ginocchio, tieni un manubrio con il palmo in giù.",
       "Solleva il polso.",
       "Scendi. Fai tutte le ripetizioni, poi cambia."
     ],
@@ -6449,7 +6449,7 @@
   "seated_one_arm_dumbbell_palms_up_wrist_curl": {
     "name": "Curl del polso a un braccio con manubrio da seduti",
     "steps": [
-      "Da seduti, un avambraccio sulla coscia, tieni un manubrio con il palmo in su.",
+      "Da seduti, un avambraccio sulla coscia e mano oltre il ginocchio, tieni un manubrio con il palmo in su.",
       "Fletti il polso.",
       "Scendi. Fai tutte le ripetizioni, poi cambia."
     ],
@@ -6469,8 +6469,8 @@
   "seated_palm_up_barbell_wrist_curl": {
     "name": "Curl dei polsi con bilanciere da seduti",
     "steps": [
-      "Da seduti, avambracci sulle cosce, tieni un bilanciere con i palmi in su.",
-      "Fletti i polsi.",
+      "Da seduti, avambracci sulle cosce e mani oltre le ginocchia, tieni un bilanciere con i palmi in su.",
+      "Fletti i polsi verso l’alto.",
       "Scendi piano."
     ],
     "cue": "Si muovono solo i polsi.",
@@ -6479,7 +6479,7 @@
   "seated_palms_down_barbell_wrist_curl": {
     "name": "Estensione dei polsi con bilanciere da seduti",
     "steps": [
-      "Da seduti, avambracci sulle cosce, tieni un bilanciere con i palmi in giù.",
+      "Da seduti, avambracci sulle cosce e mani oltre le ginocchia, tieni un bilanciere con i palmi in giù.",
       "Solleva i polsi.",
       "Scendi piano."
     ],
@@ -6509,8 +6509,8 @@
   "seated_two_arm_palms_up_low_pulley_wrist_curl": {
     "name": "Curl dei polsi al cavo basso da seduti",
     "steps": [
-      "Siediti a un cavo basso con gli avambracci sulle cosce, tenendo una barra con i palmi in su.",
-      "Fletti i polsi.",
+      "Siediti a un cavo basso con gli avambracci sulle cosce e mani oltre le ginocchia, tenendo una barra con i palmi in su.",
+      "Fletti i polsi verso l’alto.",
       "Scendi piano."
     ],
     "cue": "Si muovono solo i polsi.",
@@ -7993,7 +7993,7 @@
       "Tira la barra al petto.",
       "Lasciala risalire piano."
     ],
-    "cue": "Guida con i gomiti.",
+    "cue": "Porta i gomiti verso le costole.",
     "mistake": "Inclinarsi molto indietro, trasformandolo in un rematore."
   },
   "upright_barbell_row": {
@@ -8033,7 +8033,7 @@
       "Tirala verso la parte alta del petto.",
       "Lasciala risalire piano."
     ],
-    "cue": "Guida con i gomiti.",
+    "cue": "Porta i gomiti verso le costole.",
     "mistake": "Inclinarsi molto indietro e tirare di slancio."
   },
   "v_bar_pullup": {
@@ -8149,7 +8149,7 @@
   "wide_grip_barbell_bench_press": {
     "name": "Panca piana presa larga",
     "steps": [
-      "Sdraiati sulla panca con una presa larga.",
+      "Sdraiati sulla panca con le mani più larghe del solito sul bilanciere, ben oltre le spalle.",
       "Abbassa il bilanciere al petto.",
       "Spingilo su."
     ],
@@ -8159,7 +8159,7 @@
   "wide_grip_decline_barbell_bench_press": {
     "name": "Panca declinata presa larga",
     "steps": [
-      "Sdraiati su una panca declinata con una presa larga.",
+      "Sdraiati su una panca declinata con le mani ben più larghe delle spalle sul bilanciere.",
       "Abbassa il bilanciere alla parte bassa del petto.",
       "Spingilo su."
     ],
@@ -8169,7 +8169,7 @@
   "wide_grip_decline_barbell_pullover": {
     "name": "Pullover con bilanciere presa larga su panca declinata",
     "steps": [
-      "Sdraiati su una panca declinata con un bilanciere sopra il petto, presa larga.",
+      "Sdraiati su una panca declinata con un bilanciere sopra il petto, mani più larghe delle spalle.",
       "Portalo indietro sopra la testa.",
       "Riportalo sopra il petto."
     ],
@@ -8179,17 +8179,17 @@
   "wide_grip_lat_pulldown": {
     "name": "Lat machine presa larga",
     "steps": [
-      "Siediti alla lat machine con una presa larga.",
+      "Siediti alla lat machine, cosce sotto i cuscini, e impugna la barra più larga delle spalle, dove si piega.",
       "Tira la barra verso la parte alta del petto.",
       "Lasciala risalire piano."
     ],
-    "cue": "Guida con i gomiti.",
+    "cue": "Porta i gomiti verso le costole.",
     "mistake": "Inclinarsi molto indietro e strattonare la barra di slancio."
   },
   "wide_grip_pulldown_behind_the_neck": {
     "name": "Lat machine dietro la nuca",
     "steps": [
-      "Siediti alla lat machine con una presa larga.",
+      "Siediti alla lat machine, cosce sotto i cuscini, e impugna la barra più larga delle spalle.",
       "Tira la barra giù dietro la testa.",
       "Lasciala risalire piano."
     ],
@@ -8199,7 +8199,7 @@
   "wide_grip_rear_pull_up": {
     "name": "Trazioni dietro la nuca",
     "steps": [
-      "Appenditi a una sbarra con una presa larga.",
+      "Appenditi a una sbarra con le mani più larghe delle spalle.",
       "Tirati su facendo passare la sbarra dietro la testa.",
       "Scendi piano."
     ],
@@ -8209,7 +8209,7 @@
   "wide_grip_standing_barbell_curl": {
     "name": "Curl con bilanciere presa larga",
     "steps": [
-      "In piedi con un bilanciere, presa larga.",
+      "In piedi con un bilanciere, mani più larghe delle spalle.",
       "Piega le braccia e portalo su.",
       "Scendi piano."
     ],
@@ -8249,8 +8249,8 @@
   "wrist_roller": {
     "name": "Rullo per polsi",
     "steps": [
-      "Tieni il rullo davanti a te a braccia tese.",
-      "Arrotola il peso verso l’alto ruotando i polsi.",
+      "Tieni il rullo, una barra corta con un peso appeso a una corda, davanti a te a braccia tese.",
+      "Fai girare la barra in avanti, un polso e poi l’altro, per avvolgere la corda finché il peso arriva in alto.",
       "Srotolalo piano."
     ],
     "cue": "Braccia in alto.",

@@ -54,11 +54,22 @@ function SolidStill({ k, id, movement }: { k: Kit; id: string; movement: Movemen
   return k.useSolid(movement) ? <k.SolidThumb id={id} movement={movement} /> : <FlatThumb movement={movement} />
 }
 
+/** The hand on what it holds, up close, beside the words that say which way the palms face.
+ *  Nothing with the stick figure: it has no hands. */
+export function GripPicture(shown: { id: string; movement: Movement }) {
+  const k = useKit()
+  return k && k !== 'flat' ? <SolidGrip k={k} {...shown} /> : null
+}
+function SolidGrip({ k, ...shown }: { k: Kit; id: string; movement: Movement }) {
+  return k.useSolid(shown.movement) ? <k.SolidGrip {...shown} /> : null
+}
+
 /** The stick figure: plays on a loop, with pause and slow.
  *  When the phone asks for less motion it starts paused on the deepest position. */
 function Flat({ movement, second, bare = false }: Shown) {
   const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  const still = movement.frames.length < 2
+  // Nothing for a stick to show when only the palms turn: it has no hands.
+  const still = movement.frames.every((f) => f === movement.frames[0])
   const [playing, setPlaying] = useState(!reduce && !still)
   const [slow, setSlow] = useState(false)
   const [time, setTime] = useState(() => (reduce ? restTime(movement) : 0))
@@ -228,6 +239,8 @@ function HeldProp({ prop: p, body }: { prop: Prop; body: Body }) {
       return <circle className="fig-prop" cx={x} cy={y} r={12} />
     case 'handle':
       return <rect className="fig-prop" x={x - 2.5} y={y - 8} width={5} height={16} rx={2} />
+    case 'roller':
+      return <g><line className="fig-cable" x1={x} y1={y} x2={x} y2={y + 36} /><circle className="fig-prop" cx={x} cy={y + 42} r={8} /></g>
     case 'cable':
     case 'band':
       return <line className={p.kind === 'band' ? 'fig-band' : 'fig-cable'} x1={p.from[0]} y1={p.from[1]} x2={x} y2={y} />

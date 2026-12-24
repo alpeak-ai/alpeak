@@ -69,7 +69,7 @@ export type Part = 'thighs' | 'shins' | 'torso' | 'upperArms' | 'forearms'
 
 export type Prop =
   /** Weights held in a hand (a ball: medicine ball, stone, sandbag). */
-  | { kind: 'dumbbell' | 'kettlebell' | 'barbell' | 'handle' | 'ball'; hand: 'N' | 'F' }
+  | { kind: 'dumbbell' | 'kettlebell' | 'barbell' | 'handle' | 'ball' | 'roller'; hand: 'N' | 'F' }
   /** A cable or band from a fixed point to a hand. */
   | { kind: 'cable' | 'band'; from: Pt; hand: 'N' | 'F' }
   /** A plate under the feet (leg press). `rail`: what it slides on, from beside the seat up;
@@ -84,6 +84,12 @@ export type Prop =
   | { kind: 'rail'; x: number; w: number }
   /** A flat pad between two points: a seat back, a machine pad. */
   | { kind: 'pad'; from: Pt; to: Pt }
+
+/** Which way the palms are turned on what they hold (3D figure). On a bar, `over`: thumbs
+ *  towards each other, `under`: thumbs away from each other; `neutral`: palms facing each
+ *  other. Arms opening to the sides: `fly`, thumbs towards the head, `raise`, thumbs ahead.
+ *  `down` and `open`: palms towards the feet, or the way the chest faces, wherever the arms go. */
+export type Palm = 'over' | 'under' | 'neutral' | 'fly' | 'raise' | 'down' | 'open'
 
 export interface Movement {
   view?: 'side' | 'front'
@@ -113,6 +119,14 @@ export interface Movement {
    *  figure and the floor passes under it, so a foot that is down slides back in the frames
    *  by as much as the body moves on. Tested. */
   travel?: number[]
+  /** The palms turn during the exercise: which way they face on each frame. Without it they
+   *  stay as the exercise is held (lift.ts `palmOf`). */
+  palms?: Palm[]
+  /** Only the wrists work: how far the hands bend on each frame, in degrees, towards the
+   *  palm (away from it when negative). `roll`: the hands take turns, around a bar that stays
+   *  where it is. */
+  wrists?: number[]
+  roll?: true
 }
 
 const rad = (d: number) => (d * Math.PI) / 180
@@ -221,7 +235,7 @@ export function loopLength(m: Movement): number {
 }
 
 /** Where the loop is `t` seconds in: `k` of the way from frame `i` to the next one. */
-function playhead(m: Movement, t: number): { i: number; k: number } {
+export function playhead(m: Movement, t: number): { i: number; k: number } {
   const n = m.frames.length
   if (n < 2) return { i: 0, k: 0 }
   const total = loopLength(m)
@@ -261,12 +275,16 @@ export function travelled(m: Movement, t: number): number {
   return Math.floor(t / loopLength(m)) * sum(m.travel) + sum(m.travel.slice(0, i)) + m.travel[i] * k
 }
 
+/** When the loop gets to frame `n`. */
+export function frameTime(m: Movement, n: number): number {
+  let s = 0
+  for (let i = 0; i < n; i++) s += (m.hold?.[i] ?? DEFAULT_HOLD) + (m.move?.[i] ?? DEFAULT_MOVE)
+  return Math.min(s, loopLength(m))
+}
+
 /** Where to rest when not playing: the frame drawn as the ghost (the deepest one), or
  *  mid-stride, the first frame, for a figure that goes somewhere. */
 export function restTime(m: Movement): number {
   if (m.frames.length < 2) return 0
-  const target = m.ghost ?? (m.travel ? 0 : 1)
-  let s = 0
-  for (let i = 0; i < target; i++) s += (m.hold?.[i] ?? DEFAULT_HOLD) + (m.move?.[i] ?? DEFAULT_MOVE)
-  return Math.min(s, loopLength(m))
+  return frameTime(m, m.ghost ?? (m.travel ? 0 : 1))
 }

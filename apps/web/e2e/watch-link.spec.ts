@@ -198,6 +198,21 @@ test('the coming workouts are on the watch before they start: the same screens t
   expect(items.slice(1)).toEqual(live)
 })
 
+test('a watch whose app is closed is given the coming workouts unasked, each part once', async ({ page }) => {
+  // Nothing comes from the watch, now or ever before.
+  const sent = () => page.evaluate(() => (window as unknown as { watch: { sent: unknown[] } }).watch.sent) as Promise<(Coming & { name?: string })[]>
+  const parts = async () => (await sent()).filter((m) => m.k === 'part').map((m) => m.name)
+  const planned = async () => { const m = (await sent()).filter((m) => m.plan?.length).at(-1); return m ? [...new Set([...m.plan!.flatMap((x) => x.p), ...Object.values(m.figs!)])] : [] }
+  await expect.poll(async () => { const all = await planned(); return all.length > 0 && (await parts()).length === all.length }, { timeout: 40_000 }).toBe(true)
+  expect(await parts()).toEqual(await planned())
+
+  // The app opened again has nothing more to give.
+  await page.reload()
+  await expect.poll(async () => (await planned()).length, { timeout: 15_000 }).toBeGreaterThan(0)
+  await page.waitForTimeout(10_000)
+  expect(await parts()).toEqual([])
+})
+
 test('a workout done on the watch with the phone away: the phone picks it up, finished, to save it', async ({ page }) => {
   const { plan: [first] } = await coming(page)
   await page.evaluate(() => { (window as unknown as { watch: Watch }).watch.sent.length = 0 })

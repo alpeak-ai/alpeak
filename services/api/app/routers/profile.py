@@ -183,6 +183,7 @@ def exercise_how_to(exercise_id: str, _: str = Depends(get_user_id)) -> Exercise
         id=ex.id, name=own.get("name") or ex.name, steps=(own.get("steps") or ex.instructions)[:3],
         cue=own.get("cue") or ex.cue, mistake=own.get("mistake") or ex.mistake,
         feel=i18n_content.feel_it_in(ex.primary_muscles, ex.secondary_muscles),
+        grip=i18n_content.grip(ex.grip),
     )
 
 

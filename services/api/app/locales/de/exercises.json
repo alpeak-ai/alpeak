@@ -2279,7 +2279,7 @@
   "cable_wrist_curl": {
     "name": "Handgelenk-Curls am Kabelzug",
     "steps": [
-      "Setz dich, die Unterarme auf den Oberschenkeln, eine tiefe Kabelstange in den Händen, Handflächen nach oben.",
+      "Setz dich, die Unterarme auf den Oberschenkeln, die Hände vor den Knien, eine tiefe Kabelstange in den Händen, Handflächen nach oben.",
       "Beug die Handgelenke nach oben.",
       "Senk sie langsam."
     ],
@@ -2603,7 +2603,7 @@
       "Zieh sie zur oberen Brust.",
       "Lass sie langsam zurück."
     ],
-    "cue": "Die Ellbogen führen.",
+    "cue": "Zieh die Ellbogen zu den Rippen.",
     "mistake": "Weit nach hinten lehnen, sodass aus dem Latziehen ein Rudern wird."
   },
   "close_grip_push_up_off_of_a_dumbbell": {
@@ -5549,9 +5549,9 @@
   "palms_down_dumbbell_wrist_curl_over_a_bench": {
     "name": "Reverse Handgelenk-Curls mit Kurzhantel an der Bank",
     "steps": [
-      "Knie dich neben eine Bank, den Unterarm darauf, eine Kurzhantel im Obergriff.",
-      "Heb das Handgelenk an.",
-      "Langsam absenken."
+      "Knie dich neben eine Bank, der Unterarm liegt auf, die Hand ragt über die Kante, eine Kurzhantel im Obergriff.",
+      "Heb den Handrücken an.",
+      "Langsam absenken. Mach alle Wiederholungen, dann wechsle den Arm."
     ],
     "cue": "Nur das Handgelenk bewegt sich.",
     "mistake": "Zu viel Gewicht nehmen und die Bewegung verkürzen."
@@ -5559,8 +5559,8 @@
   "palms_down_wrist_curl_over_a_bench": {
     "name": "Reverse Handgelenk-Curls an der Bank",
     "steps": [
-      "Knie dich neben eine Bank, die Unterarme darauf, eine Langhantel im Obergriff.",
-      "Heb die Handgelenke an.",
+      "Knie dich neben eine Bank, die Unterarme liegen auf, die Hände ragen über die Kante, eine Langhantel im Obergriff.",
+      "Heb die Handrücken an.",
       "Langsam absenken."
     ],
     "cue": "Nur die Handgelenke bewegen sich.",
@@ -5569,7 +5569,7 @@
   "palms_up_barbell_wrist_curl_over_a_bench": {
     "name": "Handgelenk-Curls mit Langhantel an der Bank",
     "steps": [
-      "Knie dich neben eine Bank, die Unterarme darauf, eine Langhantel im Untergriff.",
+      "Knie dich neben eine Bank, die Unterarme liegen auf, die Hände ragen über die Kante, eine Langhantel im Untergriff.",
       "Beug die Handgelenke nach oben.",
       "Langsam absenken."
     ],
@@ -5579,9 +5579,9 @@
   "palms_up_dumbbell_wrist_curl_over_a_bench": {
     "name": "Handgelenk-Curls mit Kurzhantel an der Bank",
     "steps": [
-      "Knie dich neben eine Bank, den Unterarm darauf, eine Kurzhantel im Untergriff.",
+      "Knie dich neben eine Bank, der Unterarm liegt auf, die Hand ragt über die Kante, eine Kurzhantel im Untergriff.",
       "Beug das Handgelenk nach oben.",
-      "Langsam absenken."
+      "Langsam absenken. Mach alle Wiederholungen, dann wechsle den Arm."
     ],
     "cue": "Nur das Handgelenk bewegt sich.",
     "mistake": "Die Kurzhantel schnell auf und ab federn, statt in beide Richtungen langsam."
@@ -6359,7 +6359,7 @@
   "seated_dumbbell_palms_down_wrist_curl": {
     "name": "Reverse Handgelenk-Curls im Sitzen",
     "steps": [
-      "Setz dich hin, die Unterarme auf den Oberschenkeln, Kurzhanteln im Obergriff.",
+      "Setz dich hin, die Unterarme auf den Oberschenkeln, die Hände vor den Knien, Kurzhanteln im Obergriff.",
       "Heb die Handgelenke an.",
       "Langsam absenken."
     ],
@@ -6369,7 +6369,7 @@
   "seated_dumbbell_palms_up_wrist_curl": {
     "name": "Handgelenk-Curls im Sitzen",
     "steps": [
-      "Setz dich hin, die Unterarme auf den Oberschenkeln, Kurzhanteln im Untergriff.",
+      "Setz dich hin, die Unterarme auf den Oberschenkeln, die Hände vor den Knien, Kurzhanteln im Untergriff.",
       "Beug die Handgelenke nach oben.",
       "Langsam absenken."
     ],
@@ -6439,7 +6439,7 @@
   "seated_one_arm_dumbbell_palms_down_wrist_curl": {
     "name": "Einarmige Reverse Handgelenk-Curls im Sitzen",
     "steps": [
-      "Setz dich hin, ein Unterarm auf dem Oberschenkel, eine Kurzhantel im Obergriff.",
+      "Setz dich hin, ein Unterarm auf dem Oberschenkel, die Hand vor dem Knie, eine Kurzhantel im Obergriff.",
       "Heb das Handgelenk an.",
       "Absenken. Alle Wiederholungen, dann wechseln."
     ],
@@ -6449,7 +6449,7 @@
   "seated_one_arm_dumbbell_palms_up_wrist_curl": {
     "name": "Einarmige Handgelenk-Curls im Sitzen",
     "steps": [
-      "Setz dich hin, ein Unterarm auf dem Oberschenkel, eine Kurzhantel im Untergriff.",
+      "Setz dich hin, ein Unterarm auf dem Oberschenkel, die Hand vor dem Knie, eine Kurzhantel im Untergriff.",
       "Beug das Handgelenk nach oben.",
       "Absenken. Alle Wiederholungen, dann wechseln."
     ],
@@ -6469,7 +6469,7 @@
   "seated_palm_up_barbell_wrist_curl": {
     "name": "Handgelenk-Curls mit Langhantel im Sitzen",
     "steps": [
-      "Setz dich hin, die Unterarme auf den Oberschenkeln, eine Langhantel im Untergriff.",
+      "Setz dich hin, die Unterarme auf den Oberschenkeln, die Hände vor den Knien, eine Langhantel im Untergriff.",
       "Beug die Handgelenke nach oben.",
       "Langsam absenken."
     ],
@@ -6479,7 +6479,7 @@
   "seated_palms_down_barbell_wrist_curl": {
     "name": "Reverse Handgelenk-Curls mit Langhantel im Sitzen",
     "steps": [
-      "Setz dich hin, die Unterarme auf den Oberschenkeln, eine Langhantel im Obergriff.",
+      "Setz dich hin, die Unterarme auf den Oberschenkeln, die Hände vor den Knien, eine Langhantel im Obergriff.",
       "Heb die Handgelenke an.",
       "Langsam absenken."
     ],
@@ -6509,7 +6509,7 @@
   "seated_two_arm_palms_up_low_pulley_wrist_curl": {
     "name": "Handgelenk-Curls am tiefen Kabel im Sitzen",
     "steps": [
-      "Setz dich an ein tiefes Kabel, die Unterarme auf den Oberschenkeln, eine Stange im Untergriff.",
+      "Setz dich an ein tiefes Kabel, die Unterarme auf den Oberschenkeln, die Hände vor den Knien, eine Stange im Untergriff.",
       "Beug die Handgelenke nach oben.",
       "Langsam absenken."
     ],
@@ -7993,7 +7993,7 @@
       "Zieh die Stange zur Brust.",
       "Lass sie langsam hoch."
     ],
-    "cue": "Mit den Ellbogen führen.",
+    "cue": "Zieh die Ellbogen zu den Rippen.",
     "mistake": "Weit nach hinten lehnen, bis daraus ein Rudern wird."
   },
   "upright_barbell_row": {
@@ -8033,7 +8033,7 @@
       "Zieh ihn zur oberen Brust.",
       "Lass ihn langsam hoch."
     ],
-    "cue": "Mit den Ellbogen führen.",
+    "cue": "Zieh die Ellbogen zu den Rippen.",
     "mistake": "Weit nach hinten lehnen und mit Schwung ziehen."
   },
   "v_bar_pullup": {
@@ -8149,7 +8149,7 @@
   "wide_grip_barbell_bench_press": {
     "name": "Bankdrücken mit weitem Griff",
     "steps": [
-      "Leg dich auf die Bank und greif die Stange weit.",
+      "Leg dich auf die Bank und greif die Stange weiter als sonst, deutlich breiter als die Schultern.",
       "Senk sie zur Brust.",
       "Drück sie hoch."
     ],
@@ -8159,7 +8159,7 @@
   "wide_grip_decline_barbell_bench_press": {
     "name": "Negativbankdrücken mit weitem Griff",
     "steps": [
-      "Leg dich auf eine Negativbank und greif die Stange weit.",
+      "Leg dich auf eine Negativbank und greif die Stange deutlich breiter als die Schultern.",
       "Senk sie zur unteren Brust.",
       "Drück sie hoch."
     ],
@@ -8169,7 +8169,7 @@
   "wide_grip_decline_barbell_pullover": {
     "name": "Überzüge auf der Negativbank mit weitem Griff",
     "steps": [
-      "Leg dich auf eine Negativbank, eine Stange im weiten Griff über der Brust.",
+      "Leg dich auf eine Negativbank, eine Stange über der Brust, Hände breiter als die Schultern.",
       "Senk sie hinter den Kopf.",
       "Zieh sie zurück über die Brust."
     ],
@@ -8179,17 +8179,17 @@
   "wide_grip_lat_pulldown": {
     "name": "Latziehen mit weitem Griff",
     "steps": [
-      "Setz dich ans Latziehen und greif die Stange weit.",
+      "Setz dich ans Latziehen, Oberschenkel unter die Polster, und greif die Stange breiter als die Schultern, dort wo sie sich biegt.",
       "Zieh sie zur oberen Brust.",
       "Lass sie langsam hoch."
     ],
-    "cue": "Mit den Ellbogen führen.",
+    "cue": "Zieh die Ellbogen zu den Rippen.",
     "mistake": "Weit nach hinten lehnen und die Stange mit Schwung reißen."
   },
   "wide_grip_pulldown_behind_the_neck": {
     "name": "Nackenziehen mit weitem Griff",
     "steps": [
-      "Setz dich ans Latziehen und greif die Stange weit.",
+      "Setz dich ans Latziehen, Oberschenkel unter die Polster, und greif die Stange breiter als die Schultern.",
       "Zieh sie hinter den Kopf runter.",
       "Lass sie langsam hoch."
     ],
@@ -8199,7 +8199,7 @@
   "wide_grip_rear_pull_up": {
     "name": "Nackenklimmzug mit weitem Griff",
     "steps": [
-      "Häng dich im weiten Griff an eine Stange.",
+      "Häng dich an eine Stange, Hände breiter als die Schultern.",
       "Zieh dich hoch, sodass die Stange hinter den Kopf kommt.",
       "Langsam absenken."
     ],
@@ -8209,7 +8209,7 @@
   "wide_grip_standing_barbell_curl": {
     "name": "Langhantelcurls mit weitem Griff",
     "steps": [
-      "Steh mit einer Langhantel im weiten Griff.",
+      "Steh mit einer Langhantel, Hände breiter als die Schultern.",
       "Beug die Arme.",
       "Langsam absenken."
     ],
@@ -8249,8 +8249,8 @@
   "wrist_roller": {
     "name": "Handgelenkroller",
     "steps": [
-      "Halt den Handgelenkroller mit gestreckten Armen vor dir.",
-      "Roll das Gewicht hoch, indem du die Handgelenke drehst.",
+      "Halt den Handgelenkroller, eine kurze Stange mit einem Gewicht an einer Schnur, mit gestreckten Armen vor dir.",
+      "Dreh die Stange nach vorn, erst mit dem einen, dann mit dem anderen Handgelenk, bis das Gewicht oben ist.",
       "Roll es langsam wieder ab."
     ],
     "cue": "Arme oben halten.",

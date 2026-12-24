@@ -744,6 +744,8 @@ export interface ExerciseHowTo {
   cue: string | null
   mistake?: string | null
   feel?: string | null
+  /** Which way the palms face, where the hands could go more than one way. */
+  grip?: string | null
 }
 
 export type FieldSource = 'declared' | 'measured' | 'inferred' | 'default' | 'unknown'

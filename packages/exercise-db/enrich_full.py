@@ -33,6 +33,7 @@ import re
 from pathlib import Path
 
 from curated_how_to import HOW_TO
+from grips import GRIPS
 from how_to_more import HOW_TO_MORE
 from how_to_mistakes import MISTAKES
 
@@ -410,6 +411,7 @@ def finish(rec: dict) -> dict:
         rec["instructions"], rec["cue"] = steps, cue
     rec.setdefault("cue", None)
     rec["mistake"] = MISTAKES.get(rec["id"])
+    rec["grip"] = GRIPS.get(rec["id"])
     rec["seated"] = is_seated(rec)
     rec["one_implement"] = one_implement(rec)
     rec["name"] = RENAMES.get(rec["id"]) or plain_name(rec["name"])
@@ -469,6 +471,13 @@ def one_implement_only() -> None:
     print(f"Wrote {OUT.name}: one implement on {sum(1 for r in out if r['one_implement'])} of {len(out)}")
 
 
+def grips_only() -> None:
+    seed = json.loads(OUT.read_text())
+    out = [{**r, "grip": GRIPS.get(r["id"])} for r in seed]
+    OUT.write_text(json.dumps(out, indent=0, ensure_ascii=False))
+    print(f"Wrote {OUT.name}: grip on {sum(1 for r in out if r['grip'])} of {len(out)}")
+
+
 if __name__ == "__main__":
     import sys
 
@@ -476,5 +485,7 @@ if __name__ == "__main__":
         kit_only()
     elif "--one-implement" in sys.argv:
         one_implement_only()
+    elif "--grips" in sys.argv:
+        grips_only()
     else:
         main()

@@ -28,7 +28,8 @@
 "cue": "Keep your chest up and your back flat the whole way.",
 "mistake": "Letting your knees cave in as you stand up.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "goblet_squat",
@@ -57,7 +58,8 @@
 "cue": "Keep the weight close to your chest.",
 "mistake": "Lifting your heels off the floor at the bottom.",
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "leg_press",
@@ -87,7 +89,8 @@
 "cue": "Keep your lower back on the pad.",
 "mistake": "Locking your knees at the top of each rep.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "bulgarian_split_squat",
@@ -117,7 +120,8 @@
 "cue": "Most of your weight stays on the front foot.",
 "mistake": "Standing too close to the bench, so your front heel lifts.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "bodyweight_bulgarian_split_squat",
@@ -147,7 +151,8 @@
 "cue": null,
 "mistake": "Pushing off the back foot instead of the front leg.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "romanian_deadlift",
@@ -177,7 +182,8 @@
 "cue": "Keep your back flat; the movement is at the hips, not the knees.",
 "mistake": "Letting the bar drift away from your legs on the way down.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "conventional_deadlift",
@@ -209,7 +215,8 @@
 "cue": "Keep the bar touching your legs all the way.",
 "mistake": "Jerking the bar off the floor instead of pushing the floor away.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "hip_thrust",
@@ -238,7 +245,8 @@
 "cue": "Tuck your chin and keep your ribs down at the top.",
 "mistake": "Pushing through your toes instead of your heels.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "back_extension",
@@ -270,7 +278,8 @@
 "cue": "Stop at straight; don't arch back past it.",
 "mistake": "Swinging up fast and using momentum instead of control.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "kettlebell_swing",
@@ -301,7 +310,8 @@
 "cue": "The power comes from your hips, not your arms.",
 "mistake": "Squatting the swing instead of hinging back at the hips.",
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "barbell_bench_press",
@@ -333,7 +343,8 @@
 "cue": "Keep your shoulder blades squeezed together on the bench.",
 "mistake": "Bouncing the bar off your chest.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "dumbbell_bench_press",
@@ -365,7 +376,8 @@
 "cue": "Elbows about 45 degrees from your body, not flared out.",
 "mistake": "Lowering the dumbbells too fast and losing control at the bottom.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_feet"
 },
 {
 "id": "push_up",
@@ -396,7 +408,8 @@
 "cue": "Keep your hips in line; don't let them sag.",
 "mistake": "Stopping halfway down instead of bringing your chest near the floor.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "machine_chest_press",
@@ -426,7 +439,8 @@
 "cue": "Keep your shoulders down and back against the pad.",
 "mistake": "Setting the seat too low or high, so handles miss chest height.",
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "cable_fly",
@@ -453,7 +467,8 @@
 "cue": "Keep the same bend in your elbows the whole time.",
 "mistake": "Using a weight so heavy it turns into a press.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "overhead_press",
@@ -482,7 +497,8 @@
 "cue": "Squeeze your glutes so your lower back doesn't arch.",
 "mistake": "Pressing the bar forward around your face instead of straight up.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_away"
 },
 {
 "id": "dumbbell_shoulder_press",
@@ -511,7 +527,8 @@
 "cue": "Keep your ribs down and your back against the pad if seated.",
 "mistake": "Cutting the reps short instead of lowering to shoulder height.",
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_forward"
 },
 {
 "id": "lateral_raise",
@@ -538,7 +555,8 @@
 "cue": "Lead with your elbows and keep your shoulders away from your ears.",
 "mistake": "Swinging the weights up with your body.",
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_side"
 },
 {
 "id": "barbell_row",
@@ -569,7 +587,8 @@
 "cue": "Keep your back flat and still; only your arms move.",
 "mistake": "Standing too upright, so it turns into a shrug.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "seated_cable_row",
@@ -599,7 +618,8 @@
 "cue": "Sit tall; don't rock back to pull.",
 "mistake": "Shrugging your shoulders up toward your ears as you pull.",
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "chest_supported_db_row",
@@ -631,7 +651,8 @@
 "cue": "Keep your chest on the pad the whole time.",
 "mistake": "Pulling with your hands and shrugging instead of driving your elbows back.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_in"
 },
 {
 "id": "seated_machine_row",
@@ -661,7 +682,8 @@
 "cue": "Keep your chest on the pad; don't lean back.",
 "mistake": "Letting the weight yank your arms forward on the way back.",
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "inverted_row",
@@ -693,7 +715,8 @@
 "cue": "Easier: bend your knees. Harder: walk your feet further forward.",
 "mistake": "Letting your hips sag so your chest never reaches the bar.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_away"
 },
 {
 "id": "pull_up",
@@ -725,7 +748,8 @@
 "cue": "Start each rep by pulling your shoulders down, away from your ears.",
 "mistake": "Kicking and swinging the legs to get your chin over the bar.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_away"
 },
 {
 "id": "lat_pulldown",
@@ -755,7 +779,8 @@
 "cue": "Think of pulling your elbows down to your sides.",
 "mistake": "Leaning far back and yanking the bar with your body.",
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": "over_away"
 },
 {
 "id": "walking_lunge",
@@ -785,7 +810,8 @@
 "cue": "Keep your front knee over your foot.",
 "mistake": "Taking steps so short that your front heel lifts.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "reverse_lunge",
@@ -815,7 +841,8 @@
 "cue": "Keep your chest up and most of your weight on the front foot.",
 "mistake": "Stepping back too narrow, as if on a tightrope, and losing balance.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "step_up",
@@ -845,7 +872,8 @@
 "cue": "Push with the top leg; don't spring off the bottom one.",
 "mistake": "Using a box so high that your hips shift and back rounds.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "farmers_carry",
@@ -876,7 +904,8 @@
 "cue": "Shoulders back and down; don't let the weights pull you sideways.",
 "mistake": "Rushing and shuffling instead of walking tall and steady.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "plank",
@@ -905,7 +934,8 @@
 "cue": "Squeeze your glutes and don't let your hips sag.",
 "mistake": "Holding your breath instead of breathing steadily.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "hanging_leg_raise",
@@ -936,7 +966,8 @@
 "cue": "Easier: bend your knees.",
 "mistake": "Swinging back and forth to throw your legs up.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_away"
 },
 {
 "id": "cable_crunch",
@@ -963,7 +994,8 @@
 "cue": "Keep your hips still; the bend is in your spine.",
 "mistake": "Pulling the rope down with your arms instead of your stomach.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "pallof_press",
@@ -992,7 +1024,8 @@
 "cue": "Don't let the cable twist you; stay square.",
 "mistake": "Rushing the press instead of pausing with arms straight.",
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "dumbbell_curl",
@@ -1021,7 +1054,8 @@
 "cue": "Don't swing; keep your elbows still.",
 "mistake": "Dropping the weight on the way down instead of lowering slowly.",
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_curl"
 },
 {
 "id": "triceps_pushdown",
@@ -1048,7 +1082,8 @@
 "cue": "Only your forearms move; keep your elbows pinned.",
 "mistake": "Leaning over the bar and pushing with your body weight.",
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": "over_down"
 },
 {
 "id": "face_pull",
@@ -1078,7 +1113,8 @@
 "cue": "Finish with your elbows high and shoulder blades squeezed.",
 "mistake": "Using too much weight and leaning back to pull it.",
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "standing_calf_raise",
@@ -1105,7 +1141,8 @@
 "cue": "Pause at the top and at the bottom of each rep.",
 "mistake": "Bouncing fast through short reps instead of using full range.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "russian_twist",
@@ -1134,7 +1171,8 @@
 "cue": "Keep your back long; turn from your ribs, not just your arms.",
 "mistake": "Rushing the twists and just swinging your arms side to side.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "dead_bug",
@@ -1161,7 +1199,8 @@
 "cue": "Keep your lower back pressed into the floor.",
 "mistake": "Moving too fast instead of reaching slowly with control.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "reverse_crunch",
@@ -1188,7 +1227,8 @@
 "cue": "Move slowly; don't use momentum.",
 "mistake": "Swinging your legs instead of curling your hips off the floor.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "mountain_climbers",
@@ -1218,7 +1258,8 @@
 "cue": "Keep your hips low and level.",
 "mistake": "Letting your shoulders drift back behind your hands.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "flutter_kicks",
@@ -1247,7 +1288,8 @@
 "cue": "Keep your lower back on the floor.",
 "mistake": "Holding your breath through the whole set.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "lying_leg_raise",
@@ -1276,7 +1318,8 @@
 "cue": "Easier: bend your knees. Keep your lower back down.",
 "mistake": "Dropping your legs fast on the way down.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "side_plank",
@@ -1305,7 +1348,8 @@
 "cue": "Easier: bend your knees and rest on them.",
 "mistake": "Letting your hips sink toward the floor.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "hollow_body_hold",
@@ -1332,7 +1376,8 @@
 "cue": "Easier: bend your knees or bring your arms to your sides.",
 "mistake": "Letting your lower back lift off the floor.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "bicycle_crunch",
@@ -1359,7 +1404,8 @@
 "cue": "Turn from your ribs; don't pull on your neck.",
 "mistake": "Rushing through the reps with tiny, jerky movements.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "v_up",
@@ -1386,7 +1432,8 @@
 "cue": "Easier: bend your knees as you come up.",
 "mistake": "Flopping back down instead of lowering with control.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "single_leg_balance",
@@ -1416,7 +1463,8 @@
 "cue": null,
 "mistake": "Looking down at your feet instead of a fixed spot ahead.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "wall_push_up",
@@ -1446,7 +1494,8 @@
 "cue": null,
 "mistake": "Letting your hips stick out or sag instead of keeping one line.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "kneeling_push_up",
@@ -1475,7 +1524,8 @@
 "cue": null,
 "mistake": "Bending at the hips instead of keeping a line from knees to head.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "sit_to_stand",
@@ -1505,7 +1555,8 @@
 "cue": null,
 "mistake": "Dropping back into the chair instead of sitting down slowly.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "supported_squat",
@@ -1534,7 +1585,8 @@
 "cue": null,
 "mistake": "Pulling yourself up with the chair instead of pushing through your legs.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "wall_sit",
@@ -1563,7 +1615,8 @@
 "cue": null,
 "mistake": "Holding your breath as your legs start to burn.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "low_step_up",
@@ -1593,7 +1646,8 @@
 "cue": null,
 "mistake": "Pushing off the bottom foot instead of the leg on the step.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "doorway_row",
@@ -1623,7 +1677,8 @@
 "cue": null,
 "mistake": "Letting your hips sag and pulling only with your arms.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "band_row",
@@ -1655,7 +1710,8 @@
 "cue": null,
 "mistake": "Letting the band snap your arms forward instead of returning slowly.",
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "supported_calf_raise",
@@ -1681,7 +1737,8 @@
 "cue": null,
 "mistake": "Bouncing quickly instead of rising high and lowering slowly.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "standing_hip_abduction",
@@ -1710,7 +1767,8 @@
 "cue": null,
 "mistake": "Leaning your body sideways to lift the leg higher.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "side_lying_clam",
@@ -1739,7 +1797,8 @@
 "cue": null,
 "mistake": "Rolling your hips backward as the knee opens.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "bird_dog",
@@ -1769,7 +1828,8 @@
 "cue": null,
 "mistake": "Lifting the leg too high so your lower back arches.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "tandem_stance",
@@ -1798,7 +1858,8 @@
 "cue": null,
 "mistake": "Holding your breath and stiffening up instead of staying relaxed.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "heel_to_toe_walk",
@@ -1826,7 +1887,8 @@
 "cue": null,
 "mistake": "Rushing the steps instead of placing each foot with care.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "single_leg_balance_reach",
@@ -1856,7 +1918,8 @@
 "cue": null,
 "mistake": "Reaching so far that you lose balance and grab the support.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "breathing_pelvic_floor",
@@ -1883,7 +1946,8 @@
 "cue": null,
 "mistake": "Squeezing your buttocks or thighs instead of the pelvic floor.",
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "pelvic_floor_squeezes",
@@ -1910,7 +1974,8 @@
 "cue": null,
 "mistake": "Holding your breath while you squeeze.",
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "pelvic_tilt",
@@ -1939,7 +2004,8 @@
 "cue": null,
 "mistake": "Lifting your hips off the floor instead of just tilting them.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "heel_slide",
@@ -1966,7 +2032,8 @@
 "cue": null,
 "mistake": "Letting your lower back arch as the leg slides out.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "cat_cow",
@@ -1995,7 +2062,8 @@
 "cue": null,
 "mistake": "Rushing through the moves instead of moving slowly with your breath.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "brisk_walk",
@@ -2019,7 +2087,8 @@
 "cue": null,
 "mistake": "Starting too fast and running out of breath early.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "marching_in_place",
@@ -2043,7 +2112,8 @@
 "cue": null,
 "mistake": "Slumping forward instead of standing tall as you march.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "stationary_bike",
@@ -2067,7 +2137,8 @@
 "cue": null,
 "mistake": "Setting the seat too low so your knees stay very bent.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "rowing_machine",
@@ -2091,7 +2162,8 @@
 "cue": null,
 "mistake": "Pulling with your arms before your legs have pushed.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "elliptical",
@@ -2114,7 +2186,8 @@
 "cue": null,
 "mistake": "Leaning heavily on the handles instead of standing upright.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "incline_treadmill_walk",
@@ -2138,7 +2211,8 @@
 "cue": null,
 "mistake": "Holding on to the rails and leaning back.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "easy_swim",
@@ -2163,7 +2237,8 @@
 "cue": null,
 "mistake": "Holding your breath instead of breathing out in the water.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "bodyweight_good_morning",
@@ -2193,7 +2268,8 @@
 "cue": null,
 "mistake": "Bending your knees more and more instead of pushing your hips back.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "arm_ergometer",
@@ -2218,7 +2294,8 @@
 "cue": null,
 "mistake": "Shrugging your shoulders up as you tire.",
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "seated_punches",
@@ -2243,7 +2320,8 @@
 "cue": null,
 "mistake": "Slouching back in the chair as you get tired.",
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "seated_band_chest_press",
@@ -2275,7 +2353,8 @@
 ],
 "mistake": "Letting the band pull your hands back too fast.",
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_down"
 },
 {
 "id": "arm_circles",
@@ -2302,7 +2381,8 @@
 "cue": null,
 "mistake": "Shrugging your shoulders up to your ears instead of keeping them low.",
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "shoulder_rolls",
@@ -2331,7 +2411,8 @@
 "cue": null,
 "mistake": "Rushing the circles so they get small and jerky.",
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "leg_swings",
@@ -2361,7 +2442,8 @@
 "cue": null,
 "mistake": "Rocking your upper body back and forth instead of letting the leg swing.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "hip_circles",
@@ -2391,7 +2473,8 @@
 "cue": null,
 "mistake": "Moving your shoulders around instead of your hips.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "walkout",
@@ -2421,7 +2504,8 @@
 "cue": null,
 "mistake": "Letting your hips sag when you reach the push-up position.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "open_book",
@@ -2451,7 +2535,8 @@
 "cue": null,
 "mistake": "Letting your knees come apart as your arm opens.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "lunge_and_reach",
@@ -2482,7 +2567,8 @@
 "cue": null,
 "mistake": "Letting your front knee fall inward as you reach down.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "ankle_rocks",
@@ -2509,7 +2595,8 @@
 "cue": null,
 "mistake": "Letting the front heel lift off the floor.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "rock_backs",
@@ -2538,7 +2625,8 @@
 "cue": null,
 "mistake": "Rounding your lower back at the end of the rock.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "seated_trunk_turns",
@@ -2567,7 +2655,8 @@
 "cue": null,
 "mistake": "Twisting from your hips instead of your upper back.",
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "kneeling_hip_flexor_stretch",
@@ -2596,7 +2685,8 @@
 "cue": null,
 "mistake": "Arching the lower back instead of tucking the hips under.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "standing_hip_flexor_stretch",
@@ -2625,7 +2715,8 @@
 "cue": null,
 "mistake": "Leaning the chest forward instead of staying tall.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "lying_figure_four_stretch",
@@ -2654,7 +2745,8 @@
 "cue": null,
 "mistake": "Lifting the head and shoulders off the floor to pull harder.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "seated_figure_four_stretch",
@@ -2683,7 +2775,8 @@
 "cue": null,
 "mistake": "Rounding the back to reach lower instead of leaning from the hips.",
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "lying_hamstring_stretch",
@@ -2712,7 +2805,8 @@
 "cue": null,
 "mistake": "Locking the knee straight and pulling into pain.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "seated_hamstring_stretch",
@@ -2741,7 +2835,8 @@
 "cue": null,
 "mistake": "Rounding the back to reach the toes instead of leaning from the hips.",
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "downward_dog",
@@ -2771,7 +2866,8 @@
 "cue": null,
 "mistake": "Forcing the legs straight and rounding the back instead of bending the knees.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "wall_calf_stretch",
@@ -2798,7 +2894,8 @@
 "cue": null,
 "mistake": "Letting the back heel lift off the floor.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "standing_quad_stretch",
@@ -2827,7 +2924,8 @@
 "cue": null,
 "mistake": "Letting the knee drift forward and the back arch.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "doorway_chest_stretch",
@@ -2856,7 +2954,8 @@
 "cue": null,
 "mistake": "Pushing so far that the shoulder pinches.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "seated_chest_opener",
@@ -2885,7 +2984,8 @@
 "cue": null,
 "mistake": "Shrugging the shoulders up towards the ears.",
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "childs_pose",
@@ -2915,7 +3015,8 @@
 "cue": null,
 "mistake": "Holding the breath instead of breathing slowly into the back.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "thread_the_needle",
@@ -2944,7 +3045,8 @@
 "cue": null,
 "mistake": "Sinking the hips to one side instead of keeping them over the knees.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "cobra",
@@ -2974,7 +3076,8 @@
 "cue": null,
 "mistake": "Pushing up so high that the lower back pinches.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "knee_hug",
@@ -3003,7 +3106,8 @@
 "cue": null,
 "mistake": "Pulling the knees in hard enough to lift the hips off the floor.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "lying_spinal_twist",
@@ -3033,7 +3137,8 @@
 "cue": null,
 "mistake": "Letting the opposite shoulder lift off the floor.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "standing_side_bend",
@@ -3062,7 +3167,8 @@
 "cue": null,
 "mistake": "Leaning forward instead of straight to the side.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "seated_side_bend",
@@ -3091,7 +3197,8 @@
 "cue": null,
 "mistake": "Lifting the opposite hip off the seat.",
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "butterfly_stretch",
@@ -3120,7 +3227,8 @@
 "cue": null,
 "mistake": "Pressing the knees down with the elbows.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "neck_side_stretch",
@@ -3149,7 +3257,8 @@
 "cue": null,
 "mistake": "Pulling on the head with the hand instead of letting it tilt.",
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "deep_squat_hold",
@@ -3179,7 +3288,8 @@
 "cue": null,
 "mistake": "Letting the heels lift instead of going only as deep as they stay down.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "belly_breathing",
@@ -3206,7 +3316,8 @@
 "cue": null,
 "mistake": "Lifting the shoulders and chest instead of letting the belly rise.",
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "standing_forward_fold",
@@ -3236,7 +3347,8 @@
 "cue": null,
 "mistake": "Standing up fast, which can make you dizzy.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "step_jacks",
@@ -3261,7 +3373,8 @@
 "cue": null,
 "mistake": "Letting the arms drop halfway instead of reaching all the way up.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "shadow_boxing",
@@ -3286,7 +3399,8 @@
 "cue": null,
 "mistake": "Throwing punches with the arms only, shoulders still and fists dropping.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "skater_steps",
@@ -3311,7 +3425,8 @@
 "cue": null,
 "mistake": "Standing up tall between steps instead of staying low.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "step_back_burpee",
@@ -3336,7 +3451,8 @@
 "cue": null,
 "mistake": "Letting the hips sag in the plank.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "jumping_jacks",
@@ -3361,7 +3477,8 @@
 "cue": null,
 "mistake": "Landing flat-footed and stiff-legged.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "burpee",
@@ -3386,7 +3503,8 @@
 "cue": null,
 "mistake": "Landing in the plank with the hips sagging and the back arched.",
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "feet_elevated_pike_hold",
@@ -3702,7 +3820,8 @@
 "mistake": "Dropping back down fast instead of lowering with control.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "ab_crunch_machine",
@@ -3729,7 +3848,8 @@
 "mistake": "Using a weight so heavy you can only move it with jerks.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "ab_roller",
@@ -3760,7 +3880,8 @@
 "ab wheel"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_down"
 },
 {
 "id": "advanced_kettlebell_windmill",
@@ -3791,7 +3912,8 @@
 "mistake": "Bending the back knee and squatting instead of pushing your hip out.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "air_bike",
@@ -3818,7 +3940,8 @@
 "mistake": "Pulling on your neck with your hands as you twist.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "alternate_hammer_curl",
@@ -3847,7 +3970,8 @@
 "mistake": "Swinging your body to lift the weight.",
 "needs": [],
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "alternate_heel_touchers",
@@ -3874,7 +3998,8 @@
 "mistake": "Pulling your chin into your chest and straining your neck.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "alternate_incline_dumbbell_curl",
@@ -3905,7 +4030,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_curl"
 },
 {
 "id": "alternate_leg_diagonal_bound",
@@ -3938,7 +4064,8 @@
 "mistake": "Letting your knee cave inward as you land.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "alternating_cable_shoulder_press",
@@ -3967,7 +4094,8 @@
 "mistake": "Twisting your torso toward the arm that presses.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_forward"
 },
 {
 "id": "alternating_deltoid_raise",
@@ -3994,7 +4122,8 @@
 "mistake": "Shrugging your shoulders up as you lift.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_legs"
 },
 {
 "id": "alternating_floor_press",
@@ -4025,7 +4154,8 @@
 "mistake": "Letting your elbows flare straight out to the sides.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "alternating_hang_clean",
@@ -4059,7 +4189,8 @@
 "mistake": "Letting the kettlebell flip over and bang your forearm.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "alternating_kettlebell_press",
@@ -4088,7 +4219,8 @@
 "mistake": "Pressing the kettlebell out in front instead of straight overhead.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "alternating_kettlebell_row",
@@ -4118,7 +4250,8 @@
 "mistake": "Twisting your torso to heave the weight up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "alternating_renegade_row",
@@ -4151,7 +4284,8 @@
 "mistake": "Keeping your feet too close together, so you tip over.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "anti_gravity_press",
@@ -4182,7 +4316,8 @@
 "mistake": "Shrugging your shoulders up as you lift the bar.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_away"
 },
 {
 "id": "arnold_dumbbell_press",
@@ -4211,7 +4346,8 @@
 "mistake": "Rushing the twist and turning it into a sloppy press.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "turn_forward"
 },
 {
 "id": "around_the_worlds",
@@ -4240,7 +4376,8 @@
 "mistake": "Bending your elbows so the arc turns into a curl.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_up"
 },
 {
 "id": "atlas_stone_trainer",
@@ -4275,7 +4412,8 @@
 "strongman kit"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "atlas_stones",
@@ -4315,7 +4453,8 @@
 "strongman kit"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "axle_deadlift",
@@ -4349,7 +4488,8 @@
 "mistake": "Letting your back round because the thick bar slips from your grip.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "back_flyes_with_bands",
@@ -4381,7 +4521,8 @@
 "bands"
 ],
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_down"
 },
 {
 "id": "backward_drag",
@@ -4416,7 +4557,8 @@
 "sled"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "backward_medicine_ball_throw",
@@ -4445,7 +4587,8 @@
 "medicine ball"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "balance_board",
@@ -4477,7 +4620,8 @@
 "balance board"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "ball_leg_curl",
@@ -4509,7 +4653,8 @@
 "exercise ball"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "band_assisted_pull_up",
@@ -4543,7 +4688,8 @@
 "pull-up bar"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_away"
 },
 {
 "id": "band_good_morning",
@@ -4575,7 +4721,8 @@
 "bands"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "band_good_morning_pull_through",
@@ -4607,7 +4754,8 @@
 "bands"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "band_hip_adductions",
@@ -4636,7 +4784,8 @@
 "bands"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "band_pull_apart",
@@ -4668,7 +4817,8 @@
 "bands"
 ],
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_down"
 },
 {
 "id": "band_skull_crusher",
@@ -4697,7 +4847,8 @@
 "bands"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "barbell_ab_rollout",
@@ -4727,7 +4878,8 @@
 "mistake": "Rolling out with your hips high instead of moving as one piece.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_down"
 },
 {
 "id": "barbell_ab_rollout_on_knees",
@@ -4757,7 +4909,8 @@
 "mistake": "Rolling out farther than you can control, so your back arches.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_down"
 },
 {
 "id": "barbell_bench_press_medium_grip",
@@ -4789,7 +4942,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "barbell_curl",
@@ -4818,7 +4972,8 @@
 "mistake": "Letting your elbows drift forward as the bar rises.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "under_forward"
 },
 {
 "id": "barbell_curls_lying_against_an_incline",
@@ -4847,7 +5002,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "under_forward"
 },
 {
 "id": "barbell_deadlift",
@@ -4883,7 +5039,8 @@
 "mistake": "Starting with your hips too low, as if squatting the bar up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "barbell_full_squat",
@@ -4915,7 +5072,8 @@
 "mistake": "Letting your lower back tuck under at the very bottom.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "barbell_glute_bridge",
@@ -4945,7 +5103,8 @@
 "mistake": "Arching your lower back to push the hips higher.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "barbell_guillotine_bench_press",
@@ -4977,7 +5136,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "barbell_hack_squat",
@@ -5008,7 +5168,8 @@
 "mistake": "Rounding your back as you reach down for the bar.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_back"
 },
 {
 "id": "barbell_incline_bench_press_medium_grip",
@@ -5040,7 +5201,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "barbell_incline_shoulder_raise",
@@ -5071,7 +5233,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "barbell_lunge",
@@ -5102,7 +5265,8 @@
 "mistake": "Stepping too narrow and wobbling side to side under the bar.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "barbell_rear_delt_row",
@@ -5133,7 +5297,8 @@
 "mistake": "Pulling the bar too low, toward your stomach.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "barbell_rollout_from_bench",
@@ -5167,7 +5332,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_down"
 },
 {
 "id": "barbell_seated_calf_raise",
@@ -5194,7 +5360,8 @@
 "mistake": "Bouncing through short reps instead of using full range.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "barbell_shoulder_press",
@@ -5224,7 +5391,8 @@
 "mistake": "Pressing the bar forward instead of straight up over your head.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_away"
 },
 {
 "id": "barbell_shrug",
@@ -5251,7 +5419,8 @@
 "mistake": "Using so much weight that the shrug is barely a few centimetres.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "barbell_shrug_behind_the_back",
@@ -5281,7 +5450,8 @@
 "mistake": "Rushing the reps without pausing at the top.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_back"
 },
 {
 "id": "barbell_side_bend",
@@ -5310,7 +5480,8 @@
 "mistake": "Using too heavy a load and swinging through the bend.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "barbell_side_split_squat",
@@ -5341,7 +5512,8 @@
 "mistake": "Letting the bent knee cave in past your toes.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "barbell_squat",
@@ -5373,7 +5545,8 @@
 "mistake": "Letting your knees cave in as you stand up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "barbell_squat_to_a_bench",
@@ -5405,7 +5578,8 @@
 "mistake": "Sitting down fully and relaxing on the bench.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "barbell_step_ups",
@@ -5437,7 +5611,8 @@
 "mistake": "Pushing off the floor with the back foot.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "barbell_walking_lunge",
@@ -5468,7 +5643,8 @@
 "mistake": "Letting your back knee slam into the floor.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "battling_ropes",
@@ -5500,7 +5676,8 @@
 "rope"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "bear_crawl_sled_drags",
@@ -5533,7 +5710,8 @@
 "sled"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "bench_dips",
@@ -5563,7 +5741,8 @@
 "mistake": "Dipping so low that your shoulders roll forward and ache.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "bench_jump",
@@ -5596,7 +5775,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "bench_press_powerlifting",
@@ -5630,7 +5810,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "bench_press_with_bands",
@@ -5662,7 +5843,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "bench_press_with_chains",
@@ -5695,7 +5877,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "bench_sprint",
@@ -5728,7 +5911,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "bent_arm_barbell_pullover",
@@ -5760,7 +5944,8 @@
 "mistake": "Lowering the bar too far behind your head and arching your back.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "bent_arm_dumbbell_pullover",
@@ -5791,7 +5976,8 @@
 "mistake": "Taking the dumbbell too far behind your head and straining your shoulders.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "bent_knee_hip_raise",
@@ -5818,7 +6004,8 @@
 "mistake": "Letting your legs drop back down with no control.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "bent_over_barbell_row",
@@ -5849,7 +6036,8 @@
 "mistake": "Using a heavy weight and heaving it up with your whole body.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "bent_over_dumbbell_rear_delt_raise_with_head_on_bench",
@@ -5878,7 +6066,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "bent_over_low_pulley_side_lateral",
@@ -5909,7 +6098,8 @@
 "mistake": "Raising your torso as you lift instead of staying bent over.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palm_side"
 },
 {
 "id": "bent_over_one_arm_long_bar_row",
@@ -5941,7 +6131,8 @@
 "mistake": "Twisting your torso open to heave the bar up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "bent_over_two_arm_long_bar_row",
@@ -5971,7 +6162,8 @@
 "mistake": "Standing up taller with each rep as you get tired.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "bent_over_two_dumbbell_row",
@@ -6002,7 +6194,8 @@
 "mistake": "Pulling the dumbbells up to your chest instead of your hips.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_in"
 },
 {
 "id": "bent_over_two_dumbbell_row_with_palms_in",
@@ -6032,7 +6225,8 @@
 "mistake": "Rounding your back as the set goes on.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "bent_press",
@@ -6066,7 +6260,8 @@
 "mistake": "Pushing the kettlebell up with your arm instead of bending under it.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "board_press",
@@ -6098,7 +6293,8 @@
 "mistake": "Bouncing the bar off the board instead of pausing on it.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "body_up",
@@ -6128,7 +6324,8 @@
 "mistake": "Rocking your hips side to side as you push up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "body_tricep_press",
@@ -6155,7 +6352,8 @@
 "mistake": "Letting your hips sag instead of keeping your body straight.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "bodyweight_flyes",
@@ -6186,7 +6384,8 @@
 "mistake": "Spreading your arms too wide and straining your shoulders.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "bodyweight_mid_row",
@@ -6218,7 +6417,8 @@
 "low bar"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_away"
 },
 {
 "id": "bodyweight_squat",
@@ -6248,7 +6448,8 @@
 "mistake": "Letting your knees cave in as you stand up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "bodyweight_walking_lunge",
@@ -6279,7 +6480,8 @@
 "mistake": "Taking steps so short that your front heel lifts.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "bosu_ball_cable_crunch_with_side_bends",
@@ -6306,7 +6508,8 @@
 "mistake": "Pulling the cable with your arms instead of bending from your waist.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "bottoms_up_clean_from_the_hang_position",
@@ -6336,7 +6539,8 @@
 "mistake": "Letting your wrist bend back so the kettlebell tips over.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "bottoms_up",
@@ -6363,7 +6567,8 @@
 "mistake": "Swinging your legs back over your head to lift your hips.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "box_jump_multiple_response",
@@ -6398,7 +6603,8 @@
 "box"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "box_skip",
@@ -6433,7 +6639,8 @@
 "box"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "box_squat",
@@ -6468,7 +6675,8 @@
 "box"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "box_squat_with_bands",
@@ -6504,7 +6712,8 @@
 "box"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "box_squat_with_chains",
@@ -6540,7 +6749,8 @@
 "box"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "bradford_rocky_presses",
@@ -6569,7 +6779,8 @@
 "mistake": "Shrugging up and rushing so the bar wobbles around your head.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_away"
 },
 {
 "id": "butt_ups",
@@ -6596,7 +6807,8 @@
 "mistake": "Letting your hips sag past straight when you lower down.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "butt_lift_bridge",
@@ -6625,7 +6837,8 @@
 "mistake": "Arching your lower back to push the hips higher.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "butterfly",
@@ -6652,7 +6865,8 @@
 "mistake": "Letting the handles go too far back and straining your shoulders.",
 "needs": [],
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "cable_chest_press",
@@ -6682,7 +6896,8 @@
 "mistake": "Letting your hands drift apart instead of pressing in a straight line.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_down"
 },
 {
 "id": "cable_crossover",
@@ -6711,7 +6926,8 @@
 "mistake": "Using too much weight and leaning in to push it.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "cable_deadlifts",
@@ -6743,7 +6959,8 @@
 "mistake": "Bending your knees too much and squatting the weight up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "cable_hammer_curls_rope_attachment",
@@ -6770,7 +6987,8 @@
 "mistake": "Letting the rope pull your arms down fast instead of lowering slowly.",
 "needs": [],
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "cable_hip_adduction",
@@ -6797,7 +7015,8 @@
 "mistake": "Swinging the leg across with momentum instead of a slow squeeze.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "cable_incline_pushdown",
@@ -6824,7 +7043,8 @@
 "mistake": "Shrugging your shoulders up as you pull down.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_down"
 },
 {
 "id": "cable_incline_triceps_extension",
@@ -6853,7 +7073,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "cable_internal_rotation",
@@ -6880,7 +7101,8 @@
 "mistake": "Turning your whole body instead of just rotating the arm.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "cable_iron_cross",
@@ -6907,7 +7129,8 @@
 "mistake": "Using too much weight and shrugging your shoulders up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "cable_judo_flip",
@@ -6934,7 +7157,8 @@
 "mistake": "Yanking the rope fast instead of controlling it back up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "cable_lying_triceps_extension",
@@ -6961,7 +7185,8 @@
 "mistake": "Letting your elbows flare out to the sides.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "cable_one_arm_tricep_extension",
@@ -6988,7 +7213,8 @@
 "mistake": "Leaning your body into the cable to push it.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "cable_preacher_curl",
@@ -7019,7 +7245,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "under_up"
 },
 {
 "id": "cable_rear_delt_fly",
@@ -7046,7 +7273,8 @@
 "mistake": "Using too much weight and leaning back to pull it.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "cable_reverse_crunch",
@@ -7073,7 +7301,8 @@
 "mistake": "Swinging your legs instead of curling your hips up off the floor.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "cable_rope_overhead_triceps_extension",
@@ -7100,7 +7329,8 @@
 "mistake": "Arching your lower back as you push the rope forward.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "cable_rope_rear_delt_rows",
@@ -7130,7 +7360,8 @@
 "mistake": "Pulling the rope too low, toward your chest instead of your face.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "cable_russian_twists",
@@ -7157,7 +7388,8 @@
 "mistake": "Turning only your arms while your torso stays still.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "cable_seated_crunch",
@@ -7184,7 +7416,8 @@
 "mistake": "Rushing through the reps without pausing when curled.",
 "needs": [],
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "cable_seated_lateral_raise",
@@ -7214,7 +7447,8 @@
 "mistake": "Shrugging your shoulder up as you lift.",
 "needs": [],
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": "palm_side"
 },
 {
 "id": "cable_shoulder_press",
@@ -7243,7 +7477,8 @@
 "mistake": "Letting your elbows drop behind your body at the bottom.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_forward"
 },
 {
 "id": "cable_shrugs",
@@ -7270,7 +7505,8 @@
 "mistake": "Rolling your shoulders in circles instead of lifting straight up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "cable_wrist_curl",
@@ -7289,7 +7525,7 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [
-"Sit with your forearms on your thighs holding a low cable bar, palms up.",
+"Sit with your forearms on your thighs and your hands past your knees, holding a low cable bar, palms up.",
 "Curl your wrists up.",
 "Lower them slowly."
 ],
@@ -7297,7 +7533,8 @@
 "mistake": "Cutting the range short instead of letting your wrist fully open.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "under_up"
 },
 {
 "id": "calf_machine_shoulder_shrug",
@@ -7324,7 +7561,8 @@
 "mistake": "Rushing the reps without pausing at the top.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "calf_press",
@@ -7351,7 +7589,8 @@
 "mistake": "Bouncing through short reps instead of using full range.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "calf_press_on_the_leg_press_machine",
@@ -7378,7 +7617,8 @@
 "mistake": "Bouncing out of the bottom instead of pausing in the stretch.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "calf_raise_on_a_dumbbell",
@@ -7405,7 +7645,8 @@
 "mistake": "Cutting the range short instead of dropping the heel fully below the toes.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "calf_raises_with_bands",
@@ -7434,7 +7675,8 @@
 "bands"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "car_deadlift",
@@ -7469,7 +7711,8 @@
 "strongman kit"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "car_drivers",
@@ -7498,7 +7741,8 @@
 "mistake": "Letting the arms drop below shoulder height as the shoulders tire.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "carioca_quick_step",
@@ -7532,7 +7776,8 @@
 "mistake": "Looking down at your feet and losing rhythm.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "catch_and_overhead_throw",
@@ -7565,7 +7810,8 @@
 "medicine ball"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "chain_handle_extension",
@@ -7594,7 +7840,8 @@
 "strongman kit"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "chain_press",
@@ -7626,7 +7873,8 @@
 "strongman kit"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "chair_squat",
@@ -7657,7 +7905,8 @@
 "mistake": "Letting the heels lift off the platform at the bottom.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "chest_push_from_3_point_stance",
@@ -7690,7 +7939,8 @@
 "medicine ball"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "chest_push_multiple_response",
@@ -7723,7 +7973,8 @@
 "medicine ball"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "chest_push_single_response",
@@ -7756,7 +8007,8 @@
 "medicine ball"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "chest_push_with_run_release",
@@ -7789,7 +8041,8 @@
 "medicine ball"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "chin_up",
@@ -7822,7 +8075,8 @@
 "pull-up bar"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "under_you"
 },
 {
 "id": "circus_bell",
@@ -7858,7 +8112,8 @@
 "strongman kit"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "clean",
@@ -7893,7 +8148,8 @@
 "mistake": "Pulling early with the arms before the hips have fully opened.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "clean_deadlift",
@@ -7927,7 +8183,8 @@
 "mistake": "Letting the hips rise faster than the shoulders off the floor.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "clean_pull",
@@ -7960,7 +8217,8 @@
 "mistake": "Bending the arms and pulling early instead of driving with the legs.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "clean_shrug",
@@ -7990,7 +8248,8 @@
 "mistake": "Rolling the shoulders instead of shrugging straight up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "clean_and_jerk",
@@ -8025,7 +8284,8 @@
 "mistake": "Catching the clean with elbows low, so the bar rolls forward.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "clean_and_press",
@@ -8063,7 +8323,8 @@
 "mistake": "Leaning back hard during the press, squeezing the lower back.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "clean_from_blocks",
@@ -8096,7 +8357,8 @@
 "mistake": "Rushing the pull from the blocks without setting your back first.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "clock_push_up",
@@ -8126,7 +8388,8 @@
 "mistake": "Shortening the push-ups as you focus on moving the hands around.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "close_grip_barbell_bench_press",
@@ -8158,7 +8421,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "close_grip_dumbbell_press",
@@ -8188,7 +8452,8 @@
 "mistake": "Letting the dumbbells drift toward the face instead of the lower chest.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "close_grip_ez_bar_curl_with_band",
@@ -8217,7 +8482,8 @@
 "mistake": "Letting the band snap the bar down instead of lowering slowly.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "under_forward"
 },
 {
 "id": "close_grip_ez_bar_press",
@@ -8247,7 +8513,8 @@
 "mistake": "Bouncing the bar off the chest to get it moving.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "close_grip_ez_bar_curl",
@@ -8276,7 +8543,8 @@
 "mistake": "Stopping short of full extension at the bottom of each rep.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "under_forward"
 },
 {
 "id": "close_grip_front_lat_pulldown",
@@ -8303,11 +8571,12 @@
 "Pull it down to your upper chest.",
 "Let it back up slowly."
 ],
-"cue": "Lead with your elbows.",
+"cue": "Pull your elbows down towards your ribs.",
 "mistake": "Leaning far back and turning the pulldown into a row.",
 "needs": [],
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": "over_away"
 },
 {
 "id": "close_grip_push_up_off_of_a_dumbbell",
@@ -8338,7 +8607,8 @@
 "mistake": "Letting the hips sag as the arms tire.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "close_grip_standing_barbell_curl",
@@ -8367,7 +8637,8 @@
 "mistake": "Leaning back to swing the bar up with the hips.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "under_forward"
 },
 {
 "id": "cocoons",
@@ -8394,7 +8665,8 @@
 "mistake": "Rocking up with momentum instead of using the stomach muscles.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "conan_s_wheel",
@@ -8431,7 +8703,8 @@
 "strongman kit"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "concentration_curls",
@@ -8460,7 +8733,8 @@
 "mistake": "Lowering the dumbbell too fast instead of controlling the way down.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": "palm_up"
 },
 {
 "id": "cross_body_crunch",
@@ -8487,7 +8761,8 @@
 "mistake": "Pulling on the head with the hands to bring the elbow across.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "cross_body_hammer_curl",
@@ -8516,7 +8791,8 @@
 "mistake": "Swinging the torso to help the dumbbell across the body.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "cross_over_with_bands",
@@ -8548,7 +8824,8 @@
 "bands"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "crucifix",
@@ -8577,7 +8854,8 @@
 "mistake": "Leaning back and shrugging to hold the plates up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "crunch_hands_overhead",
@@ -8604,7 +8882,8 @@
 "mistake": "Swinging the arms forward to throw the body up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "crunch_legs_on_exercise_ball",
@@ -8633,7 +8912,8 @@
 "exercise ball"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "crunches",
@@ -8660,7 +8940,8 @@
 "mistake": "Pulling on the head with the hands to come up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "cuban_press",
@@ -8689,7 +8970,8 @@
 "mistake": "Letting the elbows drop below shoulder height while rotating.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "deadlift_with_bands",
@@ -8723,7 +9005,8 @@
 "mistake": "Letting the bar pull you forward on the way down.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "deadlift_with_chains",
@@ -8757,7 +9040,8 @@
 "mistake": "Letting the hips shoot up first so the back does the lifting.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "decline_barbell_bench_press",
@@ -8789,7 +9073,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "decline_close_grip_bench_to_skull_crusher",
@@ -8821,7 +9106,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "decline_crunch",
@@ -8850,7 +9136,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "decline_dumbbell_bench_press",
@@ -8882,7 +9169,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_feet"
 },
 {
 "id": "decline_dumbbell_flyes",
@@ -8911,7 +9199,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "decline_dumbbell_triceps_extension",
@@ -8940,7 +9229,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "decline_ez_bar_triceps_extension",
@@ -8969,7 +9259,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "decline_oblique_crunch",
@@ -8998,7 +9289,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "decline_push_up",
@@ -9028,7 +9320,8 @@
 "mistake": "Letting the hips sag toward the floor.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "decline_reverse_crunch",
@@ -9057,7 +9350,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "decline_smith_press",
@@ -9089,7 +9383,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "deficit_deadlift",
@@ -9123,7 +9418,8 @@
 "mistake": "Starting with hips too high so the back takes over.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "depth_jump_leap",
@@ -9158,7 +9454,8 @@
 "box"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "dip_machine",
@@ -9188,7 +9485,8 @@
 "mistake": "Leaning forward and letting the shoulders roll in at the bottom.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "dips_chest_version",
@@ -9220,7 +9518,8 @@
 "dip bars"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "dips_triceps_version",
@@ -9252,7 +9551,8 @@
 "dip bars"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "donkey_calf_raises",
@@ -9281,7 +9581,8 @@
 "training partner"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "double_kettlebell_alternating_hang_clean",
@@ -9316,7 +9617,8 @@
 "mistake": "Letting the kettlebell flip over and bang the forearm.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "double_kettlebell_jerk",
@@ -9347,7 +9649,8 @@
 "mistake": "Pressing out with the arms instead of dropping under the kettlebells.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "double_kettlebell_push_press",
@@ -9378,7 +9681,8 @@
 "mistake": "Dipping too deep and leaning forward before the drive.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "double_kettlebell_snatch",
@@ -9409,7 +9713,8 @@
 "mistake": "Muscling the bells up with the arms instead of driving the hips.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "double_kettlebell_windmill",
@@ -9441,7 +9746,8 @@
 "mistake": "Bending the front knee to reach down instead of hinging at the hips.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "double_leg_butt_kick",
@@ -9474,7 +9780,8 @@
 "mistake": "Landing flat-footed and stiff between jumps.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "downward_facing_balance",
@@ -9504,7 +9811,8 @@
 "mistake": "Letting the lower back sag as you walk the hands out.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "drag_curl",
@@ -9533,7 +9841,8 @@
 "mistake": "Letting the elbows drift forward instead of pulling them back.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "under_forward"
 },
 {
 "id": "drop_push",
@@ -9565,7 +9874,8 @@
 "box"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "dumbbell_alternate_bicep_curl",
@@ -9594,7 +9904,8 @@
 "mistake": "Twisting the torso to swing each dumbbell up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_curl"
 },
 {
 "id": "dumbbell_bench_press_with_neutral_grip",
@@ -9626,7 +9937,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "dumbbell_bicep_curl",
@@ -9655,7 +9967,8 @@
 "mistake": "Letting the elbows drift forward as the dumbbells come up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_curl"
 },
 {
 "id": "dumbbell_clean",
@@ -9690,7 +10003,8 @@
 "mistake": "Curling the dumbbells up with the arms instead of catching them.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_legs"
 },
 {
 "id": "dumbbell_floor_press",
@@ -9720,7 +10034,8 @@
 "mistake": "Letting the elbows slam into the floor at the bottom.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_feet"
 },
 {
 "id": "dumbbell_flyes",
@@ -9747,7 +10062,8 @@
 "mistake": "Lowering the dumbbells too deep and straining the shoulders.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "dumbbell_incline_row",
@@ -9781,7 +10097,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_in"
 },
 {
 "id": "dumbbell_incline_shoulder_raise",
@@ -9812,7 +10129,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_feet"
 },
 {
 "id": "dumbbell_lunges",
@@ -9843,7 +10161,8 @@
 "mistake": "Taking a step so short that the front heel lifts.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "dumbbell_lying_one_arm_rear_lateral_raise",
@@ -9872,7 +10191,8 @@
 "mistake": "Using a weight so heavy that you swing the arm up.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": "palm_side"
 },
 {
 "id": "dumbbell_lying_pronation",
@@ -9899,7 +10219,8 @@
 "mistake": "Using a dumbbell too heavy to control the full turn.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": "turn_over"
 },
 {
 "id": "dumbbell_lying_rear_lateral_raise",
@@ -9926,7 +10247,8 @@
 "mistake": "Squeezing the shoulder blades together and turning it into a row.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "dumbbell_lying_supination",
@@ -9953,7 +10275,8 @@
 "mistake": "Letting the elbow lift off its support to help the turn.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": "turn_up"
 },
 {
 "id": "dumbbell_one_arm_shoulder_press",
@@ -9982,7 +10305,8 @@
 "mistake": "Arching the lower back to push the dumbbell up.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": "palm_forward"
 },
 {
 "id": "dumbbell_one_arm_triceps_extension",
@@ -10009,7 +10333,8 @@
 "mistake": "Letting the elbow flare out to the side.",
 "needs": [],
 "seated": true,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "dumbbell_one_arm_upright_row",
@@ -10039,7 +10364,8 @@
 "mistake": "Leading with the wrist instead of the elbow.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": "palm_legs"
 },
 {
 "id": "dumbbell_prone_incline_curl",
@@ -10068,7 +10394,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_curl"
 },
 {
 "id": "dumbbell_raise",
@@ -10097,7 +10424,8 @@
 "mistake": "Shrugging the shoulders up as the dumbbells rise.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_legs"
 },
 {
 "id": "dumbbell_rear_lunge",
@@ -10128,7 +10456,8 @@
 "mistake": "Letting the front knee cave inward as you push back up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "dumbbell_scaption",
@@ -10157,7 +10486,8 @@
 "mistake": "Lifting the arms above shoulder height with a heavy weight.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "dumbbell_seated_box_jump",
@@ -10190,7 +10520,8 @@
 "box"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "dumbbell_seated_one_leg_calf_raise",
@@ -10217,7 +10548,8 @@
 "mistake": "Bouncing quickly through short reps.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "dumbbell_shrug",
@@ -10244,7 +10576,8 @@
 "mistake": "Bending the elbows to help pull the dumbbells up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_in"
 },
 {
 "id": "dumbbell_side_bend",
@@ -10271,7 +10604,8 @@
 "mistake": "Holding a dumbbell in each hand, which cancels out the work.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "dumbbell_squat",
@@ -10303,7 +10637,8 @@
 "mistake": "Letting the knees cave in as you stand up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "dumbbell_squat_to_a_bench",
@@ -10335,7 +10670,8 @@
 "mistake": "Dropping fast onto the bench instead of lowering with control.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "dumbbell_step_ups",
@@ -10366,7 +10702,8 @@
 "mistake": "Pushing off the back foot instead of letting the top leg do the work.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "dumbbell_tricep_extension_pronated_grip",
@@ -10393,7 +10730,8 @@
 "mistake": "Lowering the dumbbells too fast toward the face.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_feet"
 },
 {
 "id": "ez_bar_curl",
@@ -10420,7 +10758,8 @@
 "mistake": "Swinging the bar up with the hips on the last reps.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "under_forward"
 },
 {
 "id": "ez_bar_skullcrusher",
@@ -10449,7 +10788,8 @@
 "mistake": "Letting the elbows flare out wide as the bar comes down.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "elbow_to_knee",
@@ -10476,7 +10816,8 @@
 "mistake": "Pulling on the head with the hands to reach the knee.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "elevated_back_lunge",
@@ -10506,7 +10847,8 @@
 "mistake": "Stepping back too short so the front heel lifts.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "elevated_cable_rows",
@@ -10536,7 +10878,8 @@
 "mistake": "Rocking the torso back and forth to move the weight.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "exercise_ball_crunch",
@@ -10565,7 +10908,8 @@
 "exercise ball"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "exercise_ball_pull_in",
@@ -10594,7 +10938,8 @@
 "exercise ball"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "extended_range_one_arm_kettlebell_floor_press",
@@ -10624,7 +10969,8 @@
 "mistake": "Dropping the elbow fast and losing control at the bottom.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "external_rotation",
@@ -10651,7 +10997,8 @@
 "mistake": "Using a dumbbell too heavy and twisting the body to move it.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "external_rotation_with_band",
@@ -10680,7 +11027,8 @@
 "bands"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "external_rotation_with_cable",
@@ -10707,7 +11055,8 @@
 "mistake": "Turning the torso away to pull the handle out.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "farmer_s_walk",
@@ -10741,7 +11090,8 @@
 "mistake": "Rushing, so the weights swing.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "fast_skipping",
@@ -10774,7 +11124,8 @@
 "mistake": "Leaning back and letting the knees stay low.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "finger_curls",
@@ -10801,7 +11152,8 @@
 "mistake": "Lifting the forearms off the thighs to help the bar up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "under_up"
 },
 {
 "id": "flat_bench_cable_flyes",
@@ -10830,7 +11182,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "flat_bench_leg_pull_in",
@@ -10859,7 +11212,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "flat_bench_lying_leg_raise",
@@ -10888,7 +11242,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "flexor_incline_dumbbell_curls",
@@ -10917,7 +11272,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": "palm_up"
 },
 {
 "id": "floor_glute_ham_raise",
@@ -10947,7 +11303,8 @@
 "mistake": "Bending at the hips to make the lowering easier.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "floor_press",
@@ -10977,7 +11334,8 @@
 "mistake": "Letting the elbows flare out wide as the bar comes down.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "floor_press_with_chains",
@@ -11007,7 +11365,8 @@
 "mistake": "Bouncing the elbows off the floor instead of pausing.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "forward_drag_with_press",
@@ -11043,7 +11402,8 @@
 "sled"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "frankenstein_squat",
@@ -11075,7 +11435,8 @@
 "mistake": "Letting the arms drop, so the bar rolls forward off the shoulders.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "freehand_jump_squat",
@@ -11106,7 +11467,8 @@
 "mistake": "Letting the knees cave in on the landing.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "frog_sit_ups",
@@ -11133,7 +11495,8 @@
 "mistake": "Swinging the arms forward to throw the body up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "front_barbell_squat",
@@ -11164,7 +11527,8 @@
 "mistake": "Letting the upper back round forward as you come up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "front_barbell_squat_to_a_bench",
@@ -11195,7 +11559,8 @@
 "mistake": "Sitting fully onto the bench and losing tension before standing.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "front_box_jump",
@@ -11230,7 +11595,8 @@
 "box"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "front_cable_raise",
@@ -11257,7 +11623,8 @@
 "mistake": "Lifting the handle above shoulder height and shrugging.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_down"
 },
 {
 "id": "front_cone_hops_or_hurdle_hops",
@@ -11292,7 +11659,8 @@
 "cones or hurdles"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "front_dumbbell_raise",
@@ -11319,7 +11687,8 @@
 "mistake": "Leaning back to swing the dumbbells up.",
 "needs": [],
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_legs"
 },
 {
 "id": "front_incline_dumbbell_raise",
@@ -11348,7 +11717,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_legs"
 },
 {
 "id": "front_plate_raise",
@@ -11377,7 +11747,8 @@
 "weight plate"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "front_raise_and_pullover",
@@ -11408,7 +11779,8 @@
 "mistake": "Arching the lower back as the bar goes behind the head.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "front_squat_clean_grip",
@@ -11439,7 +11811,8 @@
 "mistake": "Letting the weight shift onto the toes as you go down.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "front_squats_with_two_kettlebells",
@@ -11469,7 +11842,8 @@
 "mistake": "Letting the kettlebells drift away from the chest.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "front_two_dumbbell_raise",
@@ -11496,7 +11870,8 @@
 "mistake": "Shrugging the shoulders as the dumbbells pass chest height.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_legs"
 },
 {
 "id": "full_range_of_motion_lat_pulldown",
@@ -11527,7 +11902,8 @@
 "mistake": "Leaning far back to pull the bar down with body weight.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_away"
 },
 {
 "id": "gironda_sternum_chins",
@@ -11559,7 +11935,8 @@
 "pull-up bar"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "under_you"
 },
 {
 "id": "glute_ham_raise",
@@ -11589,7 +11966,8 @@
 "mistake": "Bending at the hips on the way down to make it easier.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "glute_kickback",
@@ -11618,7 +11996,8 @@
 "mistake": "Arching the lower back to lift the leg higher.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "good_morning",
@@ -11649,7 +12028,8 @@
 "mistake": "Bending the knees too much and turning it into a squat.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "good_morning_off_pins",
@@ -11680,7 +12060,8 @@
 "mistake": "Setting the pins so low that the back rounds at the start.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "gorilla_chin_crunch",
@@ -11712,7 +12093,8 @@
 "pull-up bar"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "under_you"
 },
 {
 "id": "hack_squat",
@@ -11743,7 +12125,8 @@
 "mistake": "Placing the feet too low so the heels lift.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "hammer_curls",
@@ -11770,7 +12153,8 @@
 "mistake": "Swinging the dumbbells up with the hips.",
 "needs": [],
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "hammer_grip_incline_db_bench_press",
@@ -11802,7 +12186,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "handstand_push_ups",
@@ -11831,7 +12216,8 @@
 "mistake": "Letting the elbows flare wide and the lower back arch.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "hang_clean",
@@ -11866,7 +12252,8 @@
 "mistake": "Bending the arms early instead of jumping with the hips.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "hang_clean_below_the_knees",
@@ -11901,7 +12288,8 @@
 "mistake": "Pulling early with the arms before the hips open.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "hang_snatch",
@@ -11937,7 +12325,8 @@
 "mistake": "Letting the bar swing away from the body at the top.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "hang_snatch_below_knees",
@@ -11973,7 +12362,8 @@
 "mistake": "Rushing the pull before the bar passes the knees.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "hanging_bar_good_morning",
@@ -12004,7 +12394,8 @@
 "mistake": "Bending the knees too much and squatting the bar up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "hanging_pike",
@@ -12033,7 +12424,8 @@
 "pull-up bar"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_away"
 },
 {
 "id": "heaving_snatch_balance",
@@ -12067,7 +12459,8 @@
 "mistake": "Pressing the bar up slowly instead of dropping fast under it.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_away"
 },
 {
 "id": "heavy_bag_thrust",
@@ -12100,7 +12493,8 @@
 "strongman kit"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "high_cable_curls",
@@ -12127,7 +12521,8 @@
 "mistake": "Letting the elbows drop as the arms tire.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_up"
 },
 {
 "id": "hip_extension_with_bands",
@@ -12158,7 +12553,8 @@
 "bands"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "hip_flexion_with_band",
@@ -12187,7 +12583,8 @@
 "bands"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "hip_lift_with_band",
@@ -12219,7 +12616,8 @@
 "bands"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "hurdle_hops",
@@ -12254,7 +12652,8 @@
 "cones or hurdles"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "hyperextensions_back_extensions",
@@ -12286,7 +12685,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "hyperextensions_with_no_hyperextension_bench",
@@ -12318,7 +12718,8 @@
 "training partner"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "incline_barbell_triceps_extension",
@@ -12349,7 +12750,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "incline_bench_pull",
@@ -12381,7 +12783,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "incline_cable_chest_press",
@@ -12413,7 +12816,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_feet"
 },
 {
 "id": "incline_cable_flye",
@@ -12444,7 +12848,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "incline_dumbbell_bench_with_palms_facing_in",
@@ -12476,7 +12881,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "incline_dumbbell_curl",
@@ -12505,7 +12911,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_curl"
 },
 {
 "id": "incline_dumbbell_flyes",
@@ -12536,7 +12943,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "incline_dumbbell_flyes_with_a_twist",
@@ -12567,7 +12975,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "turn_together"
 },
 {
 "id": "incline_dumbbell_press",
@@ -12599,7 +13008,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_feet"
 },
 {
 "id": "incline_hammer_curls",
@@ -12628,7 +13038,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "incline_inner_biceps_curl",
@@ -12657,7 +13068,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_curl"
 },
 {
 "id": "incline_push_up",
@@ -12687,7 +13099,8 @@
 "mistake": "Letting the hips sag toward the bench.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "incline_push_up_close_grip",
@@ -12717,7 +13130,8 @@
 "mistake": "Letting the hips sag as the arms tire.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "incline_push_up_depth_jump",
@@ -12749,7 +13163,8 @@
 "box"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "incline_push_up_medium",
@@ -12780,7 +13195,8 @@
 "mistake": "Lowering only halfway instead of bringing the chest to the bench.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "incline_push_up_reverse_grip",
@@ -12811,7 +13227,8 @@
 "mistake": "Letting the hips sag as you push up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "incline_push_up_wide",
@@ -12842,7 +13259,8 @@
 "mistake": "Placing the hands too wide and straining the shoulders.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "internal_rotation_with_band",
@@ -12871,7 +13289,8 @@
 "bands"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "inverted_row_with_straps",
@@ -12903,7 +13322,8 @@
 "rings or straps"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "iron_cross",
@@ -12937,7 +13357,8 @@
 "mistake": "Shrugging the shoulders up as the arms reach shoulder height.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "isometric_chest_squeezes",
@@ -12967,7 +13388,8 @@
 "mistake": "Holding the breath while squeezing.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "isometric_neck_exercise_front_and_back",
@@ -12994,7 +13416,8 @@
 "mistake": "Moving the head instead of holding it still against the hand.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "isometric_neck_exercise_sides",
@@ -13021,7 +13444,8 @@
 "mistake": "Tilting the head instead of holding it still against the hand.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "isometric_wipers",
@@ -13052,7 +13476,8 @@
 "mistake": "Letting the hips sag as you shift side to side.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "jm_press",
@@ -13082,7 +13507,8 @@
 "mistake": "Letting the elbows flare out as the bar comes down.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "jackknife_sit_up",
@@ -13109,7 +13535,8 @@
 "mistake": "Swinging the arms and legs up with momentum.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "janda_sit_up",
@@ -13136,7 +13563,8 @@
 "mistake": "Coming up too fast and jerking from the neck.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "jefferson_squats",
@@ -13169,7 +13597,8 @@
 "mistake": "Twisting the torso as you stand up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "jerk_balance",
@@ -13201,7 +13630,8 @@
 "mistake": "Stepping through too short so the back knee stays straight.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "jerk_dip_squat",
@@ -13231,7 +13661,8 @@
 "mistake": "Dipping too deep and letting the knees drift forward over the toes.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "keg_load",
@@ -13271,7 +13702,8 @@
 "strongman kit"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "kettlebell_arnold_press",
@@ -13300,7 +13732,8 @@
 "mistake": "Arching the lower back to push the kettlebell up.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": "turn_forward_one"
 },
 {
 "id": "kettlebell_dead_clean",
@@ -13333,7 +13766,8 @@
 "mistake": "Curling the kettlebell up with the arm instead of pulling it close.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "kettlebell_figure_8",
@@ -13363,7 +13797,8 @@
 "mistake": "Squatting down instead of bending from the hips.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "kettlebell_halo",
@@ -13395,7 +13830,8 @@
 "mistake": "Arching the lower back as the kettlebell passes behind the head.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "kettlebell_halo_with_overhead_extension",
@@ -13427,7 +13863,8 @@
 "mistake": "Flaring the elbows wide during the overhead extension.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "kettlebell_hang_clean",
@@ -13460,7 +13897,8 @@
 "mistake": "Letting the kettlebell flip over and bang the forearm.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "kettlebell_one_legged_deadlift",
@@ -13490,7 +13928,8 @@
 "mistake": "Rounding the back to reach the kettlebell lower.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "kettlebell_overhead_triceps_extension",
@@ -13520,7 +13959,8 @@
 "mistake": "Arching your lower back as the kettlebell goes overhead.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "kettlebell_pass_between_the_legs",
@@ -13551,7 +13991,8 @@
 "mistake": "Squatting down instead of pushing your hips back.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "kettlebell_pirate_ships",
@@ -13580,7 +14021,8 @@
 "mistake": "Swinging the kettlebell with your arms and losing control at the sides.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "kettlebell_pistol_squat",
@@ -13612,7 +14054,8 @@
 "mistake": "Letting your standing heel lift as you sink down.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "kettlebell_seated_press",
@@ -13641,7 +14084,8 @@
 "mistake": "Leaning back to push the kettlebell up.",
 "needs": [],
 "seated": true,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "kettlebell_seesaw_press",
@@ -13670,7 +14114,8 @@
 "mistake": "Leaning to one side as each arm presses up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "kettlebell_sumo_high_pull",
@@ -13703,7 +14148,8 @@
 "mistake": "Pulling with your arms before your legs and hips have finished driving.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "kettlebell_thruster",
@@ -13733,7 +14179,8 @@
 "mistake": "Pausing at the top of the squat before pressing.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "kettlebell_turkish_get_up_lunge_style",
@@ -13765,7 +14212,8 @@
 "mistake": "Rushing through the steps instead of pausing in each position.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "kettlebell_turkish_get_up_squat_style",
@@ -13798,7 +14246,8 @@
 "mistake": "Letting the arm holding the kettlebell drift forward of your shoulder.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "kettlebell_windmill",
@@ -13830,7 +14279,8 @@
 "mistake": "Bending the back knee and squatting instead of pushing your hip out.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "kipping_muscle_up",
@@ -13867,7 +14317,8 @@
 "pull-up bar"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_away"
 },
 {
 "id": "knee_hip_raise_on_parallel_bars",
@@ -13896,7 +14347,8 @@
 "dip bars"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "knee_tuck_jump",
@@ -13929,7 +14381,8 @@
 "mistake": "Leaning back and bringing your feet up instead of your knees.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "kneeling_arm_drill",
@@ -13958,7 +14411,8 @@
 "mistake": "Swinging your arms across your body instead of front to back.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "kneeling_cable_crunch_with_alternating_oblique_twists",
@@ -13985,7 +14439,8 @@
 "mistake": "Pulling the rope down with your arms instead of curling your trunk.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "kneeling_cable_triceps_extension",
@@ -14012,7 +14467,8 @@
 "mistake": "Letting the cable pull your elbows forward on the way back.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "kneeling_high_pulley_row",
@@ -14042,7 +14498,8 @@
 "mistake": "Leaning back to pull instead of staying tall on your knees.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_down"
 },
 {
 "id": "kneeling_jump_squat",
@@ -14073,7 +14530,8 @@
 "mistake": "Landing with your knees caving in as your feet hit the floor.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "kneeling_single_arm_high_pulley_row",
@@ -14103,7 +14561,8 @@
 "mistake": "Twisting your torso to pull the handle further.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palm_down"
 },
 {
 "id": "kneeling_squat",
@@ -14134,7 +14593,8 @@
 "mistake": "Arching your lower back instead of pushing your hips forward.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "landmine_180_s",
@@ -14165,7 +14625,8 @@
 "mistake": "Swinging the bar with your arms instead of turning your trunk.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "landmine_linear_jammer",
@@ -14199,7 +14660,8 @@
 "mistake": "Pressing with your arm before your legs have finished driving.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "lateral_bound",
@@ -14232,7 +14694,8 @@
 "mistake": "Letting your landing knee cave in as you catch yourself.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "lateral_box_jump",
@@ -14267,7 +14730,8 @@
 "box"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "lateral_cone_hops",
@@ -14302,7 +14766,8 @@
 "cones or hurdles"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "lateral_raise_with_bands",
@@ -14331,7 +14796,8 @@
 "bands"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_side"
 },
 {
 "id": "leg_over_floor_press",
@@ -14361,7 +14827,8 @@
 "mistake": "Letting the kettlebell drift towards your face as you press.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "leg_extensions",
@@ -14388,7 +14855,8 @@
 "mistake": "Kicking the weight up and letting it drop on the way down.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "leg_lift",
@@ -14417,7 +14885,8 @@
 "mistake": "Leaning your body to the side to lift your leg higher.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "leg_pull_in",
@@ -14444,7 +14913,8 @@
 "mistake": "Using momentum to swing your legs instead of moving slowly.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "leverage_chest_press",
@@ -14474,7 +14944,8 @@
 "mistake": "Letting your shoulders roll forward at the end of the push.",
 "needs": [],
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "leverage_deadlift",
@@ -14504,7 +14975,8 @@
 "mistake": "Pulling with your arms bent instead of keeping them long.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "leverage_decline_chest_press",
@@ -14536,7 +15008,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "leverage_high_row",
@@ -14565,7 +15038,8 @@
 "mistake": "Shrugging your shoulders up as you pull the handles down.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "leverage_incline_chest_press",
@@ -14597,7 +15071,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "leverage_iso_row",
@@ -14627,7 +15102,8 @@
 "mistake": "Leaning back to finish the pull instead of staying on the pad.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "leverage_shoulder_press",
@@ -14656,7 +15132,8 @@
 "mistake": "Stopping short at the top instead of fully straightening your arms.",
 "needs": [],
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "leverage_shrug",
@@ -14685,7 +15162,8 @@
 "mistake": "Rolling your shoulders in circles instead of lifting them straight up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "linear_3_part_start_technique",
@@ -14715,7 +15193,8 @@
 "mistake": "Popping straight up on the first step instead of driving forward.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "linear_acceleration_wall_drill",
@@ -14746,7 +15225,8 @@
 "mistake": "Lifting your knees too slowly and letting your hips sag.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "linear_depth_jump",
@@ -14779,7 +15259,8 @@
 "box"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "log_lift",
@@ -14818,7 +15299,8 @@
 "strongman kit"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "london_bridges",
@@ -14851,7 +15333,8 @@
 "rope"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "low_cable_crossover",
@@ -14880,7 +15363,8 @@
 "mistake": "Using too much weight and turning it into a front raise.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "low_cable_triceps_extension",
@@ -14907,7 +15391,8 @@
 "mistake": "Letting your elbows flare out as you straighten your arms.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "low_pulley_row_to_neck",
@@ -14938,7 +15423,8 @@
 "mistake": "Rocking your torso back and forth to move the weight.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_down"
 },
 {
 "id": "lunge_pass_through",
@@ -14969,7 +15455,8 @@
 "mistake": "Letting your front knee cave in as you pass the kettlebell.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "lunge_sprint",
@@ -15000,7 +15487,8 @@
 "mistake": "Standing too upright and losing drive through your legs.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "lying_cable_curl",
@@ -15027,7 +15515,8 @@
 "mistake": "Lifting your shoulders off the floor to finish the curl.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "under_up"
 },
 {
 "id": "lying_cambered_barbell_row",
@@ -15058,7 +15547,8 @@
 "mistake": "Lifting your chest off the bench to heave the bar up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "lying_close_grip_bar_curl_on_high_pulley",
@@ -15085,7 +15575,8 @@
 "mistake": "Letting your elbows drift down as you curl the bar.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "under_up"
 },
 {
 "id": "lying_close_grip_barbell_triceps_extension_behind_the_head",
@@ -15112,7 +15603,8 @@
 "mistake": "Letting your elbows flare out wide as the bar goes back.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "lying_close_grip_barbell_triceps_press_to_chin",
@@ -15139,7 +15631,8 @@
 "mistake": "Bouncing the bar off your chin at the bottom.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "lying_dumbbell_tricep_extension",
@@ -15169,7 +15662,8 @@
 "mistake": "Lowering the dumbbells too fast towards your head.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "lying_face_down_plate_neck_resistance",
@@ -15198,7 +15692,8 @@
 "weight plate"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "lying_face_up_plate_neck_resistance",
@@ -15227,7 +15722,8 @@
 "weight plate"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "lying_high_bench_barbell_curl",
@@ -15256,7 +15752,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "under_forward"
 },
 {
 "id": "lying_leg_curls",
@@ -15283,7 +15780,8 @@
 "mistake": "Letting the weight drop back down instead of lowering it slowly.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "lying_machine_squat",
@@ -15314,7 +15812,8 @@
 "mistake": "Cutting the depth short instead of bending your knees fully.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "lying_one_arm_lateral_raise",
@@ -15341,7 +15840,8 @@
 "mistake": "Lifting the dumbbell too high and swinging past shoulder level.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": "palm_side"
 },
 {
 "id": "lying_rear_delt_raise",
@@ -15368,7 +15868,8 @@
 "mistake": "Using too much weight and pulling with your back instead.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "lying_supine_dumbbell_curl",
@@ -15395,7 +15896,8 @@
 "mistake": "Rushing the way down instead of lowering slowly.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_curl"
 },
 {
 "id": "lying_t_bar_row",
@@ -15425,7 +15927,8 @@
 "mistake": "Lifting your chest off the pad to jerk the weight up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "lying_triceps_press",
@@ -15452,7 +15955,8 @@
 "mistake": "Letting your elbows flare out as the bar comes down.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "machine_bench_press",
@@ -15484,7 +15988,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "machine_bicep_curl",
@@ -15511,7 +16016,8 @@
 "mistake": "Lifting your hips off the seat to swing the weight.",
 "needs": [],
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "machine_preacher_curls",
@@ -15540,7 +16046,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "machine_shoulder_military_press",
@@ -15569,7 +16076,8 @@
 "mistake": "Letting the weight stack crash down between repetitions.",
 "needs": [],
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "machine_triceps_extension",
@@ -15596,7 +16104,8 @@
 "mistake": "Using too much weight and leaning your body into it.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "medicine_ball_chest_pass",
@@ -15628,7 +16137,8 @@
 "medicine ball"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "medicine_ball_full_twist",
@@ -15659,7 +16169,8 @@
 "medicine ball"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "medicine_ball_scoop_throw",
@@ -15692,7 +16203,8 @@
 "medicine ball"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "middle_back_shrug",
@@ -15719,7 +16231,8 @@
 "mistake": "Bending your arms to pull instead of moving only your shoulder blades.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_in"
 },
 {
 "id": "mixed_grip_chin",
@@ -15751,7 +16264,8 @@
 "pull-up bar"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "mixed"
 },
 {
 "id": "monster_walk",
@@ -15780,7 +16294,8 @@
 "bands"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "moving_claw_series",
@@ -15810,7 +16325,8 @@
 "mistake": "Leaning back and reaching your foot out in front of you.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "muscle_snatch",
@@ -15843,7 +16359,8 @@
 "mistake": "Pulling with your arms before your legs have finished driving.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "muscle_up",
@@ -15880,7 +16397,8 @@
 "pull-up bar"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_away"
 },
 {
 "id": "narrow_stance_hack_squats",
@@ -15911,7 +16429,8 @@
 "mistake": "Letting your knees cave in as you push back up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "narrow_stance_leg_press",
@@ -15942,7 +16461,8 @@
 "mistake": "Placing your feet too low so your heels lift off.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "narrow_stance_squats",
@@ -15974,7 +16494,8 @@
 "mistake": "Leaning too far forward as you go down.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "natural_glute_ham_raise",
@@ -16005,7 +16526,8 @@
 "mistake": "Dropping down too fast instead of lowering under control.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "neck_press",
@@ -16035,7 +16557,8 @@
 "mistake": "Flaring your elbows and pressing a weight that is too heavy.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "oblique_crunches",
@@ -16062,7 +16585,8 @@
 "mistake": "Pulling on your head with your hands to come up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "oblique_crunches_on_the_floor",
@@ -16089,7 +16613,8 @@
 "mistake": "Pulling on your neck instead of lifting with your side.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "olympic_squat",
@@ -16120,7 +16645,8 @@
 "mistake": "Letting your knees cave in as you come out of the bottom.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "one_arm_dumbbell_row",
@@ -16151,7 +16677,8 @@
 "mistake": "Twisting your torso open to lift the dumbbell higher.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": "palm_in"
 },
 {
 "id": "one_arm_flat_bench_dumbbell_flye",
@@ -16180,7 +16707,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": "palm_in"
 },
 {
 "id": "one_arm_high_pulley_cable_side_bends",
@@ -16207,7 +16735,8 @@
 "mistake": "Pulling the handle down with your arm instead of bending sideways.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "one_arm_incline_lateral_raise",
@@ -16236,7 +16765,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": "palm_side"
 },
 {
 "id": "one_arm_kettlebell_clean",
@@ -16268,7 +16798,8 @@
 "mistake": "Letting the kettlebell flip over and bang your forearm.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "one_arm_kettlebell_clean_and_jerk",
@@ -16295,7 +16826,8 @@
 "mistake": "Letting the kettlebell swing wide and crash onto your forearm.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "one_arm_kettlebell_floor_press",
@@ -16324,7 +16856,8 @@
 "mistake": "Letting your elbow flare straight out to the side.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "one_arm_kettlebell_jerk",
@@ -16355,7 +16888,8 @@
 "mistake": "Dipping forward onto your toes instead of straight down.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "one_arm_kettlebell_military_press_to_the_side",
@@ -16384,7 +16918,8 @@
 "mistake": "Leaning back as you press instead of leaning slightly sideways.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "one_arm_kettlebell_para_press",
@@ -16413,7 +16948,8 @@
 "mistake": "Leaning away from the kettlebell as you press it up.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "one_arm_kettlebell_push_press",
@@ -16444,7 +16980,8 @@
 "mistake": "Bending at the waist in the dip instead of bending your knees.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "one_arm_kettlebell_row",
@@ -16474,7 +17011,8 @@
 "mistake": "Twisting your torso open to lift the kettlebell higher.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "one_arm_kettlebell_snatch",
@@ -16508,7 +17046,8 @@
 "mistake": "Pulling with your arm instead of driving with your hips.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "one_arm_kettlebell_split_jerk",
@@ -16540,7 +17079,8 @@
 "mistake": "Landing with your feet in a straight line and losing balance.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "one_arm_kettlebell_split_snatch",
@@ -16570,7 +17110,8 @@
 "mistake": "Splitting your feet too early, before the kettlebell is high enough.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "one_arm_kettlebell_swings",
@@ -16602,7 +17143,8 @@
 "mistake": "Letting the kettlebell drop below your knees on the backswing.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "one_arm_long_bar_row",
@@ -16632,7 +17174,8 @@
 "mistake": "Jerking your torso up to lift the bar.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "one_arm_medicine_ball_slam",
@@ -16664,7 +17207,8 @@
 "medicine ball"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "one_arm_open_palm_kettlebell_clean",
@@ -16697,7 +17241,8 @@
 "mistake": "Grabbing the kettlebell too early instead of letting it float.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "one_arm_overhead_kettlebell_squats",
@@ -16729,7 +17274,8 @@
 "mistake": "Letting the kettlebell drift forward as you squat down.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "one_arm_side_deadlift",
@@ -16763,7 +17309,8 @@
 "mistake": "Leaning towards the bar as you lift it.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palm_in"
 },
 {
 "id": "one_arm_side_laterals",
@@ -16790,7 +17337,8 @@
 "mistake": "Leaning away from the dumbbell to lift it higher.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": "palm_side"
 },
 {
 "id": "one_legged_cable_kickback",
@@ -16819,7 +17367,8 @@
 "mistake": "Arching your lower back to kick your leg higher.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "one_arm_chin_up",
@@ -16852,7 +17401,8 @@
 "pull-up bar"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palm_you"
 },
 {
 "id": "one_arm_dumbbell_bench_press",
@@ -16884,7 +17434,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": "palm_feet"
 },
 {
 "id": "one_arm_dumbbell_preacher_curl",
@@ -16913,7 +17464,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": "palm_up"
 },
 {
 "id": "one_arm_floor_press",
@@ -16943,7 +17495,8 @@
 "mistake": "Letting your elbow flare straight out to the side.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palm_feet"
 },
 {
 "id": "one_arm_lat_pulldown",
@@ -16973,7 +17526,8 @@
 "mistake": "Leaning back too far and twisting to pull the handle down.",
 "needs": [],
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": "palm_forward"
 },
 {
 "id": "one_arm_pronated_dumbbell_triceps_extension",
@@ -17000,7 +17554,8 @@
 "mistake": "Lowering the dumbbell too fast towards your chest.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": "palm_feet"
 },
 {
 "id": "one_arm_supinated_dumbbell_triceps_extension",
@@ -17027,7 +17582,8 @@
 "mistake": "Lowering the dumbbell too fast towards your shoulder.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": "palm_head"
 },
 {
 "id": "one_leg_barbell_squat",
@@ -17058,7 +17614,8 @@
 "mistake": "Leaning too far forward and pushing through the back foot.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "open_palm_kettlebell_clean",
@@ -17090,7 +17647,8 @@
 "mistake": "Grabbing the kettlebell too early instead of letting it float.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "otis_up",
@@ -17123,7 +17681,8 @@
 "weight plate"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "overhead_cable_curl",
@@ -17150,7 +17709,8 @@
 "mistake": "Letting your elbows drop as you curl the handles in.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_up"
 },
 {
 "id": "overhead_slam",
@@ -17179,7 +17739,8 @@
 "medicine ball"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "overhead_squat",
@@ -17214,7 +17775,8 @@
 "mistake": "Letting the bar drift forward as you sit down.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_away"
 },
 {
 "id": "pallof_press_with_rotation",
@@ -17245,7 +17807,8 @@
 "mistake": "Turning too fast and using momentum instead of control.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "palms_down_dumbbell_wrist_curl_over_a_bench",
@@ -17264,9 +17827,9 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [
-"Kneel by a bench, forearm on it, holding a dumbbell palm down.",
-"Lift your wrist up.",
-"Lower slowly."
+"Kneel by a bench, forearm on it and your hand past the edge, holding a dumbbell palm down.",
+"Lift the back of your hand up.",
+"Lower slowly. Do all reps, then switch arms."
 ],
 "cue": "Only your wrist moves.",
 "mistake": "Using too much weight and cutting the movement short.",
@@ -17274,7 +17837,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": "palm_down"
 },
 {
 "id": "palms_down_wrist_curl_over_a_bench",
@@ -17293,8 +17857,8 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [
-"Kneel by a bench, forearms on it, holding a barbell palms down.",
-"Lift your wrists up.",
+"Kneel by a bench, forearms on it and your hands past the edge, holding a barbell palms down.",
+"Lift the backs of your hands up.",
 "Lower slowly."
 ],
 "cue": "Only your wrists move.",
@@ -17303,7 +17867,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_down"
 },
 {
 "id": "palms_up_barbell_wrist_curl_over_a_bench",
@@ -17322,7 +17887,7 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [
-"Kneel by a bench, forearms on it, holding a barbell palms up.",
+"Kneel by a bench, forearms on it and your hands past the edge, holding a barbell palms up.",
 "Curl your wrists up.",
 "Lower slowly."
 ],
@@ -17332,7 +17897,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "under_up"
 },
 {
 "id": "palms_up_dumbbell_wrist_curl_over_a_bench",
@@ -17351,9 +17917,9 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [
-"Kneel by a bench, forearm on it, holding a dumbbell palm up.",
+"Kneel by a bench, forearm on it and your hand past the edge, holding a dumbbell palm up.",
 "Curl your wrist up.",
-"Lower slowly."
+"Lower slowly. Do all reps, then switch arms."
 ],
 "cue": "Only your wrist moves.",
 "mistake": "Bouncing the dumbbell quickly instead of moving slowly both ways.",
@@ -17361,7 +17927,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": "palm_up"
 },
 {
 "id": "parallel_bar_dip",
@@ -17393,7 +17960,8 @@
 "dip bars"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "physioball_hip_bridge",
@@ -17424,7 +17992,8 @@
 "exercise ball"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "pin_presses",
@@ -17457,7 +18026,8 @@
 "mistake": "Bouncing the bar off the pins instead of pausing on them.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "plate_pinch",
@@ -17486,7 +18056,8 @@
 "weight plate"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "plate_twist",
@@ -17515,7 +18086,8 @@
 "weight plate"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "platform_hamstring_slides",
@@ -17546,7 +18118,8 @@
 "sliders"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "plie_dumbbell_squat",
@@ -17578,7 +18151,8 @@
 "mistake": "Leaning your chest forward instead of sitting straight down.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "plyo_kettlebell_pushups",
@@ -17608,7 +18182,8 @@
 "mistake": "Letting your hips sag as you move between the kettlebells.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "plyo_push_up",
@@ -17638,7 +18213,8 @@
 "mistake": "Letting your hips sag as you push off the floor.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "power_clean",
@@ -17675,7 +18251,8 @@
 "mistake": "Pulling with your arms bent too early from the floor.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "power_clean_from_blocks",
@@ -17704,7 +18281,8 @@
 "mistake": "Catching the bar with elbows low and pointing down.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "power_jerk",
@@ -17738,7 +18316,8 @@
 "mistake": "Dipping forward onto your toes instead of straight down.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_away"
 },
 {
 "id": "power_partials",
@@ -17765,7 +18344,8 @@
 "mistake": "Swinging your whole body to throw the dumbbells up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "power_snatch",
@@ -17800,7 +18380,8 @@
 "mistake": "Pulling with your arms before your legs have finished driving.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "power_snatch_from_blocks",
@@ -17836,7 +18417,8 @@
 "mistake": "Catching the bar with your arms bent instead of locked.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "power_stairs",
@@ -17873,7 +18455,8 @@
 "box"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "preacher_curl",
@@ -17902,7 +18485,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "under_up"
 },
 {
 "id": "preacher_hammer_dumbbell_curl",
@@ -17933,7 +18517,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "press_sit_up",
@@ -17964,7 +18549,8 @@
 "mistake": "Hooking your feet and yanking up with your hips instead of your stomach.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "prone_manual_hamstring",
@@ -17993,7 +18579,8 @@
 "training partner"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "pull_through",
@@ -18023,7 +18610,8 @@
 "mistake": "Squatting down instead of pushing your hips back.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "pullups",
@@ -18055,7 +18643,8 @@
 "pull-up bar"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_away"
 },
 {
 "id": "push_up_wide",
@@ -18086,7 +18675,8 @@
 "mistake": "Placing your hands too wide and too far forward of your shoulders.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "push_ups_close_triceps_position",
@@ -18116,7 +18706,8 @@
 "mistake": "Cutting the range short instead of lowering your chest down.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "push_ups_with_feet_elevated",
@@ -18146,7 +18737,8 @@
 "mistake": "Lowering your head first instead of your chest.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "push_ups_with_feet_on_an_exercise_ball",
@@ -18178,7 +18770,8 @@
 "exercise ball"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "push_press",
@@ -18208,7 +18801,8 @@
 "mistake": "Pressing too early, before your legs have finished driving.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_away"
 },
 {
 "id": "push_press_behind_the_neck",
@@ -18239,7 +18833,8 @@
 "mistake": "Pushing your head forward too much and straining your neck.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_away"
 },
 {
 "id": "push_up_to_side_plank",
@@ -18270,7 +18865,8 @@
 "mistake": "Rushing the turn and letting your top shoulder fall forward.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "pushups",
@@ -18300,7 +18896,8 @@
 "mistake": "Flaring your elbows straight out to the sides.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "pushups_close_and_wide_hand_positions",
@@ -18330,7 +18927,8 @@
 "mistake": "Cutting the range short when your hands move closer.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "quick_leap",
@@ -18360,7 +18958,8 @@
 "mistake": "Landing stiff with straight legs on the box.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "rack_delivery",
@@ -18390,7 +18989,8 @@
 "mistake": "Letting your elbows drop as the bar lands on your shoulders.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "rack_pull_with_bands",
@@ -18423,7 +19023,8 @@
 "mistake": "Leaning back too far at the top to finish the lift.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "rack_pulls",
@@ -18455,7 +19056,8 @@
 "mistake": "Using far more weight than you can lift with good form.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "return_push_from_stance",
@@ -18485,7 +19087,8 @@
 "mistake": "Pushing with your arms only instead of stepping into the throw.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "reverse_band_bench_press",
@@ -18520,7 +19123,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "reverse_band_box_squat",
@@ -18557,7 +19161,8 @@
 "box"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "reverse_band_deadlift",
@@ -18591,7 +19196,8 @@
 "mistake": "Jerking the bar off the floor instead of pulling smoothly.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "reverse_band_power_squat",
@@ -18624,7 +19230,8 @@
 "mistake": "Cutting the depth short as the bands lose their help.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "reverse_band_sumo_deadlift",
@@ -18660,7 +19267,8 @@
 "mistake": "Letting your hips rise before the bar leaves the floor.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "reverse_barbell_curl",
@@ -18689,7 +19297,8 @@
 "mistake": "Swinging your body to get the bar up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_down"
 },
 {
 "id": "reverse_barbell_preacher_curls",
@@ -18720,7 +19329,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_down"
 },
 {
 "id": "reverse_cable_curl",
@@ -18749,7 +19359,8 @@
 "mistake": "Letting your wrists bend back as you curl.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_down"
 },
 {
 "id": "reverse_flyes",
@@ -18776,7 +19387,8 @@
 "mistake": "Using too much weight and bending your elbows to pull.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "reverse_flyes_with_external_rotation",
@@ -18803,7 +19415,8 @@
 "mistake": "Rushing the turn instead of rotating your arms slowly.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "reverse_grip_bent_over_rows",
@@ -18826,7 +19439,7 @@
 "garmin_category": "row",
 "garmin_exercise_name": null,
 "instructions": [
-"Hinge forward holding a barbell palms up.",
+"Hinge forward holding a barbell, palms facing forward.",
 "Row it to your stomach.",
 "Lower slowly."
 ],
@@ -18834,7 +19447,8 @@
 "mistake": "Standing up too tall so it turns into a shrug.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "under_forward"
 },
 {
 "id": "reverse_grip_triceps_pushdown",
@@ -18861,7 +19475,8 @@
 "mistake": "Letting your wrists bend back as you push down.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "under_up"
 },
 {
 "id": "reverse_hyperextension",
@@ -18891,7 +19506,8 @@
 "mistake": "Lifting your legs too high and arching your lower back hard.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "reverse_machine_flyes",
@@ -18918,7 +19534,8 @@
 "mistake": "Shrugging your shoulders up as you pull back.",
 "needs": [],
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "reverse_plate_curls",
@@ -18949,7 +19566,8 @@
 "weight plate"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "reverse_triceps_bench_press",
@@ -18971,7 +19589,7 @@
 "garmin_category": "bench_press",
 "garmin_exercise_name": null,
 "instructions": [
-"Lie on a bench holding a barbell palms up.",
+"Lie on a bench holding a barbell, palms facing your head.",
 "Lower it to your chest.",
 "Press it up."
 ],
@@ -18981,7 +19599,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "under_head"
 },
 {
 "id": "rickshaw_carry",
@@ -19018,7 +19637,8 @@
 "strongman kit"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "rickshaw_deadlift",
@@ -19053,7 +19673,8 @@
 "strongman kit"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "ring_dips",
@@ -19085,7 +19706,8 @@
 "rings or straps"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "rocket_jump",
@@ -19115,7 +19737,8 @@
 "mistake": "Swinging your arms late so they don't help the jump.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "rocking_standing_calf_raise",
@@ -19142,7 +19765,8 @@
 "mistake": "Bouncing at the bottom instead of rocking slowly.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "rocky_pull_ups_pulldowns",
@@ -19175,7 +19799,8 @@
 "pull-up bar"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_away"
 },
 {
 "id": "romanian_deadlift_from_deficit",
@@ -19207,7 +19832,8 @@
 "mistake": "Bending your knees too much so it turns into a squat.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "rope_climb",
@@ -19241,7 +19867,8 @@
 "rope"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "rope_crunch",
@@ -19268,7 +19895,8 @@
 "mistake": "Sitting back with your hips instead of curling your spine.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "rope_straight_arm_pulldown",
@@ -19295,7 +19923,8 @@
 "mistake": "Leaning forward and bending at the waist to move the rope.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "sandbag_load",
@@ -19335,7 +19964,8 @@
 "strongman kit"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "scapular_pull_up",
@@ -19367,7 +19997,8 @@
 "pull-up bar"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_away"
 },
 {
 "id": "scissors_jump",
@@ -19397,7 +20028,8 @@
 "mistake": "Letting your front knee cave in as you land.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "seated_band_hamstring_curl",
@@ -19426,7 +20058,8 @@
 "bands"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "seated_barbell_military_press",
@@ -19455,7 +20088,8 @@
 "mistake": "Pushing the bar out in front instead of straight over your head.",
 "needs": [],
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": "over_away"
 },
 {
 "id": "seated_barbell_twist",
@@ -19482,7 +20116,8 @@
 "mistake": "Letting the bar swing you round past where you can control it.",
 "needs": [],
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "seated_bent_over_one_arm_dumbbell_triceps_extension",
@@ -19509,7 +20144,8 @@
 "mistake": "Swinging the dumbbell back instead of straightening your arm slowly.",
 "needs": [],
 "seated": true,
-"one_implement": true
+"one_implement": true,
+"grip": "palm_in"
 },
 {
 "id": "seated_bent_over_rear_delt_raise",
@@ -19536,7 +20172,8 @@
 "mistake": "Sitting up as you lift instead of staying bent forward.",
 "needs": [],
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "seated_bent_over_two_arm_dumbbell_triceps_extension",
@@ -19563,7 +20200,8 @@
 "mistake": "Swinging the dumbbells back instead of straightening your arms slowly.",
 "needs": [],
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "seated_cable_rows",
@@ -19594,7 +20232,8 @@
 "mistake": "Rocking your torso back and forth to move the weight.",
 "needs": [],
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "seated_cable_shoulder_press",
@@ -19623,7 +20262,8 @@
 "mistake": "Letting the handles drift forward instead of pressing straight up.",
 "needs": [],
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_forward"
 },
 {
 "id": "seated_calf_raise",
@@ -19650,7 +20290,8 @@
 "mistake": "Bouncing at the bottom instead of lowering into a full stretch.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "seated_close_grip_concentration_barbell_curl",
@@ -19677,7 +20318,8 @@
 "mistake": "Cutting the range short and never fully straightening the arms.",
 "needs": [],
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": "under_up"
 },
 {
 "id": "seated_dumbbell_curl",
@@ -19704,7 +20346,8 @@
 "mistake": "Letting your elbows drift forward as the dumbbells come up.",
 "needs": [],
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_curl"
 },
 {
 "id": "seated_dumbbell_inner_biceps_curl",
@@ -19731,7 +20374,8 @@
 "mistake": "Choosing dumbbells too heavy and turning the palms back in.",
 "needs": [],
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_curl"
 },
 {
 "id": "seated_dumbbell_palms_down_wrist_curl",
@@ -19750,7 +20394,7 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [
-"Sit with forearms on your thighs, holding dumbbells palms down.",
+"Sit with your forearms on your thighs and your hands past your knees, holding dumbbells palms down.",
 "Lift your wrists.",
 "Lower slowly."
 ],
@@ -19758,7 +20402,8 @@
 "mistake": "Using a weight so heavy the range shrinks to a twitch.",
 "needs": [],
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_down"
 },
 {
 "id": "seated_dumbbell_palms_up_wrist_curl",
@@ -19777,15 +20422,16 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [
-"Sit with forearms on your thighs, holding dumbbells palms up.",
-"Curl your wrists.",
+"Sit with your forearms on your thighs and your hands past your knees, holding dumbbells palms up.",
+"Curl your wrists up.",
 "Lower slowly."
 ],
 "cue": "Only your wrists move.",
 "mistake": "Rushing the reps and letting the dumbbells drop on the way down.",
 "needs": [],
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_up"
 },
 {
 "id": "seated_dumbbell_press",
@@ -19814,7 +20460,8 @@
 "mistake": "Stopping halfway down instead of lowering the dumbbells to shoulder level.",
 "needs": [],
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_forward"
 },
 {
 "id": "seated_flat_bench_leg_pull_in",
@@ -19843,7 +20490,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "seated_good_mornings",
@@ -19872,7 +20520,8 @@
 "mistake": "Loading the bar too heavy for such a short lever.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "seated_head_harness_neck_resistance",
@@ -19901,7 +20550,8 @@
 "neck harness"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "seated_leg_curl",
@@ -19928,7 +20578,8 @@
 "mistake": "Lifting your hips off the seat to finish the rep.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "seated_leg_tucks",
@@ -19955,7 +20606,8 @@
 "mistake": "Rounding your shoulders forward and collapsing the chest.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "seated_one_arm_dumbbell_palms_down_wrist_curl",
@@ -19974,7 +20626,7 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [
-"Sit with one forearm on your thigh, holding a dumbbell palm down.",
+"Sit with one forearm on your thigh and your hand past your knee, holding a dumbbell palm down.",
 "Lift your wrist.",
 "Lower. Do all reps, then switch."
 ],
@@ -19982,7 +20634,8 @@
 "mistake": "Lifting the forearm off the thigh to help the wrist.",
 "needs": [],
 "seated": true,
-"one_implement": true
+"one_implement": true,
+"grip": "palm_down"
 },
 {
 "id": "seated_one_arm_dumbbell_palms_up_wrist_curl",
@@ -20001,7 +20654,7 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [
-"Sit with one forearm on your thigh, holding a dumbbell palm up.",
+"Sit with one forearm on your thigh and your hand past your knee, holding a dumbbell palm up.",
 "Curl your wrist.",
 "Lower. Do all reps, then switch."
 ],
@@ -20009,7 +20662,8 @@
 "mistake": "Lifting the forearm off the thigh to help the wrist.",
 "needs": [],
 "seated": true,
-"one_implement": true
+"one_implement": true,
+"grip": "palm_up"
 },
 {
 "id": "seated_one_arm_cable_pulley_rows",
@@ -20040,7 +20694,8 @@
 "mistake": "Shrugging your shoulder up towards your ear as you row.",
 "needs": [],
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": "palm_in"
 },
 {
 "id": "seated_palm_up_barbell_wrist_curl",
@@ -20059,15 +20714,16 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [
-"Sit with forearms on your thighs, holding a barbell palms up.",
-"Curl your wrists.",
+"Sit with your forearms on your thighs and your hands past your knees, holding a barbell palms up.",
+"Curl your wrists up.",
 "Lower slowly."
 ],
 "cue": "Only your wrists move.",
 "mistake": "Letting the bar roll only partway instead of to the fingertips.",
 "needs": [],
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": "under_up"
 },
 {
 "id": "seated_palms_down_barbell_wrist_curl",
@@ -20086,7 +20742,7 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [
-"Sit with forearms on your thighs, holding a barbell palms down.",
+"Sit with your forearms on your thighs and your hands past your knees, holding a barbell palms down.",
 "Lift your wrists.",
 "Lower slowly."
 ],
@@ -20094,7 +20750,8 @@
 "mistake": "Loading the bar too heavy and only moving a few centimetres.",
 "needs": [],
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": "over_down"
 },
 {
 "id": "seated_side_lateral_raise",
@@ -20121,7 +20778,8 @@
 "mistake": "Shrugging your shoulders up as the dumbbells rise.",
 "needs": [],
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_side"
 },
 {
 "id": "seated_triceps_press",
@@ -20148,7 +20806,8 @@
 "mistake": "Letting your elbows flare out wide as the weight lowers.",
 "needs": [],
 "seated": true,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "seated_two_arm_palms_up_low_pulley_wrist_curl",
@@ -20167,15 +20826,16 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [
-"Sit at a low cable with forearms on your thighs, holding a bar palms up.",
-"Curl your wrists.",
+"Sit at a low cable with your forearms on your thighs and your hands past your knees, holding a bar palms up.",
+"Curl your wrists up.",
 "Lower slowly."
 ],
 "cue": "Only your wrists move.",
 "mistake": "Lifting the forearms off the thighs to move more weight.",
 "needs": [],
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": "under_up"
 },
 {
 "id": "see_saw_press_alternating_side_press",
@@ -20205,7 +20865,8 @@
 "mistake": "Leaning sideways away from the arm that is pressing.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_forward"
 },
 {
 "id": "shotgun_row",
@@ -20235,7 +20896,8 @@
 "mistake": "Shrugging the shoulder up instead of pulling the elbow back.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "turn_up"
 },
 {
 "id": "shoulder_press_with_bands",
@@ -20266,7 +20928,8 @@
 "bands"
 ],
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_forward"
 },
 {
 "id": "side_bridge",
@@ -20295,7 +20958,8 @@
 "mistake": "Letting your hips sag towards the floor as you tire.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "side_hop_sprint",
@@ -20327,7 +20991,8 @@
 "mistake": "Starting the sprint upright instead of leaning forward to accelerate.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "side_jackknife",
@@ -20354,7 +21019,8 @@
 "mistake": "Pulling on your head with the top hand.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "side_lateral_raise",
@@ -20381,7 +21047,8 @@
 "mistake": "Shrugging your shoulders up towards your ears.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_side"
 },
 {
 "id": "side_laterals_to_front_raise",
@@ -20410,7 +21077,8 @@
 "mistake": "Letting the dumbbells drop below shoulder height while moving them round.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "side_standing_long_jump",
@@ -20441,7 +21109,8 @@
 "mistake": "Landing stiff-legged with your knees caving in.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "side_to_side_chins",
@@ -20475,7 +21144,8 @@
 "pull-up bar"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_away"
 },
 {
 "id": "side_to_side_box_shuffle",
@@ -20509,7 +21179,8 @@
 "box"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "single_arm_cable_crossover",
@@ -20536,7 +21207,8 @@
 "mistake": "Twisting your torso to pull the handle across.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palm_in"
 },
 {
 "id": "single_arm_linear_jammer",
@@ -20566,7 +21238,8 @@
 "mistake": "Pressing with the arm alone and skipping the leg drive.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "single_arm_push_up",
@@ -20596,7 +21269,8 @@
 "mistake": "Twisting your hips and chest towards the floor as you lower.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "single_cone_sprint_drill",
@@ -20629,7 +21303,8 @@
 "cones or hurdles"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "single_leg_high_box_squat",
@@ -20661,7 +21336,8 @@
 "box"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "single_leg_hop_progression",
@@ -20693,7 +21369,8 @@
 "mistake": "Letting your knee cave in when you land.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "single_leg_lateral_hop",
@@ -20725,7 +21402,8 @@
 "mistake": "Letting your knee cave in when you land.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "single_leg_leg_extension",
@@ -20752,7 +21430,8 @@
 "mistake": "Kicking the weight up and letting it drop.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "single_leg_stride_jump",
@@ -20784,7 +21463,8 @@
 "mistake": "Pushing off the floor foot instead of the foot on the box.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "single_dumbbell_raise",
@@ -20814,7 +21494,8 @@
 "mistake": "Leaning back to heave the dumbbell up.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "single_leg_butt_kick",
@@ -20844,7 +21525,8 @@
 "mistake": "Leaning forward at the waist instead of staying tall.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "single_leg_glute_bridge",
@@ -20873,7 +21555,8 @@
 "mistake": "Arching your lower back instead of lifting with your glutes.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "single_leg_push_off",
@@ -20903,7 +21586,8 @@
 "mistake": "Landing with your knee caving in towards the middle.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "sit_up",
@@ -20930,7 +21614,8 @@
 "mistake": "Dropping back down fast instead of lowering with control.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "sled_drag_harness",
@@ -20964,7 +21649,8 @@
 "neck harness"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "sled_overhead_backward_walk",
@@ -20997,7 +21683,8 @@
 "sled"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "sled_overhead_triceps_extension",
@@ -21026,7 +21713,8 @@
 "sled"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "sled_push",
@@ -21061,7 +21749,8 @@
 "sled"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "sled_reverse_flye",
@@ -21090,7 +21779,8 @@
 "sled"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "sled_row",
@@ -21122,7 +21812,8 @@
 "sled"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "sledgehammer_swings",
@@ -21157,7 +21848,8 @@
 "strongman kit"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "smith_incline_shoulder_raise",
@@ -21188,7 +21880,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "smith_machine_behind_the_back_shrug",
@@ -21217,7 +21910,8 @@
 "mistake": "Rolling your shoulders in circles at the top.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_back"
 },
 {
 "id": "smith_machine_bench_press",
@@ -21249,7 +21943,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "smith_machine_bent_over_row",
@@ -21280,7 +21975,8 @@
 "mistake": "Standing up taller each rep as you tire.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "smith_machine_calf_raise",
@@ -21307,7 +22003,8 @@
 "mistake": "Bouncing out of the bottom instead of pausing in the stretch.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "smith_machine_close_grip_bench_press",
@@ -21339,7 +22036,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "smith_machine_decline_press",
@@ -21371,7 +22069,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "smith_machine_hang_power_clean",
@@ -21404,7 +22103,8 @@
 "mistake": "Pulling early with the arms before the hips have driven up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "smith_machine_hip_raise",
@@ -21431,7 +22131,8 @@
 "mistake": "Arching your lower back at the top instead of stopping in line.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "smith_machine_incline_bench_press",
@@ -21463,7 +22164,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "smith_machine_leg_press",
@@ -21494,7 +22196,8 @@
 "mistake": "Locking your knees hard at the top.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "smith_machine_one_arm_upright_row",
@@ -21524,7 +22227,8 @@
 "mistake": "Leaning your body to the side to lift the bar.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palm_legs"
 },
 {
 "id": "smith_machine_overhead_shoulder_press",
@@ -21553,7 +22257,8 @@
 "mistake": "Stopping the bar well above the shoulders on the way down.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_away"
 },
 {
 "id": "smith_machine_pistol_squat",
@@ -21584,7 +22289,8 @@
 "mistake": "Pulling yourself up with the arms instead of pushing with the leg.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "smith_machine_reverse_calf_raises",
@@ -21611,7 +22317,8 @@
 "mistake": "Rushing small reps instead of lifting the toes fully.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "smith_machine_squat",
@@ -21643,7 +22350,8 @@
 "mistake": "Placing your feet under the bar instead of slightly in front.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "smith_machine_stiff_legged_deadlift",
@@ -21673,7 +22381,8 @@
 "mistake": "Bending the knees more each rep until it turns into a squat.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "smith_machine_upright_row",
@@ -21704,7 +22413,8 @@
 "mistake": "Gripping too narrow so your wrists bend and shoulders pinch.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "smith_single_leg_split_squat",
@@ -21735,7 +22445,8 @@
 "mistake": "Setting your feet too close together, which strains the front knee.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "snatch",
@@ -21770,7 +22481,8 @@
 "mistake": "Pulling the bar away from your body so it swings out front.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "snatch_balance",
@@ -21803,7 +22515,8 @@
 "mistake": "Pressing the bar up slowly instead of dropping fast under it.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_away"
 },
 {
 "id": "snatch_deadlift",
@@ -21837,7 +22550,8 @@
 "mistake": "Letting your hips shoot up before the bar leaves the floor.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "snatch_pull",
@@ -21870,7 +22584,8 @@
 "mistake": "Bending the arms early instead of keeping them long.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "snatch_shrug",
@@ -21900,7 +22615,8 @@
 "mistake": "Rolling the shoulders instead of shrugging straight up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "snatch_from_blocks",
@@ -21936,7 +22652,8 @@
 "mistake": "Rushing the start instead of setting a flat back first.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "speed_band_overhead_triceps",
@@ -21965,7 +22682,8 @@
 "bands"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "speed_box_squat",
@@ -21998,7 +22716,8 @@
 "box"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "speed_squats",
@@ -22030,7 +22749,8 @@
 "mistake": "Loading the bar too heavy so the reps slow down.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "spell_caster",
@@ -22060,7 +22780,8 @@
 "mistake": "Swinging with the arms and twisting the lower back.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "spider_crawl",
@@ -22091,7 +22812,8 @@
 "mistake": "Letting your hips pop up high as you crawl.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "spider_curl",
@@ -22118,7 +22840,8 @@
 "mistake": "Lifting your chest off the bench to swing the bar up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "under_forward"
 },
 {
 "id": "split_clean",
@@ -22153,7 +22876,8 @@
 "mistake": "Catching with your front knee way past your toes.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "split_jerk",
@@ -22185,7 +22909,8 @@
 "mistake": "Dipping forward onto the toes instead of straight down.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_away"
 },
 {
 "id": "split_jump",
@@ -22216,7 +22941,8 @@
 "mistake": "Landing with your front knee caving in.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "split_snatch",
@@ -22253,7 +22979,8 @@
 "mistake": "Splitting the feet too narrow and losing balance in the catch.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "split_squat_with_dumbbells",
@@ -22283,7 +23010,8 @@
 "mistake": "Pushing off the back foot instead of the front heel.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "squat_jerk",
@@ -22316,7 +23044,8 @@
 "mistake": "Pressing the bar out with the arms instead of dropping under it.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "squat_with_bands",
@@ -22349,7 +23078,8 @@
 "mistake": "Letting the bands pull you forward onto your toes.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "squat_with_chains",
@@ -22382,7 +23112,8 @@
 "mistake": "Rushing the bottom and bouncing out of the squat.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "squat_with_plate_movers",
@@ -22415,7 +23146,8 @@
 "mistake": "Moving fast so the hanging weights swing out of control.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "squats_with_bands",
@@ -22449,7 +23181,8 @@
 "bands"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "standing_alternating_dumbbell_press",
@@ -22478,7 +23211,8 @@
 "mistake": "Leaning sideways away from the arm that is pressing.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_forward"
 },
 {
 "id": "standing_barbell_calf_raise",
@@ -22505,7 +23239,8 @@
 "mistake": "Bending the knees to bounce the bar up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "standing_barbell_press_behind_neck",
@@ -22534,7 +23269,8 @@
 "mistake": "Pushing your head forward and lowering the bar too far.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_away"
 },
 {
 "id": "standing_bent_over_one_arm_dumbbell_triceps_extension",
@@ -22563,7 +23299,8 @@
 "mistake": "Swinging the dumbbell back with momentum instead of a controlled press.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": "palm_in"
 },
 {
 "id": "standing_bent_over_two_arm_dumbbell_triceps_extension",
@@ -22590,7 +23327,8 @@
 "mistake": "Rounding your back as you hinge forward.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "standing_biceps_cable_curl",
@@ -22617,7 +23355,8 @@
 "mistake": "Leaning back to finish the rep.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "under_up"
 },
 {
 "id": "standing_bradford_press",
@@ -22646,7 +23385,8 @@
 "mistake": "Pressing the bar much higher than needed between front and back.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_away"
 },
 {
 "id": "standing_cable_chest_press",
@@ -22676,7 +23416,8 @@
 "mistake": "Leaning forward and pushing with your body weight.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_down"
 },
 {
 "id": "standing_cable_lift",
@@ -22705,7 +23446,8 @@
 "mistake": "Bending the arms and pulling with them instead of turning.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "standing_cable_wood_chop",
@@ -22734,7 +23476,8 @@
 "mistake": "Keeping the back foot planted so the knee twists.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "standing_calf_raises",
@@ -22761,7 +23504,8 @@
 "mistake": "Bending the knees to bounce the weight up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "standing_concentration_curl",
@@ -22790,7 +23534,8 @@
 "mistake": "Swinging the torso up to help lift the dumbbell.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": "palm_up"
 },
 {
 "id": "standing_dumbbell_calf_raise",
@@ -22817,7 +23562,8 @@
 "mistake": "Bouncing at the bottom instead of lowering into a full stretch.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "standing_dumbbell_press",
@@ -22846,7 +23592,8 @@
 "mistake": "Stopping halfway down instead of lowering the dumbbells to shoulder level.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_forward"
 },
 {
 "id": "standing_dumbbell_reverse_curl",
@@ -22875,7 +23622,8 @@
 "mistake": "Swinging the body to get the dumbbells up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_down"
 },
 {
 "id": "standing_dumbbell_straight_arm_front_delt_raise_above_head",
@@ -22902,7 +23650,8 @@
 "mistake": "Arching your lower back as the dumbbells go overhead.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_legs"
 },
 {
 "id": "standing_dumbbell_triceps_extension",
@@ -22929,7 +23678,8 @@
 "mistake": "Arching your lower back as the dumbbell goes behind your head.",
 "needs": [],
 "seated": true,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "standing_dumbbell_upright_row",
@@ -22959,7 +23709,8 @@
 "mistake": "Swinging the hips to jerk the dumbbells up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_legs"
 },
 {
 "id": "standing_front_barbell_raise_over_head",
@@ -22986,7 +23737,8 @@
 "mistake": "Arching your lower back as the bar goes overhead.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "standing_inner_biceps_curl",
@@ -23013,7 +23765,8 @@
 "mistake": "Leaning back to swing the dumbbells up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_curl"
 },
 {
 "id": "standing_leg_curl",
@@ -23040,7 +23793,8 @@
 "mistake": "Arching your lower back to lift the heel higher.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "standing_long_jump",
@@ -23071,7 +23825,8 @@
 "mistake": "Landing with your knees caving in towards each other.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "standing_low_pulley_deltoid_raise",
@@ -23100,7 +23855,8 @@
 "mistake": "Leaning away from the cable to swing the handle up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palm_side"
 },
 {
 "id": "standing_low_pulley_one_arm_triceps_extension",
@@ -23130,7 +23886,8 @@
 "mistake": "Arching your lower back as you straighten the arm.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "standing_military_press",
@@ -23159,7 +23916,8 @@
 "mistake": "Pressing the bar forward around your face instead of straight up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_away"
 },
 {
 "id": "standing_olympic_plate_hand_squeeze",
@@ -23190,7 +23948,8 @@
 "weight plate"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "standing_one_arm_cable_curl",
@@ -23217,7 +23976,8 @@
 "mistake": "Twisting the body towards the cable to finish the rep.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palm_up"
 },
 {
 "id": "standing_one_arm_dumbbell_curl_over_incline_bench",
@@ -23246,7 +24006,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": "palm_up"
 },
 {
 "id": "standing_one_arm_dumbbell_triceps_extension",
@@ -23276,7 +24037,8 @@
 "mistake": "Arching your lower back and leaning to the side.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "standing_overhead_barbell_triceps_extension",
@@ -23305,7 +24067,8 @@
 "mistake": "Letting your elbows flare out wide as the bar lowers.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_away"
 },
 {
 "id": "standing_palm_in_one_arm_dumbbell_press",
@@ -23334,7 +24097,8 @@
 "mistake": "Stopping halfway down instead of lowering the dumbbell to the shoulder.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": "palm_in"
 },
 {
 "id": "standing_palms_in_dumbbell_press",
@@ -23363,7 +24127,8 @@
 "mistake": "Letting the dumbbells drift forward instead of pressing straight up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "standing_palms_up_barbell_behind_the_back_wrist_curl",
@@ -23390,7 +24155,8 @@
 "mistake": "Bending the elbows to lift the bar instead of the wrists.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_back"
 },
 {
 "id": "standing_rope_crunch",
@@ -23417,7 +24183,8 @@
 "mistake": "Pulling the rope down with your arms.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "standing_towel_triceps_extension",
@@ -23444,7 +24211,8 @@
 "mistake": "Letting the top elbow drift forward instead of pointing up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "standing_two_arm_overhead_throw",
@@ -23476,7 +24244,8 @@
 "medicine ball"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "star_jump",
@@ -23508,7 +24277,8 @@
 "mistake": "Landing flat-footed and stiff-legged.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "step_up_with_knee_raise",
@@ -23538,7 +24308,8 @@
 "mistake": "Pushing off the bottom foot instead of the foot on the box.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "stiff_legged_barbell_deadlift",
@@ -23568,7 +24339,8 @@
 "mistake": "Letting the bar drift away from your legs.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "stiff_legged_dumbbell_deadlift",
@@ -23598,7 +24370,8 @@
 "mistake": "Letting the dumbbells drift forward away from your legs.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_legs"
 },
 {
 "id": "stiff_leg_barbell_good_morning",
@@ -23628,7 +24401,8 @@
 "mistake": "Locking the knees fully straight instead of a slight bend.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "straight_arm_dumbbell_pullover",
@@ -23659,7 +24433,8 @@
 "mistake": "Lowering the dumbbell too far and arching the lower back.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "straight_arm_pulldown",
@@ -23686,7 +24461,8 @@
 "mistake": "Leaning forward and using body weight to pull the bar down.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_down"
 },
 {
 "id": "straight_bar_bench_mid_rows",
@@ -23718,7 +24494,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "straight_raises_on_incline_bench",
@@ -23749,7 +24526,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "stride_jump_crossover",
@@ -23781,7 +24559,8 @@
 "mistake": "Landing heavily on the box foot instead of lightly.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "sumo_deadlift",
@@ -23816,7 +24595,8 @@
 "mistake": "Letting your hips rise first so the lift turns into a stiff-leg pull.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "sumo_deadlift_with_bands",
@@ -23851,7 +24631,8 @@
 "mistake": "Easing off near the top instead of locking out hard against the bands.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "sumo_deadlift_with_chains",
@@ -23887,7 +24668,8 @@
 "mistake": "Letting your hips shoot up first as the bar leaves the floor.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "supine_chest_throw",
@@ -23919,7 +24701,8 @@
 "medicine ball"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "supine_one_arm_overhead_throw",
@@ -23952,7 +24735,8 @@
 "medicine ball"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "supine_two_arm_overhead_throw",
@@ -23985,7 +24769,8 @@
 "medicine ball"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "suspended_fallout",
@@ -24018,7 +24803,8 @@
 "rings or straps"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "suspended_push_up",
@@ -24050,7 +24836,8 @@
 "rings or straps"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "suspended_reverse_crunch",
@@ -24079,7 +24866,8 @@
 "rings or straps"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "suspended_row",
@@ -24111,7 +24899,8 @@
 "rings or straps"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "suspended_split_squat",
@@ -24146,7 +24935,8 @@
 "rings or straps"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "svend_press",
@@ -24179,7 +24969,8 @@
 "weight plate"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "t_bar_row_with_handle",
@@ -24209,7 +25000,8 @@
 "mistake": "Standing up and jerking the weight with your hips.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "tate_press",
@@ -24239,7 +25031,8 @@
 "mistake": "Letting the dumbbells crash onto your chest.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_feet"
 },
 {
 "id": "thigh_abductor",
@@ -24268,7 +25061,8 @@
 "mistake": "Letting the pads slam back together between reps.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "thigh_adductor",
@@ -24298,7 +25092,8 @@
 "mistake": "Setting the starting width wider than your hips can handle.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "tire_flip",
@@ -24337,7 +25132,8 @@
 "strongman kit"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "trap_bar_deadlift",
@@ -24367,7 +25163,8 @@
 "mistake": "Letting your hips shoot up before the chest as you stand.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_in"
 },
 {
 "id": "tricep_dumbbell_kickback",
@@ -24394,7 +25191,8 @@
 "mistake": "Swinging the dumbbell back with momentum.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": "palms_in"
 },
 {
 "id": "triceps_overhead_extension_with_rope",
@@ -24421,7 +25219,8 @@
 "mistake": "Arching your lower back as the arms straighten.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "triceps_pushdown_rope_attachment",
@@ -24448,7 +25247,8 @@
 "mistake": "Leaning over the rope and pushing with your body weight.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "triceps_pushdown_v_bar_attachment",
@@ -24475,7 +25275,8 @@
 "mistake": "Leaning over the bar and pushing with your body weight.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_down"
 },
 {
 "id": "tuck_crunch",
@@ -24502,7 +25303,8 @@
 "mistake": "Pulling on your neck with your hands.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "two_arm_dumbbell_preacher_curl",
@@ -24531,7 +25333,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_up"
 },
 {
 "id": "two_arm_kettlebell_clean",
@@ -24564,7 +25367,8 @@
 "mistake": "Letting the kettlebell crash onto your forearms or chest.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "two_arm_kettlebell_jerk",
@@ -24595,7 +25399,8 @@
 "mistake": "Pressing the kettlebells out with the arms after the leg drive.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "two_arm_kettlebell_military_press",
@@ -24624,7 +25429,8 @@
 "mistake": "Letting the elbows flare out wide at the start of the press.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "two_arm_kettlebell_row",
@@ -24654,7 +25460,8 @@
 "mistake": "Shrugging the shoulders up instead of pulling the elbows back.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "underhand_cable_pulldowns",
@@ -24681,11 +25488,12 @@
 "Pull the bar to your chest.",
 "Let it up slowly."
 ],
-"cue": "Lead with your elbows.",
+"cue": "Pull your elbows down towards your ribs.",
 "mistake": "Leaning far back and turning it into a row.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "under_you"
 },
 {
 "id": "upright_barbell_row",
@@ -24714,7 +25522,8 @@
 "mistake": "Swinging the hips to heave the bar up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "upright_cable_row",
@@ -24743,7 +25552,8 @@
 "mistake": "Carrying on up when your shoulders pinch.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "upright_row_with_bands",
@@ -24774,7 +25584,8 @@
 "bands"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "v_bar_pulldown",
@@ -24801,11 +25612,12 @@
 "Pull it to your upper chest.",
 "Let it up slowly."
 ],
-"cue": "Lead with your elbows.",
+"cue": "Pull your elbows down towards your ribs.",
 "mistake": "Leaning far back and pulling with momentum.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "v_bar_pullup",
@@ -24838,7 +25650,8 @@
 "pull-up bar"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "palms_together"
 },
 {
 "id": "vertical_swing",
@@ -24869,7 +25682,8 @@
 "mistake": "Squatting the dumbbell up instead of snapping the hips forward.",
 "needs": [],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": null
 },
 {
 "id": "weighted_ball_hyperextension",
@@ -24903,7 +25717,8 @@
 "hyperextension bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "weighted_ball_side_bend",
@@ -24932,7 +25747,8 @@
 "exercise ball"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "weighted_bench_dip",
@@ -24964,7 +25780,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "weighted_crunches",
@@ -24993,7 +25810,8 @@
 "weight plate"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "weighted_jump_squat",
@@ -25025,7 +25843,8 @@
 "mistake": "Landing stiff-legged with the bar bouncing on your back.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "weighted_pull_ups",
@@ -25057,7 +25876,8 @@
 "pull-up bar"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_away"
 },
 {
 "id": "weighted_sissy_squat",
@@ -25088,7 +25908,8 @@
 "mistake": "Bending at the hips instead of keeping them in line with the body.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "weighted_sit_ups_with_bands",
@@ -25118,7 +25939,8 @@
 "weight plate"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "weighted_squat",
@@ -25151,7 +25973,8 @@
 "weight plate"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "wide_grip_barbell_bench_press",
@@ -25173,7 +25996,7 @@
 "garmin_category": "bench_press",
 "garmin_exercise_name": null,
 "instructions": [
-"Lie on the bench with a wide grip.",
+"Lie on the bench with your hands wider than usual on the bar, well outside your shoulders.",
 "Lower the bar to your chest.",
 "Press it up."
 ],
@@ -25183,7 +26006,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "wide_grip_decline_barbell_bench_press",
@@ -25205,7 +26029,7 @@
 "garmin_category": "bench_press",
 "garmin_exercise_name": null,
 "instructions": [
-"Lie on a decline bench with a wide grip.",
+"Lie on a decline bench with your hands well outside your shoulders on the bar.",
 "Lower the bar to your lower chest.",
 "Press it up."
 ],
@@ -25215,7 +26039,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "wide_grip_decline_barbell_pullover",
@@ -25237,7 +26062,7 @@
 "garmin_category": "bench_press",
 "garmin_exercise_name": null,
 "instructions": [
-"Lie on a decline bench holding a bar with a wide grip above your chest.",
+"Lie on a decline bench holding a bar above your chest, hands wider than your shoulders.",
 "Lower it back over your head.",
 "Pull it back over your chest."
 ],
@@ -25247,7 +26072,8 @@
 "bench"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_feet"
 },
 {
 "id": "wide_grip_lat_pulldown",
@@ -25270,15 +26096,16 @@
 "garmin_category": "pull_up",
 "garmin_exercise_name": null,
 "instructions": [
-"Sit at a pulldown with a wide grip.",
+"Sit at the pulldown machine, thighs under the pads, and hold the bar wider than your shoulders, where it bends.",
 "Pull the bar to your upper chest.",
 "Let it up slowly."
 ],
-"cue": "Lead with your elbows.",
+"cue": "Pull your elbows down towards your ribs.",
 "mistake": "Leaning far back and yanking the bar with momentum.",
 "needs": [],
 "seated": true,
-"one_implement": false
+"one_implement": false,
+"grip": "over_away"
 },
 {
 "id": "wide_grip_pulldown_behind_the_neck",
@@ -25301,7 +26128,7 @@
 "garmin_category": "pull_up",
 "garmin_exercise_name": null,
 "instructions": [
-"Sit at a pulldown with a wide grip.",
+"Sit at the pulldown machine, thighs under the pads, and hold the bar wider than your shoulders.",
 "Pull the bar down behind your head.",
 "Let it up slowly."
 ],
@@ -25309,7 +26136,8 @@
 "mistake": "Pushing your head forward hard to clear the bar.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_away"
 },
 {
 "id": "wide_grip_rear_pull_up",
@@ -25332,7 +26160,7 @@
 "garmin_category": "pull_up",
 "garmin_exercise_name": null,
 "instructions": [
-"Hang from a bar with a wide grip.",
+"Hang from a bar with your hands wider than your shoulders.",
 "Pull up so the bar goes behind your head.",
 "Lower slowly."
 ],
@@ -25342,7 +26170,8 @@
 "pull-up bar"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_away"
 },
 {
 "id": "wide_grip_standing_barbell_curl",
@@ -25361,7 +26190,7 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [
-"Stand holding a barbell with a wide grip.",
+"Stand holding a barbell, hands wider than your shoulders.",
 "Curl it up.",
 "Lower slowly."
 ],
@@ -25369,7 +26198,8 @@
 "mistake": "Leaning back and swinging the bar up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "under_forward"
 },
 {
 "id": "wide_stance_barbell_squat",
@@ -25401,7 +26231,8 @@
 "mistake": "Cutting the squat short instead of sitting down to depth.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "wide_stance_stiff_legs",
@@ -25432,7 +26263,8 @@
 "mistake": "Letting the bar drift away from your legs.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_legs"
 },
 {
 "id": "wind_sprints",
@@ -25459,7 +26291,8 @@
 "mistake": "Going flat out from the first step and fading fast.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "wrist_roller",
@@ -25480,8 +26313,8 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [
-"Hold the wrist roller out in front of you with straight arms.",
-"Roll the weight up by turning your wrists.",
+"Hold the wrist roller, a short bar with a weight on a cord, out in front of you with straight arms.",
+"Turn the bar forward, one wrist then the other, until the cord is wound up and the weight reaches the bar.",
 "Roll it back down slowly."
 ],
 "cue": "Keep your arms up.",
@@ -25490,7 +26323,8 @@
 "wrist roller"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_down"
 },
 {
 "id": "wrist_rotations_with_straight_bar",
@@ -25517,7 +26351,8 @@
 "mistake": "Rushing the rotations and using arm swing.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "over_down"
 },
 {
 "id": "yoke_walk",
@@ -25554,7 +26389,8 @@
 "strongman kit"
 ],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "zercher_squats",
@@ -25585,7 +26421,8 @@
 "mistake": "Letting your upper back round as the bar pulls you forward.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": null
 },
 {
 "id": "zottman_curl",
@@ -25614,7 +26451,8 @@
 "mistake": "Swinging the body to get the dumbbells up.",
 "needs": [],
 "seated": false,
-"one_implement": false
+"one_implement": false,
+"grip": "turn_down"
 },
 {
 "id": "zottman_preacher_curl",
@@ -25645,6 +26483,7 @@
 "bench"
 ],
 "seated": false,
-"one_implement": true
+"one_implement": true,
+"grip": "turn_down_one"
 }
 ]

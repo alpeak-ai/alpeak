@@ -182,9 +182,16 @@ REGION_MUSCLES: dict[str, set[str]] = {
 _RUNS = frozenset({"outdoor_run", "treadmill_run", "run_walk"})
 _HANDSTANDS = frozenset({"feet_elevated_pike_hold", "pike_push_up", "wall_walk", "wall_handstand_hold",
                          "handstand_kick_up", "handstand_hold", "handstand_push_ups"})
+#: Presses led by the triceps, filed as arm work: the chest and shoulders press too.
+_TRICEPS_PRESSES = frozenset({
+    "bench_dips", "board_press", "close_grip_dumbbell_press", "close_grip_ez_bar_press",
+    "decline_close_grip_bench_to_skull_crusher", "dips_triceps_version", "dumbbell_floor_press",
+    "floor_press", "floor_press_with_chains", "jm_press", "one_arm_floor_press", "pin_presses",
+    "push_ups_close_triceps_position", "ring_dips", "supine_chest_throw"})
 REGION_EXERCISES: dict[str, frozenset[str]] = {
     **dict.fromkeys(("lower back", "knee", "hip", "ankle", "hamstring", "quad", "calf", "legs"), _RUNS),
-    **dict.fromkeys(("shoulder", "elbow", "wrist", "neck"), _HANDSTANDS),
+    **dict.fromkeys(("shoulder", "wrist"), _HANDSTANDS | _TRICEPS_PRESSES),
+    **dict.fromkeys(("elbow", "neck"), _HANDSTANDS),
 }
 
 

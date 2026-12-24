@@ -91,6 +91,8 @@ HEAVY_REPS = 8
 #: The code's own sums (`settled`): how many changes at most, how many cuts to make room for
 #: one addition, and the most sets it gives an exercise.
 MAX_EDITS, MAX_SWAPS, MOST_SETS = 40, 4, 5
+#: Cardio is not made shorter than this to fit their time.
+LEAST_MINUTES = 5
 #: What the plan checks (safety.validate_plan) find that is a coach's call, not a danger: no
 #: finding forbids it, so the model reads the advice and decides for this person.
 COACHS_CALL = {"recovery", "jump"}
@@ -560,8 +562,6 @@ def _frame(b: _Brief) -> str:
     light = [str(w.index) for w in weeks if w.is_deload]
     easy = planner.easy_weeks(b.constraints)
     days = ", ".join(planner.WEEKDAYS[d].capitalize() for d in b.allowed)
-    balance = any((ex := b.catalog.get(p.exercise_id)) and safety.is_balance(ex)
-                  for s in b.draft.all_sessions() for p in s.prescriptions)
     return (
         "What the app does by itself: warm-ups, starting weights, raising the weights within a "
         "rep range as they get stronger, rests, an extra rep in reserve"
@@ -586,7 +586,7 @@ def _frame(b: _Brief) -> str:
         "- A muscle worked hard rests a day before it is worked hard again.\n"
         f"- A muscle's weekly sets grow by about {safety.MAX_WEEKLY_SET_INCREASE_PER_MUSCLE} at "
         "most from one week to the next.\n"
-        + ("- Balance work belongs in every workout at their age.\n" if balance else "")
+        + ("- Balance work belongs in every workout at their age.\n" if _balance_matters(b) else "")
         + "\n")
 
 
@@ -829,70 +829,107 @@ def _got(out: WrittenProgramme, phase: WrittenPhase, amounts: dict[int, float]
     return got
 
 
-def _better(b: _Brief, out: WrittenProgramme, off: _Off) -> tuple[WrittenProgramme, _Off] | None:
+def _better(b: _Brief, out: WrittenProgramme, off: _Off, *, may_drop: bool = True
+            ) -> tuple[WrittenProgramme, _Off] | None:
     """One change that brings it closer: work taken out where it is unsafe or too long, else
-    some added where a need is short, in place of what matters least if it must."""
+    some added where a need is short, in place of what matters least if it must. An exercise
+    the coach chose is dropped only when less of the others isn't enough, never to add sets."""
     if off.unsafe or off.minutes:
         where = None if off.unsafe else set(_too_long(b, out, _compose(b, out)[0]))
-        # The cut that costs the goal least first, not the one that saves most.
-        for less in sorted(_less(out, where), key=lambda o: _short(o, off.amounts)):
-            new = _off(b, less)
-            if (new.unsafe, new.minutes) < (off.unsafe, off.minutes):
-                return less, new
+        for options in (_less, _dropped) if may_drop else (_less,):
+            # The cut that costs the goal least first, not the one that saves most.
+            for less in sorted(options(b, out, where), key=lambda o: _short(o, off.amounts)):
+                new = _off(b, less)
+                if (new.unsafe, new.minutes) < (off.unsafe, off.minutes):
+                    return less, new
         return None
     for more in _more(out, off):
         swap: tuple[WrittenProgramme, _Off] | None = (more, _off(b, more))
         for _ in range(MAX_SWAPS):
             if swap is None or not (swap[1].unsafe or swap[1].minutes):
                 break
-            swap = _better(b, *swap)
+            swap = _better(b, *swap, may_drop=False)
         if swap is not None and swap[1] < off:
             return swap
     return None
 
 
-def _less(out: WrittenProgramme, where: set[tuple[int, int]] | None) -> list[WrittenProgramme]:
-    """The programme with one set less somewhere, one round less of a group (a single set out
-    of a round saves no time), or without an exercise that is down to two sets, never a
-    workout's first. `where`: only in the workouts of this phase and weekday."""
-    options = []
+def _workouts_in(out: WrittenProgramme, where: set[tuple[int, int]] | None
+                 ) -> Iterator[tuple[int, int, WrittenWorkout]]:
+    """The workouts of these phases and weekdays (None: all), with their place."""
     for pi, phase in enumerate(out.phases):
         for wi, w in enumerate(phase.workouts):
-            if where is not None and (phase.from_week, _weekday(w.day)) not in where:
-                continue
-            for ei in reversed(range(len(w.exercises))):
-                new = out.model_copy(deep=True)
-                there = new.phases[pi].workouts[wi]
-                e = there.exercises[ei]
-                if e.minutes or _most_sets(e) <= 2:
-                    if ei == 0:
-                        continue
-                    del there.exercises[ei]
-                    _no_lone_groups(there)
-                else:
-                    _a_set_less(e)
+            if where is None or (phase.from_week, _weekday(w.day)) in where:
+                yield pi, wi, w
+
+
+def _less(b: _Brief, out: WrittenProgramme, where: set[tuple[int, int]] | None
+          ) -> list[WrittenProgramme]:
+    """The programme with one set (or five minutes) less somewhere, or one round less of a
+    group (a single set out of a round saves no time)."""
+    options = []
+    for pi, wi, w in _workouts_in(out, where):
+        for ei in reversed(range(len(w.exercises))):
+            new = out.model_copy(deep=True)
+            if _a_bit_less(new.phases[pi].workouts[wi].exercises[ei]):
                 options.append(new)
-            for group in sorted({e.group for e in w.exercises if e.group}):
-                new = out.model_copy(deep=True)
-                together = [e for e in new.phases[pi].workouts[wi].exercises if e.group == group]
-                rounds = max(_most_sets(e) for e in together)
-                if rounds > 2:
-                    for e in together:
-                        if _most_sets(e) == rounds:
-                            _a_set_less(e)
-                    options.append(new)
+        for group in sorted({e.group for e in w.exercises if e.group}):
+            new = out.model_copy(deep=True)
+            together = [e for e in new.phases[pi].workouts[wi].exercises if e.group == group]
+            rounds = max(_most_sets(e) for e in together)
+            if rounds > 2:
+                for e in together:
+                    if _most_sets(e) == rounds:
+                        _a_bit_less(e)
+                options.append(new)
     return options
+
+
+def _dropped(b: _Brief, out: WrittenProgramme, where: set[tuple[int, int]] | None
+             ) -> list[WrittenProgramme]:
+    """The programme without one of its small exercises: never a workout's first, nor the
+    balance work of someone it protects from falls."""
+    options = []
+    for pi, wi, w in _workouts_in(out, where):
+        for ei in reversed(range(1, len(w.exercises))):
+            e = w.exercises[ei]
+            ex = _named(b, e.exercise)
+            if (not e.minutes and _most_sets(e) > 2) or (
+                    ex and safety.is_balance(ex) and _balance_matters(b)):
+                continue
+            new = out.model_copy(deep=True)
+            there = new.phases[pi].workouts[wi]
+            del there.exercises[ei]
+            _no_lone_groups(there)
+            options.append(new)
+    return options
+
+
+def _balance_matters(b: _Brief) -> bool:
+    """Does the draft hold balance work, as it does at the age where falls matter?"""
+    return any((ex := b.catalog.get(p.exercise_id)) and safety.is_balance(ex)
+               for s in b.draft.all_sessions() for p in s.prescriptions)
 
 
 def _most_sets(e: WrittenExercise) -> int:
     return max(e.sets, e.by_the_end.sets if e.by_the_end else 0)
 
 
-def _a_set_less(e: WrittenExercise) -> None:
+def _a_bit_less(e: WrittenExercise) -> bool:
+    """A set or five minutes less of `e`; False when it is small already."""
+    if e.minutes:
+        doses = [d for d in (e, e.by_the_end) if d and d.minutes]
+        most = max(d.minutes or 0 for d in doses) - 5
+        for d in doses:
+            d.minutes = min(d.minutes or 0, most)
+        return most >= LEAST_MINUTES
+    if _most_sets(e) <= 2:
+        return False
     if e.by_the_end:
         e.by_the_end.sets -= 1
     if not e.by_the_end or e.sets > e.by_the_end.sets:
         e.sets -= 1
+    return True
 
 
 def _more(out: WrittenProgramme, off: _Off) -> Iterator[WrittenProgramme]:

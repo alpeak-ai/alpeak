@@ -13,7 +13,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.coach import plan_service, planner, programme_writer, safety
+from app.coach import plan_service, planner, programme_writer, safety, session_length
 from app.coach.plan_brief import SEATED_NOTE, from_notes
 from app.coach.programme_writer import (
     BigDay,
@@ -277,6 +277,37 @@ def test_the_model_knows_the_walks_the_app_already_asks_for():
     assert walks and f"{walks[0]} minutes a week growing to {walks[1]}" in (
         programme_writer._frame(_brief(PEOPLE["older"])))
     assert "brisk walks" not in programme_writer._frame(_brief(PEOPLE["glutes"]))
+
+
+def _names_by_day(out):
+    return [[e.exercise for e in w.exercises] for w in out.phases[0].workouts]
+
+
+def test_too_long_is_trimmed_before_anything_is_dropped():
+    """What the coach chose, and told them, stays: the small last exercise is not the first
+    to go when a workout is too long, nor what makes room for more sets."""
+    user = _user("not fall", G.health, age=71, days_per_week=2, session_minutes=40,
+                 equipment=["dumbbell", "body only"], experience_level="beginner")
+    needs = [Need(name="legs", because="x", sets_a_week=14, days_a_week=2),
+             Need(name="balance", because="x", sets_a_week=6, days_a_week=2)]
+    both = {"serves": ["legs", "balance"]}
+    out = WrittenProgramme(needs=needs, idea="x", phases=[WrittenPhase(
+        from_week=1, purpose="x", workouts=[
+            WrittenWorkout(day="Monday", exercises=[
+                _e("Goblet Squat", 4, **both), _e("One-Arm Dumbbell Row", 4, serves=["legs"]),
+                _e("Dumbbell Step-Up", 4, **both), _e("Incline Push-Up", 4, serves=["legs"]),
+                _e("Brisk Walk", 1, minutes=15, serves=["balance"]),
+                _e("Single-Leg Balance", 2, seconds=40, serves=["balance"])]),
+            WrittenWorkout(day="Thursday", exercises=[
+                _e("Split Squat with Dumbbells", 4, **both),
+                _e("Seated Dumbbell Shoulder Press", 4, serves=["legs"]),
+                _e("Single Leg Glute Bridge", 4, **both),
+                _e("Heel-to-Toe Walk", 2, seconds=40, serves=["balance"])])])])
+    fixed, plan = _settled(user, out)
+    assert _names_by_day(fixed) == _names_by_day(out)
+    walk = next(e for e in fixed.phases[0].workouts[0].exercises if e.minutes)
+    assert 5 <= walk.minutes < 15
+    assert all(not session_length.is_over(s.estimated_minutes, 40) for s in plan.all_sessions())
 
 
 def _settled(user, out):
@@ -556,3 +587,16 @@ def test_only_questions_that_matter_are_asked():
     assert ask(gw, CATALOG, user, _draft(user), words="Glutes please") == [q] * 3
     assert "Glutes please" in gw.asked[0]["messages"][0]["content"]
     assert ask(Scripted(None), CATALOG, user, _draft(user)) == []
+
+
+def test_a_sore_shoulder_is_offered_no_dips_or_presses():
+    """A press worked mostly by the triceps still loads the shoulder."""
+    b = _brief(_user("build my upper body", G.muscle, injuries=["shoulder"]))
+    assert not {"bench dips", "dips, triceps version", "ring dips", "floor press"} & set(b.names)
+    # None slips through: any compound push led by the triceps that also works the chest.
+    kept_out = safety.REGION_EXERCISES["shoulder"]
+    assert not [ex.name for ex in CATALOG.all() if ex.mechanic == "compound"
+                and ex.force == "push" and ex.primary_muscles == ["triceps"]
+                and "chest" in ex.secondary_muscles
+                and ex.movement_pattern not in safety.REGION_PATTERNS["shoulder"]
+                and ex.id not in kept_out]

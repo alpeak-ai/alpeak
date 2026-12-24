@@ -15,6 +15,8 @@ export interface View {
   half: number
   yaw: number
   pitch: number
+  /** What points up in the picture, when it isn't the room's up. */
+  top?: V3
   dark: boolean
   /** How far the figure has got over the floor; null when it stays where it is. */
   gone: number | null
@@ -242,7 +244,7 @@ export class Renderer {
 
     const { yaw, pitch, centre: at, half } = view, far = 620
     const fw: V3 = [Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)]
-    const rt = unit(cross(fw, [0, 1, 0])), up = cross(rt, fw)
+    const rt = unit(cross(fw, view.top ?? [0, 1, 0])), up = cross(rt, fw)
     const eye: V3 = [at[0] - fw[0] * far, at[1] - fw[1] * far, at[2] - fw[2] * far]
     const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
     const f = far / half, fx = f * h / w, n = 250, z = 1100, A = (z + n) / (z - n), B = (-2 * z * n) / (z - n)

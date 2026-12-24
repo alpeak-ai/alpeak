@@ -138,3 +138,32 @@ def test_how_to_endpoint(client):
     assert body["name"] == "Goblet Squat" and len(body["steps"]) == 3 and body["cue"]
     assert "image" not in body
     assert client.get("/exercises/not_an_exercise").status_code == 404
+
+
+def test_the_how_to_says_which_way_the_palms_face(client):
+    """Thib (2026-12-24): "not clear neither from the description or the image if it's under
+    grip or over grip on the bar". In every language, for every grip in the catalog."""
+    from app import i18n, i18n_content
+
+    assert client.get("/exercises/wide_grip_lat_pulldown").json()["grip"] == \
+        "Overhand, palms facing away from you."
+    assert client.get("/exercises/chin_up").json()["grip"] == "Underhand, palms facing you."
+    assert client.get("/exercises/barbell_back_squat").json()["grip"] is None
+    grips = {ex.grip for ex in get_catalog().all() if ex.grip}
+    assert len(grips) > 20
+    for locale in i18n.SUPPORTED:
+        with i18n.use(locale):
+            said = {g: i18n_content.grip(g) for g in grips}
+        assert all(said.values()), (locale, [g for g, s in said.items() if not s])
+        if locale != i18n.SOURCE:
+            assert not set(said.values()) & {i18n_content.grip(g) for g in grips}, locale
+
+
+def test_every_grip_is_for_an_exercise_that_exists():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("grips", EXERCISE_DB / "grips.py")
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert {ex.id: ex.grip for ex in get_catalog().all() if ex.grip} == mod.GRIPS

@@ -1,8 +1,8 @@
 /** One movement ready to draw in 3D: the body at any moment, and where the camera stands so
  *  the whole movement stays in the picture however it is turned. */
-import { FLOOR, loopLength, travelled, type Movement } from './skeleton'
-import { SIDES, add, bodyAt, lift, mid, samples, sub, unit, type Lift, type V3 } from './lift'
-import { bodyParts, things } from './shapes'
+import { FLOOR, loopLength, frameTime, restTime, travelled, type Movement } from './skeleton'
+import { SIDES, add, bodyAt, cross, lift, mid, mul, samples, sub, unit, type Lift, type V3 } from './lift'
+import { bodyParts, handParts, things } from './shapes'
 import type { Renderer, View } from './gl'
 
 export interface Scene {
@@ -65,4 +65,31 @@ export function camera(s: Scene, yaw: number, aspect: number, dark: boolean, tur
 export function drawScene(r: Renderer, s: Scene, t: number, yaw: number, w: number, h: number, dark: boolean, turns = false): void {
   const body = bodyAt(s.lift, t)
   r.draw(w, h, bodyParts(body, s.lift), things(body, s.lift, s.low), { ...camera(s, yaw, w / h, dark, turns), gone: s.lift.movement.travel ? travelled(s.lift.movement, t) : null })
+}
+
+/** While the palms turn: is the hand at the bottom of the movement, at the top, or in between? */
+export function handEnd({ lift }: Scene, t: number): 'low' | 'high' | null {
+  if (!lift.movement.palms) return null
+  const heights = lift.movement.frames.map((_, i) => bodyAt(lift, frameTime(lift.movement, i)).j.handN[1])
+  const low = Math.min(...heights), room = Math.max(...heights) - low
+  if (room < 20) return null
+  const at = (bodyAt(lift, t).j.handN[1] - low) / room
+  return at < 0.1 ? 'low' : at > 0.9 ? 'high' : null
+}
+
+/** The near hand up close, seen as the person does with their arms up or out in front: an
+ *  overhand grip shows the back of the hand, an underhand one the fingers, whichever way the
+ *  arm points. Palms facing each other are seen from a little to the side. */
+export function drawGrip(r: Renderer, s: Scene, t: number, w: number, h: number, dark: boolean): void {
+  const body = bodyAt(s.lift, t), m = s.lift.movement, palms = s.lift.palms?.N
+  // While the palms turn the viewer stays put, so it's the hand that is seen turning.
+  const { j, right } = m.palms ? bodyAt(s.lift, restTime(m)) : body
+  const reach = unit(sub(j.handN, j.elbowN))
+  const from = unit(add(add(cross(right, reach), reach, -0.45), right, m.palms || palms === 'over' || palms === 'under' ? -0.4 : 1.1))
+  // The bench, the seat, plates and what stands around would only hide the hand.
+  const held = things(body, s.lift, s.low).filter((o) => o.shape === 'tube' ? o.size[0] < 8 : !o.stands)
+  r.draw(w, h, handParts(body), held, {
+    centre: add(body.j.handN, unit(sub(body.j.handN, body.j.elbowN)), -4), half: 17, yaw: Math.atan2(-from[0], from[2]), pitch: Math.asin(from[1]),
+    top: reach[1] < -0.85 ? mul(reach, -1) : reach, dark, gone: null,
+  })
 }

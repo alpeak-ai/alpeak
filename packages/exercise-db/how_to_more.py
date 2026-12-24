@@ -764,7 +764,7 @@ HOW_TO_MORE: dict[str, tuple[list[str], str | None]] = {
         "Sit at a pulldown with a close grip on the bar.",
         "Pull it down to your upper chest.",
         "Let it back up slowly.",
-    ], "Lead with your elbows."),
+    ], "Pull your elbows down towards your ribs."),
     "close_grip_push_up_off_of_a_dumbbell": ([
         "Get into a push-up position with both hands on a dumbbell standing upright.",
         "Lower your chest to the dumbbell.",
@@ -2471,7 +2471,7 @@ HOW_TO_MORE: dict[str, tuple[list[str], str | None]] = {
         "Lower slowly.",
     ], "Light weights."),
     "reverse_grip_bent_over_rows": ([
-        "Hinge forward holding a barbell palms up.",
+        "Hinge forward holding a barbell, palms facing forward.",
         "Row it to your stomach.",
         "Lower slowly.",
     ], "Keep your back flat."),
@@ -2496,7 +2496,7 @@ HOW_TO_MORE: dict[str, tuple[list[str], str | None]] = {
         "Lower slowly.",
     ], "Keep your elbows still."),
     "reverse_triceps_bench_press": ([
-        "Lie on a bench holding a barbell palms up.",
+        "Lie on a bench holding a barbell, palms facing your head.",
         "Lower it to your chest.",
         "Press it up.",
     ], "Use a spotter."),
@@ -3434,7 +3434,7 @@ HOW_TO_MORE: dict[str, tuple[list[str], str | None]] = {
         "Sit at a pulldown with palms facing you.",
         "Pull the bar to your chest.",
         "Let it up slowly.",
-    ], "Lead with your elbows."),
+    ], "Pull your elbows down towards your ribs."),
     "upright_barbell_row": ([
         "Stand holding a barbell at your thighs with a close grip.",
         "Pull it up towards your chin.",
@@ -3454,7 +3454,7 @@ HOW_TO_MORE: dict[str, tuple[list[str], str | None]] = {
         "Sit at a pulldown holding a V-bar.",
         "Pull it to your upper chest.",
         "Let it up slowly.",
-    ], "Lead with your elbows."),
+    ], "Pull your elbows down towards your ribs."),
     "v_bar_pullup": ([
         "Hang from a V-bar over a pull-up bar.",
         "Pull your chest up to it.",
@@ -3511,37 +3511,37 @@ HOW_TO_MORE: dict[str, tuple[list[str], str | None]] = {
         "Stand back up.",
     ], "Keep your chest up."),
     "wide_grip_barbell_bench_press": ([
-        "Lie on the bench with a wide grip.",
+        "Lie on the bench with your hands wider than usual on the bar, well outside your shoulders.",
         "Lower the bar to your chest.",
         "Press it up.",
     ], "Keep your shoulder blades back."),
     "wide_grip_decline_barbell_bench_press": ([
-        "Lie on a decline bench with a wide grip.",
+        "Lie on a decline bench with your hands well outside your shoulders on the bar.",
         "Lower the bar to your lower chest.",
         "Press it up.",
     ], "Use a spotter."),
     "wide_grip_decline_barbell_pullover": ([
-        "Lie on a decline bench holding a bar with a wide grip above your chest.",
+        "Lie on a decline bench holding a bar above your chest, hands wider than your shoulders.",
         "Lower it back over your head.",
         "Pull it back over your chest.",
     ], "Light weight."),
     "wide_grip_lat_pulldown": ([
-        "Sit at a pulldown with a wide grip.",
+        "Sit at the pulldown machine, thighs under the pads, and hold the bar wider than your shoulders, where it bends.",
         "Pull the bar to your upper chest.",
         "Let it up slowly.",
-    ], "Lead with your elbows."),
+    ], "Pull your elbows down towards your ribs."),
     "wide_grip_pulldown_behind_the_neck": ([
-        "Sit at a pulldown with a wide grip.",
+        "Sit at the pulldown machine, thighs under the pads, and hold the bar wider than your shoulders.",
         "Pull the bar down behind your head.",
         "Let it up slowly.",
     ], "Only if your shoulders allow it."),
     "wide_grip_rear_pull_up": ([
-        "Hang from a bar with a wide grip.",
+        "Hang from a bar with your hands wider than your shoulders.",
         "Pull up so the bar goes behind your head.",
         "Lower slowly.",
     ], "Only if your shoulders allow it."),
     "wide_grip_standing_barbell_curl": ([
-        "Stand holding a barbell with a wide grip.",
+        "Stand holding a barbell, hands wider than your shoulders.",
         "Curl it up.",
         "Lower slowly.",
     ], "Keep your elbows still."),

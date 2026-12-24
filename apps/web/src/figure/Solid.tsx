@@ -6,7 +6,7 @@ import type { MouseEvent, PointerEvent } from 'react'
 import { t } from '@lingui/core/macro'
 import { reducedMotion } from '../lib/motion'
 import { renderer } from './gl'
-import { drawScene, scene } from './scene'
+import { drawGrip, drawScene, handEnd, scene } from './scene'
 import { restTime, type Movement } from './skeleton'
 import { SECOND_ANGLE } from './variants'
 
@@ -76,6 +76,41 @@ export function SolidThumb({ id, movement }: { id: string; movement: Movement })
 /** How far each exercise was turned, so the next set shows it the way they left it. */
 const turned = new Map<string, number>()
 
+/** Where the how-to's figure is in its movement, for the hand shown up close beside it. */
+const playhead = { id: '', time: 0 }
+
+/** The near hand up close, so which way the palm faces is plain to see. When the palms turn
+ *  during the exercise it turns along with the figure, and says when the weight is at the
+ *  bottom or at the top; otherwise it's a still. */
+export function SolidGrip({ id, movement }: { id: string; movement: Movement }) {
+  const ref = useRef<HTMLCanvasElement>(null)
+  const [end, setEnd] = useState<'low' | 'high' | null>(null)
+  useEffect(() => {
+    const canvas = ref.current
+    if (!canvas) return
+    const s = scene(id, movement, SECOND_ANGLE[id])
+    let at = 0, raf = 0
+    const draw = () => paint(canvas, pixels(), (r, w, h) => drawGrip(r, s, at, w, h, dark()))
+    setEnd(handEnd(s, at))
+    const stop = whenItChanges(canvas, draw)
+    const follow = () => {
+      raf = requestAnimationFrame(follow)
+      if (playhead.id !== id || Math.abs(playhead.time - at) < 0.03) return
+      at = playhead.time
+      setEnd(handEnd(s, at))
+      draw()
+    }
+    if (movement.palms) raf = requestAnimationFrame(follow)
+    return () => { cancelAnimationFrame(raf); stop() }
+  }, [id, movement])
+  return (
+    <div className="grip-pic" aria-hidden="true">
+      <canvas ref={ref} data-testid="grip-picture" />
+      {end && <span>{end === 'low' ? t`Bottom` : t`Top`}</span>}
+    </div>
+  )
+}
+
 /** `bare`: during a set, no controls, and a tap goes to the button around it. */
 export function SolidFigure({ id, movement, bare = false }: { id: string; movement: Movement; bare?: boolean }) {
   const still = movement.frames.length < 2
@@ -113,6 +148,7 @@ export function SolidFigure({ id, movement, bare = false }: { id: string; moveme
       // Half the frames are plenty for the movement alone, and kind to the battery.
       if (!turning && !n.dirty && at - drawn < 30) return
       drawn = at; n.dirty = false
+      if (!bare) Object.assign(playhead, { id, time: n.time })
       paint(canvas, sharp, (r, w, h) => drawScene(r, s, n.time, s.yaw + n.turn + opening ** 3 * 0.9, w, h, dark(), true))
       if (forced === 'solid' || (n.playing && ++seen < 5) || gap > 0.5) return
       // Frames keep coming late: draw fewer pixels, then give up on 3D.

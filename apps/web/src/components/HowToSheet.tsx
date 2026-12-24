@@ -5,7 +5,7 @@ import { Sheet } from './ui/Sheet'
 import { Trans } from '@lingui/react/macro'
 import type { Movement } from '../figure/skeleton'
 import { useFeature } from '../lib/features'
-import { Figure, FigureSpace } from '../figure/Figure'
+import { Figure, FigureSpace, GripPicture } from '../figure/Figure'
 
 /** How to do one exercise: a moving figure, three short steps, one key cue, the most common
  *  mistake and where to feel it (first outside tester, 2026-11-29: "I didn't know how to do half of these").
@@ -39,6 +39,12 @@ export function HowToSheet({ exerciseId, name, onClose, onBack, children }: { ex
         ) : (
           <>
             {!look && figure}
+            {howTo.grip && (
+              <div className="how-to-grip">
+                {movement && <GripPicture id={exerciseId} movement={movement} />}
+                <p><b><Trans>Grip:</Trans></b> {howTo.grip}</p>
+              </div>
+            )}
             <ol className="how-to-steps">
               {howTo.steps.map((s) => <li key={s}>{s}</li>)}
             </ol>

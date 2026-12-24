@@ -172,9 +172,9 @@ export const EVERYDAY: Record<string, Movement> = {
     frames: [sit({ arms: R(134, 108, 1) }), sit({ arms: R(131, 106, 1) })],
     grasp: [0, 1],
   },
-  jar_turn: jar(26),
-  jar_loose: jar(34),
-  jar_firm: jar(20),
+  jar_turn: jar(40),
+  jar_loose: jar(40),
+  jar_firm: jar(28),
   // ---- Reach a high shelf
   reach_table: {
     work: ['torso', 'upperArms'], props: [CHAIR, { kind: 'bench', x: 142, y: 104, w: 92 }], planted: ['ankleN'], ...SLOW,
@@ -327,12 +327,12 @@ export const EVERYDAY: Record<string, Movement> = {
   },
 }
 
-/** Turning the lid of a jar held in front of the belly. */
+/** Turning the lid of a jar held in front of the belly: open first, then closed again. */
 function jar(by: number): Movement {
   return {
     work: ['forearms'], near: 'hands', props: [{ kind: 'jar', hand: 'N' }], move: [1.0, 1.0], hold: [0.3, 0.5], ghost: null,
     frames: [stand({ arms: R(144, 66, 1) }), stand({ arms: R(144, 66, 1) })],
-    wrists: [-by, by],
+    turns: { lid: [by, -by] }, grasp: [0.45, 0.45],
   }
 }
 

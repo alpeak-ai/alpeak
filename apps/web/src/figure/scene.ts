@@ -15,9 +15,9 @@ export interface Scene {
   yaw: number
   /** Shown from near: only the moving part has to fit. */
   near: boolean
+  /** How far from above it is seen: hands more, the way their owner sees them. */
+  pitch: number
 }
-
-export const PITCH = 0.1
 
 /** `only`: a still of that one moment, so the camera can come as close as it allows. */
 export function scene(id: string, movement: Movement, second?: Movement, only?: number): Scene {
@@ -52,13 +52,13 @@ export function scene(id: string, movement: Movement, second?: Movement, only?: 
   const centre = (i: 0 | 2) => (Math.min(...cloud.map((p) => p[i])) + Math.max(...cloud.map((p) => p[i]))) / 2
   const front = movement.view === 'front'
   const facesWall = (movement.props ?? []).some((p) => p.kind === 'wall' && p.x > 130)
-  return { lift: l, low, centre: [centre(0), 0, centre(2)], cloud, near: !!near, yaw: front ? -1.12 : footplate || facesWall ? 0.5 : -0.6 }
+  return { lift: l, low, centre: [centre(0), 0, centre(2)], cloud, near: !!near, pitch: near === 'hands' ? 0.5 : 0.1, yaw: front ? -1.12 : footplate || facesWall ? 0.5 : -0.6 }
 }
 
 /** The camera for a picture `aspect` times as wide as it is high. `turns`: it stands far
  *  enough back for every side, so the figure keeps its size while a finger turns it. */
 export function camera(s: Scene, yaw: number, aspect: number, dark: boolean, turns: boolean): Omit<View, 'gone'> {
-  const c = Math.cos(yaw), n = Math.sin(yaw), cp = Math.cos(PITCH), sp = Math.sin(PITCH)
+  const c = Math.cos(yaw), n = Math.sin(yaw), cp = Math.cos(s.pitch), sp = Math.sin(s.pitch)
   let wide = 0, top = -1e9, bottom = 1e9
   for (const p of s.cloud) {
     const x = p[0] - s.centre[0], z = p[2] - s.centre[2]
@@ -67,7 +67,7 @@ export function camera(s: Scene, yaw: number, aspect: number, dark: boolean, tur
     top = Math.max(top, y); bottom = Math.min(bottom, y)
   }
   const half = Math.max((top - bottom) / 2 + 18, (wide + 17) / aspect, s.near ? 0 : 58)
-  return { centre: [s.centre[0], (top + bottom) / 2 + 1, s.centre[2]], half, yaw, pitch: PITCH, dark, near: s.near }
+  return { centre: [s.centre[0], (top + bottom) / 2 + 1, s.centre[2]], half, yaw, pitch: s.pitch, dark, near: s.near }
 }
 
 /** Draw the movement `t` seconds in, `w` by `h` pixels. */

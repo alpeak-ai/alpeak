@@ -155,7 +155,7 @@ test('the overview asks what you can already do, and Level goes through the move
   // Everyday names, never the movement-science ones.
   await expect(card).not.toContainText(/vertical pull|hinge|anti-extension|to check/i)
   await expect(card.getByRole('button', { name: /^Pull-ups/ })).toContainText('Chin-up')
-  await expect(card).toContainText('1 of 15')
+  await expect(card).toContainText('1 of 16')
   // Any movement opens on its own from the list.
   await card.getByRole('button', { name: /^Push-ups/ }).click()
   await expect(page.getByRole('dialog', { name: 'Push-ups' }).getByRole('button', { name: 'Save' })).toBeVisible()
@@ -163,7 +163,7 @@ test('the overview asks what you can already do, and Level goes through the move
 
   // The overview now counts it, and the card has done its job.
   await page.getByRole('button', { name: 'Back to Profile' }).click()
-  await expect(level).toContainText('1 of 15 movements set')
+  await expect(level).toContainText('1 of 16 movements set')
   await expect(nudge).toHaveCount(0)
 })
 

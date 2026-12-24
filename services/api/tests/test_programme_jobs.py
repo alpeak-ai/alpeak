@@ -96,7 +96,7 @@ def test_the_first_programme_is_written_then_asks_one_thing_at_a_time(c, monkeyp
     done = orch.handle_message(plan.user_id, "Squats", key)
     assert "working that into your plan" in done.reply
     last = _posts(c)[-1]
-    assert "Built around you" in last.content and "Hips, Squats" in last.content
+    assert "Built around you" in last.content and "with your answers" in last.content
     assert [x["action"] for x in last.quick_replies] == ["open_today"]
     kind, said = m.asked[-1]
     assert kind == "WrittenProgramme"

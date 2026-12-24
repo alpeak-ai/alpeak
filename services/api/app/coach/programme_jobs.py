@@ -44,10 +44,11 @@ from app.models.plan import SetupQuestion
 logger = logging.getLogger("alpeak.programme_jobs")
 
 #: Added to the "your plan is ready" message while the model writes.
-WRITING = i18n.N_("You can start with it as it is. I'm also fitting it closer to what you told me, "
-                  "which takes a minute or two.")
+WRITING = i18n.N_("You can start now. I'm adjusting a few details to what you told me, and I'll tell "
+                  "you here when it's done, in a minute or two.")
 #: The questions are answered: it is written once more.
-ANSWERED = i18n.N_("Thanks, I'm working that into your plan. It takes a minute or two.")
+ANSWERED = i18n.N_("Thanks, I'm working that into your plan. Give it a minute or two before you "
+                   "train: your next workout can change too.")
 AHEAD = i18n.N_("I'm looking at your weeks ahead with that in mind. I'll post here when it's done.")
 FITS = i18n.N_("Your weeks ahead already fit what you told me, so they stay as they are.")
 GAVE_UP = i18n.N_("I couldn't rework your weeks ahead this time, so they stay as they are.")
@@ -102,13 +103,13 @@ def _write_first(c, job: Job) -> None:
         return
     user = done[0]
     text = [_line(w.programme.idea), _first_workout(w.plan), _line(w.programme.other_days)]
-    if said := [x.said for x in w.plan.blocks[0].check_ins if x.kind == "setup" and x.said]:
-        text.insert(0, i18n._("Done, with your answers in it: {answers}.",
-                              answers=", ".join(_line(x).rstrip(".") for x in said)))
+    answers = any(x.kind == "setup" and x.said for x in w.plan.blocks[0].check_ins)
+    text.insert(0, i18n._("Done, with your answers in it.") if answers else
+                i18n._("Done, your plan now fits what you told me."))
     replies, asked = _open_first(), _questions(c, user, w.plan) if job.ask else []
     if asked:
         check_in = _ask_next(c, w.plan, asked)
-        text += [i18n._("One more thing, so it fits you even better."), check_in.question]
+        text += [i18n._("Quick question, so it fits you even better."), check_in.question]
         replies = chips(check_in)
     week_jobs.post(c, job.user_id, "\n\n".join(x for x in text if x), quick_replies=replies)
 

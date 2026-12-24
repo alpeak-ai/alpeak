@@ -2702,12 +2702,12 @@ msgid "Easy start: you stop each set one rep earlier while you settle in"
 msgstr "Sanfter Start: du hörst bei jedem Satz eine Wiederholung früher auf, während du reinkommst"
 
 #: app/coach/programme_jobs.py
-msgid "You can start with it as it is. I'm also fitting it closer to what you told me, which takes a minute or two."
-msgstr "Du kannst schon loslegen. Ich passe alles noch genauer an das an, was du mir erzählt hast, das dauert ein, zwei Minuten."
+msgid "You can start now. I'm adjusting a few details to what you told me, and I'll tell you here when it's done, in a minute or two."
+msgstr "Du kannst jetzt loslegen. Ich passe noch ein paar Details an das an, was du mir erzählt hast, und sage dir hier in ein, zwei Minuten Bescheid."
 
 #: app/coach/programme_jobs.py
-msgid "Thanks, I'm working that into your plan. It takes a minute or two."
-msgstr "Danke, ich baue das in dein Training ein. Das dauert ein, zwei Minuten."
+msgid "Thanks, I'm working that into your plan. Give it a minute or two before you train: your next workout can change too."
+msgstr "Danke, ich baue das ein. Warte noch ein, zwei Minuten, bevor du trainierst: Auch dein nächstes Workout kann sich ändern."
 
 #: app/coach/programme_jobs.py
 msgid "I'm looking at your weeks ahead with that in mind. I'll post here when it's done."
@@ -2722,12 +2722,16 @@ msgid "I couldn't rework your weeks ahead this time, so they stay as they are."
 msgstr "Diesmal konnte ich deine nächsten Wochen nicht umbauen, sie bleiben also, wie sie sind."
 
 #: app/coach/programme_jobs.py
-msgid "Done, with your answers in it: {answers}."
-msgstr "Fertig, mit deinen Antworten: {answers}."
+msgid "Done, with your answers in it."
+msgstr "Fertig, deine Antworten sind drin."
 
 #: app/coach/programme_jobs.py
-msgid "One more thing, so it fits you even better."
-msgstr "Noch eine Frage, damit es noch besser zu dir passt."
+msgid "Done, your plan now fits what you told me."
+msgstr "Fertig, dein Training passt jetzt zu dem, was du mir erzählt hast."
+
+#: app/coach/programme_jobs.py
+msgid "Quick question, so it fits you even better."
+msgstr "Kurze Frage, damit es noch besser zu dir passt."
 
 #: app/coach/programme_jobs.py
 #: app/coach/quick_replies.py

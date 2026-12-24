@@ -915,6 +915,10 @@ msgstr "adducteurs"
 msgid "Adherence"
 msgstr "Assiduité"
 
+#: src/components/Coach.tsx
+msgid "Adjusting your plan"
+msgstr "J’ajuste ton entraînement"
+
 #: src/components/Admin.tsx
 #: src/components/You.tsx
 msgid "Admin"
@@ -6781,10 +6785,6 @@ msgstr "avec {0} répétitions en réserve"
 #: src/lib/traits.ts
 msgid "Worked out from the rest of your profile."
 msgstr "Déduit du reste de ton profil."
-
-#: src/components/Coach.tsx
-msgid "Working on your plan"
-msgstr "Je prépare tes séances"
 
 #: src/components/Activities.tsx
 msgid "Workout"

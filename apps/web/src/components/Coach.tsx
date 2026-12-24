@@ -989,7 +989,7 @@ const STAGED: Record<Exclude<Waiting, null>, [number, MessageDescriptor][]> = {
   photo: [[0, msg`Reading your photo`], [4000, msg`Thinking it over`], [9000, msg`Putting your answer together`]],
   tap: [[1200, msg`Noting that`]],
   build: [[0, msg`Building your plan`], [3000, msg`Picking exercises that fit you`], [7000, msg`Setting up your first week`]],
-  week: [[0, msg`Working on your plan`]],
+  week: [[0, msg`Adjusting your plan`]],
 }
 /** A line that has held this long starts taking turns with these, for as long as the wait
  *  runs (a plan change written around their days can take half a minute): the screen never

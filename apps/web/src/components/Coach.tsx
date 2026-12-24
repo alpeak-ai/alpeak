@@ -539,7 +539,8 @@ export function Coach({ active = true }: { active?: boolean }) {
     ? shown.length - 1 - [...shown].reverse().findIndex((m) => m.role === 'assistant' && m.text.includes(RECAP_MARK))
     : -1
 
-  const chips = onboarding ? [] : quickRepliesFor(messages[messages.length - 1], !!plan, plan?.version)
+  // While the plan is being written there is nothing to tap: the coach asked to wait.
+  const chips = onboarding || weekOnly ? [] : quickRepliesFor(messages[messages.length - 1], !!plan, plan?.version)
   // With the coach paused (offline coach, budget), chips that don't need it still work:
   // "See my first workout", Sync.
   const shownChips = paused ? chips.filter((q) => q.action === 'open_today' || q.action === 'open_day' || q.action === 'sync') : chips

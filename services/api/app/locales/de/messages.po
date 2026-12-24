@@ -2444,10 +2444,6 @@ msgid "First workout: **{when}**, {n} exercises."
 msgstr "Erstes Workout: **{when}**, {n} Übungen."
 
 #: app/coach/orchestrator.py
-msgid "Your plan is ready: {weeks} weeks, {per_week} workouts a week, the last week lighter."
-msgstr "Dein Training steht: {weeks} Wochen, {per_week} Workouts pro Woche, die letzte Woche leichter."
-
-#: app/coach/orchestrator.py
 msgid "Not your style? Tell me what you like and I'll rework it."
 msgstr "Nicht dein Ding? Sag mir, was du magst, dann baue ich es um."
 
@@ -2463,6 +2459,14 @@ msgstr "Nicht geändert: {note}"
 #: app/coach/reply_guard.py
 msgid "Never mind"
 msgstr "Doch nicht"
+
+#: app/coach/orchestrator.py
+msgid "Your plan is almost ready: {weeks} weeks, {per_week} workouts a week, the last week lighter."
+msgstr "Dein Training steht fast: {weeks} Wochen, {per_week} Workouts pro Woche, die letzte Woche leichter."
+
+#: app/coach/orchestrator.py
+msgid "Your plan is ready: {weeks} weeks, {per_week} workouts a week, the last week lighter."
+msgstr "Dein Training steht: {weeks} Wochen, {per_week} Workouts pro Woche, die letzte Woche leichter."
 
 #: app/coach/orchestrator.py
 msgid "Tap **Sync** to keep it in step with your connected app."
@@ -2722,16 +2726,16 @@ msgid "I couldn't rework your weeks ahead this time, so they stay as they are."
 msgstr "Diesmal konnte ich deine nächsten Wochen nicht umbauen, sie bleiben also, wie sie sind."
 
 #: app/coach/programme_jobs.py
-msgid "Done, I've updated your plan with your answers."
-msgstr "Fertig, ich habe deine Antworten eingebaut."
-
-#: app/coach/programme_jobs.py
 msgid "Done, here's your plan."
 msgstr "Fertig, hier ist dein Training."
 
 #: app/coach/programme_jobs.py
-msgid "Quick question, so it fits you even better."
-msgstr "Kurze Frage, damit es noch besser zu dir passt."
+msgid "Done, I've updated your plan with your answers."
+msgstr "Fertig, ich habe deine Antworten eingebaut."
+
+#: app/coach/programme_jobs.py
+msgid "You can start now. If you'd like it to fit even better, a quick question:"
+msgstr "Du kannst jetzt loslegen. Und wenn es noch besser zu dir passen soll, eine kurze Frage:"
 
 #: app/coach/programme_jobs.py
 #: app/coach/quick_replies.py

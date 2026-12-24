@@ -1937,7 +1937,9 @@ def _plan_ready(plan: Plan, can_sync: bool, tailored: list[str] | tuple[str, ...
     weeks = len(block)
     per_week = len(block[0].sessions) if block else len(sessions)
     # It starts "Your plan is ready" in English (or its translation): the web looks for it.
-    lines = [i18n._("Your plan is ready: {weeks} weeks, {per_week} workouts a week, the last "
+    lines = [i18n._("Your plan is almost ready: {weeks} weeks, {per_week} workouts a week, the "
+                    "last week lighter.", weeks=weeks, per_week=per_week) if writing else
+             i18n._("Your plan is ready: {weeks} weeks, {per_week} workouts a week, the last "
                     "week lighter.", weeks=weeks, per_week=per_week)]
     if sessions and not writing:
         lines.append(first_workout_line(plan))

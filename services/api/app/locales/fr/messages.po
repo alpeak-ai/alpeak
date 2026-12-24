@@ -2444,10 +2444,6 @@ msgid "First workout: **{when}**, {n} exercises."
 msgstr "Première séance : **{when}**, {n} exercices."
 
 #: app/coach/orchestrator.py
-msgid "Your plan is ready: {weeks} weeks, {per_week} workouts a week, the last week lighter."
-msgstr "Ton entraînement est prêt : {weeks} semaines, {per_week} séances par semaine, dernière semaine allégée."
-
-#: app/coach/orchestrator.py
 msgid "Not your style? Tell me what you like and I'll rework it."
 msgstr "Pas trop ton style ? Dis-moi ce que tu aimes et je le retravaille."
 
@@ -2463,6 +2459,14 @@ msgstr "Non modifié : {note}"
 #: app/coach/reply_guard.py
 msgid "Never mind"
 msgstr "Laisser tomber"
+
+#: app/coach/orchestrator.py
+msgid "Your plan is almost ready: {weeks} weeks, {per_week} workouts a week, the last week lighter."
+msgstr "Ton entraînement est presque prêt : {weeks} semaines, {per_week} séances par semaine, dernière semaine allégée."
+
+#: app/coach/orchestrator.py
+msgid "Your plan is ready: {weeks} weeks, {per_week} workouts a week, the last week lighter."
+msgstr "Ton entraînement est prêt : {weeks} semaines, {per_week} séances par semaine, dernière semaine allégée."
 
 #: app/coach/orchestrator.py
 msgid "Tap **Sync** to keep it in step with your connected app."
@@ -2722,16 +2726,16 @@ msgid "I couldn't rework your weeks ahead this time, so they stay as they are."
 msgstr "Je n’ai pas réussi à revoir tes prochaines semaines cette fois, elles restent comme elles sont."
 
 #: app/coach/programme_jobs.py
-msgid "Done, I've updated your plan with your answers."
-msgstr "C’est fait, j’ai tenu compte de tes réponses."
-
-#: app/coach/programme_jobs.py
 msgid "Done, here's your plan."
 msgstr "C’est bon, voici ton entraînement."
 
 #: app/coach/programme_jobs.py
-msgid "Quick question, so it fits you even better."
-msgstr "Petite question, pour que ça te corresponde encore mieux."
+msgid "Done, I've updated your plan with your answers."
+msgstr "C’est fait, j’ai tenu compte de tes réponses."
+
+#: app/coach/programme_jobs.py
+msgid "You can start now. If you'd like it to fit even better, a quick question:"
+msgstr "Tu peux commencer dès maintenant. Et si tu veux que ça te corresponde encore mieux, une petite question :"
 
 #: app/coach/programme_jobs.py
 #: app/coach/quick_replies.py

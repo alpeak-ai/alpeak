@@ -43,7 +43,7 @@ from app.models.plan import SetupQuestion
 
 logger = logging.getLogger("alpeak.programme_jobs")
 
-#: Added to the "your plan is ready" message while the model writes.
+#: Added to the "your plan is almost ready" message while the model writes.
 WRITING = i18n.N_("I'm adjusting a few details to what you told me. Give me a minute or two before "
                   "you train, I'll tell you here when it's done.")
 #: The questions are answered: it is written once more.
@@ -98,8 +98,7 @@ def _start(container, plan: Plan, work: Callable, **kw) -> None:
 def _write_first(c, job: Job) -> None:
     done = _attempt(c, job, first_version)
     if done is None or (w := done[1]) is None:
-        if not job.ask:  # they answered questions and wait for the result
-            week_jobs.post(c, job.user_id, i18n._(GAVE_UP))
+        _stands(c, job)
         return
     user = done[0]
     text = [_line(w.programme.idea), _first_workout(w.plan), _line(w.programme.other_days)]
@@ -109,9 +108,24 @@ def _write_first(c, job: Job) -> None:
     replies, asked = _open_first(), _questions(c, user, w.plan) if job.ask else []
     if asked:
         check_in = _ask_next(c, w.plan, asked)
-        text += [i18n._("Quick question, so it fits you even better."), check_in.question]
-        replies = chips(check_in)
+        text += [i18n._("You can start now. If you'd like it to fit even better, a quick "
+                        "question:"), check_in.question]
+        replies = chips(check_in) + _open_first()
     week_jobs.post(c, job.user_id, "\n\n".join(x for x in text if x), quick_replies=replies)
+
+
+def _stands(c, job: Job) -> None:
+    """Nothing could be written: they were told to wait for word, so they get it. The
+    programme they have is theirs to start."""
+    plan = c.repo.get_plan(job.plan_id)
+    if plan is None or not plan.blocks:
+        return
+    if any(x.kind == "setup" and x.said for x in plan.blocks[0].check_ins):
+        week_jobs.post(c, job.user_id, i18n._(GAVE_UP))
+        return
+    text = [i18n._("Done, here's your plan."), "" if _begun(plan) else _first_workout(plan)]
+    week_jobs.post(c, job.user_id, "\n\n".join(x for x in text if x),
+                   quick_replies=_open_first())
 
 
 def first_version(c, job: Job, plan: Plan, user: UserModel) -> programme_writer.Written:

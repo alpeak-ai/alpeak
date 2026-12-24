@@ -84,7 +84,7 @@ def test_the_first_programme_is_written_then_asks_one_thing_at_a_time(c, monkeyp
     assert now.blocks[0].why[0].text == "Built around you"
     assert "Built around you" in post.content and "First workout" in post.content
     assert "Where do you feel it?" in post.content
-    assert [x["label"] for x in post.quick_replies] == ["Hips", "Thighs"]
+    assert [x["label"] for x in post.quick_replies] == ["Hips", "Thighs", "See my first workout"]
 
     # A tap brings the next question, with no model; the last one writes it again.
     n = len(m.asked)
@@ -116,11 +116,14 @@ def test_a_day_named_in_words_sets_the_length(c, monkeypatch):
     assert now.blocks[0].asked == WORDS
 
 
-def test_no_usable_answer_leaves_their_programme_and_says_nothing(c, monkeypatch):
+def test_no_usable_answer_leaves_their_programme_and_says_it_is_ready(c, monkeypatch):
     _use(c, monkeypatch)
     plan = _build(c)
     programme_jobs.first(c, plan, ask=True)
-    assert _posts(c) == [] and c.repo.get_plan(plan.id).version == plan.version
+    [post] = _posts(c)  # they were told to wait for word
+    assert post.content.startswith("Done, here's your plan.") and "First workout" in post.content
+    assert [x["action"] for x in post.quick_replies] == ["open_today"]
+    assert c.repo.get_plan(plan.id).version == plan.version
 
 
 def test_a_workout_logged_meanwhile_stays_as_they_did_it(c, monkeypatch):
@@ -134,7 +137,7 @@ def test_a_workout_logged_meanwhile_stays_as_they_did_it(c, monkeypatch):
         return _programme(*_glutes())
     _use(c, monkeypatch, WrittenProgramme=_logs_first)
     programme_jobs.first(c, plan, ask=True)
-    assert _posts(c) == []
+    assert [m.content for m in _posts(c)] == ["Done, here's your plan."]
     now = c.repo.get_plan(plan.id)
     assert now.all_sessions()[0].status == SessionStatus.done and _names(now) == _names(plan)
 

@@ -39,8 +39,9 @@ def test_a_provider_that_never_answers_leaves_a_sound_programme(scenario, monkey
     week_jobs.wait()
     (plan,) = c.repo.list_plans(SINGLE_USER_ID)
     assert plan.version == 1 and plan.blocks[0].asked == WORDS
-    last = c.repo.get_messages(key)[-1]
-    assert last.role == ChatRole.assistant and last.content == resp.reply
+    # Told to wait for word, so they get it even when nothing could be written.
+    said, last = c.repo.get_messages(key)[-2:]
+    assert said.content == resp.reply and last.content.startswith("Done, here's your plan.")
     assert s.report(plan.id)["issues"] == []
 
 

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { getHowTo } from '../api'
 import type { ExerciseHowTo } from '../types'
 import { Sheet } from './ui/Sheet'
@@ -11,7 +11,7 @@ import { Figure, FigureSpace, GripPicture } from '../figure/Figure'
  *  mistake and where to feel it (first outside tester, 2026-11-29: "I didn't know how to do half of these").
  *  `children`: what this exercise means in today's workout (why it's there, easier and harder
  *  options), kept here so the workout list stays short. */
-export function HowToSheet({ exerciseId, name, onClose, onBack, children }: { exerciseId: string; name: string; onClose: () => void; onBack?: () => void; children?: ReactNode }) {
+export function HowToSheet({ exerciseId, name, onClose, onBack, as, children }: { exerciseId: string; name: string; onClose: () => void; onBack?: () => void; /** Their own version of it (a gentler one goes less far). */ as?: (m: Movement) => Movement; children?: ReactNode }) {
   const [howTo, setHowTo] = useState<ExerciseHowTo | null>(null)
   const [failed, setFailed] = useState(false)
   const [movement, setMovement] = useState<Movement | null | undefined>()
@@ -28,7 +28,8 @@ export function HowToSheet({ exerciseId, name, onClose, onBack, children }: { ex
     }).catch(() => live && setMovement(null))
     return () => { live = false }
   }, [exerciseId])
-  const figure = movement && <Figure id={exerciseId} movement={movement} second={second} />
+  const shown = useMemo(() => movement && as ? as(movement) : movement, [movement]) // eslint-disable-line react-hooks/exhaustive-deps
+  const figure = shown && <Figure id={exerciseId} movement={shown} second={second} />
   return (
     <Sheet title={name} look={look ? { title: name, hero: movement === null ? undefined : movement ? figure : <FigureSpace /> } : undefined} onClose={onClose} onBack={onBack}>
       <div className="how-to" data-testid="how-to">

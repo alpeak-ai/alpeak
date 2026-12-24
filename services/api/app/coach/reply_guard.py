@@ -20,7 +20,8 @@ from app.models import effort
 # workout from yesterday") is true without a proposal card.
 ACTION_TOOLS = frozenset({"log_session", "log_extra_workout", "clear_limitation",
                           "plan_event", "cancel_event", "correct_logged_workout",
-                          "record_exercise_preference", "change_walks"})
+                          "record_exercise_preference", "change_walks",
+                          "change_routine"})
 
 # Every note below is the app's, not the athlete's: the answer after it goes to the
 # athlete as the reply to their own message, so it must never answer the note.

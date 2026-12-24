@@ -114,6 +114,17 @@ export function stop() {
   buzz({ note: NotificationType.Warning }, [400])
 }
 
+/** One slow rep done (a routine at its own pace): soft, and no buzz. */
+export function rep() {
+  if (soundOn()) sound({ freq: 440, ms: 120, delay: 0 })
+}
+
+/** The same exercise on the other side: two quick rising notes. */
+export function otherSide() {
+  if (soundOn()) sound({ freq: TICK, ms: 140, delay: 0 }, { freq: HIGH, ms: 220, delay: 160 })
+  buzz({ impact: ImpactStyle.Medium }, [80, 80, 80])
+}
+
 /** A set ticked off: a short, firm tap under the thumb, no sound. */
 export function setDone() {
   buzz({ impact: ImpactStyle.Medium }, 30)

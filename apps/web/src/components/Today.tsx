@@ -8,6 +8,8 @@ import { deleteEvent, getHistoryNote, getStoreNotes, redoChange, setSessionStatu
 import { trialNudge } from '../lib/membership'
 import { planOver, planProgress } from '../lib/climb'
 import { useFeatureState } from '../lib/features'
+import { useRoutine } from '../lib/routine'
+import { RoutineCard } from './Routine'
 import { NextPlan } from './NextPlan'
 import { Peak } from './Peak'
 import { useMembership } from './Membership'
@@ -68,7 +70,7 @@ function SetupCard({ onOpen }: { onOpen: () => void }) {
 }
 
 export function Today() {
-  const { plan, planLoaded, setTab, setCoachDraft, setCoachStarter, live, setLive } = useStore()
+  const { plan, planLoaded, setTab, setCoachDraft, setCoachStarter, live, setLive, offline, backOnScreen } = useStore()
   // The mountain over the screen, or the plain cards; undefined until the switch is known.
   const mountain = useFeatureState('new_look')
   const today = isoDay()
@@ -87,7 +89,14 @@ export function Today() {
   // Sleep and recovery data ease the workout on their own and say so on its card: the raw
   // baseline numbers leave Today (they stay in Progress and Profile).
   const life = useLifeActions()
-
+  // The daily mobility routine (switch mobility_routine): it asks how they feel in place of the
+  // check-in, and its exercises take the place of the stretches on rest days.
+  const { routine, save: saveRoutine, did: didRoutine } = useRoutine(offline, backOnScreen)
+  const workoutToday = plan && todaySession(plan, today)
+  const routineCard = routine && (
+    <RoutineCard state={routine} save={saveRoutine} did={didRoutine} workoutOpen={!!workoutToday && isOpen(workoutToday)}
+      onEased={(e) => plan && setEased(e && { ...e, planId: plan.id, at: Date.now(), stay: true })} />
+  )
 
   const goCoach = (text?: string) => {
     if (text) setCoachDraft(text)
@@ -108,6 +117,7 @@ export function Today() {
         ) : (
           <SetupCard onOpen={() => goCoach()} />
         )}
+        {planLoaded && routineCard}
         <Attention />
       </div>
     )
@@ -195,13 +205,15 @@ export function Today() {
 
       <HistoryNote />
 
-      {stretchToday && !sickNow && (
+      {routine?.on && !sickNow && routineCard}
+
+      {stretchToday && !sickNow && !routine?.on && (
         <StretchCard session={stretchToday} onOpen={setDetailFor} onStart={(s) => setLive({ session: s, shown: true })} onMenu={setMenuFor} />
       )}
 
       {walkToday && !sickNow && <WalkCard session={walkToday} from={countedFrom(activities).get(walkToday.id)} onOpen={setDetailFor} />}
 
-      {!(ts && ts.status === 'done') && !sickNow && <Readiness onEased={setEased} />}
+      {!(ts && ts.status === 'done') && !sickNow && routine !== undefined && !routine?.on && <Readiness onEased={setEased} />}
 
       {/* Once, with a plan: may the coach plan around their calendar? One ask at a time,
           so the notifications one waits for this card to go. */}
@@ -220,13 +232,15 @@ export function Today() {
       {/* The week, and one line into Progress: everything else (sets per muscle, watch
           numbers, every lift) is one tap away. The main exercises' targets live on Plan;
           the last workout is a tap on its day. */}
-      <WeekCard sessions={sessions} stretches={[...stretches, ...walks]} events={plan.events ?? []} today={today} onDay={openDay} active={new Set(outside.map((a) => a.day))}>
+      <WeekCard sessions={sessions} stretches={[...stretches, ...walks]} events={plan.events ?? []} today={today} onDay={openDay} active={new Set([...outside.map((a) => a.day), ...(routine?.week ?? [])])}>
         <WalkWeek plan={plan} activities={activities} monday={shownWeek(sessions, today).start}
           week={allWeeks(plan).find((w) => weekMonday(w.week) === shownWeek(sessions, today).start)?.week} />
         <ProgressLink version={plan.version} thisWeek={weekCounts(sessions, weekStart(today))}>
           {cw && <VolumeCard weekIndex={cw.week.index} upcoming={cw.week.sessions.length > 0 && weekStart(cw.week.sessions.map((s) => s.date).sort()[0]) > weekStart(today)} />}
         </ProgressLink>
       </WeekCard>
+
+      {routine && !routine.on && !sickNow && routineCard}
 
       {!yoursFirst && yours}
     </>
@@ -314,7 +328,7 @@ function sessionMeta(s: Session): string {
 /** The next workout in one compact card: today's (to log), else the next one coming up.
  *  The exercise list is one tap away in the workout sheet. */
 /** Today's workout as a rough check-in left it (app/coach/readiness_ease.py). */
-interface Eased { note: string; planId: string; version: number; at: number }
+interface Eased { note: string; planId: string; version: number; at: number; /** Said where they are, no jump to the workout. */ stay?: boolean }
 
 function UpNext({ today, next, pickUp = null, first = false, eased = null, onPeak = false, counted, onUndone, onRestored, onLog, onStart, onMenu, onOpen }: {
   today: Session | null; next: Session | null
@@ -328,7 +342,7 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, onPea
   /** Plan workouts counted from a watch or phone workout, by id. */
   counted?: Map<string, Activity>
   onUndone?: () => void
-  /** The toast's Undo took "Keep my usual workout" back: the changed workout is on again. */
+  /** The toast's Undo took "Do the full workout instead" back: the changed workout is on again. */
   onRestored?: (e: Eased) => void
   onLog: (s: Session) => void; onStart: (s: Session) => void; onMenu: (s: Session) => void; onOpen: (s: Session) => void
 }) {
@@ -342,7 +356,7 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, onPea
   const card = useRef<HTMLElement>(null)
   // The check-in sits below this card: bring the workout into view as it changes.
   useEffect(() => {
-    if (eased) card.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
+    if (eased && !eased.stay) card.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
   }, [eased])
   const s = today && today.status !== 'skipped' ? today : pickUp ?? next
   if (!s) return null  // the plan is over: NextPlan says what comes next
@@ -402,7 +416,7 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, onPea
       {lighter && (
         <p className="eased-note" data-testid="eased-note">
           <span>{lighter.note}</span>
-          <button className="link" disabled={undoing} onClick={() => undo(lighter)}><Trans>Keep my usual workout</Trans></button>
+          <button className="link" disabled={undoing} onClick={() => undo(lighter)}><Trans>Do the full workout instead</Trans></button>
         </p>
       )}
       {/* Only when the card can't already say what to lift: a first-guess weight is in

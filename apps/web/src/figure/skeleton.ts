@@ -243,6 +243,26 @@ export function loopLength(m: Movement): number {
   return m.frames.reduce((s, _, i) => s + (m.move?.[i] ?? DEFAULT_MOVE) + (m.hold?.[i] ?? DEFAULT_HOLD), 0)
 }
 
+/** The same movement with its loop stretched or squeezed to last `seconds`. */
+export function paced(m: Movement, seconds: number): Movement {
+  const by = seconds / (loopLength(m) || seconds)
+  return {
+    ...m,
+    move: m.frames.map((_, i) => (m.move?.[i] ?? DEFAULT_MOVE) * by),
+    hold: m.frames.map((_, i) => (m.hold?.[i] ?? DEFAULT_HOLD) * by),
+  }
+}
+
+/** The same movement going only part of the way (0 to 1). */
+export function smaller(m: Movement, part: number): Movement {
+  return { ...m, frames: m.frames.map((f) => mix(m.frames[0], f, part)) }
+}
+
+/** The movement stopped where it is deepest: a stretch being held. */
+export function held(m: Movement): Movement {
+  return m.frames.length < 2 ? m : { ...m, frames: [poseAt(m, restTime(m))], move: undefined, hold: undefined, ghost: undefined, travel: undefined }
+}
+
 /** Where the loop is `t` seconds in: `k` of the way from frame `i` to the next one. */
 export function playhead(m: Movement, t: number): { i: number; k: number } {
   const n = m.frames.length

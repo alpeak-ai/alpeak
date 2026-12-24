@@ -112,7 +112,7 @@ export function SolidGrip({ id, movement }: { id: string; movement: Movement }) 
 }
 
 /** `bare`: during a set, no controls, and a tap goes to the button around it. */
-export function SolidFigure({ id, movement, bare = false }: { id: string; movement: Movement; bare?: boolean }) {
+export function SolidFigure({ id, movement, bare = false, paused = false }: { id: string; movement: Movement; bare?: boolean; paused?: boolean }) {
   const still = movement.frames.length < 2
   const [playing, setPlaying] = useState(() => !still && !reducedMotion())
   const [slow, setSlow] = useState(false)
@@ -120,7 +120,7 @@ export function SolidFigure({ id, movement, bare = false }: { id: string; moveme
   const ref = useRef<HTMLCanvasElement>(null)
   /** What the drawing loop reads: the finger moves it, not React. */
   const now = useRef({ time: reducedMotion() ? restTime(movement) : 0, turn: turned.get(id) ?? 0, speed: 0, held: false, moved: 0, last: 0, dirty: true, playing, slow })
-  useEffect(() => { Object.assign(now.current, { playing, slow, dirty: true }) }, [playing, slow])
+  useEffect(() => { Object.assign(now.current, { playing: playing && !paused, slow, dirty: true }) }, [playing, slow, paused])
 
   useEffect(() => {
     const canvas = ref.current

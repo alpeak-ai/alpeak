@@ -1,7 +1,7 @@
 /** One movement ready to draw in 3D: the body at any moment, and where the camera stands so
  *  the whole movement stays in the picture however it is turned. */
 import { FLOOR, loopLength, frameTime, restTime, travelled, type Movement } from './skeleton'
-import { SIDES, add, bodyAt, cross, lift, mid, mul, samples, sub, unit, type Lift, type V3 } from './lift'
+import { HAND, SIDES, add, bodyAt, cross, lift, mid, mul, samples, sub, unit, type Lift, type V3 } from './lift'
 import { bodyParts, handParts, things } from './shapes'
 import type { Renderer, View } from './gl'
 
@@ -82,14 +82,16 @@ export function handEnd({ lift }: Scene, t: number): 'low' | 'high' | null {
  *  arm points. Palms facing each other are seen from a little to the side. */
 export function drawGrip(r: Renderer, s: Scene, t: number, w: number, h: number, dark: boolean): void {
   const body = bodyAt(s.lift, t), m = s.lift.movement, palms = s.lift.palms?.N
-  // While the palms turn the viewer stays put, so it's the hand that is seen turning.
-  const { j, right } = m.palms ? bodyAt(s.lift, restTime(m)) : body
-  const reach = unit(sub(j.handN, j.elbowN))
-  const from = unit(add(add(cross(right, reach), reach, -0.45), right, m.palms || palms === 'over' || palms === 'under' ? -0.4 : 1.1))
+  // While the palms turn or the wrist bends the viewer stays put, so it's the hand that is seen moving.
+  const { j, right, hand } = m.palms || m.wrists ? bodyAt(s.lift, restTime(m)) : body
+  const wrist = add(j.handN, hand.N, -HAND), reach = unit(sub(wrist, j.elbowN))
+  // A wrist that bends is seen from the side, the room's way up: the hand comes up and goes down.
+  const from = unit(m.wrists ? add(add(right, reach, reach[1] < -0.85 ? 0 : 0.75), [0, 1, 0], 0.45)
+    : add(add(cross(right, reach), reach, -0.45), right, m.palms || palms === 'over' || palms === 'under' ? -0.4 : 1.1))
   // The bench, the seat, plates and what stands around would only hide the hand.
   const held = things(body, s.lift, s.low).filter((o) => o.shape === 'tube' ? o.size[0] < 8 : !o.stands)
   r.draw(w, h, handParts(body), held, {
-    centre: add(body.j.handN, unit(sub(body.j.handN, body.j.elbowN)), -4), half: 17, yaw: Math.atan2(-from[0], from[2]), pitch: Math.asin(from[1]),
-    top: reach[1] < -0.85 ? mul(reach, -1) : reach, dark, gone: null,
+    centre: m.wrists ? add(wrist, reach, 2) : add(body.j.handN, body.hand.N, -4), half: 17, yaw: Math.atan2(-from[0], from[2]), pitch: Math.asin(from[1]),
+    top: m.wrists ? undefined : reach[1] < -0.85 ? mul(reach, -1) : reach, dark, gone: null,
   })
 }

@@ -6,7 +6,7 @@ import type { APIRequestContext, Locator } from '@playwright/test'
 
 import { API_URL } from './env'
 import { expect, onboard, skipLighter, startWorkout, tab, test, workoutToday, type Page } from './fixtures'
-import { bodyAt, len, lift, samples, sub, type V3 } from '../src/figure/lift'
+import { HAND, add, bodyAt, len, lift, samples, sub, type V3 } from '../src/figure/lift'
 import { FIGURES, SECOND_ANGLE } from '../src/figure/variants'
 
 const everyone = async (request: APIRequestContext, mode: 'on' | 'off' | null) =>
@@ -105,14 +105,16 @@ test('every movement stands up in 3D: limbs keep their length, nothing goes thro
     const limbs: Record<string, number[]> = {}
     const wrong = new Set<string>()
     for (const t of samples(m, 6)) {
-      const { j } = bodyAt(l, t)
+      const { j, hand } = bodyAt(l, t)
       for (const [k, p] of Object.entries(j) as [string, V3][]) {
         if (!p.every(Number.isFinite)) wrong.add(`${k} is nowhere`)
         else if (p[1] < -3) wrong.add(`${k} is under the floor`)
       }
       for (const s of ['N', 'F'] as const) {
         for (const [a, b] of [['shoulder', 'elbow'], ['elbow', 'hand'], ['hip', 'knee'], ['knee', 'ankle']] as const) {
-          (limbs[`${a} to ${b} ${s}`] ??= []).push(len(sub(j[`${a}${s}`], j[`${b}${s}`])))
+          // The hand bends at the wrist, so the forearm ends there.
+          const end = b === 'hand' ? add(j[`hand${s}`], hand[s], -HAND) : j[`${b}${s}`];
+          (limbs[`${a} to ${b} ${s}`] ??= []).push(len(sub(j[`${a}${s}`], end)))
         }
       }
     }

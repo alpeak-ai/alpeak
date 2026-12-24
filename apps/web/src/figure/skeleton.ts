@@ -69,7 +69,7 @@ export type Part = 'thighs' | 'shins' | 'torso' | 'upperArms' | 'forearms'
 
 export type Prop =
   /** Weights held in a hand (a ball: medicine ball, stone, sandbag). */
-  | { kind: 'dumbbell' | 'kettlebell' | 'barbell' | 'handle' | 'ball'; hand: 'N' | 'F' }
+  | { kind: 'dumbbell' | 'kettlebell' | 'barbell' | 'handle' | 'ball' | 'roller'; hand: 'N' | 'F' }
   /** A cable or band from a fixed point to a hand. */
   | { kind: 'cable' | 'band'; from: Pt; hand: 'N' | 'F' }
   /** A plate under the feet (leg press). `rail`: what it slides on, from beside the seat up;
@@ -122,6 +122,11 @@ export interface Movement {
   /** The palms turn during the exercise: which way they face on each frame. Without it they
    *  stay as the exercise is held (lift.ts `palmOf`). */
   palms?: Palm[]
+  /** Only the wrists work: how far the hands bend on each frame, in degrees, towards the
+   *  palm (away from it when negative). `roll`: the hands take turns, around a bar that stays
+   *  where it is. */
+  wrists?: number[]
+  roll?: true
 }
 
 const rad = (d: number) => (d * Math.PI) / 180

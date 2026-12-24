@@ -118,6 +118,8 @@ void main(){
   else { al=vec3(.085,.10,.115); gloss=.6; }
   float kd=clamp(dot(n,uKey)*.86+.14,0.,1.)*vC.y, sky=.5+.5*n.y;
   float edge=pow(1.-clamp(-dot(n,r),0.,1.),3.);
+  // A flat side seen at a slant would catch the edge light all over and turn white.
+  if(uMode==1) edge=min(edge,.08);
   vec3 L=vec3(1.62,1.54,1.45)*kd+vec3(.19,.26,.31)*(.4+.8*sky)*vC.x;
   vec3 c=al*L;
   c+=mix(vec3(.50,.68,.75),vec3(.42,1.02,1.14),uDark)*pow(clamp(dot(n,uRim),0.,1.),1.6)*(.2+1.6*edge)*vC.x*1.25;

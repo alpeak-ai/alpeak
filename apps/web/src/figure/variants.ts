@@ -39,6 +39,7 @@ function holding(id: string, kind: Held | null, extra: Prop[] = []): Movement {
     'hand' in p && HELD.has(p.kind) ? (kind ? [{ ...p, kind } as Prop] : []) : [p])
   return { ...like(id), props: [...props, ...extra] }
 }
+const SEATED_LOW_CABLE: Prop[] = [{ kind: 'post', x: 222, top: 120 }, { kind: 'cable', from: [218, 172], hand: 'N' }, { kind: 'handle', hand: 'N' }]
 const both = (kind: Held): Prop[] => [{ kind, hand: 'N' }, { kind, hand: 'F' }] as Prop[]
 const one = (kind: Held): Prop[] => [{ kind, hand: 'N' } as Prop]
 
@@ -711,6 +712,21 @@ function zottman(m: Movement): Movement {
 function forearmTurn(palms: [Palm, Palm]): Movement {
   const lying = P({ hip: [84, 131], torso: 86, legs: R(-4, 136), foot: 200, arms: A(104, 90) })
   return { box: [-20, 0, 280, 196], work: ['forearms'], props: [{ kind: 'bench', x: -8, y: 140, w: 224 }, ...one('dumbbell')], move: [1.2, 1.4], hold: [0.4, 0.4], ghost: null, frames: [lying, lying], palms }
+}
+/** Only the wrists move: forearms along the thighs, along a bench knelt at, or arms hanging
+ *  behind the back. `down`: palms down, the back of the hand comes up. */
+function wristCurl(props: Prop[], where: 'thighs' | 'bench' | 'behind' = 'thighs', down = false): Movement {
+  const [set, pose] = {
+    thighs: [[CHAIR], P({ hip: SEAT, torso: 48, head: 62, ...SEAT_FEET, arms: A(214, 97) })],
+    bench: [[{ kind: 'bench' as const, x: 96, y: 130, w: 40 }], P({ hip: fromKnee([92, 176], 180), torso: 48, head: 60, legs: R(48, 176, -1), foot: 270, arms: A(200, 90) })],
+    behind: [[], P({ ...STAND, arms: A(192, 192) })],
+  }[where] as [Prop[], Pose]
+  return { work: ['forearms'], props: [...set, ...props], move: [0.9, 1.2], hold: [0.3, 0.4], ghost: null, frames: [pose, pose], wrists: down ? [40, -45] : [-35, 50] }
+}
+/** The hands take turns rolling a bar held out in front. */
+function wristRoll(props: Prop[], arms: Limb, turns = 2): Movement {
+  const pose = P({ ...STAND, arms }), all = Array.from({ length: turns }, () => [40, -40]).flat()
+  return { work: ['forearms'], props, move: all.map(() => 0.7), hold: all.map(() => 0.1), ghost: null, frames: all.map(() => pose), wrists: all, roll: true }
 }
 /** Curl with the chest on an incline bench, arms hanging straight down. */
 function spiderCurl(props: Prop[]): Movement {
@@ -2144,6 +2160,21 @@ export const VARIANTS: Record<string, Movement> = {
   hammer_curls: curl(one('dumbbell')),
   cross_body_hammer_curl: curl(one('dumbbell')),
   standing_dumbbell_reverse_curl: curl(one('dumbbell')),
+  cable_wrist_curl: wristCurl(SEATED_LOW_CABLE),
+  seated_two_arm_palms_up_low_pulley_wrist_curl: wristCurl(SEATED_LOW_CABLE),
+  seated_palm_up_barbell_wrist_curl: wristCurl(one('barbell')),
+  seated_palms_down_barbell_wrist_curl: wristCurl(one('barbell'), 'thighs', true),
+  seated_dumbbell_palms_up_wrist_curl: wristCurl(one('dumbbell')),
+  seated_dumbbell_palms_down_wrist_curl: wristCurl(one('dumbbell'), 'thighs', true),
+  seated_one_arm_dumbbell_palms_up_wrist_curl: wristCurl(one('dumbbell')),
+  seated_one_arm_dumbbell_palms_down_wrist_curl: wristCurl(one('dumbbell'), 'thighs', true),
+  palms_up_barbell_wrist_curl_over_a_bench: wristCurl(one('barbell'), 'bench'),
+  palms_down_wrist_curl_over_a_bench: wristCurl(one('barbell'), 'bench', true),
+  palms_up_dumbbell_wrist_curl_over_a_bench: wristCurl(one('dumbbell'), 'bench'),
+  palms_down_dumbbell_wrist_curl_over_a_bench: wristCurl(one('dumbbell'), 'bench', true),
+  standing_palms_up_barbell_behind_the_back_wrist_curl: wristCurl(one('barbell'), 'behind'),
+  wrist_rotations_with_straight_bar: wristRoll(one('barbell'), A(172, 90), 1),
+  wrist_roller: wristRoll([{ kind: 'roller', hand: 'N' }], A(94, 90), 4),
   dumbbell_lying_pronation: forearmTurn(['under', 'over']),
   dumbbell_lying_supination: forearmTurn(['over', 'under']),
   zottman_curl: zottman(curl(one('dumbbell'))),

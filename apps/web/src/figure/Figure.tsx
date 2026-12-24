@@ -239,6 +239,8 @@ function HeldProp({ prop: p, body }: { prop: Prop; body: Body }) {
       return <circle className="fig-prop" cx={x} cy={y} r={12} />
     case 'handle':
       return <rect className="fig-prop" x={x - 2.5} y={y - 8} width={5} height={16} rx={2} />
+    case 'roller':
+      return <g><line className="fig-cable" x1={x} y1={y} x2={x} y2={y + 36} /><circle className="fig-prop" cx={x} cy={y + 42} r={8} /></g>
     case 'cable':
     case 'band':
       return <line className={p.kind === 'band' ? 'fig-band' : 'fig-cable'} x1={p.from[0]} y1={p.from[1]} x2={x} y2={y} />

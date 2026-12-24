@@ -33,7 +33,7 @@ _BY_GRIP: dict[str, str] = {
         kneeling_high_pulley_row low_pulley_row_to_neck palms_down_wrist_curl_over_a_bench
         reverse_barbell_curl reverse_barbell_preacher_curls reverse_cable_curl
         seated_palms_down_barbell_wrist_curl straight_arm_pulldown
-        triceps_pushdown_v_bar_attachment
+        triceps_pushdown_v_bar_attachment wrist_roller wrist_rotations_with_straight_bar
     """,
     "over_feet": """
         barbell_bench_press barbell_bench_press_medium_grip barbell_guillotine_bench_press

@@ -80,7 +80,7 @@ const turned = new Map<string, number>()
 const playhead = { id: '', time: 0 }
 
 /** The near hand up close, so which way the palm faces is plain to see. When the palms turn
- *  during the exercise it turns along with the figure, and says when the weight is at the
+ *  or the wrists bend during the exercise it turns along with the figure, and says when the weight is at the
  *  bottom or at the top; otherwise it's a still. */
 export function SolidGrip({ id, movement }: { id: string; movement: Movement }) {
   const ref = useRef<HTMLCanvasElement>(null)
@@ -100,7 +100,7 @@ export function SolidGrip({ id, movement }: { id: string; movement: Movement }) 
       setEnd(handEnd(s, at))
       draw()
     }
-    if (movement.palms) raf = requestAnimationFrame(follow)
+    if (movement.palms || movement.wrists) raf = requestAnimationFrame(follow)
     return () => { cancelAnimationFrame(raf); stop() }
   }, [id, movement])
   return (

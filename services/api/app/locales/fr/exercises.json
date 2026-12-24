@@ -1958,7 +1958,7 @@
   "cable_wrist_curl": {
     "name": "Flexion des poignets à la poulie",
     "steps": [
-      "Assis, avant-bras sur les cuisses, tiens une barre de poulie basse, paumes vers le haut.",
+      "Assis, avant-bras sur les cuisses et mains au-delà des genoux, tiens une barre de poulie basse, paumes vers le haut.",
       "Enroule les poignets vers le haut.",
       "Redescends-les lentement."
     ],
@@ -5198,9 +5198,9 @@
   "palms_down_dumbbell_wrist_curl_over_a_bench": {
     "name": "Extension du poignet à l’haltère sur banc, paume vers le bas",
     "steps": [
-      "À genoux près d’un banc, avant-bras posé dessus, tiens un haltère paume vers le bas.",
-      "Relève le poignet.",
-      "Redescends lentement."
+      "À genoux près d’un banc, avant-bras posé dessus et main dans le vide, tiens un haltère paume vers le bas.",
+      "Relève le dos de la main.",
+      "Redescends lentement. Fais toutes les répétitions, puis change de bras."
     ],
     "cue": "Seul le poignet bouge.",
     "mistake": "Prendre trop lourd et raccourcir le mouvement."
@@ -5208,8 +5208,8 @@
   "palms_down_wrist_curl_over_a_bench": {
     "name": "Extension des poignets à la barre sur banc, paumes vers le bas",
     "steps": [
-      "À genoux près d’un banc, avant-bras posés dessus, tiens une barre paumes vers le bas.",
-      "Relève les poignets.",
+      "À genoux près d’un banc, avant-bras posés dessus et mains dans le vide, tiens une barre paumes vers le bas.",
+      "Relève le dos des mains.",
       "Redescends lentement."
     ],
     "cue": "Seuls les poignets bougent.",
@@ -5218,7 +5218,7 @@
   "palms_up_barbell_wrist_curl_over_a_bench": {
     "name": "Flexion des poignets à la barre sur banc, paumes vers le haut",
     "steps": [
-      "À genoux près d’un banc, avant-bras posés dessus, tiens une barre paumes vers le haut.",
+      "À genoux près d’un banc, avant-bras posés dessus et mains dans le vide, tiens une barre paumes vers le haut.",
       "Enroule les poignets vers le haut.",
       "Redescends lentement."
     ],
@@ -5228,9 +5228,9 @@
   "palms_up_dumbbell_wrist_curl_over_a_bench": {
     "name": "Flexion du poignet à l’haltère sur banc, paume vers le haut",
     "steps": [
-      "À genoux près d’un banc, avant-bras posé dessus, tiens un haltère paume vers le haut.",
+      "À genoux près d’un banc, avant-bras posé dessus et main dans le vide, tiens un haltère paume vers le haut.",
       "Enroule le poignet vers le haut.",
-      "Redescends lentement."
+      "Redescends lentement. Fais toutes les répétitions, puis change de bras."
     ],
     "cue": "Seul le poignet bouge.",
     "mistake": "Faire rebondir l’haltère au lieu de bouger lentement dans les deux sens."
@@ -6008,7 +6008,7 @@
   "seated_dumbbell_palms_down_wrist_curl": {
     "name": "Extension des poignets assis aux haltères",
     "steps": [
-      "Assis, avant-bras sur les cuisses, tiens des haltères paumes vers le bas.",
+      "Assis, avant-bras sur les cuisses et mains au-delà des genoux, tiens des haltères paumes vers le bas.",
       "Relève les poignets.",
       "Redescends lentement."
     ],
@@ -6018,8 +6018,8 @@
   "seated_dumbbell_palms_up_wrist_curl": {
     "name": "Flexion des poignets assis aux haltères",
     "steps": [
-      "Assis, avant-bras sur les cuisses, tiens des haltères paumes vers le haut.",
-      "Enroule les poignets.",
+      "Assis, avant-bras sur les cuisses et mains au-delà des genoux, tiens des haltères paumes vers le haut.",
+      "Enroule les poignets vers le haut.",
       "Redescends lentement."
     ],
     "cue": "Seuls les poignets bougent.",
@@ -6088,7 +6088,7 @@
   "seated_one_arm_dumbbell_palms_down_wrist_curl": {
     "name": "Extension du poignet assis à un bras, paume vers le bas",
     "steps": [
-      "Assis, un avant-bras sur la cuisse, tiens un haltère paume vers le bas.",
+      "Assis, un avant-bras sur la cuisse et la main au-delà du genou, tiens un haltère paume vers le bas.",
       "Relève le poignet.",
       "Redescends. Fais toutes les répétitions, puis change."
     ],
@@ -6098,7 +6098,7 @@
   "seated_one_arm_dumbbell_palms_up_wrist_curl": {
     "name": "Flexion du poignet assis à un bras, paume vers le haut",
     "steps": [
-      "Assis, un avant-bras sur la cuisse, tiens un haltère paume vers le haut.",
+      "Assis, un avant-bras sur la cuisse et la main au-delà du genou, tiens un haltère paume vers le haut.",
       "Enroule le poignet.",
       "Redescends. Fais toutes les répétitions, puis change."
     ],
@@ -6118,8 +6118,8 @@
   "seated_palm_up_barbell_wrist_curl": {
     "name": "Flexion des poignets assis à la barre",
     "steps": [
-      "Assis, avant-bras sur les cuisses, tiens une barre paumes vers le haut.",
-      "Enroule les poignets.",
+      "Assis, avant-bras sur les cuisses et mains au-delà des genoux, tiens une barre paumes vers le haut.",
+      "Enroule les poignets vers le haut.",
       "Redescends lentement."
     ],
     "cue": "Seuls les poignets bougent.",
@@ -6128,7 +6128,7 @@
   "seated_palms_down_barbell_wrist_curl": {
     "name": "Extension des poignets assis à la barre",
     "steps": [
-      "Assis, avant-bras sur les cuisses, tiens une barre paumes vers le bas.",
+      "Assis, avant-bras sur les cuisses et mains au-delà des genoux, tiens une barre paumes vers le bas.",
       "Relève les poignets.",
       "Redescends lentement."
     ],
@@ -6158,8 +6158,8 @@
   "seated_two_arm_palms_up_low_pulley_wrist_curl": {
     "name": "Flexion des poignets assis à la poulie basse",
     "steps": [
-      "Assis devant une poulie basse, avant-bras sur les cuisses, tiens une barre paumes vers le haut.",
-      "Enroule les poignets.",
+      "Assis devant une poulie basse, avant-bras sur les cuisses et mains au-delà des genoux, tiens une barre paumes vers le haut.",
+      "Enroule les poignets vers le haut.",
       "Redescends lentement."
     ],
     "cue": "Seuls les poignets bougent.",
@@ -7898,9 +7898,9 @@
   "wrist_roller": {
     "name": "Rouleau à poignets",
     "steps": [
-      "Tiens le rouleau devant toi, bras tendus.",
-      "Enroule la corde pour monter le poids en tournant les poignets.",
-      "Déroule-la lentement."
+      "Tiens le rouleau, une barre courte avec un poids au bout d’une corde, devant toi, bras tendus.",
+      "Fais tourner la barre vers l’avant, un poignet puis l’autre, pour enrouler la corde jusqu’à ce que le poids arrive en haut.",
+      "Déroule la corde lentement, jusqu’en bas."
     ],
     "cue": "Garde les bras levés.",
     "mistake": "Enrouler avec les épaules au lieu des poignets."

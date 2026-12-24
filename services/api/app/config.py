@@ -263,6 +263,8 @@ class Settings(BaseSettings):
     upload_rows_per_day: int = 6000
     # Gym searches a member may make per day (app/gyms.py): Google charges for each.
     gym_searches_per_day: int = 20
+    # Address suggestions they may be shown per day while typing (one per few letters).
+    place_suggestions_per_day: int = 300
     # One chat turn stops calling the model once it has cost this much (USD).
     chat_turn_max_usd: float = 0.10
 

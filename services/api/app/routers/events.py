@@ -9,14 +9,16 @@ write them (keyless install, allowance used up), nothing is saved and the answer
 
 from __future__ import annotations
 
+from datetime import date
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from app import clock, features, gyms, i18n
 from app.auth import get_user_id, plan_not_on_hold
-from app.coach import away, event_service, events, week_jobs, week_writer
+from app.coach import away, calendar_read, event_service, events, week_jobs, week_writer
 from app.coach.schemas import PlannedEventIn, PlannedEventOut
-from app.coach.turn_limits import TurnRefusedError
+from app.coach.turn_limits import DailyBudget, TurnRefusedError
 from app.container import get_container
 from app.data.repository import PlanVersionConflict
 from app.entitlements import Entitlement as E
@@ -110,24 +112,62 @@ def delete_event(plan_id: str, event_id: str, series: bool = False,
 
 
 class GymsIn(BaseModel):
-    place: str = Field(min_length=2, max_length=80)
+    #: The town, and where they stay in it when they said.
+    place: str = Field(default="", max_length=80)
+    address: str = Field(default="", max_length=200)
+    start: date | None = None
+    end: date | None = None
 
 
 class GymsOut(BaseModel):
     gyms: list[gyms.Gym]
+    #: When their workouts there usually start, "18:30" (none known: only the days count).
+    at: list[str] = []
+
+
+class PlacesIn(BaseModel):
+    text: str = Field(min_length=3, max_length=120)
+
+
+class PlacesOut(BaseModel):
+    places: list[gyms.Suggestion]
+
+
+def _google_key(user_id: str, budget: DailyBudget) -> str:
+    """The Google Maps key, once this search is counted; "" when the server has none."""
+    c = get_container()
+    if not features.is_on(gyms.FEATURE, user_id, c.repo):
+        raise HTTPException(404, "not available")
+    if c.settings.google_places_api_key:
+        try:
+            budget.spend(user_id, 1, clock.today().isoformat())
+        except TurnRefusedError as exc:
+            raise HTTPException(exc.status_code, exc.detail(), headers=exc.headers()) from exc
+    return c.settings.google_places_api_key
+
+
+@router.post("/me/places", dependencies=[member(E.adapting)], response_model=PlacesOut)
+def places_like(req: PlacesIn, user_id: str = Depends(get_user_id)) -> PlacesOut:
+    """Addresses that match what they typed so far (app/gyms.py). In the body for the same
+    reason as below."""
+    key = _google_key(user_id, get_container().place_suggestions)
+    return PlacesOut(places=gyms.suggest(key, req.text, i18n.current()) if key else [])
 
 
 @router.post("/me/gyms", dependencies=[member(E.adapting)], response_model=GymsOut)
 def gyms_there(req: GymsIn, user_id: str = Depends(get_user_id)) -> GymsOut:
-    """Gyms in the town they travel to (app/gyms.py). In the body, not the address: where
+    """Gyms where they travel to (app/gyms.py), one marked as the best for the workouts
+    planned on those days. In the body, not the address: where
     someone goes stays out of the request logs."""
     c = get_container()
-    if not features.is_on(gyms.FEATURE, user_id, c.repo):
-        raise HTTPException(404, "not available")
-    if not c.settings.google_places_api_key:
+    if len(req.address or req.place) < 2:
+        raise HTTPException(422, "a town or an address is needed")
+    key = _google_key(user_id, c.gym_searches)
+    if not key:
         return GymsOut(gyms=[])
-    try:
-        c.gym_searches.spend(user_id, 1, clock.today().isoformat())
-    except TurnRefusedError as exc:
-        raise HTTPException(exc.status_code, exc.detail(), headers=exc.headers()) from exc
-    return GymsOut(gyms=gyms.search(c.settings.google_places_api_key, req.place, i18n.current()))
+    usual = calendar_read.usual_window(c.repo, user_id)
+    plans = c.repo.list_plans(user_id)
+    times = gyms.workout_times(plans[-1] if plans else None, usual, req.start, req.end) if (
+        req.start and req.end) else []
+    return GymsOut(gyms=gyms.search(key, req.place, req.address, i18n.current(), times),
+                   at=sorted({f"{at // 60:02d}:{at % 60:02d}" for _, at in times if at is not None}))

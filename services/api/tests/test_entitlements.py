@@ -38,6 +38,7 @@ MEMBER_ROUTES = {
     ("POST", "/plans/{plan_id}/events"): Entitlement.adapting,
     ("POST", "/me/calendar/read"): Entitlement.adapting,
     ("POST", "/me/gyms"): Entitlement.adapting,
+    ("POST", "/me/places"): Entitlement.adapting,
     ("PUT", "/me/calendar/blocks"): Entitlement.adapting,
     ("POST", "/sync/jobs"): Entitlement.sync,
     ("PUT", "/integrations/{provider_id}/auto-sync"): Entitlement.sync,

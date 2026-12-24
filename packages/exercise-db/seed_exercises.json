@@ -3600,7 +3600,7 @@
 },
 {
 "id": "pendulum_swing",
-"name": "Arm Swing, Hanging",
+"name": "Loose Arm Swing",
 "primary_muscles": [
 "shoulders"
 ],
@@ -3619,9 +3619,7 @@
 "Rock your body gently so the arm sways back and forth on its own.",
 "Change arms."
 ],
-"needs": [
-"pull-up bar"
-],
+"needs": [],
 "routine_only": true,
 "cue": null,
 "mistake": "Swinging the arm with its own muscles.",

@@ -12,6 +12,7 @@ from app.coach import programme_writer as pw
 from app.coach.consent import CURRENT_VERSION
 from app.data.exercise_db import get_catalog
 from app.data.repository import InMemoryRepository
+from app.models import UserModel
 from app.routers import setup
 from tests.test_planned_events import client  # noqa: F401  (fixture)
 from tests.test_programme_writer import PEOPLE, _as_answer

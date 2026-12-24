@@ -215,9 +215,9 @@ function SaveSheet({ onClose }: { onClose: () => void }) {
   }
   if (notice) return <PrivacyNotice onClose={() => setNotice(false)} />
   return (
-    <Sheet title={t`Save your week`} onClose={onClose}>
+    <Sheet title={t`Create an account to keep your week`} onClose={onClose}>
       <div className="guest-save" data-testid="guest-save">
-        <p className="muted">{t`Keep this week, and your coach plans the ones after it. No credit card needed.`}</p>
+        <p className="muted">{t`Start training right away, and your coach plans the weeks that follow. No credit card needed.`}</p>
         {ask && <AgreeTick agreed={agreed} onChange={tick} onNotice={() => setNotice(true)} />}
         <SignInButtons locked={!agreed} joining />
       </div>

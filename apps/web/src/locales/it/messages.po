@@ -1931,6 +1931,10 @@ msgstr "Contato come il tuo allenamento {name}."
 msgid "Create account or sign in"
 msgstr "Crea un account o accedi"
 
+#: src/components/GuestSetup.tsx
+msgid "Create an account to keep your week"
+msgstr "Crea un account per tenere la tua settimana"
+
 #: src/components/ProfileCards.tsx
 msgid "Custom"
 msgstr "Personalizzato"
@@ -3390,10 +3394,6 @@ msgstr "Da tenere presente"
 #: src/components/Admin.tsx
 msgid "Keep the push address private: anyone who has it can send data in your members' names."
 msgstr "Tieni privato l’indirizzo push: chiunque lo abbia può mandare dati a nome dei tuoi membri."
-
-#: src/components/GuestSetup.tsx
-msgid "Keep this week, and your coach plans the ones after it. No credit card needed."
-msgstr "Tieni questa settimana e il tuo coach prepara le successive. Senza carta di credito."
 
 #: src/components/Today.tsx
 msgid "Keeping your usual workout"
@@ -5249,10 +5249,6 @@ msgstr "Salva l’allenamento"
 msgid "Save your Alpeak workouts here"
 msgstr "Salva qui i tuoi allenamenti Alpeak"
 
-#: src/components/GuestSetup.tsx
-msgid "Save your week"
-msgstr "Salva la tua settimana"
-
 #: src/components/KnownWeights.tsx
 #: src/components/ProfileCards.tsx
 #: src/components/Walks.tsx
@@ -5834,6 +5830,10 @@ msgstr "Ricomincia da capo"
 #: src/components/You.tsx
 msgid "Start over?"
 msgstr "Ricominciare da capo?"
+
+#: src/components/GuestSetup.tsx
+msgid "Start training right away, and your coach plans the weeks that follow. No credit card needed."
+msgstr "Inizia subito ad allenarti, il tuo coach prepara le settimane successive. Senza carta di credito."
 
 #: src/components/Today.tsx
 msgid "Start with the coach"

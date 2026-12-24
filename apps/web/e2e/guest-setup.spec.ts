@@ -51,7 +51,7 @@ test('a newcomer sees their plan before signing in, then signs in to build it', 
   expect(coachCalls()).toBe(0)
 
   await reveal.getByRole('button', { name: 'Save my week' }).click()
-  const save = page.getByRole('dialog', { name: 'Save your week' })
+  const save = page.getByRole('dialog', { name: 'Create an account to keep your week' })
   await expect(save).toBeVisible()
   // Already agreed: not asked again here.
   await expect(save.getByRole('checkbox')).toHaveCount(0)
@@ -104,7 +104,7 @@ test('the first week the coach picks is the one they get after signing in', asyn
   expect(asked).toBe(1)
 
   await page.getByRole('button', { name: 'Save my week' }).click()
-  await page.getByRole('dialog', { name: 'Save your week' }).getByRole('button', { name: 'Create account or sign in' }).click()
+  await page.getByRole('dialog', { name: 'Create an account to keep your week' }).getByRole('button', { name: 'Create account or sign in' }).click()
   await expect(page.getByText(/^(Your first workout: |Next · )/)).toBeVisible()
   // Today's workout has the exercises they were shown.
   await page.getByRole('button', { name: /details$/ }).first().click()
@@ -140,7 +140,7 @@ test('a tick for an older privacy notice is asked again after signing in', async
   const old = () => localStorage.setItem('coach.pending-agreement', JSON.stringify({ version: 'old', at: Date.now() }))
   await page.evaluate(old)
   await page.getByTestId('setup-reveal').getByRole('button', { name: 'Save my week' }).click()
-  const save = page.getByRole('dialog', { name: 'Save your week' })
+  const save = page.getByRole('dialog', { name: 'Create an account to keep your week' })
   const tick = save.getByRole('checkbox', { name: /18 or older, and I agree/ })
   await expect(tick).not.toBeChecked()
   await tick.check()
@@ -167,7 +167,7 @@ test('someone who agreed to the last notice is shown only what changed', async (
   await toThePlan(page)
   await page.evaluate(() => localStorage.removeItem('coach.pending-agreement'))
   await page.getByTestId('setup-reveal').getByRole('button', { name: 'Save my week' }).click()
-  const save = page.getByRole('dialog', { name: 'Save your week' })
+  const save = page.getByRole('dialog', { name: 'Create an account to keep your week' })
   await save.getByRole('checkbox', { name: /18 or older, and I agree/ }).check()
   await page.evaluate(() => localStorage.removeItem('coach.pending-agreement'))
   await save.getByRole('button', { name: 'Create account or sign in' }).click()
@@ -213,7 +213,7 @@ test('a goal and a sore spot in their own words get a plan too, never the first 
   // Saved: signed in, the plan they were shown is built (here the coach can't read their
   // words: no model), straight to Today, never the questions again.
   await reveal.getByRole('button', { name: 'Save my week' }).click()
-  const save = page.getByRole('dialog', { name: 'Save your week' })
+  const save = page.getByRole('dialog', { name: 'Create an account to keep your week' })
   await save.getByRole('button', { name: 'Create account or sign in' }).click()
   await expect(page.getByText(/^(Your first workout: |Next · )/)).toBeVisible()
   await expect(page.getByTestId('setup-flow').filter({ visible: true })).toHaveCount(0)

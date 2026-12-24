@@ -17,6 +17,9 @@ The code then:
 * checks it (what this person can and should do, the workout length, the plan checks); a
   problem goes back to the model, up to `ATTEMPTS` answers.
 
+Then a second model reads the finished programme against the findings and what the person said
+(`_faults`). What it finds goes back to the writer once: a short loop, never a long one.
+
 On the way, `learned` first turns what they did and said into facts (how many workouts they
 manage, how long one really takes, what to leave out, or nothing to change), so that the weeks
 ahead are written, summed and checked for the life they turned out to have.
@@ -53,6 +56,7 @@ from app.coach import (
 from app.coach.session_edit import Screen
 from app.coach.start_loads import planning_for, stamp_guesses
 from app.data.exercise_db import ExerciseCatalog
+from app.llm.routing import ModelTier
 from app.models import (
     Exercise,
     Plan,
@@ -71,6 +75,8 @@ from app.rulebook import findings
 logger = logging.getLogger("alpeak.programme_writer")
 
 ATTEMPTS = 3
+#: The chat model reads what the plan model wrote: another model, with other blind spots.
+REVIEWER = ModelTier.cheap
 MAX_PHASES = 3
 #: What the list says about an exercise, next to its name.
 STEP_UP, HELD = "(a step up)", "(held)"
@@ -195,6 +201,21 @@ class Learned(BaseModel):
                     or self.leave_out)
 
 
+class Fault(BaseModel):
+    """Something in a finished programme that should be different, with what shows it."""
+
+    shown: str = Field(description="the words of the programme that show it; for something "
+                       "missing, what stands in its place")
+    asks: str = Field(description="what asks for something else: the person's own words, copied, "
+                      "or a finding's title, exactly as written")
+    change: str = Field(description="what to change, and what makes room for it: one line")
+
+
+class Review(BaseModel):
+    faults: list[Fault] = Field(default_factory=list, description="the most important first, at "
+                                "most 4; empty when you would give it to them as it is")
+
+
 class WriterGaveUp(Exception):
     """No answer passed the checks."""
 
@@ -207,6 +228,9 @@ class Written:
     tries: int
     problems: list[list[str]]
     cost_usd: float
+    #: What the second model found, and the programme before that was put right.
+    faults: list[Fault]
+    first: Plan
 
 
 @dataclass
@@ -249,7 +273,41 @@ def write(gateway, catalog: ExerciseCatalog, user: UserModel, draft: Plan, *,
     plan, out = log.answer(b, ask)
     if out is None or plan is None:
         raise WriterGaveUp("; ".join(log.problems[-1]))
-    return Written(plan, out, log.tries, log.problems, log.cost)
+    first, faults = plan, _faults(log, b, person, plan, out)
+    if faults:
+        better, new = log.answer(b, [*ask, _said(out), {"role": "user", "content": (
+            "Another coach read the finished programme and found this:\n"
+            + "\n".join(f'- {f.change} (now: "{f.shown}"; because: "{f.asks}")' for f in faults)
+            + "\nPut right what is true and serves this person, leave the rest exactly as it "
+            "is, and answer with the whole programme again.")}])
+        if better is not None and new is not None:  # else the sound one before it stands
+            plan, out = better, new
+    return Written(plan, out, log.tries, log.problems, log.cost, faults, first)
+
+
+def _faults(log: _Log, b: _Brief, person: str, plan: Plan, out: WrittenProgramme) -> list[Fault]:
+    """What another model finds in the finished programme. Not the writer's own: a model that
+    reads its own work changes it as often for the worse (test of 2026-12-23)."""
+    review = log.complete(Review, (
+        f"{findings.text()}\n\n"
+        "You are a very experienced coach. A colleague wrote a training programme for one "
+        "person, and you read it before it goes to them. Name only what is really wrong for "
+        "this person. All of these must hold: the programme shows it, and you can copy where; "
+        "what the person said, or a finding above, asks for something else; and it can be put "
+        "right within their days, minutes and equipment without losing something that matters "
+        "more to them.\n"
+        "- Go through everything the person said, one thing at a time, and look for it in the "
+        "programme.\n"
+        "- Then the goal: does it get the best of the time, in the amounts the findings give?\n"
+        "- Then their body: does anything load a place that hurts, or is it too easy or too hard "
+        "for what they can do?\n"
+        "- Habit and taste are not faults, nor is a choice another coach would have made "
+        "differently. Weights that go up are progress, and spare minutes are fine. No fault is a "
+        "good answer.\n\n"
+        + _frame(b)),
+        [{"role": "user", "content": f"{person}\n\n{_programme_text(b, plan, out)}"}],
+        tier=REVIEWER)
+    return review.faults if review else []
 
 
 def learned(gateway, catalog: ExerciseCatalog, user: UserModel, plan: Plan, *,
@@ -343,10 +401,12 @@ class _Log:
     cost: float = 0.0
     problems: list[list[str]] = field(default_factory=list)
 
-    def complete(self, schema, system: str, messages: list[dict]):
+    def complete(self, schema, system: str, messages: list[dict],
+                 tier: ModelTier | None = None):
         out, res = self.gateway.complete_json(  # type: ignore[attr-defined]
             schema=schema, messages=messages, system=reply_language.add(system),
-            feature=Feature.plan_generation, max_tokens=12000, retry_unusable=False)
+            feature=Feature.plan_generation, max_tokens=12000, retry_unusable=False,
+            tier=tier)
         self.cost += float(getattr(res, "cost_usd", 0.0) or 0.0)
         return out
 
@@ -520,6 +580,19 @@ def _week_text(week: Week, *, effort: bool = False) -> str:
             for p in s.prescriptions)
         sets = sum(p.sets for p in s.prescriptions if p.rep_low)
         lines.append(f"- {s.date:%A} ({s.estimated_minutes} min, {sets} sets of reps): {items}")
+    return "\n".join(lines)
+
+
+def _programme_text(b: _Brief, plan: Plan, out: WrittenProgramme) -> str:
+    """The finished programme, each different week once."""
+    lines = [f"What they will read: {out.idea} {out.other_days or ''}".rstrip(), "",
+             "The programme:"]
+    before = None
+    for w in _ahead(b, plan):
+        head = f"Week {w.index}" + (" (lighter)" if w.is_deload else "")
+        text = _week_text(w, effort=True)
+        lines.append(f"{head}: the same" if text == before else f"{head}\n{text}")
+        before = text
     return "\n".join(lines)
 
 

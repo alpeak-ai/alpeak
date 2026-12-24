@@ -35,7 +35,7 @@ def test_a_provider_that_never_answers_leaves_a_sound_programme(scenario, monkey
         llm_timeout_seconds=0.2)))
     monkeypatch.setattr(programme_jobs, "available", lambda _c: True)
     resp = c.orchestrator._build_first_plan(c.repo.get_user_model(SINGLE_USER_ID), key)
-    assert "You can start now" in resp.reply and "First workout" not in resp.reply
+    assert "I'm adjusting a few details" in resp.reply and "First workout" not in resp.reply
     week_jobs.wait()
     (plan,) = c.repo.list_plans(SINGLE_USER_ID)
     assert plan.version == 1 and plan.blocks[0].asked == WORDS

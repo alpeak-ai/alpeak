@@ -44,11 +44,11 @@ from app.models.plan import SetupQuestion
 logger = logging.getLogger("alpeak.programme_jobs")
 
 #: Added to the "your plan is ready" message while the model writes.
-WRITING = i18n.N_("You can start now. I'm adjusting a few details to what you told me, and I'll tell "
-                  "you here when it's done, in a minute or two.")
+WRITING = i18n.N_("I'm adjusting a few details to what you told me. Give me a minute or two before "
+                  "you train, I'll tell you here when it's done.")
 #: The questions are answered: it is written once more.
-ANSWERED = i18n.N_("Thanks, I'm working that into your plan. Give it a minute or two before you "
-                   "train: your next workout can change too.")
+ANSWERED = i18n.N_("Thanks, I'm working that into your plan. Give me a minute or two before you "
+                   "train, I'll tell you here when it's done.")
 AHEAD = i18n.N_("I'm looking at your weeks ahead with that in mind. I'll post here when it's done.")
 FITS = i18n.N_("Your weeks ahead already fit what you told me, so they stay as they are.")
 GAVE_UP = i18n.N_("I couldn't rework your weeks ahead this time, so they stay as they are.")
@@ -104,8 +104,8 @@ def _write_first(c, job: Job) -> None:
     user = done[0]
     text = [_line(w.programme.idea), _first_workout(w.plan), _line(w.programme.other_days)]
     answers = any(x.kind == "setup" and x.said for x in w.plan.blocks[0].check_ins)
-    text.insert(0, i18n._("Done, with your answers in it.") if answers else
-                i18n._("Done, your plan now fits what you told me."))
+    text.insert(0, i18n._("Done, I've updated your plan with your answers.") if answers else
+                i18n._("Done, here's your plan."))
     replies, asked = _open_first(), _questions(c, user, w.plan) if job.ask else []
     if asked:
         check_in = _ask_next(c, w.plan, asked)

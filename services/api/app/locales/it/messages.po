@@ -2702,12 +2702,12 @@ msgid "Easy start: you stop each set one rep earlier while you settle in"
 msgstr "Inizio tranquillo: ti fermi una ripetizione prima in ogni serie, mentre prendi il ritmo"
 
 #: app/coach/programme_jobs.py
-msgid "You can start now. I'm adjusting a few details to what you told me, and I'll tell you here when it's done, in a minute or two."
-msgstr "Puoi iniziare subito. Sto adattando qualche dettaglio a quello che mi hai detto e ti avviso qui quando ho finito, tra un minuto o due."
+msgid "I'm adjusting a few details to what you told me. Give me a minute or two before you train, I'll tell you here when it's done."
+msgstr "Sto adattando qualche dettaglio a quello che mi hai detto. Dammi un minuto o due prima di allenarti, ti avviso qui quando ho finito."
 
 #: app/coach/programme_jobs.py
-msgid "Thanks, I'm working that into your plan. Give it a minute or two before you train: your next workout can change too."
-msgstr "Grazie, ne tengo conto. Aspetta un minuto o due prima di allenarti: può cambiare anche il tuo prossimo allenamento."
+msgid "Thanks, I'm working that into your plan. Give me a minute or two before you train, I'll tell you here when it's done."
+msgstr "Grazie, ne tengo conto. Dammi un minuto o due prima di allenarti, ti avviso qui quando ho finito."
 
 #: app/coach/programme_jobs.py
 msgid "I'm looking at your weeks ahead with that in mind. I'll post here when it's done."
@@ -2722,12 +2722,12 @@ msgid "I couldn't rework your weeks ahead this time, so they stay as they are."
 msgstr "Questa volta non sono riuscito a rivedere le tue prossime settimane, quindi restano come sono."
 
 #: app/coach/programme_jobs.py
-msgid "Done, with your answers in it."
+msgid "Done, I've updated your plan with your answers."
 msgstr "Fatto, ho tenuto conto delle tue risposte."
 
 #: app/coach/programme_jobs.py
-msgid "Done, your plan now fits what you told me."
-msgstr "Fatto, ora il tuo programma segue quello che mi hai detto."
+msgid "Done, here's your plan."
+msgstr "Fatto, ecco il tuo programma."
 
 #: app/coach/programme_jobs.py
 msgid "Quick question, so it fits you even better."

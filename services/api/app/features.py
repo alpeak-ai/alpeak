@@ -133,7 +133,7 @@ FEATURES: tuple[Feature, ...] = (
         i18n.N_("Loosen up: a few minutes a day"),
         i18n.N_("They tap where they feel stiff or sore on Today and follow a few gentle minutes for that spot, or for all over. What feels good to them comes back more often, and how it feels after shapes the next one."),
         default="admins",
-        works=Works(web="next", ios="next", android="next"),
+        works=Works(web="2.13.0", ios="2.13.0", android="2.13.0"),
     ),
     Feature(
         "new_look",

@@ -237,6 +237,12 @@ function HeldProp({ prop: p, body }: { prop: Prop; body: Body }) {
       return <circle className="fig-plate" cx={x} cy={y} r={13} />
     case 'ball':
       return <circle className="fig-prop" cx={x} cy={y} r={12} />
+    case 'stick':
+      return <circle className="fig-prop" cx={x} cy={y} r={3} />
+    case 'towel':
+      return <rect className="fig-prop" x={x - 4} y={y - 4} width={8} height={8} rx={4} />
+    case 'jar':
+      return <rect className="fig-prop" x={x - 5} y={y - 8} width={11} height={15} rx={2} />
     case 'handle':
       return <rect className="fig-prop" x={x - 2.5} y={y - 8} width={5} height={16} rx={2} />
     case 'roller':

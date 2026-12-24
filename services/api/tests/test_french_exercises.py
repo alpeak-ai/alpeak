@@ -27,10 +27,10 @@ def test_every_catalog_exercise_is_in_french():
     fr = json.loads((i18n.LOCALES_DIR / "fr" / "exercises.json").read_text(encoding="utf-8"))
     catalog = get_catalog()
     curated = {entry["id"] for entry in json.loads(CURATED.read_text(encoding="utf-8"))}
-    ids = {ex.id for ex in catalog.all()}
+    ids = {ex.id for ex in catalog.everything()}
     assert curated <= ids
     assert set(fr) <= ids, "French entry for an exercise the catalog doesn't have"
-    for ex in catalog.all():
+    for ex in catalog.everything():
         own = fr.get(ex.id, {})
         assert own.get("name"), ex.id
         assert len(own.get("steps", [])) == len(ex.instructions[:3]), ex.id

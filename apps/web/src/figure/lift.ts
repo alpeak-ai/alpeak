@@ -33,6 +33,10 @@ export interface Body3 {
   thumb: Record<Side, V3>
   /** Which way each hand points: on from the forearm, unless the wrist is bent. */
   hand: Record<Side, V3>
+  /** Which way the face looks. */
+  face: V3
+  /** How far empty hands are closed, 0 to 1. */
+  grasp: number
   /** Where the loop is, 0 to 1. */
   share: number
 }
@@ -118,6 +122,8 @@ export function lift(id: string, movement: Movement, second?: Movement): Lift {
   const oneArm = together && /one_arm|single_arm|dumbbell_wrist_curl_over/.test(id)
   const barbell = has('barbell') || (view === 'front' && /barbell|smith_machine/.test(id) && !/one_arm/.test(id)) || /long_bar_row/.test(id)
   const meeting = view === 'front' && held.length === 1 && flat.every((b) => near(b.handN, b.handF, 24))
+  // A jar or a rolled towel is held close, one hand next to the other.
+  const close = has('jar') || (has('towel') && together)
   const single = !oneArm && (held.length === 1 || !!cable)
   const oneInTwo = meeting || together && single && (
     has('ball') || (has('dumbbell') && /goblet|pullover|plie|vertical_swing|seated_triceps_press|circus_bell/.test(id))
@@ -127,6 +133,8 @@ export function lift(id: string, movement: Movement, second?: Movement): Lift {
   const onBar = barbell || hanging || has('roller') || (!!cable && has('handle') && together && !/one_arm|single_arm|rope/.test(id))
   let grip = 19
   if (oneArm) grip = 17
+  else if (movement.crossed) grip = -13
+  else if (close) grip = has('jar') ? 6 : 11
   else if (oneInTwo) grip = has('ball') ? 10 : /plate/.test(id) ? 12 : 5
   // Forearms resting on the thighs, or close together on a bench.
   else if (/wrist_curl/.test(id) && !/standing/.test(id)) grip = 13
@@ -188,9 +196,12 @@ export function bodyAt(l: Lift, t: number): Body3 {
   const pose = poseAt(m, t)
   const b = solve(pose, front ? 'front' : 'side').body
   const other = l.second ? solve(poseAt(l.second, t), 'front').body : null
-  const body = front ? fromFront(l, pose, b) : fromSide(l, pose, b, other)
   const { i, k } = playhead(m, t), n = m.frames.length, bends = m.wrists
-  const out: Body3 = { ...body, thumb: { N: thumb(l, t, body, 'N'), F: thumb(l, t, body, 'F') }, hand: { N: fore(body, 'N'), F: fore(body, 'F') }, share: (i + k) / n }
+  const now = (by?: number[]) => (by ? by[i] + (by[(i + 1) % n] - by[i]) * k : 0)
+  const still = front ? fromFront(l, pose, b) : fromSide(l, pose, b, other)
+  const chest = now(m.turns?.chest) * Math.PI / 180
+  const body = chest ? turned(still, chest) : still
+  const out: Body3 = { ...body, thumb: { N: thumb(l, t, body, 'N'), F: thumb(l, t, body, 'F') }, hand: { N: fore(body, 'N'), F: fore(body, 'F') }, face: spin(body.front, body.up, now(m.turns?.head) * Math.PI / 180), grasp: now(m.grasp), share: (i + k) / n }
   if (bends) for (const s of SIDES) {
     const a = (bends[i] + (bends[(i + 1) % n] - bends[i]) * k) * (m.roll && s === 'F' ? -1 : 1) * Math.PI / 180
     const straight = out.hand[s], bent = add(mul(straight, Math.cos(a)), inside(out.thumb[s], straight, s), Math.sin(a))
@@ -200,6 +211,18 @@ export function bodyAt(l: Lift, t: number): Body3 {
   return out
 }
 const fore = ({ j }: Limbs, s: Side) => unit(sub(j[`hand${s}`], j[`elbow${s}`]))
+
+/** `v` turned about the unit vector `axis`, to the body's right. */
+const spin = (v: V3, axis: V3, by: number): V3 =>
+  by ? add(add(mul(v, Math.cos(by)), cross(v, axis), Math.sin(by)), axis, dot(axis, v) * (1 - Math.cos(by))) : v
+
+/** The chest turned over still hips: shoulders and arms go round, the legs stay. */
+function turned({ j, up, front, right }: Limbs, by: number): Limbs {
+  const about = (p: V3) => add(j.hip, spin(sub(p, j.hip), up, by))
+  const at = { ...j, neck: about(j.neck), head: about(j.head) }
+  for (const s of SIDES) for (const k of ['shoulder', 'elbow', 'hand'] as const) at[`${k}${s}`] = about(j[`${k}${s}`])
+  return { j: at, up, front: spin(front, up, by), right: spin(right, up, by) }
+}
 
 /** Which way a thumb points: along the bar or handle, square to the forearm. */
 function thumb(l: Lift, t: number, { j, up, front, right }: Limbs, s: Side): V3 {

@@ -8305,5 +8305,499 @@
       "Saute en l’air bras au-dessus de la tête, réceptionne-toi en douceur et enchaîne directement le suivant."
     ],
     "mistake": "Atterrir en planche hanches affaissées, dos cambré."
+  },
+  "seated_march": {
+    "name": "Marche assise",
+    "steps": [
+      "Assieds-toi bien droit vers l’avant d’une chaise solide, pieds à plat.",
+      "Lève un peu un genou, repose le pied en douceur, puis lève l’autre.",
+      "Laisse les bras suivre le mouvement."
+    ],
+    "mistake": "Partir en arrière quand le genou monte."
+  },
+  "hand_open_close": {
+    "name": "Ouvrir et fermer les mains",
+    "steps": [
+      "Pose les avant-bras sur tes cuisses ou sur une table.",
+      "Écarte grand les doigts, puis referme doucement le poing.",
+      "Garde un rythme lent et souple."
+    ],
+    "mistake": "Serrer le poing de toutes ses forces."
+  },
+  "wall_slide": {
+    "name": "Glissé des bras au mur",
+    "steps": [
+      "Debout face à un mur, avant-bras posés dessus, coudes pliés.",
+      "Fais glisser les mains vers le haut tant que c’est facile, le mur porte tes bras.",
+      "Redescends lentement."
+    ],
+    "mistake": "Creuser le bas du dos pour monter plus haut."
+  },
+  "pendulum_swing": {
+    "name": "Balancement du bras",
+    "steps": [
+      "Penche-toi en avant, une main sur une table, et laisse pendre l’autre bras.",
+      "Balance doucement le corps pour que le bras oscille tout seul.",
+      "Change de bras."
+    ],
+    "mistake": "Balancer le bras avec ses propres muscles."
+  },
+  "towel_behind_back": {
+    "name": "Serviette dans le dos",
+    "steps": [
+      "Passe une serviette par-dessus une épaule et attrape l’autre bout derrière le bas du dos.",
+      "Tire doucement avec la main du haut : l’autre main glisse vers le haut du dos.",
+      "Redescends lentement. Change de bras après tes répétitions."
+    ],
+    "mistake": "Tirer la main du bas de force."
+  },
+  "neck_turns": {
+    "name": "Rotations lentes de la tête",
+    "steps": [
+      "Debout ou sur une chaise, le dos droit, épaules relâchées.",
+      "Tourne lentement la tête d’un côté, tant que c’est facile.",
+      "Reviens au centre, puis tourne de l’autre côté."
+    ],
+    "mistake": "Pencher la tête au lieu de la tourner."
+  },
+  "wrist_circles": {
+    "name": "Rotations des poignets",
+    "steps": [
+      "Plie les coudes, mains relâchées devant toi.",
+      "Dessine des cercles lents avec les deux mains.",
+      "Change de sens à mi-parcours."
+    ],
+    "mistake": "Bouger tout l’avant-bras au lieu du poignet."
+  },
+  "seated_curl_and_arch": {
+    "name": "Dos rond, dos creux assis",
+    "steps": [
+      "Installe-toi au bord d’une chaise, mains sur les genoux.",
+      "Expire et arrondis le dos en regardant ton ventre.",
+      "Inspire, ouvre la poitrine et regarde devant toi."
+    ],
+    "mistake": "Ne bouger que la tête."
+  },
+  "wall_push_hold": {
+    "name": "Poussée contre le mur",
+    "steps": [
+      "Debout à côté d’un mur, coude plié contre toi, dos de la main contre le mur.",
+      "Pousse à mi-force pendant cinq secondes. Rien ne bouge.",
+      "Relâche et respire. Change de bras après tes répétitions."
+    ],
+    "mistake": "Bloquer la respiration en poussant."
+  },
+  "seated_push_hold": {
+    "name": "Pression des paumes",
+    "steps": [
+      "Assieds-toi bien droit, coudes pliés, paumes l’une contre l’autre devant la poitrine.",
+      "Presse-les à mi-force pendant cinq secondes.",
+      "Relâche et respire."
+    ],
+    "mistake": "Remonter les épaules vers les oreilles."
+  },
+  "towel_squeeze": {
+    "name": "Serrer une serviette",
+    "steps": [
+      "Roule une petite serviette et prends-la à deux mains.",
+      "Serre-la trois secondes, puis ouvre grand les mains."
+    ],
+    "mistake": "Laisser les poignets se plier en serrant."
+  },
+  "shoulder_blade_squeeze": {
+    "name": "Serrer les omoplates",
+    "steps": [
+      "Debout ou sur une chaise, le dos droit, bras relâchés.",
+      "Rapproche les omoplates, un peu vers le bas, et tiens cinq secondes.",
+      "Relâche lentement."
+    ],
+    "mistake": "Hausser les épaules."
+  },
+  "seated_band_diagonal": {
+    "name": "Tirage en diagonale avec élastique",
+    "steps": [
+      "Assieds-toi bien droit et tiens un élastique à deux mains près d’une hanche.",
+      "Garde la main du bas immobile et tire l’autre vers le haut, en travers du corps.",
+      "Reviens lentement. Change de côté après tes répétitions."
+    ],
+    "mistake": "Tourner les hanches au lieu de bouger le bras."
+  },
+  "seated_hinge_lift": {
+    "name": "Se pencher et se redresser",
+    "steps": [
+      "Installe-toi au bord d’une chaise, bras croisés sur la poitrine.",
+      "Penche-toi en avant à partir des hanches, le dos long.",
+      "Redresse-toi lentement."
+    ],
+    "mistake": "Arrondir le dos en descendant."
+  },
+  "reach_table": {
+    "name": "Glisser les mains sur une table",
+    "steps": [
+      "Assieds-toi face à une table, les deux mains sur une petite serviette.",
+      "Fais glisser la serviette loin devant toi, la table porte tes bras.",
+      "Reviens."
+    ],
+    "mistake": "Appuyer fort sur la table."
+  },
+  "reach_wall": {
+    "name": "Doigts qui grimpent au mur",
+    "steps": [
+      "Debout face à un mur, pose le bout des doigts à hauteur de taille.",
+      "Fais marcher tes doigts vers le haut tant que c’est facile.",
+      "Redescends de la même façon. Change de bras après tes répétitions."
+    ],
+    "mistake": "Hausser l’épaule pour monter plus haut."
+  },
+  "reach_shelf": {
+    "name": "Atteindre une étagère, mains vides",
+    "steps": [
+      "Debout face à une étagère ou un placard, assez près pour l’atteindre.",
+      "Lève le bras lentement et pose la main sur l’étagère.",
+      "Redescends aussi lentement. Change de bras après tes répétitions."
+    ],
+    "mistake": "Se pencher en arrière pour aller plus haut."
+  },
+  "reach_shelf_light": {
+    "name": "Poser un objet léger sur une étagère",
+    "steps": [
+      "Prends dans une main un objet léger, comme un gobelet vide.",
+      "Pose-le lentement sur l’étagère, lâche-le, puis reprends-le.",
+      "Change de bras après tes répétitions."
+    ],
+    "mistake": "Laisser retomber le bras d’un coup."
+  },
+  "reach_shelf_half": {
+    "name": "Poser un paquet de farine sur une étagère",
+    "steps": [
+      "Prends à deux mains un objet d’un kilo au plus, comme un paquet de farine.",
+      "Pose-le lentement sur l’étagère, lâche-le, puis reprends-le.",
+      "Garde-le près de toi à la montée et à la descente."
+    ],
+    "mistake": "Creuser le bas du dos pour atteindre l’étagère."
+  },
+  "coat_arm_back": {
+    "name": "Chercher la manche derrière soi",
+    "steps": [
+      "Debout ou sur une chaise, le dos droit, un bras le long du corps.",
+      "Tends le bras en arrière et un peu vers le bas, comme pour trouver la manche d’un manteau.",
+      "Reviens lentement. Change de bras après tes répétitions."
+    ],
+    "mistake": "Laisser l’épaule rouler vers l’avant."
+  },
+  "coat_slow": {
+    "name": "Mettre et enlever un manteau, lentement",
+    "steps": [
+      "Prends un manteau ou une chemise ample. Le bras le plus raide passe en premier.",
+      "Enfile-le lentement, puis enlève-le en commençant par l’autre bras.",
+      "Recommence à ton rythme."
+    ],
+    "mistake": "Se dépêcher pour la deuxième manche."
+  },
+  "floor_half": {
+    "name": "Reculer un pied et descendre à moitié",
+    "steps": [
+      "Tiens une chaise solide et recule un pied.",
+      "Plie les deux genoux et descends à mi-chemin du sol.",
+      "Remonte et ramène le pied. Change de jambe après tes répétitions."
+    ],
+    "mistake": "Mettre tout son poids sur la chaise."
+  },
+  "floor_knee": {
+    "name": "Poser un genou et se relever",
+    "steps": [
+      "Tiens une chaise solide et recule un pied. Mets un coussin sous ce genou.",
+      "Descends jusqu’à poser le genou sur le coussin.",
+      "Pousse sur le pied avant pour te relever. Change de jambe après tes répétitions."
+    ],
+    "mistake": "Se laisser tomber sur le genou."
+  },
+  "floor_full": {
+    "name": "S’asseoir par terre et se relever",
+    "steps": [
+      "Tiens une chaise solide, pose un genou, puis l’autre, puis assieds-toi par terre.",
+      "Pour te relever, reviens à genoux, pose un pied à plat et pousse en t’aidant de la chaise.",
+      "Recommence à ton rythme."
+    ],
+    "mistake": "Se tordre pour se relever au lieu de passer à genoux."
+  },
+  "chair_hands": {
+    "name": "Se lever en s’aidant des mains",
+    "steps": [
+      "Installe-toi au bord d’une chaise solide, mains sur l’assise ou les accoudoirs.",
+      "Penche-toi en avant et lève-toi en poussant sur les mains autant que tu veux.",
+      "Rassieds-toi lentement."
+    ],
+    "mistake": "Se laisser retomber sur la chaise."
+  },
+  "chair_nohands": {
+    "name": "Se lever sans les mains",
+    "steps": [
+      "Installe-toi au bord d’une chaise solide, bras croisés sur la poitrine.",
+      "Penche-toi en avant et lève-toi.",
+      "Rassieds-toi lentement."
+    ],
+    "mistake": "Prendre de l’élan d’avant en arrière."
+  },
+  "chair_low": {
+    "name": "Se lever d’un siège plus bas",
+    "steps": [
+      "Assieds-toi sur un siège bas et ferme, comme le bord d’un canapé ou un tabouret solide.",
+      "Recule un peu les pieds, penche-toi en avant et lève-toi.",
+      "Rassieds-toi lentement."
+    ],
+    "mistake": "Laisser les genoux rentrer vers l’intérieur."
+  },
+  "look_turn": {
+    "name": "Regarder par-dessus l’épaule, assis",
+    "steps": [
+      "Assieds-toi bien droit comme au volant, mains devant toi.",
+      "Tourne la tête et regarde par-dessus une épaule.",
+      "Reviens, puis regarde par-dessus l’autre."
+    ],
+    "mistake": "Baisser la tête en tournant."
+  },
+  "look_turn_far": {
+    "name": "Regarder derrière soi en tournant le buste",
+    "steps": [
+      "Assieds-toi bien droit comme au volant, mains devant toi.",
+      "Tourne la tête et la poitrine, et regarde un objet derrière toi.",
+      "Reviens lentement, puis tourne de l’autre côté."
+    ],
+    "mistake": "Faire glisser les hanches sur le siège."
+  },
+  "sock_stool": {
+    "name": "Pied sur un tabouret, mains vers la cheville",
+    "steps": [
+      "Assieds-toi sur une chaise et pose un pied sur un tabouret bas.",
+      "Penche-toi à partir des hanches, le dos long, et glisse les mains vers la cheville.",
+      "Redresse-toi. Change de jambe après tes répétitions."
+    ],
+    "mistake": "Arrondir le dos pour s’approcher."
+  },
+  "sock_reach": {
+    "name": "Pied sur le genou, mains aux orteils",
+    "steps": [
+      "Assieds-toi sur une chaise et pose une cheville sur l’autre genou.",
+      "Attrape tes orteils à deux mains et tiens le temps d’une respiration.",
+      "Repose le pied. Change de jambe après tes répétitions."
+    ],
+    "mistake": "Tirer le pied de force."
+  },
+  "sock_on": {
+    "name": "Enfiler une chaussette, lentement",
+    "steps": [
+      "Assieds-toi sur une chaise et pose une cheville sur l’autre genou.",
+      "Enfile une chaussette lentement à deux mains, puis enlève-la.",
+      "Change de jambe."
+    ],
+    "mistake": "Bloquer la respiration en se penchant."
+  },
+  "stairs_down_low": {
+    "name": "Descendre d’une marche basse",
+    "steps": [
+      "Monte sur la première marche et tiens la rampe.",
+      "Plie lentement le genou d’appui jusqu’à poser l’autre pied au sol.",
+      "Remonte. Change de jambe après tes répétitions."
+    ],
+    "mistake": "Se laisser tomber sur le pied du bas."
+  },
+  "stairs_down_few": {
+    "name": "Descendre trois marches, les deux pieds sur chacune",
+    "steps": [
+      "Monte trois marches et tiens la rampe.",
+      "Descends un pied, ramène l’autre à côté, puis marque une pause.",
+      "La fois suivante, commence par l’autre pied."
+    ],
+    "mistake": "Regarder au loin au lieu de la prochaine marche."
+  },
+  "stairs_down": {
+    "name": "Descendre l’escalier, un pied par marche",
+    "steps": [
+      "Tiens la rampe d’une main.",
+      "Descends lentement, un pied par marche, en pliant le genou pour freiner.",
+      "Remonte et recommence à ton rythme."
+    ],
+    "mistake": "Atterrir lourdement sur chaque marche."
+  },
+  "pick_seat": {
+    "name": "Prendre un objet sur une chaise",
+    "steps": [
+      "Debout devant une chaise, un objet léger posé dessus.",
+      "Recule les hanches, plie un peu les genoux et prends-le à deux mains.",
+      "Redresse-toi, puis repose-le de la même façon."
+    ],
+    "mistake": "Se pencher avec le dos au lieu des hanches."
+  },
+  "pick_low": {
+    "name": "Prendre un objet sur une marche basse",
+    "steps": [
+      "Tiens-toi près d’une marche ou d’une caisse basse, un objet léger posé dessus.",
+      "Recule les hanches et plie les genoux jusqu’à pouvoir le prendre à deux mains.",
+      "Redresse-toi en le gardant près de toi, puis repose-le."
+    ],
+    "mistake": "Aller le chercher de trop loin."
+  },
+  "pick_floor": {
+    "name": "Ramasser un sac par terre",
+    "steps": [
+      "Tiens-toi près d’un sac léger, pieds à largeur de hanches.",
+      "Recule les hanches, plie les genoux et attrape les poignées.",
+      "Relève-toi avec le sac près de toi, puis repose-le lentement."
+    ],
+    "mistake": "Soulever le dos rond et les jambes tendues."
+  },
+  "squat_half": {
+    "name": "Squat vers une chaise avec pause",
+    "steps": [
+      "Debout devant une chaise, pieds à largeur de hanches.",
+      "Descends jusqu’à sentir l’assise et marque une pause d’une respiration, sans t’asseoir.",
+      "Remonte."
+    ],
+    "mistake": "S’asseoir et se reposer sur la chaise."
+  },
+  "squat_deep": {
+    "name": "Squat profond puis debout",
+    "steps": [
+      "Debout, pieds un peu plus écartés que les hanches.",
+      "Descends en squat aussi bas que possible, talons au sol.",
+      "Marque une pause d’une respiration, puis remonte."
+    ],
+    "mistake": "Se laisser tomber en bas au lieu de descendre."
+  },
+  "bed_edge": {
+    "name": "Au bord du lit, puis debout",
+    "steps": [
+      "Installe-toi au bord de ton lit, pieds à plat au sol.",
+      "Bascule deux fois le bassin d’avant en arrière, puis penche-toi et lève-toi.",
+      "Grandis-toi, puis rassieds-toi."
+    ],
+    "mistake": "Se lever d’un coup."
+  },
+  "bed_roll": {
+    "name": "Rouler sur le côté et s’asseoir",
+    "steps": [
+      "Allonge-toi sur ton lit, genoux pliés, et roule sur un côté.",
+      "Laisse glisser les pieds hors du lit et pousse sur les mains pour t’asseoir.",
+      "Rallonge-toi de la même façon. Change de côté après tes répétitions."
+    ],
+    "mistake": "Se redresser d’un coup depuis le dos."
+  },
+  "sit_tall": {
+    "name": "Se grandir, puis se pencher",
+    "steps": [
+      "Installe-toi au bord de ta chaise et grandis-toi.",
+      "Penche-toi un peu d’un côté et tends la main vers le sol.",
+      "Redresse-toi, puis fais l’autre côté."
+    ],
+    "mistake": "S’affaisser entre deux mouvements."
+  },
+  "sit_reset": {
+    "name": "Se lever, s’étirer, se rasseoir",
+    "steps": [
+      "Lève-toi de ta chaise.",
+      "Lève les deux bras aussi haut que c’est facile et prends une respiration.",
+      "Baisse les bras et rassieds-toi lentement."
+    ],
+    "mistake": "Creuser le bas du dos en levant les bras."
+  },
+  "jar_turn": {
+    "name": "Tourner le couvercle d’un bocal ouvert",
+    "steps": [
+      "Prends un bocal avec le couvercle posé dessus, sans le visser.",
+      "Tourne lentement le couvercle dans un sens, puis dans l’autre.",
+      "Change de main après tes répétitions."
+    ],
+    "mistake": "Tourner avec le coude, la main raide."
+  },
+  "jar_loose": {
+    "name": "Ouvrir un bocal à peine fermé",
+    "steps": [
+      "Ferme un bocal sans serrer et tiens-le contre toi.",
+      "Ouvre-le lentement, puis referme-le sans serrer.",
+      "Change de main après tes répétitions."
+    ],
+    "mistake": "Le refermer plus fort à chaque fois."
+  },
+  "jar_firm": {
+    "name": "Ouvrir un bocal bien fermé",
+    "steps": [
+      "Ferme un bocal comme d’habitude et tiens-le contre toi.",
+      "Ouvre-le d’un mouvement régulier, puis referme-le.",
+      "Change de main après tes répétitions."
+    ],
+    "mistake": "Tirer par à-coups sur le couvercle."
+  },
+  "overhead_stick": {
+    "name": "Bras au-dessus de la tête avec un bâton",
+    "steps": [
+      "Tiens un manche à balai à deux mains, plus large que les épaules.",
+      "Monte-le au-dessus de la tête, côtes basses et dos droit.",
+      "Redescends lentement."
+    ],
+    "mistake": "Creuser le bas du dos pour finir le geste."
+  },
+  "overhead_squat_stick": {
+    "name": "Squat avec un bâton au-dessus de la tête",
+    "steps": [
+      "Tiens un manche à balai au-dessus de la tête, bras tendus et écartés.",
+      "Descends en squat tant que le bâton reste au-dessus de tes pieds.",
+      "Remonte."
+    ],
+    "mistake": "Laisser le bâton partir vers l’avant."
+  },
+  "chair_reach": {
+    "name": "Tendre le bras de côté et en arrière, assis",
+    "steps": [
+      "Assieds-toi bien droit et tiens-toi d’une main.",
+      "Tourne la poitrine et tends l’autre main sur le côté, un peu en arrière.",
+      "Reviens lentement. Change de côté après tes répétitions."
+    ],
+    "mistake": "Ne bouger que le bras."
+  },
+  "chair_reach_light": {
+    "name": "Prendre un objet léger à côté de soi",
+    "steps": [
+      "Assieds-toi bien droit, un objet léger posé sur une table ou un siège à côté de toi.",
+      "Tourne-toi, prends-le et ramène-le sur tes genoux.",
+      "Repose-le de la même façon. Change de côté après tes répétitions."
+    ],
+    "mistake": "Le soulever le bras loin du corps."
+  },
+  "hold_steady": {
+    "name": "Bras tendu, bien stable",
+    "steps": [
+      "Debout ou sur une chaise, le dos droit, tends un bras devant toi à hauteur d’épaule.",
+      "Tiens-le bien stable trois secondes, sans bouger l’omoplate.",
+      "Redescends lentement. Change de bras après tes répétitions."
+    ],
+    "mistake": "Verrouiller le coude à fond."
+  },
+  "lift_overhead_slow": {
+    "name": "Lever un objet léger, lentement",
+    "steps": [
+      "Tiens une petite bouteille à hauteur d’épaule.",
+      "Monte-la en trois secondes au-dessus de la tête et arrête avant de tendre le coude à fond.",
+      "Redescends en trois secondes. Change de bras après tes répétitions."
+    ],
+    "mistake": "Laisser retomber la bouteille."
+  },
+  "standing_ankle_rocks": {
+    "name": "Genou vers le mur",
+    "steps": [
+      "Debout face à un mur, mains dessus, un pied à une largeur de main du mur.",
+      "Avance ce genou vers le mur, talon au sol, puis reviens.",
+      "Change de jambe après tes répétitions."
+    ],
+    "mistake": "Laisser le talon décoller."
+  },
+  "chair_band_row": {
+    "name": "Tirage à l’élastique sur une chaise",
+    "steps": [
+      "Assieds-toi bien droit et passe un élastique autour d’un point fixe, à hauteur de poitrine.",
+      "Tire les deux mains vers les côtes, coudes près du corps.",
+      "Reviens lentement."
+    ],
+    "mistake": "Se pencher en arrière pour finir le mouvement."
   }
 }

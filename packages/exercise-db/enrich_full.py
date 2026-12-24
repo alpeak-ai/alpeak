@@ -363,6 +363,12 @@ SEATED_IDS: frozenset[str] = frozenset({
     # Stretches done from a chair (mobility sessions, mobility.sessions.v1).
     "seated_figure_four_stretch", "seated_hamstring_stretch", "seated_chest_opener",
     "seated_side_bend", "neck_side_stretch", "belly_breathing",
+    # The daily mobility routine, done from a chair.
+    "seated_march", "hand_open_close", "towel_behind_back", "neck_turns", "wrist_circles",
+    "seated_curl_and_arch", "seated_push_hold", "towel_squeeze", "shoulder_blade_squeeze",
+    "seated_band_diagonal", "seated_hinge_lift", "reach_table", "coat_arm_back", "coat_slow",
+    "look_turn", "look_turn_far", "sit_tall", "jar_turn", "jar_loose", "jar_firm",
+    "chair_reach", "chair_reach_light", "hold_steady", "lift_overhead_slow", "chair_band_row",
 })
 _SEATED_WORD = re.compile(r"\b(seated|sitting|chair)\b", re.I)
 _LEGS = {"quadriceps", "hamstrings", "glutes", "calves", "adductors", "abductors"}

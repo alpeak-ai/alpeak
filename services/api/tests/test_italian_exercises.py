@@ -22,10 +22,10 @@ from tests.test_tenancy import OWNER, two_user_client
 def test_every_catalog_exercise_is_in_italian():
     it = json.loads((i18n.LOCALES_DIR / "it" / "exercises.json").read_text(encoding="utf-8"))
     catalog = get_catalog()
-    assert set(it) <= {ex.id for ex in catalog.all()}, (
+    assert set(it) <= {ex.id for ex in catalog.everything()}, (
         "Italian entry for an exercise the catalog doesn't have"
     )
-    for ex in catalog.all():
+    for ex in catalog.everything():
         own = it.get(ex.id, {})
         assert own.get("name"), ex.id
         assert len(own.get("steps", [])) == len(ex.instructions[:3]), ex.id

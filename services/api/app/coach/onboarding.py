@@ -37,6 +37,7 @@ from app.data.repository import Repository
 from app.models import ExperienceLevel, ProfileTrait, TraitSource, TraitStatus, UserModel
 from app.models.body import ActivityLevel, LifeStage, parse_measurements
 from app.models.goal import GOAL_TEXT, GoalKind
+from app.models.plan import ShownWorkout
 from app.models.profile import WEEKDAYS, PlanningInputs, concrete_steerable_value
 from app.models.structured_profile import (
     BODY_MASS_KEY,
@@ -134,6 +135,8 @@ class Answer(BaseModel):
     answers: dict[str, list[str]] = Field(default_factory=dict)
     dumbbell_max_kg: float | None = None
     hold: bool = False
+    # With `form`: the first week they saw before signing in, which the programme keeps.
+    first_week: list[ShownWorkout] = Field(default_factory=list, max_length=7)
 
 
 # ---------------------------------------------------------------------------- the steps

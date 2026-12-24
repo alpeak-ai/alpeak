@@ -635,6 +635,13 @@ class LiftForecast(Base):
         return i18n_content.exercise_name(self.exercise_id, name) if i18n_content.for_reader(info) else name
 
 
+class ShownWorkout(Base):
+    """A workout of the first week someone saw before signing in (app/coach/first_week.py)."""
+
+    weekday: int = Field(ge=0, le=6)  # 0 = Monday
+    exercises: list[str] = Field(min_length=1, max_length=12)  # exercise ids, in order
+
+
 class SetupQuestion(Base):
     """A question that would make the programme fit better, with the answers to tap."""
 

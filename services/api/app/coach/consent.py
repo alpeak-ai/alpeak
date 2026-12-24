@@ -42,6 +42,9 @@ from app.models.user import MIN_AGE
 # (apps/web/src/components/Consent.tsx NOTICE_CHANGES).
 CURRENT_VERSION = "2026-12-19.1"
 WITHDRAWN = "withdrawn"
+#: Whoever sets up without an account yet. The one route that calls a model for them
+#: (app/routers/setup.py) takes their OK with the request and stores nothing about them.
+GUEST = "setup-preview"
 
 # Reachable before consenting (exact paths, or prefixes ending in "/").
 OPEN_PATHS = ("/auth/", "/me/consent", "/me/export", "/me")
@@ -52,6 +55,8 @@ def is_open(path: str) -> bool:
 
 
 def has_consented(repo: Repository, user_id: str) -> bool:
+    if user_id == GUEST:
+        return True
     c = repo.get_consent(user_id)
     return c is not None and c.version == CURRENT_VERSION
 

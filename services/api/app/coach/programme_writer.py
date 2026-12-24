@@ -65,7 +65,7 @@ from app.models import (
     UserModel,
     Week,
 )
-from app.models.plan import IntensityType, Why, estimate_session_seconds, groups
+from app.models.plan import IntensityType, ShownWorkout, Why, estimate_session_seconds, groups
 from app.models.profile import PlanningInputs
 from app.models.usage import Feature
 from app.rulebook import findings
@@ -239,6 +239,9 @@ class _Brief:
     fitted: frozenset[int] = frozenset()
     #: What the weeks before showed.
     learned: Learned | None = None
+    #: The first week they saw before signing in, by weekday: the exercises to keep, and how
+    #: many the workout had.
+    shown: dict[int, tuple[list[str], int]] = field(default_factory=dict)
 
     @property
     def goal(self) -> str | None:
@@ -247,13 +250,17 @@ class _Brief:
 
 def write(gateway, catalog: ExerciseCatalog, user: UserModel, draft: Plan, *,
           inputs: PlanningInputs | None = None, plans: list[Plan] | None = None,
-          words: str = "", from_week: int = 1, learned: Learned | None = None) -> Written:
+          words: str = "", from_week: int = 1, learned: Learned | None = None,
+          shown: list[ShownWorkout] | None = None) -> Written:
     """Write `draft` again for `user`. `words`: what they typed in setup, with their answers
     to `questions`; `plans`: their earlier programmes. `from_week` past 1: `draft` is the
     programme they are on, and only the weeks from there are written, from what they did and
-    said so far and what that taught us (`learned`)."""
+    said so far and what that taught us (`learned`). `shown`: the first week they saw before
+    signing in, which the first phase keeps."""
     earlier = [p for p in plans or [] if p.id != draft.id]
     b = _brief(catalog, user, draft, inputs, earlier, from_week, learned)
+    if shown:
+        keep_shown(b, shown)
     if not _ahead(b, b.draft):
         raise WriterGaveUp("every week ahead is fitted around their life already")
     person = _person(b, earlier, words)
@@ -412,6 +419,14 @@ def _brief(catalog: ExerciseCatalog, user: UserModel, draft: Plan,
     if learned:
         _with_learned(b, learned)
     return b
+
+
+def keep_shown(b: _Brief, shown: list[ShownWorkout]) -> None:
+    """The first week they saw is what they signed up for: held to by `_shape_problems`. An
+    exercise they can't be given after all (their own words named an injury) is replaced."""
+    can = {ex.id: ex.name for ex in b.names.values()}
+    b.shown = {w.weekday: (names, len(w.exercises)) for w in shown if w.weekday in b.allowed
+               and (names := [can[x] for x in w.exercises if x in can])}
 
 
 def _choices(catalog: ExerciseCatalog, user: UserModel, inputs: PlanningInputs | None,
@@ -636,7 +651,13 @@ def _system(b: _Brief) -> str:
         "their goal, no jargon, no muscle Latin, no promises about health. Say only what the "
         "programme really holds, and only what they told you about themselves: never guess at "
         "their body, health or family.\n\n"
-        + _frame(b) +
+        + _frame(b)
+        + ("- They have seen their first week and signed up for it, so the first phase holds "
+           "those exercises and no more, on those days: " + "; ".join(
+               f"{planner.WEEKDAYS[d].capitalize()}: {', '.join(names)}"
+               + (f", and {n - len(names)} you choose" if n > len(names) else "")
+               for d, (names, n) in sorted(b.shown.items()))
+           + ". The order, sets, reps, effort and later phases are yours.\n" if b.shown else "") +
         "- You decide what matters, the app does the sums: it adds and takes sets until each "
         "workout fits their time, giving the needs their amounts in the order you list them. So "
         "put the needs in their true order, ask for the amounts this person should get, and "
@@ -892,6 +913,8 @@ def _dropped(b: _Brief, out: WrittenProgramme, where: set[tuple[int, int]] | Non
     balance work of someone it protects from falls."""
     options = []
     for pi, wi, w in _workouts_in(out, where):
+        if b.shown and out.phases[pi].from_week == b.first:
+            continue  # they have seen these
         for ei in reversed(range(1, len(w.exercises))):
             e = w.exercises[ei]
             ex = _named(b, e.exercise)
@@ -1008,6 +1031,12 @@ def _shape_problems(b: _Brief, out: WrittenProgramme) -> list[str]:
                        + ", ".join(planner.WEEKDAYS[d] for d in b.allowed))
         for w in phase.workouts:
             bad += [f"{where}, {w.day}: {p}" for p in _workout_problems(b, w, names)]
+        if b.shown and phase.from_week == b.first:
+            has = {_weekday(w.day): {ex.name for e in w.exercises if (ex := _named(b, e.exercise))}
+                   for w in phase.workouts}
+            bad += [f"{where}: they were shown {planner.WEEKDAYS[d]} with {n} exercises, among "
+                    f"them {', '.join(names)}" for d, (names, n) in b.shown.items()
+                    if not set(names) <= has.get(d, set()) or len(has[d]) > n]
     return list(dict.fromkeys(bad))[:12]
 
 

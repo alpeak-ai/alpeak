@@ -71,7 +71,7 @@ const KNEE_CROSSED = { legN: R(140, 124), footN: 60, legF: R(135, G) }
 
 export const EVERYDAY: Record<string, Movement> = {
   shoulder_rolls: {
-    view: 'front', work: ['torso'], move: [0.9, 0.9], hold: [0.1, 0.3],
+    view: 'front', work: ['upperArms'], move: [0.9, 0.9], hold: [0.1, 0.3],
     frames: [
       P({ hip: [130, 88], torso: 0, legN: A(184, 180), legF: A(176, 180), armN: A(186, 183), armF: A(174, 177) }),
       P({ hip: [130, 88], torso: 0, torsoS: 1.1, legN: A(184, 180), legF: A(176, 180), armN: A(190, 184), armF: A(170, 176) }),

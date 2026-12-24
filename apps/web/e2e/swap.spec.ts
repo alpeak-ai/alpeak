@@ -58,6 +58,6 @@ test('Back from a row\'s swap returns to the workout', async ({ page }) => {
   await page.getByRole('button', { name: /details$/ }).first().click()
   const swap = page.getByTestId('row-swap').first()
   await swap.click()
-  await page.getByRole('button', { name: 'Back' }).click()
+  await page.getByRole('button', { name: 'Back', exact: true }).click()
   await expect(page.getByTestId('row-swap').first()).toBeVisible()
 })

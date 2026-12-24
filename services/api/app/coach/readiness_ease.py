@@ -11,6 +11,7 @@ editing the check-in later never stacks a second easing.
 from __future__ import annotations
 
 import logging
+from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import date
 
@@ -91,8 +92,8 @@ def uses(ex: Exercise | None, area: str) -> bool:
 
 
 def ease_ops(session: Session, catalog: ExerciseCatalog, signs: int,
-             area: str | None = None) -> list[DiffOp]:
-    """`area`: only what works that sore area goes easier, by a rep and a set."""
+             areas: Collection[str] = ()) -> list[DiffOp]:
+    """`areas`: only what works those sore areas goes easier, by a rep and a set."""
     then = rulebook.get().rule("readiness.ease_today.v1").then
     extra, fewer_from, min_sets = (float(then["extra_rir"]), int(then["fewer_sets_from"]),
                                    int(then["min_sets"]))
@@ -101,17 +102,17 @@ def ease_ops(session: Session, catalog: ExerciseCatalog, signs: int,
         ex = catalog.get(p.exercise_id)
         if ex is not None and ex.category in _FINISHERS:
             continue
-        if area is not None and not uses(ex, area):
+        if areas and not any(uses(ex, a) for a in areas):
             continue
         if p.intensity_type == IntensityType.rir and p.intensity_value is not None:
             ops.append(DiffOp(op=DiffOpType.adjust_intensity, session_id=session.id,
                               prescription_id=p.id, intensity_delta=extra,
                               rationale=f"{p.display_name}: one more rep in reserve"))
-        if (area is not None or signs >= fewer_from) and p.sets > min_sets:
+        if (areas or signs >= fewer_from) and p.sets > min_sets:
             ops.append(DiffOp(op=DiffOpType.adjust_sets, session_id=session.id,
                               prescription_id=p.id, sets_delta=-1,
                               rationale=f"{p.display_name}: one set fewer"))
-    if ops and session.warm_up is not None:
+    if ops and not areas and session.warm_up is not None:
         # A rough day starts a little slower: a longer warm-up (warmup.adjust.v1).
         extra = int(rulebook.get().rule("warmup.adjust.v1").then["rough_day_extra_minutes"])
         style = session.warm_up_style or WarmUpStyle()
@@ -138,7 +139,7 @@ def _note(entry: ReadinessEntry, signs: int, fewer: bool, warm_up: int = 0) -> s
     return note
 
 
-def _area_note(session: Session, ops: list[DiffOp], area: str) -> str:
+def _area_note(session: Session, ops: list[DiffOp], areas: Collection[str]) -> str:
     """With the numbers: "2 sets of Bench Press instead of 3"."""
     fewer = {op.prescription_id: op.sets_delta or 0 for op in ops if op.op == DiffOpType.adjust_sets}
     changed = {op.prescription_id for op in ops if op.prescription_id}
@@ -152,12 +153,12 @@ def _area_note(session: Session, ops: list[DiffOp], area: str) -> str:
                             sets=p.sets - cut, exercise=name, usual=p.sets)
                      if cut else i18n._("fewer reps of {exercise}", exercise=name))
     return i18n._("{area}: {exercises} today. Stop each of those sets one rep earlier than planned.",
-                  area=i18n._(AREAS[area]), exercises=i18n.join_and(names))
+                  area=i18n.join_and([i18n._(AREAS[a]) for a in areas]), exercises=i18n.join_and(names))
 
 
 def ease_today(repo: Repository, catalog: ExerciseCatalog, user: UserModel,
-               entry: ReadinessEntry, today: date, *, area: str | None = None) -> Eased | None:
-    """`area`: where it's sore, when they said: only what works it goes easier.
+               entry: ReadinessEntry, today: date, *, areas: Collection[str] = ()) -> Eased | None:
+    """`areas`: where it's sore, when they said: only what works it goes easier.
 
     Ease today's workout for a rough check-in, save it with Undo, and say what changed.
     None when the day isn't rough, nothing is planned today, or it was eased already."""
@@ -171,14 +172,14 @@ def ease_today(repo: Repository, catalog: ExerciseCatalog, user: UserModel,
     if session is None or session.id in user.readiness_eased:
         return None
     signs = rough_signs(entry)
-    ops = ease_ops(session, catalog, signs, area)
+    ops = ease_ops(session, catalog, signs, areas)
     if not ops:
         return None
     with i18n.use(user.locale):
         warm = next((op.warm_up_style.extra_minutes for op in ops
                      if op.op == DiffOpType.set_warm_up and op.warm_up_style is not None), 0)
         fewer = any(op.op == DiffOpType.adjust_sets for op in ops)
-        note = _area_note(session, ops, area) if area else _note(entry, signs, fewer, warm)
+        note = _area_note(session, ops, areas) if areas else _note(entry, signs, fewer, warm)
     diff = PlanDiff(ops=ops, scope="session", rationale=note)
     result = plan_service.apply_diff_versioned(repo, catalog, plan.id, diff,
                                                expected_version=plan.version, today=today)

@@ -39,6 +39,8 @@ export interface Body3 {
   grasp: number
   /** Where the loop is, 0 to 1. */
   share: number
+  /** How far a jar's lid is turned, in radians. */
+  lid: number
 }
 type Limbs = Pick<Body3, 'j' | 'up' | 'front' | 'right'>
 
@@ -201,7 +203,8 @@ export function bodyAt(l: Lift, t: number): Body3 {
   const still = front ? fromFront(l, pose, b) : fromSide(l, pose, b, other)
   const chest = now(m.turns?.chest) * Math.PI / 180
   const body = chest ? turned(still, chest) : still
-  const out: Body3 = { ...body, thumb: { N: thumb(l, t, body, 'N'), F: thumb(l, t, body, 'F') }, hand: { N: fore(body, 'N'), F: fore(body, 'F') }, face: spin(body.front, body.up, now(m.turns?.head) * Math.PI / 180), grasp: now(m.grasp), share: (i + k) / n }
+  const out: Body3 = { ...body, thumb: { N: thumb(l, t, body, 'N'), F: thumb(l, t, body, 'F') }, hand: { N: fore(body, 'N'), F: fore(body, 'F') }, face: spin(body.front, body.up, now(m.turns?.head) * Math.PI / 180), grasp: now(m.grasp), share: (i + k) / n, lid: now(m.turns?.lid) * Math.PI / 180 }
+  if (m.turns?.lid) openJar(out)
   if (bends) for (const s of SIDES) {
     const a = (bends[i] + (bends[(i + 1) % n] - bends[i]) * k) * (m.roll && s === 'F' ? -1 : 1) * Math.PI / 180
     const straight = out.hand[s], bent = add(mul(straight, Math.cos(a)), inside(out.thumb[s], straight, s), Math.sin(a))
@@ -209,6 +212,20 @@ export function bodyAt(l: Lift, t: number): Body3 {
     if (!m.roll) out.j[`hand${s}`] = add(add(out.j[`hand${s}`], straight, -HAND), bent, HAND)
   }
   return out
+}
+/** The near hand lies on the lid and goes round with it; the far one holds the jar, whose
+ *  middle stays where the hands were drawn. */
+function openJar({ j, hand, thumb, up, lid }: Body3) {
+  const jar = mid(j.handN, j.handF)
+  const hold = (s: Side, at: V3, reach: V3, along: V3) => {
+    const arm = bend(j[`shoulder${s}`], add(at, reach, -HAND), LEN.upper, LEN.fore - HAND, sub(j[`elbow${s}`], mid(j[`shoulder${s}`], at)))
+    j[`elbow${s}`] = arm.middle; j[`hand${s}`] = add(arm.end, reach, HAND)
+    hand[s] = reach; thumb[s] = along
+  }
+  const over = spin(unit([1, 0, -0.7]), up, lid)
+  // Turned open, the lid comes up a little.
+  hold('N', add(jar, up, 10 - 2 * lid), over, cross(up, over))
+  hold('F', add(jar, [0, -3, -7.5]), unit([1, 0, 0.1]), up)
 }
 const fore = ({ j }: Limbs, s: Side) => unit(sub(j[`hand${s}`], j[`elbow${s}`]))
 

@@ -137,9 +137,10 @@ export interface Movement {
   crossed?: true
   /** The hands close: how far on each frame, from open (0) to a fist (1). */
   grasp?: number[]
-  /** The chest or the head turns on the body's own axis: how far on each frame, in degrees,
-   *  to the body's right (the near side; to its left when negative). Shown by the 3D figure only. */
-  turns?: { chest?: number[]; head?: number[] }
+  /** The chest or the head turns on the body's own axis, or the near hand turns a jar's lid:
+   *  how far on each frame, in degrees, to the body's right (the near side; to its left when
+   *  negative). Shown by the 3D figure only. */
+  turns?: { chest?: number[]; head?: number[]; lid?: number[] }
 }
 
 const rad = (d: number) => (d * Math.PI) / 180
@@ -265,7 +266,7 @@ export function smaller(m: Movement, part: number): Movement {
   const less = (by?: number[]) => by?.map((a) => by[0] + (a - by[0]) * part)
   return {
     ...m, frames: m.frames.map((f) => mix(m.frames[0], f, part)),
-    ...(m.turns && { turns: { chest: less(m.turns.chest), head: less(m.turns.head) } }),
+    ...(m.turns && { turns: { chest: less(m.turns.chest), head: less(m.turns.head), lid: less(m.turns.lid) } }),
   }
 }
 

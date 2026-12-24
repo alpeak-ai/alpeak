@@ -334,8 +334,11 @@ export function things(b: Body3, l: Lift, low: number): Thing[] {
         break
       }
       case 'jar': {
-        const d = unit(across(add(Y, front, 0.2), unit(sub(j.handN, j.handF))))
-        out.push(tube(add(middle, d, -9), add(middle, d, 4), 5.6, 'pad'), tube(add(middle, d, 4), add(middle, d, 7), 5.9))
+        // The lid under the near hand, with ridges and one bright mark that show it turning.
+        const lid = add(j.handN, Y, -2.2), round = (a: number, r: number, y: number): V3 => add(lid, [Math.cos(a + b.lid) * r, y, Math.sin(a + b.lid) * r])
+        const jar: V3 = [lid[0], j.handF[1] + 3, lid[2]]
+        out.push(tube(add(jar, Y, -10.2), add(jar, Y, 2.8), 5.6, 'pad'), tube(jar, add(jar, Y, 5.5), 4.8, 'pad'), tube(add(lid, Y, -4), lid, 6.2))
+        for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; out.push(tube(round(a, 6.2, -3.7), round(a, 6.2, -0.3), i === 2 ? 1 : 0.5, i === 2 ? 'band' : 'metal')) }
         break
       }
       case 'ball': {

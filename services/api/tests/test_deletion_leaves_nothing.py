@@ -49,6 +49,7 @@ from app.models import (
     WaitlistEntry,
 )
 from app.models.readiness import ReadinessEntry
+from app.models.routine import Routine
 from app.tenancy import conversation_key
 from tests.test_tenancy import AS_BOB, BOB, two_user_client
 
@@ -85,6 +86,7 @@ def _seed(repo, user_id: str, mark: str) -> None:
     ))
     repo.save_readiness(ReadinessEntry(user_id=user_id, day=clock.today(), note=mark))
     repo.set_sync_cursor(SyncCursor(user_id=user_id, source="garmin", stream=f"activities-{mark}"))
+    repo.save_routine(Routine(user_id=user_id, started=clock.today(), hidden=[mark]))
     repo.save_membership(Membership(user_id=user_id, tier=Tier.trial))
     repo.record_usage(UsageEvent(user_id=user_id, feature=Feature.chat, model="m", cost_usd=0.1))
     repo.add_waitlist_entry(WaitlistEntry(email=f"{mark}@example.com"))
@@ -120,7 +122,7 @@ def test_deleting_my_account_leaves_nothing_of_me(app_client):
     # The seed reached every per-user table (so the check below means something).
     assert set(_with(before, MARK)) >= {
         "accounts", "user_models", "plans", "traits", "learnings", "messages", "summaries",
-        "observations", "readiness", "sync_cursors", "feedback", "came_from",
+        "observations", "readiness", "sync_cursors", "feedback", "came_from", "routines",
     }
     owner_rows = {n: [r for r in rows if BOB not in r] for n, rows in before.items()}
 

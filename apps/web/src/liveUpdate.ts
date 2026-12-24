@@ -30,7 +30,8 @@ import { isNative, nativePlatform } from './native'
 /** The shell the built-in bundle was built with, kept when it runs: a downloaded bundle
  *  carries its own build's value in __NATIVE_SHELL__, not the installed app's. */
 const SHELL_KEY = 'alpeak.nativeShell'
-/** The workout in progress on this device (components/LiveWorkout.tsx): never switch then. */
+/** The workout in progress on this device (components/LiveWorkout.tsx): never switch then,
+ *  nor while a routine is on screen. */
 const LIVE_WORKOUT_KEY = 'alpeak.liveWorkout'
 /** Checks on coming back to the app at most this often (a small file, so a release
  *  reaches someone who reopens the app soon after it). */
@@ -113,7 +114,7 @@ let queued: string | null = null
 let holds = 0
 
 function inWorkout(): boolean {
-  try { return !!localStorage.getItem(LIVE_WORKOUT_KEY) } catch { return false }
+  try { return !!localStorage.getItem(LIVE_WORKOUT_KEY) || !!document.querySelector('.live-screen') } catch { return false }
 }
 
 /** Switch to `id` right now (the app reloads on the new bundle), when nothing is going on. */

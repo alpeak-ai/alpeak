@@ -33,6 +33,11 @@ import type {
   PlannedEventOut,
   PlanReport,
   Progress,
+  Routine,
+  RoutineDone,
+  RoutineEase,
+  RoutineFeel,
+  RoutineSetup,
   RuleEvidence,
   ExerciseHowTo,
   ExerciseSuggestion,
@@ -1449,3 +1454,15 @@ export async function dropCalendarBlocks(): Promise<void> {
 export function calendarFeedUrl(token: string): string {
   return new URL(`${API_URL}/calendar/${token}.ics`, window.location.origin).href
 }
+
+/** The daily mobility routine. Every answer is its whole state; 404 where it's switched off
+ *  or the server doesn't have it yet. */
+export const getRoutine = (day: string) => request<Routine>(`/routine?day=${day}`)
+export const stopRoutine = (day: string) => request<Routine>(`/routine?day=${day}`, { method: 'DELETE' })
+const sendRoutine = (path: string, method: string, body: unknown) => request<Routine>(path, {
+  method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+})
+export const setUpRoutine = (body: RoutineSetup) => sendRoutine('/routine', 'PUT', body)
+export const answerRoutine = (body: { day: string; feel: RoutineFeel; area: string | null }) => sendRoutine('/routine/feel', 'POST', body)
+export const routineDone = (body: RoutineDone) => sendRoutine('/routine/done', 'POST', body)
+export const routineLookBack = (body: { day: string; answers: Record<string, RoutineEase> }) => sendRoutine('/routine/look-back', 'POST', body)

@@ -129,6 +129,13 @@ FEATURES: tuple[Feature, ...] = (
         works=Works(web="2.9.0", ios="2.9.0", android="2.9.0"),
     ),
     Feature(
+        "mobility_routine",
+        i18n.N_("Daily mobility routine"),
+        i18n.N_("They pick up to three things to do more easily, such as reaching a high shelf or getting up from the floor, and get a few minutes a day for it. How they feel each day changes it, and what they practise gets harder as they manage it."),
+        default="admins",
+        works=Works(web="next", ios="next", android="next"),
+    ),
+    Feature(
         "new_look",
         i18n.N_("New look"),
         i18n.N_("A mountain on the main screens shows how far they are in their plan, and a 3D figure they can turn with a finger shows each exercise. The first screen, before sign-in, changes once it's released to everyone."),

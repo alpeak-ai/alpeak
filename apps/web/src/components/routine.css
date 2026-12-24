@@ -1,0 +1,73 @@
+/* The daily mobility routine: Today's card, the setup and the player. */
+.routine, .routine-offer { display: flex; flex-direction: column; gap: 12px; }
+[data-testid='routine-offer'] { display: flex; flex-direction: column; gap: 6px; }
+.routine .btn.block { margin: 0; }
+.routine .routine-other { height: 44px; color: var(--accent-text); }
+.routine-later { min-height: 44px; }
+.routine-ease > p small { display: block; font-weight: 400; }
+[data-testid='routine-offer'] .btn { height: 44px; }
+.routine-feel { display: flex; flex-direction: column; gap: 8px; }
+.routine-feel > p:first-child { font-weight: 600; }
+.routine-feel .seg button, .routine-ease .seg button { height: auto; min-height: 44px; padding: 4px 6px; white-space: normal; line-height: 1.15; color: var(--fg); }
+.routine-felt { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.routine-felt .link { min-height: 44px; }
+.routine-changed { font-weight: 550; color: var(--accent-text); }
+.routine-strip { display: flex; align-items: center; gap: 8px; width: 100%; color: var(--muted); }
+.routine-strip svg:last-child { margin-left: auto; }
+.routine-plus { font-weight: 600; }
+
+.routine-picks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+.routine-pick { position: relative; display: flex; flex-direction: column; gap: 8px; align-items: center; padding: 12px 10px; border-radius: 16px; border: 2px solid var(--line); background: var(--surface); text-align: center; font-weight: 600; line-height: 1.25; }
+.routine-pick .wo-thumb { width: 104px; height: 88px; }
+.routine-pick.on { border-color: var(--accent); }
+.routine-tick { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-fg); }
+.routine-ease { display: flex; flex-direction: column; gap: 8px; margin: 0 0 20px; }
+.routine-ease > p { font-weight: 600; }
+.routine-ease .seg button.on { background: var(--accent); color: var(--accent-fg); }
+.routine-sub { font-size: 1rem; font-weight: 600; margin: 4px 0 10px; }
+.routine-limits { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+[data-testid='routine-around'] .chip-wrap { margin-bottom: 20px; }
+[data-testid='routine-around'] .chip, .routine-feel .chip { height: 44px; }
+.routine-limit { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 14px; border-radius: 14px; border: 2px solid var(--line); text-align: left; }
+.routine-limit.on { border-color: var(--accent); }
+.routine-box { flex: none; width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--dim); display: grid; place-items: center; }
+.on > .routine-box { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.routine-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 0; text-align: left; }
+.routine-row b, .routine-row small { display: block; }
+.routine-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.routine-then { margin-bottom: 20px; }
+.routine-then h3 { font-size: 1.0625rem; margin-bottom: 8px; }
+.routine-then dl { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: auto auto; gap: 2px 12px; margin: 0; }
+.routine-then dt { color: var(--muted); font-size: 0.9375rem; }
+.routine-then dd { margin: 0; }
+.routine-then small { display: block; }
+
+.routine-bar { display: flex; gap: 4px; padding: 12px 16px 0; }
+.routine-bar i { flex: 1; height: 4px; border-radius: 2px; background: var(--line); }
+.routine-bar .done { background: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.routine-bar .on { background: var(--accent); }
+.routine-stage { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 22px; text-align: center; }
+.routine-fig { position: relative; flex: 1 1 0; min-height: 0; width: 100%; max-width: 460px; }
+.routine-fig .fig { position: absolute; inset: 0; margin: 0; background: none; aspect-ratio: auto; max-height: none; }
+.routine-fig .fig > canvas, .routine-fig .fig > svg:not(.fig-turn) { position: absolute; inset: 0; width: 100%; height: 100% !important; max-height: none; background: none; }
+.routine-stage h1 { font-family: var(--font-display); font-size: 1.625rem; line-height: 1.15; }
+.routine-note { min-height: 1.5em; margin-top: 4px; font-size: 1.125rem; color: var(--muted); }
+.routine-count { display: flex; align-items: baseline; justify-content: center; gap: 10px; font-size: 1.25rem; color: var(--muted); }
+.routine-count b { font-family: var(--font-display); font-size: 6rem; line-height: 1.05; color: var(--fg); font-variant-numeric: tabular-nums; }
+.routine-count.wait b { color: var(--dim); }
+.routine-own { font-size: 1.5rem; font-weight: 600; padding: 28px 0; }
+.routine-paused { gap: 10px; }
+.routine-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.routine-links { display: flex; justify-content: space-between; gap: 12px; }
+.routine-links .link-btn { min-height: 44px; }
+.routine-over { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 24px 22px; text-align: center; }
+.routine-over h1 { font-family: var(--font-display); font-size: 2.25rem; }
+.routine-over .routine-ease { margin: 36px 0 0; }
+@media (max-height: 620px) { .routine-count b { font-size: 4rem; } }
+.routine-play .live-cta { border-radius: 30px; }
+.routine-play .live-cta.secondary { background: var(--surface); color: var(--fg); border: 2px solid var(--dim); }
+.routine-play .live-round { width: 44px; height: 44px; }
+.routine-fig .fig-turn { display: none; }
+.routine-side { font-size: 1.625rem; font-weight: 600; color: var(--accent-text); line-height: 1.25; }
+.routine-stage h1:focus { outline: none; }
+.routine-for { font-weight: 600; }

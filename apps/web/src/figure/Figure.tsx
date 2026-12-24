@@ -3,7 +3,8 @@ import { t } from '@lingui/core/macro'
 import { useFeatureState } from '../lib/features'
 import { DEFAULT_BOX, FLOOR, LEN, TURN_CENTER, poseAt, restTime, solve, travelled, type Body, type Movement, type Part, type Prop, type Pt } from './skeleton'
 
-interface Shown { movement: Movement; second?: Movement; bare?: boolean }
+/** `paused`: stopped by the screen around it (a routine on pause). */
+interface Shown { movement: Movement; second?: Movement; bare?: boolean; paused?: boolean }
 
 /** The 3D figure's code, loaded the first time it's wanted; 'flat' when it can't be. */
 type Kit = typeof import('./Solid')
@@ -66,7 +67,7 @@ function SolidGrip({ k, ...shown }: { k: Kit; id: string; movement: Movement }) 
 
 /** The stick figure: plays on a loop, with pause and slow.
  *  When the phone asks for less motion it starts paused on the deepest position. */
-function Flat({ movement, second, bare = false }: Shown) {
+function Flat({ movement, second, bare = false, paused = false }: Shown) {
   const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   // Nothing for a stick to show when only the palms turn: it has no hands.
   const still = movement.frames.every((f) => f === movement.frames[0])
@@ -76,7 +77,7 @@ function Flat({ movement, second, bare = false }: Shown) {
   const last = useRef<number | null>(null)
 
   useEffect(() => {
-    if (!playing) { last.current = null; return }
+    if (!playing || paused) { last.current = null; return }
     let raf = 0
     const tick = (now: number) => {
       const dt = last.current === null ? 0 : Math.min(0.05, (now - last.current) / 1000)
@@ -86,7 +87,7 @@ function Flat({ movement, second, bare = false }: Shown) {
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [playing, slow])
+  }, [playing, slow, paused])
 
   return (
     <div className="fig" data-testid={bare ? undefined : 'how-to-figure'}>

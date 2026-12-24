@@ -40,6 +40,7 @@ TOOL_STEPS: dict[str, str] = {
     "plan_event": N_("Fitting your plan around it"),
     "cancel_event": N_("Updating your plan"),
     "change_walks": N_("Updating your plan"),
+    "change_routine": N_("Updating your routine"),
 }
 
 _lock = threading.Lock()

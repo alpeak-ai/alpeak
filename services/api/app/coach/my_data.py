@@ -172,6 +172,8 @@ def export_user_data(c, user_id: str) -> dict[str, Any]:
         "workouts_and_health": credited(repo.query_observations(ObservationQuery(user_id=user_id)),
                                         integrations_of(c).attributions()),
         "readiness": _dump(repo.list_readiness(user_id, limit=100_000)),
+        "mobility_routine": (r.model_dump(mode="json", exclude={"user_id"})
+                             if (r := repo.get_routine(user_id)) else None),
         "sync_state": _dump(repo.list_sync_cursors(user_id)),
         "coach_use": _dump(repo.list_usage(user_id)),
         "feedback": [f.model_dump(mode="json", exclude={"user_id"})

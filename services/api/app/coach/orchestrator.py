@@ -56,6 +56,7 @@ from app.coach import (
     red_flags,
     reply_guard,
     reply_language,
+    routine_service,
     safety,
     session_edit,
     session_length,
@@ -1400,7 +1401,7 @@ class Orchestrator:
         ctx.message = message
         ctx.flags = tuple(flags)  # the turn's reading (or its keyword backup)
         system = self._stable_prefix(user, bundle)
-        tools = chat_tools.tool_dicts(plan)
+        tools = chat_tools.tool_dicts(plan, routine=routine_service.on(self.repo, user_id))
         state = athlete_state.build(self.repo, self.catalog, user, plan)
         msgs = self._working_messages(
             bundle, message, flags,

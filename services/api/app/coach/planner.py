@@ -254,7 +254,7 @@ def block_start_for(start: date | None, from_day: date | None) -> date:
 _DELOAD = BOOK.rule("deload.last_week.v1")
 _RAMP = BOOK.rule("ramp.return.v1")
 _RAMP_WEEKS = BOOK.rule("block.length.ramp.v1")
-_OLDER_BANDS = frozenset({"60_69", "70_plus"})
+OLDER_BANDS = frozenset({"60_69", "70_plus"})
 _JOINT_UNFRIENDLY = frozenset({"plyometrics", "olympic weightlifting", "strongman"})
 #: The balance finisher from 60 (catalog id; movement pattern "other", so never an
 #: automatic pick).
@@ -351,7 +351,7 @@ def starts_low(user: UserModel, experience: str | None) -> bool:
     back after a birth, from a high body weight, or mostly sitting day to day."""
     if experience not in (None, "beginner"):
         return False
-    return (user.age_group() in _OLDER_BANDS or after_birth(user) or high_body_weight(user)
+    return (user.age_group() in OLDER_BANDS or after_birth(user) or high_body_weight(user)
             or user.activity_level == ActivityLevel.inactive)
 _AGE_LABEL = {"under_30": "under 30", "30_44": "30 to 44", "45_59": "45 to 59",
               "60_69": "60 to 69", "70_plus": "70 or over"}
@@ -609,7 +609,7 @@ class _Constraints:
 
     @property
     def older(self) -> bool:
-        return self.age_group in _OLDER_BANDS
+        return self.age_group in OLDER_BANDS
 
     @property
     def easy_rule(self) -> str | None:
@@ -1635,7 +1635,7 @@ def _constraints_for(user: UserModel, inputs: PlanningInputs | None,
             if value and value > 0:
                 e1rm[_norm(key.split(":", 1)[-1])] = float(value)
     ramp = needs_ramp(user, inputs)
-    allow_expert = user.experience_level == "advanced" and user.age_group() not in _OLDER_BANDS
+    allow_expert = user.experience_level == "advanced" and user.age_group() not in OLDER_BANDS
     preferred = tuple(dict.fromkeys(
         _norm(n) for n in [*user.preferred_exercises, *(inputs.exercise_prior if inputs else [])]
         if n and n.strip()
@@ -1657,7 +1657,7 @@ def _constraints_for(user: UserModel, inputs: PlanningInputs | None,
                                    below=int(_BELOW_ENTRY["rungs_below"]) if start_low else 0)
     push = inputs.coaching_push if inputs is not None else "moderate"
     if not allow_expert and (capability.band(levels) == "advanced" or experience == "advanced") \
-            and user.age_group() not in _OLDER_BANDS:
+            and user.age_group() not in OLDER_BANDS:
         allow_expert = True
     base = _Constraints(excluded, patterns, avoid, e1rm or None, ramp, allow_expert,
                         preferred, lead, gear, never_gear, never_names, levels, frozenset(),

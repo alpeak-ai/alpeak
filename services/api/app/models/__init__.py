@@ -101,6 +101,7 @@ from .profile import (
     trait_category,
 )
 from .readiness import ReadinessEntry
+from .routine import Routine
 from .sent_mail import MailKind, SentMail, SentMails
 from .usage import Feature, UsageEvent
 from .user import (
@@ -209,6 +210,7 @@ __all__ = [
     "RetrievedChunk",
     "ReviewAction",
     "Role",
+    "Routine",
     "SchedulerState",
     "SentMail",
     "SentMails",

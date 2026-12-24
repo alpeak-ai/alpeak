@@ -2774,6 +2774,10 @@ msgid "{lead}: {rest}"
 msgstr "{lead}: {rest}"
 
 #: app/coach/readiness_ease.py
+msgid "{area}: on {exercises}, stop each set one rep earlier today."
+msgstr "{area}: per {exercises}, oggi fermati una ripetizione prima in ogni serie."
+
+#: app/coach/readiness_ease.py
 msgid "Short night, so today's workout is a little lighter"
 msgstr "Hai dormito poco, quindi l’allenamento di oggi è un po’ più leggero"
 
@@ -2788,6 +2792,10 @@ msgstr "una serie in meno per ogni esercizio, e ti fermi una ripetizione prima i
 #: app/coach/readiness_ease.py
 msgid "you stop each set one rep earlier."
 msgstr "ti fermi una ripetizione prima in ogni serie."
+
+#: app/coach/readiness_ease.py
+msgid "{area}: one set fewer on {exercises} today, and stop each set one rep earlier."
+msgstr "{area}: oggi una serie in meno per {exercises}, e fermati una ripetizione prima in ogni serie."
 
 #: app/coach/readiness_ease.py
 msgid "And {minutes} more minutes of warm-up."
@@ -2992,6 +3000,242 @@ msgstr "tolto {exercise}: {why}"
 #: app/coach/reply_guard.py
 msgid "these fit instead: {exercises}"
 msgstr "al loro posto vanno bene: {exercises}"
+
+#: app/coach/routine_moves.py
+msgid "Only as far as is easy."
+msgstr "Solo finché è facile."
+
+#: app/coach/routine_moves.py
+msgid "Small and slow."
+msgstr "Piccolo e lento."
+
+#: app/coach/routine_moves.py
+msgid "Push up with your hands."
+msgstr "Spingi con le mani per alzarti."
+
+#: app/coach/routine_moves.py
+msgid "Let your hands do most of the work."
+msgstr "Lascia fare quasi tutto alle mani."
+
+#: app/coach/routine_moves.py
+msgid "Put a cushion on the chair and push up with your hands."
+msgstr "Metti un cuscino sulla sedia e spingi con le mani."
+
+#: app/coach/routine_moves.py
+msgid "Lift only halfway."
+msgstr "Sali solo a metà."
+
+#: app/coach/routine_moves.py
+msgid "Keep your arms down."
+msgstr "Tieni le braccia basse."
+
+#: app/coach/routine_moves.py
+msgid "Neck"
+msgstr "Collo"
+
+#: app/coach/routine_moves.py
+msgid "Shoulder"
+msgstr "Spalla"
+
+#: app/coach/routine_moves.py
+msgid "Upper back"
+msgstr "Parte alta della schiena"
+
+#: app/coach/routine_moves.py
+msgid "Lower back"
+msgstr "Zona lombare"
+
+#: app/coach/routine_moves.py
+msgid "Hip"
+msgstr "Anca"
+
+#: app/coach/routine_moves.py
+msgid "Knee"
+msgstr "Ginocchio"
+
+#: app/coach/routine_moves.py
+msgid "Ankle or foot"
+msgstr "Caviglia o piede"
+
+#: app/coach/routine_moves.py
+msgid "Wrist or hand"
+msgstr "Polso o mano"
+
+#: app/coach/routine_moves.py
+msgid "Small rocks."
+msgstr "Piccole oscillazioni."
+
+#: app/coach/routine_moves.py
+msgid "Only up to shoulder height."
+msgstr "Solo fino all’altezza delle spalle."
+
+#: app/coach/routine_moves.py
+msgid "Let the arm hang and sway."
+msgstr "Lascia dondolare il braccio."
+
+#: app/coach/routine_moves.py
+msgid "Keep your hands on your thighs."
+msgstr "Tieni le mani sulle cosce."
+
+#: app/coach/routine_moves.py
+msgid "Stop before it pulls."
+msgstr "Fermati prima che tiri."
+
+#: app/coach/routine_moves.py
+msgid "Small bends."
+msgstr "Piegati appena."
+
+#: app/coach/routine_moves.py
+msgid "Take a short step only."
+msgstr "Fai solo un passo corto."
+
+#: app/coach/routine_moves.py
+msgid "Small circles."
+msgstr "Cerchi piccoli."
+
+#: app/coach/routine_moves.py
+msgid "Light band, elbows low."
+msgstr "Elastico leggero, gomiti bassi."
+
+#: app/coach/routine_moves.py
+msgid "Light band, elbows at your sides."
+msgstr "Elastico leggero, gomiti lungo i fianchi."
+
+#: app/coach/routine_moves.py
+msgid "Push at half strength."
+msgstr "Spingi a metà forza."
+
+#: app/coach/routine_moves.py
+msgid "Go down only a little."
+msgstr "Scendi solo un po’."
+
+#: app/coach/routine_moves.py
+msgid "Use a low step and hold on."
+msgstr "Usa un gradino basso e tieniti."
+
+#: app/coach/routine_moves.py
+msgid "Squeeze at half strength."
+msgstr "Stringi a metà forza."
+
+#: app/coach/routine_moves.py
+msgid "The sore arm goes in first."
+msgstr "Prima il braccio che fa male."
+
+#: app/coach/routine_moves.py
+msgid "Use the lowest step and hold on."
+msgstr "Usa il gradino più basso e tieniti."
+
+#: app/coach/routine_moves.py
+msgid "Hands on the seat, nothing to lift."
+msgstr "Mani sulla sedia, niente da sollevare."
+
+#: app/coach/routine_moves.py
+msgid "Hold on and go only as low as is easy."
+msgstr "Tieniti e scendi solo finché è facile."
+
+#: app/coach/routine_moves.py
+msgid "Small leans."
+msgstr "Inclinati appena."
+
+#: app/coach/routine_moves.py
+msgid "Keep your hand below your shoulder."
+msgstr "Tieni la mano sotto la spalla."
+
+#: app/coach/routine_moves.py
+msgid "Reach a high shelf"
+msgstr "Arrivare a uno scaffale alto"
+
+#: app/coach/routine_moves.py
+msgid "Get down on the floor and back up"
+msgstr "Mettermi a terra e rialzarmi"
+
+#: app/coach/routine_moves.py
+msgid "Walk down stairs with ease"
+msgstr "Scendere le scale con facilità"
+
+#: app/coach/routine_moves.py
+msgid "Look over my shoulder when driving"
+msgstr "Guardare dietro di me quando guido"
+
+#: app/coach/routine_moves.py
+msgid "Get out of bed without feeling stiff"
+msgstr "Alzarmi dal letto senza rigidità"
+
+#: app/coach/routine_moves.py
+msgid "Pick things up from the floor"
+msgstr "Raccogliere le cose da terra"
+
+#: app/coach/routine_moves.py
+msgid "Get up from a low chair"
+msgstr "Alzarmi da una sedia bassa"
+
+#: app/coach/routine_moves.py
+msgid "Put on socks and shoes"
+msgstr "Mettermi calze e scarpe"
+
+#: app/coach/routine_moves.py
+msgid "Put on a coat"
+msgstr "Infilarmi il cappotto"
+
+#: app/coach/routine_moves.py
+msgid "Open jars"
+msgstr "Aprire i barattoli"
+
+#: app/coach/routine_moves.py
+msgid "Sit through the day without stiffening"
+msgstr "Stare seduto tutto il giorno senza irrigidirmi"
+
+#: app/coach/routine_moves.py
+msgid "Squat down comfortably"
+msgstr "Accovacciarmi comodamente"
+
+#: app/coach/routine_moves.py
+msgid "Reach overhead with a straight back"
+msgstr "Alzare le braccia con la schiena dritta"
+
+#: app/coach/routine_moves.py
+msgid "Reach things from my wheelchair"
+msgstr "Prendere le cose dalla mia carrozzina"
+
+#: app/coach/routine_moves.py
+msgid "Lift things with steady shoulders"
+msgstr "Sollevare le cose con spalle stabili"
+
+#: app/coach/routine_service.py
+msgid "New today: {exercise}"
+msgstr "Novità di oggi: {exercise}"
+
+#: app/coach/routine_service.py
+msgid "Nothing that works it today."
+msgstr "Oggi niente che la faccia lavorare."
+
+#: app/coach/routine_service.py
+msgid "A longer warm-up today."
+msgstr "Oggi un riscaldamento più lungo."
+
+#: app/coach/routine_service.py
+msgid "A gentler start today."
+msgstr "Oggi si riparte con calma."
+
+#: app/coach/routine_service.py
+msgid "Pick 5, 8 or 10 minutes."
+msgstr "Scegli 5, 8 o 10 minuti."
+
+#: app/coach/routine_service.py
+msgid "None of these fit what you've told us to plan around. Pick something else."
+msgstr "Niente di questo va bene con quello che ci hai detto. Scegli altro."
+
+#: app/coach/routine_service.py
+msgid "There's no routine to answer for."
+msgstr "Al momento non hai una routine."
+
+#: app/coach/routine_service.py
+msgid "Say where it's sore."
+msgstr "Dicci dove fa male."
+
+#: app/coach/routine_service.py
+msgid "Nothing hard on it today, and something gentle for it first."
+msgstr "Oggi niente di pesante per questa zona, e si parte con qualcosa di dolce."
 
 #: app/coach/safety.py
 msgid "Go only as deep as feels fine for your knee, and skip it if it hurts."
@@ -3576,6 +3820,10 @@ msgstr "Adatto il tuo programma"
 msgid "Updating your plan"
 msgstr "Aggiorno il tuo programma"
 
+#: app/coach/turn_status.py
+msgid "Updating your routine"
+msgstr "Aggiorno la tua routine"
+
 #: app/coach/warm_up_skips.py
 msgid "You've skipped the warm-up {count} times in a row, so the next ones are shorter: {minutes} min, moves only."
 msgstr "Hai saltato il riscaldamento {count} volte di fila, quindi i prossimi sono più brevi: {minutes} min, solo movimenti."
@@ -3683,6 +3931,14 @@ msgstr "Camminate nel programma"
 #: app/features.py
 msgid "Goals like health, fitness and losing weight get a few brisk walks a week on their plan, ticked off by hand or by the walk their phone recorded. The minutes grow with what they really did."
 msgstr "Per obiettivi come salute, forma fisica e perdita di peso, il programma aggiunge qualche camminata veloce a settimana, segnata a mano o dalla camminata registrata dal telefono. I minuti crescono in base a quello che è stato fatto davvero."
+
+#: app/features.py
+msgid "Daily mobility routine"
+msgstr "Routine di mobilità quotidiana"
+
+#: app/features.py
+msgid "They pick up to three things to do more easily, such as reaching a high shelf or getting up from the floor, and get a few minutes a day for it. How they feel each day changes it, and what they practise gets harder as they manage it."
+msgstr "Si scelgono fino a tre cose da fare più facilmente, come arrivare a uno scaffale alto o rialzarsi da terra, con pochi minuti al giorno. Come ci si sente ogni giorno cambia la routine, e quello che si prova diventa più difficile man mano che riesce."
 
 #: app/features.py
 msgid "New look"
@@ -4600,6 +4856,14 @@ msgstr "Ora tra un allenamento e l’altro c’è posto per le camminate veloci.
 #: app/news.py
 msgid "See my week"
 msgstr "Vedi la mia settimana"
+
+#: app/news.py
+msgid "Move more easily, a few minutes a day"
+msgstr "Muoversi più facilmente, in pochi minuti al giorno"
+
+#: app/news.py
+msgid "Reach a high shelf, get up from the floor, walk down stairs: practise what you pick a few minutes a day. Set it up on Today."
+msgstr "Arrivare a uno scaffale alto, rialzarti da terra, scendere le scale: prova quello che scegli, pochi minuti al giorno. Lo trovi in Oggi."
 
 #: app/news.py
 msgid "Going away? Find a gym there"

@@ -3990,6 +3990,64 @@
         "mobility.weeks",
         "mobility.session_for"
       ]
+    },
+    {
+      "id": "mobility.daily_routine.v1",
+      "domain": "mobility",
+      "title": "A few minutes a day towards what they want to do more easily",
+      "basis": "convention",
+      "status": "active",
+      "then": {
+        "short_seconds": 180,
+        "change_seconds": 10,
+        "floor_seconds": 10,
+        "slack_seconds": 40,
+        "most_exercises": {
+          "5": 5,
+          "8": 7,
+          "10": 9
+        },
+        "step_routines": 5,
+        "step_days": 7,
+        "easy_routines": 3,
+        "easy_days": 4,
+        "careful_routines": 8,
+        "careful_days": 14,
+        "grow_after": 4,
+        "most_levels": 3,
+        "away_days": 7,
+        "check_days": 28,
+        "check_routines": 4
+      },
+      "range": {
+        "step_routines": [
+          3,
+          10
+        ],
+        "step_days": [
+          5,
+          14
+        ],
+        "careful_days": [
+          10,
+          28
+        ],
+        "grow_after": [
+          3,
+          8
+        ],
+        "away_days": [
+          5,
+          14
+        ]
+      },
+      "note": "Behind the mobility_routine switch (app/coach/daily_routine.py). What helps someone reach a shelf or get up from the floor again is practising that very movement in steps, with a little strength and loosening for the joints it takes: training gains are largest in what is trained, and strength work through a full range improves range of motion as much as stretching does. The exercises, their steps and the joints each one loads are in app/coach/routine_moves.py; the joint marks follow measured loads: rotator cuff work in pendulum, table slide and wall slide against free arm raising (PMC8637301), kneecap load in low steps and shallow squats against lunges and deep squats (PMC10315869), hip load in bridges and one-leg work (PMC3812157), spine load in lifting from the floor and raising a weight in front (PMC4035320), and no stretches across the body with a sore outer hip (PMC4852446). How often a step goes up, how much an exercise grows and how long a routine is are conventions. It never promises less pain, and an area that is sorer than usual is left alone that day.",
+      "claims": [],
+      "used_by": [
+        "daily_routine.build",
+        "daily_routine.progress",
+        "daily_routine.check_due"
+      ]
     }
   ]
 }

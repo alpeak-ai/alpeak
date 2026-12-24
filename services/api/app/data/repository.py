@@ -37,6 +37,7 @@ from app.models import (
     Plan,
     Problems,
     ProfileTrait,
+    Routine,
     SchedulerState,
     SentMails,
     Subscription,
@@ -300,6 +301,12 @@ class Repository(Protocol):
 
     def save_feedback_asks(self, asks: FeedbackAsks) -> FeedbackAsks: ...
 
+    def get_routine(self, user_id: str) -> Routine | None:
+        """Their daily mobility routine (app/coach/daily_routine.py)."""
+        ...
+
+    def save_routine(self, routine: Routine) -> Routine: ...
+
     def get_sent_mails(self, user_id: str) -> SentMails | None: ...
 
     def save_sent_mails(self, mails: SentMails) -> SentMails: ...
@@ -391,6 +398,7 @@ class InMemoryRepository:
         self._feedback_asks: dict[str, FeedbackAsks] = {}
         self._came_from: dict[str, CameFrom] = {}
         self._sent_mails: dict[str, SentMails] = {}
+        self._routines: dict[str, Routine] = {}
         self._problems: dict[str, Problems] = {}
         self._use_counts: dict[tuple[str, str], int] = {}
         self._admin_actions: list[AdminAction] = []
@@ -810,6 +818,14 @@ class InMemoryRepository:
         self._feedback_asks[asks.user_id] = asks
         return asks
 
+    def get_routine(self, user_id: str) -> Routine | None:
+        found = self._routines.get(user_id)
+        return found.model_copy(deep=True) if found else None
+
+    def save_routine(self, routine: Routine) -> Routine:
+        self._routines[routine.user_id] = routine.model_copy(deep=True)
+        return routine
+
     def get_sent_mails(self, user_id: str) -> SentMails | None:
         return self._sent_mails.get(user_id)
 
@@ -865,6 +881,7 @@ class InMemoryRepository:
         self._learnings.pop(user_id, None)
         self._traits = {k: t for k, t in self._traits.items() if k[0] != user_id}
         self._readiness = [r for r in self._readiness if r.user_id != user_id]
+        self._routines.pop(user_id, None)
         if not keep_account:
             self._last_use.pop(user_id, None)
             self._app_clients = {k: v for k, v in self._app_clients.items() if k[0] != user_id}

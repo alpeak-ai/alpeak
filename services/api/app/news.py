@@ -232,6 +232,14 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
         note=i18n.N_("Reaches members whose goal comes with walking, like health, fitness or losing weight. Programmes already running get their walks from the next week."),
     ),
     Announcement(
+        "mobility_routine",
+        i18n.N_("Move more easily, a few minutes a day"),
+        i18n.N_("Reach a high shelf, get up from the floor, walk down stairs: practise what you pick a few minutes a day. Set it up on Today."),
+        i18n.N_("Got it"),
+        route="/today",
+        switch="mobility_routine",
+    ),
+    Announcement(
         "travel_gyms",
         i18n.N_("Going away? Find a gym there"),
         i18n.N_("Add your trip on your Plan page and pick “A full gym”: you'll see gyms near where you're staying, with our pick for you, and your workouts stay full gym workouts."),

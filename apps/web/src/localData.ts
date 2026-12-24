@@ -4,6 +4,7 @@
  *  Both carry the account they belong to, so on a shared phone or laptop the next person
  *  to sign in never sees the previous one's plan, and logs queued by one account are never
  *  sent under another. Signing out removes both (auth.ts). */
+import { forgetRoutine } from './lib/routine'
 import { accountId } from './auth'
 import { forgetCalendarReadings } from './calendar'
 import { forgetFeatures } from './lib/features'
@@ -45,6 +46,7 @@ export async function forgetLocalData(): Promise<void> {
   clearPendingSetup()
   clearPendingAgreement()
   forgetCalendarReadings()
+  forgetRoutine()
   await clearQueue().catch(() => { /* no IndexedDB (private mode): nothing stored */ })
 }
 

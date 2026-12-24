@@ -1078,8 +1078,8 @@ msgid "Already know a weight you can manage for a few clean reps? Add it and how
 msgstr "Already know a weight you can manage for a few clean reps? Add it and how many. Leave out anything you don't know: you'll start light and the next workouts adjust to how it went."
 
 #: src/components/Consent.tsx
-msgid "An AI service writes your coach's replies, makes changes to your plan when you ask, and picks out facts you mention in chat, like an injury or a favourite exercise. To do that it reads what it needs for that moment: your goals, your plan, recent workouts, health data like sleep and heart rate, and your chat. Your training plan is built by fixed coaching rules, from your answers and the facts the AI picked out. When your first plan is built, the AI also checks it against what you asked for and may make a few small adjustments. Every change the AI makes, then or later, passes the same safety checks as the rest of the plan, the coach says what it changed, and you can undo it."
-msgstr "An AI service writes your coach's replies, makes changes to your plan when you ask, and picks out facts you mention in chat, like an injury or a favourite exercise. To do that it reads what it needs for that moment: your goals, your plan, recent workouts, health data like sleep and heart rate, and your chat. Your training plan is built by fixed coaching rules, from your answers and the facts the AI picked out. When your first plan is built, the AI also checks it against what you asked for and may make a few small adjustments. Every change the AI makes, then or later, passes the same safety checks as the rest of the plan, the coach says what it changed, and you can undo it."
+msgid "An AI service writes your coach's replies, makes changes to your plan when you ask, and picks out facts you mention in chat, like an injury or a favourite exercise. To do that it reads what it needs for that moment: your goals, your plan, recent workouts, health data like sleep and heart rate, and your chat. Your training plan is written by the AI, from what you told Alpeak and how your training goes. The app then checks it against your equipment, injuries and time, and sets the weights and rests. If you agree during setup, before you have an account, the AI reads your setup answers to pick your first week. We don't store those answers until you create your account. Changes the AI makes later pass the same checks, your coach says what it changed, and you can undo them."
+msgstr "An AI service writes your coach's replies, makes changes to your plan when you ask, and picks out facts you mention in chat, like an injury or a favourite exercise. To do that it reads what it needs for that moment: your goals, your plan, recent workouts, health data like sleep and heart rate, and your chat. Your training plan is written by the AI, from what you told Alpeak and how your training goes. The app then checks it against your equipment, injuries and time, and sets the weights and rests. If you agree during setup, before you have an account, the AI reads your setup answers to pick your first week. We don't store those answers until you create your account. Changes the AI makes later pass the same checks, your coach says what it changed, and you can undo them."
 
 #: src/components/SetupFlow.tsx
 msgid "An injury, a sore spot, a health condition."
@@ -7578,6 +7578,10 @@ msgstr "Your routine"
 #: src/components/LiveWorkout.tsx
 msgid "Your starting line"
 msgstr "Your starting line"
+
+#: src/components/Consent.tsx
+msgid "Your training plan is written by the AI, from what you told Alpeak and how your training goes. The app then checks it against your equipment, injuries and time, and sets the weights and rests."
+msgstr "Your training plan is written by the AI, from what you told Alpeak and how your training goes. The app then checks it against your equipment, injuries and time, and sets the weights and rests."
 
 #: src/components/You.tsx
 msgid "Your trial runs until {trialEnds}."

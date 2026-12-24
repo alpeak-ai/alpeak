@@ -1079,8 +1079,8 @@ msgid "Already know a weight you can manage for a few clean reps? Add it and how
 msgstr "Conosci già un peso con cui fai qualche ripetizione pulita? Aggiungilo, con quante ripetizioni. Salta quello che non sai: si parte con pesi leggeri e i prossimi allenamenti si adattano a come è andata."
 
 #: src/components/Consent.tsx
-msgid "An AI service writes your coach's replies, makes changes to your plan when you ask, and picks out facts you mention in chat, like an injury or a favourite exercise. To do that it reads what it needs for that moment: your goals, your plan, recent workouts, health data like sleep and heart rate, and your chat. Your training plan is built by fixed coaching rules, from your answers and the facts the AI picked out. When your first plan is built, the AI also checks it against what you asked for and may make a few small adjustments. Every change the AI makes, then or later, passes the same safety checks as the rest of the plan, the coach says what it changed, and you can undo it."
-msgstr "Un servizio di AI scrive le risposte del coach, modifica il programma quando glielo chiedi e coglie le informazioni che dai in chat, come un infortunio o un esercizio preferito. Per farlo legge solo quello che serve in quel momento: i tuoi obiettivi, il programma, gli ultimi allenamenti, i dati sulla salute come sonno e battito, e la chat. Il programma di allenamento è costruito da regole di allenamento fisse, a partire dalle tue risposte e dalle informazioni colte dall’AI. Quando il primo programma è pronto, l’AI lo confronta anche con quello che hai chiesto e può fare qualche piccolo ritocco. Ogni modifica dell’AI, allora o dopo, passa gli stessi controlli di sicurezza del resto del programma: il coach ti dice cosa ha cambiato e puoi annullarla."
+msgid "An AI service writes your coach's replies, makes changes to your plan when you ask, and picks out facts you mention in chat, like an injury or a favourite exercise. To do that it reads what it needs for that moment: your goals, your plan, recent workouts, health data like sleep and heart rate, and your chat. Your training plan is written by the AI, from what you told Alpeak and how your training goes. The app then checks it against your equipment, injuries and time, and sets the weights and rests. If you agree during setup, before you have an account, the AI reads your setup answers to pick your first week. We don't store those answers until you create your account. Changes the AI makes later pass the same checks, your coach says what it changed, and you can undo them."
+msgstr "Un servizio di AI scrive le risposte del coach, modifica il programma quando glielo chiedi e coglie le informazioni che dai in chat, come un infortunio o un esercizio preferito. Per farlo legge solo quello che serve in quel momento: i tuoi obiettivi, il programma, gli ultimi allenamenti, i dati sulla salute come sonno e battito, e la chat. Il tuo programma di allenamento è scritto dall’AI, a partire da quello che hai detto ad Alpeak e da come vanno i tuoi allenamenti. L’app controlla poi che sia adatto alla tua attrezzatura, ai tuoi infortuni e al tuo tempo, e imposta pesi e recuperi. Se dai il tuo consenso durante le prime domande, prima di avere un account, l’AI legge le tue risposte per scegliere la tua prima settimana. Salviamo queste risposte solo quando crei il tuo account. Le modifiche che l’AI fa in seguito passano gli stessi controlli, il coach ti dice cosa ha cambiato e puoi annullarle."
 
 #: src/components/SetupFlow.tsx
 msgid "An injury, a sore spot, a health condition."
@@ -7579,6 +7579,10 @@ msgstr "La tua routine"
 #: src/components/LiveWorkout.tsx
 msgid "Your starting line"
 msgstr "Il tuo punto di partenza"
+
+#: src/components/Consent.tsx
+msgid "Your training plan is written by the AI, from what you told Alpeak and how your training goes. The app then checks it against your equipment, injuries and time, and sets the weights and rests."
+msgstr "Il tuo programma di allenamento è scritto dall’AI, a partire da quello che hai detto ad Alpeak e da come vanno i tuoi allenamenti. L’app controlla poi che sia adatto alla tua attrezzatura, ai tuoi infortuni e al tuo tempo, e imposta pesi e recuperi."
 
 #: src/components/You.tsx
 msgid "Your trial runs until {trialEnds}."

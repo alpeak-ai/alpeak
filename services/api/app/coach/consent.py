@@ -40,7 +40,9 @@ from app.models.user import MIN_AGE
 # 2026-12-19.1: technical notes when something goes wrong (never what you wrote), deleted
 # after 30 days. Someone who agreed to an earlier version sees only what changed
 # (apps/web/src/components/Consent.tsx NOTICE_CHANGES).
-CURRENT_VERSION = "2026-12-19.1"
+# 2026-12-24.1: the AI writes the programme, and reads the setup answers to pick the first
+# week before there is an account, once they agree.
+CURRENT_VERSION = "2026-12-24.1"
 WITHDRAWN = "withdrawn"
 #: Whoever sets up without an account yet. The one route that calls a model for them
 #: (app/routers/setup.py) takes their OK with the request and stores nothing about them.

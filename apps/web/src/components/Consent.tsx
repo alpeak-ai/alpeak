@@ -136,6 +136,7 @@ function BlockedScreen() {
  *  agree to again (app/coach/consent.py CURRENT_VERSION) adds its line here. */
 const NOTICE_CHANGES: { version: string; text: () => string }[] = [
   { version: '2026-12-19.1', text: () => t`If something goes wrong in the app, we save a short error report on our servers to fix it: what went wrong, when and on which screen. Never your workouts, messages or health data. These reports are deleted after 30 days.` },
+  { version: '2026-12-24.1', text: () => t`Your training plan is written by the AI, from what you told Alpeak and how your training goes. The app then checks it against your equipment, injuries and time, and sets the weights and rests.` },
 ]
 const CHANGES_LISTED_SINCE = '2026-12-09.1'
 
@@ -207,7 +208,7 @@ export function PrivacyNotice({ onClose }: { onClose: () => void }) {
     <Sheet title={t`Privacy notice`} onClose={onClose}>
       <div className="privacy-notice">
         <h3><Trans>How AI is used</Trans></h3>
-        <p><Trans>An AI service writes your coach's replies, makes changes to your plan when you ask, and picks out facts you mention in chat, like an injury or a favourite exercise. To do that it reads what it needs for that moment: your goals, your plan, recent workouts, health data like sleep and heart rate, and your chat. Your training plan is built by fixed coaching rules, from your answers and the facts the AI picked out. When your first plan is built, the AI also checks it against what you asked for and may make a few small adjustments. Every change the AI makes, then or later, passes the same safety checks as the rest of the plan, the coach says what it changed, and you can undo it.</Trans></p>
+        <p><Trans>An AI service writes your coach's replies, makes changes to your plan when you ask, and picks out facts you mention in chat, like an injury or a favourite exercise. To do that it reads what it needs for that moment: your goals, your plan, recent workouts, health data like sleep and heart rate, and your chat. Your training plan is written by the AI, from what you told Alpeak and how your training goes. The app then checks it against your equipment, injuries and time, and sets the weights and rests. If you agree during setup, before you have an account, the AI reads your setup answers to pick your first week. We don't store those answers until you create your account. Changes the AI makes later pass the same checks, your coach says what it changed, and you can undo them.</Trans></p>
         <p><Trans>The AI never gets your name, email or account details. Your data isn't used to train AI, by us or by the AI service, which is run by a European company. It's used only to write for you. The AI service may keep a request for up to 30 days to check for abuse, then deletes it.</Trans></p>
         <p><Trans>You agree to this when you start. You can withdraw it any time in Settings → Your data: the app then stops using your data, AI included, until you agree again.</Trans></p>
         <h3><Trans>What the app keeps</Trans></h3>
@@ -239,7 +240,7 @@ export function PrivacyNotice({ onClose }: { onClose: () => void }) {
 export const PRIVACY = {
   // The version people agree to: the same as app/coach/consent.py CURRENT_VERSION and
   // public/privacypolicy.html (tests/test_consent_version.py keeps them in step).
-  version: '2026-12-19.1',
+  version: '2026-12-24.1',
   controller: 'Thibault Jeandet',
   contact: 'info@alpeak.ai',
 }

@@ -481,6 +481,10 @@ export function watchPlan(workouts: { w: string; d: string; day: string; name: s
   return { plan, figs, parts }
 }
 
+/** The parts sent to a watch whose app was closed; one that says nothing for this long is. */
+const GIVEN_KEY = 'alpeak.watch.given'
+const SILENT_MS = 8000
+
 /** With no workout in progress here: a watch is told so, and given the coming workouts, so it
  *  can start one with or without the phone. Presses on a workout that isn't open here open it
  *  (`begin`: false when it can't be done any more, null when that isn't known yet). `pickUp`:
@@ -496,16 +500,35 @@ export function useWatchIdle(idle: boolean, o: { ready: boolean; coming: WatchPl
     let turn = 0
     let soon: ReturnType<typeof setTimeout> | undefined
     /** The latest thing said goes until it is sent (the link takes a moment to come up). */
-    const say = (m: object, tries = 5) => {
+    const say = (m: object, then?: () => void, tries = 5) => {
       const mine = ++turn
       const go = (left: number) => {
-        WatchLink.send({ message: JSON.stringify(m) }).catch(() => { if (left > 1) setTimeout(() => { if (mine === turn) go(left - 1) }, 2000) })
+        WatchLink.send({ message: JSON.stringify(m) }).then(() => { if (mine === turn) then?.() },
+          () => { if (left > 1) setTimeout(() => { if (mine === turn) go(left - 1) }, 2000) })
       }
       go(tries)
     }
+    /** An open watch app asks for what it lacks. One that is closed is given it unasked: all it
+     *  wasn't given before, one part at a time, until it speaks. */
+    const give = () => {
+      const mine = turn
+      const { plan, figs, parts } = latest.current.coming ?? {}
+      const names = [...new Set([...(plan ?? []).flatMap((x) => x.p), ...Object.values(figs ?? {})])]
+      const next = () => {
+        const given = (read<string[]>(GIVEN_KEY) ?? []).filter((n) => names.includes(n))
+        const name = names.find((n) => !given.includes(n))
+        if (mine !== turn || !name) return
+        WatchLink.send({ message: JSON.stringify({ k: 'part', name, part: parts![name] }) }).then(() => {
+          try { localStorage.setItem(GIVEN_KEY, JSON.stringify([...given, name])) } catch { return /* private mode */ }
+          next()
+        }, () => {})
+      }
+      soon = setTimeout(next, SILENT_MS)
+    }
     const news = (re?: number, over = read<Over>(OVER_KEY) ?? undefined) => {
       const { plan, figs } = latest.current.coming ?? {}
-      say({ k: 'idle', re, over, l: labels(), plan, figs })
+      // Taken by a watch, open or not: it is one to have workouts ready for.
+      say({ k: 'idle', re, over, l: labels(), plan, figs }, re == null ? () => { latest.current.onWatch(); give() } : undefined)
     }
     tell.current = () => {
       for (const kept of readKept()) {
@@ -521,6 +544,7 @@ export function useWatchIdle(idle: boolean, o: { ready: boolean; coming: WatchPl
     const unhear = hear(WatchLink, (m) => {
       latest.current.onWatch()
       clearTimeout(soon)
+      turn++
       if (m.k === 'a') {
         const can = isOver(m) ? false : latest.current.begin(m.w, !m.p.length && Date.now() - m.t0 < 15_000)
         if (can) keep(m)

@@ -22,7 +22,7 @@ Each entry also gets a how-to written for this project (three short steps and a 
 in `curated_how_to.py` or `how_to_more.py`) and a plain name. No pictures: free-exercise-db's
 images are not free to use (copied from elsewhere, see packages/exercise-db/README.md).
 
-`python3 enrich_full.py --kit` re-applies only the kit fields (`needs`, equipment fixes)
+`python3 enrich_full.py --kit` re-applies the curated entries and the kit fields (`needs`, equipment fixes)
 to the committed seed, without the download.
 """
 
@@ -461,8 +461,11 @@ def main() -> None:
 
 
 def kit_only() -> None:
-    seed = json.loads(OUT.read_text())
-    out = [with_kit(r) for r in seed]
+    curated = _load_curated()
+    ids = {r["id"] for r in curated}
+    rest = [r for r in json.loads(OUT.read_text()) if r["id"] not in ids]
+    out = [with_kit(r) for r in rest]
+    out = [finish(with_kit(r)) for r in curated] + out
     OUT.write_text(json.dumps(out, indent=0, ensure_ascii=False))
     print(f"Wrote {OUT.name}: kit on {sum(1 for r in out if r['needs'])} of {len(out)}")
 

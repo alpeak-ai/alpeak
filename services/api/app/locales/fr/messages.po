@@ -368,6 +368,10 @@ msgid "Balance"
 msgstr "Équilibre"
 
 #: app/coach/capability.py
+msgid "Handstands"
+msgstr "Équilibre sur les mains"
+
+#: app/coach/capability.py
 msgid "scapular pull-up"
 msgstr "traction scapulaire"
 
@@ -619,6 +623,26 @@ msgstr "équilibre sur une jambe"
 #: app/coach/capability.py
 msgid "single-leg balance with reach"
 msgstr "équilibre sur une jambe en allant toucher loin"
+
+#: app/coach/capability.py
+msgid "pike hold or pike push-up"
+msgstr "V inversé tenu ou pompes en V inversé"
+
+#: app/coach/capability.py
+msgid "wall walk"
+msgstr "montée au mur, pieds en premier"
+
+#: app/coach/capability.py
+msgid "wall handstand"
+msgstr "équilibre sur les mains au mur"
+
+#: app/coach/capability.py
+msgid "free handstand"
+msgstr "équilibre sur les mains sans appui"
+
+#: app/coach/capability.py
+msgid "handstand push-up"
+msgstr "pompes en équilibre sur les mains"
 
 #: app/coach/card_summary.py
 msgid "Across all {count} workouts"
@@ -937,28 +961,12 @@ msgid "Easing off while you recover: one set fewer on the first exercise of each
 msgstr "On lève le pied le temps de récupérer : une série de moins sur le premier exercice de chaque séance pendant les 7 prochains jours."
 
 #: app/coach/check_ins.py
-msgid "One set fewer on each exercise for the rest of this plan, since it felt too hard."
-msgstr "Une série de moins sur chaque exercice jusqu’à la fin de ce cycle, puisque c’était trop dur."
-
-#: app/coach/check_ins.py
-msgid "Since it felt too easy, one rep fewer in reserve on each exercise for the rest of this plan."
-msgstr "Comme c’était trop facile, une répétition de moins en réserve sur chaque exercice jusqu’à la fin de ce cycle."
-
-#: app/coach/check_ins.py
-msgid "One more set on the first exercise of each workout for the rest of this plan, since it felt too easy."
-msgstr "Une série de plus sur le premier exercice de chaque séance jusqu’à la fin de ce cycle, puisque c’était trop facile."
-
-#: app/coach/check_ins.py
 msgid "Less time over the holidays: just the main exercises, a couple of sets each at your usual weights, until 3 January. Your full workouts pick up again after."
 msgstr "Moins de temps pendant les fêtes : juste les exercices principaux, deux séries chacun avec tes poids habituels, jusqu’au 3 janvier. Tes séances complètes reprennent ensuite."
 
 #: app/coach/check_ins.py
 msgid "More time over the holidays: one more set on the first exercise of each workout until 3 January."
 msgstr "Plus de temps pendant les fêtes : une série de plus sur le premier exercice de chaque séance, jusqu’au 3 janvier."
-
-#: app/coach/check_ins.py
-msgid "One set fewer on the smaller exercises for the rest of this plan, so the workouts are shorter."
-msgstr "Une série de moins sur les petits exercices jusqu’à la fin de ce cycle, pour des séances plus courtes."
 
 #: app/coach/comeback_mail.py
 msgid "Your next workout is ready"
@@ -2404,6 +2412,10 @@ msgid "Let's set up your training."
 msgstr "Configurons ton entraînement."
 
 #: app/coach/orchestrator.py
+msgid "First workout: **{when}**, {n} exercises, about {minutes} minutes."
+msgstr "Première séance : **{when}**, {n} exercices, environ {minutes} minutes."
+
+#: app/coach/orchestrator.py
 msgid "two"
 msgstr "deux"
 
@@ -2424,8 +2436,12 @@ msgid "Let's set up your new plan."
 msgstr "On prépare ton nouvel entraînement."
 
 #: app/coach/orchestrator.py
-msgid "Your plan is ready: {weeks} weeks, {per_week} workouts a week, the last week lighter."
-msgstr "Ton entraînement est prêt : {weeks} semaines, {per_week} séances par semaine, dernière semaine allégée."
+msgid "today"
+msgstr "aujourd’hui"
+
+#: app/coach/orchestrator.py
+msgid "First workout: **{when}**, {n} exercises."
+msgstr "Première séance : **{when}**, {n} exercices."
 
 #: app/coach/orchestrator.py
 msgid "Not your style? Tell me what you like and I'll rework it."
@@ -2445,8 +2461,12 @@ msgid "Never mind"
 msgstr "Laisser tomber"
 
 #: app/coach/orchestrator.py
-msgid "today"
-msgstr "aujourd’hui"
+msgid "Your plan is almost ready: {weeks} weeks, {per_week} workouts a week, the last week lighter."
+msgstr "Ton entraînement est presque prêt : {weeks} semaines, {per_week} séances par semaine, dernière semaine allégée."
+
+#: app/coach/orchestrator.py
+msgid "Your plan is ready: {weeks} weeks, {per_week} workouts a week, the last week lighter."
+msgstr "Ton entraînement est prêt : {weeks} semaines, {per_week} séances par semaine, dernière semaine allégée."
 
 #: app/coach/orchestrator.py
 msgid "Tap **Sync** to keep it in step with your connected app."
@@ -2476,14 +2496,6 @@ msgstr "Parle-moi un peu plus de ton entraînement."
 #: app/coach/orchestrator.py
 msgid "Sorry, I couldn't save that change, so your plan is as it was. Could you ask me again?"
 msgstr "Désolé, je n’ai pas pu enregistrer ce changement : ton entraînement n’a pas bougé. Peux-tu me le redemander ?"
-
-#: app/coach/orchestrator.py
-msgid "First workout: **{when}**, {n} exercises, about {minutes} minutes."
-msgstr "Première séance : **{when}**, {n} exercices, environ {minutes} minutes."
-
-#: app/coach/orchestrator.py
-msgid "First workout: **{when}**, {n} exercises."
-msgstr "Première séance : **{when}**, {n} exercices."
 
 #: app/coach/orchestrator.py
 msgid "Your walks are on your plan, between your workouts."
@@ -2693,6 +2705,47 @@ msgstr "Semaine de reprise après ta pause : exercices principaux plus légers,
 msgid "Easy start: you stop each set one rep earlier while you settle in"
 msgstr "Début en douceur : tu t’arrêtes une répétition plus tôt à chaque série, le temps de prendre tes marques"
 
+#: app/coach/programme_jobs.py
+msgid "I'm adjusting a few details to what you told me. Give me a minute or two before you train, I'll tell you here when it's done."
+msgstr "J’adapte encore quelques détails selon ce que tu m’as dit. Laisse-moi une minute ou deux avant de t’entraîner, je te dis ici quand c’est fini."
+
+#: app/coach/programme_jobs.py
+msgid "Thanks, I'm working that into your plan. Give me a minute or two before you train, I'll tell you here when it's done."
+msgstr "Merci, j’en tiens compte. Laisse-moi une minute ou deux avant de t’entraîner, je te dis ici quand c’est fini."
+
+#: app/coach/programme_jobs.py
+msgid "I'm looking at your weeks ahead with that in mind. I'll post here when it's done."
+msgstr "Je revois tes prochaines semaines avec ça en tête. Je t’écris ici dès que c’est prêt."
+
+#: app/coach/programme_jobs.py
+msgid "Your weeks ahead already fit what you told me, so they stay as they are."
+msgstr "Tes prochaines semaines collent déjà à ce que tu m’as dit, elles restent comme elles sont."
+
+#: app/coach/programme_jobs.py
+msgid "I couldn't rework your weeks ahead this time, so they stay as they are."
+msgstr "Je n’ai pas réussi à revoir tes prochaines semaines cette fois, elles restent comme elles sont."
+
+#: app/coach/programme_jobs.py
+msgid "Done, here's your plan."
+msgstr "C’est bon, voici ton entraînement."
+
+#: app/coach/programme_jobs.py
+msgid "Done, I've updated your plan with your answers."
+msgstr "C’est fait, j’ai tenu compte de tes réponses."
+
+#: app/coach/programme_jobs.py
+msgid "You can start now. If you'd like it to fit even better, a quick question:"
+msgstr "Tu peux commencer dès maintenant. Et si tu veux que ça te corresponde encore mieux, une petite question :"
+
+#: app/coach/programme_jobs.py
+#: app/coach/quick_replies.py
+msgid "See my first workout"
+msgstr "Voir ma première séance"
+
+#: app/coach/programme_jobs.py
+msgid "Your weeks ahead are updated."
+msgstr "Tes prochaines semaines sont à jour."
+
 #: app/coach/push_news.py
 msgid "{day}'s workout is now on {new_day}."
 msgstr "Ta séance de {day} passe à {new_day}."
@@ -2760,10 +2813,6 @@ msgstr "Plus de variété"
 #: app/coach/quick_replies.py
 msgid "Exercises I like"
 msgstr "Les exercices que j’aime"
-
-#: app/coach/quick_replies.py
-msgid "See my first workout"
-msgstr "Voir ma première séance"
 
 #: app/coach/quick_replies.py
 msgid "Sync"
@@ -3717,10 +3766,6 @@ msgid "{n} suggestion to confirm"
 msgid_plural "{n} suggestions to confirm"
 msgstr[0] "{n} suggestion à confirmer"
 msgstr[1] "{n} suggestions à confirmer"
-
-#: app/coach/tailoring.py
-msgid " (in place of {exercise}, so the workout keeps its length)"
-msgstr " (à la place de {exercise}, pour ne pas rallonger ta séance)"
 
 #: app/coach/taste_rework.py
 msgid "{names} and {n} more in your workouts from now on."

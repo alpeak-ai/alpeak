@@ -8306,6 +8306,96 @@
     "cue": "Braccio sul cuscino.",
     "mistake": "Dimenticare di girare il palmo prima di scendere."
   },
+  "feet_elevated_pike_hold": {
+    "name": "Tenuta in pike con i piedi rialzati",
+    "steps": [
+      "Metti le mani a terra e i piedi su una sedia stabile dietro di te.",
+      "Avvicina le mani finché i fianchi sono sopra le spalle, braccia tese.",
+      "Spingi via il pavimento e tieni la posizione respirando con calma."
+    ],
+    "mistake": "Lasciare che le spalle salgano verso le orecchie."
+  },
+  "pike_push_up": {
+    "name": "Pike push-up",
+    "steps": [
+      "Parti dalla posizione dei piegamenti, poi avvicina i piedi finché i fianchi sono ben in alto.",
+      "Piega i gomiti e abbassa la testa verso il pavimento, un po’ davanti alle mani.",
+      "Spingi fino a tendere le braccia."
+    ],
+    "mistake": "Abbassare i fianchi: diventa un piegamento normale."
+  },
+  "wall_walk": {
+    "name": "Camminata sul muro",
+    "steps": [
+      "Mettiti nella posizione dei piegamenti, con i piedi contro un muro.",
+      "Cammina con i piedi su per il muro mentre le mani si avvicinano.",
+      "Fermati finché ti senti stabile, poi torna giù lentamente."
+    ],
+    "mistake": "Avvicinarsi troppo al muro e non avere più forza per scendere."
+  },
+  "wall_handstand_hold": {
+    "name": "Verticale al muro",
+    "steps": [
+      "Metti le mani a terra a circa una mano di distanza dal muro.",
+      "Sali in verticale finché i talloni toccano il muro, braccia tese.",
+      "Allungati spingendo con le spalle e tieni la posizione, poi scendi una gamba alla volta."
+    ],
+    "mistake": "Piegare i gomiti o inarcare la zona lombare."
+  },
+  "handstand_kick_up": {
+    "name": "Slancio in verticale",
+    "steps": [
+      "Davanti a un muro, metti le mani a terra, braccia tese.",
+      "Slancia una gamba verso l’alto e spingi piano con l’altra.",
+      "Sfiora il muro con i talloni, trova l’equilibrio per un attimo, poi scendi una gamba alla volta."
+    ],
+    "mistake": "Slanciarsi così forte che i piedi sbattono contro il muro."
+  },
+  "handstand_hold": {
+    "name": "Verticale libera",
+    "steps": [
+      "In uno spazio libero, sali in verticale con le braccia tese.",
+      "Allinea mani, spalle, fianchi e piedi e guarda il pavimento tra le mani.",
+      "Tieni l’equilibrio con le dita. Per uscire, abbassa una gamba, oppure girati di lato e appoggia i piedi."
+    ],
+    "mistake": "Guardare in avanti, perché fa inarcare la schiena."
+  },
+  "run_walk": {
+    "name": "Corsa e camminata alternate",
+    "steps": [
+      "Corri piano per un minuto o due.",
+      "Cammina finché il respiro si calma.",
+      "Ripeti, e allunga i tratti di corsa man mano che diventa più facile."
+    ],
+    "mistake": "Partire troppo forte e non riuscire a finire l’ultimo tratto di corsa."
+  },
+  "outdoor_run": {
+    "name": "Corsa all’aperto",
+    "steps": [
+      "Inizia con qualche minuto di camminata veloce o corsa lenta.",
+      "Corri a un ritmo in cui riesci ancora a parlare, con passi corti e rapidi.",
+      "Cammina nell’ultimo minuto o due."
+    ],
+    "mistake": "Fare passi lunghi che atterrano molto davanti a te."
+  },
+  "treadmill_run": {
+    "name": "Corsa sul tapis roulant",
+    "steps": [
+      "Inizia camminando, poi aumenta la velocità poco alla volta.",
+      "Corri al centro del tapis roulant, a un ritmo in cui riesci ancora a parlare.",
+      "Rallenta fino a camminare prima di scendere."
+    ],
+    "mistake": "Correre troppo vicino alla parte anteriore o tenersi ai corrimano."
+  },
+  "slow_step_down": {
+    "name": "Discesa lenta dal gradino",
+    "steps": [
+      "Stai su un gradino basso con un piede, vicino a qualcosa a cui tenerti.",
+      "Abbassa l’altro piede dietro di te in circa tre secondi, fino a terra.",
+      "Sfiora il pavimento, poi risali spingendo con la gamba sul gradino."
+    ],
+    "mistake": "Lasciarsi cadere sul piede a terra invece di abbassarlo."
+  },
   "seated_march": {
     "name": "Marcia da seduti",
     "steps": [

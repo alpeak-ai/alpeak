@@ -51,6 +51,7 @@ from app.coach import (
     plan_brief,
     plan_service,
     planner,
+    programme_jobs,
     quick_replies,
     red_flags,
     reply_guard,
@@ -60,7 +61,6 @@ from app.coach import (
     session_edit,
     session_length,
     start_day,
-    tailoring,
     timing,
     turn_status,
 )
@@ -510,10 +510,12 @@ class Orchestrator:
         # flags answer again on the model's flags.
         if next_plan.asks_for_next(message, existing_plan, clock.today()):
             # "Build my next plan" under an ended plan: built from it, no model needed.
-            return self._build_first_plan(user, conversation_id)
+            return self._build_first_plan(user, conversation_id, words=False)
         # A check-in the coach asked lately (app/coach/check_ins.py): a tap answers it here,
         # typed words through the reading, which is told the question.
         asked = check_ins.open_check_in(existing_plan, clock.today())
+        if asked is not None and asked.kind == "setup" and message.strip() in asked.choices:
+            return self._setup_answer(existing_plan, asked, message, conversation_id)
         if asked is not None and (tapped := check_ins.answer_from_tap(asked, message)):
             existing_plan = check_ins.record(self.repo, existing_plan, asked.id, tapped,
                                              message, clock.today())
@@ -751,7 +753,7 @@ class Orchestrator:
         if onboarding.complete(user, inputs):
             # Every answer is in: the plan is built now, with no recap to confirm (asking
             # them to check it reads as an app unsure it works). Their
-            # words this turn are already kept, so the plan and its tailoring read them.
+            # words this turn are already kept, so the plan is built from them.
             # The deterministic Planner owns all the numbers.
             self.repo.save_user_model(user)
             return self._build_first_plan(user, conversation_id, flags=flags)
@@ -1058,9 +1060,34 @@ class Orchestrator:
             recap=recap,
         )
 
-    def _build_first_plan(self, user: UserModel, conversation_id: str, flags=()) -> ChatResponse:
+    def _setup_answer(self, plan: Plan, asked, message: str, conversation_id: str
+                      ) -> ChatResponse:
+        """A tap on an answer to a setup question (app/coach/programme_jobs.py): the next
+        one, or the programme is written with everything they said. No model here."""
+        from app.container import get_container
+
+        plan = check_ins.record(self.repo, plan, asked.id, {"own": message}, message,
+                                clock.today())
+        reply, chips = programme_jobs.follow_up(get_container(), plan, asked, message)
+        self.memory.append_episodic(ChatMessage(
+            conversation_id=conversation_id, role=ChatRole.assistant, content=reply,
+            quick_replies=chips))
+        return ChatResponse(
+            conversation_id=conversation_id, reply=reply, plan_id=plan.id,
+            usage=UsageOut(feature=Feature.chat.value),
+            quick_replies=[quick_replies.QuickReply.model_validate(c) for c in chips or []])
+
+    def _setup_words(self, conversation_id: str, user_id: str) -> str:
+        """What they typed in setup: the programme is written from it."""
+        turns = self.memory.assemble_context(conversation_id, user_id, None).recent_turns
+        return "\n".join(m.content for m in turns if m.role == ChatRole.user and m.content.strip())
+
+    def _build_first_plan(self, user: UserModel, conversation_id: str, flags=(), *,
+                          words: bool = True) -> ChatResponse:
         """Run the deterministic Planner on the onboarding answers and say so plainly (no
-        model rephrasing). Sync is offered only when an app is connected."""
+        model rephrasing); the model then writes the programme around them in the
+        background (app/coach/programme_jobs.py). Sync is offered only when an app is
+        connected. `words`: what they typed just now is what they want from it."""
         if not user.goals and onboarding.provisional_goal(user):
             # A goal told in their own words that the coach couldn't read: all-round
             # fitness, the programme setup showed them.
@@ -1079,19 +1106,17 @@ class Orchestrator:
         # The first workout is on the next chosen day from today, not next Monday
         # (schedule.start_this_week.v1). How many weeks: the plan-length rules (the athlete's
         # ask, a big day ahead, how their last plan went; app/coach/plan_length.py).
+        from app.container import get_container
+
+        first = start_day.first_day(user, clock.today())
         with timing.step("plan"):
-            plan = plan_service.create_plan(self.repo, self.catalog, user,
-                                            from_day=start_day.first_day(user, clock.today()))
-        # "Did we build what this person asked for?": one model call checks the plan
-        # against their setup words and notes; changes that pass the checks are applied
-        # and listed below (app/coach/tailoring.py). No model: the planner's plan.
-        with timing.step("tailoring"):
-            tailored = tailoring.tailor(
-                gateway=self.gateway, repo=self.repo, catalog=self.catalog,
-                memory=self.memory, user=user,
-                conversation_id=conversation_id, plan=plan,
-            )
-        plan = tailored.plan
+            plan = plan_service.create_plan(
+                self.repo, self.catalog, user, from_day=first,
+                asked=self._setup_words(conversation_id, user.user_id) if words else "")
+        container = get_container()
+        writing = programme_jobs.available(container)
+        if writing:
+            programme_jobs.first(container, plan, from_day=first if words else None, ask=words)
         # Cleared explicitly: the recap has been consummated, so a later "ok" / edit won't
         # be misread as re-confirming it (the bug that rebuilt the plan).
         user.pending_stage = None
@@ -1100,7 +1125,7 @@ class Orchestrator:
         can_sync = self._can_sync(user.user_id)
         prefix = _setup_flag_lines(flags)
         reply = _plan_ready(plan, can_sync, [*next_plan.ready_lines(plan),
-                                             *plan_brief.ready_lines(plan), *tailored.lines])
+                                             *plan_brief.ready_lines(plan)], writing=writing)
         reply = f"{prefix}\n\n{reply}".strip() if prefix else reply
         chips = quick_replies.build(created_plan=True, can_sync=can_sync)
         # Stored with the message, so the chips are still there after a reload.
@@ -1165,9 +1190,20 @@ class Orchestrator:
                 decided.spent = usage.cost_usd
                 raise
         final, model_labels = quick_replies.split_trailer(final)
-        if preview is not None:
+        if (setup := self._typed_setup_answer(user_id, message)) is not None:
+            text, labels = setup
+            final = (final.rstrip() + "\n\n" + text).strip()
+            _HOLD_CHIPS.set(labels)
+        elif preview is not None:
             # The model proposed a change itself: the check-in's answer has its card.
-            self._check_in_card(user_id, offer=False)
+            if not self._check_in_card(user_id, offer=False) and (
+                    c := check_ins.lasting(now := _latest_plan(self.repo, user_id),
+                                            clock.today())):
+                check_ins.mark_offered(self.repo, now, c.id)
+        elif (said := self._check_in_rewrites(user_id)) is not None:
+            # An answer that asks for something lasting: the weeks ahead are written again
+            # from what they did and said (app/coach/programme_jobs.py).
+            final = (final.rstrip() + "\n\n" + said).strip()
         elif (card := self._check_in_card(user_id)) is not None:
             # The answer to a check-in changes the plan right away: the card the code
             # works out from it (check_ins.adapt), whatever the model wrote.
@@ -1233,6 +1269,29 @@ class Orchestrator:
             tool_calls=trace,
             reasons=reasons,
         )
+
+    def _typed_setup_answer(self, user_id: str, message: str) -> tuple[str, tuple[str, ...]] | None:
+        """This message answered a setup question in their own words: what follows it."""
+        from app.container import get_container
+
+        plan = _latest_plan(self.repo, user_id)
+        c = check_ins.latest(plan)
+        if plan is None or c is None or c.kind != "setup" or c.offered or not c.answer:
+            return None
+        text, chips = programme_jobs.follow_up(get_container(), plan, c, message)
+        return text, tuple(str(x["label"]) for x in chips or ())
+
+    def _check_in_rewrites(self, user_id: str) -> str | None:
+        """Start writing the weeks ahead again when the check-in answer asks for it: the
+        words that say so, else None."""
+        from app.container import get_container
+
+        plan = _latest_plan(self.repo, user_id)
+        asked = check_ins.lasting(plan, clock.today())
+        if plan is None or asked is None or programme_jobs.next_week(plan, clock.today()) is None:
+            return None
+        programme_jobs.ahead(get_container(), check_ins.mark_offered(self.repo, plan, asked.id))
+        return i18n._(programme_jobs.AHEAD)
 
     def _check_in_card(self, user_id: str, *, offer: bool = True
                        ) -> tuple[AdaptPreviewOut, str] | None:
@@ -1847,14 +1906,30 @@ _WELCOME = i18n.N_("Let's set up your training.")  # shown with _()
 
 
 def plan_ready_message(plan: Plan, *, can_sync: bool,
-                       tailored: list[str] | tuple[str, ...] = ()) -> str:
+                       tailored: list[str] | tuple[str, ...] = (),
+                       writing: bool = False) -> str:
     """The plan-built message (`_plan_ready`), for a plan built outside a chat turn."""
-    return _plan_ready(plan, can_sync, tailored)
+    return _plan_ready(plan, can_sync, tailored, writing=writing)
 
 
-def _plan_ready(plan: Plan, can_sync: bool, tailored: list[str] | tuple[str, ...] = ()) -> str:
+def first_workout_line(plan: Plan) -> str:
+    """When the first workout is and what it holds."""
+    first = min(plan.all_sessions(), key=lambda s: s.date, default=None)
+    if first is None:
+        return ""
+    when = i18n._("today") if first.date == clock.today() else _day_label(first.date.isoformat())
+    n = len(first.prescriptions)
+    if not first.estimated_minutes:
+        return i18n._("First workout: **{when}**, {n} exercises.", when=when, n=n)
+    return i18n._("First workout: **{when}**, {n} exercises, about {minutes} minutes.",
+                  when=when, n=n, minutes=first.estimated_minutes)
+
+
+def _plan_ready(plan: Plan, can_sync: bool, tailored: list[str] | tuple[str, ...] = (), *,
+                writing: bool = False) -> str:
     """The plan-built message, from the plan itself: when the first workout is and what it
-    holds, and the changes the tailoring pass applied. Sync is mentioned only when the plan
+    holds, and what their words changed. `writing`: the model is writing it around them, and
+    says what the first workout holds when it's done. Sync is mentioned only when the plan
     waits for it: an app that receives workouts is connected with "Sync automatically" off
     (with it on, the plan is already on its way)."""
     sessions = sorted(plan.all_sessions(), key=lambda s: s.date)
@@ -1863,20 +1938,12 @@ def _plan_ready(plan: Plan, can_sync: bool, tailored: list[str] | tuple[str, ...
     weeks = len(block)
     per_week = len(block[0].sessions) if block else len(sessions)
     # It starts "Your plan is ready" in English (or its translation): the web looks for it.
-    lines = [i18n._("Your plan is ready: {weeks} weeks, {per_week} workouts a week, the last "
+    lines = [i18n._("Your plan is almost ready: {weeks} weeks, {per_week} workouts a week, the "
+                    "last week lighter.", weeks=weeks, per_week=per_week) if writing else
+             i18n._("Your plan is ready: {weeks} weeks, {per_week} workouts a week, the last "
                     "week lighter.", weeks=weeks, per_week=per_week)]
-    if sessions:
-        first = sessions[0]
-        when = _day_label(first.date.isoformat())
-        if first.date == clock.today():
-            when = i18n._("today")
-        n = len(first.prescriptions)
-        lines.append(
-            i18n._("First workout: **{when}**, {n} exercises, about {minutes} minutes.",
-                   when=when, n=n, minutes=first.estimated_minutes)
-            if first.estimated_minutes else
-            i18n._("First workout: **{when}**, {n} exercises.", when=when, n=n)
-        )
+    if sessions and not writing:
+        lines.append(first_workout_line(plan))
     # What it is built for was on the recap card just before (goal_copy.goal_reason):
     # said once, not again here (first outside tester, 2026-11-29: the reasons came twice).
     if can_sync:
@@ -1918,6 +1985,8 @@ def _plan_ready(plan: Plan, can_sync: bool, tailored: list[str] | tuple[str, ...
     if tailored:
         text += "\n\n" + i18n._("I also shaped it to what you asked for:") + "\n" + "\n".join(
             f"- {line}" for line in tailored)
+    if writing:
+        return text + "\n\n" + i18n._(programme_jobs.WRITING)
     # Few people guess the programme keeps changing to their taste: said once, here, when
     # they first look at it (the chips under it start that).
     text += "\n\n" + i18n._("Not your style? Tell me what you like and I'll rework it.")

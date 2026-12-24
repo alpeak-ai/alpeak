@@ -75,7 +75,7 @@ def test_profile_serves_picker_options(client):
     assert set(opts["style_meaning"]) == {"push", "novelty", "explanation"}
     pull = next(lad for lad in opts["ladders"] if lad["key"] == "vertical_pull")
     assert pull["rung_names"][3] == "pull-up" and pull["reps_based"] is True
-    assert len(opts["ladders"]) == 15
+    assert len(opts["ladders"]) == 16
     # Every ladder has an everyday name for the Level screen, never the movement-science one.
     assert pull["title"] == "Pull-ups"
     jargon = {"vertical pull", "hinge", "anti-extension", "olympic", "loaded carry"}

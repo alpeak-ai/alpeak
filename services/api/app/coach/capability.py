@@ -324,6 +324,22 @@ FAMILIES: tuple[Family, ...] = (
         entry=(1, 1, 2), reps_based=False,
         aliases={0: ("tandem stance", "heel to toe"), 1: ("stand on one leg", "single leg balance")},
     ),
+    Family(
+        "handstand", "handstand",
+        (N_("pike hold or pike push-up"), N_("wall walk"), N_("wall handstand"),
+         N_("free handstand"), N_("handstand push-up")),
+        (
+            ("feet_elevated_pike_hold", "pike_push_up"),
+            ("wall_walk",),
+            ("wall_handstand_hold",),
+            ("handstand_kick_up", "handstand_hold"),
+            ("handstand_push_ups",),
+        ),
+        entry=(1, 1, 2), reps_based=False,
+        aliases={0: ("pike push up",), 1: ("wall walk",),
+                 2: ("wall handstand", "handstand against a wall"),
+                 3: ("handstand", "free handstand"), 4: ("handstand push up",)},
+    ),
 )
 
 _BY_KEY = {f.key: f for f in FAMILIES}
@@ -346,6 +362,7 @@ TITLES: dict[str, str] = {
     "leg_raise": N_("Leg raises"),
     "carry": N_("Carrying heavy weights"),
     "balance": N_("Balance"),
+    "handstand": N_("Handstands"),
 }
 
 

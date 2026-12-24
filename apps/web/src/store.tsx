@@ -327,6 +327,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const watchWeek = useCallback(() => setWeekWatch((n) => n + 1), [])
   const tabNow = useRef<Tab>('today')
   const lastCoachPost = useRef<string | null>(null)
+  const planVersion = useRef<number | null>(null)
+  useEffect(() => { planVersion.current = plan?.version ?? null }, [plan])
   useEffect(() => {
     const coach = [...messages].reverse().find((m) => m.role === 'assistant' && m.id)
     if (coach?.id && !lastCoachPost.current) lastCoachPost.current = coach.id
@@ -343,10 +345,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (!newest?.id || newest.id === before) return
     lastCoachPost.current = newest.id
     if (!before) return
-    await reloadPlan()
+    const had = planVersion.current
+    const now = await reloadPlan()
     if (tabNow.current === 'coach') return
     const see = { label: t`See`, run: () => setTab('coach') }
-    if (newest.planDiff) toast(t`Plan updated`, 'ok', see)
+    if (newest.planDiff || (now && had !== null && now.version !== had)) toast(t`Plan updated`, 'ok', see)
     else toast(newest.text, 'info', see)
   }, [reloadPlan, toast, setTab])
   useEffect(() => { tabNow.current = tab }, [tab])
@@ -566,6 +569,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   // short notice now, the week in the chat after); without the week writer, what the
   // coach changed comes as one line with Undo; a trip it asks about shows up in the chat.
   const planId = plan?.id
+  // Opened, or built, while the coach is still writing: its message and the plan show when done.
+  useEffect(() => { if (planId && !offline) watchWeek() }, [planId, offline, watchWeek])
   useEffect(() => {
     if (!planId || offline) return
     void syncCalendar().then((r) => {

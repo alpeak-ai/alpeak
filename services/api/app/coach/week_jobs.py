@@ -17,6 +17,7 @@ import logging
 import threading
 import time
 from collections import defaultdict
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date
 
@@ -57,10 +58,10 @@ class Job:
     calendar: bool = False
 
 
-def start(container, job: Job) -> threading.Thread:
+def start(container, job, work: Callable | None = None) -> threading.Thread:
     """Write the weeks for `job` in the background (after any job of theirs still
-    running). Returns the thread (tests wait on it with `wait`)."""
-    t = threading.Thread(target=_run, args=(container, job), name="week-writer", daemon=True)
+    running); `work(container, job)` for another kind of job. Returns the thread (tests wait on it with `wait`)."""
+    t = threading.Thread(target=_run, args=(container, job, work or _write), name="week-writer", daemon=True)
     with _guard:
         _running[:] = [x for x in _running if x.is_alive()]
         _running.append(t)
@@ -88,16 +89,16 @@ def busy(user_id: str) -> bool:
 TURN_WAIT_S = 90.0
 
 
-def _run(c, job: Job) -> None:
+def _run(c, job, work: Callable) -> None:
     with _locks[job.user_id], acting_as(job.user_id), i18n.use(job.locale):
         deadline = time.monotonic() + TURN_WAIT_S
         while c.turns.in_turn(job.user_id) and time.monotonic() < deadline:
             time.sleep(0.2)
         try:
-            _write(c, job)
+            work(c, job)
         except Exception:  # the job must end in a message, never in silence
             logger.exception("week writer job crashed")
-            _post(c, job.user_id, i18n._(GAVE_UP))
+            post(c, job.user_id, i18n._(GAVE_UP))
         finally:
             with _guard:
                 _pending[job.user_id] -= 1
@@ -117,7 +118,7 @@ def _write(c, job: Job) -> None:
         except (week_writer.WriterGaveUp, LLMUnusableError, LLMNotConfiguredError) as exc:
             logger.warning("week writer gave up, week left as it was: %s", exc)
             if not job.calendar:  # nobody asked: a calendar change that fails says nothing
-                _post(c, job.user_id, i18n._(GAVE_UP))
+                post(c, job.user_id, i18n._(GAVE_UP))
             return
         except PlanVersionConflict:
             continue
@@ -138,12 +139,12 @@ def _write(c, job: Job) -> None:
             replies = [{"label": away.kit_label(k), "action": "send", "card": saved is not None}
                        for k in away.KIT_CHOICES]
         card = saved.model_dump(mode="json") if saved is not None else None
-        _post(c, job.user_id, text, card=card, quick_replies=replies)
+        post(c, job.user_id, text, card=card, quick_replies=replies)
         if job.calendar:
             _notify(c, job.user_id)
         return
     if not job.calendar:
-        _post(c, job.user_id, i18n._(GAVE_UP))
+        post(c, job.user_id, i18n._(GAVE_UP))
 
 
 #: The notification when the weeks were written around their calendar.
@@ -160,7 +161,7 @@ def _notify(c, user_id: str) -> None:
         logger.exception("couldn't queue the calendar notification")
 
 
-def _post(c, user_id: str, text: str, *, card: dict | None = None,
+def post(c, user_id: str, text: str, *, card: dict | None = None,
           quick_replies: list[dict[str, object]] | None = None) -> None:
     c.repo.append_message(ChatMessage(
         conversation_id=conversation_key(user_id, MAIN_CONVERSATION_ID),

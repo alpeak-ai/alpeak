@@ -279,6 +279,27 @@
           "note": null
         }
       }
+    },
+    {
+      "id": "willy2019_knee",
+      "title": "Patellofemoral Pain: Clinical Practice Guidelines",
+      "author": "Willy RW, Hoglund LT, Barton CJ, et al.",
+      "url": "https://www.pubmed.gov/31475628/",
+      "publication_date": "2019-01-01",
+      "source_type": "standard",
+      "confidence": 0.8,
+      "doi": "10.2519/jospt.2019.0302",
+      "metadata": {
+        "kind": "guideline",
+        "journal": "J Orthop Sports Phys Ther 49(9):CPG1-CPG95",
+        "pmid": "31475628",
+        "finding": "Recommends exercise for the hips and the knees together over knee work alone (grade A). Hip-focused work may be preferred early on. Load that rises faster than the joint recovers is one of the ways it starts.",
+        "checked": {
+          "on": "2026-12-23",
+          "read": "abstract",
+          "note": null
+        }
+      }
     }
   ],
   "entries": [
@@ -469,6 +490,27 @@
         "rules": [
           "mobility.stretches.v1"
         ]
+      }
+    },
+    {
+      "id": "kneecap-pain-hips-and-knees",
+      "title": "Pain around the kneecap",
+      "content": "For pain around the kneecap, work for the hips (the side and back of them) together with the thighs helps more than thigh work alone; early on, start with the hips. The pain often starts when load on the knee rises faster than it recovers. Evidence (guideline, moderate certainty, people with pain around or behind the kneecap): Recommends exercise for the hips and the knees together over knee work alone (grade A). Hip-focused work may be preferred early on. Load that rises faster than the joint recovers is one of the ways it starts.",
+      "tags": [
+        "knee",
+        "pain",
+        "runners"
+      ],
+      "citations": [
+        "willy2019_knee"
+      ],
+      "confidence": 0.75,
+      "scope": "general",
+      "metadata": {
+        "claim": "kneecap_pain_hips_and_knees",
+        "variable": "exercise for pain around the kneecap",
+        "effect": "hips and knees together beat knee work alone",
+        "rules": []
       }
     }
   ],

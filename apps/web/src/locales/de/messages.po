@@ -969,6 +969,10 @@ msgstr "Adduktoren"
 msgid "Adherence"
 msgstr "Dranbleiben"
 
+#: src/components/Coach.tsx
+msgid "Adjusting your plan"
+msgstr "Ich passe dein Training an"
+
 #: src/components/Admin.tsx
 #: src/components/You.tsx
 msgid "Admin"
@@ -5152,10 +5156,6 @@ msgstr "Meinen Fortschritt ansehen"
 #: src/components/You.tsx
 msgid "Rework"
 msgstr "Umbauen"
-
-#: src/components/Coach.tsx
-msgid "Reworking your weeks"
-msgstr "Ich plane deine Wochen um"
 
 #: src/components/LiveWorkout.tsx
 #: src/lib/watchLink.ts

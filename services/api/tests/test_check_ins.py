@@ -208,34 +208,17 @@ def _upcoming(plan, today):
             if s.date >= today]
 
 
-def test_too_hard_takes_a_set_off_each_exercise_for_the_rest_of_the_plan(setup, catalog):
+def test_an_answer_that_lasts_is_for_the_weeks_ahead_once(setup, catalog):
+    """Too hard, too long, bored, fewer days: the weeks ahead are written again from it
+    (app/coach/programme_jobs.py), not adjusted by a fixed rule."""
     repo, user, plan = setup
     today = MONDAY + timedelta(days=8)
     plan = _answered(repo, user, plan, {"difficulty": "too_hard"}, today)
-    ops, why = check_ins.adapt(plan, catalog, plan.blocks[0].check_ins[-1].answer, today)
-    assert "too hard" in why and ops
-    assert all(op.sets_delta == -1 for op in ops)
-    touched = {op.session_id for op in ops}
-    assert touched <= {s.id for s in _upcoming(plan, today)}
-    deload = {s.id for s in plan.blocks[0].weeks[-1].sessions}
-    assert not touched & deload  # the lighter week is light already
-
-
-def test_too_easy_pushes_harder_without_going_to_failure(setup, catalog):
-    repo, user, plan = setup
-    today = MONDAY + timedelta(days=8)
-    plan = _answered(repo, user, plan, {"difficulty": "too_easy"}, today)
-    ops, why = check_ins.adapt(plan, catalog, {"difficulty": "too_easy"}, today)
-    # Already 1 rep in the tank (never 0 from here): one more set on the first exercise.
-    firsts = {s.prescriptions[0].id for s in plan.all_sessions()}
-    assert ops and all(op.sets_delta == 1 and op.prescription_id in firsts for op in ops)
-    assert "too easy" in why
-    # With 2+ reps in the tank, one fewer instead.
-    for s in plan.all_sessions():
-        for p in s.prescriptions:
-            p.intensity_value = 3.0
-    ops, why = check_ins.adapt(plan, catalog, {"difficulty": "too_easy"}, today)
-    assert ops and all(op.intensity_delta == -1 for op in ops) and "one rep fewer in reserve" in why
+    assert check_ins.adapt(plan, catalog, {"difficulty": "too_hard"}, today) == ([], "")
+    asked = check_ins.lasting(plan, today)
+    assert asked is not None and "weeks ahead" in check_ins.context_note(plan, today, catalog)
+    assert check_ins.lasting(plan, today + timedelta(days=1)) is None
+    assert check_ins.lasting(check_ins.mark_offered(repo, plan, asked.id), today) is None
 
 
 def test_worn_out_lightens_only_the_next_seven_days(setup, catalog):
@@ -308,7 +291,7 @@ def test_the_answer_comes_back_as_a_card_once(setup, catalog):
     asked = check_ins.ask(repo, catalog, user, plan, asked_on)
     assert asked is not None
     plan = check_ins.record(repo, repo.get_plan(plan.id), asked.id,
-                            {"difficulty": "too_hard"}, "x", today)
+                            {"feeling": "run_down"}, "x", today)
     note = check_ins.context_note(plan, today, catalog)
     assert "card under your reply" in note
     orch = _orchestrator(repo)
@@ -316,13 +299,13 @@ def test_the_answer_comes_back_as_a_card_once(setup, catalog):
     assert card is not None
     preview, why = card
     assert preview.applicable and preview.ops and preview.expected_version is not None
-    assert "too hard" in why
+    assert "Easing off" in why
     assert repo.get_user_model(user.user_id).pending_proposal is not None
     assert orch._check_in_card(user.user_id) is None  # offered once
     applied = plan_service.apply_diff_versioned(
         repo, catalog, plan.id,
         PlanDiff(ops=check_ins.adapt(repo.get_plan(plan.id), catalog,
-                                     {"difficulty": "too_hard"}, today)[0]),
+                                     {"feeling": "run_down"}, today)[0]),
         expected_version=preview.expected_version)
     assert applied.applied
 

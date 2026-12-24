@@ -232,6 +232,7 @@ class BackgroundScheduler:
             life_stretch,
             missed_week,
             next_plan,
+            programme_jobs,
             push_news,
         )
 
@@ -248,11 +249,16 @@ class BackgroundScheduler:
         comeback_mail.send_if_due(c.settings, c.repo, user, plans[-1])
         # Free (app.entitlements): no next programme, no moves, no check-ins; their plan
         # stays as it is.
-        built = next_plan.maybe_build(c.repo, c.catalog, user, plans[-1], today) if (
+        writing = programme_jobs.available(c)
+        built = next_plan.maybe_build(c.repo, c.catalog, user, plans[-1], today,
+                                      writing=writing) if (
             entitlements.has(c.repo, user_id, c.settings, E.new_programme)) else None
         if built is not None:
             # The next plan starts in the stretch the last one ended in (app/coach/life_stretch.py).
             life_stretch.carry(c.repo, c.catalog, plans[-1], built, today)
+            if writing:
+                with i18n.use(user.locale):
+                    programme_jobs.first(c, built)
             with i18n.use(user.locale):
                 text = push_news.next_plan(built, bool(next_plan.feedback(plans[-1])))
             push.queue(c.settings, c.repo, user_id, push.WEEK, text, route="/plan")

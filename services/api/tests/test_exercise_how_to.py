@@ -21,7 +21,7 @@ EXERCISE_DB = REPO / "packages" / "exercise-db"
 
 
 def test_every_exercise_has_a_short_how_to():
-    for ex in get_catalog().all():
+    for ex in get_catalog().everything():
         assert 1 <= len(ex.instructions) <= 3, ex.id
         for step in ex.instructions:
             assert 10 <= len(step) <= 300 and step[-1] in ".!?", (ex.id, step)
@@ -39,7 +39,7 @@ def test_every_exercise_names_its_most_common_mistake():
     assert spec and spec.loader
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    for ex in get_catalog().all():
+    for ex in get_catalog().everything():
         assert ex.mistake and ex.mistake == mod.MISTAKES[ex.id], ex.id
         assert 10 <= len(ex.mistake) <= 110 and ex.mistake[-1] == ".", (ex.id, ex.mistake)
         assert ex.mistake != ex.cue, ex.id
@@ -55,7 +55,7 @@ def test_where_to_feel_it_reads_plainly():
     assert feel_it_in(["lower back"], ["glutes"]) == "your lower back, and a little in your glutes"
     assert feel_it_in(["chest"], []) == "your chest"
     assert feel_it_in([], ["glutes"]) is None
-    for ex in get_catalog().all():
+    for ex in get_catalog().everything():
         if ex.primary_muscles:
             assert feel_it_in(ex.primary_muscles, ex.secondary_muscles), ex.id
 
@@ -82,7 +82,7 @@ def test_every_how_to_is_our_own_writing():
 
     written = _written_how_tos()
     curated = {e["id"]: e for e in json.loads((EXERCISE_DB / "curated_exercises.json").read_text())}
-    for ex in get_catalog().all():
+    for ex in get_catalog().everything():
         if ex.id in written:
             assert ex.instructions == written[ex.id][0], ex.id
         else:
@@ -90,16 +90,16 @@ def test_every_how_to_is_our_own_writing():
 
 
 def test_the_planners_usual_picks_have_a_written_cue():
-    curated = [ex for ex in get_catalog().all() if ex.id in {
+    curated = [ex for ex in get_catalog().everything() if ex.id in {
         "goblet_squat", "romanian_deadlift", "push_up", "dumbbell_bench_press",
         "lat_pulldown", "plank", "seated_cable_row", "reverse_lunge"}]
     assert len(curated) == 8 and all(ex.cue for ex in curated)
 
 
 def test_names_read_plainly():
-    for ex in get_catalog().all():
+    for ex in get_catalog().everything():
         assert not re.search(r" - |[()/]", ex.name), ex.name
-    names = {ex.id: ex.name for ex in get_catalog().all()}
+    names = {ex.id: ex.name for ex in get_catalog().everything()}
     assert names["hyperextensions_with_no_hyperextension_bench"] == "Partner-Held Back Extension"
 
 
@@ -107,7 +107,7 @@ def test_no_exercise_pictures():
     """free-exercise-db's pictures were copied from elsewhere and are not free to use
     (packages/exercise-db/README.md), so the app ships none."""
     assert not PICTURES.exists()
-    assert "image_source" not in get_catalog().all()[0].model_dump()
+    assert "image_source" not in get_catalog().everything()[0].model_dump()
 
 
 @pytest.fixture
@@ -149,7 +149,7 @@ def test_the_how_to_says_which_way_the_palms_face(client):
         "Overhand, palms facing away from you."
     assert client.get("/exercises/chin_up").json()["grip"] == "Underhand, palms facing you."
     assert client.get("/exercises/barbell_back_squat").json()["grip"] is None
-    grips = {ex.grip for ex in get_catalog().all() if ex.grip}
+    grips = {ex.grip for ex in get_catalog().everything() if ex.grip}
     assert len(grips) > 20
     for locale in i18n.SUPPORTED:
         with i18n.use(locale):
@@ -166,4 +166,4 @@ def test_every_grip_is_for_an_exercise_that_exists():
     assert spec and spec.loader
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    assert {ex.id: ex.grip for ex in get_catalog().all() if ex.grip} == mod.GRIPS
+    assert {ex.id: ex.grip for ex in get_catalog().everything() if ex.grip} == mod.GRIPS

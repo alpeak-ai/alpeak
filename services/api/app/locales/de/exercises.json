@@ -8395,5 +8395,499 @@
       "Berühr den Boden nur leicht und drück dich mit dem Bein auf der Stufe wieder hoch."
     ],
     "mistake": "Sich auf den unteren Fuß fallen lassen, statt ihn abzusenken."
+  },
+  "seated_march": {
+    "name": "Marschieren im Sitzen",
+    "steps": [
+      "Setz dich aufrecht vorn auf einen stabilen Stuhl, Füße flach.",
+      "Heb ein Knie ein wenig, setz den Fuß weich ab, dann das andere.",
+      "Lass die Arme mitschwingen."
+    ],
+    "mistake": "Sich zurücklehnen, wenn das Knie hochkommt."
+  },
+  "hand_open_close": {
+    "name": "Hände öffnen und schließen",
+    "steps": [
+      "Leg die Unterarme auf die Oberschenkel oder einen Tisch.",
+      "Spreiz die Finger weit, dann schließ sie locker zur Faust.",
+      "Langsam und locker bleiben."
+    ],
+    "mistake": "Die Faust fest zusammendrücken."
+  },
+  "wall_slide": {
+    "name": "Armgleiten an der Wand",
+    "steps": [
+      "Stell dich vor eine Wand, Unterarme daran, Ellbogen gebeugt.",
+      "Schieb die Hände so hoch, wie es leicht geht, die Wand trägt deine Arme.",
+      "Gleite langsam zurück."
+    ],
+    "mistake": "Ins Hohlkreuz gehen, um höher zu kommen."
+  },
+  "pendulum_swing": {
+    "name": "Arm auspendeln",
+    "steps": [
+      "Beug dich vor, eine Hand auf dem Tisch, und lass den anderen Arm hängen.",
+      "Wieg den Körper sanft, sodass der Arm von selbst vor und zurück pendelt.",
+      "Arm wechseln."
+    ],
+    "mistake": "Den Arm mit eigener Kraft schwingen."
+  },
+  "towel_behind_back": {
+    "name": "Handtuch hinter dem Rücken",
+    "steps": [
+      "Leg ein Handtuch über eine Schulter und greif das andere Ende hinter dem unteren Rücken.",
+      "Zieh oben sanft, sodass die untere Hand am Rücken hochgleitet.",
+      "Langsam zurücklassen. Nach deinen Wiederholungen Arm wechseln."
+    ],
+    "mistake": "Die untere Hand mit Gewalt hochziehen."
+  },
+  "neck_turns": {
+    "name": "Langsame Kopfdrehung",
+    "steps": [
+      "Sitz oder steh aufrecht, die Schultern locker.",
+      "Dreh den Kopf langsam zu einer Seite, so weit es leicht geht.",
+      "Zurück zur Mitte, dann zur anderen Seite."
+    ],
+    "mistake": "Den Kopf neigen, statt ihn zu drehen."
+  },
+  "wrist_circles": {
+    "name": "Handgelenkkreisen",
+    "steps": [
+      "Beug die Ellbogen und halt die Hände locker vor dir.",
+      "Zeichne mit beiden Händen langsame Kreise.",
+      "Auf halbem Weg die Richtung wechseln."
+    ],
+    "mistake": "Den ganzen Unterarm bewegen statt das Handgelenk."
+  },
+  "seated_curl_and_arch": {
+    "name": "Rund und lang im Sitzen",
+    "steps": [
+      "Setz dich vorn auf einen Stuhl, Hände auf den Knien.",
+      "Atme aus und mach den Rücken rund, Blick zum Bauch.",
+      "Atme ein, heb die Brust und schau nach vorn."
+    ],
+    "mistake": "Nur den Kopf bewegen."
+  },
+  "wall_push_hold": {
+    "name": "Gegen die Wand drücken und halten",
+    "steps": [
+      "Stell dich neben eine Wand, Ellbogen gebeugt am Körper, Handrücken an der Wand.",
+      "Drück fünf Sekunden mit halber Kraft. Nichts bewegt sich.",
+      "Loslassen und atmen. Nach deinen Wiederholungen Arm wechseln."
+    ],
+    "mistake": "Beim Drücken die Luft anhalten."
+  },
+  "seated_push_hold": {
+    "name": "Handflächen zusammendrücken",
+    "steps": [
+      "Setz dich aufrecht hin, Ellbogen gebeugt, Handflächen vor der Brust aneinander.",
+      "Drück sie fünf Sekunden mit halber Kraft zusammen.",
+      "Loslassen und atmen."
+    ],
+    "mistake": "Die Schultern zu den Ohren ziehen."
+  },
+  "towel_squeeze": {
+    "name": "Handtuch drücken",
+    "steps": [
+      "Roll ein kleines Handtuch zusammen und nimm es in beide Hände.",
+      "Drück es drei Sekunden, dann öffne die Hände ganz."
+    ],
+    "mistake": "Die Handgelenke beim Drücken abknicken."
+  },
+  "shoulder_blade_squeeze": {
+    "name": "Schulterblätter zusammenziehen",
+    "steps": [
+      "Sitz oder steh aufrecht, die Arme locker an den Seiten.",
+      "Zieh die Schulterblätter nach hinten und etwas nach unten und halt fünf Sekunden.",
+      "Langsam lösen."
+    ],
+    "mistake": "Die Schultern hochziehen."
+  },
+  "seated_band_diagonal": {
+    "name": "Band schräg nach oben ziehen",
+    "steps": [
+      "Setz dich aufrecht hin und halt ein Band mit beiden Händen an einer Hüfte.",
+      "Die untere Hand bleibt ruhig, zieh die andere quer über den Körper nach oben außen.",
+      "Langsam zurück. Nach deinen Wiederholungen Seite wechseln."
+    ],
+    "mistake": "Die Hüfte drehen, statt den Arm zu bewegen."
+  },
+  "seated_hinge_lift": {
+    "name": "Vorbeugen und aufrichten",
+    "steps": [
+      "Setz dich vorn auf einen Stuhl, Arme vor der Brust verschränkt.",
+      "Beug dich aus der Hüfte nach vorn, der Rücken bleibt lang.",
+      "Richte dich langsam wieder auf."
+    ],
+    "mistake": "Auf dem Weg nach unten den Rücken runden."
+  },
+  "reach_table": {
+    "name": "Hände über den Tisch schieben",
+    "steps": [
+      "Setz dich an einen Tisch, beide Hände auf einem kleinen Handtuch.",
+      "Schieb das Handtuch von dir weg, der Tisch trägt deine Arme.",
+      "Zieh es zurück."
+    ],
+    "mistake": "Fest auf den Tisch drücken."
+  },
+  "reach_wall": {
+    "name": "Mit den Fingern die Wand hochlaufen",
+    "steps": [
+      "Stell dich vor eine Wand, Fingerspitzen auf Hüfthöhe daran.",
+      "Lauf mit den Fingern so hoch, wie es leicht geht.",
+      "Lauf wieder hinunter. Nach deinen Wiederholungen Arm wechseln."
+    ],
+    "mistake": "Die Schulter hochziehen, um höher zu kommen."
+  },
+  "reach_shelf": {
+    "name": "Zum Regal greifen, ohne etwas in der Hand",
+    "steps": [
+      "Stell dich vor ein Regal oder einen Schrank, nah genug zum Greifen.",
+      "Heb den Arm langsam und leg die Hand aufs Regal.",
+      "Senk den Arm genauso langsam. Nach deinen Wiederholungen Arm wechseln."
+    ],
+    "mistake": "Sich zurücklehnen, um höher zu kommen."
+  },
+  "reach_shelf_light": {
+    "name": "Etwas Leichtes ins Regal stellen",
+    "steps": [
+      "Nimm etwas Leichtes in eine Hand, zum Beispiel einen leeren Becher.",
+      "Stell es langsam ins Regal, lass los und nimm es wieder herunter.",
+      "Nach deinen Wiederholungen Arm wechseln."
+    ],
+    "mistake": "Den Arm schnell fallen lassen."
+  },
+  "reach_shelf_half": {
+    "name": "Eine Packung Mehl ins Regal stellen",
+    "steps": [
+      "Nimm etwas bis zu einem Kilo in beide Hände, zum Beispiel eine Packung Mehl.",
+      "Stell es langsam ins Regal, lass los und nimm es wieder herunter.",
+      "Halt es auf dem Weg nach oben und unten nah am Körper."
+    ],
+    "mistake": "Ins Hohlkreuz gehen, um das Regal zu erreichen."
+  },
+  "coat_arm_back": {
+    "name": "Nach hinten zum Ärmel greifen",
+    "steps": [
+      "Sitz oder steh aufrecht, ein Arm an der Seite.",
+      "Greif nach hinten und etwas nach unten, als würdest du einen Mantelärmel suchen.",
+      "Langsam zurück. Nach deinen Wiederholungen Arm wechseln."
+    ],
+    "mistake": "Die Schulter nach vorn rollen lassen."
+  },
+  "coat_slow": {
+    "name": "Langsam einen Mantel an- und ausziehen",
+    "steps": [
+      "Nimm einen Mantel oder ein weites Hemd. Der steifere Arm geht zuerst hinein.",
+      "Zieh ihn langsam an, dann aus, den leichteren Arm zuerst.",
+      "Wiederhole das in deinem Tempo."
+    ],
+    "mistake": "Beim zweiten Ärmel hetzen."
+  },
+  "floor_half": {
+    "name": "Schritt zurück und halb absenken",
+    "steps": [
+      "Halt dich an einem stabilen Stuhl und setz einen Fuß zurück.",
+      "Beug beide Knie und senk dich halb zum Boden.",
+      "Drück dich hoch und komm zurück. Nach deinen Wiederholungen Bein wechseln."
+    ],
+    "mistake": "Das ganze Gewicht auf den Stuhl legen."
+  },
+  "floor_knee": {
+    "name": "Auf ein Knie und wieder hoch",
+    "steps": [
+      "Halt dich an einem stabilen Stuhl und setz einen Fuß zurück. Leg ein Kissen unter das Knie.",
+      "Senk dich, bis das Knie auf dem Kissen liegt.",
+      "Drück dich über den vorderen Fuß hoch. Nach deinen Wiederholungen Bein wechseln."
+    ],
+    "mistake": "Sich auf das Knie fallen lassen."
+  },
+  "floor_full": {
+    "name": "Auf den Boden und wieder hoch",
+    "steps": [
+      "Halt dich an einem stabilen Stuhl, geh auf ein Knie, dann auf beide, dann setz dich auf den Boden.",
+      "Zum Aufstehen wieder auf beide Knie, einen Fuß aufstellen und mit dem Stuhl hochdrücken.",
+      "Wiederhole das in deinem Tempo."
+    ],
+    "mistake": "Sich beim Aufstehen verdrehen, statt zuerst zu knien."
+  },
+  "chair_hands": {
+    "name": "Aufstehen mit Hilfe der Hände",
+    "steps": [
+      "Setz dich vorn auf einen stabilen Stuhl, Hände auf der Sitzfläche oder den Armlehnen.",
+      "Lehn dich vor und steh auf, die Hände helfen so viel, wie du magst.",
+      "Setz dich langsam wieder hin."
+    ],
+    "mistake": "Sich in den Stuhl zurückfallen lassen."
+  },
+  "chair_nohands": {
+    "name": "Aufstehen ohne Hände",
+    "steps": [
+      "Setz dich vorn auf einen stabilen Stuhl, Arme vor der Brust verschränkt.",
+      "Lehn dich vor und steh auf.",
+      "Setz dich langsam wieder hin."
+    ],
+    "mistake": "Mit Schwung vor und zurück wippen."
+  },
+  "chair_low": {
+    "name": "Von einem niedrigeren Sitz aufstehen",
+    "steps": [
+      "Setz dich auf einen niedrigen, festen Sitz, etwa die Sofakante oder einen stabilen Hocker.",
+      "Stell die Füße etwas zurück, lehn dich vor und steh auf.",
+      "Setz dich langsam wieder hin."
+    ],
+    "mistake": "Die Knie nach innen fallen lassen."
+  },
+  "look_turn": {
+    "name": "Schulterblick im Sitzen",
+    "steps": [
+      "Setz dich aufrecht hin wie am Steuer, Hände vor dir.",
+      "Dreh den Kopf und schau über eine Schulter.",
+      "Zurück, dann über die andere."
+    ],
+    "mistake": "Beim Drehen den Kopf senken."
+  },
+  "look_turn_far": {
+    "name": "Nach hinten schauen, Brust dreht mit",
+    "steps": [
+      "Setz dich aufrecht hin wie am Steuer, Hände vor dir.",
+      "Dreh Kopf und Brust und schau auf etwas hinter dir.",
+      "Langsam zurück, dann zur anderen Seite."
+    ],
+    "mistake": "Mit der Hüfte auf dem Sitz mitrutschen."
+  },
+  "sock_stool": {
+    "name": "Fuß auf den Hocker, Hände zum Knöchel",
+    "steps": [
+      "Setz dich auf einen Stuhl und stell einen Fuß auf einen niedrigen Hocker.",
+      "Beug dich mit langem Rücken aus der Hüfte vor, die Hände gleiten zum Knöchel.",
+      "Richte dich auf. Nach deinen Wiederholungen Bein wechseln."
+    ],
+    "mistake": "Den Rücken runden, um näher zu kommen."
+  },
+  "sock_reach": {
+    "name": "Fuß aufs Knie, Hände zu den Zehen",
+    "steps": [
+      "Setz dich auf einen Stuhl und leg einen Knöchel auf das andere Knie.",
+      "Greif mit beiden Händen zu den Zehen und halt einen Atemzug lang.",
+      "Stell den Fuß ab. Nach deinen Wiederholungen Bein wechseln."
+    ],
+    "mistake": "Den Fuß mit Gewalt hochziehen."
+  },
+  "sock_on": {
+    "name": "Langsam eine Socke anziehen",
+    "steps": [
+      "Setz dich auf einen Stuhl und leg einen Knöchel auf das andere Knie.",
+      "Zieh mit beiden Händen langsam eine Socke an, dann wieder aus.",
+      "Bein wechseln."
+    ],
+    "mistake": "Beim Beugen die Luft anhalten."
+  },
+  "stairs_down_low": {
+    "name": "Von einer niedrigen Stufe absteigen",
+    "steps": [
+      "Stell dich auf die unterste Stufe und halt dich am Geländer.",
+      "Beug das Standbein langsam, bis der andere Fuß den Boden erreicht.",
+      "Steig wieder hoch. Nach deinen Wiederholungen Bein wechseln."
+    ],
+    "mistake": "Sich auf den unteren Fuß fallen lassen."
+  },
+  "stairs_down_few": {
+    "name": "Drei Stufen hinunter, beide Füße auf jede",
+    "steps": [
+      "Geh drei Stufen hoch und halt dich am Geländer.",
+      "Setz einen Fuß tiefer, hol den anderen dazu und mach kurz Pause.",
+      "Beim nächsten Mal führt der andere Fuß."
+    ],
+    "mistake": "In die Ferne schauen statt auf die nächste Stufe."
+  },
+  "stairs_down": {
+    "name": "Die Treppe hinunter, ein Fuß pro Stufe",
+    "steps": [
+      "Halt dich mit einer Hand am Geländer.",
+      "Geh langsam hinunter, ein Fuß pro Stufe, das Knie beugt sich und bremst.",
+      "Geh wieder hoch und wiederhole das in deinem Tempo."
+    ],
+    "mistake": "Auf jeder Stufe hart aufkommen."
+  },
+  "pick_seat": {
+    "name": "Etwas von einem Stuhl nehmen",
+    "steps": [
+      "Stell dich vor einen Stuhl, auf dem etwas Leichtes liegt.",
+      "Schieb die Hüfte zurück, beug die Knie etwas und nimm es mit beiden Händen.",
+      "Richte dich auf und leg es genauso zurück."
+    ],
+    "mistake": "Aus dem Rücken beugen statt aus der Hüfte."
+  },
+  "pick_low": {
+    "name": "Etwas von einer niedrigen Stufe heben",
+    "steps": [
+      "Stell dich nah an eine niedrige Stufe oder Kiste, auf der etwas Leichtes liegt.",
+      "Schieb die Hüfte zurück und beug die Knie, bis du es mit beiden Händen greifen kannst.",
+      "Richte dich auf, halt es nah am Körper und leg es zurück."
+    ],
+    "mistake": "Von zu weit weg danach greifen."
+  },
+  "pick_floor": {
+    "name": "Eine Tasche vom Boden aufheben",
+    "steps": [
+      "Stell dich nah an eine leichte Tasche, Füße hüftbreit.",
+      "Schieb die Hüfte zurück, beug die Knie und greif die Henkel.",
+      "Steh auf, die Tasche nah am Körper, und stell sie langsam ab."
+    ],
+    "mistake": "Mit rundem Rücken und gestreckten Beinen heben."
+  },
+  "squat_half": {
+    "name": "Kniebeuge zum Stuhl mit Pause",
+    "steps": [
+      "Stell dich vor einen Stuhl, Füße hüftbreit.",
+      "Senk dich, bis du die Sitzfläche spürst, und halt einen Atemzug, ohne dich zu setzen.",
+      "Steh wieder auf."
+    ],
+    "mistake": "Sich hinsetzen und ausruhen."
+  },
+  "squat_deep": {
+    "name": "Tiefe Hocke und aufstehen",
+    "steps": [
+      "Steh mit den Füßen etwas breiter als die Hüfte.",
+      "Geh so tief in die Hocke, wie es mit den Fersen am Boden geht.",
+      "Halt einen Atemzug, dann steh auf."
+    ],
+    "mistake": "Sich nach unten fallen lassen, statt sich zu senken."
+  },
+  "bed_edge": {
+    "name": "Auf der Bettkante sitzen, dann aufstehen",
+    "steps": [
+      "Setz dich auf die Bettkante, Füße flach am Boden.",
+      "Kipp das Becken zweimal vor und zurück, dann lehn dich vor und steh auf.",
+      "Mach dich lang, dann setz dich wieder."
+    ],
+    "mistake": "Hastig aufstehen."
+  },
+  "bed_roll": {
+    "name": "Auf die Seite rollen und aufsetzen",
+    "steps": [
+      "Leg dich aufs Bett, Knie gebeugt, und roll dich auf eine Seite.",
+      "Lass die Füße vom Bett gleiten und drück dich mit den Händen in den Sitz.",
+      "Leg dich genauso wieder hin. Nach deinen Wiederholungen Seite wechseln."
+    ],
+    "mistake": "Sich direkt aus der Rückenlage aufrichten."
+  },
+  "sit_tall": {
+    "name": "Aufrichten, dann zur Seite greifen",
+    "steps": [
+      "Setz dich vorn auf deinen Stuhl und mach dich lang.",
+      "Lehn dich etwas zur Seite und greif mit dieser Hand Richtung Boden.",
+      "Richte dich wieder auf, dann die andere Seite."
+    ],
+    "mistake": "Dazwischen in den Sitz zusammensinken."
+  },
+  "sit_reset": {
+    "name": "Aufstehen, strecken, langsam hinsetzen",
+    "steps": [
+      "Steh von deinem Stuhl auf.",
+      "Streck beide Arme so hoch, wie es leicht geht, und atme ein.",
+      "Senk die Arme und setz dich langsam wieder hin."
+    ],
+    "mistake": "Beim Strecken ins Hohlkreuz gehen."
+  },
+  "jar_turn": {
+    "name": "Deckel eines offenen Glases drehen",
+    "steps": [
+      "Halt ein Glas, auf dem der Deckel nur lose liegt.",
+      "Dreh den Deckel langsam in die eine, dann in die andere Richtung.",
+      "Nach deinen Wiederholungen Hand wechseln."
+    ],
+    "mistake": "Aus dem Ellbogen drehen, mit steifer Hand."
+  },
+  "jar_loose": {
+    "name": "Ein locker geschlossenes Glas öffnen",
+    "steps": [
+      "Schließ ein Glas locker und halt es an den Körper.",
+      "Öffne es langsam, dann schließ es wieder locker.",
+      "Nach deinen Wiederholungen Hand wechseln."
+    ],
+    "mistake": "Es jedes Mal fester zudrehen."
+  },
+  "jar_firm": {
+    "name": "Ein fest geschlossenes Glas öffnen",
+    "steps": [
+      "Schließ ein Glas wie gewohnt und halt es an den Körper.",
+      "Öffne es mit einer gleichmäßigen Drehung, dann schließ es wieder.",
+      "Nach deinen Wiederholungen Hand wechseln."
+    ],
+    "mistake": "Ruckartig am Deckel drehen."
+  },
+  "overhead_stick": {
+    "name": "Mit einem Stab über Kopf strecken",
+    "steps": [
+      "Halt einen Besenstiel mit beiden Händen, weiter als schulterbreit.",
+      "Heb ihn über den Kopf, Rippen unten, Rücken gerade.",
+      "Senk ihn langsam."
+    ],
+    "mistake": "Am Ende ins Hohlkreuz gehen."
+  },
+  "overhead_squat_stick": {
+    "name": "Kniebeuge mit Stab über Kopf",
+    "steps": [
+      "Halt einen Besenstiel mit weiten, gestreckten Armen über den Kopf.",
+      "Geh so tief in die Kniebeuge, wie der Stab über deinen Füßen bleibt.",
+      "Steh wieder auf."
+    ],
+    "mistake": "Den Stab nach vorn wandern lassen."
+  },
+  "chair_reach": {
+    "name": "Im Sitzen zur Seite und nach hinten greifen",
+    "steps": [
+      "Setz dich aufrecht hin und halt dich mit einer Hand fest.",
+      "Dreh die Brust und streck die andere Hand zur Seite und etwas nach hinten.",
+      "Langsam zurück. Nach deinen Wiederholungen Seite wechseln."
+    ],
+    "mistake": "Nur den Arm bewegen."
+  },
+  "chair_reach_light": {
+    "name": "Etwas Leichtes neben dir hochheben",
+    "steps": [
+      "Setz dich aufrecht hin, etwas Leichtes liegt neben dir auf einem Tisch oder Sitz.",
+      "Dreh dich, nimm es und bring es auf den Schoß.",
+      "Leg es genauso zurück. Nach deinen Wiederholungen Seite wechseln."
+    ],
+    "mistake": "Mit weit abgestrecktem Arm heben."
+  },
+  "hold_steady": {
+    "name": "Arm langsam heben und ruhig halten",
+    "steps": [
+      "Sitz oder steh aufrecht und streck einen Arm auf Schulterhöhe nach vorn.",
+      "Halt ihn drei Sekunden ruhig, das Schulterblatt bleibt still.",
+      "Langsam senken. Nach deinen Wiederholungen Arm wechseln."
+    ],
+    "mistake": "Den Ellbogen fest durchdrücken."
+  },
+  "lift_overhead_slow": {
+    "name": "Etwas Leichtes langsam über Kopf heben",
+    "steps": [
+      "Halt eine kleine Flasche an der Schulter.",
+      "Heb sie in drei Sekunden über den Kopf und stopp, kurz bevor der Ellbogen gestreckt ist.",
+      "Senk sie in drei Sekunden. Nach deinen Wiederholungen Arm wechseln."
+    ],
+    "mistake": "Die Flasche nach unten fallen lassen."
+  },
+  "standing_ankle_rocks": {
+    "name": "Knie zur Wand",
+    "steps": [
+      "Stell dich vor eine Wand, Hände daran, ein Fuß eine Handbreit entfernt.",
+      "Schieb dieses Knie Richtung Wand, die Ferse bleibt unten, dann zurück.",
+      "Nach deinen Wiederholungen Bein wechseln."
+    ],
+    "mistake": "Die Ferse abheben lassen."
+  },
+  "chair_band_row": {
+    "name": "Rudern mit Band auf dem Stuhl",
+    "steps": [
+      "Setz dich aufrecht hin und leg ein Band auf Brusthöhe um etwas, das sich nicht bewegt.",
+      "Zieh beide Hände zu den Rippen, Ellbogen nah am Körper.",
+      "Langsam zurücklassen."
+    ],
+    "mistake": "Sich am Ende zurücklehnen."
   }
 }

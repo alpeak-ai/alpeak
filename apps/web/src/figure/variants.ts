@@ -1,6 +1,7 @@
 /** The rest of the catalog: exercises that move like one already drawn in movements.ts
  *  (an incline press, a sumo deadlift, a hammer curl), built from adjustable templates.
  *  Written for this app, like movements.ts. e2e/figure.spec.ts checks every figure. */
+import { EVERYDAY } from './everyday'
 import { angleOf, solve, type Limb, type Movement, type Palm, type Pose, type Prop, type Pt } from './skeleton'
 import {
   MOVEMENTS, NO_FIGURE as CORE_NO_FIGURE,
@@ -2718,7 +2719,7 @@ export const SECOND_ANGLE: Record<string, Movement> = {
 }
 
 /** Every figure the app can show: the hand-drawn ones and their variants. */
-export const FIGURES: Record<string, Movement> = { ...MOVEMENTS, ...VARIANTS }
+export const FIGURES: Record<string, Movement> = { ...MOVEMENTS, ...EVERYDAY, ...VARIANTS }
 
 /** Exercises with no figure, and why. */
 export const NO_FIGURE = CORE_NO_FIGURE

@@ -83,9 +83,11 @@ export function bodyParts(b: Body3, l: Lift): Parts {
   const tall = len(sub(j.neck, j.hip)) / 54
   const at = (u: number, f = 0, r = 0): V3 => add(add(add(j.hip, up, u * tall), front, f), right, r)
   const t = SEG.torso
+  // The hips stay with the legs when the chest turns.
+  const beside = l.movement.turns?.chest ? unit(sub(j.hipN, j.hipF)) : right, ahead = l.movement.turns?.chest ? cross(up, beside) : front
 
   const nod = unit(sub(j.head, j.neck))
-  const face = unit(across(front, nod))
+  const face = unit(across(b.face, nod))
   const ear = cross(nod, face)
   const head = (u: number, f: number, r = 0): V3 => add(add(add(j.head, nod, u), face, f), ear, r)
   const props = l.movement.props ?? []
@@ -102,11 +104,11 @@ export function bodyParts(b: Body3, l: Lift): Parts {
   // Folded at the hips, the pelvis turns part of the way with the legs, and the lower back
   // rounds between it and the ribs. `fold`: 0 standing tall, 1 bent at a right angle or more.
   const legs = unit(mid(limbs[0].legDown, limbs[1].legDown))
-  const ahead = Math.max(0, dot(legs, front)), fold = smooth(0, 1, ahead)
-  const turn = 0.45 * Math.atan2(ahead, Math.max(-dot(legs, up), 0.2))
-  const pUp = add(mul(up, Math.cos(turn)), front, -Math.sin(turn))
-  const pFront = add(mul(front, Math.cos(turn)), up, Math.sin(turn))
-  const pelvis = (u: number, f = 0, r = 0): V3 => add(add(add(j.hip, pUp, u), pFront, f), right, r)
+  const bent = Math.max(0, dot(legs, ahead)), fold = smooth(0, 1, bent)
+  const turn = 0.45 * Math.atan2(bent, Math.max(-dot(legs, up), 0.2))
+  const pUp = add(mul(up, Math.cos(turn)), ahead, -Math.sin(turn))
+  const pFront = add(mul(ahead, Math.cos(turn)), up, Math.sin(turn))
+  const pelvis = (u: number, f = 0, r = 0): V3 => add(add(add(j.hip, pUp, u), pFront, f), beside, r)
 
   // The big parts.
   p.egg(t, pelvis(4, -0.3), pUp, pFront, [10, 7.8, 12.6], 6)
@@ -159,14 +161,15 @@ export function bodyParts(b: Body3, l: Lift): Parts {
     const wall = !holds && props.some((q) => q.kind === 'wall' && (next(q.x) || next(q.x + 8)))
     // 0 to 1: how flat it lies. It bends at the wrist as it comes down to the floor.
     const flat = holds ? 0 : wall ? 1 : (1 - smooth(7, 13, hand[1])) * smooth(0.2, 0.5, -foreDown[1])
-    const ahead: V3 = Math.hypot(up[0], up[2]) > 0.5 ? up : front
-    const reach = unit(mid(b.hand[s], wall ? Y : unit([ahead[0], 0, ahead[2]]), flat))
+    const on: V3 = Math.hypot(up[0], up[2]) > 0.5 ? up : front
+    const reach = unit(mid(b.hand[s], wall ? Y : unit([on[0], 0, on[2]]), flat))
     const thumb = unit(across(add(mul(b.thumb[s], 1 - flat), right, -g * flat), reach))
     const palm = add(hand, reach, -0.6 + 2.1 * flat)
     if (flat) p.cone(fore, add(hand, foreDown, -6), hand, 2.4, 2.2, 2)
     if (holds) { grips.push(() => p.grip(fore, hand, reach, thumb, inside(thumb, reach, s))); continue }
     p.egg(fore, palm, reach, thumb, [4.6, 3.6, 2.5], 2)
-    p.egg(fore, add(add(palm, reach, 5), thumb, -0.4), reach, thumb, [4.8, 3, 1.6], 1.2)
+    const shut = b.grasp, curl = mul(inside(thumb, reach, s), 2.6 * shut)
+    p.egg(fore, add(add(add(palm, reach, 5 - 3.6 * shut), thumb, -0.4), curl), reach, thumb, [4.8 - 2 * shut, 3 + 0.4 * shut, 1.6 + 0.8 * shut], 1.2)
     p.cone(fore, add(add(palm, reach, -1.4), thumb, 2.6), add(add(palm, reach, 3.4), thumb, 4.8), 1.5, 1.1, 0.8)
   }
   p.big = p.count
@@ -215,9 +218,15 @@ function fixed(p: Prop, l: Lift): Thing[] {
       }
       return out
     }
-    case 'wall': return [{ ...box(at([p.x + 4, 95]), size(4, 85, 46)), stands: { wide: 200 } }]
+    case 'wall': {
+      // As high as the hands go.
+      const high = l.movement.box ? Math.max(170, FLOOR - l.movement.box[1] - 16) : 170
+      return [{ ...box(at([p.x + 4, FLOOR - high / 2]), size(4, high / 2, 46)), stands: { wide: 200 } }]
+    }
     case 'bar': return [tube(at(p.at, -46), at(p.at, 46), 1.7)]
-    case 'post': return l.extra === 'dip bars' ? [] : [box(at([p.x, (p.top + FLOOR) / 2]), size(3, (FLOOR - p.top) / 2, 3), 'metal'), box(at([p.x, FLOOR - 1.4]), size(5, 1.4, 14), 'metal')]
+    case 'post':
+      if (p.wide) return [tube(at([p.x, p.top], -p.wide - 3), at([p.x, p.top], p.wide + 3), 1.8), ...[1, -1].map((g) => tube(at([p.x, p.top], p.wide! * g), at([p.x, FLOOR], p.wide! * g), 1.5))]
+      return l.extra === 'dip bars' ? [] : p.aside ? [tube(at([p.x, p.top], p.aside), at([p.x, FLOOR], p.aside), 1.8)] : [box(at([p.x, (p.top + FLOOR) / 2]), size(3, (FLOOR - p.top) / 2, 3), 'metal'), box(at([p.x, FLOOR - 1.4]), size(5, 1.4, 14), 'metal')]
     case 'wheel': {
       const c = at(p.at)
       if (l.extra === 'big ball') return [{ shape: 'ball', at: c, axes: [X, Y, Z], size: [p.r, p.r, p.r], look: 'pad' }]
@@ -226,6 +235,7 @@ function fixed(p: Prop, l: Lift): Thing[] {
     case 'rail': return [box(at([p.x + p.w / 2, FLOOR - 3]), size(p.w / 2, 3, 6), 'metal')]
     case 'pad': {
       const a = at(p.from), b = at(p.to)
+      if (p.aside) return [tube(add(a, Z, p.aside), add(b, Z, p.aside), 1.8)]
       if (l.extra === 'dip bars') return [1, -1].flatMap((g) => [tube(add(a, Z, l.grip * g), add(b, Z, l.grip * g), 1.8), ...[a, b].map((q) => tube([q[0], 0, l.grip * g], [q[0], q[1], l.grip * g], 1.8))])
       const u = unit(sub(b, a)), n: V3 = facing ? X : Z
       if (l.extra === 'bike') return Math.abs(u[1]) > 0.5 ? [tube(a, b, 2), tube(add(b, Z, -20), add(b, Z, 20), 1.5)] : [box(mid(a, b), [11, 2.4, 6.5])]
@@ -235,7 +245,7 @@ function fixed(p: Prop, l: Lift): Thing[] {
   }
 }
 /** Someone sits on it: a seat on a leg, not a block. */
-const seat = (l: Lift) => (l.movement.props ?? []).some((p) => p.kind === 'pad' || p.kind === 'cable')
+const seat = (l: Lift) => (l.movement.props ?? []).some((p) => (p.kind === 'pad' && !p.aside) || p.kind === 'cable')
 
 /** Everything around the body at this moment. `low`: how high the lowest hand gets, so a
  *  bar's plates rest on the floor rather than sink into it. */
@@ -315,6 +325,17 @@ export function things(b: Body3, l: Lift, low: number): Thing[] {
           out.push({ shape: 'ring', at: add(s.at, d, 4.2), axes: [across1, d, cross(across1, d)], size: [5, 1.5, 0], look: 'metal' })
         }
         break
+      case 'stick':
+      case 'towel': {
+        const d = unit(sub(j.handN, j.handF)), end = p.kind === 'stick' ? 16 : 5
+        out.push(tube(add(j.handF, d, -end), add(j.handN, d, end), p.kind === 'stick' ? 1.2 : 2.6, p.kind === 'stick' ? 'metal' : 'pad'))
+        break
+      }
+      case 'jar': {
+        const d = unit(across(add(Y, front, 0.2), unit(sub(j.handN, j.handF))))
+        out.push(tube(add(middle, d, -9), add(middle, d, 4), 5.6, 'pad'), tube(add(middle, d, 4), add(middle, d, 7), 5.9))
+        break
+      }
       case 'ball': {
         const s = spots[0]
         const c = l.oneInTwo ? middle : add(s.at, s.fore, 9)

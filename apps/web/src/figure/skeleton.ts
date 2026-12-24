@@ -68,8 +68,8 @@ export type Body = Record<Joint, Pt>
 export type Part = 'thighs' | 'shins' | 'torso' | 'upperArms' | 'forearms'
 
 export type Prop =
-  /** Weights held in a hand (a ball: medicine ball, stone, sandbag). */
-  | { kind: 'dumbbell' | 'kettlebell' | 'barbell' | 'handle' | 'ball' | 'roller'; hand: 'N' | 'F' }
+  /** Held in a hand (a ball: medicine ball, stone, sandbag). A stick, a rolled towel and a jar take both. */
+  | { kind: 'dumbbell' | 'kettlebell' | 'barbell' | 'handle' | 'ball' | 'roller' | 'stick' | 'towel' | 'jar'; hand: 'N' | 'F' }
   /** A cable or band from a fixed point to a hand. */
   | { kind: 'cable' | 'band'; from: Pt; hand: 'N' | 'F' }
   /** A plate under the feet (leg press). `rail`: what it slides on, from beside the seat up;
@@ -79,11 +79,13 @@ export type Prop =
   | { kind: 'bench' | 'box'; x: number; y: number; w: number; h?: number }
   | { kind: 'wall'; x: number }
   | { kind: 'bar'; at: Pt }
-  | { kind: 'post'; x: number; top: number }
+  /** `aside`: to the body's right by this much, such as a rail for one hand. `wide`: a rail
+   *  across two posts this far to each side, such as the back of a chair. */
+  | { kind: 'post'; x: number; top: number; aside?: number; wide?: number }
   | { kind: 'wheel'; at: Pt; r: number }
   | { kind: 'rail'; x: number; w: number }
   /** A flat pad between two points: a seat back, a machine pad. */
-  | { kind: 'pad'; from: Pt; to: Pt }
+  | { kind: 'pad'; from: Pt; to: Pt; aside?: number }
 
 /** Which way the palms are turned on what they hold (3D figure). On a bar, `over`: thumbs
  *  towards each other, `under`: thumbs away from each other; `neutral`: palms facing each
@@ -127,6 +129,13 @@ export interface Movement {
    *  where it is. */
   wrists?: number[]
   roll?: true
+  /** Arms crossed on the chest, each hand near the other shoulder. */
+  crossed?: true
+  /** The hands close: how far on each frame, from open (0) to a fist (1). */
+  grasp?: number[]
+  /** The chest or the head turns on the body's own axis: how far on each frame, in degrees,
+   *  to the body's right (the near side; to its left when negative). Shown by the 3D figure only. */
+  turns?: { chest?: number[]; head?: number[] }
 }
 
 const rad = (d: number) => (d * Math.PI) / 180

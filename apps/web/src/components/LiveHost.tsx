@@ -4,7 +4,7 @@ import type { Movement } from '../figure/skeleton'
 import { useAsks } from '../lib/asks'
 import { useFeature } from '../lib/features'
 import { ctxFor, startOf } from '../lib/liveWorkout'
-import { afterWorkout, allSessions, findSession, fmtDay, focusLabel, isOpen, isoDay } from '../lib/plan'
+import { addDays, afterWorkout, allSessions, findSession, fmtDay, focusLabel, isOpen, isoDay } from '../lib/plan'
 import { hasWatchLink, readWatch, useWatchIdle, WATCH_FEATURE, watchFollows, watchPlan } from '../lib/watchLink'
 import { weightStep } from '../lib/weights'
 import type { ExerciseHowTo, Plan } from '../types'
@@ -45,7 +45,7 @@ export function LiveHost() {
     onClose={() => setLive(watchFollows() && savedWorkout(session.id) ? { session, shown: false } : null)} />
 }
 
-/** How many coming workouts a watch holds. */
+/** How many workouts a watch holds: the ones missed this past week and the coming ones. */
 const COMING = 7
 
 /** The coming workouts, ready for a watch (only for someone who uses one). */
@@ -53,7 +53,7 @@ function useComing(plan: Plan | null, idle: boolean) {
   const asks = useAsks()
   const [known, setKnown] = useState(readWatch)
   const on = idle && (known || readWatch()) && hasWatchLink()
-  const sessions = useMemo(() => on && plan ? allSessions(plan).filter((s) => isOpen(s) && s.date >= isoDay()).slice(0, COMING) : [], [on, plan])
+  const sessions = useMemo(() => on && plan ? allSessions(plan).filter((s) => isOpen(s) && s.date > addDays(isoDay(), -7)).slice(0, COMING) : [], [on, plan])
   const [figures, setFigures] = useState<Record<string, Movement> | null>(null)
   const [tips, setTips] = useState<Record<string, ExerciseHowTo | null>>({})
   const wanted = [...new Set(sessions.flatMap((s) => [...(s.warm_up?.steps ?? []), ...s.prescriptions].map((x) => x.exercise_id)))].filter((ex) => !(ex in tips)).join()

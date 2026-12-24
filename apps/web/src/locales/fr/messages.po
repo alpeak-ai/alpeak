@@ -5464,7 +5464,7 @@ msgstr "Défini d’après ce que tu as dit au coach."
 
 #: src/components/Routine.tsx
 msgid "Set it up"
-msgstr "Commencer"
+msgstr "Créer ma routine"
 
 #: src/components/KnownWeights.tsx
 msgid "Set my starting weights"

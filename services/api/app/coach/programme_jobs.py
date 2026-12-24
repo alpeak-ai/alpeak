@@ -18,12 +18,13 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, timedelta
 
 from app import clock, i18n
 from app.coach import (
     change_log,
+    first_week,
     forecast,
     output_guard,
     pending_proposal,
@@ -39,7 +40,7 @@ from app.coach.schemas import AdaptPreviewOut
 from app.data.repository import PlanNotFoundError, PlanVersionConflict
 from app.llm.gateway import LLMNotConfiguredError, LLMUnusableError
 from app.models import CheckIn, DiffOp, DiffOpType, Plan, SessionStatus, UserModel
-from app.models.plan import SetupQuestion
+from app.models.plan import SetupQuestion, ShownWorkout
 
 logger = logging.getLogger("alpeak.programme_jobs")
 
@@ -65,15 +66,18 @@ class Job:
     from_day: date | None = None
     #: Ask what would make it fit better once it is written.
     ask: bool = False
+    #: The first week they saw before signing in: kept (app/coach/first_week.py).
+    shown: list[ShownWorkout] = field(default_factory=list)
 
 
 def available(container) -> bool:
     return not container.settings.llm_offline
 
 
-def first(container, plan: Plan, *, from_day: date | None = None, ask: bool = False) -> None:
-    """Write the programme just built around the person."""
-    _start(container, plan, _write_first, from_day=from_day, ask=ask)
+def first(container, plan: Plan, *, from_day: date | None = None, ask: bool = False,
+          shown: list[ShownWorkout] | None = None) -> None:
+    """Write the programme just built around the person, and around the first week they saw."""
+    _start(container, plan, _write_first, from_day=from_day, ask=ask, shown=shown or [])
 
 
 def ahead(container, plan: Plan) -> None:
@@ -139,7 +143,9 @@ def first_version(c, job: Job, plan: Plan, user: UserModel) -> programme_writer.
             day := programme_writer.big_day(c.gateway, words, clock.today())):
         draft = plan_service.draft_plan(c.repo, c.catalog, user, from_day=job.from_day,
                                         ahead=(day,), instead_of=plan)
-    return _written(c, user, draft)
+        if job.shown:
+            draft = first_week.kept(c.catalog, user, draft, job.shown, inputs=_inputs(c, user))
+    return _written(c, user, draft, shown=job.shown)
 
 
 def _written(c, user: UserModel, draft: Plan, **kw) -> programme_writer.Written:
@@ -178,9 +184,21 @@ def _attempt(c, job: Job, version: Callable[..., programme_writer.Written | None
     return None
 
 
-def _save(c, user: UserModel, before: Plan, plan: Plan) -> Plan:
+def with_shown(c, user: UserModel, draft: Plan, shown: list[ShownWorkout]) -> Plan:
+    """The programme just drafted, not saved yet, with the first week they saw."""
+    plan = first_week.kept(c.catalog, user, draft, shown, inputs=_inputs(c, user))
+    _follow(c, user, draft, plan)
+    return plan
+
+
+def _follow(c, user: UserModel, before: Plan, plan: Plan) -> None:
+    """What is worked out from the workouts: the forecast and the walks between them."""
     forecast.attach(plan, c.repo, c.catalog, user=user, inputs=_inputs(c, user))
     walks.follow(before, plan, clock.today())
+
+
+def _save(c, user: UserModel, before: Plan, plan: Plan) -> Plan:
+    _follow(c, user, before, plan)
     plan.id, plan.version = before.id, before.version + 1
     plan.created_at, plan.updated_at = before.created_at, clock.now()
     c.repo.save_plan_versioned(before.id, before.version, plan)

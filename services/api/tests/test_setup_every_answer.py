@@ -30,7 +30,7 @@ import pytest
 from app.coach import onboarding
 from app.models import UserModel
 from app.models.profile import PlanningInputs
-from app.routers.setup import PreviewIn, first_week, setup_preview
+from app.routers.setup import PreviewIn, _drafted, _first_days, setup_preview
 from app.routers.setup import _preview as preview_with_store
 
 Answers = dict[str, list[str]]
@@ -193,7 +193,7 @@ PLAN_GOALS = [g for g in C["goal"] if g != "other"]
 
 @pytest.mark.parametrize("goal,age", list(itertools.product(PLAN_GOALS, C["age"])))
 def test_every_combination_builds_its_first_week(goal: str, age: str):
-    """The plan screen's week is the real programme build (first_week, as after sign-in).
+    """The plan screen's week is the real programme build (as after sign-in).
     From 60, 4 or 5 days a week failed it: the balance finisher on every workout counted as
     calves on days in a row, the build refused its own programme and setup showed a server
     error (2026-12-10). Goal x age x experience x days x split, every one built; length,
@@ -217,7 +217,7 @@ def test_every_combination_builds_its_first_week(goal: str, age: str):
                 a["split"] = [split]
             out, repo, user = preview_with_store(PreviewIn(answers=a, dumbbell_max_kg=kg))
             assert out.recap is not None, (a, out.missing)
-            assert first_week(repo, user), a
+            assert _first_days(_drafted(repo, user)), a
             count += 1
     assert count == len(C["experience"]) * sum(
         len(C["split"]) if int(d) >= 4 else 1 for d in C["days_per_week"])

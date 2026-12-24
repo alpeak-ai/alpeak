@@ -5,7 +5,8 @@ Three layers, each tested here on the real app:
 - the API refuses every signed-in route except signing in, the consent itself and the
   person's own data until they agree (app.auth), so the coach is never reached;
 - the routes open to anyone (no account) are a fixed, reviewed list, and none of them
-  calls a model, even with a key configured;
+  calls a model, even with a key configured, but the first week of setup, which refuses
+  without their agreement to the current notice;
 - the gateway itself refuses a call made for someone who hasn't agreed
   (LLMGateway._refuse_without_consent), whatever code path got there: the scheduler,
   a background job, a route added later.
@@ -44,6 +45,9 @@ PUBLIC_ROUTES = {
     ("GET", "/healthz"),
     ("GET", "/setup/questions"),
     ("POST", "/setup/preview"),
+    # The one that calls a model, once they agree (test_the_first_week_waits_for_their_ok).
+    ("POST", "/setup/first-week"),
+    ("GET", "/setup/exercises/{exercise_id}"),
     ("POST", "/waitlist"),
     # Give Alpeak: prices, and starting a gift's checkout (stores nothing; no model).
     ("GET", "/gifts/config"),
@@ -114,6 +118,20 @@ def test_the_open_routes_never_call_a_model(client, caplog):
     assert client.get("/auth/config").status_code == 200
     assert client.get("/healthz").status_code == 200
     assert _model_calls(caplog) == []
+
+
+def test_the_first_week_waits_for_their_ok(client, monkeypatch):
+    from app.coach import consent, first_week
+
+    calls = []
+    monkeypatch.setattr(first_week, "pick", lambda *a, **kw: calls.append(kw["words"]))
+    body = {"answers": ANSWERS, "dumbbell_max_kg": 3, "note": "My knee hurts"}
+    assert client.post("/setup/first-week", json=body).status_code == 422
+    r = client.post("/setup/first-week", json=body | {"agreed": "2020-01-01.1"})
+    assert r.status_code == 403 and r.json()["detail"]["reason"] == "consent_required"
+    assert calls == []
+    r = client.post("/setup/first-week", json=body | {"agreed": consent.CURRENT_VERSION})
+    assert r.status_code == 200 and calls == ["My knee hurts"]
 
 
 def test_signed_in_without_agreeing_the_coach_is_never_reached(client, issuer, caplog):

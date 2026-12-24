@@ -1,16 +1,18 @@
-import { useEffect, useMemo, useState } from 'react'
-import { plural, t } from '@lingui/core/macro'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { t } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
 import { Trans } from '@lingui/react/macro'
-import { getSetupQuestions, previewSetup } from '../api'
+import { firstWeek, getSetupQuestions, previewSetup } from '../api'
 import { readPendingAgreement, readPendingSetup, savePendingAgreement, savePendingSetup, clearPendingAgreement } from '../pendingSetup'
 import { newLookForAll } from '../auth'
 import { PRIVACY, PrivacyNotice } from './Consent'
-import type { OnboardingQuestion, OnboardingRecap, Session } from '../types'
+import type { OnboardingQuestion, Session, SetupPreview } from '../types'
 import type { Movement } from '../figure/skeleton'
 import { FigureThumb } from '../figure/Figure'
-import { fmtDay, focusLabel } from '../lib/plan'
+import { fmtDay, focusLabel, isoDay, relDay } from '../lib/plan'
+import { Building, useCoachStatus } from './Coach'
 import { FirstScreen } from './FirstScreen'
+import { HowToSheet } from './HowToSheet'
 import { SCREENS, screenOf, SetupFlow, type SetupAnswers } from './SetupFlow'
 import { SignInButtons } from './SignIn'
 import { useBack } from '../lib/back'
@@ -22,10 +24,12 @@ export { LanguageSwitch }
 
 type Stage = 'intro' | 'flow' | 'reveal'
 
-/** Setup before signing in: the welcome, the setup questions and the programme they'd
- *  get, with no account yet. Signing in is the last step, from the programme screen, to
- *  save it. Nothing here calls the coach or stores anything on the server: the answers
- *  stay on this device (pendingSetup.ts) and are sent once the account exists (Coach.tsx).
+/** Setup before signing in: the welcome, the setup questions, the privacy agreement and
+ *  their first week, with no account yet. Signing in is the last step, from the first
+ *  week's screen, to save it. The coach picks that week once they've agreed, and the
+ *  programme built after signing in starts with it. Nothing is stored on the server: the
+ *  answers and the week stay on this device (pendingSetup.ts) and are sent once the
+ *  account exists (Coach.tsx).
  *  `onSignIn`: "I already have an account". */
 export function GuestSetup({ onSignIn }: { onSignIn: () => void }) {
   const [pending] = useState(() => readPendingSetup())
@@ -33,8 +37,9 @@ export function GuestSetup({ onSignIn }: { onSignIn: () => void }) {
   const [stage, setStage] = useState<Stage>(pending ? 'reveal' : 'intro')
   const [answers, setAnswers] = useState<SetupAnswers | null>(
     pending ? { answers: pending.answers, dumbbell_max_kg: pending.dumbbell_max_kg, note: pending.note, words: pending.words } : null)
-  const [recap, setRecap] = useState<OnboardingRecap | null>(null)
-  const [week, setWeek] = useState<Session[]>([])
+  const [agreed, setAgreed] = useState(() => readPendingAgreement() === PRIVACY.version)
+  // What they were shown, for these answers and this language.
+  const [shown, setShown] = useState(pending?.shown ?? null)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [start, setStart] = useState(0)
@@ -48,19 +53,26 @@ export function GuestSetup({ onSignIn }: { onSignIn: () => void }) {
     setFailed(false)
     getSetupQuestions().then(setQuestions).catch(() => setFailed(true))
   }, [attempt, locale])
-  useEffect(() => { setRecap(null) }, [locale])
 
+  const preview = shown?.locale === locale ? shown.preview : null
   useEffect(() => {
-    if (stage !== 'reveal' || !answers || recap) return
+    if (stage !== 'reveal' || !answers || !agreed || preview) return
+    let live = true
     setFailed(false)
-    previewSetup(answers.answers, answers.dumbbell_max_kg)
+    firstWeek(answers, PRIVACY.version)
+      // The coach couldn't in time: which days they'd train, at least.
+      .catch(() => previewSetup(answers.answers, answers.dumbbell_max_kg))
       .then((r) => {
-        if (r.recap) { setRecap(r.recap); setWeek(r.week ?? []) }
+        if (!live) return
         // Something still to answer: its screen opens (never the first screen again).
-        else { setStart(screenOf(r.missing ?? 'goal')); setReopen((n) => n + 1); setStage('flow') }
+        if (!r.recap) { setStart(screenOf(r.missing ?? 'goal')); setReopen((n) => n + 1); setStage('flow'); return }
+        const now = { locale, preview: r }
+        setShown(now)
+        savePendingSetup({ ...answers, shown: now })
       })
-      .catch(() => setFailed(true))
-  }, [stage, answers, recap, attempt])
+      .catch(() => { if (live) setFailed(true) })
+    return () => { live = false }
+  }, [stage, answers, agreed, preview, locale, attempt])
 
   // Opened again after a reload: the flow starts from what was answered.
   const flowQuestions = useMemo(() => (questions ?? []).map((q) => {
@@ -69,9 +81,12 @@ export function GuestSetup({ onSignIn }: { onSignIn: () => void }) {
   }), [questions, pending])
 
   const done = (a: SetupAnswers) => {
-    setAnswers(a)
-    setRecap(null)
-    savePendingSetup(a)
+    // The same answers keep the week they already saw.
+    if (!answers || JSON.stringify(a) !== JSON.stringify(answers)) {
+      setAnswers(a)
+      setShown(null)
+      savePendingSetup(a)
+    }
     setStage('reveal')
   }
   const edit = (screen: number) => { setStart(screen); setReopen((n) => n + 1); setStage('flow') }
@@ -120,11 +135,11 @@ export function GuestSetup({ onSignIn }: { onSignIn: () => void }) {
         </div>
         {stage === 'reveal' && (
           <div className="coach setup-mode">
-            {recap ? (
-              <GuestPlan recap={recap} week={week} told={!!answers?.note} onBack={() => edit(screenOf('injuries'))} onEdit={() => edit(0)}
-                onExit={() => setStage('intro')}
-                onSave={() => setSaving(true)} />
-            ) : <div className="signin-screen" aria-busy="true" aria-label={t`Loading`} />}
+            <Reveal onBack={() => edit(screenOf('injuries'))} onExit={() => setStage('intro')}>
+              {preview ? <GuestPlan preview={preview} onEdit={() => edit(0)} onSave={() => setSaving(true)} />
+                : agreed ? <Writing />
+                  : <Agree onAgreed={() => { savePendingAgreement(PRIVACY.version); setAgreed(true) }} />}
+            </Reveal>
           </div>
         )}
       </main>
@@ -146,13 +161,52 @@ function GuestCorner({ onExit }: { onExit: () => void }) {
 }
 
 
-/** Signing in to save the programme, with the privacy agreement on the same sheet: one
- *  tick (18+ and AI may use their training and health data) unlocks the sign-in buttons.
- *  Nothing personal has reached the server yet (the preview is anonymous and stores
- *  nothing), and the tick is recorded on the account right after sign-in (Consent.tsx),
- *  before any answer is saved or the coach sees anything. */
+/** One tick: 18+, and AI may use their training and health data. */
+function AgreeTick({ agreed, onChange, onNotice }: { agreed: boolean; onChange: (on: boolean) => void; onNotice: () => void }) {
+  return (
+    <>
+      <label className="consent-check">
+        <input type="checkbox" checked={agreed} onChange={(e) => onChange(e.target.checked)} />
+        <span>{t`I'm 18 or older, and I agree that AI uses my training and health data to coach me.`}</span>
+      </label>
+      <p className="muted fine">
+        {t`Your data is never sold and never trains AI.`}{' '}
+        <button className="link-btn" onClick={onNotice}>{t`Privacy notice`}</button>
+      </p>
+    </>
+  )
+}
+
+/** The privacy agreement, before the coach reads their answers to pick their first week.
+ *  It's recorded on the account right after sign-in (Consent.tsx). */
+function Agree({ onAgreed }: { onAgreed: () => void }) {
+  const [ticked, setTicked] = useState(false)
+  const [notice, setNotice] = useState(false)
+  return (
+    <>
+      <div className="flow-body" data-testid="guest-agree">
+        <h1 className="flow-title">{t`Your first week is next`}</h1>
+        <p className="flow-sub">{t`Your coach is an AI. It picks your workouts from the answers you just gave.`}</p>
+        <div className="guest-save"><AgreeTick agreed={ticked} onChange={setTicked} onNotice={() => setNotice(true)} /></div>
+      </div>
+      <div className="flow-foot">
+        <button className="btn primary block flow-next" disabled={!ticked} onClick={onAgreed}>{t`Show my first week`}</button>
+      </div>
+      {notice && <PrivacyNotice onClose={() => setNotice(false)} />}
+    </>
+  )
+}
+
+function Writing() {
+  const { line } = useCoachStatus('build')
+  return <Building status={line} />
+}
+
+/** Signing in to save the programme. The agreement is asked again here when it isn't on
+ *  this device any more, or the notice changed since. */
 function SaveSheet({ onClose }: { onClose: () => void }) {
   const [agreed, setAgreed] = useState(() => readPendingAgreement() === PRIVACY.version)
+  const [ask] = useState(!agreed)
   const [notice, setNotice] = useState(false)
   const tick = (on: boolean) => {
     setAgreed(on)
@@ -161,38 +215,24 @@ function SaveSheet({ onClose }: { onClose: () => void }) {
   }
   if (notice) return <PrivacyNotice onClose={() => setNotice(false)} />
   return (
-    <Sheet title={t`Save your plan`} onClose={onClose}>
+    <Sheet title={t`Create an account to keep your week`} onClose={onClose}>
       <div className="guest-save" data-testid="guest-save">
-        <p className="muted">{t`Sign in and your coach builds it right away, ready on any device. No credit card needed.`}</p>
-        <label className="consent-check">
-          <input type="checkbox" checked={agreed} onChange={(e) => tick(e.target.checked)} />
-          <span>{t`I'm 18 or older, and I agree that AI uses my training and health data to coach me.`}</span>
-        </label>
-        <p className="muted fine">
-          {t`Never sold, never used to train AI.`}{' '}
-          <button className="link-btn" onClick={() => setNotice(true)}>{t`Privacy notice`}</button>
-        </p>
-        <SignInButtons locked={!agreed} />
+        <p className="muted">{t`Start training right away, and your coach plans the weeks that follow. No credit card needed.`}</p>
+        {ask && <AgreeTick agreed={agreed} onChange={tick} onNotice={() => setNotice(true)} />}
+        <SignInButtons locked={!agreed} joining />
       </div>
     </Sheet>
   )
 }
 
-/** The plan they'd get, before signing in: what it is and why, and one button, to save it
- *  (signing in). Nothing is built until then. */
-function GuestPlan({ recap, week, told, onBack, onEdit, onSave, onExit }: {
-  recap: OnboardingRecap
-  /** The first week's workouts, as the build will plan them (empty if the server didn't send them). */
-  week: Session[]
-  /** They wrote something of their own (a goal, what to work around): the coach reads it
-   *  once they've signed in, and the programme follows it. */
-  told: boolean
-  onBack: () => void; onEdit: () => void; onSave: () => void
+/** The screen after the questions: the agreement, the wait, then their first week. */
+function Reveal({ onBack, onExit, children }: {
+  onBack: () => void
   /** Back to the first screen (signing in with an account they already have is there). */
   onExit: () => void
+  children: ReactNode
 }) {
   useBack({ back: onBack })
-  const plan = recap.plan.replace(/^\w/, (x) => x.toUpperCase())
   return (
     <div className="flow reveal" data-testid="setup-reveal">
       <div className="flow-top">
@@ -200,30 +240,50 @@ function GuestPlan({ recap, week, told, onBack, onEdit, onSave, onExit }: {
         <div className="flow-progress" aria-hidden="true">{SCREENS.map((s) => <i key={s.id} className="on" />)}</div>
         <GuestCorner onExit={onExit} />
       </div>
-      <div className="flow-body">
-        <p className="flow-coach">
-          <span className="flow-coach-ic" aria-hidden="true"><Icon name="coach" size={15} /></span>
-          <span>{told
-            ? t`Here's where I'd start. As soon as you sign in, I'll shape it around what you told me.`
-            : t`Here's what I'd build for you.`}</span>
-        </p>
-        <p className="flow-eyebrow">{recap.title}</p>
-        <h1 className="flow-title">{plan}</h1>
-        {week.length > 0 && <FirstWeek week={week} />}
-        <p className={week.length ? 'flow-sub reveal-why' : 'flow-sub'}>{recap.why}</p>
-      </div>
-      <div className="flow-foot">
-        <button className="btn primary block flow-next" onClick={onSave}>{t`Save my plan`}</button>
-        <button className="flow-link small center" onClick={onEdit}>{t`Change answers`}</button>
-      </div>
+      {children}
     </div>
   )
 }
 
-/** The first week on the plan screen: each workout's day, name and length, and a still of
- *  each exercise, so what they'd do is seen at a glance (the sentence alone said little). */
-function FirstWeek({ week }: { week: Session[] }) {
+/** Their first week, before signing in, and one button to save it (signing in). Without a
+ *  week from the coach: the days, and what the exercises wait for. */
+function GuestPlan({ preview, onEdit, onSave }: {
+  preview: SetupPreview; onEdit: () => void; onSave: () => void
+}) {
+  const { recap, week = [], first_week: picked } = preview
+  return (
+    <>
+      <div className="flow-body" data-testid="guest-plan">
+        <p className="flow-coach">
+          <span className="flow-coach-ic" aria-hidden="true"><Icon name="coach" size={15} /></span>
+          <span>{picked ? picked.idea : t`Here are your days. I'll pick the exercises as soon as you sign in.`}</span>
+        </p>
+        <h1 className="flow-title">{picked ? t`Your first week` : recap?.plan.replace(/^\w/, (x) => x.toUpperCase())}</h1>
+        {week.length > 0 && <FirstWeek week={week} builds={picked?.builds} />}
+        {!picked && <p className={week.length ? 'flow-sub reveal-why' : 'flow-sub'}>{recap?.why}</p>}
+      </div>
+      <div className="flow-foot">
+        <button className="btn primary block flow-next" onClick={onSave}>{t`Save my week`}</button>
+        <button className="flow-link small center" onClick={onEdit}>{t`Change answers`}</button>
+      </div>
+    </>
+  )
+}
+
+/** "Today", or the day with its date: a week started midweek runs into the next one. Seen
+ *  again after a few days, only the weekday (the programme starts when they sign in). */
+function firstDay(date: string): string {
+  return date < isoDay() ? fmtDay(date, { weekday: 'long' }) : date === isoDay() ? relDay(date) : fmtDay(date, { weekday: 'long', day: 'numeric', month: 'long' })
+}
+
+const aboutMinutes = (minutes: number | null | undefined) => (minutes ? ` · ${t`~${minutes} min`}` : '')
+
+/** Their first week at a high level: each workout's day, what it builds, and its exercises
+ *  with a still of each. `builds` (by workout id) comes with the coach's week;
+ *  without it, only the days and what they train. */
+function FirstWeek({ week, builds }: { week: Session[]; builds?: Record<string, string> }) {
   const [figures, setFigures] = useState<Record<string, Movement> | null>(null)
+  const [open, setOpen] = useState<{ id: string; name: string } | null>(null)
   useEffect(() => {
     let live = true
     // Loaded on demand, like the workout details, so the first screens stay light.
@@ -232,33 +292,33 @@ function FirstWeek({ week }: { week: Session[] }) {
   }, [])
   return (
     <section className="reveal-week" aria-label={t`Your first week`}>
-      <h2 className="reveal-week-title">{t`Your first week`}</h2>
       <ul>
-        {week.map((s) => {
-          const n = s.prescriptions.length
-          const minutes = s.estimated_minutes
-          return (
-            <li key={s.id} className="reveal-day">
-              <span className="srow-date">
-                <span className="dow">{fmtDay(s.date, { weekday: 'short' })}</span>
-                <span className="dnum num">{fmtDay(s.date, { day: 'numeric' })}</span>
-              </span>
-              <span className="reveal-day-body">
-                <span className="srow-title">{focusLabel(s.focus)}</span>
-                <span className="srow-sub">
-                  {plural(n, { one: '# exercise', other: '# exercises' })}{minutes ? ` · ${t`~${minutes} min`}` : ''}
-                </span>
-                <span className="reveal-thumbs" aria-label={s.prescriptions.map((p) => p.display_name).join(', ')} role="img">
+        {week.map((s) => (
+          <li key={s.id} className="reveal-day">
+            <span className="reveal-day-body">
+              <span className="reveal-week-title">{firstDay(s.date)}{builds ? aboutMinutes(s.estimated_minutes) : ''}</span>
+              <span className="srow-title">{builds?.[s.id] ?? focusLabel(s.focus)}</span>
+              {builds && (
+                <ul className="reveal-exercises">
                   {s.prescriptions.map((p) => {
                     const fig = figures?.[p.exercise_id]
-                    return <span key={p.id} className="wo-thumb" title={p.display_name}>{fig ? <FigureThumb movement={fig} /> : <Icon name="dumbbell" size={18} />}</span>
+                    return (
+                      <li key={p.id}>
+                        <button onClick={() => setOpen({ id: p.exercise_id, name: p.display_name })}>
+                          <span className="wo-thumb" aria-hidden="true">{fig ? <FigureThumb movement={fig} /> : <Icon name="dumbbell" size={18} />}</span>
+                          <span>{p.display_name}</span>
+                          <Icon name="chevron" size={14} />
+                        </button>
+                      </li>
+                    )
                   })}
-                </span>
-              </span>
-            </li>
-          )
-        })}
+                </ul>
+              )}
+            </span>
+          </li>
+        ))}
       </ul>
+      {open && <HowToSheet exerciseId={open.id} name={open.name} guest onClose={() => setOpen(null)} />}
     </section>
   )
 }

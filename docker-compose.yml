@@ -186,6 +186,7 @@ services:
       UPLOAD_ROWS_PER_DAY: ${UPLOAD_ROWS_PER_DAY:-6000}
       GYM_SEARCHES_PER_DAY: ${GYM_SEARCHES_PER_DAY:-20}
       PLACE_SUGGESTIONS_PER_DAY: ${PLACE_SUGGESTIONS_PER_DAY:-300}
+      GUEST_WEEKS_PER_DAY: ${GUEST_WEEKS_PER_DAY:-300}
       KNOWLEDGE_STATE_PATH: /data/knowledge/curation.json
     volumes:
       - apidata:/data

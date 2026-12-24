@@ -6,11 +6,16 @@ device until then and sends them as a normal `form` tap afterwards).
 
 * GET /setup/questions — public: the setup questions, as a new account gets them.
 * POST /setup/preview — public: what those answers would build (the recap card's
-  programme line and why, and the first week's workouts), worked out in memory.
+  programme line and why, and the days of the first week), worked out in memory.
+* POST /setup/first-week — public, once they agree that AI reads their answers: the same,
+  with the first week the model picks (app/coach/first_week.py). The app keeps it on the
+  device and sends it with the answers after sign-in, so it is the week they get.
+* GET /setup/exercises/{id} — public: how to do one of its exercises.
 
-Neither stores anything, calls a model or reads any account: the answers are applied to
-a throwaway user in a throwaway in-memory store, the same code the signed-in `form` tap
-runs (app/coach/onboarding.py), so the preview says what the real build will.
+None stores anything or reads any account: the answers are applied to a throwaway user in
+a throwaway in-memory store, the same code the signed-in `form` tap runs
+(app/coach/onboarding.py), so the preview says what the real build will. Only
+/setup/first-week calls a model.
 """
 
 from __future__ import annotations
@@ -21,27 +26,32 @@ import time
 from collections import deque
 from datetime import timedelta
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field, field_validator
 
 from app import clock
-from app.coach import onboarding, plan_service
+from app.coach import first_week, onboarding, plan_service
+from app.coach.consent import CURRENT_VERSION, GUEST
+from app.coach.first_week import FirstWeek
 from app.coach.onboarding import Question, Recap
+from app.coach.schemas import ExerciseHowTo
+from app.coach.turn_limits import TurnRefusedError
 from app.data.exercise_db import get_catalog
 from app.data.repository import InMemoryRepository
 from app.entitlements import Entitlement as E
 from app.entitlements import free
 from app.models import UserModel
-from app.models.plan import Session
+from app.models.plan import Plan, Session
 from app.models.profile import PlanningInputs
+from app.routers.profile import how_to
 from app.routers.waitlist import client_address
+from app.tenancy import acting_as
 
 logger = logging.getLogger(__name__)
 
 # Free unless a route says otherwise (app.entitlements).
 router = APIRouter(dependencies=[free(E.account)])
 
-_GUEST = "setup-preview"
 # Far above the real form (12 questions, a few picks each): a bigger body is refused.
 MAX_STEPS = 20
 MAX_VALUES = 12  # every body area can be tapped (9)
@@ -66,34 +76,45 @@ class PreviewIn(BaseModel):
         return v
 
 
+class FirstWeekIn(PreviewIn):
+    # Their own words (a goal, what to work around), as the coach gets them after sign-in.
+    note: str = Field(default="", max_length=2000)
+    # The privacy notice they agreed to.
+    agreed: str
+
+
 class PreviewOut(BaseModel):
     # None until every question the programme needs is answered.
     recap: Recap | None = None
     # With the recap: the first week's workouts, as the build after sign-in plans them
     # (the plan screen shows the days and exercises, not only a sentence).
     week: list[Session] = Field(default_factory=list)
+    # The week the model picked, which they keep: None when `week` is only the planner's.
+    first_week: FirstWeek | None = None
     # Then: the first question still to answer (the setup flow reopens its screen).
     missing: str | None = None
 
 
 def _guest() -> UserModel:
-    return UserModel(user_id=_GUEST)
+    return UserModel(user_id=GUEST)
 
 
 # Building the week takes a moment of CPU on a route anyone can call: a generous cap per
 # client address; past it the recap still comes back, without the week.
 WEEKS_PER_CLIENT = 60
 WEEKS_WINDOW_S = 3600.0
+# Weeks the model picks cost money: the answers changed a few times, no more.
+PICKED_PER_CLIENT = 6
 _weeks_lock = threading.Lock()
 _weeks: dict[str, deque[float]] = {}
 
 
-def _may_build(client: str, now: float) -> bool:
+def _may_build(client: str, now: float, limit: int = WEEKS_PER_CLIENT) -> bool:
     with _weeks_lock:
         hits = _weeks.setdefault(client, deque())
         while hits and now - hits[0] > WEEKS_WINDOW_S:
             hits.popleft()
-        if len(hits) >= WEEKS_PER_CLIENT:
+        if len(hits) >= limit:
             return False
         hits.append(now)
         if len(_weeks) > 10_000:
@@ -108,10 +129,13 @@ def reset_week_limit() -> None:
         _weeks.clear()
 
 
-def first_week(repo: InMemoryRepository, user: UserModel) -> list[Session]:
-    """The workouts of the programme's first seven days, built the way the signed-in
-    build does it (from today: plan_service.create_plan), in the throwaway store."""
-    plan = plan_service.create_plan(repo, get_catalog(), user, from_day=clock.today())
+def _drafted(repo: InMemoryRepository, user: UserModel) -> Plan:
+    """The programme, built the way the signed-in build does it, in the throwaway store."""
+    return plan_service.create_plan(repo, get_catalog(), user, from_day=clock.today())
+
+
+def _first_days(plan: Plan) -> list[Session]:
+    """The workouts of its first seven days."""
     sessions = sorted((s for b in plan.blocks for w in b.weeks for s in w.sessions),
                       key=lambda s: s.date)
     if not sessions:
@@ -123,6 +147,11 @@ def first_week(repo: InMemoryRepository, user: UserModel) -> list[Session]:
 @router.get("/setup/questions", response_model=QuestionsOut)
 def setup_questions() -> QuestionsOut:
     return QuestionsOut(form=onboarding.form(_guest(), PlanningInputs()))
+
+
+@router.get("/setup/exercises/{exercise_id}", response_model=ExerciseHowTo)
+def setup_how_to(exercise_id: str) -> ExerciseHowTo:
+    return how_to(exercise_id)
 
 
 def _preview(req: PreviewIn) -> tuple[PreviewOut, InMemoryRepository, UserModel]:
@@ -150,9 +179,45 @@ def setup_preview_route(req: PreviewIn, request: Request) -> PreviewOut:
     out, repo, user = _preview(req)
     if out.recap is not None and _may_build(client_address(request), time.monotonic()):
         try:
-            out.week = first_week(repo, user)
+            out.week = _first_days(_drafted(repo, user))
         except Exception:
             # Never an error screen in setup: the recap still comes back and the plan
             # screen shows it without the days (as when the week limit is reached).
             logger.exception("Setup preview: the first week failed to build")
     return out
+
+
+@router.post("/setup/first-week", response_model=PreviewOut)
+def setup_first_week_route(req: FirstWeekIn, request: Request) -> PreviewOut:
+    """The preview with the week the model picks; without its exercises when it can't."""
+    if req.agreed != CURRENT_VERSION:
+        raise HTTPException(403, detail={"reason": "consent_required"})
+    out, repo, user = _preview(req)
+    if out.recap is None or not _may_build(client_address(request), time.monotonic()):
+        return out
+    try:
+        draft = _drafted(repo, user)
+        out.week = _first_days(draft)
+        if picked := _picked(f"ai {client_address(request)}", repo, user, draft, req.note):
+            out.first_week, plan = picked
+            out.week = _first_days(plan)
+    except Exception:
+        logger.exception("Setup preview: the first week failed to build")
+    return out
+
+
+def _picked(client: str, repo: InMemoryRepository, user: UserModel, draft: Plan, note: str
+            ) -> tuple[FirstWeek, Plan] | None:
+    from app.container import get_container
+
+    c = get_container()
+    if c.settings.llm_offline or not _may_build(client, time.monotonic(), PICKED_PER_CLIENT):
+        return None
+    try:
+        c.guest_weeks.spend(GUEST, 1, clock.today().isoformat())
+    except TurnRefusedError:
+        logger.warning("Setup preview: the day's first weeks are used up")
+        return None
+    with acting_as(GUEST):
+        return first_week.pick(c.gateway, c.catalog, user, draft,
+                               inputs=onboarding.known_inputs(repo, user.user_id), words=note)

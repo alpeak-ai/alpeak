@@ -265,6 +265,9 @@ class Settings(BaseSettings):
     gym_searches_per_day: int = 20
     # Address suggestions they may be shown per day while typing (one per few letters).
     place_suggestions_per_day: int = 300
+    # First weeks the model writes per day for people who have no account yet, all together
+    # (app/routers/setup.py); past it they see the days without the exercises. 0 = no cap.
+    guest_weeks_per_day: int = 300
     # One chat turn stops calling the model once it has cost this much (USD).
     chat_turn_max_usd: float = 0.10
 

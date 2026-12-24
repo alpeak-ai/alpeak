@@ -475,7 +475,7 @@ export function Coach({ active = true }: { active?: boolean }) {
     void (async () => {
       setWaiting('build')
       try {
-        const res = await chat('', convo, { kind: 'form', answers: p.answers, dumbbell_max_kg: p.dumbbell_max_kg, hold: !!p.note })
+        const res = await chat('', convo, { kind: 'form', answers: p.answers, dumbbell_max_kg: p.dumbbell_max_kg, hold: !!p.note, first_week: p.shown?.preview.first_week?.workouts })
         clearPendingSetup()
         landed(res)
         // Answers in: the first-open welcome is behind them (the server says so too).
@@ -590,15 +590,7 @@ export function Coach({ active = true }: { active?: boolean }) {
   if (resuming) {
     return (
       <div className="coach setup-mode">
-        <div className="welcome" data-testid="setup-saving" aria-busy="true">
-          <div className="welcome-card">
-            <div className="welcome-figure"><Figure movement={MOVEMENTS.goblet_squat} bare /></div>
-            <p className="welcome-coach">
-              <span className="flow-coach-ic" aria-hidden="true"><Icon name="coach" size={15} /></span>
-              <span>{status ?? t`Building your plan`}…</span>
-            </p>
-          </div>
-        </div>
+        <Building status={status} />
       </div>
     )
   }
@@ -977,6 +969,21 @@ function RecapCard({ recap, busy, onItem, onEdit, onBuild }: {
       <p className="diff-why"><em>{t`Why:`}</em> {recap.why}</p>
       <button className="btn primary block" disabled={busy} onClick={onBuild}>{recap.build_label}</button>
       <button className="btn ghost block recap-edit" disabled={busy} onClick={onEdit}>{t`Change answers`}</button>
+    </div>
+  )
+}
+
+/** The coach building the programme, with nothing else to do meanwhile. */
+export function Building({ status }: { status: string | null }) {
+  return (
+    <div className="welcome" data-testid="setup-saving" aria-busy="true">
+      <div className="welcome-card">
+        <div className="welcome-figure"><Figure movement={MOVEMENTS.goblet_squat} bare /></div>
+        <p className="welcome-coach">
+          <span className="flow-coach-ic" aria-hidden="true"><Icon name="coach" size={15} /></span>
+          <span>{status ?? t`Building your plan`}…</span>
+        </p>
+      </div>
     </div>
   )
 }

@@ -11,6 +11,7 @@ from app.i18n import N_
 from .body import ActivityLevel, LifeStage
 from .common import SINGLE_USER_ID, Base, new_id, utcnow
 from .goal import GOAL_TEXT, GoalKind
+from .plan import ShownWorkout
 
 
 class ExperienceLevel(str, Enum):
@@ -193,6 +194,9 @@ class UserModel(Base):
     # card, which is the current question until it is answered.
     onboarding_answered: list[str] = Field(default_factory=list)
     onboarding_asking: str | None = None
+    # The first week they saw before signing in, until their programme is built from it
+    # (app/coach/first_week.py).
+    first_week: list[ShownWorkout] = Field(default_factory=list)
     # The language they read the app in ("en", "fr"; app.i18n.SUPPORTED). None = not
     # chosen yet: requests then follow the app's Accept-Language, background work English.
     locale: str | None = None

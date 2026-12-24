@@ -1000,6 +1000,7 @@ class Orchestrator:
         elif tap.kind == "form":
             # The setup card: every answer at once, applied like taps (no model).
             applied = onboarding.apply_form(self.repo, user, tap.answers, tap.dumbbell_max_kg)
+            user.first_week = tap.first_week
             done = onboarding.complete(user, onboarding.prepare(self.repo, user))
             # The coach takes over from the setup flow: anything else, or a question,
             # before the plan is built.
@@ -1110,17 +1111,22 @@ class Orchestrator:
 
         first = start_day.first_day(user, clock.today())
         with timing.step("plan"):
-            plan = plan_service.create_plan(
+            container, shown = get_container(), user.first_week
+            plan = plan_service.draft_plan(
                 self.repo, self.catalog, user, from_day=first,
                 asked=self._setup_words(conversation_id, user.user_id) if words else "")
-        container = get_container()
+            if shown:
+                plan = programme_jobs.with_shown(container, user, plan, shown)
+            self.repo.save_plan(plan)
         writing = programme_jobs.available(container)
         if writing:
-            programme_jobs.first(container, plan, from_day=first if words else None, ask=words)
+            programme_jobs.first(container, plan, from_day=first if words else None, ask=words,
+                                 shown=shown)
         # Cleared explicitly: the recap has been consummated, so a later "ok" / edit won't
         # be misread as re-confirming it (the bug that rebuilt the plan).
         user.pending_stage = None
         user.onboarding_asking = None
+        user.first_week = []
         self.repo.save_user_model(user)
         can_sync = self._can_sync(user.user_id)
         prefix = _setup_flag_lines(flags)

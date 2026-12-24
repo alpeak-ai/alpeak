@@ -1,3 +1,5 @@
+import type { SetupPreview } from './types'
+
 /** Setup answered before signing in (GuestSetup.tsx), kept on this device until the new
  *  account can take it: right after sign-in (and the privacy agreement) the app sends it as
  *  the normal setup answers and builds the programme (Coach.tsx). It belongs to no account,
@@ -12,6 +14,9 @@ export interface PendingSetup {
   /** The same words as typed (a goal of their own, what to work around), to show them
    *  again in the questions after a reload. */
   words?: { goal?: string; care?: string }
+  /** The first week the coach picked for these answers, in the language it was written in:
+   *  shown again after a reload, and the programme starts with it. */
+  shown?: { locale: string; preview: SetupPreview }
   at: number
 }
 
@@ -32,7 +37,8 @@ export function readPendingSetup(): PendingSetup | null {
     }
     return {
       answers: p.answers, dumbbell_max_kg: p.dumbbell_max_kg, note: p.note ?? '',
-      words: typeof p.words === 'object' && p.words !== null ? p.words : undefined, at: p.at,
+      words: typeof p.words === 'object' && p.words !== null ? p.words : undefined,
+      shown: p.shown?.preview?.first_week ? p.shown : undefined, at: p.at,
     }
   } catch {
     return null
@@ -49,7 +55,7 @@ export function clearPendingSetup(): void {
   try { localStorage.removeItem(KEY) } catch { /* nothing stored */ }
 }
 
-/** Agreed to the privacy notice before signing in (the "Save your plan" sheet): the
+/** Agreed to the privacy notice before signing in (in setup): the
  *  version they agreed to. Right after sign-in the app records it on the new account
  *  (Consent.tsx), so they aren't asked twice. Same lifetime as the setup answers. */
 const AGREED_KEY = 'coach.pending-agreement'

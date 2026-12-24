@@ -47,7 +47,7 @@ PROTECTIVE_LIMITS = (
     "write_rate_limit_requests", "write_rate_limit_window_seconds",
     "read_rate_limit_requests", "heavy_read_rate_limit_requests",
     "read_rate_limit_window_seconds", "upload_rows_per_day", "gym_searches_per_day",
-    "place_suggestions_per_day", "chat_turn_max_usd",
+    "place_suggestions_per_day", "guest_weeks_per_day", "chat_turn_max_usd",
     "llm_timeout_seconds",
 )
 # Names that public DNS can't hand to a stranger: a machine on the home network or a VPN.

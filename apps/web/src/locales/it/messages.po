@@ -452,7 +452,6 @@ msgstr "{months} mesi · {total}"
 msgid "{more} kg more than last time."
 msgstr "{more} kg in più dell’ultima volta."
 
-#: src/components/GuestSetup.tsx
 #: src/components/Today.tsx
 msgid "{n, plural, one {# exercise} other {# exercises}}"
 msgstr "{n, plural, one {# esercizio} other {# esercizi}}"
@@ -1053,8 +1052,8 @@ msgid "Already know a weight you can manage for a few clean reps? Add it and how
 msgstr "Conosci già un peso con cui fai qualche ripetizione pulita? Aggiungilo, con quante ripetizioni. Salta quello che non sai: si parte con pesi leggeri e i prossimi allenamenti si adattano a come è andata."
 
 #: src/components/Consent.tsx
-msgid "An AI service writes your coach's replies, makes changes to your plan when you ask, and picks out facts you mention in chat, like an injury or a favourite exercise. To do that it reads what it needs for that moment: your goals, your plan, recent workouts, health data like sleep and heart rate, and your chat. Your training plan is built by fixed coaching rules, from your answers and the facts the AI picked out. When your first plan is built, the AI also checks it against what you asked for and may make a few small adjustments. Every change the AI makes, then or later, passes the same safety checks as the rest of the plan, the coach says what it changed, and you can undo it."
-msgstr "Un servizio di AI scrive le risposte del coach, modifica il programma quando glielo chiedi e coglie le informazioni che dai in chat, come un infortunio o un esercizio preferito. Per farlo legge solo quello che serve in quel momento: i tuoi obiettivi, il programma, gli ultimi allenamenti, i dati sulla salute come sonno e battito, e la chat. Il programma di allenamento è costruito da regole di allenamento fisse, a partire dalle tue risposte e dalle informazioni colte dall’AI. Quando il primo programma è pronto, l’AI lo confronta anche con quello che hai chiesto e può fare qualche piccolo ritocco. Ogni modifica dell’AI, allora o dopo, passa gli stessi controlli di sicurezza del resto del programma: il coach ti dice cosa ha cambiato e puoi annullarla."
+msgid "An AI service writes your coach's replies, makes changes to your plan when you ask, and picks out facts you mention in chat, like an injury or a favourite exercise. To do that it reads what it needs for that moment: your goals, your plan, recent workouts, health data like sleep and heart rate, and your chat. Your training plan is written by the AI, from what you told Alpeak and how your training goes. The app then checks it against your equipment, injuries and time, and sets the weights and rests. If you agree during setup, before you have an account, the AI reads your setup answers to pick your first week. We don't store those answers until you create your account. Changes the AI makes later pass the same checks, your coach says what it changed, and you can undo them."
+msgstr "Un servizio di AI scrive le risposte del coach, modifica il programma quando glielo chiedi e coglie le informazioni che dai in chat, come un infortunio o un esercizio preferito. Per farlo legge solo quello che serve in quel momento: i tuoi obiettivi, il programma, gli ultimi allenamenti, i dati sulla salute come sonno e battito, e la chat. Il tuo programma di allenamento è scritto dall’AI, a partire da quello che hai detto ad Alpeak e da come vanno i tuoi allenamenti. L’app controlla poi che sia adatto alla tua attrezzatura, ai tuoi infortuni e al tuo tempo, e imposta pesi e recuperi. Se dai il tuo consenso durante le prime domande, prima di avere un account, l’AI legge le tue risposte per scegliere la tua prima settimana. Salviamo queste risposte solo quando crei il tuo account. Le modifiche che l’AI fa in seguito passano gli stessi controlli, il coach ti dice cosa ha cambiato e puoi annullarle."
 
 #: src/components/SetupFlow.tsx
 msgid "An injury, a sore spot, a health condition."
@@ -1767,6 +1766,10 @@ msgstr "Vai al pagamento"
 msgid "Continue with Apple"
 msgstr "Continua con Apple"
 
+#: src/components/SignIn.tsx
+msgid "Continue with email"
+msgstr "Continua con l’email"
+
 #: src/components/LoginPage.tsx
 #: src/components/SignIn.tsx
 msgid "Continue with Google"
@@ -1872,6 +1875,14 @@ msgstr "Contato come il tuo allenamento {name} previsto {0}."
 #: src/components/Activities.tsx
 msgid "Counted as your {name} workout."
 msgstr "Contato come il tuo allenamento {name}."
+
+#: src/components/SignIn.tsx
+msgid "Create account or sign in"
+msgstr "Crea un account o accedi"
+
+#: src/components/GuestSetup.tsx
+msgid "Create an account to keep your week"
+msgstr "Crea un account per tenere la tua settimana"
 
 #: src/components/ProfileCards.tsx
 msgid "Custom"
@@ -2814,12 +2825,8 @@ msgid "Help"
 msgstr "Aiuto"
 
 #: src/components/GuestSetup.tsx
-msgid "Here's what I'd build for you."
-msgstr "Ecco cosa preparerei per te."
-
-#: src/components/GuestSetup.tsx
-msgid "Here's where I'd start. As soon as you sign in, I'll shape it around what you told me."
-msgstr "Ecco da dove partirei. Appena accedi, lo adatto a quello che mi hai detto."
+msgid "Here are your days. I'll pick the exercises as soon as you sign in."
+msgstr "Ecco i tuoi giorni. Scelgo gli esercizi appena accedi."
 
 #: src/components/WhySheet.tsx
 msgid "Hide evidence"
@@ -3552,7 +3559,6 @@ msgstr ""
 msgid "Live: {0} · {latest} in a few minutes"
 msgstr ""
 
-#: src/components/GuestSetup.tsx
 #: src/components/Membership.tsx
 #: src/components/Welcome.tsx
 msgid "Loading"
@@ -3944,10 +3950,6 @@ msgstr "Mai {0}"
 #: src/components/ProfileCards.tsx
 msgid "Never given, even if you ask. \"Squat\" rules out every squat."
 msgstr "Non viene mai proposto, nemmeno se lo chiedi. “Squat” esclude ogni tipo di squat."
-
-#: src/components/GuestSetup.tsx
-msgid "Never sold, never used to train AI."
-msgstr "Mai venduti, mai usati per addestrare l’AI."
 
 #: src/components/Coach.tsx
 #: src/components/Today.tsx
@@ -5133,8 +5135,8 @@ msgid "Save caps"
 msgstr "Salva i tetti"
 
 #: src/components/GuestSetup.tsx
-msgid "Save my plan"
-msgstr "Salva il mio programma"
+msgid "Save my week"
+msgstr "Salva la mia settimana"
 
 #: src/components/AdminWelcomeNote.tsx
 msgid "Save note"
@@ -5148,10 +5150,6 @@ msgstr "Salva l’allenamento"
 #: src/components/Integrations.tsx
 msgid "Save your Alpeak workouts here"
 msgstr "Salva qui i tuoi allenamenti Alpeak"
-
-#: src/components/GuestSetup.tsx
-msgid "Save your plan"
-msgstr "Salva il tuo programma"
 
 #: src/components/KnownWeights.tsx
 #: src/components/ProfileCards.tsx
@@ -5459,6 +5457,10 @@ msgstr "Mostra tutti i {0}"
 msgid "Show me around"
 msgstr "Fammi fare un giro"
 
+#: src/components/GuestSetup.tsx
+msgid "Show my first week"
+msgstr "Mostra la mia prima settimana"
+
 #: src/components/SignIn.tsx
 msgid "Sign in"
 msgstr "Accedi"
@@ -5467,10 +5469,6 @@ msgstr "Accedi"
 #: src/components/LoginPage.tsx
 msgid "Sign in again"
 msgstr "Accedi di nuovo"
-
-#: src/components/GuestSetup.tsx
-msgid "Sign in and your coach builds it right away, ready on any device. No credit card needed."
-msgstr "Accedi e il coach lo crea subito, pronto su ogni dispositivo. Non serve la carta di credito."
 
 #: src/components/LoginPage.tsx
 msgid "Sign in or create your account"
@@ -5702,6 +5700,10 @@ msgstr "Ricomincia da capo"
 #: src/components/You.tsx
 msgid "Start over?"
 msgstr "Ricominciare da capo?"
+
+#: src/components/GuestSetup.tsx
+msgid "Start training right away, and your coach plans the weeks that follow. No credit card needed."
+msgstr "Inizia subito ad allenarti, il tuo coach prepara le settimane successive. Senza carta di credito."
 
 #: src/components/Today.tsx
 msgid "Start with the coach"
@@ -6079,6 +6081,10 @@ msgstr "Programma completato! Il tuo coach ti prepara il prossimo per domani, pa
 #: src/components/Consent.tsx
 msgid "The AI never gets your name, email or account details. Your data isn't used to train AI, by us or by the AI service, which is run by a European company. It's used only to write for you. The AI service may keep a request for up to 30 days to check for abuse, then deletes it."
 msgstr "L’AI non riceve mai il tuo nome, la tua email o i dati del tuo account. I tuoi dati non vengono usati per addestrare l’AI, né da noi né dal servizio di AI, gestito da un’azienda europea. Servono solo a scrivere per te. Il servizio di AI può conservare una richiesta fino a 30 giorni per controllare eventuali abusi, poi la cancella."
+
+#: src/components/Consent.tsx
+msgid "The AI now writes your training plan itself, from what you told Alpeak and how your training goes. Before, fixed rules built it and the AI only made small adjustments. It's the same AI service as before, and Alpeak still checks that the plan fits your equipment, injuries and time."
+msgstr "Ora l’AI scrive da sola il tuo programma di allenamento, a partire da quello che hai detto ad Alpeak e da come vanno i tuoi allenamenti. Prima lo costruivano regole fisse e l’AI faceva solo piccoli ritocchi. Il servizio di AI è lo stesso di prima, e Alpeak controlla sempre che il programma sia adatto alla tua attrezzatura, ai tuoi infortuni e al tuo tempo."
 
 #: src/components/Membership.tsx
 msgid "the App Store"
@@ -7244,6 +7250,10 @@ msgstr "Le tue scelte"
 msgid "Your coach"
 msgstr "Il tuo coach"
 
+#: src/components/GuestSetup.tsx
+msgid "Your coach is an AI. It picks your workouts from the answers you just gave."
+msgstr "Il tuo coach è un’IA. Sceglie i tuoi allenamenti in base alle tue risposte."
+
 #: src/components/Membership.tsx
 msgid "Your coach is ready for you."
 msgstr "Il tuo coach ti aspetta."
@@ -7264,6 +7274,10 @@ msgstr "Il coach lavora con i tuoi allenamenti, i dati sulla salute come battito
 msgid "Your data"
 msgstr "I tuoi dati"
 
+#: src/components/GuestSetup.tsx
+msgid "Your data is never sold and never trains AI."
+msgstr "I tuoi dati non vengono mai venduti e non addestrano mai un’IA."
+
 #: src/components/ProfileCards.tsx
 msgid "Your estimated bests"
 msgstr "I tuoi massimali stimati"
@@ -7275,6 +7289,10 @@ msgstr "I tuoi esercizi"
 #: src/components/GuestSetup.tsx
 msgid "Your first week"
 msgstr "La tua prima settimana"
+
+#: src/components/GuestSetup.tsx
+msgid "Your first week is next"
+msgstr "Sta arrivando la tua prima settimana"
 
 #: src/components/setupCoach.ts
 msgid "Your first week will be a little gentler."

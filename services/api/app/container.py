@@ -82,6 +82,7 @@ class Container:
         self.reads = ReadLimiter(self.settings, included)
         self.upload_rows = DailyBudget(self.settings.upload_rows_per_day, TOO_MUCH_DATA_MESSAGE, included)
         self.gym_searches = DailyBudget(self.settings.gym_searches_per_day, TOO_MANY_SEARCHES_MESSAGE, included)
+        self.guest_weeks = DailyBudget(self.settings.guest_weeks_per_day, "")
         self.place_suggestions = DailyBudget(
             self.settings.place_suggestions_per_day, TOO_MANY_SEARCHES_MESSAGE, included)
 

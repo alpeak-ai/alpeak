@@ -11,7 +11,7 @@ import { Figure, FigureSpace, GripPicture } from '../figure/Figure'
  *  mistake and where to feel it (first outside tester, 2026-11-29: "I didn't know how to do half of these").
  *  `children`: what this exercise means in today's workout (why it's there, easier and harder
  *  options), kept here so the workout list stays short. */
-export function HowToSheet({ exerciseId, name, onClose, onBack, as, children }: { exerciseId: string; name: string; onClose: () => void; onBack?: () => void; /** Their own version of it (a gentler one goes less far). */ as?: (m: Movement) => Movement; children?: ReactNode }) {
+export function HowToSheet({ exerciseId, name, onClose, onBack, as, guest = false, children }: { exerciseId: string; name: string; onClose: () => void; onBack?: () => void; /** Their own version of it (a gentler one goes less far). */ as?: (m: Movement) => Movement; /** Not signed in yet. */ guest?: boolean; children?: ReactNode }) {
   const [howTo, setHowTo] = useState<ExerciseHowTo | null>(null)
   const [failed, setFailed] = useState(false)
   const [movement, setMovement] = useState<Movement | null | undefined>()
@@ -19,7 +19,7 @@ export function HowToSheet({ exerciseId, name, onClose, onBack, as, children }: 
   const [second, setSecond] = useState<Movement | undefined>()
   useEffect(() => {
     let live = true
-    getHowTo(exerciseId).then((h) => live && setHowTo(h)).catch(() => live && setFailed(true))
+    getHowTo(exerciseId, guest).then((h) => live && setHowTo(h)).catch(() => live && setFailed(true))
     // The figures load on demand, so the main bundle stays small.
     import('../figure/variants').then((m) => {
       if (!live) return
@@ -27,7 +27,7 @@ export function HowToSheet({ exerciseId, name, onClose, onBack, as, children }: 
       setSecond(m.SECOND_ANGLE[exerciseId])
     }).catch(() => live && setMovement(null))
     return () => { live = false }
-  }, [exerciseId])
+  }, [exerciseId, guest])
   const shown = useMemo(() => movement && as ? as(movement) : movement, [movement]) // eslint-disable-line react-hooks/exhaustive-deps
   const figure = shown && <Figure id={exerciseId} movement={shown} second={second} />
   return (

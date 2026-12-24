@@ -118,7 +118,12 @@ def first_membership(repo: Repository, settings: Settings, user_id: str,
 def is_included(repo: Repository, user_id: str, settings: Settings | None = None) -> bool:
     """Is `user_id` on Included (outside the allowance, the ceiling, the away pause and
     the per-person rate limits)? Reads only what is stored: nobody starts a membership
-    here."""
+    here. Neither is a first week written before signing in: those have a daily cap of their
+    own (`guest_weeks_per_day`)."""
+    from app.coach.consent import GUEST
+
+    if user_id == GUEST:
+        return True
     m = repo.get_membership(user_id)
     return m is not None and m.tier in (Tier.included, Tier.owner)
 
@@ -425,6 +430,10 @@ def reserve(repo: Repository, settings: Settings, user_id: str, feature: Feature
     """Hold `cost_usd` (the most the coming call can cost) against `user_id`'s allowance
     and pools, or raise `AllowanceReachedError` when it doesn't fit. Returns the release,
     to call once the call is metered or failed (calling it twice is harmless)."""
+    from app.coach.consent import GUEST
+
+    if user_id == GUEST:
+        return _nothing
     with _GUARD_LOCK:
         st = status(repo, user_id, settings)
         if not st.allows(feature, cost_usd):

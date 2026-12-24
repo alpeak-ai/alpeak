@@ -411,6 +411,25 @@ export interface OnboardingInput {
   dumbbell_max_kg?: number
   /** Their own words follow as a message: don't build yet (that message builds). */
   hold?: boolean
+  /** The first week they saw before signing in: the programme starts with it. */
+  first_week?: ShownWorkout[]
+}
+
+/** A workout of the first week seen before signing in: its day (0 = Monday), its exercises. */
+export interface ShownWorkout {
+  weekday: number
+  exercises: string[]
+}
+
+/** What the answers give before signing in (POST /setup/preview and /setup/first-week). */
+export interface SetupPreview {
+  recap: OnboardingRecap | null
+  /** The first question still to answer (a setup step), when there is no recap. */
+  missing?: string | null
+  week?: Session[]
+  /** The week the coach picked: `idea` in a sentence, what each workout of `week` builds, by its id.
+   *  Null when it couldn't: `week` then only says which days. */
+  first_week?: { idea: string; builds: Record<string, string>; workouts: ShownWorkout[] } | null
 }
 
 export interface Citation {

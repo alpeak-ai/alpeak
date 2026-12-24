@@ -42,7 +42,7 @@ export function ConsentGate({ children }: { children: ReactNode }) {
         setVersion(c.version)
         setChanges(changesSince(c.agreed_version))
         if (!c.required) { clearPendingAgreement(); sendCameFrom(); setGate('ok'); return }
-        // Agreed on the "Save your plan" sheet before signing in: record it, no second ask.
+        // Agreed on the "Save your week" sheet before signing in: record it, no second ask.
         if (readPendingAgreement() === c.version) {
           try {
             await giveConsent(c.version)

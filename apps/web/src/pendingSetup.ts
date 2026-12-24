@@ -55,7 +55,7 @@ export function clearPendingSetup(): void {
   try { localStorage.removeItem(KEY) } catch { /* nothing stored */ }
 }
 
-/** Agreed to the privacy notice before signing in (the "Save your plan" sheet): the
+/** Agreed to the privacy notice before signing in (the "Save your week" sheet): the
  *  version they agreed to. Right after sign-in the app records it on the new account
  *  (Consent.tsx), so they aren't asked twice. Same lifetime as the setup answers. */
 const AGREED_KEY = 'coach.pending-agreement'

@@ -4020,10 +4020,6 @@ msgstr "Mai {0}"
 msgid "Never given, even if you ask. \"Squat\" rules out every squat."
 msgstr "Non viene mai proposto, nemmeno se lo chiedi. “Squat” esclude ogni tipo di squat."
 
-#: src/components/GuestSetup.tsx
-msgid "Never sold, never used to train AI."
-msgstr "Mai venduti, mai usati per addestrare l’AI."
-
 #: src/components/Coach.tsx
 #: src/components/Today.tsx
 msgid "New"
@@ -5224,8 +5220,8 @@ msgid "Save caps"
 msgstr "Salva i tetti"
 
 #: src/components/GuestSetup.tsx
-msgid "Save my plan"
-msgstr "Salva il mio programma"
+msgid "Save my week"
+msgstr "Salva la mia settimana"
 
 #: src/components/AdminWelcomeNote.tsx
 msgid "Save note"
@@ -5241,8 +5237,8 @@ msgid "Save your Alpeak workouts here"
 msgstr "Salva qui i tuoi allenamenti Alpeak"
 
 #: src/components/GuestSetup.tsx
-msgid "Save your plan"
-msgstr "Salva il tuo programma"
+msgid "Save your week"
+msgstr "Salva la tua settimana"
 
 #: src/components/KnownWeights.tsx
 #: src/components/ProfileCards.tsx
@@ -5576,17 +5572,13 @@ msgstr "Accedi"
 msgid "Sign in again"
 msgstr "Accedi di nuovo"
 
-#: src/components/GuestSetup.tsx
-msgid "Sign in and I'll write the weeks that follow from here."
-msgstr "Accedi e scrivo le settimane successive a partire da questa."
-
-#: src/components/GuestSetup.tsx
-msgid "Sign in and your coach builds it right away, ready on any device. No credit card needed."
-msgstr "Accedi e il coach lo crea subito, pronto su ogni dispositivo. Non serve la carta di credito."
-
 #: src/components/LoginPage.tsx
 msgid "Sign in or create your account"
 msgstr "Accedi o crea il tuo account"
+
+#: src/components/GuestSetup.tsx
+msgid "Sign in to keep this week, and your coach plans the ones after it. No account yet? This creates one, no credit card needed."
+msgstr "Accedi per tenere questa settimana e il tuo coach prepara le successive. Non hai ancora un account? Lo crei così, senza carta di credito."
 
 #: src/components/SignIn.tsx
 msgid "Sign in to pick up where you left off."
@@ -7394,6 +7386,10 @@ msgstr "Il coach lavora con i tuoi allenamenti, i dati sulla salute come battito
 #: src/components/You.tsx
 msgid "Your data"
 msgstr "I tuoi dati"
+
+#: src/components/GuestSetup.tsx
+msgid "Your data is never sold and never trains AI."
+msgstr "I tuoi dati non vengono mai venduti e non addestrano mai un’IA."
 
 #: src/components/ProfileCards.tsx
 msgid "Your estimated bests"

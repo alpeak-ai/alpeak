@@ -4019,10 +4019,6 @@ msgstr "Never {0}"
 msgid "Never given, even if you ask. \"Squat\" rules out every squat."
 msgstr "Never given, even if you ask. \"Squat\" rules out every squat."
 
-#: src/components/GuestSetup.tsx
-msgid "Never sold, never used to train AI."
-msgstr "Never sold, never used to train AI."
-
 #: src/components/Coach.tsx
 #: src/components/Today.tsx
 msgid "New"
@@ -5223,8 +5219,8 @@ msgid "Save caps"
 msgstr "Save caps"
 
 #: src/components/GuestSetup.tsx
-msgid "Save my plan"
-msgstr "Save my plan"
+msgid "Save my week"
+msgstr "Save my week"
 
 #: src/components/AdminWelcomeNote.tsx
 msgid "Save note"
@@ -5240,8 +5236,8 @@ msgid "Save your Alpeak workouts here"
 msgstr "Save your Alpeak workouts here"
 
 #: src/components/GuestSetup.tsx
-msgid "Save your plan"
-msgstr "Save your plan"
+msgid "Save your week"
+msgstr "Save your week"
 
 #: src/components/KnownWeights.tsx
 #: src/components/ProfileCards.tsx
@@ -5575,17 +5571,13 @@ msgstr "Sign in"
 msgid "Sign in again"
 msgstr "Sign in again"
 
-#: src/components/GuestSetup.tsx
-msgid "Sign in and I'll write the weeks that follow from here."
-msgstr "Sign in and I'll write the weeks that follow from here."
-
-#: src/components/GuestSetup.tsx
-msgid "Sign in and your coach builds it right away, ready on any device. No credit card needed."
-msgstr "Sign in and your coach builds it right away, ready on any device. No credit card needed."
-
 #: src/components/LoginPage.tsx
 msgid "Sign in or create your account"
 msgstr "Sign in or create your account"
+
+#: src/components/GuestSetup.tsx
+msgid "Sign in to keep this week, and your coach plans the ones after it. No account yet? This creates one, no credit card needed."
+msgstr "Sign in to keep this week, and your coach plans the ones after it. No account yet? This creates one, no credit card needed."
 
 #: src/components/SignIn.tsx
 msgid "Sign in to pick up where you left off."
@@ -7393,6 +7385,10 @@ msgstr "Your coach works from your workouts, health data like heart rate and sle
 #: src/components/You.tsx
 msgid "Your data"
 msgstr "Your data"
+
+#: src/components/GuestSetup.tsx
+msgid "Your data is never sold and never trains AI."
+msgstr "Your data is never sold and never trains AI."
 
 #: src/components/ProfileCards.tsx
 msgid "Your estimated bests"

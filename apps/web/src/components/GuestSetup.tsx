@@ -9,7 +9,7 @@ import { PRIVACY, PrivacyNotice } from './Consent'
 import type { OnboardingQuestion, Session, SetupPreview } from '../types'
 import type { Movement } from '../figure/skeleton'
 import { FigureThumb } from '../figure/Figure'
-import { fmtDay, focusLabel } from '../lib/plan'
+import { fmtDay, focusLabel, isoDay, relDay } from '../lib/plan'
 import { Building, useCoachStatus } from './Coach'
 import { FirstScreen } from './FirstScreen'
 import { SCREENS, screenOf, SetupFlow, type SetupAnswers } from './SetupFlow'
@@ -169,7 +169,7 @@ function AgreeTick({ agreed, onChange, onNotice }: { agreed: boolean; onChange: 
         <span>{t`I'm 18 or older, and I agree that AI uses my training and health data to coach me.`}</span>
       </label>
       <p className="muted fine">
-        {t`Never sold, never used to train AI.`}{' '}
+        {t`Your data is never sold and never trains AI.`}{' '}
         <button className="link-btn" onClick={onNotice}>{t`Privacy notice`}</button>
       </p>
     </>
@@ -214,9 +214,9 @@ function SaveSheet({ onClose }: { onClose: () => void }) {
   }
   if (notice) return <PrivacyNotice onClose={() => setNotice(false)} />
   return (
-    <Sheet title={t`Save your plan`} onClose={onClose}>
+    <Sheet title={t`Save your week`} onClose={onClose}>
       <div className="guest-save" data-testid="guest-save">
-        <p className="muted">{t`Sign in and your coach builds it right away, ready on any device. No credit card needed.`}</p>
+        <p className="muted">{t`Sign in to keep this week, and your coach plans the ones after it. No account yet? This creates one, no credit card needed.`}</p>
         {ask && <AgreeTick agreed={agreed} onChange={tick} onNotice={() => setNotice(true)} />}
         <SignInButtons locked={!agreed} />
       </div>
@@ -259,16 +259,20 @@ function GuestPlan({ preview, onEdit, onSave }: {
         </p>
         <h1 className="flow-title">{picked ? t`Your first week` : recap?.plan.replace(/^\w/, (x) => x.toUpperCase())}</h1>
         {week.length > 0 && <FirstWeek week={week} builds={picked?.builds} />}
-        <p className={week.length ? 'flow-sub reveal-why' : 'flow-sub'}>
-          {picked ? t`Sign in and I'll write the weeks that follow from here.` : recap?.why}
-        </p>
+        {!picked && <p className={week.length ? 'flow-sub reveal-why' : 'flow-sub'}>{recap?.why}</p>}
       </div>
       <div className="flow-foot">
-        <button className="btn primary block flow-next" onClick={onSave}>{t`Save my plan`}</button>
+        <button className="btn primary block flow-next" onClick={onSave}>{t`Save my week`}</button>
         <button className="flow-link small center" onClick={onEdit}>{t`Change answers`}</button>
       </div>
     </>
   )
+}
+
+/** "Today", or the day with its date: a week started midweek runs into the next one. Seen
+ *  again after a few days, only the weekday (the programme starts when they sign in). */
+function firstDay(date: string): string {
+  return date < isoDay() ? fmtDay(date, { weekday: 'long' }) : date === isoDay() ? relDay(date) : fmtDay(date, { weekday: 'long', day: 'numeric', month: 'long' })
 }
 
 /** Their first week at a high level: each workout's day, what it builds, and its exercises
@@ -288,23 +292,20 @@ function FirstWeek({ week, builds }: { week: Session[]; builds?: Record<string, 
         {week.map((s) => (
           <li key={s.id} className="reveal-day">
             <span className="reveal-day-body">
-              <span className="reveal-week-title">{fmtDay(s.date, { weekday: 'long' })}</span>
-              <span className="srow-title">{focusLabel(s.focus)}</span>
+              <span className="reveal-week-title">{firstDay(s.date)}</span>
+              <span className="srow-title">{builds?.[s.id] ?? focusLabel(s.focus)}</span>
               {builds && (
-                <>
-                  <span className="srow-sub">{builds[s.id]}</span>
-                  <ul className="reveal-exercises">
-                    {s.prescriptions.map((p) => {
-                      const fig = figures?.[p.exercise_id]
-                      return (
-                        <li key={p.id}>
-                          <span className="wo-thumb" aria-hidden="true">{fig ? <FigureThumb movement={fig} /> : <Icon name="dumbbell" size={18} />}</span>
-                          {p.display_name}
-                        </li>
-                      )
-                    })}
-                  </ul>
-                </>
+                <ul className="reveal-exercises">
+                  {s.prescriptions.map((p) => {
+                    const fig = figures?.[p.exercise_id]
+                    return (
+                      <li key={p.id}>
+                        <span className="wo-thumb" aria-hidden="true">{fig ? <FigureThumb movement={fig} /> : <Icon name="dumbbell" size={18} />}</span>
+                        {p.display_name}
+                      </li>
+                    )
+                  })}
+                </ul>
               )}
             </span>
           </li>

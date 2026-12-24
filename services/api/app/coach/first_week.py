@@ -35,7 +35,7 @@ WEEK = "the week"
 
 class PickedWorkout(BaseModel):
     day: str = Field(description="weekday in English")
-    builds: str = Field(description="to them, what this workout builds: 3 to 8 plain words")
+    builds: str = Field(description="its title: what this workout trains, 2 to 6 plain words")
     exercises: list[str] = Field(description="names exactly as in the list, in order")
 
 

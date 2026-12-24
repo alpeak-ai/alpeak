@@ -50,8 +50,8 @@ test('a newcomer sees their plan before signing in, then signs in to build it', 
   await expect(reveal.getByRole('button', { name: 'Settings' })).toHaveCount(0)
   expect(coachCalls()).toBe(0)
 
-  await reveal.getByRole('button', { name: 'Save my plan' }).click()
-  const save = page.getByRole('dialog', { name: 'Save your plan' })
+  await reveal.getByRole('button', { name: 'Save my week' }).click()
+  const save = page.getByRole('dialog', { name: 'Save your week' })
   await expect(save).toBeVisible()
   // Already agreed: not asked again here.
   await expect(save.getByRole('checkbox')).toHaveCount(0)
@@ -99,8 +99,8 @@ test('the first week the coach picks is the one they get after signing in', asyn
   await expect(plan).toContainText(names[0])
   expect(asked).toBe(1)
 
-  await page.getByRole('button', { name: 'Save my plan' }).click()
-  await page.getByRole('dialog', { name: 'Save your plan' }).getByRole('button', { name: 'Sign in' }).click()
+  await page.getByRole('button', { name: 'Save my week' }).click()
+  await page.getByRole('dialog', { name: 'Save your week' }).getByRole('button', { name: 'Sign in' }).click()
   await expect(page.getByText(/^(Your first workout: |Next · )/)).toBeVisible()
   // Today's workout has the exercises they were shown.
   await page.getByRole('button', { name: /details$/ }).first().click()
@@ -135,8 +135,8 @@ test('a tick for an older privacy notice is asked again after signing in', async
   await expect(page.getByTestId('guest-plan')).toBeVisible()
   const old = () => localStorage.setItem('coach.pending-agreement', JSON.stringify({ version: 'old', at: Date.now() }))
   await page.evaluate(old)
-  await page.getByTestId('setup-reveal').getByRole('button', { name: 'Save my plan' }).click()
-  const save = page.getByRole('dialog', { name: 'Save your plan' })
+  await page.getByTestId('setup-reveal').getByRole('button', { name: 'Save my week' }).click()
+  const save = page.getByRole('dialog', { name: 'Save your week' })
   const tick = save.getByRole('checkbox', { name: /18 or older, and I agree/ })
   await expect(tick).not.toBeChecked()
   await tick.check()
@@ -162,8 +162,8 @@ test('someone who agreed to the last notice is shown only what changed', async (
   })
   await toThePlan(page)
   await page.evaluate(() => localStorage.removeItem('coach.pending-agreement'))
-  await page.getByTestId('setup-reveal').getByRole('button', { name: 'Save my plan' }).click()
-  const save = page.getByRole('dialog', { name: 'Save your plan' })
+  await page.getByTestId('setup-reveal').getByRole('button', { name: 'Save my week' }).click()
+  const save = page.getByRole('dialog', { name: 'Save your week' })
   await save.getByRole('checkbox', { name: /18 or older, and I agree/ }).check()
   await page.evaluate(() => localStorage.removeItem('coach.pending-agreement'))
   await save.getByRole('button', { name: 'Sign in' }).click()
@@ -208,8 +208,8 @@ test('a goal and a sore spot in their own words get a plan too, never the first 
 
   // Saved: signed in, the plan they were shown is built (here the coach can't read their
   // words: no model), straight to Today, never the questions again.
-  await reveal.getByRole('button', { name: 'Save my plan' }).click()
-  const save = page.getByRole('dialog', { name: 'Save your plan' })
+  await reveal.getByRole('button', { name: 'Save my week' }).click()
+  const save = page.getByRole('dialog', { name: 'Save your week' })
   await save.getByRole('button', { name: 'Sign in' }).click()
   await expect(page.getByText(/^(Your first workout: |Next · )/)).toBeVisible()
   await expect(page.getByTestId('setup-flow').filter({ visible: true })).toHaveCount(0)
@@ -361,11 +361,11 @@ test('switching language after going back, then Finish, shows the plan in that l
   await expect(flow.getByRole('button', { name: 'Terminer' })).toBeVisible()
   await flow.getByRole('button', { name: 'Terminer' }).click()
   await expect(reveal).toBeVisible()
-  await expect(reveal.getByRole('button', { name: 'Garder mon entraînement' })).toBeVisible()
+  await expect(reveal.getByRole('button', { name: 'Garder ma semaine' })).toBeVisible()
   await expect(reveal.getByRole('heading', { level: 1 })).toHaveText(/^\d+ semaines/)
   // And back to English on the plan screen.
   await reveal.getByRole('button', { name: 'English' }).click()
-  await expect(reveal.getByRole('button', { name: 'Save my plan' })).toBeVisible()
+  await expect(reveal.getByRole('button', { name: 'Save my week' })).toBeVisible()
 })
 
 test('after a reload, back from the plan, then Finish, shows the plan again', async ({ page }) => {

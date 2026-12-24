@@ -58,7 +58,7 @@ ROUTES: dict[tuple[str, str], str] = {
     ("POST", "/me/calendar"): "feature:calendar_feed",
     ("POST", "/plans/{plan_id}/sick"): "feature:life_stretches",
     ("POST", "/plans/{plan_id}/keep"): "feature:life_stretches",
-    ("PUT", "/routine"): "feature:mobility_routine",
+    ("POST", "/routine/today"): "feature:mobility_routine",
     ("POST", "/routine/done"): "routine_done",
     ("POST", "/integrations/{provider_id}/workout-record"): "feature:health_save",
 }

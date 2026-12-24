@@ -336,24 +336,23 @@ class CancelEventArgs(BaseModel):
     every_week: bool = Field(default=False, description="remove every week of a weekly one")
 
 
-#: What the daily routine can be for, and where it can be sore (app/coach/routine_moves.py).
-RoutineWant = Literal["shelf", "floor", "stairs", "look", "bed", "pickup", "chair", "socks", "coat",
-                      "jar", "sit", "squat", "overhead", "chair_reach", "steady"]
+#: Where someone feels it, for the daily routine (app/coach/routine_moves.py).
 RoutineArea = Literal["neck", "shoulder", "upper_back", "low_back", "hip", "knee", "ankle", "hand"]
 
 
 class ChangeRoutineArgs(BaseModel):
-    want: list[RoutineWant] = Field(default=[], max_length=3, description=(
-        "everything they want to do more easily from now on, the nearest of these to their "
-        "words, the ones they keep included; empty = no change"))
-    minutes: Literal[5, 8, 10] | None = Field(default=None, description="how long it takes a day")
-    sore_most_days: list[RoutineArea] | None = Field(default=None, description=(
-        "every area that is sore most days, the ones already there included"))
+    where: list[RoutineArea] | None = Field(default=None, description=(
+        "everywhere they feel stiff or sore, the ones already there included; an empty list = "
+        "all over; left out = no change"))
+    worse_than_usual: bool = Field(default=False, description=(
+        "only when they say it's worse than usual today: today's routine and workout go "
+        "easier on it"))
+    minutes: Literal[3, 5, 8, 10] | None = Field(default=None, description="how long it takes a day")
     plan_around: list[Literal["no_floor", "seated", "bones", "bendy", "balance"]] | None = Field(
         default=None, description=(
-            "everything to plan around, the ones already there included: no_floor can't get "
-            "down on the floor, seated does it sitting, bones osteoporosis or weak bones, "
-            "bendy very flexible joints, balance loses their balance easily"))
+            "everything to plan around, the ones already there included: no_floor nothing down "
+            "on the floor, seated does it sitting, bones osteoporosis or weak bones, bendy very "
+            "flexible joints, balance loses their balance easily"))
     stop: bool = Field(default=False, description="turn the daily routine off")
 
 
@@ -552,10 +551,10 @@ TOOLS: list[ToolSpec] = [
     ),
     ToolSpec(
         "change_routine",
-        "Their daily mobility routine (get_plan `daily_routine`), a few minutes a day apart from "
-        "the workouts: start it, change what it's for, how long it is or what to plan around, "
-        "or turn it off. Saved at once, no card. Fixed rules pick its exercises from this. It "
-        "helps them move more easily; never say it treats or relieves pain.",
+        "Their daily routine on Today (get_plan `daily_routine`), a few minutes that loosen where "
+        "they feel stiff or sore, apart from the workouts: say where they feel it, change how long "
+        "it is or what to plan around, or turn it off or back on. Saved at once, no card. Fixed "
+        "rules pick its exercises from this. Never say it treats or relieves pain.",
         ChangeRoutineArgs,
     ),
     ToolSpec(
@@ -1686,31 +1685,28 @@ def _tool_change_walks(args: dict, ctx: ToolContext) -> dict:
 def _tool_change_routine(args: dict, ctx: ToolContext) -> dict:
     """The daily mobility routine (app/coach/routine_service.py), set up or changed from
     the chat."""
+    from app import entitlements
     from app.coach import routine_service
-    from app.models.routine import Ease, Limit
+    from app.config import get_settings
+    from app.models.routine import Limit
 
     if not routine_service.on(ctx.repo, ctx.user_id):
         return {"ok": False, "detail": "no daily routine here"}
     parsed = ChangeRoutineArgs.model_validate(args)
     today, user = clock.today(), ctx.repo.get_user_model(ctx.user_id)
-    if parsed.stop:
-        routine_service.stop(ctx.repo, ctx.user_id)
-        return {"ok": True, "daily_routine": {"on": False}}
-    now = routine_service.current(ctx.repo, ctx.user_id)
-    known = routine_service.known(ctx.repo, user)
-    want = parsed.want or ([p.id for p in now.picks] if now else [])
-    if not want:
-        return {"ok": False, "detail": "say what they want to do more easily (want)"}
-    sore, around = parsed.sore_most_days, parsed.plan_around
-    try:
-        routine_service.set_up(
-            ctx.repo, user, today, picks={p: Ease.bit for p in want},
-            sore=list(known["sore"] if sore is None else sore),
-            limits=[Limit(x) for x in (known["limits"] if around is None else around)],
-            minutes=parsed.minutes or known["minutes"])
-    except routine_service.RoutineError as exc:
-        return {"ok": False, "detail": str(exc)}
-    return {"ok": True, "daily_routine": routine_service.for_coach(
+    routine_service.settings(
+        ctx.repo, user, today, minutes=parsed.minutes, stopped=parsed.stop,
+        limits=None if parsed.plan_around is None else [Limit(x) for x in parsed.plan_around])
+    workout = ""
+    if not parsed.stop and (parsed.where is not None or parsed.worse_than_usual):
+        where = (routine_service.routine_of(ctx.repo, user, today).areas
+                 if parsed.where is None else parsed.where)
+        said = routine_service.say(
+            ctx.repo, ctx.catalog, user, today, where, parsed.worse_than_usual,
+            adapting=entitlements.has(ctx.repo, ctx.user_id, get_settings(),
+                                      entitlements.Entitlement.adapting))
+        workout = said.eased.note if said.eased else said.stays
+    return {"ok": True, **({"todays_workout": workout} if workout else {}), "daily_routine": routine_service.for_coach(
         ctx.repo, ctx.catalog, user, today)}
 
 

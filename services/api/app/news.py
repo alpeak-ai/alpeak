@@ -233,8 +233,8 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
     ),
     Announcement(
         "mobility_routine",
-        i18n.N_("Move more easily, a few minutes a day"),
-        i18n.N_("Reach a high shelf, get up from the floor, walk down stairs: practise what you pick a few minutes a day. Set it up on Today."),
+        i18n.N_("Stiff or sore somewhere? Five minutes for it"),
+        i18n.N_("Tap where you feel it on Today, and follow a few gentle minutes for that spot. Nothing to tap? It loosens you up all over."),
         i18n.N_("Got it"),
         route="/today",
         switch="mobility_routine",

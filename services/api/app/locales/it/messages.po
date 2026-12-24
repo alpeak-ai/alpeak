@@ -3091,8 +3091,8 @@ msgid "Neck"
 msgstr "Collo"
 
 #: app/coach/routine_moves.py
-msgid "Shoulder"
-msgstr "Spalla"
+msgid "Shoulders"
+msgstr "Spalle"
 
 #: app/coach/routine_moves.py
 msgid "Upper back"
@@ -3103,20 +3103,52 @@ msgid "Lower back"
 msgstr "Zona lombare"
 
 #: app/coach/routine_moves.py
-msgid "Hip"
-msgstr "Anca"
+msgid "Hips"
+msgstr "Anche"
 
 #: app/coach/routine_moves.py
-msgid "Knee"
-msgstr "Ginocchio"
+msgid "Knees"
+msgstr "Ginocchia"
 
 #: app/coach/routine_moves.py
-msgid "Ankle or foot"
-msgstr "Caviglia o piede"
+msgid "Ankles or feet"
+msgstr "Caviglie o piedi"
 
 #: app/coach/routine_moves.py
-msgid "Wrist or hand"
-msgstr "Polso o mano"
+msgid "Wrists or hands"
+msgstr "Polsi o mani"
+
+#: app/coach/routine_moves.py
+msgid "How does your neck feel now?"
+msgstr "Come va il collo adesso?"
+
+#: app/coach/routine_moves.py
+msgid "How do your shoulders feel now?"
+msgstr "Come vanno le spalle adesso?"
+
+#: app/coach/routine_moves.py
+msgid "How does your upper back feel now?"
+msgstr "Come va la parte alta della schiena adesso?"
+
+#: app/coach/routine_moves.py
+msgid "How does your lower back feel now?"
+msgstr "Come va la parte bassa della schiena adesso?"
+
+#: app/coach/routine_moves.py
+msgid "How do your hips feel now?"
+msgstr "Come vanno le anche adesso?"
+
+#: app/coach/routine_moves.py
+msgid "How do your knees feel now?"
+msgstr "Come vanno le ginocchia adesso?"
+
+#: app/coach/routine_moves.py
+msgid "How do your ankles and feet feel now?"
+msgstr "Come vanno caviglie e piedi adesso?"
+
+#: app/coach/routine_moves.py
+msgid "How do your wrists and hands feel now?"
+msgstr "Come vanno polsi e mani adesso?"
 
 #: app/coach/routine_moves.py
 msgid "Small rocks."
@@ -3198,105 +3230,45 @@ msgstr "Inclinati appena."
 msgid "Keep your hand below your shoulder."
 msgstr "Tieni la mano sotto la spalla."
 
-#: app/coach/routine_moves.py
-msgid "Reach a high shelf"
-msgstr "Arrivare a uno scaffale alto"
-
-#: app/coach/routine_moves.py
-msgid "Get down on the floor and back up"
-msgstr "Mettermi a terra e rialzarmi"
-
-#: app/coach/routine_moves.py
-msgid "Walk down stairs with ease"
-msgstr "Scendere le scale con facilità"
-
-#: app/coach/routine_moves.py
-msgid "Look over my shoulder when driving"
-msgstr "Guardare dietro di me quando guido"
-
-#: app/coach/routine_moves.py
-msgid "Get out of bed without feeling stiff"
-msgstr "Alzarmi dal letto senza rigidità"
-
-#: app/coach/routine_moves.py
-msgid "Pick things up from the floor"
-msgstr "Raccogliere le cose da terra"
-
-#: app/coach/routine_moves.py
-msgid "Get up from a low chair"
-msgstr "Alzarmi da una sedia bassa"
-
-#: app/coach/routine_moves.py
-msgid "Put on socks and shoes"
-msgstr "Mettermi calze e scarpe"
-
-#: app/coach/routine_moves.py
-msgid "Put on a coat"
-msgstr "Infilarmi il cappotto"
-
-#: app/coach/routine_moves.py
-msgid "Open jars"
-msgstr "Aprire i barattoli"
-
-#: app/coach/routine_moves.py
-msgid "Sit through the day without stiffening"
-msgstr "Stare seduto tutto il giorno senza irrigidirmi"
-
-#: app/coach/routine_moves.py
-msgid "Squat down comfortably"
-msgstr "Accovacciarmi comodamente"
-
-#: app/coach/routine_moves.py
-msgid "Reach overhead with a straight back"
-msgstr "Alzare le braccia con la schiena dritta"
-
-#: app/coach/routine_moves.py
-msgid "Reach things from my wheelchair"
-msgstr "Prendere le cose dalla mia carrozzina"
-
-#: app/coach/routine_moves.py
-msgid "Lift things with steady shoulders"
-msgstr "Sollevare le cose con spalle stabili"
+#: app/coach/routine_service.py
+msgid "It has felt worse after several routines. Show it to a doctor or a physio before you go on."
+msgstr "Più volte dopo è andata peggio. Fallo vedere a un medico o a un fisioterapista prima di continuare."
 
 #: app/coach/routine_service.py
-msgid "New today: {exercise}"
-msgstr "Novità di oggi: {exercise}"
+msgid "Gentler today, as it felt worse after the last one."
+msgstr "Oggi più leggera, perché dopo l’ultima andava peggio."
 
 #: app/coach/routine_service.py
-msgid "Nothing that works it today."
-msgstr "Oggi niente che la faccia lavorare."
-
-#: app/coach/routine_service.py
-msgid "A longer warm-up today."
-msgstr "Oggi un riscaldamento più lungo."
+msgid "Only gentle moves for it today. Stop anything that makes it hurt more."
+msgstr "Oggi solo movimenti leggeri per questo punto. Lascia perdere tutto quello che fa più male."
 
 #: app/coach/routine_service.py
 msgid "A gentler start today."
 msgstr "Oggi si riparte con calma."
 
 #: app/coach/routine_service.py
-msgid "Pick 5, 8 or 10 minutes."
-msgstr "Scegli 5, 8 o 10 minuti."
+msgid "With {exercise}, which felt good"
+msgstr "Con {exercise}, che ti ha fatto bene"
 
 #: app/coach/routine_service.py
-msgid "None of these fit what you've told us to plan around. Pick something else."
-msgstr "Niente di questo va bene con quello che ci hai detto. Scegli altro."
+msgid "New today: {exercise}"
+msgstr "Novità di oggi: {exercise}"
 
 #: app/coach/routine_service.py
-msgid "There's no routine to answer for."
-msgstr "Al momento non hai una routine."
+msgid "How do you feel now?"
+msgstr "Come ti senti adesso?"
 
 #: app/coach/routine_service.py
-msgid "Say where it's sore."
-msgstr "Dicci dove fa male."
+msgid "How does it feel now?"
+msgstr "Come va adesso?"
+
+#: app/coach/routine_service.py
+msgid "Pick 3, 5, 8 or 10 minutes."
+msgstr "Scegli 3, 5, 8 o 10 minuti."
 
 #: app/coach/routine_service.py
 msgid "Your plan changed since, so today's workout stays as it is."
 msgstr "Nel frattempo il programma è cambiato, quindi l’allenamento di oggi resta com’è."
-
-#: app/coach/routine_service.py
-msgid "A gentler routine for it today. Stop anything that makes it hurt more."
-msgstr "Oggi una routine più leggera per questa zona. Interrompi tutto ciò che fa più male."
 
 #: app/coach/safety.py
 msgid "Go only as deep as feels fine for your knee, and skip it if it hurts."
@@ -3990,12 +3962,12 @@ msgid "Goals like health, fitness and losing weight get a few brisk walks a week
 msgstr "Per obiettivi come salute, forma fisica e perdita di peso, il programma aggiunge qualche camminata veloce a settimana, segnata a mano o dalla camminata registrata dal telefono. I minuti crescono in base a quello che è stato fatto davvero."
 
 #: app/features.py
-msgid "Daily mobility routine"
-msgstr "Routine di mobilità quotidiana"
+msgid "Loosen up: a few minutes a day"
+msgstr "Sciogliti: pochi minuti al giorno"
 
 #: app/features.py
-msgid "They pick up to three things to do more easily, such as reaching a high shelf or getting up from the floor, and get a few minutes a day for it. How they feel each day changes it, and what they practise gets harder as they manage it."
-msgstr "Si scelgono fino a tre cose da fare più facilmente, come arrivare a uno scaffale alto o rialzarsi da terra, con pochi minuti al giorno. Come ci si sente ogni giorno cambia la routine, e quello che si prova diventa più difficile man mano che riesce."
+msgid "They tap where they feel stiff or sore on Today and follow a few gentle minutes for that spot, or for all over. What feels good to them comes back more often, and how it feels after shapes the next one."
+msgstr "Su Oggi indicano dove sentono rigidità o dolore e seguono pochi minuti leggeri per quel punto, o per tutto il corpo. Quello che fa bene torna più spesso, e come va dopo decide la volta successiva."
 
 #: app/features.py
 msgid "New look"
@@ -4915,12 +4887,12 @@ msgid "See my week"
 msgstr "Vedi la mia settimana"
 
 #: app/news.py
-msgid "Move more easily, a few minutes a day"
-msgstr "Muoversi più facilmente, in pochi minuti al giorno"
+msgid "Stiff or sore somewhere? Five minutes for it"
+msgstr "Rigidità o dolore da qualche parte? Cinque minuti per quello"
 
 #: app/news.py
-msgid "Reach a high shelf, get up from the floor, walk down stairs: practise what you pick a few minutes a day. Set it up on Today."
-msgstr "Arrivare a uno scaffale alto, rialzarti da terra, scendere le scale: prova quello che scegli, pochi minuti al giorno. Lo trovi in Oggi."
+msgid "Tap where you feel it on Today, and follow a few gentle minutes for that spot. Nothing to tap? It loosens you up all over."
+msgstr "Su Oggi tocca dove lo senti e segui pochi minuti leggeri per quel punto. Niente da toccare? Si scioglie tutto il corpo."
 
 #: app/news.py
 msgid "Going away? Find a gym there"

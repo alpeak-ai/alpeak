@@ -232,7 +232,7 @@ export function Today() {
       {/* The week, and one line into Progress: everything else (sets per muscle, watch
           numbers, every lift) is one tap away. The main exercises' targets live on Plan;
           the last workout is a tap on its day. */}
-      <WeekCard sessions={sessions} stretches={[...stretches, ...walks]} events={plan.events ?? []} today={today} onDay={openDay} active={new Set(outside.map((a) => a.day))}>
+      <WeekCard sessions={sessions} stretches={[...stretches, ...walks]} events={plan.events ?? []} today={today} onDay={openDay} active={new Set([...outside.map((a) => a.day), ...(routine?.week ?? [])])}>
         <WalkWeek plan={plan} activities={activities} monday={shownWeek(sessions, today).start}
           week={allWeeks(plan).find((w) => weekMonday(w.week) === shownWeek(sessions, today).start)?.week} />
         <ProgressLink version={plan.version} thisWeek={weekCounts(sessions, weekStart(today))}>

@@ -3030,6 +3030,10 @@ msgid "Keep your arms down."
 msgstr "Garde les bras en bas."
 
 #: app/coach/routine_moves.py
+msgid "Hold on to a sturdy chair or counter."
+msgstr "Tiens-toi à une chaise solide ou à un meuble."
+
+#: app/coach/routine_moves.py
 msgid "Neck"
 msgstr "Cou"
 

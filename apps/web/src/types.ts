@@ -1201,6 +1201,8 @@ export interface RoutineItem {
   /** Where it's done; 'any': sitting or standing. */
   pos: 'stand' | 'sit' | 'any' | 'floor' | 'bed'
   note: string
+  /** The gentle version, for a sore area. */
+  gentle: boolean
 }
 export interface RoutineBuilt { seconds: number; changed: string; items: RoutineItem[] }
 export interface RoutineToday {

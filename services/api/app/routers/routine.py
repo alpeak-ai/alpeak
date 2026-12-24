@@ -81,6 +81,7 @@ class ItemOut(BaseModel):
     own_time: bool
     pos: str  # stand, sit, any (either), floor, bed
     note: str
+    gentle: bool  # the gentle version, for a sore area
 
 
 class BuiltOut(BaseModel):

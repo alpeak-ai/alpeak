@@ -9,7 +9,7 @@ gentle version is left out that day.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from app.i18n import N_
 
@@ -46,6 +46,8 @@ class Move:
     #: The next exercise up, once this one has grown as far as it goes.
     harder: str | None = None
     gentle: dict[str, str] = field(default_factory=dict)
+    #: Said every time, not only to someone sore.
+    note: str = ""
 
 
 MOVES: dict[str, Move] = {}
@@ -171,6 +173,7 @@ _add("single_leg_balance", STRONG, "balance ankle hip", hard="ankle hip knee", h
 
 # ---------------------------------------------------------------- practise the real thing
 _P = PRACTISE
+_HOLD_ON = N_("Hold on to a sturdy chair or counter.")
 _add("reach_wall", _P, "shoulder", hard="shoulder", reps=4, sides=True)
 _add("reach_shelf", _P, "shoulder", hard="shoulder", reps=6, sides=True)
 _add("reach_shelf_light", _P, "shoulder", hard="shoulder", reps=6, sides=True)
@@ -225,6 +228,12 @@ _add("hold_steady", _P, "shoulder", hard="shoulder", pos="any", reps=5, sides=Tr
 _add("lift_overhead_slow", _P, "shoulder", hard="shoulder", pos="any", reps=6, sides=True)
 
 
+for _id in ("floor_half", "floor_knee", "squat_half", "supported_squat", "low_step_up",
+            "supported_calf_raise", "standing_hip_abduction", "tandem_stance",
+            "single_leg_balance", "leg_swings"):
+    MOVES[_id] = replace(MOVES[_id], note=_HOLD_ON)
+
+
 @dataclass(frozen=True)
 class Pick:
     """Something people want to do more easily. `ladder`: how it is practised, each step a
@@ -237,6 +246,8 @@ class Pick:
     strengthen: tuple[str, ...]
     #: Shown with the first six; the others under "Show more".
     common: bool = False
+    #: The step whose figure stands for it, when the last one doesn't show it best.
+    picture: str | None = None
     #: Only for people who sit in a wheelchair ("seated"), or whose joints bend far ("bendy").
     only: str | None = None
     #: Worth doing sitting, though its last step isn't.
@@ -257,9 +268,10 @@ def suits_seated(move: Move) -> bool:
 
 
 def _pick(id: str, title: str, ladder: str, loosen: str, strengthen: str, *,
-          common: bool = False, only: str | None = None, sitting: bool = False) -> Pick:
+          common: bool = False, only: str | None = None, sitting: bool = False,
+          picture: str | None = None) -> Pick:
     return Pick(id, title, tuple(ladder.split()), tuple(loosen.split()),
-                tuple(strengthen.split()), common, only, sitting)
+                tuple(strengthen.split()), common, picture, only, sitting)
 
 
 PICKS: dict[str, Pick] = {p.id: p for p in (
@@ -280,7 +292,8 @@ PICKS: dict[str, Pick] = {p.id: p for p in (
     _pick("look", N_("Look over my shoulder when driving"),
           "look_turn look_turn_far",
           "neck_turns seated_trunk_turns seated_chest_opener neck_side_stretch",
-          "shoulder_blade_squeeze chair_band_row band_pull_apart wall_push_up", common=True),
+          "shoulder_blade_squeeze chair_band_row band_pull_apart wall_push_up", common=True,
+          picture="look_turn"),
     _pick("bed", N_("Get out of bed without feeling stiff"),
           "bed_edge bed_roll",
           "seated_trunk_turns seated_curl_and_arch standing_side_bend standing_hip_flexor_stretch",

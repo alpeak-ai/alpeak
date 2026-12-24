@@ -75,7 +75,7 @@ def options() -> dict[str, Any]:
     """Everything the setup can offer; the app leaves out what their limits rule out."""
     return {
         "picks": [{"id": p.id, "title": i18n._(p.title), "common": p.common, "only": p.only,
-                   "standing": p.standing, "figure": p.ladder[-1]} for p in PICKS.values()],
+                   "standing": p.standing, "figure": p.picture or p.ladder[-1]} for p in PICKS.values()],
         "areas": [{"id": a, "name": i18n._(name)} for a, name in AREAS.items()],
     }
 
@@ -243,7 +243,7 @@ def _items(built: daily_routine.Today, catalog: ExerciseCatalog, sore: str | Non
             "exercise_id": m.id, "name": _name(catalog, m.id), "role": i.role, "pick": i.pick,
             "reps": i.reps or None, "seconds": i.seconds, "sides": m.sides, "rounds": i.rounds,
             "own_time": "own_time" in m.flags, "pos": m.pos,
-            "note": i18n._(note) if note else "",
+            "note": i18n._(note or m.note) if note or m.note else "", "gentle": bool(note),
         })
     return out
 

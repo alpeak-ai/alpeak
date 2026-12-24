@@ -2,14 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { Figure } from '../figure/Figure'
-import { held, loopLength, paced, smaller, type Movement } from '../figure/skeleton'
+import { held, loopLength, paced, type Movement } from '../figure/skeleton'
 import { useBack } from '../lib/back'
 import * as cue from '../lib/cue'
 import { minutesOf, runDone, saveRun, steps, type RoutineRun, type Step } from '../lib/routine'
 import { useWakeLock } from '../lib/wakeLock'
 import type { RoutineDone, RoutineEffort, RoutineItem } from '../types'
 import { HowToSheet } from './HowToSheet'
-import { dose } from './routineWords'
+import { dose, shownAs } from './routineItem'
 import { Icon } from './ui/Icon'
 
 /** Seconds to get ready: before the first exercise, the next one, one done somewhere else (a
@@ -20,10 +20,6 @@ const AWAY_S = 3
 
 /** Figures whose loop shows two reps, one on each side. */
 const TWO_A_LOOP = new Set(['seated_march', 'seated_trunk_turns', 'neck_turns', 'bird_dog', 'dead_bug', 'look_turn', 'look_turn_far'])
-
-/** With a note to go less far, the figure does too. */
-const LESS_FAR = new Set(['shoulder_rolls', 'seated_trunk_turns', 'wall_slide', 'reach_table', 'seated_chest_opener',
-  'neck_turns', 'standing_side_bend', 'seated_side_bend', 'supported_squat', 'butt_lift_bridge', 'look_turn', 'sit_tall'])
 
 /** Easier or harder by one: what the server gives next time too (daily_routine.Item). */
 function nudged(i: RoutineItem, by: number): RoutineItem {
@@ -168,9 +164,9 @@ export function RoutinePlayer({ run: from, figures, days, already, onDid, onClos
   const figure = useMemo(() => {
     if (!movement) return null
     if (holding) return held(movement)
-    const shown = item.note && LESS_FAR.has(item.exercise_id) ? smaller(movement) : movement
+    const shown = shownAs(item, movement)
     return pace && loopLength(shown) ? paced(shown, pace) : shown
-  }, [movement, holding, pace, item.note, item.exercise_id])
+  }, [movement, holding, pace, item.gentle, item.exercise_id])
 
   if (over) {
     const minutes = minutesOf(spent.current)
@@ -186,8 +182,9 @@ export function RoutinePlayer({ run: from, figures, days, already, onDid, onClos
           <p className="muted">{plural(daysNow, { one: '# day this week', other: '# days this week' })}</p>
           {worked && (
             <div className="routine-ease">
-              <p>{t`How did it go? ${practised}`}</p>
-              <div className="seg" role="radiogroup" aria-label={t`How did it go? ${practised}`}>
+              <p>{practised}</p>
+              <p className="muted"><Trans>How did it go?</Trans></p>
+              <div className="seg" role="radiogroup" aria-label={practised}>
                 {(['easy', 'ok', 'hard'] as const).map((e) => (
                   <button key={e} role="radio" aria-checked={effort === e} className={effort === e ? 'on' : ''} onClick={() => { setEffort(e); void onDid(report(run, true, e)) }}>{words[e]}</button>
                 ))}
@@ -205,7 +202,7 @@ export function RoutinePlayer({ run: from, figures, days, already, onDid, onClos
   const { reps } = item
   const by = run.changed[item.exercise_id] ?? 0
   const own = phase === 'go' && item.own_time
-  const side = step.side === 1 ? t`One side` : step.side === 2 ? t`Other side` : ''
+  const side = step.side === 1 ? t`First side` : step.side === 2 ? t`Other side` : ''
   const total = run.items.length, place = step.index + 1
   const under = phase === 'ready' ? t`Get ready` : reps ? t`of ${reps}` : t`seconds`
   const { round } = step, { rounds } = item
@@ -237,12 +234,12 @@ export function RoutinePlayer({ run: from, figures, days, already, onDid, onClos
           <div className="routine-grid">
             {!item.own_time && <button className="btn secondary" disabled={by <= -2} onClick={() => nudge(-1)}><Trans>Easier</Trans></button>}
             {!item.own_time && <button className="btn secondary" disabled={by >= 2} onClick={() => nudge(1)}><Trans>Harder</Trans></button>}
-            <button className="btn secondary" onClick={back}><Trans>Back</Trans></button>
+            <button className="btn secondary" onClick={back}><Trans>Previous</Trans></button>
             <button className="btn secondary" onClick={skip}><Trans>Skip</Trans></button>
           </div>
           <div className="routine-links">
             <button className="link-btn" onClick={() => setHowTo(true)}><Trans>How to do it</Trans></button>
-            {item.role !== 'practise' && <button className="link-btn" onClick={hide}><Trans>Don't show this again</Trans></button>}
+            {item.role !== 'practise' && <button className="link-btn" onClick={hide}><Trans>Leave it out from now on</Trans></button>}
           </div>
         </div>
       ) : (
@@ -252,7 +249,7 @@ export function RoutinePlayer({ run: from, figures, days, already, onDid, onClos
             : <button className="btn secondary block live-cta" onClick={() => setPaused(true)}><Trans>Pause</Trans></button>}
         </div>
       )}
-      {howTo && <HowToSheet exerciseId={item.exercise_id} name={item.name} onClose={() => setHowTo(false)} />}
+      {howTo && <HowToSheet exerciseId={item.exercise_id} name={item.name} as={(m) => shownAs(item, m)} onClose={() => setHowTo(false)} />}
     </div>
   )
 }

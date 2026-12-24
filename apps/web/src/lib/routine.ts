@@ -80,7 +80,8 @@ export function steps(items: RoutineItem[]): Step[] {
 }
 
 export const minutesOf = (seconds: number) => Math.max(1, Math.round(seconds / 60))
-export const minutesOn = (built: RoutineBuilt) => minutesOf(built.seconds)
+/** How long it is, in the minutes they asked for when it's within one of them. */
+export const minutesOn = (built: RoutineBuilt, asked: number) => Math.abs(built.seconds - asked * 60) <= 60 ? asked : minutesOf(built.seconds)
 
 /** Yesterday's state shows the routine, but nothing that was about that day. */
 function carriedOver(k: Kept): Routine {

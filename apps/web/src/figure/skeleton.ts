@@ -253,9 +253,9 @@ export function paced(m: Movement, seconds: number): Movement {
   }
 }
 
-/** The same movement going only part of the way: the gentle version. */
-export function smaller(m: Movement): Movement {
-  return { ...m, frames: m.frames.map((f) => mix(m.frames[0], f, 0.5)) }
+/** The same movement going only part of the way (0 to 1). */
+export function smaller(m: Movement, part: number): Movement {
+  return { ...m, frames: m.frames.map((f) => mix(m.frames[0], f, part)) }
 }
 
 /** The movement stopped where it is deepest: a stretch being held. */

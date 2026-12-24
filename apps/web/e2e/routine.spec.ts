@@ -133,7 +133,7 @@ test('someone who does it sitting is told what is left out, and picks something 
   await page.getByTestId('routine-next').click()
   await sheet.getByRole('radio', { name: 'Hard', exact: true }).click()
   await page.getByTestId('routine-next').click()
-  await sheet.getByRole('checkbox', { name: 'I do this sitting down' }).click()
+  await sheet.getByRole('checkbox', { name: 'I exercise sitting down' }).click()
   await expect(sheet).toContainText("Left out, because it's done standing: Walk down stairs with ease.")
   await sheet.getByRole('button', { name: 'Pick something else' }).click()
   await expect(sheet.getByRole('button', { name: 'Walk down stairs with ease' })).toHaveCount(0)

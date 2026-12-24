@@ -573,7 +573,7 @@ msgstr "{nDone} of {total} sets done"
 msgid "{newer} is ready, reopen Alpeak to get it"
 msgstr "{newer} is ready, reopen Alpeak to get it"
 
-#: src/components/routineWords.ts
+#: src/components/routineItem.ts
 msgid "{one} each side"
 msgstr "{one} each side"
 
@@ -609,7 +609,7 @@ msgstr "{range} reps"
 msgid "{reps, plural, one {# rep} other {# reps}}"
 msgstr "{reps, plural, one {# rep} other {# reps}}"
 
-#: src/components/routineWords.ts
+#: src/components/routineItem.ts
 msgid "{reps, plural, one {# slow rep} other {# slow reps}}"
 msgstr "{reps, plural, one {# slow rep} other {# slow reps}}"
 
@@ -617,11 +617,11 @@ msgstr "{reps, plural, one {# slow rep} other {# slow reps}}"
 msgid "{reps} reps"
 msgstr "{reps} reps"
 
-#: src/components/routineWords.ts
+#: src/components/routineItem.ts
 msgid "{rounds} × {side}"
 msgstr "{rounds} × {side}"
 
-#: src/components/routineWords.ts
+#: src/components/routineItem.ts
 msgid "{seconds} s"
 msgstr "{seconds} s"
 
@@ -778,8 +778,8 @@ msgid "A coach that builds your workouts around your goal, your days and your eq
 msgstr "A coach that builds your workouts around your goal, your days and your equipment, and changes them when your week does."
 
 #: src/components/Routine.tsx
-msgid "A few minutes a day for the things you'd like to do more easily, such as reaching a high shelf or getting up from the floor."
-msgstr "A few minutes a day for the things you'd like to do more easily, such as reaching a high shelf or getting up from the floor."
+msgid "A few minutes a day, on top of your workouts, for the things you'd like to do more easily, such as reaching a high shelf or getting up from the floor."
+msgstr "A few minutes a day, on top of your workouts, for the things you'd like to do more easily, such as reaching a high shelf or getting up from the floor."
 
 #: src/components/Coach.tsx
 msgid "A few quick questions first."
@@ -1190,6 +1190,10 @@ msgstr "Ask the coach"
 msgid "At the start"
 msgstr "At the start"
 
+#: src/components/Routine.tsx
+msgid "At the start: {before}"
+msgstr "At the start: {before}"
+
 #: src/components/SyncBar.tsx
 msgid "automatic"
 msgstr "automatic"
@@ -1227,7 +1231,6 @@ msgstr "Away or busy"
 #: src/components/GuestSetup.tsx
 #: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
-#: src/components/RoutinePlayer.tsx
 #: src/components/SetupFlow.tsx
 #: src/components/Tour.tsx
 #: src/components/ui/Sheet.tsx
@@ -2078,10 +2081,6 @@ msgstr "Do it at the end"
 msgid "Do it today"
 msgstr "Do it today"
 
-#: src/components/RoutinePlayer.tsx
-msgid "Don't show this again"
-msgstr "Don't show this again"
-
 #: src/components/Today.tsx
 msgid "done"
 msgstr "done"
@@ -2456,6 +2455,10 @@ msgstr "Finish setting up"
 #: src/components/SyncBar.tsx
 msgid "Finished after {elapsed}"
 msgstr "Finished after {elapsed}"
+
+#: src/components/RoutinePlayer.tsx
+msgid "First side"
+msgstr "First side"
 
 #: src/components/Admin.tsx
 msgid "First week check-in"
@@ -2968,8 +2971,8 @@ msgid "How did it feel?"
 msgstr "How did it feel?"
 
 #: src/components/RoutinePlayer.tsx
-msgid "How did it go? {practised}"
-msgstr "How did it go? {practised}"
+msgid "How did it go?"
+msgstr "How did it go?"
 
 #: src/components/Today.tsx
 msgid "How do you feel today?"
@@ -3154,8 +3157,8 @@ msgid "I didn't do it"
 msgstr "I didn't do it"
 
 #: src/components/Routine.tsx
-msgid "I do this sitting down"
-msgstr "I do this sitting down"
+msgid "I exercise sitting down"
+msgstr "I exercise sitting down"
 
 #: src/components/Routine.tsx
 msgid "I have osteoporosis or weak bones"
@@ -3254,8 +3257,8 @@ msgstr "In progress"
 msgid "In Settings → Your data you can stop the app using your data, download all of it, or delete your account. Deleting removes your data and your sign-in. We keep only your plan type, usage counts, a note that you withdrew your agreement and a scrambled fingerprint of your email, so a new free trial can't be started with it. Deleting also cancels a membership bought on the website; one bought in the phone app can only be cancelled in the App Store or Google Play. Stripe, Apple and Google keep the record of your payments as tax law requires. Encrypted backup copies are kept for up to six months, then they are gone too. Want something corrected? Just write to us. You also have the right to contact your local data protection authority."
 msgstr "In Settings → Your data you can stop the app using your data, download all of it, or delete your account. Deleting removes your data and your sign-in. We keep only your plan type, usage counts, a note that you withdrew your agreement and a scrambled fingerprint of your email, so a new free trial can't be started with it. Deleting also cancels a membership bought on the website; one bought in the phone app can only be cancelled in the App Store or Google Play. Stripe, Apple and Google keep the record of your payments as tax law requires. Encrypted backup copies are kept for up to six months, then they are gone too. Want something corrected? Just write to us. You also have the right to contact your local data protection authority."
 
+#: src/components/routineItem.ts
 #: src/components/RoutinePlayer.tsx
-#: src/components/routineWords.ts
 msgid "In your own time"
 msgstr "In your own time"
 
@@ -3473,6 +3476,10 @@ msgstr "Latest workouts"
 #: src/lib/muscles.ts
 msgid "lats"
 msgstr "lats"
+
+#: src/components/RoutinePlayer.tsx
+msgid "Leave it out from now on"
+msgstr "Leave it out from now on"
 
 #: src/components/ProfileCards.tsx
 msgid "left knee"
@@ -4500,10 +4507,6 @@ msgstr "One set of each, then rest {r}"
 msgid "One set of each, then rest {r}. After the last set, rest {a}"
 msgstr "One set of each, then rest {r}. After the last set, rest {a}"
 
-#: src/components/RoutinePlayer.tsx
-msgid "One side"
-msgstr "One side"
-
 #: src/components/Admin.tsx
 msgid "Only people you let in can join"
 msgstr "Only people you let in can join"
@@ -4874,6 +4877,10 @@ msgstr "Preferences"
 #: src/components/You.tsx
 msgid "Preparing…"
 msgstr "Preparing…"
+
+#: src/components/RoutinePlayer.tsx
+msgid "Previous"
+msgstr "Previous"
 
 #: src/components/Consent.tsx
 #: src/components/GuestSetup.tsx
@@ -5333,6 +5340,10 @@ msgid "See the week"
 msgstr "See the week"
 
 #: src/components/Routine.tsx
+msgid "See then and now"
+msgstr "See then and now"
+
+#: src/components/Routine.tsx
 msgid "See what's in it"
 msgstr "See what's in it"
 
@@ -5738,6 +5749,10 @@ msgstr "Sore most days"
 #: src/components/ProfileCards.tsx
 msgid "Sore right now"
 msgstr "Sore right now"
+
+#: src/components/Routine.tsx
+msgid "Sore somewhere before your workout?"
+msgstr "Sore somewhere before your workout?"
 
 #: src/components/Routine.tsx
 msgid "Sore today"

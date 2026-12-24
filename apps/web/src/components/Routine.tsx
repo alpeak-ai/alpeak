@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { answerRoutine, routineLookBack, setUpRoutine, stopRoutine } from '../api'
@@ -12,7 +12,7 @@ import { useStore } from '../store'
 import type { Routine as State, RoutineDone, RoutineEase, RoutineFeel, RoutineItem, RoutineLimit, RoutinePickOption } from '../types'
 import { HowToSheet } from './HowToSheet'
 import { RoutinePlayer } from './RoutinePlayer'
-import { dose } from './routineWords'
+import { dose, shownAs } from './routineItem'
 import { Icon } from './ui/Icon'
 import { Sheet } from './ui/Sheet'
 import './routine.css'
@@ -28,8 +28,10 @@ export function useFigures(): Record<string, Movement> | null {
   return figures
 }
 
-export function Thumb({ id, figures }: { id: string; figures: Record<string, Movement> | null }) {
-  const figure = figures?.[id]
+export function Thumb({ id, figures, item }: { id: string; figures: Record<string, Movement> | null; item?: RoutineItem }) {
+  const full = figures?.[id]
+  const gentle = item?.gentle
+  const figure = useMemo(() => full && item ? shownAs(item, full) : full, [full, gentle]) // eslint-disable-line react-hooks/exhaustive-deps
   return <span className="wo-thumb">{figure ? <FigureThumb id={id} movement={figure} /> : figures && <Icon name="dumbbell" size={20} />}</span>
 }
 
@@ -39,11 +41,12 @@ const easeWords = (): Record<RoutineEase, string> => ({
   fine: t({ context: 'how a daily thing goes', message: 'Fine' }),
 })
 
-function EaseRow({ title, value, onChange }: { title: string; value?: RoutineEase; onChange: (e: RoutineEase) => void }) {
+function EaseRow({ title, was, value, onChange }: { title: string; /** What they said last time. */ was?: RoutineEase; value?: RoutineEase; onChange: (e: RoutineEase) => void }) {
   const words = easeWords()
+  const before = was && words[was]
   return (
     <div className="routine-ease">
-      <p>{title}</p>
+      <p>{title}{before && <small className="muted">{t`At the start: ${before}`}</small>}</p>
       <div className="seg" role="radiogroup" aria-label={title}>
         {(['hard', 'bit', 'fine'] as const).map((e) => (
           <button key={e} type="button" role="radio" aria-checked={value === e} className={value === e ? 'on' : ''} onClick={() => onChange(e)}>{words[e]}</button>
@@ -55,7 +58,7 @@ function EaseRow({ title, value, onChange }: { title: string; value?: RoutineEas
 
 const LIMITS = (): [RoutineLimit, string][] => [
   ['no_floor', t`I can't get down on the floor`],
-  ['seated', t`I do this sitting down`],
+  ['seated', t`I exercise sitting down`],
   ['bones', t`I have osteoporosis or weak bones`],
   ['bendy', t`My joints bend further than most people's`],
   ['balance', t`I lose my balance easily`],
@@ -151,9 +154,10 @@ export function RoutineSetup({ state, figures, onSaved, onClose }: { state: Stat
 }
 
 function Areas({ state, on, onTap }: { state: State; on: string[]; onTap: (id: string) => void }) {
+  const known = state.known.sore
   return (
     <div className="chip-wrap">
-      {state.areas.map((a) => (
+      {[...state.areas].sort((a, b) => Number(known.includes(b.id)) - Number(known.includes(a.id))).map((a) => (
         <button key={a.id} type="button" aria-pressed={on.includes(a.id)} className={`chip wide${on.includes(a.id) ? ' on' : ''}`} onClick={() => onTap(a.id)}>{a.name}</button>
       ))}
     </div>
@@ -173,6 +177,10 @@ function Feel({ state, onAnswer, busy }: { state: State; onAnswer: (feel: Routin
     sore: state.known.sore.length
       ? t({ context: 'how the body feels', message: 'Sorer than usual' })
       : t({ context: 'how the body feels', message: 'Sore' }),
+  }
+  // Done for today: the only thing left to say is that something got sore, for the workout.
+  if (today.finished && today.feel !== 'sore' && !change) {
+    return <button className="link-btn routine-later" onClick={() => { setChange(true); setWhere(true) }}><Trans>Sore somewhere before your workout?</Trans></button>
   }
   if (today.feel && !change) {
     return (
@@ -200,13 +208,13 @@ function Feel({ state, onAnswer, busy }: { state: State; onAnswer: (feel: Routin
 /** Everything in today's routine, each opening its how-to. */
 function RoutineSheet({ items, title, figures, onClose, footer }: { items: RoutineItem[]; title: string; figures: Record<string, Movement> | null; onClose: () => void; footer?: ReactNode }) {
   const [howTo, setHowTo] = useState<RoutineItem | null>(null)
-  if (howTo) return <HowToSheet exerciseId={howTo.exercise_id} name={howTo.name} onClose={onClose} onBack={() => setHowTo(null)}>{howTo.note && <p className="how-to-note">{howTo.note}</p>}</HowToSheet>
+  if (howTo) return <HowToSheet exerciseId={howTo.exercise_id} name={howTo.name} as={(m) => shownAs(howTo, m)} onClose={onClose} onBack={() => setHowTo(null)}>{howTo.note && <p className="how-to-note">{howTo.note}</p>}</HowToSheet>
   return (
     <Sheet title={title} onClose={onClose} footer={footer}>
       <div className="routine-rows" data-testid="routine-rows">
         {items.map((i) => (
           <button key={i.exercise_id} className="routine-row" onClick={() => setHowTo(i)}>
-            <Thumb id={i.exercise_id} figures={figures} />
+            <Thumb id={i.exercise_id} figures={figures} item={i} />
             <span className="grow"><b>{i.name}</b><small className="muted">{[dose(i), i.note].filter(Boolean).join(' · ')}</small></span>
             <Icon name="chevron" size={18} />
           </button>
@@ -232,8 +240,8 @@ function LookBack({ state, onSaved, onChange, onClose }: { state: State; onSaved
   if (!after) {
     return (
       <Sheet title={t`How is it now?`} onClose={onClose}
-        footer={<button className="btn primary block" disabled={busy || state.mine.some((m) => !ease[m.id])} onClick={() => void save()}><Trans>Next</Trans></button>}>
-        {state.mine.map((m) => <EaseRow key={m.id} title={m.title} value={ease[m.id]} onChange={(e) => setEase({ ...ease, [m.id]: e })} />)}
+        footer={<button className="btn primary block" disabled={busy || state.mine.some((m) => !ease[m.id])} onClick={() => void save()}><Trans>See then and now</Trans></button>}>
+        {state.mine.map((m) => <EaseRow key={m.id} title={m.title} was={m.start} value={ease[m.id]} onChange={(e) => setEase({ ...ease, [m.id]: e })} />)}
       </Sheet>
     )
   }
@@ -327,7 +335,7 @@ export function RoutineCard({ state, save: keep, did, workoutOpen, onEased }: {
     return (
       <section className="card" data-testid="routine-offer">
         <h2 className="upnext-title"><Trans>Move more easily</Trans></h2>
-        <p className="muted"><Trans>A few minutes a day for the things you'd like to do more easily, such as reaching a high shelf or getting up from the floor.</Trans></p>
+        <p className="muted"><Trans>A few minutes a day, on top of your workouts, for the things you'd like to do more easily, such as reaching a high shelf or getting up from the floor.</Trans></p>
         <div className="row-end">
           <button className="btn secondary" onClick={() => { try { localStorage.setItem(HIDE_KEY, '1') } catch { /* this visit only */ } setLater(true) }}><Trans>Not now</Trans></button>
           <button className="btn primary" disabled={offline} onClick={() => setOpen('setup')}><Trans>Set it up</Trans></button>
@@ -362,8 +370,10 @@ export function RoutineCard({ state, save: keep, did, workoutOpen, onEased }: {
   const run = savedRun()
   const go = () => run ? play(run) : start(lead)
   const goWord = run ? t({ context: 'workout card button', message: 'Resume' }) : t({ context: 'workout card button', message: 'Start' })
-  const minutes = minutesOn(lead), otherMinutes = minutesOn(other)
+  const asked = (built: typeof lead) => minutesOn(built, built === today.short ? 3 : state.known.minutes)
+  const minutes = asked(lead), otherMinutes = asked(other)
   const daysNow = state.week.length
+  const eased = !state.hold && today.eased && workoutOpen && <p className="routine-changed"><Trans>Today's workout goes easier on it too.</Trans></p>
   const reached = state.mine.find((m) => m.reached)
   const week = daysNow > 0 && <p className="muted small-note" data-testid="routine-week">{plural(daysNow, { one: '# day this week', other: '# days this week' })}</p>
   return (
@@ -377,12 +387,12 @@ export function RoutineCard({ state, save: keep, did, workoutOpen, onEased }: {
       </div>
       {state.hold && <p className="muted">{state.hold}</p>}
       {!state.hold && !offline && (!today.finished || workoutOpen) && <Feel state={state} busy={busy} onAnswer={(f, a) => void answer(f, a)} />}
-      {!state.hold && today.eased && workoutOpen && <p className="routine-changed"><Trans>Today's workout goes easier on it too.</Trans></p>}
       {!today.finished && !state.hold && (
         <>
           {lead.changed && <p className="routine-changed" role="status">{lead.changed}</p>}
+          {eased}
           <button className="routine-strip" onClick={() => setOpen('list')} aria-label={t`See what's in it`}>
-            {lead.items.slice(0, 4).map((i) => <Thumb key={i.exercise_id} id={i.exercise_id} figures={figures} />)}
+            {lead.items.slice(0, 4).map((i) => <Thumb key={i.exercise_id} id={i.exercise_id} figures={figures} item={i} />)}
             {lead.items.length > 4 && <span className="routine-plus">+{lead.items.length - 4}</span>}
             <Icon name="chevron" size={18} />
           </button>
@@ -393,6 +403,7 @@ export function RoutineCard({ state, save: keep, did, workoutOpen, onEased }: {
       {state.look_back && !offline && (
         <button className="btn secondary block" data-testid="routine-look-back" onClick={() => setOpen('back')}><Trans>Four weeks in: how is it now?</Trans></button>
       )}
+      {today.finished && eased}
       {today.finished && reached && (
         <button className="btn secondary block" disabled={offline} onClick={() => setOpen('setup')}>{t`“${reached.title}” goes easily now. Pick something new?`}</button>
       )}

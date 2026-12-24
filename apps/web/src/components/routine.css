@@ -2,7 +2,9 @@
 .routine, .routine-offer { display: flex; flex-direction: column; gap: 12px; }
 [data-testid='routine-offer'] { display: flex; flex-direction: column; gap: 6px; }
 .routine .btn.block { margin: 0; }
-.routine .routine-other { height: 44px; }
+.routine .routine-other { height: 44px; color: var(--accent-text); }
+.routine-later { min-height: 44px; }
+.routine-ease > p small { display: block; font-weight: 400; }
 [data-testid='routine-offer'] .btn { height: 44px; }
 .routine-feel { display: flex; flex-direction: column; gap: 8px; }
 .routine-feel > p:first-child { font-weight: 600; }

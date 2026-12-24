@@ -100,3 +100,13 @@ test('the palms turn over in an Arnold press', () => {
   expect(bodyAt(l, 0).thumb.N[2]).toBeGreaterThan(0.7)
   expect(bodyAt(l, m.hold![0] + m.move![0]).thumb.N[2]).toBeLessThan(-0.7)
 })
+
+test('a wrist curl lifts the weight with the wrists alone', () => {
+  const curls = Object.entries(FIGURES).filter(([id, m]) => /wrist_curl/.test(id) && m.wrists)
+  expect(curls.length).toBeGreaterThan(10)
+  for (const [id, m] of curls) {
+    const l = lift(id, m), low = bodyAt(l, 0), high = bodyAt(l, m.hold![0] + m.move![0])
+    expect(high.j.handN[1], id).toBeGreaterThan(low.j.handN[1] + 1)
+    expect(high.j.elbowN, id).toEqual(low.j.elbowN)
+  }
+})

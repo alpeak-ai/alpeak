@@ -31,8 +31,17 @@ export interface Body3 {
   right: V3
   /** Which way each thumb points: along what the hand holds. */
   thumb: Record<Side, V3>
+  /** Which way each hand points: on from the forearm, unless the wrist is bent. */
+  hand: Record<Side, V3>
+  /** Where the loop is, 0 to 1. */
+  share: number
 }
-type Limbs = Omit<Body3, 'thumb'>
+type Limbs = Pick<Body3, 'j' | 'up' | 'front' | 'right'>
+
+/** From the wrist to the middle of what the hand holds. */
+export const HAND = 5
+/** Which way the palm of a closed hand faces. */
+export const inside = (thumb: V3, hand: V3, s: Side) => mul(cross(thumb, hand), sign(s))
 
 /** Middle of the front-view drawing, left to right. */
 const MIDDLE = 130
@@ -106,7 +115,7 @@ export function lift(id: string, movement: Movement, second?: Movement): Lift {
   const bar = props.find((p) => p.kind === 'bar')
   const hanging = !!bar && bar.kind === 'bar' && flat.every((b) => near(b.handN, bar.at, 7))
   const cable = held.find((p) => p.kind === 'cable')
-  const oneArm = together && /one_arm|single_arm/.test(id)
+  const oneArm = together && /one_arm|single_arm|dumbbell_wrist_curl_over/.test(id)
   const barbell = has('barbell') || (view === 'front' && /barbell|smith_machine/.test(id) && !/one_arm/.test(id)) || /long_bar_row/.test(id)
   const meeting = view === 'front' && held.length === 1 && flat.every((b) => near(b.handN, b.handF, 24))
   const single = !oneArm && (held.length === 1 || !!cable)
@@ -115,10 +124,12 @@ export function lift(id: string, movement: Movement, second?: Movement): Lift {
     || (has('kettlebell') && /goblet|kettlebell_swing|two_arm_kettlebell_row|overhead_triceps|figure_8|between_the_legs/.test(id) && !/one_arm/.test(id))
     || (has('handle') && /plate|svend|sledgehammer|(^|_)t_bar_|long_bar|v_bar|pull_through|seated_cable_row|rowing_machine/.test(id))
     || (has('cable') && !has('handle')) || /rope|close_grip|crunch/.test(id) && !!cable)
-  const onBar = barbell || hanging || (!!cable && has('handle') && together && !/one_arm|single_arm|rope/.test(id))
+  const onBar = barbell || hanging || has('roller') || (!!cable && has('handle') && together && !/one_arm|single_arm|rope/.test(id))
   let grip = 19
   if (oneArm) grip = 17
   else if (oneInTwo) grip = has('ball') ? 10 : /plate/.test(id) ? 12 : 5
+  // Forearms resting on the thighs, or close together on a bench.
+  else if (/wrist_curl/.test(id) && !/standing/.test(id)) grip = 13
   else if (/chin_up/.test(id)) grip = 16
   else if (/close_grip|narrow(?!_stance)|v_bar|chin_(?!to)|chins/.test(id)) grip = 10
   else if (/wide|snatch|overhead_squat|full_range/.test(id) && !/wide_stance/.test(id)) grip = hanging || cable ? 41 : 36
@@ -138,7 +149,7 @@ export function lift(id: string, movement: Movement, second?: Movement): Lift {
   const pressing = movement.work.includes('upperArms') && (has('barbell') || has('dumbbell') || has('kettlebell') || has('handle'))
   const flare = /neutral|hammer|palms?_in|palms_facing|close_grip|curl|kickback|tate/.test(id) ? 0.15 : hanging || /pulldown/.test(id) ? 0.9 : pressing ? 0.75 : /row/.test(id) ? 0.3 : 0.45
   const deep = flat.some((b) => b.hip[1] > 128) && flat.some((b) => b.hip[1] < 95)
-  const stance = /sumo|plie|wide_stance/.test(id) ? 27 : legsTogether ? (deep ? 15 : 10) : 8
+  const stance = /sumo|plie|wide_stance/.test(id) ? 27 : legsTogether ? (deep ? 15 : /wrist_curl/.test(id) ? 13 : 10) : 8
   const palm = oneInTwo && !cable && !/one_arm/.test(id) ? null : palmOf(id, onBar)
   const extra: Lift['extra'] = id === 'stationary_bike' ? 'bike' : id === 'trap_bar_deadlift' ? 'trap bar' : id === 'ab_roller' ? 'ab wheel' : /ball|downward_facing_balance/.test(id) ? 'big ball' : /dip|parallel_bars/.test(id) && !/bench|machine/.test(id) ? 'dip bars' : null
   return {
@@ -178,12 +189,21 @@ export function bodyAt(l: Lift, t: number): Body3 {
   const b = solve(pose, front ? 'front' : 'side').body
   const other = l.second ? solve(poseAt(l.second, t), 'front').body : null
   const body = front ? fromFront(l, pose, b) : fromSide(l, pose, b, other)
-  return { ...body, thumb: { N: thumb(l, t, body, 'N'), F: thumb(l, t, body, 'F') } }
+  const { i, k } = playhead(m, t), n = m.frames.length, bends = m.wrists
+  const out: Body3 = { ...body, thumb: { N: thumb(l, t, body, 'N'), F: thumb(l, t, body, 'F') }, hand: { N: fore(body, 'N'), F: fore(body, 'F') }, share: (i + k) / n }
+  if (bends) for (const s of SIDES) {
+    const a = (bends[i] + (bends[(i + 1) % n] - bends[i]) * k) * (m.roll && s === 'F' ? -1 : 1) * Math.PI / 180
+    const straight = out.hand[s], bent = add(mul(straight, Math.cos(a)), inside(out.thumb[s], straight, s), Math.sin(a))
+    out.hand[s] = bent
+    if (!m.roll) out.j[`hand${s}`] = add(add(out.j[`hand${s}`], straight, -HAND), bent, HAND)
+  }
+  return out
 }
+const fore = ({ j }: Limbs, s: Side) => unit(sub(j[`hand${s}`], j[`elbow${s}`]))
 
 /** Which way a thumb points: along the bar or handle, square to the forearm. */
 function thumb(l: Lift, t: number, { j, up, front, right }: Limbs, s: Side): V3 {
-  const g = sign(s), reach = unit(sub(j[`hand${s}`], j[`elbow${s}`]))
+  const g = sign(s), reach = fore({ j, up, front, right }, s)
   const at = (p: Palm): V3 => unit(
     p === 'down' || p === 'open' ? cross(mul(reach, g), p === 'open' ? front : mul(up, -1))
     : p === 'neutral' ? cross(right, reach)

@@ -7236,7 +7236,7 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [
-"Sit with your forearms on your thighs holding a low cable bar, palms up.",
+"Sit with your forearms on your thighs and your hands past your knees, holding a low cable bar, palms up.",
 "Curl your wrists up.",
 "Lower them slowly."
 ],
@@ -17539,9 +17539,9 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [
-"Kneel by a bench, forearm on it, holding a dumbbell palm down.",
-"Lift your wrist up.",
-"Lower slowly."
+"Kneel by a bench, forearm on it and your hand past the edge, holding a dumbbell palm down.",
+"Lift the back of your hand up.",
+"Lower slowly. Do all reps, then switch arms."
 ],
 "cue": "Only your wrist moves.",
 "mistake": "Using too much weight and cutting the movement short.",
@@ -17569,8 +17569,8 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [
-"Kneel by a bench, forearms on it, holding a barbell palms down.",
-"Lift your wrists up.",
+"Kneel by a bench, forearms on it and your hands past the edge, holding a barbell palms down.",
+"Lift the backs of your hands up.",
 "Lower slowly."
 ],
 "cue": "Only your wrists move.",
@@ -17599,7 +17599,7 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [
-"Kneel by a bench, forearms on it, holding a barbell palms up.",
+"Kneel by a bench, forearms on it and your hands past the edge, holding a barbell palms up.",
 "Curl your wrists up.",
 "Lower slowly."
 ],
@@ -17629,9 +17629,9 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [
-"Kneel by a bench, forearm on it, holding a dumbbell palm up.",
+"Kneel by a bench, forearm on it and your hand past the edge, holding a dumbbell palm up.",
 "Curl your wrist up.",
-"Lower slowly."
+"Lower slowly. Do all reps, then switch arms."
 ],
 "cue": "Only your wrist moves.",
 "mistake": "Bouncing the dumbbell quickly instead of moving slowly both ways.",
@@ -20106,7 +20106,7 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [
-"Sit with forearms on your thighs, holding dumbbells palms down.",
+"Sit with your forearms on your thighs and your hands past your knees, holding dumbbells palms down.",
 "Lift your wrists.",
 "Lower slowly."
 ],
@@ -20134,8 +20134,8 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [
-"Sit with forearms on your thighs, holding dumbbells palms up.",
-"Curl your wrists.",
+"Sit with your forearms on your thighs and your hands past your knees, holding dumbbells palms up.",
+"Curl your wrists up.",
 "Lower slowly."
 ],
 "cue": "Only your wrists move.",
@@ -20338,7 +20338,7 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [
-"Sit with one forearm on your thigh, holding a dumbbell palm down.",
+"Sit with one forearm on your thigh and your hand past your knee, holding a dumbbell palm down.",
 "Lift your wrist.",
 "Lower. Do all reps, then switch."
 ],
@@ -20366,7 +20366,7 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [
-"Sit with one forearm on your thigh, holding a dumbbell palm up.",
+"Sit with one forearm on your thigh and your hand past your knee, holding a dumbbell palm up.",
 "Curl your wrist.",
 "Lower. Do all reps, then switch."
 ],
@@ -20426,8 +20426,8 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [
-"Sit with forearms on your thighs, holding a barbell palms up.",
-"Curl your wrists.",
+"Sit with your forearms on your thighs and your hands past your knees, holding a barbell palms up.",
+"Curl your wrists up.",
 "Lower slowly."
 ],
 "cue": "Only your wrists move.",
@@ -20454,7 +20454,7 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [
-"Sit with forearms on your thighs, holding a barbell palms down.",
+"Sit with your forearms on your thighs and your hands past your knees, holding a barbell palms down.",
 "Lift your wrists.",
 "Lower slowly."
 ],
@@ -20538,8 +20538,8 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [
-"Sit at a low cable with forearms on your thighs, holding a bar palms up.",
-"Curl your wrists.",
+"Sit at a low cable with your forearms on your thighs and your hands past your knees, holding a bar palms up.",
+"Curl your wrists up.",
 "Lower slowly."
 ],
 "cue": "Only your wrists move.",
@@ -26025,8 +26025,8 @@
 "garmin_category": "curl",
 "garmin_exercise_name": null,
 "instructions": [
-"Hold the wrist roller out in front of you with straight arms.",
-"Roll the weight up by turning your wrists.",
+"Hold the wrist roller, a short bar with a weight on a cord, out in front of you with straight arms.",
+"Turn the bar forward, one wrist then the other, until the cord is wound up and the weight reaches the bar.",
 "Roll it back down slowly."
 ],
 "cue": "Keep your arms up.",
@@ -26036,7 +26036,7 @@
 ],
 "seated": false,
 "one_implement": false,
-"grip": null
+"grip": "over_down"
 },
 {
 "id": "wrist_rotations_with_straight_bar",
@@ -26064,7 +26064,7 @@
 "needs": [],
 "seated": false,
 "one_implement": false,
-"grip": null
+"grip": "over_down"
 },
 {
 "id": "yoke_walk",

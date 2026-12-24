@@ -1231,22 +1231,7 @@ export const NO_FIGURE: Record<string, string> = {
   car_drivers: 'a twist, side and front views cannot show it',
   spell_caster: 'a twist, side and front views cannot show it',
   pallof_press_with_rotation: 'a twist, side and front views cannot show it',
-  cable_wrist_curl: 'only the wrist moves, the figure has no hands',
-  finger_curls: 'only the wrist moves, the figure has no hands',
-  palms_down_dumbbell_wrist_curl_over_a_bench: 'only the wrist moves, the figure has no hands',
-  palms_down_wrist_curl_over_a_bench: 'only the wrist moves, the figure has no hands',
-  palms_up_barbell_wrist_curl_over_a_bench: 'only the wrist moves, the figure has no hands',
-  palms_up_dumbbell_wrist_curl_over_a_bench: 'only the wrist moves, the figure has no hands',
-  seated_dumbbell_palms_down_wrist_curl: 'only the wrist moves, the figure has no hands',
-  seated_dumbbell_palms_up_wrist_curl: 'only the wrist moves, the figure has no hands',
-  seated_one_arm_dumbbell_palms_down_wrist_curl: 'only the wrist moves, the figure has no hands',
-  seated_one_arm_dumbbell_palms_up_wrist_curl: 'only the wrist moves, the figure has no hands',
-  seated_palm_up_barbell_wrist_curl: 'only the wrist moves, the figure has no hands',
-  seated_palms_down_barbell_wrist_curl: 'only the wrist moves, the figure has no hands',
-  seated_two_arm_palms_up_low_pulley_wrist_curl: 'only the wrist moves, the figure has no hands',
-  standing_palms_up_barbell_behind_the_back_wrist_curl: 'only the wrist moves, the figure has no hands',
-  wrist_roller: 'only the wrist moves, the figure has no hands',
-  wrist_rotations_with_straight_bar: 'only the wrist moves, the figure has no hands',
+  finger_curls: 'only the fingers open and close, too small to see',
 }
 
 /** Shared with variants.ts, which builds the rest of the catalog from these. */

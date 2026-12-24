@@ -601,7 +601,7 @@ HOW_TO_MORE: dict[str, tuple[list[str], str | None]] = {
         "Lower them slowly.",
     ], "Keep your arms straight."),
     "cable_wrist_curl": ([
-        "Sit with your forearms on your thighs holding a low cable bar, palms up.",
+        "Sit with your forearms on your thighs and your hands past your knees, holding a low cable bar, palms up.",
         "Curl your wrists up.",
         "Lower them slowly.",
     ], "Only your wrists move."),
@@ -2226,24 +2226,24 @@ HOW_TO_MORE: dict[str, tuple[list[str], str | None]] = {
         "Turn back and bring it in. Switch sides.",
     ], "Keep your hips square."),
     "palms_down_dumbbell_wrist_curl_over_a_bench": ([
-        "Kneel by a bench, forearm on it, holding a dumbbell palm down.",
-        "Lift your wrist up.",
-        "Lower slowly.",
+        "Kneel by a bench, forearm on it and your hand past the edge, holding a dumbbell palm down.",
+        "Lift the back of your hand up.",
+        "Lower slowly. Do all reps, then switch arms.",
     ], "Only your wrist moves."),
     "palms_down_wrist_curl_over_a_bench": ([
-        "Kneel by a bench, forearms on it, holding a barbell palms down.",
-        "Lift your wrists up.",
+        "Kneel by a bench, forearms on it and your hands past the edge, holding a barbell palms down.",
+        "Lift the backs of your hands up.",
         "Lower slowly.",
     ], "Only your wrists move."),
     "palms_up_barbell_wrist_curl_over_a_bench": ([
-        "Kneel by a bench, forearms on it, holding a barbell palms up.",
+        "Kneel by a bench, forearms on it and your hands past the edge, holding a barbell palms up.",
         "Curl your wrists up.",
         "Lower slowly.",
     ], "Only your wrists move."),
     "palms_up_dumbbell_wrist_curl_over_a_bench": ([
-        "Kneel by a bench, forearm on it, holding a dumbbell palm up.",
+        "Kneel by a bench, forearm on it and your hand past the edge, holding a dumbbell palm up.",
         "Curl your wrist up.",
-        "Lower slowly.",
+        "Lower slowly. Do all reps, then switch arms.",
     ], "Only your wrist moves."),
     "parallel_bar_dip": ([
         "Hold yourself up on dip bars with straight arms.",
@@ -2626,13 +2626,13 @@ HOW_TO_MORE: dict[str, tuple[list[str], str | None]] = {
         "Lower slowly.",
     ], "Keep your elbows close."),
     "seated_dumbbell_palms_down_wrist_curl": ([
-        "Sit with forearms on your thighs, holding dumbbells palms down.",
+        "Sit with your forearms on your thighs and your hands past your knees, holding dumbbells palms down.",
         "Lift your wrists.",
         "Lower slowly.",
     ], "Only your wrists move."),
     "seated_dumbbell_palms_up_wrist_curl": ([
-        "Sit with forearms on your thighs, holding dumbbells palms up.",
-        "Curl your wrists.",
+        "Sit with your forearms on your thighs and your hands past your knees, holding dumbbells palms up.",
+        "Curl your wrists up.",
         "Lower slowly.",
     ], "Only your wrists move."),
     "seated_dumbbell_press": ([
@@ -2671,22 +2671,22 @@ HOW_TO_MORE: dict[str, tuple[list[str], str | None]] = {
         "Return slowly. Do all reps, then switch.",
     ], "Don't twist."),
     "seated_one_arm_dumbbell_palms_down_wrist_curl": ([
-        "Sit with one forearm on your thigh, holding a dumbbell palm down.",
+        "Sit with one forearm on your thigh and your hand past your knee, holding a dumbbell palm down.",
         "Lift your wrist.",
         "Lower. Do all reps, then switch.",
     ], "Only your wrist moves."),
     "seated_one_arm_dumbbell_palms_up_wrist_curl": ([
-        "Sit with one forearm on your thigh, holding a dumbbell palm up.",
+        "Sit with one forearm on your thigh and your hand past your knee, holding a dumbbell palm up.",
         "Curl your wrist.",
         "Lower. Do all reps, then switch.",
     ], "Only your wrist moves."),
     "seated_palm_up_barbell_wrist_curl": ([
-        "Sit with forearms on your thighs, holding a barbell palms up.",
-        "Curl your wrists.",
+        "Sit with your forearms on your thighs and your hands past your knees, holding a barbell palms up.",
+        "Curl your wrists up.",
         "Lower slowly.",
     ], "Only your wrists move."),
     "seated_palms_down_barbell_wrist_curl": ([
-        "Sit with forearms on your thighs, holding a barbell palms down.",
+        "Sit with your forearms on your thighs and your hands past your knees, holding a barbell palms down.",
         "Lift your wrists.",
         "Lower slowly.",
     ], "Only your wrists move."),
@@ -2701,8 +2701,8 @@ HOW_TO_MORE: dict[str, tuple[list[str], str | None]] = {
         "Straighten your arms.",
     ], "Keep your elbows up."),
     "seated_two_arm_palms_up_low_pulley_wrist_curl": ([
-        "Sit at a low cable with forearms on your thighs, holding a bar palms up.",
-        "Curl your wrists.",
+        "Sit at a low cable with your forearms on your thighs and your hands past your knees, holding a bar palms up.",
+        "Curl your wrists up.",
         "Lower slowly.",
     ], "Only your wrists move."),
     "see_saw_press_alternating_side_press": ([
@@ -3561,8 +3561,8 @@ HOW_TO_MORE: dict[str, tuple[list[str], str | None]] = {
         "Walk back and repeat.",
     ], "Build up speed."),
     "wrist_roller": ([
-        "Hold the wrist roller out in front of you with straight arms.",
-        "Roll the weight up by turning your wrists.",
+        "Hold the wrist roller, a short bar with a weight on a cord, out in front of you with straight arms.",
+        "Turn the bar forward, one wrist then the other, until the cord is wound up and the weight reaches the bar.",
         "Roll it back down slowly.",
     ], "Keep your arms up."),
     "wrist_rotations_with_straight_bar": ([

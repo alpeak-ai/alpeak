@@ -19,7 +19,6 @@ import type {
   CoachNote,
   OnboardingInput,
   OnboardingQuestion,
-  OnboardingRecap,
   OnboardingState,
   ForecastReport,
   Health,
@@ -41,6 +40,7 @@ import type {
   ProfileOut,
   ProfileTrait,
   Session,
+  SetupPreview,
   SyncJob,
   UsageSummary,
   WelcomeNote,
@@ -240,13 +240,26 @@ export async function getSetupQuestions(): Promise<OnboardingQuestion[]> {
  *  every question it needs is answered). Nothing is stored. */
 /** POST /setup/preview — the programme those answers would build (no account, nothing
  *  stored), or the first question still to answer (`missing`, a setup step). */
-export async function previewSetup(answers: Record<string, string[]>, dumbbellMaxKg?: number): Promise<{ recap: OnboardingRecap | null; missing?: string | null; week?: Session[] }> {
-  const res = await apiFetch(`${API_URL}/setup/preview`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ answers, dumbbell_max_kg: dumbbellMaxKg ?? null }),
-  })
-  return json<{ recap: OnboardingRecap | null; missing?: string | null; week?: Session[] }>(res)
+export async function previewSetup(answers: Record<string, string[]>, dumbbellMaxKg?: number): Promise<SetupPreview> {
+  return postSetup('preview', { answers, dumbbell_max_kg: dumbbellMaxKg ?? null })
+}
+
+/** How long someone waits for their first week before they get its days alone. */
+const FIRST_WEEK_MS = 20_000
+
+/** POST /setup/first-week — the same, with the first week picked by the coach (nothing
+ *  stored). `agreed`: the privacy notice they agreed to. */
+export async function firstWeek(
+  a: { answers: Record<string, string[]>; dumbbell_max_kg?: number; note: string }, agreed: string,
+): Promise<SetupPreview> {
+  return postSetup('first-week', { answers: a.answers, dumbbell_max_kg: a.dumbbell_max_kg ?? null, note: a.note.slice(0, 2000), agreed },
+    AbortSignal.timeout(FIRST_WEEK_MS))
+}
+
+async function postSetup(route: string, body: unknown, signal?: AbortSignal): Promise<SetupPreview> {
+  return json<SetupPreview>(await apiFetch(`${API_URL}/setup/${route}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal,
+  }))
 }
 
 /** GET /healthz — app version, LLM provider + keyless flag, database connectivity. */

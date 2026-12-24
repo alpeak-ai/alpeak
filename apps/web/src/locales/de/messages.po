@@ -447,7 +447,6 @@ msgstr "{months} Monate · {total}"
 msgid "{more} kg more than last time."
 msgstr "{more} kg mehr als beim letzten Mal."
 
-#: src/components/GuestSetup.tsx
 #: src/components/Today.tsx
 msgid "{n, plural, one {# exercise} other {# exercises}}"
 msgstr "{n, plural, one {# Übung} other {# Übungen}}"
@@ -672,7 +671,6 @@ msgstr "<0>Die KI bekommt nie deinen Namen oder deine E-Mail, und mit deinen Dat
 msgid "~{0} min"
 msgstr "~{0} Min."
 
-#: src/components/GuestSetup.tsx
 #: src/components/Today.tsx
 msgid "~{minutes} min"
 msgstr "~{minutes} Min."
@@ -2747,12 +2745,8 @@ msgid "Help"
 msgstr "Hilfe"
 
 #: src/components/GuestSetup.tsx
-msgid "Here's what I'd build for you."
-msgstr "So würde ich dein Training aufbauen."
-
-#: src/components/GuestSetup.tsx
-msgid "Here's where I'd start. As soon as you sign in, I'll shape it around what you told me."
-msgstr "Hier würde ich anfangen. Sobald du dich anmeldest, passe ich es an das an, was du mir erzählt hast."
+msgid "Here are your days. I'll pick the exercises as soon as you sign in."
+msgstr "Das sind deine Tage. Die Übungen wähle ich aus, sobald du dich anmeldest."
 
 #: src/components/WhySheet.tsx
 msgid "Hide evidence"
@@ -3463,7 +3457,6 @@ msgstr ""
 msgid "Live: {0} · {latest} in a few minutes"
 msgstr ""
 
-#: src/components/GuestSetup.tsx
 #: src/components/Membership.tsx
 #: src/components/Welcome.tsx
 msgid "Loading"
@@ -5308,6 +5301,10 @@ msgstr "Alle {0} anzeigen"
 msgid "Show me around"
 msgstr "Zeig mir die App"
 
+#: src/components/GuestSetup.tsx
+msgid "Show my first week"
+msgstr "Meine erste Woche zeigen"
+
 #: src/components/SignIn.tsx
 msgid "Sign in"
 msgstr "Anmelden"
@@ -5316,6 +5313,10 @@ msgstr "Anmelden"
 #: src/components/LoginPage.tsx
 msgid "Sign in again"
 msgstr "Erneut anmelden"
+
+#: src/components/GuestSetup.tsx
+msgid "Sign in and I'll write the weeks that follow from here."
+msgstr "Melde dich an, dann schreibe ich die Wochen danach."
 
 #: src/components/GuestSetup.tsx
 msgid "Sign in and your coach builds it right away, ready on any device. No credit card needed."
@@ -7045,6 +7046,10 @@ msgstr "Deine Entscheidungen"
 msgid "Your coach"
 msgstr "Dein Coach"
 
+#: src/components/GuestSetup.tsx
+msgid "Your coach is an AI. It picks your workouts from the answers you just gave."
+msgstr "Dein Coach ist eine KI. Er wählt deine Workouts anhand deiner Antworten aus."
+
 #: src/components/Membership.tsx
 msgid "Your coach is ready for you."
 msgstr "Dein Coach ist bereit für dich."
@@ -7076,6 +7081,10 @@ msgstr "Deine Übungen"
 #: src/components/GuestSetup.tsx
 msgid "Your first week"
 msgstr "Deine erste Woche"
+
+#: src/components/GuestSetup.tsx
+msgid "Your first week is next"
+msgstr "Gleich kommt deine erste Woche"
 
 #: src/components/setupCoach.ts
 msgid "Your first week will be a little gentler."

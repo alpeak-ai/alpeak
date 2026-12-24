@@ -352,8 +352,11 @@ class _Reading:
                                    conversation_id=self._conversation_id)
 
     def quiet(self, keyword_flags) -> bool:
-        """The reading is in and won't decide the turn (no red flag, no new plan, the same
-        body flags as the keywords): the answer being written may show."""
+        """The reading is in, won't decide the turn (no red flag, no new plan, the same
+        body flags as the keywords) and asks for no change to the plan: the answer being
+        written may show. With a change asked, the words written first are rarely the reply
+        (a tool runs, the app writes the reply itself, a round is asked again): shown, they
+        would vanish a second later, so the step line shows until the reply lands."""
         if not self._future.done() or self._future.exception() is not None:
             return False
         a = self._future.result()
@@ -365,7 +368,7 @@ class _Reading:
                 self._message, a.health_quote, a.health_concern):
             return False
         flags = heard.body_flags(heard.quoted(a.heard, self._message))
-        return (a.plan_request != "new_plan"
+        return (a.plan_request == "none"
                 and red_flags.from_body_flags(flags, self._message) is None
                 and _hurts(flags) == _hurts(keyword_flags))
 
@@ -556,6 +559,7 @@ class Orchestrator:
             return self._handle_plan_edit(
                 user, user_id, conversation_id, message, existing_plan, decided.flags,
                 spent_usd=lambda: reading.cost() + first,
+                gate=_Gate(lambda: None, ready=lambda: not reading.asks_change()),
             )
 
     def _read_turn(self, user_id: str, conversation_id: str, message: str,
@@ -1373,10 +1377,13 @@ class Orchestrator:
                 )
                 reply = _out_of_rounds_reply(preview, failures)
                 break
-            # The reply shows while it is written (app/coach/draft.py), unless it comes
-            # with a card that can't be applied (the model gets another round).
-            hold = (lambda text, _blocked=preview is not None and not preview.applicable:
-                    _blocked)
+            # The reply shows while it is written (app/coach/draft.py), unless it won't be
+            # the one kept: it comes with a card that can't be applied (the model gets
+            # another round), or the app writes the reply itself (below).
+            replaced = ((preview is not None and not preview.applicable)
+                        or event_out is not None
+                        or (preview_out is not None and _schedules(preview_out)))
+            hold = (lambda text, _replaced=replaced: _replaced)
             with streaming.drafting(turn_status.drafter(
                     user_id, hold=hold, ready=gate.ready if gate is not None else None)):
                 res = self.gateway.complete_with_tools(

@@ -89,6 +89,10 @@ h1, h2, h3 { text-wrap: balance; }
 .app, .thread { touch-action: pan-y pinch-zoom; }
 .app { max-width: 560px; margin: 0 auto; min-height: 100dvh; overflow-x: clip; }
 .main { padding: calc(env(safe-area-inset-top) + 8px) 16px calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 24px); }
+/* The tab beside the page while a swipe moves them (lib/swipe.ts): a screen of its own, at the
+   place it was left. A page that came that way is there already: it doesn't fade in. */
+.beside { position: fixed; inset: 0; max-width: 560px; margin: 0 auto; overflow: hidden; }
+.swiped > .screen { animation: none; }
 .tabbar {
   position: fixed;
   left: 0; right: 0; bottom: 0;
@@ -103,13 +107,6 @@ h1, h2, h3 { text-wrap: balance; }
   backdrop-filter: saturate(160%) blur(16px);
   border-top: 1px solid var(--line);
 }
-.beside {
-  position: fixed; top: 50%; left: 0; z-index: 1; width: 4.5rem;
-  display: flex; flex-direction: column; align-items: center; gap: 4px;
-  font-size: 0.6875rem; font-weight: 600; color: var(--accent-text);
-  opacity: 0; pointer-events: none;
-}
-.beside[data-way='1'] { left: auto; right: 0; }
 .tabbar button {
   flex: 1;
   max-width: 140px;
@@ -543,6 +540,8 @@ h1, h2, h3 { text-wrap: balance; }
 /* ---------- Coach ---------- */
 .coach-main { padding: 0; }
 .coach-host { display: contents; }
+/* A box to move, the size of the screen like the coach in it. */
+.coach-host.moving { display: block; position: fixed; inset: 0; }
 .coach {
   position: fixed;
   top: 0; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
@@ -1870,6 +1869,9 @@ h1, h2, h3 { text-wrap: balance; }
 /* Gyms on a trip: the list in the days-away sheet, and the link on Today. */
 .gyms { margin-top: 4px; }
 .gyms-from { white-space: nowrap; }
+.gym-row .pill { margin-left: 8px; }
+.gyms-why { margin: 12px 0 0; }
+.place-ideas .gyms-from { padding: 8px 0; }
 .gyms-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-weight: 550; }
 .gym-row { display: flex; align-items: center; gap: 12px; color: inherit; }
 .gyms-near .btn, .gyms a { text-decoration: none; }

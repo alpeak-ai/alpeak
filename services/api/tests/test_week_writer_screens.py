@@ -103,6 +103,21 @@ def test_a_day_off_from_the_plan_screen_is_written_in_the_background(client, wri
     assert [c["session_id"] for c in said.card["changes"]] == [s.id]
 
 
+@pytest.mark.parametrize(("kit", "said"), [
+    (["dumbbells", "machines"], "training with: dumbbell, machine"),
+    ("dumbbells", "training with: dumbbell"),  # one answer, as older phones send it
+])
+def test_everything_there_reaches_the_writer(client, writer, kit, said):  # noqa: F811
+    plan = _api_plan(4)
+    s = _target(plan)
+    m = writer(_off_answer(plan, s))
+    r = client.post(f"/plans/{plan.id}/events", json={
+        "activity": "Away", "date": s.date.isoformat(), "kit": kit})
+    assert r.status_code == 200, r.text
+    _posted(plan.user_id)
+    assert said in m.asked[-1]
+
+
 def test_when_the_writer_gives_up_nothing_is_saved_and_it_says_so(client, writer):  # noqa: F811
     from app.container import get_container
 

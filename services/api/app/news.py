@@ -234,7 +234,7 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
     Announcement(
         "travel_gyms",
         i18n.N_("Going away? Find a gym there"),
-        i18n.N_("Add your trip on your Plan page and pick “A gym”: you'll see gyms in that town, and your workouts stay full gym workouts."),
+        i18n.N_("Add your trip on your Plan page and pick “A full gym”: you'll see gyms near where you're staying, with our pick for you, and your workouts stay full gym workouts."),
         i18n.N_("Open my plan"),
         route="/plan",
         switch="travel_gyms",

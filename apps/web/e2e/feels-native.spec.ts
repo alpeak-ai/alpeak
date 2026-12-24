@@ -218,14 +218,31 @@ test('a swipe across the page goes to the tab beside it, and only that', async (
   // Nothing before Today; then each tab in turn, and nothing after Settings.
   // The page barely gives, and the screen never gets wider than the phone.
   await finger(page, [60, 400], [300, 410], async () => {
-    await expect(page.locator('.main > .screen')).toHaveAttribute('style', /translate: 24px/)
+    await expect(page.locator('[data-page=today]')).toHaveCSS('translate', '24px')
     expect(await page.evaluate(() => [window.innerWidth, document.documentElement.scrollWidth])).toEqual([390, 390])
   })
   await open('Today')
-  // On its way to a tab, the space beside the page says which one.
-  await finger(page, [330, 400], [130, 410], () => expect(page.locator('.beside', { hasText: 'Plan' })).toHaveCSS('opacity', '1'))
+  // The next page comes in right beside this one, already drawn, under the finger and after it.
+  const seams = () => page.evaluate(async () => {
+    const out: string[] = []
+    for (let i = 0; i < 40; i++) {
+      await new Promise(requestAnimationFrame)
+      const [today, plan] = ['today', 'plan'].map((t) => document.querySelector(`[data-page=${t}]`))
+      if (!today || !plan) continue
+      const gap = plan.getBoundingClientRect().left - today.getBoundingClientRect().right
+      const seen = getComputedStyle(plan.querySelector('.screen')!).opacity
+      if (Math.abs(gap) > 1 || seen !== '1') out.push(`gap ${gap}, opacity ${seen}`)
+    }
+    return out
+  })
+  let after: Promise<string[]> | undefined
+  await finger(page, [330, 400], [130, 410], async () => {
+    await expect(page.locator('[data-page=plan]')).toHaveCSS('translate', '190px')
+    after = seams()
+  })
+  expect(await after).toEqual([])
   await open('Plan')
-  await expect(page.locator('.beside', { hasText: 'Coach' })).toHaveCSS('opacity', '0')
+  await expect(page.locator('[data-page]').filter({ visible: true })).toHaveCount(1)
   await right()
   for (const name of ['Plan', 'Coach', 'Profile', 'Settings', 'Settings'] as const) { await left(); await open(name) }
   await expect(page).toHaveURL(/\/settings$/)
@@ -240,7 +257,7 @@ test('a swipe across the page goes to the tab beside it, and only that', async (
   // From the edge of the screen the phone goes back: not ours.
   await finger(page, [5, 400], [300, 400])
   await open('Plan')
-  await expect(page.locator('.main > .screen')).not.toHaveAttribute('style', /translate: -?\d/)
+  await expect(page.locator('[data-page=plan]')).toHaveCSS('translate', 'none')
 
   // Over a sheet the tabs underneath stay put, and so does a page deeper in a tab.
   await page.locator('.main').getByRole('button', { name: 'Plan actions' }).click()

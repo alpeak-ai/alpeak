@@ -1383,15 +1383,39 @@ export async function readCalendarEvents(
   }))).readings
 }
 
-export interface Gym { name: string; address: string; url: string }
+export interface Gym {
+  name: string; address: string; url: string
+  /** From where they stay, in a straight line; null when only the town is known. */
+  metres: number | null
+  /** Open for the workouts planned there; null when not known. */
+  open: boolean | null
+  /** The one that suits them best. */
+  best: boolean
+}
+export interface GymsFound {
+  gyms: Gym[]
+  /** When their workouts there usually start, "18:30"; none when not known. */
+  at: string[]
+}
 
-/** POST /me/gyms — a few gyms in a town, from Google Maps (app/gyms.py). None when the
- *  server has no key, or can't say. */
-export async function gymsIn(place: string): Promise<Gym[]> {
+/** POST /me/gyms — a few gyms around where they stay on a trip, or in the town, from Google
+ *  Maps (app/gyms.py). None when the server has no key, or can't say. */
+export async function gymsThere(trip: { place: string; address: string; start: string; end: string | null }): Promise<GymsFound> {
   try {
-    return (await json<{ gyms: Gym[] }>(await apiFetch(`${API_URL}/me/gyms`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ place }),
-    }))).gyms
+    return await json<GymsFound>(await apiFetch(`${API_URL}/me/gyms`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(trip),
+    }))
+  } catch { return { gyms: [], at: [] } }
+}
+
+export interface PlaceIdea { name: string; detail: string; text: string }
+
+/** POST /me/places — addresses that match what they typed so far, from Google Maps. */
+export async function placesLike(text: string): Promise<PlaceIdea[]> {
+  try {
+    return (await json<{ places: PlaceIdea[] }>(await apiFetch(`${API_URL}/me/places`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }),
+    }))).places
   } catch { return [] }
 }
 

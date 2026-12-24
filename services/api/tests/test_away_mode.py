@@ -64,6 +64,9 @@ def _plan(days: int = 4):
 
 def test_kit_names_and_words_map_to_equipment():
     assert away.equipment_for("nothing") == ["body only"]
+    assert away.equipment_for(["dumbbells", "bench"]) == ["bench", "dumbbell"]
+    # Not an answer any more (nobody knows what a hotel gym has); older phones still send it.
+    assert "hotel_gym" not in away.KITS
     assert away.equipment_for("hotel_gym") == ["dumbbell", "bench"]
     assert away.equipment_for("something odd") == ["body only"]
 
@@ -72,7 +75,7 @@ def test_kit_names_and_words_map_to_equipment():
 
 @pytest.mark.parametrize(("kit", "allowed", "kept"), [
     ("nothing", {"body only"}, None),
-    ("hotel_gym", {"dumbbell", "body only"}, "dumbbell"),
+    (["dumbbells", "bench"], {"dumbbell", "body only"}, "dumbbell"),
 ])
 def test_a_workout_away_works_with_what_is_there(client, kit, allowed, kept):
     from app.coach import novelty
@@ -113,7 +116,7 @@ def test_an_exercise_takes_over_sets_only_up_to_four():
     plan = generate_plan(user, catalog, weeks=4, start=date(2026, 1, 5))
     hosts = []
     for s in plan.all_sessions()[:3]:
-        for kit in ("nothing", "bands", "dumbbells", "hotel_gym"):
+        for kit in ("nothing", "bands", "dumbbells", ["dumbbells", "bench"]):
             new = away.adapt_session(s, catalog, away.equipment_for(kit), user, None,
                                      novelty.history_for([], user, catalog), rationale="away")
             hosts += [p for p in new or [] if len(p.stands_for) > 1]

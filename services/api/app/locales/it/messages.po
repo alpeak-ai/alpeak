@@ -268,10 +268,6 @@ msgid "at a gym"
 msgstr "in palestra"
 
 #: app/coach/away.py
-msgid "at a hotel gym"
-msgstr "nella palestra dell’hotel"
-
-#: app/coach/away.py
 msgid "with dumbbells"
 msgstr "con i manubri"
 
@@ -280,8 +276,9 @@ msgid "with resistance bands"
 msgstr "con gli elastici"
 
 #: app/coach/away.py
-msgid "A gym"
-msgstr "Una palestra"
+#: app/coach/onboarding.py
+msgid "A full gym"
+msgstr "Una palestra completa"
 
 #: app/coach/away.py
 #: app/coach/onboarding.py
@@ -297,10 +294,6 @@ msgstr "Manubri"
 #: app/coach/onboarding.py
 msgid "Resistance bands"
 msgstr "Elastici"
-
-#: app/coach/away.py
-msgid "Hotel gym"
-msgstr "Palestra dell’hotel"
 
 #: app/coach/calendar_feed.py
 msgid "Alpeak workouts"
@@ -2038,10 +2031,6 @@ msgid "Anything that hurts or that I should work around?"
 msgstr "C’è qualcosa che ti fa male o di cui devo tenere conto?"
 
 #: app/coach/onboarding.py
-msgid "A full gym"
-msgstr "Una palestra completa"
-
-#: app/coach/onboarding.py
 msgid "A bench"
 msgstr "Una panca"
 
@@ -3732,8 +3721,8 @@ msgid "Gyms when they travel"
 msgstr "Palestre in viaggio"
 
 #: app/features.py
-msgid "When they say they'll train at a gym on a trip, the app lists a few in that town, and Today has a link to the gyms near them while they're there. The list needs a Google Maps key on the server; without one they get a link to Google Maps."
-msgstr "Quando qualcuno vuole allenarsi in palestra durante un viaggio, l’app ne mostra alcune in quella città e, sul posto, Oggi ha un link alle palestre vicine. L’elenco richiede una chiave di Google Maps sul server; senza, c’è un link a Google Maps."
+msgid "When they say they'll train at a gym on a trip, the app lists a few near where they stay (the address from their calendar, or typed) and marks the best for their workouts, and Today has a link to the gyms near them while they're there. The list needs a Google Maps key on the server; without one they get a link to Google Maps."
+msgstr "Quando qualcuno dice che si allenerà in palestra durante un viaggio, l’app ne mostra alcune vicino a dove alloggia (l’indirizzo dal calendario, o scritto) e segna la migliore per i suoi allenamenti. Sul posto, Oggi ha un link alle palestre vicine. L’elenco richiede una chiave Google Maps sul server; senza, c’è un link a Google Maps."
 
 #: app/i18n.py
 msgctxt "list"
@@ -4466,8 +4455,8 @@ msgid "Going away? Find a gym there"
 msgstr "Parti? Trova una palestra sul posto"
 
 #: app/news.py
-msgid "Add your trip on your Plan page and pick “A gym”: you'll see gyms in that town, and your workouts stay full gym workouts."
-msgstr "Aggiungi il viaggio in “Programma” e scegli “Una palestra”: vedi le palestre in quella città, e i tuoi allenamenti restano da palestra."
+msgid "Add your trip on your Plan page and pick “A full gym”: you'll see gyms near where you're staying, with our pick for you, and your workouts stay full gym workouts."
+msgstr "Aggiungi il viaggio in “Programma” e scegli “Palestra completa”: vedi le palestre vicino a dove alloggi, con la nostra scelta per te, e i tuoi allenamenti restano da palestra."
 
 #: app/news.py
 msgid "I'd like a few stretches at the end of my workouts."

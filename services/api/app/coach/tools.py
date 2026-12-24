@@ -323,9 +323,9 @@ class PlanEventArgs(BaseModel):
     away_equipment: str = Field(
         default="",
         description="only when they'll be away for some days and still want to train there: "
-        "what they'll have, one of nothing | dumbbells | bands | hotel_gym | kettlebell | "
-        "full_gym, or unknown when they didn't name it (\"limited equipment\", \"not "
-        "much\"): the server then asks them. The workouts in those days change to fit it, "
+        "what they'll have, one of nothing | dumbbells | bands | kettlebell | "
+        "full_gym, or unknown when they didn't name it (\"limited equipment\", \"a hotel "
+        "gym\"): the server then asks them. The workouts in those days change to fit it, "
         "and the usual ones come back after. Empty otherwise.",
     )
 

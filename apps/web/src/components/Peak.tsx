@@ -81,7 +81,7 @@ export function PeakPicture({ climbed, label, onLabel, camps = [], onFlag }: {
   const words = <span>{!camps.length && <small><Trans>Your plan</Trans></small>}{label}</span>
   return (
     <div className="peak-picture" data-light={at}>
-      <img src={PICTURES[at]} alt="" className={loaded ? 'in' : ''} onLoad={() => setLoaded(true)} />
+      <img src={PICTURES[at]} alt="" className={loaded ? 'in' : ''} ref={(el) => { if (el?.complete) setLoaded(true) }} onLoad={() => setLoaded(true)} />
       {way && (
         <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
           <path className="peak-way" d={line(WAY)} />
@@ -122,13 +122,12 @@ export function useUnderClock<T extends HTMLElement>(covered = false) {
   useEffect(() => {
     const el = box.current
     if (!el || typeof IntersectionObserver === 'undefined') return
-    const seen = new IntersectionObserver(([e]) => setAtTop(e.isIntersecting), { rootMargin: '0px 0px -98% 0px' })
+    const seen = new IntersectionObserver(([e]) => setAtTop(e.isIntersecting), { rootMargin: '0px 100% -98% 100%' })
     seen.observe(el)
     return () => seen.disconnect()
   }, [])
   useEffect(() => {
-    overPicture(atTop && !covered)
-    return () => overPicture(false)
+    if (atTop && !covered) return overPicture()
   }, [atTop, covered])
   return box
 }

@@ -7,6 +7,8 @@ one-at-a-time guard every typed message has.
 
 from __future__ import annotations
 
+import pytest
+
 from app.coach import programme_jobs, week_jobs
 from app.config import Settings
 from app.llm.gateway import LLMGateway
@@ -19,6 +21,7 @@ from .harness import Scenario
 WORDS = "I'd love a short core finisher at the end of my workouts"
 
 
+@pytest.mark.logged_errors_expected
 def test_a_provider_that_never_answers_leaves_a_sound_programme(scenario, monkeypatch):
     for name in ("HTTPS_PROXY", "https_proxy", "ALL_PROXY", "all_proxy"):
         monkeypatch.setenv(name, "http://127.0.0.1:9")  # nothing listens there

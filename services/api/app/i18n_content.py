@@ -235,6 +235,48 @@ def feel_it_in(primary: list[str], secondary: list[str]) -> str | None:
                          main=i18n.join_and(main), also=i18n.join_and(also))
 
 
+def grip(key: str | None) -> str | None:
+    """Which way the palms face, from the catalog's grip (packages/exercise-db/grips.py)."""
+    # Spelled out so the catalog lists each one.
+    return {
+        "over_away": i18n.pgettext("grip", "Overhand, palms facing away from you."),
+        "over_legs": i18n.pgettext("grip", "Overhand, palms facing your legs."),
+        "over_down": i18n.pgettext("grip", "Overhand, palms facing down."),
+        "over_feet": i18n.pgettext("grip", "Overhand, palms facing your feet."),
+        "over_back": i18n.pgettext("grip", "Overhand, palms facing back."),
+        "under_you": i18n.pgettext("grip", "Underhand, palms facing you."),
+        "under_up": i18n.pgettext("grip", "Underhand, palms facing up."),
+        "under_forward": i18n.pgettext("grip", "Underhand, palms facing forward."),
+        "under_head": i18n.pgettext("grip", "Underhand, palms facing your head."),
+        "mixed": i18n.pgettext("grip", "One palm facing you, the other facing away."),
+        "palms_together": i18n.pgettext("grip", "Palms facing each other."),
+        "palms_in": i18n.pgettext("grip", "Palms facing your body."),
+        "palms_side": i18n.pgettext("grip", "Palms facing your body, then down as your arms come up."),
+        "palms_forward": i18n.pgettext("grip", "Palms facing forward."),
+        "palms_feet": i18n.pgettext("grip", "Palms facing your feet."),
+        "palms_legs": i18n.pgettext("grip", "Palms facing your legs."),
+        "palms_down": i18n.pgettext("grip", "Palms facing down."),
+        "palms_up": i18n.pgettext("grip", "Palms facing up."),
+        "palms_curl": i18n.pgettext("grip", "Palms facing forward, then up as you curl."),
+        "palm_in": i18n.pgettext("grip", "Palm facing your body."),
+        "palm_side": i18n.pgettext("grip", "Palm facing your body, then down as your arm comes up."),
+        "palm_forward": i18n.pgettext("grip", "Palm facing forward."),
+        "palm_feet": i18n.pgettext("grip", "Palm facing your feet."),
+        "palm_head": i18n.pgettext("grip", "Palm facing your head."),
+        "palm_legs": i18n.pgettext("grip", "Palm facing your legs."),
+        "palm_you": i18n.pgettext("grip", "Palm facing you."),
+        "palm_down": i18n.pgettext("grip", "Palm facing down."),
+        "palm_up": i18n.pgettext("grip", "Palm facing up."),
+        "turn_forward": i18n.pgettext("grip", "Palms facing you at the bottom, facing forward at the top."),
+        "turn_forward_one": i18n.pgettext("grip", "Palm facing you at the bottom, facing forward at the top."),
+        "turn_down": i18n.pgettext("grip", "Palms up on the way up, palms down on the way down."),
+        "turn_down_one": i18n.pgettext("grip", "Palm up on the way up, palm down on the way down."),
+        "turn_over": i18n.pgettext("grip", "Palm facing up, then turned down."),
+        "turn_up": i18n.pgettext("grip", "Palm facing down, then turned up."),
+        "turn_together": i18n.pgettext("grip", "Palms facing each other, turned towards you as your hands meet."),
+    }.get(key or "")
+
+
 def short_date(d: date_) -> str:
     """'Wed 3 Dec' in the current language ('mer. 3 déc.')."""
     day = (i18n.pgettext("weekday short", "Mon"), i18n.pgettext("weekday short", "Tue"),

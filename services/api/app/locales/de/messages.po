@@ -4082,6 +4082,181 @@ msgctxt "feel it in"
 msgid "the back of your upper arms"
 msgstr "Oberarm hinten"
 
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Overhand, palms facing away from you."
+msgstr "Obergriff, Handflächen von dir weg."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Overhand, palms facing your legs."
+msgstr "Obergriff, Handflächen zu den Beinen."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Overhand, palms facing down."
+msgstr "Obergriff, Handflächen nach unten."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Overhand, palms facing your feet."
+msgstr "Obergriff, Handflächen zu den Füßen."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Overhand, palms facing back."
+msgstr "Obergriff, Handflächen nach hinten."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Underhand, palms facing you."
+msgstr "Untergriff, Handflächen zu dir."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Underhand, palms facing up."
+msgstr "Untergriff, Handflächen nach oben."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Underhand, palms facing forward."
+msgstr "Untergriff, Handflächen nach vorn."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Underhand, palms facing your head."
+msgstr "Untergriff, Handflächen zum Kopf."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "One palm facing you, the other facing away."
+msgstr "Kreuzgriff, eine Handfläche zu dir, die andere von dir weg."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palms facing each other."
+msgstr "Handflächen zueinander."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palms facing your body."
+msgstr "Handflächen zum Körper."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palms facing your body, then down as your arms come up."
+msgstr "Handflächen zum Körper, oben zeigen sie nach unten."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palms facing forward."
+msgstr "Handflächen nach vorn."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palms facing your feet."
+msgstr "Handflächen zu den Füßen."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palms facing your legs."
+msgstr "Handflächen zu den Beinen."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palms facing down."
+msgstr "Handflächen nach unten."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palms facing up."
+msgstr "Handflächen nach oben."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palms facing forward, then up as you curl."
+msgstr "Handflächen nach vorn, beim Beugen nach oben."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palm facing your body."
+msgstr "Handfläche zum Körper."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palm facing your body, then down as your arm comes up."
+msgstr "Handfläche zum Körper, oben zeigt sie nach unten."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palm facing forward."
+msgstr "Handfläche nach vorn."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palm facing your feet."
+msgstr "Handfläche zu den Füßen."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palm facing your head."
+msgstr "Handfläche zum Kopf."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palm facing your legs."
+msgstr "Handfläche zu den Beinen."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palm facing you."
+msgstr "Handfläche zu dir."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palm facing down."
+msgstr "Handfläche nach unten."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palm facing up."
+msgstr "Handfläche nach oben."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palms facing you at the bottom, facing forward at the top."
+msgstr "Handflächen unten zu dir, oben nach vorn."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palm facing you at the bottom, facing forward at the top."
+msgstr "Handfläche unten zu dir, oben nach vorn."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palms up on the way up, palms down on the way down."
+msgstr "Handflächen beim Heben nach oben, beim Senken nach unten."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palm up on the way up, palm down on the way down."
+msgstr "Handfläche beim Heben nach oben, beim Senken nach unten."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palm facing up, then turned down."
+msgstr "Handfläche nach oben, dann nach unten gedreht."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palm facing down, then turned up."
+msgstr "Handfläche nach unten, dann nach oben gedreht."
+
+#: app/i18n_content.py
+msgctxt "grip"
+msgid "Palms facing each other, turned towards you as your hands meet."
+msgstr "Handflächen zueinander, beim Zusammenführen zu dir gedreht."
+
 #: app/integrations/phone_health.py
 msgid "Not connected"
 msgstr "Nicht verbunden"

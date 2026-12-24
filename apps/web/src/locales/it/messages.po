@@ -1319,6 +1319,10 @@ msgstr "Peso corporeo"
 msgid "Body weight only"
 msgstr "Solo corpo libero"
 
+#: src/figure/Solid.tsx
+msgid "Bottom"
+msgstr "In basso"
+
 #: src/components/EventCards.tsx
 msgid "Bouldering, football, a long ride…"
 msgstr "Boulder, calcio, un giro lungo in bici…"
@@ -2624,6 +2628,10 @@ msgstr "L’accesso con Google non è andato a buon fine. Riprova, o usa la tua 
 msgctxt "check-in scale end"
 msgid "Great"
 msgstr "Ottimo"
+
+#: src/components/HowToSheet.tsx
+msgid "Grip:"
+msgstr "Presa:"
 
 #: src/components/TravelGyms.tsx
 msgid "Gyms in {where}"
@@ -6104,6 +6112,10 @@ msgstr "Troppi tentativi. Chiedi un nuovo codice."
 #: src/components/SessionSheets.tsx
 msgid "took {tk}"
 msgstr "durata {tk}"
+
+#: src/figure/Solid.tsx
+msgid "Top"
+msgstr "In alto"
 
 #: src/components/LifeCard.tsx
 msgid "Train less for now"

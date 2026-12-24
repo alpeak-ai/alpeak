@@ -2272,7 +2272,7 @@
       "Tire-la jusqu’au haut de la poitrine.",
       "Laisse-la remonter lentement."
     ],
-    "cue": "Mène le mouvement avec les coudes.",
+    "cue": "Tire les coudes vers les côtes.",
     "mistake": "Se pencher loin en arrière et transformer le tirage vertical en rowing."
   },
   "close_grip_push_up_off_of_a_dumbbell": {
@@ -5698,7 +5698,7 @@
   "reverse_grip_bent_over_rows": {
     "name": "Rowing buste penché en supination",
     "steps": [
-      "Penche-toi en avant, une barre tenue paumes vers le haut.",
+      "Penche-toi en avant, une barre tenue paumes vers l’avant.",
       "Tire-la vers le ventre.",
       "Redescends lentement."
     ],
@@ -5748,7 +5748,7 @@
   "reverse_triceps_bench_press": {
     "name": "Développé couché triceps en supination",
     "steps": [
-      "Allonge-toi sur un banc, une barre tenue paumes vers le haut.",
+      "Allonge-toi sur un banc, une barre tenue paumes vers la tête.",
       "Descends-la sur la poitrine.",
       "Repousse-la."
     ],
@@ -7642,7 +7642,7 @@
       "Tire la barre jusqu’à la poitrine.",
       "Laisse-la remonter lentement."
     ],
-    "cue": "Mène le mouvement avec les coudes.",
+    "cue": "Tire les coudes vers les côtes.",
     "mistake": "Se pencher loin en arrière et transformer le mouvement en tirage."
   },
   "upright_barbell_row": {
@@ -7682,7 +7682,7 @@
       "Tire-la jusqu’au haut de la poitrine.",
       "Laisse-la remonter lentement."
     ],
-    "cue": "Mène le mouvement avec les coudes.",
+    "cue": "Tire les coudes vers les côtes.",
     "mistake": "Se pencher loin en arrière et tirer avec élan."
   },
   "v_bar_pullup": {
@@ -7798,7 +7798,7 @@
   "wide_grip_barbell_bench_press": {
     "name": "Développé couché à la barre, prise large",
     "steps": [
-      "Allonge-toi sur le banc, prise large.",
+      "Allonge-toi sur le banc, mains plus écartées que d’habitude sur la barre, bien au-delà des épaules.",
       "Descends la barre sur la poitrine.",
       "Repousse-la."
     ],
@@ -7808,7 +7808,7 @@
   "wide_grip_decline_barbell_bench_press": {
     "name": "Développé décliné à la barre, prise large",
     "steps": [
-      "Allonge-toi sur un banc décliné, prise large.",
+      "Allonge-toi sur un banc décliné, mains bien plus écartées que les épaules sur la barre.",
       "Descends la barre sur le bas de la poitrine.",
       "Repousse-la."
     ],
@@ -7818,7 +7818,7 @@
   "wide_grip_decline_barbell_pullover": {
     "name": "Pull-over décliné à la barre, prise large",
     "steps": [
-      "Allonge-toi sur un banc décliné, une barre tenue en prise large au-dessus de la poitrine.",
+      "Allonge-toi sur un banc décliné, une barre au-dessus de la poitrine, mains plus écartées que les épaules.",
       "Descends-la derrière la tête.",
       "Ramène-la au-dessus de la poitrine."
     ],
@@ -7828,17 +7828,17 @@
   "wide_grip_lat_pulldown": {
     "name": "Tirage vertical prise large",
     "steps": [
-      "Assieds-toi au poste de tirage, prise large.",
+      "Assieds-toi à la machine, cuisses calées sous les coussins, et tiens la barre plus large que tes épaules, là où elle se courbe.",
       "Tire la barre jusqu’au haut de la poitrine.",
       "Laisse-la remonter lentement."
     ],
-    "cue": "Mène le mouvement avec les coudes.",
+    "cue": "Tire les coudes vers les côtes.",
     "mistake": "Se pencher loin en arrière et tirer la barre avec élan."
   },
   "wide_grip_pulldown_behind_the_neck": {
     "name": "Tirage nuque prise large",
     "steps": [
-      "Assieds-toi au poste de tirage, prise large.",
+      "Assieds-toi à la machine, cuisses calées sous les coussins, et tiens la barre plus large que tes épaules.",
       "Tire la barre derrière la tête.",
       "Laisse-la remonter lentement."
     ],
@@ -7848,7 +7848,7 @@
   "wide_grip_rear_pull_up": {
     "name": "Traction nuque prise large",
     "steps": [
-      "Suspends-toi à une barre, prise large.",
+      "Suspends-toi à une barre, mains plus écartées que les épaules.",
       "Tire pour que la barre passe derrière la tête.",
       "Redescends lentement."
     ],
@@ -7858,7 +7858,7 @@
   "wide_grip_standing_barbell_curl": {
     "name": "Curl debout à la barre, prise large",
     "steps": [
-      "Debout, tiens une barre en prise large.",
+      "Debout, tiens une barre, mains plus écartées que les épaules.",
       "Monte-la.",
       "Redescends lentement."
     ],

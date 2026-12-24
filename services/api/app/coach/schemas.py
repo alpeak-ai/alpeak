@@ -472,6 +472,8 @@ class ExerciseHowTo(BaseModel):
     cue: str | None = None
     mistake: str | None = None
     feel: str | None = None
+    #: Which way the palms face, where the hands could go more than one way.
+    grip: str | None = None
 
 
 # What a person can store by hand is small by nature (a goal, a list of days, a few

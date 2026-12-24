@@ -1,7 +1,7 @@
 /** The rest of the catalog: exercises that move like one already drawn in movements.ts
  *  (an incline press, a sumo deadlift, a hammer curl), built from adjustable templates.
  *  Written for this app, like movements.ts. e2e/figure.spec.ts checks every figure. */
-import { angleOf, solve, type Limb, type Movement, type Pose, type Prop, type Pt } from './skeleton'
+import { angleOf, solve, type Limb, type Movement, type Palm, type Pose, type Prop, type Pt } from './skeleton'
 import {
   MOVEMENTS, NO_FIGURE as CORE_NO_FIGURE,
   G, X, A, R, OUT, rel, P, straight, FEET, HANG, STAND, LIE, SEAT, SEAT_FEET, CHAIR, LOW, MID, TALL,
@@ -598,6 +598,11 @@ function uprightRow(props: Prop[]): Movement {
     ],
   }
 }
+/** The same with one hand, the other arm hanging. */
+function oneArmUprightRow(props: Prop[]): Movement {
+  const m = uprightRow(props)
+  return { ...m, frames: m.frames.map((f) => ({ ...f, armF: A(172, 176) })) }
+}
 /** Straight-arm pulldown: arms stay long, sweeping from overhead to the thighs. */
 function straightArmPulldown(): Movement {
   return {
@@ -696,6 +701,16 @@ function preacherCurl(props: Prop[]): Movement {
       P({ hip: SEAT, torso: 12, ...SEAT_FEET, arms: A(140, -12) }),
     ],
   }
+}
+/** Up with the palms up, turned over at the top, down with the palms down. */
+function zottman(m: Movement): Movement {
+  const [low, high] = m.frames
+  return { ...m, frames: [low, high, high, low], move: [1.0, 0.7, 1.6, 0.7], hold: [0.2, 0.1, 0.2, 0.1], ghost: 1, palms: ['under', 'under', 'over', 'over'] }
+}
+/** Lying face down, forearms resting on the bench ahead: they only turn over, and back. */
+function forearmTurn(palms: [Palm, Palm]): Movement {
+  const lying = P({ hip: [84, 131], torso: 86, legs: R(-4, 136), foot: 200, arms: A(104, 90) })
+  return { box: [-20, 0, 280, 196], work: ['forearms'], props: [{ kind: 'bench', x: -8, y: 140, w: 224 }, ...one('dumbbell')], move: [1.2, 1.4], hold: [0.4, 0.4], ghost: null, frames: [lying, lying], palms }
 }
 /** Curl with the chest on an incline bench, arms hanging straight down. */
 function spiderCurl(props: Prop[]): Movement {
@@ -1766,6 +1781,10 @@ const shown = (a: number, s: number): Limb => ({ a: [a, a], s: [Math.max(0.25, s
 const sinD = (d: number) => Math.sin(rad(d))
 const FRONT_STAND = { hip: [130, 88] as Pt, legN: A(186, 180), legF: A(174, 180) }
 const FRONT_SEAT = { hip: [130, 124] as Pt, legN: { a: [186, 180], s: [0.25, 1] } as Limb, legF: { a: [174, 180], s: [0.25, 1] } as Limb }
+/** Lateral raise sitting on a bench, from the front. */
+const seatedLateral = (props: Prop[]) => like('lateral_raise', {
+  props: [{ kind: 'box', x: 112, y: 132, w: 36 }, ...props], pose: (p) => ({ ...p, ...FRONT_SEAT }),
+})
 /** Seen from above, the legs of someone bent over or lying face down point away. */
 const LEGS_AWAY = { legN: { a: [186, 180], s: [0.3, 0.3] } as Limb, legF: { a: [174, 180], s: [0.3, 0.3] } as Limb }
 /** The same arc as `fly()` (wide to together, s from 0 to 1), drawn from the side: the arms
@@ -1787,6 +1806,8 @@ function lyingFly(tilt: number, props: Prop[], oneArm = false): Pair {
     { view: 'front', turn: -90, box: [0, 10, 260, 180], work: ['torso'], props: [{ kind: 'box', x: 112, y: 4, w: 36, h: 100 }, ...props], ...above, ...(oneArm ? keepFarArm(above) : {}) },
   ]
 }
+/** A fly whose palms turn towards the head as the hands meet. */
+const twisted = ([side, above]: Pair): Pair => [{ ...side, palms: side.frames.map((_, i) => (i ? 'fly' : 'under')) }, above]
 /** Bent over (or lying face down): the arms rise from hanging to out at the sides. From
  *  above, head the same way as in the side view. */
 function bentFly(body: { hip: Pt; torso: number; legs: Limb }, props: Prop[], o: { oneArm?: boolean; bench?: Prop } = {}): Pair {
@@ -1824,7 +1845,7 @@ const FACE_DOWN_BENCH: Prop = { kind: 'bench', x: 60, y: 105, w: 140 }
 const PAIRS: Record<string, Pair> = {
   dumbbell_flyes: lyingFly(0, both('dumbbell')),
   incline_dumbbell_flyes: lyingFly(30, both('dumbbell')),
-  incline_dumbbell_flyes_with_a_twist: lyingFly(30, both('dumbbell')),
+  incline_dumbbell_flyes_with_a_twist: twisted(lyingFly(30, both('dumbbell'))),
   decline_dumbbell_flyes: lyingFly(-20, both('dumbbell')),
   one_arm_flat_bench_dumbbell_flye: lyingFly(0, one('dumbbell'), true),
   flat_bench_cable_flyes: lyingFly(0, both('handle')),
@@ -2084,11 +2105,11 @@ export const VARIANTS: Record<string, Movement> = {
   standing_palm_in_one_arm_dumbbell_press: like('dumbbell_shoulder_press'),
   dumbbell_one_arm_shoulder_press: like('dumbbell_shoulder_press'),
   see_saw_press_alternating_side_press: like('dumbbell_shoulder_press'),
-  arnold_dumbbell_press: like('dumbbell_shoulder_press'),
+  arnold_dumbbell_press: { ...seatedPress(one('dumbbell')), palms: ['under', 'over'] },
   alternating_kettlebell_press: holding('dumbbell_shoulder_press', 'kettlebell'),
   two_arm_kettlebell_military_press: holding('dumbbell_shoulder_press', 'kettlebell'),
   kettlebell_seesaw_press: holding('dumbbell_shoulder_press', 'kettlebell'),
-  kettlebell_arnold_press: holding('dumbbell_shoulder_press', 'kettlebell'),
+  kettlebell_arnold_press: { ...holding('dumbbell_shoulder_press', 'kettlebell'), palms: ['under', 'over'] },
   seated_dumbbell_press: seatedPress(one('dumbbell')),
   kettlebell_seated_press: seatedPress(one('kettlebell'), false),
   machine_shoulder_military_press: seatedPress(one('handle')),
@@ -2123,7 +2144,9 @@ export const VARIANTS: Record<string, Movement> = {
   hammer_curls: curl(one('dumbbell')),
   cross_body_hammer_curl: curl(one('dumbbell')),
   standing_dumbbell_reverse_curl: curl(one('dumbbell')),
-  zottman_curl: curl(one('dumbbell')),
+  dumbbell_lying_pronation: forearmTurn(['under', 'over']),
+  dumbbell_lying_supination: forearmTurn(['over', 'under']),
+  zottman_curl: zottman(curl(one('dumbbell'))),
   standing_inner_biceps_curl: curl(one('dumbbell')),
   reverse_plate_curls: curl(one('handle')),
   standing_biceps_cable_curl: curl(CABLE_LOW),
@@ -2142,7 +2165,7 @@ export const VARIANTS: Record<string, Movement> = {
   one_arm_dumbbell_preacher_curl: preacherCurl(one('dumbbell')),
   two_arm_dumbbell_preacher_curl: preacherCurl(one('dumbbell')),
   preacher_hammer_dumbbell_curl: preacherCurl(one('dumbbell')),
-  zottman_preacher_curl: preacherCurl(one('dumbbell')),
+  zottman_preacher_curl: zottman(preacherCurl(one('dumbbell'))),
   machine_preacher_curls: preacherCurl(one('handle')),
   machine_bicep_curl: preacherCurl(one('handle')),
   cable_preacher_curl: preacherCurl(one('handle')),
@@ -2228,13 +2251,13 @@ export const VARIANTS: Record<string, Movement> = {
   straight_bar_bench_mid_rows: holding('chest_supported_db_row', 'barbell'),
   one_arm_long_bar_row: row('handle'),
   bent_over_one_arm_long_bar_row: row('handle'),
-  dumbbell_one_arm_upright_row: uprightRow(one('dumbbell')),
-  smith_machine_one_arm_upright_row: uprightRow([]),
+  dumbbell_one_arm_upright_row: oneArmUprightRow(one('dumbbell')),
+  smith_machine_one_arm_upright_row: oneArmUprightRow([]),
   alternating_cable_shoulder_press: holding('dumbbell_shoulder_press', 'handle'),
   cable_shoulder_press: holding('dumbbell_shoulder_press', 'handle'),
   shoulder_press_with_bands: holding('dumbbell_shoulder_press', null),
-  seated_side_lateral_raise: like('lateral_raise'),
-  cable_seated_lateral_raise: holding('lateral_raise', null),
+  seated_side_lateral_raise: seatedLateral(both('dumbbell')),
+  cable_seated_lateral_raise: seatedLateral([]),
   chair_squat: handsSquat(ARMS_FORWARD, [], { box: true }),
   hanging_bar_good_morning: goodMorning(),
   band_good_morning_pull_through: pullThrough(),
@@ -2360,7 +2383,7 @@ export const VARIANTS: Record<string, Movement> = {
   alternating_renegade_row: { box: MID, work: ['torso', 'upperArms'], planted: ['toeN', 'handF'], props: both('kettlebell'), move: [0.9, 1.1], hold: [0.3, 0.4], frames: [P({ ...straight([46, 166], 66), foot: 165, arms: R(177, 162, 1) }), P({ ...straight([46, 166], 66), foot: 165, armF: R(177, 162, 1), armN: R(150, 118, 1) })] },
   barbell_rear_delt_row: like('barbell_row'),
   cable_rope_rear_delt_rows: like('face_pull'),
-  shotgun_row: standingRow(),
+  shotgun_row: { ...standingRow(), palms: ['over', 'under'] },
   sled_row: standingRow(),
   kneeling_high_pulley_row: kneelingPulldown(),
   kneeling_single_arm_high_pulley_row: kneelingPulldown(),

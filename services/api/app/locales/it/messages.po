@@ -3074,10 +3074,6 @@ msgid "Let the arm hang and sway."
 msgstr "Lascia dondolare il braccio."
 
 #: app/coach/routine_moves.py
-msgid "Keep your hands on your thighs."
-msgstr "Tieni le mani sulle cosce."
-
-#: app/coach/routine_moves.py
 msgid "Stop before it pulls."
 msgstr "Fermati prima che tiri."
 
@@ -3112,6 +3108,10 @@ msgstr "Scendi solo un po’."
 #: app/coach/routine_moves.py
 msgid "Use a low step and hold on."
 msgstr "Usa un gradino basso e tieniti."
+
+#: app/coach/routine_moves.py
+msgid "Keep your hands on your thighs."
+msgstr "Tieni le mani sulle cosce."
 
 #: app/coach/routine_moves.py
 msgid "Squeeze at half strength."
@@ -3232,6 +3232,10 @@ msgstr "Al momento non hai una routine."
 #: app/coach/routine_service.py
 msgid "Say where it's sore."
 msgstr "Dicci dove fa male."
+
+#: app/coach/routine_service.py
+msgid "Your plan changed since, so today's workout stays as it is."
+msgstr "Nel frattempo il programma è cambiato, quindi l’allenamento di oggi resta com’è."
 
 #: app/coach/routine_service.py
 msgid "Nothing hard on it today, and something gentle for it first."

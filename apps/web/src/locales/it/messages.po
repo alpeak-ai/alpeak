@@ -20,6 +20,11 @@ msgstr ", esclusi {skipped} che non sembrano veri"
 msgid ", left out 1 that doesn't look like a real one"
 msgstr ", escluso 1 che non sembra vero"
 
+#. placeholder {0}: reached.title
+#: src/components/Routine.tsx
+msgid "“{0}” goes easily now. Pick something new?"
+msgstr "“{0}” ora ti riesce facile. Scegli qualcosa di nuovo?"
+
 #. placeholder {0}: climb.total
 #: src/components/Plan.tsx
 msgid "{0, plural, one {{climbDone} of # workout done} other {{climbDone} of # workouts done}}"
@@ -437,6 +442,10 @@ msgstr "{minutes, plural, one {# minuto fatto} other {# minuti fatti}}"
 msgid "{minutes} min"
 msgstr "{minutes} min"
 
+#: src/components/Routine.tsx
+msgid "{minutes} min, before your workout"
+msgstr "{minutes} min, prima dell’allenamento"
+
 #: src/components/Walks.tsx
 msgid "{minutes} min, fast enough to breathe harder but still talk"
 msgstr "{minutes} min, a un passo che ti fa respirare più forte ma ti lascia parlare"
@@ -565,7 +574,7 @@ msgstr "{nDone} serie su {total} fatte"
 msgid "{newer} is ready, reopen Alpeak to get it"
 msgstr "{newer} è pronta: riapri Alpeak per averla"
 
-#: src/components/Routine.tsx
+#: src/components/routineWords.ts
 msgid "{one} each side"
 msgstr "{one} per lato"
 
@@ -601,7 +610,7 @@ msgstr "{range} ripetizioni"
 msgid "{reps, plural, one {# rep} other {# reps}}"
 msgstr "{reps, plural, one {# ripetizione} other {# ripetizioni}}"
 
-#: src/components/Routine.tsx
+#: src/components/routineWords.ts
 msgid "{reps, plural, one {# slow rep} other {# slow reps}}"
 msgstr "{reps, plural, one {# ripetizione lenta} other {# ripetizioni lente}}"
 
@@ -609,11 +618,11 @@ msgstr "{reps, plural, one {# ripetizione lenta} other {# ripetizioni lente}}"
 msgid "{reps} reps"
 msgstr "{reps} rip."
 
-#: src/components/Routine.tsx
+#: src/components/routineWords.ts
 msgid "{rounds} × {side}"
 msgstr "{rounds} × {side}"
 
-#: src/components/Routine.tsx
+#: src/components/routineWords.ts
 msgid "{seconds} s"
 msgstr "{seconds} s"
 
@@ -1070,10 +1079,6 @@ msgstr "Un servizio di AI scrive le risposte del coach, modifica il programma qu
 msgid "An injury, a sore spot, a health condition."
 msgstr "Un infortunio, un fastidio, un problema di salute."
 
-#: src/components/Routine.tsx
-msgid "And anything else"
-msgstr "E altro"
-
 #: src/components/Admin.tsx
 msgid "And this as the push address for every kind of data (workouts, sleep, daily summaries, HRV, deregistrations):"
 msgstr "E questo come indirizzo push per ogni tipo di dato (allenamenti, sonno, riepiloghi giornalieri, HRV, disconnessioni):"
@@ -1117,6 +1122,10 @@ msgstr "Chiunque abbia questo link vede i tuoi allenamenti."
 #: src/components/Admin.tsx
 msgid "Anyone, {perDay} a day"
 msgstr "Chiunque, {perDay} al giorno"
+
+#: src/components/Routine.tsx
+msgid "Anything else"
+msgstr "Altro"
 
 #: src/components/You.tsx
 msgid "Anything else the coach picks up shows here."
@@ -1388,6 +1397,10 @@ msgstr "Boulder, calcio, un giro lungo in bici…"
 #: src/lib/traits.ts
 msgid "bpm"
 msgstr "bpm"
+
+#: src/components/Routine.tsx
+msgid "Bring back the exercises I hid"
+msgstr "Ripristina gli esercizi nascosti"
 
 #: src/components/Integrations.tsx
 msgid "Bring in the workouts and sleep your phone already has, from your watch, ring or other apps. The coach plans around how you train and recover."
@@ -1717,10 +1730,6 @@ msgstr "In arrivo"
 #: src/components/HowToSheet.tsx
 msgid "Common mistake:"
 msgstr "Errore comune:"
-
-#: src/components/Routine.tsx
-msgid "Compare"
-msgstr "Confronta"
 
 #: src/components/You.tsx
 msgid "Confirm delete"
@@ -3246,8 +3255,8 @@ msgstr ""
 msgid "In Settings → Your data you can stop the app using your data, download all of it, or delete your account. Deleting removes your data and your sign-in. We keep only your plan type, usage counts, a note that you withdrew your agreement and a scrambled fingerprint of your email, so a new free trial can't be started with it. Deleting also cancels a membership bought on the website; one bought in the phone app can only be cancelled in the App Store or Google Play. Stripe, Apple and Google keep the record of your payments as tax law requires. Encrypted backup copies are kept for up to six months, then they are gone too. Want something corrected? Just write to us. You also have the right to contact your local data protection authority."
 msgstr "In Impostazioni → I tuoi dati puoi impedire all’app di usare i tuoi dati, scaricarli tutti o eliminare l’account. L’eliminazione cancella i tuoi dati e il tuo accesso. Teniamo solo il tipo di abbonamento, i conteggi di utilizzo, una nota che hai ritirato il consenso e un’impronta cifrata della tua email, così non si può riattivare una prova gratuita con quella. L’eliminazione annulla anche un abbonamento acquistato sul sito; uno acquistato nell’app per telefono si può annullare solo nell’App Store o su Google Play. Stripe, Apple e Google conservano i dati dei tuoi pagamenti come richiede la legge fiscale. Le copie di backup cifrate restano fino a sei mesi, poi spariscono anche loro. Vuoi correggere qualcosa? Scrivici. Hai anche il diritto di rivolgerti all’autorità per la protezione dei dati del tuo paese."
 
-#: src/components/Routine.tsx
 #: src/components/RoutinePlayer.tsx
+#: src/components/routineWords.ts
 msgid "In your own time"
 msgstr "Con i tuoi tempi"
 
@@ -3687,10 +3696,6 @@ msgstr "Cerco palestre…"
 #: src/components/Membership.tsx
 msgid "Looking for your membership…"
 msgstr "Cerco il tuo abbonamento…"
-
-#: src/components/Routine.tsx
-msgid "Loosen up"
-msgstr "Per sciogliersi"
 
 #: src/components/ProfileCards.tsx
 msgid "Lose weight"
@@ -5154,6 +5159,10 @@ msgstr "Giusto"
 msgid "Role"
 msgstr "Ruolo"
 
+#: src/components/RoutinePlayer.tsx
+msgid "Round {round} of {rounds}"
+msgstr "Giro {round} di {rounds}"
+
 #: src/components/Routine.tsx
 msgid "Routine options"
 msgstr "Opzioni della routine"
@@ -6344,8 +6353,8 @@ msgid "Today's routine"
 msgstr "La routine di oggi"
 
 #: src/components/Routine.tsx
-msgid "Today's workout goes easier on it too"
-msgstr "Anche l’allenamento di oggi è più leggero lì"
+msgid "Today's workout goes easier on it too."
+msgstr "Anche l’allenamento di oggi è più leggero su questa zona."
 
 #: src/components/Membership.tsx
 msgid "Today's workout: {focus}"

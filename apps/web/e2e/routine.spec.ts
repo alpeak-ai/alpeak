@@ -40,7 +40,7 @@ test('a routine is set up, follows how the body feels, and is done', async ({ pa
   await onboard(page)
   await setUp(page)
   const card = page.getByTestId('routine-card')
-  await expect(card).toContainText(/(Today's routine|Loosen up)\d+ min/)
+  await expect(card).toContainText(/Today's routine\d+ min/)
   await shot(page, '4-today')
 
   // A sore shoulder: nothing hard on it, said on the card. Taken back, it goes.
@@ -64,7 +64,7 @@ test('a routine is set up, follows how the body feels, and is done', async ({ pa
   // The three-minute one, on a clock the test moves.
   await page.clock.install({ time: await page.evaluate(() => Date.now()) })
   // On a workout day it leads; on another it's the one under Start.
-  await card.getByRole('button', { name: await card.getByText('Loosen up').isVisible() ? 'Start' : /minutes instead/ }).click()
+  await card.getByRole('button', { name: await card.getByText('before your workout').isVisible() ? 'Start' : /minutes instead/ }).click()
   const player = page.getByTestId('routine-player')
   await expect(player).toContainText('Get ready')
   await shot(page, '8-ready')

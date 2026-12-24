@@ -92,8 +92,9 @@ export function Today() {
   // The daily mobility routine (switch mobility_routine): it asks how they feel in place of the
   // check-in, and its exercises take the place of the stretches on rest days.
   const { routine, save: saveRoutine, did: didRoutine } = useRoutine(offline, backOnScreen)
+  const workoutToday = plan && todaySession(plan, today)
   const routineCard = routine && (
-    <RoutineCard state={routine} save={saveRoutine} did={didRoutine}
+    <RoutineCard state={routine} save={saveRoutine} did={didRoutine} workoutOpen={!!workoutToday && isOpen(workoutToday)}
       onEased={(e) => plan && setEased(e && { ...e, planId: plan.id, at: Date.now(), stay: true })} />
   )
 

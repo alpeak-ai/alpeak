@@ -408,7 +408,10 @@ def build(routine: Routine, who: Person, day: date, catalog: ExerciseCatalog, *,
         best = [m for m in warm if m.moves & focus.areas] or warm
         add(best[0 if rough else turn % len(best)], WARM, keep=True)
     if rough and not short:
-        add(next((m for m in warm if m.id not in taken()), None), WARM)
+        # Another movement: marching sitting and standing is the same one twice.
+        same = {"marching_in_place", "seated_march"}
+        add(next((m for m in warm if m.id not in taken()
+                  and not (m.id in same and same & taken())), None), WARM)
 
     # A sore area gets its gentle moves first.
     if sore:

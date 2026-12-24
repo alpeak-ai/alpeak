@@ -2,7 +2,8 @@
 .routine, .routine-offer { display: flex; flex-direction: column; gap: 12px; }
 [data-testid='routine-offer'] { display: flex; flex-direction: column; gap: 6px; }
 .routine .btn.block { margin: 0; }
-.routine .routine-other { height: 40px; }
+.routine .routine-other { height: 44px; }
+[data-testid='routine-offer'] .btn { height: 44px; }
 .routine-feel { display: flex; flex-direction: column; gap: 8px; }
 .routine-feel > p:first-child { font-weight: 600; }
 .routine-feel .seg button, .routine-ease .seg button { height: auto; min-height: 44px; padding: 4px 6px; white-space: normal; line-height: 1.15; color: var(--fg); }
@@ -27,7 +28,7 @@
 [data-testid='routine-around'] .chip, .routine-feel .chip { height: 44px; }
 .routine-limit { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 14px; border-radius: 14px; border: 2px solid var(--line); text-align: left; }
 .routine-limit.on { border-color: var(--accent); }
-.routine-box { flex: none; width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--line); display: grid; place-items: center; }
+.routine-box { flex: none; width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--dim); display: grid; place-items: center; }
 .on > .routine-box { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
 .routine-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 0; text-align: left; }
 .routine-row b, .routine-row small { display: block; }
@@ -62,4 +63,8 @@
 .routine-over .routine-ease { margin: 36px 0 0; }
 @media (max-height: 620px) { .routine-count b { font-size: 4rem; } }
 .routine-play .live-cta { border-radius: 30px; }
-.routine-play .live-cta.secondary { background: var(--surface-2); color: var(--fg); }
+.routine-play .live-cta.secondary { background: var(--surface); color: var(--fg); border: 2px solid var(--dim); }
+.routine-play .live-round { width: 44px; height: 44px; }
+.routine-fig .fig-turn { display: none; }
+.routine-side { font-size: 1.625rem; font-weight: 600; color: var(--accent-text); line-height: 1.25; }
+.routine-stage h1:focus { outline: none; }

@@ -4,9 +4,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { HttpError, getRoutine, routineDone } from '../api'
 import { accountId } from '../auth'
-import type { Routine, RoutineBuilt, RoutineDone, RoutineItem } from '../types'
+import type { Routine, RoutineBuilt, RoutineDone, RoutineEffort, RoutineItem } from '../types'
 import { useFeatureState } from './features'
-import { isoDay } from './plan'
+import { isoDay, weekStart } from './plan'
 
 const ROUTINE_RUN_KEY = 'alpeak.routineRun'
 const KEY = 'alpeak.routine'
@@ -44,7 +44,7 @@ function kept(): Kept | null {
 }
 function keep(state: Routine, unsent: RoutineDone[]): void {
   // Never the plan: it has its own copy on the device.
-  write(KEY, { owner: accountId(), day: isoDay(), state: { ...state, plan: null }, unsent })
+  write(KEY, { owner: accountId(), day: state.today?.day ?? isoDay(), state: { ...state, plan: null }, unsent })
 }
 
 export function forgetRoutine(): void {
@@ -57,6 +57,17 @@ export const saveRun = (run: RoutineRun | null) => write(ROUTINE_RUN_KEY, run)
 export function savedRun(): RoutineRun | null {
   const run = read<RoutineRun>(ROUTINE_RUN_KEY)
   return run && run.day === isoDay() && run.at < steps(run.items).length ? run : null
+}
+/** What a run did, as the server takes it. */
+export const runDone = (r: RoutineRun, finished: boolean, effort?: RoutineEffort): RoutineDone => ({
+  day: r.day, done: r.done, minutes: minutesOf(r.spent), finished, short: r.short, effort, changed: r.changed, hidden: r.hidden,
+})
+/** Today's routine changed (how they feel, what it's for), or its day is over: what was left
+ *  part-way goes, and what they did of it is returned to be sent. */
+export function dropRun(): RoutineDone | null {
+  const run = read<RoutineRun>(ROUTINE_RUN_KEY)
+  saveRun(null)
+  return run?.done.length ? runDone(run, false) : null
 }
 
 /** One go at an exercise: one side, one round. */
@@ -71,30 +82,46 @@ export function steps(items: RoutineItem[]): Step[] {
 export const minutesOf = (seconds: number) => Math.max(1, Math.round(seconds / 60))
 export const minutesOn = (built: RoutineBuilt) => minutesOf(built.seconds)
 
-/** Yesterday's state shows the routine, but nothing about today. */
+/** Yesterday's state shows the routine, but nothing that was about that day. */
 function carriedOver(k: Kept): Routine {
-  if (k.day === isoDay() || !k.state.today) return k.state
-  return { ...k.state, today: { ...k.state.today, day: isoDay(), feel: null, area: null, done: [], finished: false, minutes: 0 } }
+  const { today, week } = k.state
+  if (k.day === isoDay() || !today) return k.state
+  const monday = weekStart(isoDay())
+  return {
+    ...k.state,
+    today: { ...today, day: isoDay(), feel: null, area: null, done: [], finished: false, minutes: 0, eased: false, full: { ...today.full, changed: '' }, short: { ...today.short, changed: '' } },
+    week: week.filter((d) => d >= monday),
+  }
 }
 
-/** What they did, kept until the server has it. */
-async function send(done: RoutineDone): Promise<Routine | null> {
-  const k = kept()
-  const waiting = [...(k?.unsent ?? []), done]
-  let state: Routine | null = null
-  while (waiting.length) {
-    try {
-      state = await routineDone(waiting[0])
-      waiting.shift()
-    } catch (e) {
-      // Refused for good (too old, routine turned off): asking again changes nothing.
-      if (e instanceof HttpError && e.status >= 400 && e.status < 500 && e.status !== 401) { waiting.shift(); continue }
-      break
+/** The state with what they just did in it, before the server knows. */
+function withDone(s: Routine, done: RoutineDone): Routine {
+  if (!s.today || s.today.day !== done.day || !done.done.length) return s
+  const today = { ...s.today, done: [...new Set([...s.today.done, ...done.done])], finished: s.today.finished || done.finished, minutes: Math.max(s.today.minutes, done.minutes) }
+  return { ...s, today, week: [...new Set([...s.week, done.day])] }
+}
+
+/** Sends what is waiting, oldest first and one at a time; each stays on the device until the
+ *  server has it. Resolves to the last state it answered with. */
+let sending: Promise<Routine | null> | null = null
+function flush(): Promise<Routine | null> {
+  sending ??= (async () => {
+    let state: Routine | null = null
+    for (let k = kept(); k?.unsent.length; k = kept()) {
+      try {
+        state = await routineDone(k.unsent[0])
+      } catch (e) {
+        // Refused for good (too long ago): asking again changes nothing. Anything else waits.
+        if (!(e instanceof HttpError && e.status === 422)) break
+      }
+      const now = kept()
+      if (!now) break
+      const rest = now.unsent.slice(1)
+      keep(state?.today?.day === isoDay() && !rest.length ? state : now.state, rest)
     }
-  }
-  if (state) keep(state, waiting)
-  else if (k) write(KEY, { ...k, unsent: waiting })
-  return state
+    return kept()?.unsent.length ? null : state
+  })().finally(() => { sending = null })
+  return sending
 }
 
 /** Their routine. Undefined until known, null where there is none to have (switched off). */
@@ -102,27 +129,29 @@ export function useRoutine(offline: boolean, backOnScreen: number) {
   const on = useFeatureState('mobility_routine')
   const [state, setState] = useState<Routine | null | undefined>(() => { const k = kept(); return k ? carriedOver(k) : undefined })
   const save = useCallback((next: Routine) => { keep(next, kept()?.unsent ?? []); setState(next) }, [])
+  const did = useCallback(async (done: RoutineDone) => {
+    const k = kept()
+    if (!k) return
+    const next = withDone(k.state, done)
+    keep(next, [...k.unsent, done])
+    setState(next)
+    const answered = await flush()
+    if (answered?.today?.day === isoDay()) setState(answered)
+  }, [])
   useEffect(() => {
     if (!on || offline) return
     let live = true
-    const waiting = kept()?.unsent ?? []
-    if (waiting.length) { const k = kept(); if (k) write(KEY, { ...k, unsent: waiting.slice(0, -1) }) }
-    const ask = waiting.length ? send(waiting[waiting.length - 1]).then(() => getRoutine(isoDay())) : getRoutine(isoDay())
-    ask.then((r) => { if (live) save(r) }).catch((e) => {
-      if (live && e instanceof HttpError && e.status === 404) { forgetRoutine(); setState(null) }
+    const left = savedRun() ? null : dropRun()
+    const ask = async () => {
+      if (left) await did(left)
+      else await flush()
+      return getRoutine(isoDay())
+    }
+    ask().then((r) => { if (live) save(r) }).catch((e) => {
+      if (live && e instanceof HttpError && e.status === 404) setState(null)
       else if (live) setState((s) => s ?? null)
     })
     return () => { live = false }
-  }, [on, offline, backOnScreen, save])
-  const did = useCallback(async (done: RoutineDone) => {
-    // Shown at once, whether or not it can be sent now.
-    setState((s) => s && s.today && done.done.length ? {
-      ...s,
-      today: { ...s.today, done: [...new Set([...s.today.done, ...done.done])], finished: s.today.finished || done.finished, minutes: Math.max(s.today.minutes, done.minutes) },
-      week: [...new Set([...s.week, done.day])],
-    } : s)
-    const next = await send(done)
-    if (next) setState(next)
-  }, [])
+  }, [on, offline, backOnScreen, save, did])
   return { routine: on === false ? null : on === undefined ? undefined : state, save, did }
 }

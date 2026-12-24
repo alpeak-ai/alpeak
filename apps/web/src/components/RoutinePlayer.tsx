@@ -5,15 +5,16 @@ import { Figure } from '../figure/Figure'
 import { held, loopLength, paced, smaller, type Movement } from '../figure/skeleton'
 import { useBack } from '../lib/back'
 import * as cue from '../lib/cue'
-import { minutesOf, saveRun, steps, type RoutineRun, type Step } from '../lib/routine'
+import { minutesOf, runDone, saveRun, steps, type RoutineRun, type Step } from '../lib/routine'
 import { useWakeLock } from '../lib/wakeLock'
 import type { RoutineDone, RoutineEffort, RoutineItem } from '../types'
 import { HowToSheet } from './HowToSheet'
+import { dose } from './routineWords'
 import { Icon } from './ui/Icon'
 
-/** Seconds to get ready: before the first exercise, the next one, getting down to the floor
- *  or up from it, the other side. */
-const READY = { first: 5, next: 10, floor: 20, side: 5 }
+/** Seconds to get ready: before the first exercise, the next one, one done somewhere else (a
+ *  chair to fetch, down to the floor or up from it), the other side. */
+const READY = { first: 8, next: 10, move: 20, side: 5 }
 /** The app was away this long (phone locked, another app): it waits for them, paused. */
 const AWAY_S = 3
 
@@ -36,9 +37,10 @@ function nudged(i: RoutineItem, by: number): RoutineItem {
 
 const readyFor = (all: Step[], at: number): number => {
   const now = all[at], before = all[at - 1]
-  if (!before) return now.item.floor ? READY.floor : READY.first
-  if (before.item.floor !== now.item.floor) return READY.floor
-  return before.index === now.index && now.side === 2 ? READY.side : READY.next
+  if (!before) return now.item.pos === 'floor' ? READY.move : READY.first
+  if (before.index === now.index) return now.side === 2 ? READY.side : READY.next
+  const [was, is] = [before.item.pos, now.item.pos]
+  return was !== is && was !== 'any' && is !== 'any' ? READY.move : READY.next
 }
 
 /** The routine, one exercise at a time, to follow without touching the phone: the figure moves
@@ -69,10 +71,11 @@ export function RoutinePlayer({ run: from, figures, days, already, onDid, onClos
   const clock = useRef({ gone: 0, last: 0, said: -1 })
   const spent = useRef(run.spent)
   useWakeLock(!over)
+  // A screen reader starts on the exercise.
+  const title = useRef<HTMLHeadingElement>(null)
+  useEffect(() => { title.current?.focus({ preventScroll: true }) }, [])
 
-  const report = useCallback((r: RoutineRun, finished: boolean, how?: RoutineEffort): RoutineDone => ({
-    day: r.day, done: r.done, minutes: minutesOf(spent.current), finished, short: r.short, effort: how, changed: r.changed, hidden: r.hidden,
-  }), [])
+  const report = useCallback((r: RoutineRun, finished: boolean, how?: RoutineEffort) => runDone({ ...r, spent: spent.current }, finished, how), [])
 
   /** On to the go at `to`. `did`: the one here was done, not skipped. */
   const go = useCallback((to: number, did: boolean) => {
@@ -99,15 +102,17 @@ export function RoutinePlayer({ run: from, figures, days, already, onDid, onClos
 
   // The clock: real time while it plays, stopped when paused or the phone was put away.
   useEffect(() => {
-    if (paused || over || (phase === 'go' && item.own_time)) { clock.current.last = 0; return }
+    if (paused || over) { clock.current.last = 0; return }
+    const own = phase === 'go' && item.own_time
     const c = clock.current
     const timer = window.setInterval(() => {
       const now = performance.now()
       const dt = c.last ? (now - c.last) / 1000 : 0
       c.last = now
       if (dt > AWAY_S) { setPaused(true); return }
-      c.gone += dt
       spent.current += dt
+      if (own) return // theirs to end
+      c.gone += dt
       const left = Math.ceil(length - c.gone)
       if (c.gone >= length) {
         if (phase === 'ready') {
@@ -182,7 +187,7 @@ export function RoutinePlayer({ run: from, figures, days, already, onDid, onClos
           {worked && (
             <div className="routine-ease">
               <p>{t`How did it go? ${practised}`}</p>
-              <div className="seg" role="radiogroup">
+              <div className="seg" role="radiogroup" aria-label={t`How did it go? ${practised}`}>
                 {(['easy', 'ok', 'hard'] as const).map((e) => (
                   <button key={e} role="radio" aria-checked={effort === e} className={effort === e ? 'on' : ''} onClick={() => { setEffort(e); void onDid(report(run, true, e)) }}>{words[e]}</button>
                 ))}
@@ -198,10 +203,13 @@ export function RoutinePlayer({ run: from, figures, days, already, onDid, onClos
   const rep = item.reps ? Math.min(item.reps, Math.floor(gone / (item.seconds / item.reps)) + 1) : 0
   const count = phase === 'go' && item.reps ? rep : Math.max(1, Math.ceil(length - gone))
   const { reps } = item
+  const by = run.changed[item.exercise_id] ?? 0
   const own = phase === 'go' && item.own_time
   const side = step.side === 1 ? t`One side` : step.side === 2 ? t`Other side` : ''
   const total = run.items.length, place = step.index + 1
   const under = phase === 'ready' ? t`Get ready` : reps ? t`of ${reps}` : t`seconds`
+  const { round } = step, { rounds } = item
+  const where = [side, rounds > 1 && t`Round ${round} of ${rounds}`].filter(Boolean).join(' · ')
   return (
     <div className="live-screen routine-play" role="dialog" aria-modal="true" aria-label={t`Today's routine`} data-testid="routine-player">
       <div className="live-top">
@@ -214,18 +222,21 @@ export function RoutinePlayer({ run: from, figures, days, already, onDid, onClos
         <div className="routine-fig">
           {figure && <Figure key={`${at}-${phase}-${holding}`} id={item.exercise_id} movement={figure} bare paused={paused} />}
         </div>
-        <h1>{item.name}</h1>
-        <p className="routine-note">{[side, item.note].filter(Boolean).join(' · ')}</p>
+        {/* Said once as each one comes up, not with every number. */}
+        <h1 ref={title} tabIndex={-1}>{item.name}</h1>
+        <p className="sr-only" aria-live="polite">{[item.name, where, dose({ ...item, rounds: 1, sides: false }), item.note].filter(Boolean).join('. ')}</p>
+        {where && <p className="routine-side">{where}</p>}
+        <p className="routine-note">{[phase === 'ready' && !item.own_time && dose({ ...item, rounds: 1, sides: false }), item.note].filter(Boolean).join(' · ')}</p>
         {own ? <p className="routine-own"><Trans>In your own time</Trans></p> : (
-          <p className={`routine-count${phase === 'ready' ? ' wait' : ''}`} data-testid="routine-count"><b>{count}</b><span>{under}</span></p>
+          <p aria-hidden="true" className={`routine-count${phase === 'ready' ? ' wait' : ''}`} data-testid="routine-count"><b>{count}</b><span>{under}</span></p>
         )}
       </div>
       {paused ? (
         <div className="live-foot routine-paused" data-testid="routine-paused">
           <button className="btn primary block live-cta" onClick={() => { cue.unlockSound(); setPaused(false) }}>{t({ context: 'workout card button', message: 'Resume' })}</button>
           <div className="routine-grid">
-            {!item.own_time && <button className="btn secondary" onClick={() => nudge(-1)}><Trans>Easier</Trans></button>}
-            {!item.own_time && <button className="btn secondary" onClick={() => nudge(1)}><Trans>Harder</Trans></button>}
+            {!item.own_time && <button className="btn secondary" disabled={by <= -2} onClick={() => nudge(-1)}><Trans>Easier</Trans></button>}
+            {!item.own_time && <button className="btn secondary" disabled={by >= 2} onClick={() => nudge(1)}><Trans>Harder</Trans></button>}
             <button className="btn secondary" onClick={back}><Trans>Back</Trans></button>
             <button className="btn secondary" onClick={skip}><Trans>Skip</Trans></button>
           </div>

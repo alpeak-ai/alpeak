@@ -1198,7 +1198,8 @@ export interface RoutineItem {
   sides: boolean
   rounds: number
   own_time: boolean
-  floor: boolean
+  /** Where it's done; 'any': sitting or standing. */
+  pos: 'stand' | 'sit' | 'any' | 'floor' | 'bed'
   note: string
 }
 export interface RoutineBuilt { seconds: number; changed: string; items: RoutineItem[] }
@@ -1210,6 +1211,8 @@ export interface RoutineToday {
   finished: boolean
   minutes: number
   strength_day: boolean
+  /** Today's workout goes easier on the sore area. */
+  eased: boolean
   full: RoutineBuilt
   /** The three-minute one. */
   short: RoutineBuilt
@@ -1230,12 +1233,14 @@ export interface Routine {
   on: boolean
   picks: RoutinePickOption[]
   areas: { id: string; name: string }[]
-  known: { sore: string[]; limits: RoutineLimit[]; minutes: number; picks: string[] }
+  known: { sore: string[]; limits: RoutineLimit[]; minutes: number; picks: string[]; /** Exercises they asked not to see again. */ hidden: number }
   mine: RoutineMine[]
   today: RoutineToday | null
   /** The days they did it this week. */
   week: string[]
   look_back: boolean
+  /** Why training waits (a health flag); '' when it doesn't. */
+  hold: string
   /** Today's workout made easier on a sore area (with its Undo), or put back. */
   note: string
   plan: Plan | null
@@ -1247,6 +1252,7 @@ export interface RoutineSetup {
   sore: string[]
   limits: RoutineLimit[]
   minutes: number
+  unhide?: boolean
 }
 export interface RoutineDone {
   day: string

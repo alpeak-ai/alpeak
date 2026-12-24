@@ -6083,7 +6083,7 @@ msgstr "L’IA n’a jamais ton nom, ton e-mail ni les détails de ton compte. T
 
 #: src/components/Consent.tsx
 msgid "The AI now writes your training plan itself, from what you told Alpeak and how your training goes. Before, fixed rules built it and the AI only made small adjustments. It's the same AI service as before, and Alpeak still checks that the plan fits your equipment, injuries and time."
-msgstr "L’IA écrit maintenant ton programme d’entraînement elle-même, à partir de ce que tu as dit à Alpeak et de la façon dont tes séances se passent. Avant, des règles fixes le construisaient et l’IA faisait seulement de petits ajustements. C’est le même service d’IA qu’avant, et Alpeak vérifie toujours que le programme convient à ton matériel, à tes blessures et à ton temps."
+msgstr "L’IA écrit maintenant ton programme d’entraînement elle-même, à partir de ce que tu as dit à Alpeak et de la façon dont tes séances se passent. Avant, des règles fixes le construisaient et l’IA faisait seulement de petits ajustements. C’est le même service d’IA qu’avant, et Alpeak vérifie toujours qu’il convient à ton matériel, à tes blessures et à ton temps."
 
 #: src/components/Membership.tsx
 msgid "the App Store"

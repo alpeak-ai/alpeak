@@ -174,7 +174,7 @@ test('someone who agreed to the last notice is shown only what changed', async (
 
   const changed = page.getByTestId('consent-changes')
   await expect(changed.getByRole('heading', { name: "What's new in our privacy notice" })).toBeVisible()
-  await expect(changed).toContainText('Your training plan is written by the AI')
+  await expect(changed).toContainText('The AI now writes your training plan itself')
   await expect(page.getByRole('heading', { name: 'Before we start' })).toHaveCount(0)
   await page.screenshot({ path: 'test-results/consent-changes-1.png' })
   await changed.getByRole('button', { name: 'Agree and continue' }).click()

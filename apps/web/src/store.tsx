@@ -569,6 +569,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   // short notice now, the week in the chat after); without the week writer, what the
   // coach changed comes as one line with Undo; a trip it asks about shows up in the chat.
   const planId = plan?.id
+  // Opened, or built, while the coach is still writing: its message and the plan show when done.
+  useEffect(() => { if (planId && !offline) watchWeek() }, [planId, offline, watchWeek])
   useEffect(() => {
     if (!planId || offline) return
     void syncCalendar().then((r) => {

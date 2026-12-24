@@ -1045,7 +1045,7 @@ def _dose_in(e: WrittenExercise, share: float, amount: float) -> Dose:
 def _write_week(b: _Brief, week: Week, out: WrittenProgramme,
                 before: dict[int, float]) -> dict[int, float]:
     """`week` with the phase's workouts. A full week takes the days written; the days left
-    before the first Monday take what the programme has on them; the days before a big day
+    before the first Monday are `_first_days`; the days before a big day
     keep their own. Reps and holds build up as written, sets and minutes as far as the
     person's time and a week's safe sets allow: returns how far, by weekday."""
     share = _built_up(b, out, week.index)
@@ -1057,10 +1057,7 @@ def _write_week(b: _Brief, week: Week, out: WrittenProgramme,
     age_easy = not week.is_deload and week.index <= planner.easy_weeks(c)
     week.sessions.sort(key=lambda s: s.date)
     if week.index == 0 and week.sessions:
-        start = week.sessions[0].date.weekday()
-        if ahead := [w for w in workouts if (_weekday(w.day) or 0) >= start]:
-            workouts, full = ahead, True
-            week.sessions = week.sessions[:len(ahead)]
+        workouts = _first_days(week, workouts)
     elif full:  # they may get fewer workouts than the draft had
         week.sessions = week.sessions[:len(workouts)]
     written: list[tuple[Session, WrittenWorkout]] = []
@@ -1089,6 +1086,23 @@ def _write_week(b: _Brief, week: Week, out: WrittenProgramme,
             amounts[day] = max(0.0, amounts[day] - BUILD_UP_STEP)
     week.sessions.sort(key=lambda s: s.date)
     return amounts
+
+
+def _first_days(week: Week, workouts: list[WrittenWorkout]) -> list[WrittenWorkout]:
+    """The days left before the first Monday, set on `week`, and the workout of each. The
+    first one stays on the day the draft gave it (today, when they can start today); the
+    others are on the days written."""
+    first = week.sessions[0].date
+    monday = first - timedelta(days=first.weekday())
+    by_day = {monday + timedelta(days=_weekday(w.day) or 0): w for w in workouts}
+    days = planner.lead_in_days([d.weekday() for d in by_day], monday + timedelta(days=7),
+                                first, any_day=True) or [first]
+    week.sessions = week.sessions[:len(days)]
+    for session, day in zip(week.sessions, days, strict=False):
+        session.date = day
+    # A first day that isn't one of theirs takes the workout it stands in for, if any.
+    instead = next((w for d, w in by_day.items() if d > first and d not in days), workouts[0])
+    return [by_day.get(s.date, instead) for s in week.sessions]
 
 
 def _over_the_ceiling(b: _Brief, week: Week) -> bool:

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import os
 import random
-from datetime import date
+from datetime import date, timedelta
 from types import SimpleNamespace
 
 import pytest
@@ -124,6 +124,22 @@ def test_a_sound_programme_is_never_refused(who):
     assert all(s.warm_up is not None for s in after)
     if who == "seated":
         assert all(ex.seated for ex in b.names.values())
+
+
+@pytest.mark.parametrize("day", range(28, 35))
+def test_the_first_workout_stays_on_the_day_they_can_start(day):
+    start = date(2026, 12, 1) + timedelta(days=day - 1)
+    b = _brief(PEOPLE["arms"], from_day=start, start=None, start_today=True)
+    plan, _ = programme_writer.build(b, _as_answer(b))
+    dates = [s.date for s in plan.all_sessions()]
+    assert dates == [s.date for s in b.draft.all_sessions()]
+    # The programme's own days can differ from the draft's: the first one still stands.
+    answer = _as_answer(b)
+    for w, d in zip(answer.phases[0].workouts, ("Tuesday", "Thursday", "Saturday"), strict=True):
+        w.day = d
+    plan, _ = programme_writer.build(b, answer)
+    if b.draft.blocks[0].weeks[0].index == 0:
+        assert plan.all_sessions()[0].date == dates[0]
 
 
 def _e(name, sets=3, low=8, high=12, **kw):

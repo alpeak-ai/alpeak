@@ -2823,8 +2823,8 @@ msgid "{lead}: {rest}"
 msgstr "{lead} : {rest}"
 
 #: app/coach/readiness_ease.py
-msgid "{area}: {exercises} today. Stop each set one rep earlier than planned."
-msgstr "{area} : {exercises} aujourd’hui. Arrête chaque série une répétition plus tôt que prévu."
+msgid "{area}: {exercises} today. Stop each of those sets one rep earlier than planned."
+msgstr "{area} : {exercises} aujourd’hui. Arrête chacune de ces séries une répétition plus tôt que prévu."
 
 #: app/coach/readiness_ease.py
 msgid "Short night, so today's workout is a little lighter"

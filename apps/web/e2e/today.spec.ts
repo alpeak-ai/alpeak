@@ -95,7 +95,7 @@ test('a rough check-in makes today\'s workout lighter, and Undo puts it back', a
   const note = page.getByTestId('eased-note')
   await expect(note).toContainText("Rough day, so today's workout is a little lighter")
   await expect(meta).not.toHaveText(before ?? '')
-  await note.getByRole('button', { name: 'Do the full workout' }).click()
+  await note.getByRole('button', { name: 'Do the full workout instead' }).click()
   await expect(page.getByText('Keeping your usual workout')).toBeVisible()
   await expect(note).toHaveCount(0)
   await expect(meta).toHaveText(before ?? '')

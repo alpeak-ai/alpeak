@@ -64,7 +64,7 @@ test('a routine is set up, follows how the body feels, and is done', async ({ pa
   // The three-minute one, on a clock the test moves.
   await page.clock.install({ time: await page.evaluate(() => Date.now()) })
   // On a workout day it leads; on another it's the one under Start.
-  await card.getByRole('button', { name: await card.getByText('on a workout day').isVisible() ? 'Start' : /minutes instead/ }).click()
+  await card.getByRole('button', { name: await card.getByText('as you have a workout today').isVisible() ? 'Start' : /minutes instead/ }).click()
   const player = page.getByTestId('routine-player')
   await expect(player).toContainText('Get ready')
   await shot(page, '8-ready')
@@ -94,7 +94,7 @@ test('a routine is set up, follows how the body feels, and is done', async ({ pa
     else await page.clock.runFor(10_000)
   }
   await expect(over).toContainText(/minutes? done/)
-  await expect(over).toContainText('1 day this week')
+  await expect(over).toContainText('1 routine this week')
   await over.getByRole('radio', { name: 'OK' }).click()
   await shot(page, '11-over')
   await page.getByRole('button', { name: 'Done' }).click()

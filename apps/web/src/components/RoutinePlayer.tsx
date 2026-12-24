@@ -172,14 +172,14 @@ export function RoutinePlayer({ run: from, figures, days, already, onDid, onClos
     const minutes = minutesOf(spent.current)
     const worked = run.items.some((i) => i.role === 'practise' && run.done.includes(i.exercise_id))
     const words: Record<RoutineEffort, string> = {
-      easy: t({ context: 'how it went', message: 'Easy' }), ok: t({ context: 'how it went', message: 'OK' }), hard: t({ context: 'how it went', message: 'Hard' }),
+      easy: t({ context: 'how it went', message: 'Easy' }), ok: t({ context: 'how it went', message: 'OK' }), hard: t({ context: 'how it went', message: 'Hard or sore' }),
     }
     const practised = run.items.filter((i) => i.role === 'practise' && run.done.includes(i.exercise_id)).map((i) => i.name).join(', ')
     return (
       <div className="live-screen routine-play" role="dialog" aria-modal="true" aria-label={t`Today's routine`}>
         <div className="routine-over" data-testid="routine-over">
           <h1>{plural(minutes, { one: '# minute done', other: '# minutes done' })}</h1>
-          <p className="muted">{plural(daysNow, { one: '# day this week', other: '# days this week' })}</p>
+          <p className="muted">{plural(daysNow, { one: '# routine this week', other: '# routines this week' })}</p>
           {worked && (
             <div className="routine-ease">
               <p className="muted"><Trans>Today's main exercise</Trans></p>
@@ -202,7 +202,7 @@ export function RoutinePlayer({ run: from, figures, days, already, onDid, onClos
   const { reps } = item
   const by = run.changed[item.exercise_id] ?? 0
   const own = phase === 'go' && item.own_time
-  const side = step.side === 1 ? t`Either side first` : step.side === 2 ? t`Other side` : ''
+  const side = step.side === 1 ? t`One side, then the other` : step.side === 2 ? t`Other side` : ''
   const total = run.items.length, place = step.index + 1
   const under = phase === 'ready' ? t`Get ready` : reps ? t`of ${reps}` : t`seconds`
   const { round } = step, { rounds } = item

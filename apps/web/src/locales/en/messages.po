@@ -333,8 +333,8 @@ msgstr "{days} days ago"
 
 #: src/components/Routine.tsx
 #: src/components/RoutinePlayer.tsx
-msgid "{daysNow, plural, one {# day this week} other {# days this week}}"
-msgstr "{daysNow, plural, one {# day this week} other {# days this week}}"
+msgid "{daysNow, plural, one {# routine this week} other {# routines this week}}"
+msgstr "{daysNow, plural, one {# routine this week} other {# routines this week}}"
 
 #: src/components/Walks.tsx
 msgid "{did} of {aim} min"
@@ -442,8 +442,8 @@ msgid "{minutes} min"
 msgstr "{minutes} min"
 
 #: src/components/Routine.tsx
-msgid "{minutes} min on a workout day"
-msgstr "{minutes} min on a workout day"
+msgid "{minutes} min, as you have a workout today"
+msgstr "{minutes} min, as you have a workout today"
 
 #: src/components/Walks.tsx
 msgid "{minutes} min, fast enough to breathe harder but still talk"
@@ -2094,8 +2094,8 @@ msgid "Do it today"
 msgstr "Do it today"
 
 #: src/components/Today.tsx
-msgid "Do the full workout"
-msgstr "Do the full workout"
+msgid "Do the full workout instead"
+msgstr "Do the full workout instead"
 
 #: src/components/Today.tsx
 msgid "done"
@@ -2236,10 +2236,6 @@ msgstr "Effort"
 #: src/lib/plan.ts
 msgid "effort {v} out of 10"
 msgstr "effort {v} out of 10"
-
-#: src/components/RoutinePlayer.tsx
-msgid "Either side first"
-msgstr "Either side first"
 
 #: src/components/SetupFlow.tsx
 msgid "Elbow"
@@ -2817,8 +2813,8 @@ msgstr "Hard"
 
 #: src/components/RoutinePlayer.tsx
 msgctxt "how it went"
-msgid "Hard"
-msgstr "Hard"
+msgid "Hard or sore"
+msgstr "Hard or sore"
 
 #: src/components/ProfileCards.tsx
 msgid "Have"
@@ -4518,6 +4514,10 @@ msgstr "One set of each, then rest {r}"
 #: src/components/SessionSheets.tsx
 msgid "One set of each, then rest {r}. After the last set, rest {a}"
 msgstr "One set of each, then rest {r}. After the last set, rest {a}"
+
+#: src/components/RoutinePlayer.tsx
+msgid "One side, then the other"
+msgstr "One side, then the other"
 
 #: src/components/Admin.tsx
 msgid "Only people you let in can join"

@@ -43,13 +43,13 @@ test('a short night eases today\'s workout on its own, and the check-in knows th
   for (const end of ['Bad', 'Great', 'Sore', 'Fresh', 'Stressed']) await expect(page.getByText(end, { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Cancel' }).click()
 
-  await note.getByRole('button', { name: 'Do the full workout' }).click()
+  await note.getByRole('button', { name: 'Do the full workout instead' }).click()
   await expect(page.getByText('Keeping your usual workout')).toBeVisible()
   await expect(note).toHaveCount(0)
   // Changed their mind: the toast's Undo brings the lighter workout back, Undo and all.
   await page.locator('.toast').getByRole('button', { name: 'Undo' }).click()
   await expect(note).toContainText('Short night (5h30)')
-  await note.getByRole('button', { name: 'Do the full workout' }).click()
+  await note.getByRole('button', { name: 'Do the full workout instead' }).click()
   await expect(note).toHaveCount(0)
 })
 
@@ -89,7 +89,7 @@ test('a good night and good recovery make today\'s workout a little harder, with
   await tab(page, 'Today').click()
   const note = page.getByTestId('eased-note')
   await expect(note).toContainText('You slept 8h00 and recovered well, so today\'s workout is a little harder')
-  await note.getByRole('button', { name: 'Do the full workout' }).click()
+  await note.getByRole('button', { name: 'Do the full workout instead' }).click()
   await expect(page.getByText('Keeping your usual workout')).toBeVisible()
   await expect(note).toHaveCount(0)
   await page.request.put(`${API_URL}/debug/features/good_days`, { data: { mode: null } })

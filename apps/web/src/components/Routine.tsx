@@ -377,13 +377,13 @@ export function RoutineCard({ state, save: keep, did, workoutOpen, onEased }: {
   const practised = state.mine.filter((m) => lead.items.some((i) => i.role === 'practise' && i.pick === m.id)).map((m) => m.title).join(', ')
   const eased = !state.hold && today.eased && workoutOpen && <p className="routine-changed"><Trans>Today's workout goes easier on it too.</Trans></p>
   const reached = state.mine.find((m) => m.reached)
-  const week = daysNow > 0 && <p className="muted small-note" data-testid="routine-week">{plural(daysNow, { one: '# day this week', other: '# days this week' })}</p>
+  const week = daysNow > 0 && <p className="muted small-note" data-testid="routine-week">{plural(daysNow, { one: '# routine this week', other: '# routines this week' })}</p>
   return (
     <section className={`card routine${today.finished ? ' done' : ''}`} data-testid="routine-card">
       <div className="upnext-row">
         <div className="grow">
           <h2 className="upnext-title"><Trans>Today's routine</Trans></h2>
-          <p className="muted">{today.finished ? t`Done · ${today.minutes} min` : workoutOpen ? t`${minutes} min on a workout day` : t`${minutes} min`}</p>
+          <p className="muted">{today.finished ? t`Done · ${today.minutes} min` : workoutOpen ? t`${minutes} min, as you have a workout today` : t`${minutes} min`}</p>
         </div>
         <button className="icon-btn" onClick={() => setOpen('menu')} aria-label={t`Routine options`}><Icon name="more" /></button>
       </div>

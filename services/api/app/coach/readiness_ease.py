@@ -151,7 +151,7 @@ def _area_note(session: Session, ops: list[DiffOp], area: str) -> str:
         names.append(i18n._("{sets} sets of {exercise} instead of {usual}",
                             sets=p.sets - cut, exercise=name, usual=p.sets)
                      if cut else i18n._("fewer reps of {exercise}", exercise=name))
-    return i18n._("{area}: {exercises} today. Stop each set one rep earlier than planned.",
+    return i18n._("{area}: {exercises} today. Stop each of those sets one rep earlier than planned.",
                   area=i18n._(AREAS[area]), exercises=i18n.join_and(names))
 
 

@@ -43,6 +43,7 @@ from app.coach import (
     mobility,
     next_plan,
     novelty,
+    output_guard,
     plan_brief,
     planner,
     reply_language,
@@ -50,6 +51,7 @@ from app.coach import (
     safety,
     session_length,
 )
+from app.coach.chat_traits import safe_text
 from app.coach.session_edit import Screen
 from app.coach.start_loads import planning_for, stamp_guesses
 from app.data.exercise_db import ExerciseCatalog
@@ -63,7 +65,7 @@ from app.models import (
     UserModel,
     Week,
 )
-from app.models.plan import IntensityType, estimate_session_seconds, groups
+from app.models.plan import IntensityType, Why, estimate_session_seconds, groups
 from app.models.profile import PlanningInputs
 from app.models.usage import Feature
 from app.rulebook import findings
@@ -81,6 +83,8 @@ NEED_REACHED = 0.85
 #: How much of the added sets a week gives back at a time when they don't fit.
 BUILD_UP_STEP = 0.25
 MAX_WORDS_CHARS = 4000
+#: A reason in the coach's own words: no rule of the book stands behind it.
+COACH_WORDS, MAX_WHY = "coach.words", 200
 #: Below this many reps a barbell squat or hinge is heavy: never in a group (claims
 #: load_strength_heavy, time_efficient_supersets).
 HEAVY_REPS = 8
@@ -207,6 +211,8 @@ class Written:
     tries: int
     problems: list[list[str]]
     cost_usd: float
+    #: The programme before its weeks ahead were written again.
+    before: Plan | None = None
 
 
 @dataclass
@@ -226,6 +232,8 @@ class _Brief:
     allowed: list[int]
     #: The first week to write; the ones before are done.
     first: int = 1
+    #: The weeks ahead already fitted around their life, by index: left as they are.
+    fitted: frozenset[int] = frozenset()
     #: What the weeks before showed.
     learned: Learned | None = None
 
@@ -243,6 +251,8 @@ def write(gateway, catalog: ExerciseCatalog, user: UserModel, draft: Plan, *,
     said so far and what that taught us (`learned`)."""
     earlier = [p for p in plans or [] if p.id != draft.id]
     b = _brief(catalog, user, draft, inputs, earlier, from_week, learned)
+    if not _ahead(b, b.draft):
+        raise WriterGaveUp("every week ahead is fitted around their life already")
     person = _person(b, earlier, words)
     ask = [{"role": "user", "content": person + "\n\n" + _draft_text(b)}]
     log = _Log(gateway)
@@ -393,7 +403,9 @@ def _brief(catalog: ExerciseCatalog, user: UserModel, draft: Plan,
                    set(schedule))
     b = _Brief(user, inputs, constraints, catalog, draft,
                _choices(catalog, user, inputs, constraints, draft), window, schedule,
-               sorted(allowed), first)
+               sorted(allowed), first,
+               frozenset(w.index for w in draft.blocks[0].weeks
+                         if first > 1 and _fitted(draft, w, schedule)))
     if learned:
         _with_learned(b, learned)
     return b
@@ -489,7 +501,8 @@ def _so_far(plan: Plan, before: int | None = None) -> str:
              if p.exercise_id in stalled})))
     if said := next_plan.feedback(plan):
         lines.append("How they said it went: " + json.dumps(said, ensure_ascii=False))
-    lines += [f'In their words: "{c.said}"' for c in plan.blocks[0].check_ins if c.said]
+    lines += [f'In their words: "{c.said}"' for c in plan.blocks[0].check_ins
+              if c.said and c.kind != "setup"]
     return "\n".join(lines)
 
 
@@ -665,7 +678,22 @@ def _unsafe(b: _Brief, plan: Plan) -> list[safety.Issue]:
 
 
 def _ahead(b: _Brief, plan: Plan) -> list[Week]:
-    return [w for w in plan.blocks[0].weeks if b.first == 1 or w.index >= b.first]
+    """The weeks to write."""
+    return [w for w in plan.blocks[0].weeks
+            if b.first == 1 or w.index >= b.first and w.index not in b.fitted]
+
+
+def _fitted(plan: Plan, week: Week, usual: list[int]) -> bool:
+    """Is this week of the programme they are on already fitted around their life: days
+    away, an extra workout, or one on another day than usual?"""
+    if any(s.ad_hoc or s.base_prescriptions is not None or s.date.weekday() not in usual
+           for s in week.sessions):
+        return True
+    away = [e for e in plan.events if e.unavailable or e.equipment is not None or e.max_minutes]
+    days = [s.date for s in week.sessions]
+    monday = min(days) - timedelta(days=min(days).weekday()) if days else None
+    return monday is not None and any(
+        e.date <= monday + timedelta(days=6) and (e.end_date or e.date) >= monday for e in away)
 
 
 def _over(b: _Brief, s: Session) -> int:
@@ -685,6 +713,9 @@ def _compose(b: _Brief, out: WrittenProgramme) -> tuple[Plan, dict[int, float]]:
             before = amounts.get(week.index - 1, {}) if week.is_deload else {}
             amounts[week.index] = _write_week(b, week, out, before)
     stamp_guesses(plan, b.user)
+    if idea := output_guard.clean(safe_text(out.idea, MAX_WORDS_CHARS)):
+        block.why = [Why(rule=COACH_WORDS, kind="goal", text=idea),
+                     *(w for w in block.why if w.rule != COACH_WORDS)]
     block.novelty = planner.novelty_entries(block.weeks)
     last = next((w for w in reversed(ahead) if not w.is_deload), ahead[-1])
     return plan, amounts[last.index]
@@ -1102,10 +1133,16 @@ def _write_session(b: _Brief, session: Session, workout: WrittenWorkout, share: 
                                          isolation=ex.mechanic == "isolation")
             planner._for_week(presc, ex, params, b.constraints, lead=not out,
                               is_ramp=is_ramp, age_easy=age_easy)
+        if said := output_guard.clean(safe_text(e.why, MAX_WHY)):
+            # What the coach picked it for, in place of the planner's reasons for its own.
+            presc.why = [Why(rule=COACH_WORDS, kind="selection", text=said),
+                         *(w for w in presc.why if w.kind != "selection")]
         presc.superset_group = e.group
         out.append(presc)
     session.prescriptions = out
     session.focus = _focus(b, out)
+    # The new workout is the programme's own version now, not what a day made of the old one.
+    session.base_date = session.base_prescriptions = session.change = None
     # Why the draft split its days and paired its exercises: not this programme's reasons.
     session.why = [w for w in session.why if w.kind == "schedule"]
     if not is_deload and session.date.weekday() in b.constraints.lighter_days:

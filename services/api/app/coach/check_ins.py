@@ -17,6 +17,8 @@ is a reason to ask:
 - **trip**: their phone calendar shows two days or more travelling over planned workouts
   (app/coach/calendar_read.py): will they train there? A tap opens Away with the days
   filled in; a calendar can't tell what equipment they'll have, so it's never guessed.
+- **setup**: up to three questions right after the first plan is built, one at a time, that
+  decide what goes in the programme (app/coach/programme_jobs.py asks and acts on them).
 - **end_of_plan**: the lighter last week starts: how did the plan go, what to keep or
   change? Its answers shape the next plan.
 
@@ -47,7 +49,7 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-Kind = Literal["first_week", "missed", "recovery", "behind", "moving", "end_of_plan", "trip"]
+Kind = Literal["first_week", "missed", "recovery", "behind", "moving", "end_of_plan", "trip", "setup"]
 
 #: Days between two check-ins (the end-of-plan one may come sooner: END_GAP_DAYS).
 GAP_DAYS = 6
@@ -99,12 +101,15 @@ class CheckInAnswer(Base):
     holidays: str | None = Field(default=None,
                                  description=" | ".join(ANSWER_VALUES["holidays"]))
     trip: str | None = Field(default=None, description=" | ".join(ANSWER_VALUES["trip"]))
+    own: str | None = Field(default=None, description="their answer, in their own words")
 
     @field_validator("*", mode="before")
     @classmethod
     def _known(cls, v, info):
         if v is None:
             return None
+        if info.field_name == "own":
+            return " ".join(str(v).split())[:300] or None
         v = str(v).strip().lower().replace(" ", "_").replace("-", "_")
         return v if v in ANSWER_VALUES[info.field_name] else None
 
@@ -130,6 +135,7 @@ each from its own list (anything else: leave it out):
   as usual, more time than usual)
 - trip: training_there | no_training | not_away (the days away their calendar shows:
   training while there, no training at all, not away after all)
+- own: their answer in their own words, only when the question is about none of these
 Likes, dislikes, pain, events and life changes still go in "heard" as usual.
 """
 
@@ -258,6 +264,8 @@ def record(repo: Repository, plan: Plan, check_in_id: str, answer: dict[str, str
     from app.coach import plan_service
 
     clean = CheckInAnswer.model_validate(answer).values()
+    if "own" in clean and latest(plan).kind != "setup":  # type: ignore[union-attr]
+        del clean["own"]
 
     def _put(p: Plan) -> None:
         block = _block(p)
@@ -292,6 +300,10 @@ def context_note(plan: Plan | None, today: date,
     c = latest(plan)
     if c is None or (today - c.asked_on).days > OPEN_DAYS + 1:
         return ""
+    if c.kind == "setup":
+        return (f'You asked, to write their programme: "{c.question}" If this message answers '
+                "it, thank them in a few words: the app writes the programme with it, so don't "
+                "change the plan for it yourself.")
     lines = [(f"CHECK-IN: on {c.asked_on.isoformat()} you asked about "
              f"{_KIND_WORDS.get(c.kind, c.kind)}: \"{c.question}\"")]
     if c.answer:
@@ -299,6 +311,11 @@ def context_note(plan: Plan | None, today: date,
         lines.append(f"Their answer so far: {said}.")
     else:
         lines.append("Not answered yet: this message may be the answer.")
+    if lasting(plan, today) is not None:
+        lines.append("The app is writing their weeks ahead again from this answer and posts them "
+                     "when done: say what you take from it in a line, and don't change the plan "
+                     "for it with your tools.")
+        return "\n".join(lines)
     offer = to_offer(plan, catalog, today) if catalog is not None else None
     if offer is not None:
         lines.append(
@@ -610,23 +627,19 @@ def _ahead(plan: Plan, today: date, *, days: int | None = None):
 def adapt(plan: Plan, catalog: ExerciseCatalog, answer: dict[str, str], today: date
           ) -> tuple[list, str]:
     """The change to the rest of the plan an answer calls for, right away: (ops, why in
-    plain words). Nothing ([], "") when the answer asks for no change in code (a schedule
-    the coach works out with them, likes and dislikes for the next plan)."""
+    plain words): the passing ones (tired, busy, the holidays). Nothing ([], "") for one that
+    lasts (`lasting`) or asks for no change in code (a schedule the coach works out with
+    them, likes and dislikes for the next plan)."""
     from app.models import DiffOp, DiffOpType, IntensityType
 
-    def lifts(session, *, first: bool = True):
-        out = []
-        for i, p in enumerate(session.prescriptions):
-            ex = catalog.get(p.exercise_id)
-            if (ex is not None and ex.category in _FINISHERS) or (not first and i == 0):
-                continue
-            out.append(p)
-        return out
+    def lifts(session):
+        return [p for p in session.prescriptions
+                if (ex := catalog.get(p.exercise_id)) is None or ex.category not in _FINISHERS]
 
-    def fewer_sets(sessions, *, first: bool = True) -> list:
+    def fewer_sets(sessions) -> list:
         return [DiffOp(op=DiffOpType.adjust_sets, session_id=s.id, prescription_id=p.id,
                        sets_delta=-1)
-                for s in sessions for p in lifts(s, first=first) if p.sets > 2]
+                for s in sessions for p in lifts(s) if p.sets > 2]
 
     def effort(sessions, delta: float) -> list:
         return [DiffOp(op=DiffOpType.adjust_intensity, session_id=s.id, prescription_id=p.id,
@@ -635,7 +648,6 @@ def adapt(plan: Plan, catalog: ExerciseCatalog, answer: dict[str, str], today: d
                 if p.intensity_type == IntensityType.rir and p.intensity_value is not None
                 and (delta > 0 or p.intensity_value >= 2)]
 
-    rest = _ahead(plan, today)
     soon = _ahead(plan, today, days=EASE_DAYS)
     if answer.get("feeling") == "worn_out":
         ops = fewer_sets(soon) + effort(soon, 1)
@@ -646,20 +658,6 @@ def adapt(plan: Plan, catalog: ExerciseCatalog, answer: dict[str, str], today: d
         ops = [op for s in soon for op in fewer_sets([s])[:1]]
         return ops, i18n._("Easing off while you recover: one set fewer on the first "
                            "exercise of each workout for the next 7 days.") if ops else ""
-    if answer.get("difficulty") == "too_hard":
-        ops = fewer_sets(rest)
-        return ops, i18n._("One set fewer on each exercise for the rest of this plan, since "
-                           "it felt too hard.") if ops else ""
-    if answer.get("difficulty") == "too_easy":
-        ops = effort(rest, -1)
-        if ops:
-            return ops, i18n._("Since it felt too easy, one rep fewer in reserve on each exercise for "
-                               "the rest of this plan.")
-        ops = [DiffOp(op=DiffOpType.adjust_sets, session_id=s.id,
-                      prescription_id=s.prescriptions[0].id, sets_delta=1)
-               for s in rest if s.prescriptions and s.prescriptions[0].sets < 5]
-        return ops, i18n._("One more set on the first exercise of each workout for the rest "
-                           "of this plan, since it felt too easy.") if ops else ""
     if answer.get("schedule") == "busy_spell":
         return _busy_spell(plan, catalog, today)
     if answer.get("holidays") == "fewer":
@@ -674,10 +672,6 @@ def adapt(plan: Plan, catalog: ExerciseCatalog, answer: dict[str, str], today: d
                if s.prescriptions and s.prescriptions[0].sets < 5]
         return ops, i18n._("More time over the holidays: one more set on the first exercise "
                            "of each workout until 3 January.") if ops else ""
-    if answer.get("time_fit") == "too_long" or answer.get("schedule") == "shorter":
-        ops = fewer_sets(rest, first=False)
-        return ops, i18n._("One set fewer on the smaller exercises for the rest of this plan, "
-                           "so the workouts are shorter.") if ops else ""
     return [], ""
 
 
@@ -727,6 +721,26 @@ def _busy_spell(plan: Plan, catalog: ExerciseCatalog, today: date,
         "Busy spell: for the next {n} weeks, just the main exercises, {sets} sets each at your usual "
         "weights. That's enough to keep your strength, then your full workouts pick up again.",
         max(1, days // 7), sets=keep_sets)
+
+
+#: Answers that ask for something lasting: the weeks ahead are written again from them
+#: (app/coach/programme_jobs.py).
+LASTING: dict[str, frozenset[str]] = {
+    "difficulty": frozenset({"too_easy", "too_hard"}),
+    "time_fit": frozenset({"too_long", "too_short"}),
+    "enjoyment": frozenset({"not_enjoying"}),
+    "variety": frozenset({"new_exercises", "same_exercises"}),
+    "schedule": frozenset({"fewer_days", "shorter"}),
+}
+
+
+def lasting(plan: Plan | None, today: date) -> CheckIn | None:
+    """The latest check-in, when today's answer to it asks for something lasting and hasn't
+    been acted on. What they say as a plan ends is for the next one."""
+    c = latest(plan)
+    if c is None or c.offered or c.answered_on != today or c.kind == "end_of_plan":
+        return None
+    return c if any(c.answer.get(k) in v for k, v in LASTING.items()) else None
 
 
 def to_offer(plan: Plan | None, catalog: ExerciseCatalog, today: date

@@ -81,7 +81,8 @@ export function WhySheet({ title, sections, onClose, onBack }: { title: string; 
 
 function WhyRow({ why, label }: { why: Why; label: boolean }) {
   const [open, setOpen] = useState(false)
-  const evidence = why.kind !== 'change'
+  // The coach's own reason (coach.words) has no rule behind it to look up.
+  const evidence = why.kind !== 'change' && why.rule !== 'coach.words'
   const ref = useRevealOnOpen<HTMLLIElement>(open)
   return (
     <li ref={ref} className={`why-row${label ? '' : ' same'}`}>

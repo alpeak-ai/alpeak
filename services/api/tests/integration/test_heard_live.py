@@ -77,10 +77,10 @@ class TestNothingIsIgnored:
 
 
 class TestTheFirstPlanIsWhatTheyAskedFor:
-    """Plan PR 5: the tailoring pass checks the built plan against the setup words."""
+    """The model writes the first programme from the setup words (programme_jobs)."""
 
     def test_a_finisher_asked_for_in_setup_is_in_the_first_plan(self, live_client):
-
+        from app.coach import week_jobs
         from app.container import get_container
 
         body = live_client.get("/onboarding").json()
@@ -98,7 +98,7 @@ class TestTheFirstPlanIsWhatTheyAskedFor:
         built = _chat(live_client, ("One thing: I'd love a short timed core finisher at the "
                                     "end of every workout, like planks and leg raises."))
         assert built["created_plan"] is True, built
-        assert "I also shaped it to what you asked for" in built["reply"], built["reply"]
+        week_jobs.wait(300)
         plan = get_container().repo.get_plan(built["plan_id"])
         first = min((s for s in plan.all_sessions() if s.date >= clock.today()),
                     key=lambda s: s.date)

@@ -273,8 +273,8 @@ def _chat(req: ChatRequest, user_id: str) -> ChatResponse:
         if not building:
             resp = c.orchestrator.handle_message(user_id, req.message, key, tap=tap)
         else:
-            # "Build my plan" may ask the model once (the tailoring pass,
-            # app/coach/tailoring.py), so it runs under the same guard as a typed
+            # "Build my plan" has the model write the programme next
+            # (app/coach/programme_jobs.py), so it runs under the same guard as a typed
             # message: one at a time per person, and the rolling limit.
             try:
                 with c.turns.turn(user_id):

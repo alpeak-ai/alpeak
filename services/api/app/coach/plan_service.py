@@ -106,7 +106,14 @@ def update_plan(
     raise last_exc
 
 
-def create_plan(
+def create_plan(repo: Repository, catalog: ExerciseCatalog, user: UserModel, **kw) -> Plan:
+    """`draft_plan`, saved as their programme."""
+    plan = draft_plan(repo, catalog, user, **kw)
+    repo.save_plan(plan)
+    return plan
+
+
+def draft_plan(
     repo: Repository,
     catalog: ExerciseCatalog,
     user: UserModel,
@@ -115,19 +122,24 @@ def create_plan(
     start: date | None = None,
     from_day: date | None = None,
     ahead: tuple[PlannedEvent, ...] = (),
+    asked: str = "",
+    instead_of: Plan | None = None,
 ) -> Plan:
-    """Build and persist a new block for `user`, calibrated by their current profile
+    """Build a new block for `user`, calibrated by their current profile
     (DESIGN.md §9 bridge: layoff ramp, starting loads from active e1RMs, avoided exercises,
     measured frequency), their earlier blocks (novelty budget) and their planned events.
     Declared intake on `user` always wins; the planner's validator is still the single
     verdict. `from_day` starts training this week (a short lead-in week; the first plan).
     `weeks` None: the plan-length rules pick it from the last plan, the readiness check-ins
-    and the big days ahead (app/coach/plan_length.py), those in `ahead` included."""
+    and the big days ahead (app/coach/plan_length.py), those in `ahead` included. `asked`:
+    what they typed when they set up, kept from the last plan when empty. `instead_of`: the
+    plan just built that this one replaces."""
     from app.coach import events, forecast, next_plan, novelty, plan_length, planner
     from app.coach.profile import ProfileService
 
     inputs = ProfileService(repo).get_planning_inputs(user.user_id)
-    plans = repo.list_plans(user.user_id)
+    plans = [p for p in repo.list_plans(user.user_id)
+             if instead_of is None or p.id != instead_of.id]
     previous = max(plans, key=lambda p: p.created_at, default=None)
     # Earlier blocks: last block's lifts stay, new exercises come in on the novelty budget
     # (DESIGN.md §10).
@@ -180,5 +192,6 @@ def create_plan(
         walks.add(plan, catalog, from_day or today)
     # Expected progress on the block's key lifts, from the history before it (§9 forecasts).
     forecast.attach(plan, repo, catalog, user=user, inputs=inputs)
-    repo.save_plan(plan)
+    kept = next((p.blocks[0] for p in (instead_of, previous) if p is not None and p.blocks), None)
+    plan.blocks[0].asked = asked.strip() or (kept.asked if kept is not None else "")
     return plan

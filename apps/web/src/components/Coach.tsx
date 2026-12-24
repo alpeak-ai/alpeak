@@ -369,6 +369,8 @@ export function Coach({ active = true }: { active?: boolean }) {
     if (res.created_plan) {
       setOb(null)
       void reloadPlan()
+      // The coach now writes it around them in the background.
+      watchWeek()
       // The first plan lands on Today: the first workout, ready to start (today when today
       // is one of their days). No tour: each tab says what it's for the first time it opens.
       if (!plan) { skipTour(); setTab('today'); window.scrollTo({ top: 0 }) }

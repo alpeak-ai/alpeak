@@ -427,7 +427,7 @@ export interface SetupPreview {
   /** The first question still to answer (a setup step), when there is no recap. */
   missing?: string | null
   week?: Session[]
-  /** The week the coach picked: `idea` in a sentence, what each workout builds by weekday.
+  /** The week the coach picked: `idea` in a sentence, what each workout of `week` builds, by its id.
    *  Null when it couldn't: `week` then only says which days. */
   first_week?: { idea: string; builds: Record<string, string>; workouts: ShownWorkout[] } | null
 }

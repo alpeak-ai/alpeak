@@ -56,6 +56,7 @@ def test_the_week_shown_is_the_week_kept(user):
     shown, plan = first_week.pick(model, CATALOG, user, draft, words="for my hike")
     assert "for my hike" in model.asked[0][1]
     assert len(shown.workouts) == len(b.schedule) and set(shown.builds.values()) == {"Strong legs"}
+    assert all(s.id in shown.builds for s in plan.all_sessions()), "a workout without its line"
     for s in plan.all_sessions():
         assert not pw._over(b, s)
     again = first_week.kept(CATALOG, user, draft, shown.workouts)

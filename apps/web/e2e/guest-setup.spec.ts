@@ -80,7 +80,7 @@ test('the first week the coach picks is the one they get after signing in', asyn
       exercises: s.prescriptions.slice(0, 3).map((p) => p.exercise_id),
     }))
     for (const s of body.week) s.prescriptions = s.prescriptions.slice(0, 3)
-    const builds = Object.fromEntries(workouts.map((w: { weekday: number }) => [w.weekday, 'Strong legs for the stairs']))
+    const builds = Object.fromEntries(body.week.map((s: { id: string }) => [s.id, 'Strong legs for the stairs']))
     await route.fulfill({ response: res, json: { ...body, first_week: { idea: 'Short workouts you can keep up.', builds, workouts } } })
   })
   await toThePlan(page)

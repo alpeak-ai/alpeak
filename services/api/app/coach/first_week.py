@@ -49,8 +49,9 @@ class FirstWeek(BaseModel):
     """What they see: `plan`'s first days hold these exercises."""
 
     idea: str
-    #: What each workout builds, by weekday.
-    builds: dict[int, str]
+    #: What each workout builds, by the id of the workout in the plan (the first days don't
+    #: always fall on the weekdays picked: someone starting midweek starts right away).
+    builds: dict[str, str]
     workouts: list[ShownWorkout]
 
 
@@ -70,8 +71,10 @@ def pick(gateway, catalog: ExerciseCatalog, user: UserModel, draft: Plan, *,
     if built is None:
         return None
     plan, shown = built
-    return FirstWeek(idea=_line(out.idea), workouts=shown,
-                     builds={d: _line(builds) for d, (builds, _) in picked.items()}), plan
+    builds = {frozenset(w.exercises): _line(picked[w.weekday][0]) for w in shown}
+    return FirstWeek(idea=_line(out.idea), workouts=shown, builds={
+        s.id: said for s in plan.all_sessions()
+        if (said := builds.get(frozenset(p.exercise_id for p in s.prescriptions)))}), plan
 
 
 def kept(catalog: ExerciseCatalog, user: UserModel, draft: Plan, shown: list[ShownWorkout], *,

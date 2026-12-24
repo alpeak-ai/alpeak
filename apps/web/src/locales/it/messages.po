@@ -7373,7 +7373,7 @@ msgstr "Il tuo coach"
 
 #: src/components/GuestSetup.tsx
 msgid "Your coach is an AI. It picks your workouts from the answers you just gave."
-msgstr "Il tuo coach è un'IA. Sceglie i tuoi allenamenti in base alle tue risposte."
+msgstr "Il tuo coach è un’IA. Sceglie i tuoi allenamenti in base alle tue risposte."
 
 #: src/components/Membership.tsx
 msgid "Your coach is ready for you."

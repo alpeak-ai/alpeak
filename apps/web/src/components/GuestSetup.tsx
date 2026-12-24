@@ -183,10 +183,10 @@ function Agree({ onAgreed }: { onAgreed: () => void }) {
   const [notice, setNotice] = useState(false)
   return (
     <>
-      <div className="flow-body guest-save" data-testid="guest-agree">
+      <div className="flow-body" data-testid="guest-agree">
         <h1 className="flow-title">{t`Your first week is next`}</h1>
         <p className="flow-sub">{t`Your coach is an AI. It picks your workouts from the answers you just gave.`}</p>
-        <AgreeTick agreed={ticked} onChange={setTicked} onNotice={() => setNotice(true)} />
+        <div className="guest-save"><AgreeTick agreed={ticked} onChange={setTicked} onNotice={() => setNotice(true)} /></div>
       </div>
       <div className="flow-foot">
         <button className="btn primary block flow-next" disabled={!ticked} onClick={onAgreed}>{t`Show my first week`}</button>
@@ -272,7 +272,7 @@ function GuestPlan({ preview, onEdit, onSave }: {
 }
 
 /** Their first week at a high level: each workout's day, what it builds, and its exercises
- *  with a still of each. `builds` (by weekday, 0 = Monday) comes with the coach's week;
+ *  with a still of each. `builds` (by workout id) comes with the coach's week;
  *  without it, only the days and what they train. */
 function FirstWeek({ week, builds }: { week: Session[]; builds?: Record<string, string> }) {
   const [figures, setFigures] = useState<Record<string, Movement> | null>(null)
@@ -292,7 +292,7 @@ function FirstWeek({ week, builds }: { week: Session[]; builds?: Record<string, 
               <span className="srow-title">{focusLabel(s.focus)}</span>
               {builds && (
                 <>
-                  <span className="srow-sub">{builds[String((new Date(`${s.date}T12:00`).getDay() + 6) % 7)]}</span>
+                  <span className="srow-sub">{builds[s.id]}</span>
                   <ul className="reveal-exercises">
                     {s.prescriptions.map((p) => {
                       const fig = figures?.[p.exercise_id]

@@ -18,12 +18,10 @@ from app.coach.plan_brief import SEATED_NOTE, from_notes
 from app.coach.programme_writer import (
     BigDay,
     Dose,
-    Fault,
     Learned,
     Need,
     Question,
     Questions,
-    Review,
     WriterGaveUp,
     WrittenExercise,
     WrittenPhase,
@@ -210,39 +208,13 @@ def test_a_refused_answer_is_fixed_and_never_replaces_the_draft_unfixed():
     draft = _draft(user)
     kept = draft.model_dump()
     bad, good = _programme(*_glutes(), _glutes()[0]), _programme(*_glutes())
-    gw = Scripted(bad, None, good, Review())
+    gw = Scripted(bad, None, good)
     out = programme_writer.write(gw, CATALOG, user, draft)
-    assert out.tries == 3 and out.cost_usd == pytest.approx(0.04)
+    assert out.tries == 3 and out.cost_usd == pytest.approx(0.03)
     assert "it takes 1 to 3" in gw.asked[1]["messages"][-1]["content"]
     with pytest.raises(WriterGaveUp):
         programme_writer.write(Scripted(bad, bad, bad), CATALOG, user, draft)
     assert draft.model_dump() == kept
-
-
-def test_another_model_reads_it_once_and_what_it_finds_is_put_right():
-    user, good, swapped = PEOPLE["glutes"], _programme(*_glutes()), _glutes()
-    swapped[1][1][2] = _e("Seated Dumbbell Shoulder Press")
-    found = Review(faults=[Fault(shown="Dumbbell Bench Press", asks="no bench", change="Press overhead")])
-
-    def names(plan):
-        return {p.display_name for s in plan.all_sessions() for p in s.prescriptions}
-
-    gw = Scripted(good, found, _programme(*swapped))
-    out = programme_writer.write(gw, CATALOG, user, _draft(user), words="Glutes please")
-    assert "Seated Dumbbell Shoulder Press" in names(out.plan) - names(out.first)
-    assert out.faults == found.faults
-    writes, reads, again = gw.asked
-    assert reads["tier"] == programme_writer.REVIEWER and writes["tier"] is again["tier"] is None
-    read = reads["messages"][0]["content"]
-    assert "Glutes please" in read and "Barbell Hip Thrust 5 x 8-12" in read
-    assert "Press overhead" in again["messages"][-1]["content"]
-    # Nothing found, or a review that can't be read: no second writing.
-    for review in (Review(), None):
-        assert programme_writer.write(Scripted(good, review), CATALOG, user, _draft(user)).tries == 1
-    # A second writing that never passes leaves the first.
-    bad = _programme(*_glutes(), _glutes()[0])
-    kept = programme_writer.write(Scripted(good, found, bad, bad, bad), CATALOG, user, _draft(user))
-    assert kept.plan == kept.first and "Dumbbell Bench Press" in names(kept.plan)
 
 
 def test_the_model_reads_what_they_said_and_only_what_they_can_do():
@@ -490,7 +462,7 @@ def test_the_weeks_ahead_are_written_from_what_they_did_and_said():
                                            question="How was it?", said="Too much pressing"))
     early, late = _programme(*_glutes()), _programme(*_glutes())
     late.phases[0].from_week = 3
-    gw = Scripted(early, late, Review())
+    gw = Scripted(early, late)
     out = programme_writer.write(gw, CATALOG, user, now, from_week=3)
     after = out.plan.blocks[0].weeks
     assert after[0] == weeks[0] and after[1] == weeks[1]

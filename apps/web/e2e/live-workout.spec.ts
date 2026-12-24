@@ -348,7 +348,7 @@ test('ending the workout stops its clock, the rest, and lets the screen dim', as
   await expect(time).toHaveText(ended!)
   await expect.poll(async () => (await locks()).held).toBe(0)
   // Back to the workout: the clock carries on from where it stopped, with no rest running.
-  await summary.getByRole('button', { name: 'Back' }).click()
+  await summary.getByRole('button', { name: 'Back', exact: true }).click()
   await expect(page.getByTestId('live-rest')).toHaveCount(0)
   const secs = (t: string) => { const [m, x] = t.split(':').map(Number); return m * 60 + x }
   expect(secs((await live.locator('.live-clock').textContent())!) - secs(ended!)).toBeLessThan(10)

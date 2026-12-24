@@ -266,7 +266,7 @@ test('a swipe across the page goes to the tab beside it, and only that', async (
   await expect(page.getByRole('dialog')).toBeVisible()
   await expect(page).toHaveURL(/\/plan$/)
   await page.goto('/profile/training')
-  await expect(page.getByRole('button', { name: 'Back' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Back', exact: true })).toBeVisible()
   await right()
   await expect(page).toHaveURL(/\/profile\/training$/)
 })

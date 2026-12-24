@@ -61,7 +61,7 @@ test('one screen at a time: a single question moves on by itself, Back keeps the
   const said = flow.getByTestId('setup-coach-line')
   await expect(said).toContainText('strength training keeps your muscle')
   await expect(said).not.toContainText(/eat|diet|calorie|food/i)
-  await flow.getByRole('button', { name: 'Back' }).click()
+  await flow.getByRole('button', { name: 'Back', exact: true }).click()
   await expect(flow).toHaveAttribute('data-screen', 'goal')
   await expect(flow.getByRole('radio', { name: 'Lose weight' })).toHaveAttribute('aria-checked', 'true')
   // "Get back in shape", not "… after a baby" (that is heard from their own words).
@@ -123,7 +123,7 @@ test('days must add up, and "Something else" asks for a few words', async ({ pag
   await flow.getByRole('radio').first().click()
   await expect(flow).toHaveAttribute('data-screen', 'about')
   // Back, then the answer already chosen moves on again.
-  await flow.getByRole('button', { name: 'Back' }).click()
+  await flow.getByRole('button', { name: 'Back', exact: true }).click()
   await expect(flow).toHaveAttribute('data-screen', 'experience')
   await expect(next).toHaveCount(0)
   await flow.locator('[aria-checked="true"]').click()

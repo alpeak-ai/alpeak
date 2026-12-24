@@ -32,10 +32,10 @@ test('a how-to opened from a workout: Back returns to the workout, Close shuts b
   const workoutName = await workout.getAttribute('aria-label')
   await workout.getByRole('button', { name: /^How to do / }).first().click()
   await expect(page.getByTestId('how-to')).toBeVisible()
-  await page.getByRole('dialog').getByRole('button', { name: 'Back' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Back', exact: true }).click()
   await expect(page.getByRole('dialog', { name: workoutName ?? '' })).toBeVisible()
   // The workout itself has no Back: it wasn't opened from another sheet.
-  await expect(page.getByRole('dialog').getByRole('button', { name: 'Back' })).toHaveCount(0)
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Back', exact: true })).toHaveCount(0)
   await page.getByRole('dialog').getByRole('button', { name: /^How to do / }).first().click()
   await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
@@ -52,7 +52,7 @@ test('back from an exercise, the workout is where it was left', async ({ page })
   await last.scrollIntoViewIfNeeded()
   const left = await top()
   expect(left).toBeGreaterThan(50)
-  const back = dialog.getByRole('button', { name: 'Back' })
+  const back = dialog.getByRole('button', { name: 'Back', exact: true })
 
   await last.click()
   await expect(page.getByTestId('how-to').locator('ol li').first()).toBeVisible()
@@ -99,7 +99,7 @@ test('a how-to shows the movement as a moving figure you can pause', async ({ pa
       }
       return
     }
-    await page.getByRole('dialog').getByRole('button', { name: 'Back' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Back', exact: true }).click()
   }
   throw new Error('No exercise in the first workout has a figure')
 })

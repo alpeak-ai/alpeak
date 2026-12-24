@@ -349,7 +349,7 @@ def test_practised_goblet_squats_make_the_barbell_squat_the_next_stretch():
 
 
 def test_a_guessed_level_keeps_reachable_reps_when_the_coach_adds_the_exercise(scenario):
-    """Live evals, 2026-12-03: the first plan's tailoring (the coach's own changes) asked a
+    """Live evals, 2026-12-03: the coach's own changes to a first plan asked a
     new account for 10-15 push-ups, past the planner's guessed-level dose. Whoever writes
     the numbers, bodyweight work at a guessed level starts at reps a beginner can reach."""
     s: Scenario = scenario("new_to_training_fat_loss")

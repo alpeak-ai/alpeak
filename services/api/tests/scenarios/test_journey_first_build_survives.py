@@ -1,14 +1,15 @@
 """Journey — the first plan is built whatever the model does.
 
-The tailoring pass asks the model once when the first plan is built. A provider that
-never answers used to fail the whole build after the plan was saved: the athlete's first
-plan ended in an error with no "ready" message. The build tap also ran outside the
+The model writes the programme around them after the build (app/coach/programme_jobs.py).
+A provider that never answers leaves the programme they have. The build tap runs inside the
 one-at-a-time guard every typed message has.
 """
 
 from __future__ import annotations
 
-from app.coach import tailoring
+import pytest
+
+from app.coach import programme_jobs, week_jobs
 from app.config import Settings
 from app.llm.gateway import LLMGateway
 from app.models import SINGLE_USER_ID, ChatMessage, ChatRole
@@ -20,34 +21,31 @@ from .harness import Scenario
 WORDS = "I'd love a short core finisher at the end of my workouts"
 
 
-def _said(s: Scenario) -> str:
-    key = conversation_key(SINGLE_USER_ID, "main")
-    s.container.memory.append_episodic(
-        ChatMessage(conversation_id=key, role=ChatRole.user, content=WORDS))
-    return key
-
-
-def test_a_provider_that_never_answers_does_not_fail_the_build(scenario, monkeypatch, caplog):
+@pytest.mark.logged_errors_expected
+def test_a_provider_that_never_answers_leaves_a_sound_programme(scenario, monkeypatch):
     for name in ("HTTPS_PROXY", "https_proxy", "ALL_PROXY", "all_proxy"):
         monkeypatch.setenv(name, "http://127.0.0.1:9")  # nothing listens there
     monkeypatch.delenv("NO_PROXY", raising=False)
     monkeypatch.delenv("no_proxy", raising=False)
     s: Scenario = scenario("steady_intermediate")
     s.declare_intake()
-    key = _said(s)
     c = s.container
-    orch = c.orchestrator
-    orch.gateway = LLMGateway(Settings(
+    key = conversation_key(SINGLE_USER_ID, "main")
+    c.memory.append_episodic(
+        ChatMessage(conversation_id=key, role=ChatRole.user, content=WORDS))
+    monkeypatch.setattr(c, "gateway", LLMGateway(Settings(
         llm_provider="mistral", mistral_api_key="set-but-never-answered",
-        llm_timeout_seconds=0.2))
-    resp = orch._build_first_plan(c.repo.get_user_model(SINGLE_USER_ID), key)
-    assert "tailoring pass failed" in caplog.text  # the model really was asked
-    plans = c.repo.list_plans(SINGLE_USER_ID)
-    assert len(plans) == 1
-    assert "I also shaped it" not in resp.reply and resp.reply
-    last = c.repo.get_messages(key)[-1]
-    assert last.role == ChatRole.assistant and last.content == resp.reply
-    assert s.report(plans[0].id)["issues"] == []
+        llm_timeout_seconds=0.2)))
+    monkeypatch.setattr(programme_jobs, "available", lambda _c: True)
+    resp = c.orchestrator._build_first_plan(c.repo.get_user_model(SINGLE_USER_ID), key)
+    assert "I'm adjusting a few details" in resp.reply and "First workout" not in resp.reply
+    week_jobs.wait()
+    (plan,) = c.repo.list_plans(SINGLE_USER_ID)
+    assert plan.version == 1 and plan.blocks[0].asked == WORDS
+    # Told to wait for word, so they get it even when nothing could be written.
+    said, last = c.repo.get_messages(key)[-2:]
+    assert said.content == resp.reply and last.content.startswith("Done, here's your plan.")
+    assert s.report(plan.id)["issues"] == []
 
 
 def test_a_second_build_tap_waits_for_the_first(scenario):
@@ -62,24 +60,6 @@ def test_a_second_build_tap_waits_for_the_first(scenario):
     with s.container.turns.turn(SINGLE_USER_ID):
         r = s.client.get("/onboarding")
         assert r.status_code == 200
-
-
-def test_a_change_line_with_health_advice_is_not_shown(scenario):
-    s: Scenario = scenario("steady_intermediate")
-    s.declare_intake()
-    plan = s.build_plan()
-    session = next(x for x in s.sessions(plan))
-    c = s.container
-    user = c.repo.get_user_model(SINGLE_USER_ID)
-    ctx = tailoring.context(c.repo, c.catalog, c.memory, user, "main", plan["id"])
-    stored = c.repo.get_plan(plan["id"])
-    assert stored is not None
-    reply = tailoring.TailorReply.model_validate({"changes": [{
-        "why": "Take 20 g of creatine before this finisher",
-        "op": {"action": "add_exercise", "session_id": session["id"],
-               "exercises": [{"exercise": "Plank", "work_seconds": 40, "sets": 2}]}}]})
-    out = tailoring.apply_changes(ctx, c.repo, c.catalog, user, stored, reply)
-    assert out.lines == []
 
 
 def test_an_injury_in_the_athletes_words_is_protected_on_the_preview_path():

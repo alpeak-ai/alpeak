@@ -54,7 +54,7 @@ def feedback(plan: Plan | None) -> dict[str, str]:
     out: dict[str, str] = {}
     if plan is None or not plan.blocks:
         return out
-    ordered = sorted(plan.blocks[0].check_ins, key=lambda c: (c.kind == "end_of_plan",
+    ordered = sorted((c for c in plan.blocks[0].check_ins if c.kind != "setup"), key=lambda c: (c.kind == "end_of_plan",
                                                                c.asked_on))
     for c in ordered:
         out.update(c.answer)
@@ -161,9 +161,10 @@ def still_training(plan: Plan) -> bool:
 
 
 def maybe_build(repo: Repository, catalog: ExerciseCatalog, user: UserModel, plan: Plan,
-                today: date) -> Plan | None:
+                today: date, *, writing: bool = False) -> Plan | None:
     """When `plan` (the athlete's latest) is over: build the next one and say so, or ask
-    once whether they want it. Returns the new plan, if one was built."""
+    once whether they want it. Returns the new plan, if one was built. `writing`: the caller
+    has the model write it around them next (app/coach/programme_jobs.py)."""
     from app.coach import plan_service, red_flags
     from app.coach.feed import post_assistant_message
 
@@ -175,7 +176,7 @@ def maybe_build(repo: Repository, catalog: ExerciseCatalog, user: UserModel, pla
     with i18n.use(user.locale):
         if still_training(plan):
             built = plan_service.create_plan(repo, catalog, user, from_day=today)
-            text = ready_message(built)
+            text = ready_message(built, writing=writing)
             from app.coach import quick_replies
 
             chips = [{"label": q.label, "action": q.action}
@@ -195,10 +196,10 @@ def maybe_build(repo: Repository, catalog: ExerciseCatalog, user: UserModel, pla
     return built
 
 
-def ready_message(plan: Plan) -> str:
+def ready_message(plan: Plan, *, writing: bool = False) -> str:
     from app.coach.orchestrator import plan_ready_message
 
-    return plan_ready_message(plan, can_sync=False, tailored=ready_lines(plan))
+    return plan_ready_message(plan, can_sync=False, tailored=ready_lines(plan), writing=writing)
 
 
 def asks_for_next(message: str, plan: Plan | None, today: date) -> bool:

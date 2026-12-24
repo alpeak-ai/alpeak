@@ -635,6 +635,13 @@ class LiftForecast(Base):
         return i18n_content.exercise_name(self.exercise_id, name) if i18n_content.for_reader(info) else name
 
 
+class SetupQuestion(Base):
+    """A question that would make the programme fit better, with the answers to tap."""
+
+    ask: str
+    answers: list[str] = Field(default_factory=list)
+
+
 class CheckIn(Base):
     """A question the coach asked on its own at a checkpoint of the plan (app/coach/
     check_ins.py): after the first week, when workouts are missed, when recovery or a lift
@@ -642,7 +649,7 @@ class CheckIn(Base):
     typed values the plan can act on (check_ins.ANSWER_VALUES)."""
 
     id: str = Field(default_factory=new_id)
-    kind: str  # first_week | missed | recovery | behind | moving | end_of_plan
+    kind: str  # first_week | missed | recovery | behind | moving | end_of_plan | setup
     asked_on: date_
     question: str
     #: What the question was about: the lift, how many workouts were missed.
@@ -653,6 +660,10 @@ class CheckIn(Base):
     answered_on: date_ | None = None
     #: The change the answer called for has been put on a card (offered once).
     offered: bool = False
+    #: A setup question (app/coach/programme_jobs.py): its answers to tap, and the ones to
+    #: ask after it.
+    choices: list[str] = Field(default_factory=list)
+    then: list[SetupQuestion] = Field(default_factory=list)
 
 
 class Block(Base):
@@ -671,6 +682,9 @@ class Block(Base):
     forecasts: list[LiftForecast] = Field(default_factory=list)
     # The block-end review (predicted vs happened) has been posted to the coach chat.
     forecast_reviewed: bool = False
+    # What they typed when they set up, with their answers to the coach's questions: the
+    # programme is written from it (app/coach/programme_writer.py).
+    asked: str = ""
     # The questions the coach asked at checkpoints of this plan, oldest first.
     check_ins: list[CheckIn] = Field(default_factory=list)
     # The plan's end was acted on: the next plan built, or the athlete asked if they want

@@ -982,6 +982,108 @@
         "on": "2026-12-10",
         "read": "abstract"
       }
+    },
+    {
+      "id": "llanoslagos2024_runners",
+      "kind": "meta-analysis",
+      "authors": "Llanos-Lagos C, Ramirez-Campillo R, Moran J, Sáez de Villarreal E",
+      "year": 2024,
+      "title": "The Effect of Strength Training Methods on Middle-Distance and Long-Distance Runners' Athletic Performance: A Systematic Review with Meta-analysis",
+      "journal": "Sports Med 54(7):1801-1833",
+      "doi": "10.1007/s40279-024-02018-z",
+      "pmid": "38627351",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11258194/",
+      "population": "middle- and long-distance runners",
+      "finding": "Heavy lifting improved running performance (ES -0.47, 95% CI -0.87 to -0.07, moderate certainty). Jump training alone did not reach significance (-0.21). Two or more methods combined gave the largest effect (-1.04), with very low certainty. Programmes ran 6-40 weeks with 1-4 sessions a week.",
+      "checked": {
+        "on": "2026-12-23",
+        "read": "abstract"
+      }
+    },
+    {
+      "id": "doherty2020_marathon",
+      "kind": "meta-analysis",
+      "authors": "Doherty C, Keogh A, Davenport J, Lawlor A, Smyth B, Caulfield B",
+      "year": 2020,
+      "title": "An evaluation of the training determinants of marathon performance: A meta-analysis with meta-regression",
+      "journal": "J Sci Med Sport 23(2):182-188",
+      "doi": "10.1016/j.jsams.2019.09.013",
+      "pmid": "31704026",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/31704026/",
+      "population": "recreational and elite marathon runners (85 studies, 137 groups)",
+      "finding": "Weekly distance, number of runs a week and longest run each went with a faster finish (R² 0.38-0.81 across the training measures). These are associations, not trials.",
+      "checked": {
+        "on": "2026-12-23",
+        "read": "abstract"
+      }
+    },
+    {
+      "id": "willy2019_knee",
+      "kind": "guideline",
+      "authors": "Willy RW, Hoglund LT, Barton CJ, et al.",
+      "year": 2019,
+      "title": "Patellofemoral Pain: Clinical Practice Guidelines",
+      "journal": "J Orthop Sports Phys Ther 49(9):CPG1-CPG95",
+      "doi": "10.2519/jospt.2019.0302",
+      "pmid": "31475628",
+      "url": "https://www.pubmed.gov/31475628/",
+      "population": "people with pain around or behind the kneecap",
+      "finding": "Recommends exercise for the hips and the knees together over knee work alone (grade A). Hip-focused work may be preferred early on. Load that rises faster than the joint recovers is one of the ways it starts.",
+      "checked": {
+        "on": "2026-12-23",
+        "read": "abstract"
+      }
+    },
+    {
+      "id": "bontemps2020_downhill",
+      "kind": "narrative-review",
+      "authors": "Bontemps B, Vercruyssen F, Gruet M, Louis J",
+      "year": 2020,
+      "title": "Downhill Running: What Are The Effects and How Can We Adapt? A Narrative Review",
+      "journal": "Sports Med 50(12):2083-2110",
+      "doi": "10.1007/s40279-020-01355-z",
+      "pmid": "33037592",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7674385/",
+      "population": "mostly young adults running downhill",
+      "finding": "Going downhill damages the thighs because they brake while lengthening. Earlier downhill bouts protect best; a bout of lowering work for the thighs two weeks before also cut soreness and strength loss. One study saw the protection gone after about 9 weeks.",
+      "checked": {
+        "on": "2026-12-23",
+        "read": "abstract"
+      }
+    },
+    {
+      "id": "kemmler2020_bone",
+      "kind": "meta-analysis",
+      "authors": "Kemmler W, Shojaa M, Kohl M, von Stengel S",
+      "year": 2020,
+      "title": "Effects of Different Types of Exercise on Bone Mineral Density in Postmenopausal Women: A Systematic Review and Meta-analysis",
+      "journal": "Calcif Tissue Int 107(5):409-439",
+      "doi": "10.1007/s00223-020-00744-w",
+      "pmid": "32785775",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7546993/",
+      "population": "women after menopause",
+      "finding": "Lifting (SMD 0.40 spine, 0.51 hip), weight-bearing exercise (0.26, 0.40) and both together (0.42, 0.34) all helped bone density, with no significant difference between them.",
+      "checked": {
+        "on": "2026-12-23",
+        "read": "abstract"
+      }
+    },
+    {
+      "id": "sherrington2020_falls",
+      "kind": "systematic-review",
+      "authors": "Sherrington C, Fairhall N, Kwok W, et al.",
+      "year": 2020,
+      "title": "Evidence on physical activity and falls prevention for people aged 65+ years: systematic review to inform the WHO guidelines on physical activity and sedentary behaviour",
+      "journal": "Int J Behav Nutr Phys Act 17:144",
+      "doi": "10.1186/s12966-020-01041-3",
+      "pmid": "33239019",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7689963/",
+      "population": "adults aged 65 and over living at home",
+      "finding": "Balance and functional exercise cut the rate of falls by 24% (rate ratio 0.76, 95% CI 0.70 to 0.82, 39 studies, high certainty); 3 or more hours a week with it, by about 42%. Lifting alone or walking alone: unclear, very low certainty.",
+      "checked": {
+        "on": "2026-12-23",
+        "read": "abstract"
+      }
     }
   ]
 }

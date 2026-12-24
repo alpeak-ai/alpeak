@@ -8306,6 +8306,96 @@
     "cue": "Arm auf dem Polster lassen.",
     "mistake": "Vergessen, die Handfläche vor dem Absenken nach unten zu drehen."
   },
+  "feet_elevated_pike_hold": {
+    "name": "Pike-Halten mit erhöhten Füßen",
+    "steps": [
+      "Stell die Hände auf den Boden und die Füße hinter dir auf einen stabilen Stuhl.",
+      "Geh mit den Händen zurück, bis die Hüfte über den Schultern ist, Arme gestreckt.",
+      "Drück den Boden weg, halt die Position und atme ruhig weiter."
+    ],
+    "mistake": "Die Schultern zu den Ohren sinken lassen."
+  },
+  "pike_push_up": {
+    "name": "Pike-Liegestütze",
+    "steps": [
+      "Fang in der Liegestützposition an und geh mit den Füßen nach vorn, bis die Hüfte weit oben ist.",
+      "Beug die Ellbogen und senk den Kopf Richtung Boden, etwas vor die Hände.",
+      "Drück dich hoch, bis die Arme gestreckt sind."
+    ],
+    "mistake": "Die Hüfte absinken lassen, sodass ein normaler Liegestütz daraus wird."
+  },
+  "wall_walk": {
+    "name": "Wall Walk",
+    "steps": [
+      "Fang in der Liegestützposition an, die Füße an einer Wand.",
+      "Lauf mit den Füßen die Wand hoch, während die Hände näher zur Wand wandern.",
+      "Stopp, solange du dich noch stabil fühlst, und geh langsam wieder runter."
+    ],
+    "mistake": "Zu nah an die Wand gehen und keine Kraft mehr für den Rückweg haben."
+  },
+  "wall_handstand_hold": {
+    "name": "Handstand an der Wand",
+    "steps": [
+      "Stell die Hände etwa eine Handlänge vor der Wand auf den Boden.",
+      "Schwing dich hoch, bis die Fersen an der Wand liegen, Arme gestreckt.",
+      "Mach dich lang, drück aus den Schultern und halt die Position. Komm dann mit einem Bein nach dem anderen runter."
+    ],
+    "mistake": "Die Ellbogen beugen oder ins Hohlkreuz gehen."
+  },
+  "handstand_kick_up": {
+    "name": "Aufschwingen in den Handstand",
+    "steps": [
+      "Stell dich vor eine Wand und setz die Hände davor auf den Boden, Arme gestreckt.",
+      "Schwing ein Bein hoch und drück dich mit dem anderen sanft ab.",
+      "Berühr die Wand leicht mit den Fersen, find kurz die Balance und komm mit einem Bein nach dem anderen runter."
+    ],
+    "mistake": "Mit so viel Schwung hochgehen, dass die Füße gegen die Wand knallen."
+  },
+  "handstand_hold": {
+    "name": "Freier Handstand",
+    "steps": [
+      "Such dir einen freien Platz und schwing dich mit gestreckten Armen hoch.",
+      "Bring Hände, Schultern, Hüfte und Füße in eine Linie und schau auf den Boden zwischen den Händen.",
+      "Halt die Balance mit den Fingern. Zum Aussteigen nimm ein Bein runter oder dreh dich zur Seite und setz die Füße ab."
+    ],
+    "mistake": "Nach vorn schauen, dadurch entsteht ein Hohlkreuz."
+  },
+  "run_walk": {
+    "name": "Laufen und Gehen im Wechsel",
+    "steps": [
+      "Lauf ein bis zwei Minuten ganz locker.",
+      "Geh, bis sich dein Atem beruhigt hat.",
+      "Wiederhol das und lauf länger am Stück, sobald es leichter wird."
+    ],
+    "mistake": "Zu schnell anfangen und den letzten Laufabschnitt nicht mehr schaffen."
+  },
+  "outdoor_run": {
+    "name": "Laufen im Freien",
+    "steps": [
+      "Fang mit ein paar Minuten zügigem Gehen oder lockerem Traben an.",
+      "Lauf so, dass du noch reden kannst, mit kurzen, schnellen Schritten.",
+      "Geh in den letzten ein bis zwei Minuten."
+    ],
+    "mistake": "Große Schritte machen, die weit vor dem Körper aufkommen."
+  },
+  "treadmill_run": {
+    "name": "Laufen auf dem Laufband",
+    "steps": [
+      "Fang im Gehen an und steigere das Tempo nach und nach.",
+      "Lauf in der Mitte des Bands, so dass du noch reden kannst.",
+      "Werd langsamer bis zum Gehen, bevor du absteigst."
+    ],
+    "mistake": "Zu weit vorn laufen oder sich an den Griffen festhalten."
+  },
+  "slow_step_down": {
+    "name": "Langsamer Step-down",
+    "steps": [
+      "Stell dich mit einem Fuß auf eine niedrige Stufe, neben etwas zum Festhalten.",
+      "Senk den anderen Fuß in etwa drei Sekunden hinter dir zum Boden.",
+      "Berühr den Boden nur leicht und drück dich mit dem Bein auf der Stufe wieder hoch."
+    ],
+    "mistake": "Sich auf den unteren Fuß fallen lassen, statt ihn abzusenken."
+  },
   "seated_march": {
     "name": "Marschieren im Sitzen",
     "steps": [

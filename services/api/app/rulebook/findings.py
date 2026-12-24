@@ -23,3 +23,9 @@ def text() -> str:
              "they ask about it.")]
     lines += [f"- {c['title']} ({c['certainty']} certainty): {c['statement']}" for c in claims]
     return "\n".join(lines)
+
+
+@cache
+def titles() -> frozenset[str]:
+    """What each finding is called, to say which one something rests on."""
+    return frozenset(c["title"] for c in json.loads(CLAIMS.read_text())["claims"])

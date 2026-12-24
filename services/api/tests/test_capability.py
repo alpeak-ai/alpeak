@@ -212,3 +212,21 @@ def test_band_reads_what_they_can_do():
         {"vertical_pull": {"rung": 4, "source": "measured"},
          "dip": {"rung": 3, "source": "declared"}}, None)) == "advanced"
     assert capability.band(capability.levels_for({}, "advanced")) is None
+
+
+@pytest.mark.parametrize("who,kept_out,kept_in", [
+    ({"injuries": ["my knees ache on descents"]}, "outdoor_run", "pike_push_up"),
+    ({"injuries": ["wrist"]}, "wall_handstand_hold", "outdoor_run"),
+    ({"body_mass_kg": 130, "height_cm": 175}, "run_walk", "brisk_walk"),
+    ({"body_mass_kg": 130, "height_cm": 175}, "pike_push_up", "brisk_walk"),
+    ({"life_stage": "after_birth"}, "outdoor_run", "brisk_walk"),
+    ({"age": 72}, "wall_walk", "run_walk"),
+])
+def test_runs_and_handstands_stay_away_from_who_they_could_hurt(who, kept_out, kept_in):
+    from app.coach import planner
+
+    user = UserModel(user_id="u", equipment=["body only"], **who)
+    constraints = planner._constraints_for(user, None)
+    catalog = get_catalog()
+    assert not constraints.option_ok(catalog.get(kept_out))
+    assert constraints.option_ok(catalog.get(kept_in))

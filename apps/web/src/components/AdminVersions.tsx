@@ -60,13 +60,22 @@ function storeRow(platform: 'ios' | 'android', s: AdminStore | null, build: stri
   }
   const next = s.next
   const newer = !!build && compareVersions(build, next?.version ?? s.live ?? '0') > 0
+  // Apple builds the app itself, and a build that fails there says nothing here. (Google's
+  // is ours, and waits while a review runs.)
+  const version = next?.version ?? ''
+  if (platform === 'ios' && build && s.testing && compareVersions(build, s.testing) > 0
+    && next?.state !== 'rejected' && next?.state !== 'approved') {
+    return { key, name, tone: 'warn', state: next ? STORE_STATE()[next.state] : s.live ? t`Live` : t`Not out yet`,
+      detail: next ? `${out} · ${t`Next: ${version}`}` : out,
+      // Admin texts are English only; the older ones here are still translated.
+      todo: { text: `${build} hasn't reached Apple. If its build failed, the reason is under Xcode Cloud.`, ...link } }
+  }
   if (!next && !newer) return { key, name, tone: 'ok', state: s.live ? t`Up to date` : t`Not out yet`, detail: out }
   // A build nobody sent, or a draft of an older one: the newest build is the one to send.
   if (!next || next.state === 'draft') {
     const version = newer ? build : next?.version ?? ''
     return { key, name, tone: 'warn', state: STORE_STATE().draft, detail: out, todo: { text: t`Send ${version} for review.`, ...link } }
   }
-  const version = next.version
   const row: Platform = { key, name, tone: '', state: STORE_STATE()[next.state], detail: `${out} · ${t`Next: ${version}`}` }
   if (next.state === 'rejected') return { ...row, tone: 'error', todo: { text: t`${store} refused ${version}. The reason is in ${console_}.`, ...link } }
   if (next.state === 'approved') return { ...row, tone: 'warn', todo: { text: t`Publish ${version}.`, ...link } }

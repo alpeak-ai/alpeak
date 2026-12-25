@@ -42,14 +42,18 @@ EC_KEY = ec.generate_private_key(ec.SECP256R1())
 
 
 class FakeGoogle:
-    """A local HTTP server answering like Google's token endpoint, FCM's send and Google
-    Play's list of tracks (`tracks`, None = this account isn't invited)."""
+    """A local HTTP server answering like Google's token endpoint, FCM's send, Google
+    Play's list of tracks (`tracks`, None = this account isn't invited) and each track's
+    releases (`releases`), and App Store Connect (`apple`, by the path's last word)."""
 
     def __init__(self) -> None:
         self.sent: list[dict] = []
         self.assertions: list[str] = []
         self.tracks: list[dict] | None = None
         self.open_edits = 0
+        self.releases: dict[str, list[dict]] = {}
+        self.apple: dict[str, dict] = {}
+        self.apple_token = ""
         self.app_store: dict[str, dict] = {}  # by country, for Apple's lookup
         outer = self
 
@@ -84,6 +88,20 @@ class FakeGoogle:
                 if self.path.startswith("/lookup"):
                     app = outer.app_store.get(parse_qs(self.path.split("?", 1)[1])["country"][0])
                     self._send(200, {"results": [app] if app else []})
+                    return
+                if self.path.startswith("/v1/"):
+                    outer.apple_token = self.headers["authorization"].removeprefix("Bearer ")
+                    self._send(200, outer.apple[self.path.split("?")[0].rsplit("/", 1)[1]])
+                    return
+                if self.path.endswith("/releases"):
+                    found = outer.releases.get(self.path.split("/")[-2])
+                    if outer.tracks is None:
+                        self._send(403, {"error": {"status": "PERMISSION_DENIED"}})
+                    elif found:
+                        self._send(200, {"releases": found})
+                    else:  # as Google does for a track without releases
+                        self.send_response(204)
+                        self.end_headers()
                     return
                 assert self.path.endswith("/edits/e1/tracks")
                 self._send(200, {"tracks": outer.tracks})

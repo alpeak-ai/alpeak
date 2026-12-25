@@ -324,6 +324,10 @@ msgstr "{aim} min"
 msgid "{answered} of {total} answered"
 msgstr "{answered} risposte su {total}"
 
+#: src/components/AdminVersions.tsx
+msgid "{build} is built too. Send it once this one is out."
+msgstr ""
+
 #: src/components/Integrations.tsx
 msgid "{d}d ago"
 msgstr "{d} g fa"
@@ -633,7 +637,7 @@ msgid "{short, plural, one {# rep short of the plan, so {added} s more rest.} ot
 msgstr "{short, plural, one {# ripetizione in meno del previsto, quindi {added} s di recupero in più.} other {# ripetizioni in meno del previsto, quindi {added} s di recupero in più.}}"
 
 #: src/components/AdminVersions.tsx
-msgid "{stuck, plural, one {# person still on app {oldest}} other {# people still on app {oldest}}}"
+msgid "{store} refused {version}. The reason is in {console_}."
 msgstr ""
 
 #: src/components/WarmUp.tsx
@@ -1120,11 +1124,6 @@ msgstr "C’è qualcosa di cui tenere conto?"
 msgid "Anything you tell the coach shapes your plan, now and every week after."
 msgstr "Tutto quello che dici al coach entra nel tuo programma, da subito e in ogni settimana successiva."
 
-#. placeholder {0}: v.app_store
-#: src/components/AdminVersions.tsx
-msgid "App Store: {0}"
-msgstr ""
-
 #: src/components/AppearanceSheet.tsx
 #: src/components/You.tsx
 msgid "Appearance"
@@ -1465,6 +1464,10 @@ msgstr "Puoi aggiungere un allenamento {long}?"
 #: src/components/Today.tsx
 msgid "Can you add a workout today?"
 msgstr "Puoi aggiungere un allenamento oggi?"
+
+#: src/components/AdminVersions.tsx
+msgid "Can't be read"
+msgstr ""
 
 #: src/components/HowToSheet.tsx
 msgid "Can't load this right now. Try again when you're online."
@@ -2296,10 +2299,6 @@ msgstr "Ogni settimana di allenamento, per data. Tocca un allenamento per vedere
 msgid "Every week: the next plan is built around it too"
 msgstr "Ogni settimana: anche il prossimo programma ne terrà conto"
 
-#: src/components/AdminVersions.tsx
-msgid "Everything is up to date"
-msgstr "Tutto è aggiornato"
-
 #: src/components/NextPlan.tsx
 msgid "Everything you did stays here. With a membership, your coach builds your next plan from it."
 msgstr "Tutto quello che hai fatto resta qui. Con un abbonamento, il tuo coach parte da lì per creare il prossimo programma."
@@ -2678,6 +2677,10 @@ msgstr "goblet squat"
 msgid "Going by your workouts"
 msgstr "In base ai tuoi allenamenti"
 
+#: src/components/AdminVersions.tsx
+msgid "Going live"
+msgstr ""
+
 #: src/components/MoreSheet.tsx
 msgid "Good after this workout"
 msgstr "Ideali dopo questo allenamento"
@@ -2693,11 +2696,6 @@ msgstr "Ottimo lavoro. I prossimi allenamenti ripartono da qui."
 #: src/components/CalendarLink.tsx
 msgid "Google Calendar"
 msgstr "Google Calendar"
-
-#. placeholder {0}: v.play
-#: src/components/AdminVersions.tsx
-msgid "Google Play: {0}"
-msgstr ""
 
 #: src/components/LoginPage.tsx
 msgid "Google sign-in didn't go through. Try again, or use your email."
@@ -3186,6 +3184,10 @@ msgctxt "workout started, not finished"
 msgid "In progress"
 msgstr ""
 
+#: src/components/AdminVersions.tsx
+msgid "In review"
+msgstr ""
+
 #: src/components/Consent.tsx
 msgid "In Settings → Your data you can stop the app using your data, download all of it, or delete your account. Deleting removes your data and your sign-in. We keep only your plan type, usage counts, a note that you withdrew your agreement and a scrambled fingerprint of your email, so a new free trial can't be started with it. Deleting also cancels a membership bought on the website; one bought in the phone app can only be cancelled in the App Store or Google Play. Stripe, Apple and Google keep the record of your payments as tax law requires. Encrypted backup copies are kept for up to six months, then they are gone too. Want something corrected? Just write to us. You also have the right to contact your local data protection authority."
 msgstr "In Impostazioni → I tuoi dati puoi impedire all’app di usare i tuoi dati, scaricarli tutti o eliminare l’account. L’eliminazione cancella i tuoi dati e il tuo accesso. Teniamo solo il tipo di abbonamento, i conteggi di utilizzo, una nota che hai ritirato il consenso e un’impronta cifrata della tua email, così non si può riattivare una prova gratuita con quella. L’eliminazione annulla anche un abbonamento acquistato sul sito; uno acquistato nell’app per telefono si può annullare solo nell’App Store o su Google Play. Stripe, Apple e Google conservano i dati dei tuoi pagamenti come richiede la legge fiscale. Le copie di backup cifrate restano fino a sei mesi, poi spariscono anche loro. Vuoi correggere qualcosa? Scrivici. Hai anche il diritto di rivolgerti all’autorità per la protezione dei dati del tuo paese."
@@ -3567,6 +3569,10 @@ msgstr "Link copiato: incollalo in Google Calendar"
 #: src/components/EventCards.tsx
 msgid "Lisbon, Chamonix…"
 msgstr "Lisbona, Chamonix…"
+
+#: src/components/AdminVersions.tsx
+msgid "Live"
+msgstr ""
 
 #: src/components/AdminInsights.tsx
 msgid "Live workouts started"
@@ -4065,6 +4071,10 @@ msgstr "Prossimo esercizio"
 msgid "Next set"
 msgstr "Prossima serie"
 
+#: src/components/AdminVersions.tsx
+msgid "Next to be reviewed"
+msgstr ""
+
 #. placeholder {0}: focusLabel(next.focus)
 #: src/components/Coach.tsx
 msgid "Next up: **{0}**, {when}. How are you feeling?"
@@ -4094,6 +4104,10 @@ msgstr "Poi Connessione Salute ti chiede cosa condividere. Allenamenti e sonno c
 #: src/components/Integrations.tsx
 msgid "Next, your iPhone asks what to share. Workouts and sleep matter most; heart rate readings help the coach judge your recovery."
 msgstr "Poi l’iPhone ti chiede cosa condividere. Allenamenti e sonno contano di più; i dati sul battito aiutano il coach a valutare il tuo recupero."
+
+#: src/components/AdminVersions.tsx
+msgid "Next: {version}"
+msgstr ""
 
 #. placeholder {0}: p.display_name
 #: src/components/LiveWorkout.tsx
@@ -4221,6 +4235,10 @@ msgstr "Nessun allenamento in programma"
 msgid "Nobody"
 msgstr "Nessuno"
 
+#: src/components/AdminVersions.tsx
+msgid "Nobody can get it yet"
+msgstr ""
+
 #: src/components/AdminTestAccounts.tsx
 msgid "Nobody has used this account yet."
 msgstr "Nessuno ha ancora usato questo account."
@@ -4277,13 +4295,17 @@ msgstr "Ancora da scoprire"
 msgid "Not now"
 msgstr "Non ora"
 
-#: src/components/AdminVersions.tsx
-msgid "Not on the App Store"
-msgstr ""
-
 #: src/components/Integrations.tsx
 msgid "Not on this server"
 msgstr "Non su questo server"
+
+#: src/components/AdminVersions.tsx
+msgid "Not out yet"
+msgstr ""
+
+#: src/components/AdminVersions.tsx
+msgid "Not sent yet"
+msgstr ""
 
 #: src/components/Coach.tsx
 msgid "Not sent. Tap to try again."
@@ -4336,6 +4358,10 @@ msgstr "Niente da ripristinare su questo account Apple."
 #: src/components/Membership.tsx
 msgid "Nothing to restore on this Google account."
 msgstr "Niente da ripristinare su questo account Google."
+
+#: src/components/AdminVersions.tsx
+msgid "Nothing to send or publish"
+msgstr ""
 
 #: src/components/Integrations.tsx
 msgid "Nothing was shared. To connect, allow at least workouts or sleep in Health Connect, then try again."
@@ -4688,8 +4714,9 @@ msgstr "Problema di pagamento"
 msgid "People"
 msgstr "Persone"
 
+#. placeholder {0}: s.live
 #: src/components/AdminVersions.tsx
-msgid "People get {screens}"
+msgid "People get {0}"
 msgstr ""
 
 #: src/components/Admin.tsx
@@ -4873,7 +4900,7 @@ msgid "Progress review"
 msgstr "Come sto andando"
 
 #: src/components/AdminVersions.tsx
-msgid "Publish {build} on Google Play."
+msgid "Publish {version}."
 msgstr ""
 
 #: src/lib/plan.ts
@@ -4945,10 +4972,18 @@ msgstr "Leggo la tua foto"
 msgid "Ready for the next one? Your coach builds it from the workouts you did."
 msgstr "Vuoi il prossimo? Il tuo coach parte dagli allenamenti che hai fatto."
 
+#: src/components/AdminVersions.tsx
+msgid "Ready to publish"
+msgstr ""
+
 #: src/components/ProfileCards.tsx
 #: src/lib/traits.ts
 msgid "Recovery"
 msgstr "Recupero"
+
+#: src/components/AdminVersions.tsx
+msgid "Refused"
+msgstr ""
 
 #: src/components/Admin.tsx
 #: src/components/Plan.tsx
@@ -5297,7 +5332,7 @@ msgid "Send"
 msgstr "Invia"
 
 #: src/components/AdminVersions.tsx
-msgid "Send {build} to Apple for review."
+msgid "Send {version} for review."
 msgstr ""
 
 #: src/components/LoginPage.tsx
@@ -5367,10 +5402,6 @@ msgstr "Inviato, con problemi"
 #: src/components/Admin.tsx
 msgid "Server"
 msgstr "Server"
-
-#: src/components/AdminVersions.tsx
-msgid "Server and website"
-msgstr ""
 
 #. placeholder {0}: cur.set + 1
 #. placeholder {0}: upNext.set + 1
@@ -5839,10 +5870,6 @@ msgstr "Allenamento interrotto"
 msgid "Stopping…"
 msgstr "Interruzione…"
 
-#: src/components/AdminVersions.tsx
-msgid "Store update needed"
-msgstr ""
-
 #: src/lib/traits.ts
 msgid "Strain"
 msgstr "Sforzo"
@@ -6228,6 +6255,10 @@ msgid "This removes your sign-in and anything we stored about you. You can sign 
 msgstr "Così togli il tuo accesso e tutto quello che abbiamo salvato su di te. Puoi iscriverti di nuovo quando vuoi."
 
 #: src/components/AdminVersions.tsx
+msgid "This server can't see {store}'s review yet."
+msgstr ""
+
+#: src/components/AdminVersions.tsx
 msgid "This server doesn't look up releases or the stores."
 msgstr ""
 
@@ -6611,6 +6642,10 @@ msgstr "certezza molto bassa"
 msgid "Via {0}"
 msgstr "Tramite {0}"
 
+#: src/components/AdminVersions.tsx
+msgid "Waiting for review"
+msgstr ""
+
 #: src/components/Integrations.tsx
 msgid "Waiting for your watch to sync with Garmin Connect"
 msgstr "In attesa che l’orologio si sincronizzi con Garmin Connect"
@@ -6695,6 +6730,10 @@ msgstr "Partiamo con calma e aumentiamo poco a poco."
 #: src/components/AdminInsights.tsx
 msgid "website"
 msgstr "sito"
+
+#: src/components/AdminVersions.tsx
+msgid "Website"
+msgstr ""
 
 #: src/components/Plan.tsx
 msgid "Week"

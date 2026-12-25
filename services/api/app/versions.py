@@ -3,7 +3,7 @@
 * the server: the release it runs, and the newest release (a newer one is not live yet);
 * the phone apps: the newest phone build (a release that changed the phone app's native
   parts is tagged `app-vX.Y.Z`, which sends it to TestFlight and Play internal testing)
-  and the versions on the App Store and Google Play;
+  and where each store stands (app.stores);
 * the apps people really run (app.app_clients), grouped by version, each with what
   happens to it: up to date, gets the update when it next opens, waits for the store
   update (the live update doesn't fit its native parts), or must update from the store
@@ -16,8 +16,8 @@ for a few minutes (`_KEEP`) and is simply missing when it can't be read. Only pr
 reads them: tests and previews have no releases of their own.
 
 `store_notes` are the release notes written in the store, which the phone app shows under
-"A new version of Alpeak is on ...". Apple's come with its public lookup; Google Play's, and
-its version, are the facts here that need a key.
+"A new version of Alpeak is on ...". Apple's come with its public lookup; Google Play's need
+its key.
 """
 
 from __future__ import annotations
@@ -74,7 +74,7 @@ def _get_json(url: str) -> Any:
         return r.json()
 
 
-def _kept(key: str, read: Callable[[], Any]) -> Any:
+def kept(key: str, read: Callable[[], Any]) -> Any:
     hit = _cache.get(key)
     if hit and time.monotonic() - hit[0] < _KEEP:
         return hit[1]
@@ -91,14 +91,15 @@ def latest_release() -> dict[str, str] | None:
     def read() -> dict[str, str]:
         r = _get_json(f"https://api.github.com/repos/{REPO}/releases/latest")
         return {"version": str(r["tag_name"]).removeprefix("v"), "at": str(r["published_at"])}
-    return _kept("release", read)
+    return kept("release", read)
 
 
-def latest_phone_build() -> str | None:
-    def read() -> str | None:
+def phone_builds() -> list[str] | None:
+    """The versions built for the stores (`app-v*` tags), oldest first."""
+    def read() -> list[str]:
         refs = _get_json(f"https://api.github.com/repos/{REPO}/git/matching-refs/tags/app-v")
-        return newest(str(r["ref"]).rsplit("/app-v", 1)[-1] for r in refs)
-    return _kept("phone-build", read)
+        return sorted((str(r["ref"]).rsplit("/app-v", 1)[-1] for r in refs), key=version_key)
+    return kept("phone-builds", read)
 
 
 def _app_store(country: str) -> dict[str, Any]:
@@ -106,31 +107,32 @@ def _app_store(country: str) -> dict[str, Any]:
     def read() -> dict[str, Any]:
         r = _get_json(f"{APPLE_LOOKUP}?bundleId={BUNDLE_ID}&country={country}")
         return (r.get("results") or [{}])[0]
-    return _kept(f"app-store:{country}", read) or {}
+    return kept(f"app-store:{country}", read) or {}
 
 
-def app_store_version() -> str | None:
-    return _app_store(APP_STORE_COUNTRY).get("version")
+def app_store_lookup() -> dict[str, Any] | None:
+    """Our own country's App Store: empty when the app isn't there, None when not read."""
+    _app_store(APP_STORE_COUNTRY)
+    return _cache[f"app-store:{APP_STORE_COUNTRY}"][1]
 
 
 def live_update(public_url: str) -> dict[str, Any] | None:
     if not public_url.strip():
         return None
     url = public_url.rstrip("/") + "/app-updates/latest.json"
-    return _kept(f"live-update:{url}", lambda: _get_json(url))
-
-
-PLAY_SCOPE = "https://www.googleapis.com/auth/androidpublisher"
+    return kept(f"live-update:{url}", lambda: _get_json(url))
 
 
 def _play_releases(settings: Settings) -> list[dict[str, Any]]:
     """Every release people can get, on every track, as Google Play has them now. Its API
     reads them through an "edit" (a draft of changes), dropped again without changes."""
+    from app import stores
+
     account = push.fcm_account(settings)
     if account is None:
         return []
     edits = f"{settings.play_host.rstrip('/')}/androidpublisher/v3/applications/{BUNDLE_ID}/edits"
-    token = push.google_access_token(account, PLAY_SCOPE)
+    token = push.google_access_token(account, stores.PLAY_SCOPE)
     with httpx.Client(timeout=5.0, headers={"Authorization": f"Bearer {token}"}) as http:
         r = http.post(edits)
         r.raise_for_status()
@@ -163,7 +165,7 @@ def store_notes(settings: Settings, platform: str, build: str, locale: str) -> s
 def play_notes(settings: Settings, build: str, locale: str) -> str | None:
     """Google Play's release notes for one build (its version code), in `locale`, else in
     English, else none."""
-    notes = [n for rel in _kept("play", lambda: _play_releases(settings)) or []
+    notes = [n for rel in kept("play", lambda: _play_releases(settings)) or []
              if build in rel.get("versionCodes", []) for n in rel.get("releaseNotes", [])]
     for lang in (locale, "en"):
         for n in notes:
@@ -177,24 +179,17 @@ def newest(versions: Iterable[str]) -> str | None:
     return max(vs, key=version_key) if vs else None
 
 
-def play_version(settings: Settings) -> str | None:
-    """The version Google Play gives everyone. Its builds are numbered 2008000 for 2.8.0
-    (scripts/version.py build_number)."""
-    builds = [int(b) for rel in _kept("play", lambda: _play_releases(settings)) or []
-              if rel["track"] == "production" for b in rel.get("versionCodes", [])]
-    b = max(builds, default=0)
-    return f"{b // 1_000_000}.{b // 1_000 % 1_000}.{b % 1_000}" if b else None
-
-
 def outside_facts(settings: Settings) -> dict[str, Any]:
     """What GitHub, the stores and our own live update say, read side by side (each at most
     a few seconds). Empty outside production."""
+    from app import stores
+
     if not settings.is_production:
         return {}
     jobs: dict[str, Callable[[], Any]] = {
-        "release": latest_release, "phone_build": latest_phone_build,
-        "app_store": app_store_version, "live_update": lambda: live_update(settings.public_url),
-        "play": lambda: play_version(settings),
+        "release": latest_release, "phone_builds": phone_builds,
+        "live_update": lambda: live_update(settings.public_url),
+        "ios": lambda: stores.app_store(settings), "android": lambda: stores.google_play(settings),
     }
     with ThreadPoolExecutor(max_workers=len(jobs)) as pool:
         futures = {k: pool.submit(f) for k, f in jobs.items()}

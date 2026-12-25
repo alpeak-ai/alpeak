@@ -323,6 +323,10 @@ msgstr "{aim} min"
 msgid "{answered} of {total} answered"
 msgstr "{answered} of {total} answered"
 
+#: src/components/AdminVersions.tsx
+msgid "{build} is built too. Send it once this one is out."
+msgstr "{build} is built too. Send it once this one is out."
+
 #: src/components/Integrations.tsx
 msgid "{d}d ago"
 msgstr "{d}d ago"
@@ -632,8 +636,8 @@ msgid "{short, plural, one {# rep short of the plan, so {added} s more rest.} ot
 msgstr "{short, plural, one {# rep short of the plan, so {added} s more rest.} other {# reps short of the plan, so {added} s more rest.}}"
 
 #: src/components/AdminVersions.tsx
-msgid "{stuck, plural, one {# person still on app {oldest}} other {# people still on app {oldest}}}"
-msgstr "{stuck, plural, one {# person still on app {oldest}} other {# people still on app {oldest}}}"
+msgid "{store} refused {version}. The reason is in {console_}."
+msgstr "{store} refused {version}. The reason is in {console_}."
 
 #: src/components/WarmUp.tsx
 msgid "{time}, both sides"
@@ -1119,11 +1123,6 @@ msgstr "Anything to work around?"
 msgid "Anything you tell the coach shapes your plan, now and every week after."
 msgstr "Anything you tell the coach shapes your plan, now and every week after."
 
-#. placeholder {0}: v.app_store
-#: src/components/AdminVersions.tsx
-msgid "App Store: {0}"
-msgstr "App Store: {0}"
-
 #: src/components/AppearanceSheet.tsx
 #: src/components/You.tsx
 msgid "Appearance"
@@ -1464,6 +1463,10 @@ msgstr "Can you add a workout on {long}?"
 #: src/components/Today.tsx
 msgid "Can you add a workout today?"
 msgstr "Can you add a workout today?"
+
+#: src/components/AdminVersions.tsx
+msgid "Can't be read"
+msgstr "Can't be read"
 
 #: src/components/HowToSheet.tsx
 msgid "Can't load this right now. Try again when you're online."
@@ -2295,10 +2298,6 @@ msgstr "Every week of training, by date. Tap a workout to see its exercises, or 
 msgid "Every week: the next plan is built around it too"
 msgstr "Every week: the next plan is built around it too"
 
-#: src/components/AdminVersions.tsx
-msgid "Everything is up to date"
-msgstr "Everything is up to date"
-
 #: src/components/NextPlan.tsx
 msgid "Everything you did stays here. With a membership, your coach builds your next plan from it."
 msgstr "Everything you did stays here. With a membership, your coach builds your next plan from it."
@@ -2677,6 +2676,10 @@ msgstr "goblet squat"
 msgid "Going by your workouts"
 msgstr "Going by your workouts"
 
+#: src/components/AdminVersions.tsx
+msgid "Going live"
+msgstr "Going live"
+
 #: src/components/MoreSheet.tsx
 msgid "Good after this workout"
 msgstr "Good after this workout"
@@ -2692,11 +2695,6 @@ msgstr "Good work. Your next workouts build on today."
 #: src/components/CalendarLink.tsx
 msgid "Google Calendar"
 msgstr "Google Calendar"
-
-#. placeholder {0}: v.play
-#: src/components/AdminVersions.tsx
-msgid "Google Play: {0}"
-msgstr "Google Play: {0}"
 
 #: src/components/LoginPage.tsx
 msgid "Google sign-in didn't go through. Try again, or use your email."
@@ -3185,6 +3183,10 @@ msgctxt "workout started, not finished"
 msgid "In progress"
 msgstr "In progress"
 
+#: src/components/AdminVersions.tsx
+msgid "In review"
+msgstr "In review"
+
 #: src/components/Consent.tsx
 msgid "In Settings → Your data you can stop the app using your data, download all of it, or delete your account. Deleting removes your data and your sign-in. We keep only your plan type, usage counts, a note that you withdrew your agreement and a scrambled fingerprint of your email, so a new free trial can't be started with it. Deleting also cancels a membership bought on the website; one bought in the phone app can only be cancelled in the App Store or Google Play. Stripe, Apple and Google keep the record of your payments as tax law requires. Encrypted backup copies are kept for up to six months, then they are gone too. Want something corrected? Just write to us. You also have the right to contact your local data protection authority."
 msgstr "In Settings → Your data you can stop the app using your data, download all of it, or delete your account. Deleting removes your data and your sign-in. We keep only your plan type, usage counts, a note that you withdrew your agreement and a scrambled fingerprint of your email, so a new free trial can't be started with it. Deleting also cancels a membership bought on the website; one bought in the phone app can only be cancelled in the App Store or Google Play. Stripe, Apple and Google keep the record of your payments as tax law requires. Encrypted backup copies are kept for up to six months, then they are gone too. Want something corrected? Just write to us. You also have the right to contact your local data protection authority."
@@ -3566,6 +3568,10 @@ msgstr "Link copied: paste it in Google Calendar"
 #: src/components/EventCards.tsx
 msgid "Lisbon, Chamonix…"
 msgstr "Lisbon, Chamonix…"
+
+#: src/components/AdminVersions.tsx
+msgid "Live"
+msgstr "Live"
 
 #: src/components/AdminInsights.tsx
 msgid "Live workouts started"
@@ -4064,6 +4070,10 @@ msgstr "Next exercise"
 msgid "Next set"
 msgstr "Next set"
 
+#: src/components/AdminVersions.tsx
+msgid "Next to be reviewed"
+msgstr "Next to be reviewed"
+
 #. placeholder {0}: focusLabel(next.focus)
 #: src/components/Coach.tsx
 msgid "Next up: **{0}**, {when}. How are you feeling?"
@@ -4093,6 +4103,10 @@ msgstr "Next, Health Connect asks what to share. Workouts and sleep matter most;
 #: src/components/Integrations.tsx
 msgid "Next, your iPhone asks what to share. Workouts and sleep matter most; heart rate readings help the coach judge your recovery."
 msgstr "Next, your iPhone asks what to share. Workouts and sleep matter most; heart rate readings help the coach judge your recovery."
+
+#: src/components/AdminVersions.tsx
+msgid "Next: {version}"
+msgstr "Next: {version}"
 
 #. placeholder {0}: p.display_name
 #: src/components/LiveWorkout.tsx
@@ -4220,6 +4234,10 @@ msgstr "No workouts planned"
 msgid "Nobody"
 msgstr "Nobody"
 
+#: src/components/AdminVersions.tsx
+msgid "Nobody can get it yet"
+msgstr "Nobody can get it yet"
+
 #: src/components/AdminTestAccounts.tsx
 msgid "Nobody has used this account yet."
 msgstr "Nobody has used this account yet."
@@ -4276,13 +4294,17 @@ msgstr "Not known yet"
 msgid "Not now"
 msgstr "Not now"
 
-#: src/components/AdminVersions.tsx
-msgid "Not on the App Store"
-msgstr "Not on the App Store"
-
 #: src/components/Integrations.tsx
 msgid "Not on this server"
 msgstr "Not on this server"
+
+#: src/components/AdminVersions.tsx
+msgid "Not out yet"
+msgstr "Not out yet"
+
+#: src/components/AdminVersions.tsx
+msgid "Not sent yet"
+msgstr "Not sent yet"
 
 #: src/components/Coach.tsx
 msgid "Not sent. Tap to try again."
@@ -4335,6 +4357,10 @@ msgstr "Nothing to restore on this Apple account."
 #: src/components/Membership.tsx
 msgid "Nothing to restore on this Google account."
 msgstr "Nothing to restore on this Google account."
+
+#: src/components/AdminVersions.tsx
+msgid "Nothing to send or publish"
+msgstr "Nothing to send or publish"
 
 #: src/components/Integrations.tsx
 msgid "Nothing was shared. To connect, allow at least workouts or sleep in Health Connect, then try again."
@@ -4687,9 +4713,10 @@ msgstr "Payment problem"
 msgid "People"
 msgstr "People"
 
+#. placeholder {0}: s.live
 #: src/components/AdminVersions.tsx
-msgid "People get {screens}"
-msgstr "People get {screens}"
+msgid "People get {0}"
+msgstr "People get {0}"
 
 #: src/components/Admin.tsx
 msgid "People I let in"
@@ -4872,8 +4899,8 @@ msgid "Progress review"
 msgstr "Progress review"
 
 #: src/components/AdminVersions.tsx
-msgid "Publish {build} on Google Play."
-msgstr "Publish {build} on Google Play."
+msgid "Publish {version}."
+msgstr "Publish {version}."
 
 #: src/lib/plan.ts
 msgid "Pull"
@@ -4944,10 +4971,18 @@ msgstr "Reading your photo"
 msgid "Ready for the next one? Your coach builds it from the workouts you did."
 msgstr "Ready for the next one? Your coach builds it from the workouts you did."
 
+#: src/components/AdminVersions.tsx
+msgid "Ready to publish"
+msgstr "Ready to publish"
+
 #: src/components/ProfileCards.tsx
 #: src/lib/traits.ts
 msgid "Recovery"
 msgstr "Recovery"
+
+#: src/components/AdminVersions.tsx
+msgid "Refused"
+msgstr "Refused"
 
 #: src/components/Admin.tsx
 #: src/components/Plan.tsx
@@ -5296,8 +5331,8 @@ msgid "Send"
 msgstr "Send"
 
 #: src/components/AdminVersions.tsx
-msgid "Send {build} to Apple for review."
-msgstr "Send {build} to Apple for review."
+msgid "Send {version} for review."
+msgstr "Send {version} for review."
 
 #: src/components/LoginPage.tsx
 msgid "Send a new code"
@@ -5366,10 +5401,6 @@ msgstr "Sent, with issues"
 #: src/components/Admin.tsx
 msgid "Server"
 msgstr "Server"
-
-#: src/components/AdminVersions.tsx
-msgid "Server and website"
-msgstr "Server and website"
 
 #. placeholder {0}: cur.set + 1
 #. placeholder {0}: upNext.set + 1
@@ -5838,10 +5869,6 @@ msgstr "Stopped early"
 msgid "Stopping…"
 msgstr "Stopping…"
 
-#: src/components/AdminVersions.tsx
-msgid "Store update needed"
-msgstr "Store update needed"
-
 #: src/lib/traits.ts
 msgid "Strain"
 msgstr "Strain"
@@ -6227,6 +6254,10 @@ msgid "This removes your sign-in and anything we stored about you. You can sign 
 msgstr "This removes your sign-in and anything we stored about you. You can sign up again any time."
 
 #: src/components/AdminVersions.tsx
+msgid "This server can't see {store}'s review yet."
+msgstr "This server can't see {store}'s review yet."
+
+#: src/components/AdminVersions.tsx
 msgid "This server doesn't look up releases or the stores."
 msgstr "This server doesn't look up releases or the stores."
 
@@ -6610,6 +6641,10 @@ msgstr "very low certainty"
 msgid "Via {0}"
 msgstr "Via {0}"
 
+#: src/components/AdminVersions.tsx
+msgid "Waiting for review"
+msgstr "Waiting for review"
+
 #: src/components/Integrations.tsx
 msgid "Waiting for your watch to sync with Garmin Connect"
 msgstr "Waiting for your watch to sync with Garmin Connect"
@@ -6694,6 +6729,10 @@ msgstr "We'll start gently and build from there."
 #: src/components/AdminInsights.tsx
 msgid "website"
 msgstr "website"
+
+#: src/components/AdminVersions.tsx
+msgid "Website"
+msgstr "Website"
 
 #: src/components/Plan.tsx
 msgid "Week"

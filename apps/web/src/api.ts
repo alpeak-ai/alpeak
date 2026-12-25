@@ -1327,13 +1327,21 @@ export async function getAdminUse(): Promise<AdminUse> {
 
 /** Admin > Versions (GET /admin/versions): what runs where. */
 export type AppState = 'current' | 'updating' | 'store' | 'blocked' | 'unknown'
+/** Where the phone app stands in one store (services/api/app/stores.py). */
+export type AdminStore = {
+  live: string | null
+  next: { version: string; state: 'draft' | 'waiting' | 'review' | 'queued' | 'approved' | 'publishing' | 'rejected' } | null
+  testing: string | null
+  sees_review: boolean
+}
+
 export type AdminVersions = {
   server: string
   latest_release: string | null
   latest_release_at: string | null
   phone_build: string | null
-  app_store: string | null
-  play: string | null
+  ios: AdminStore | null
+  android: AdminStore | null
   live_update: string | null
   oldest_app: string | null
   looked_up: boolean

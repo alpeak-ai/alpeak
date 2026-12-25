@@ -214,6 +214,13 @@ class Settings(BaseSettings):
     # read with the same service account, once it is invited in Play Console (Users and
     # permissions, view only).
     play_host: str = "https://androidpublisher.googleapis.com"
+    # The App Store's review state, for admins (app.stores): an App Store Connect API key
+    # (Users and Access > Integrations > Team Keys, role Developer): the .p8 file's text, its
+    # key id and the issuer id. Empty: only the version people can get is known.
+    asc_private_key: str = ""
+    asc_key_id: str = ""
+    asc_issuer_id: str = ""
+    asc_host: str = "https://api.appstoreconnect.apple.com"
     # Email (app.mail): the few emails the app sends (the reminder before an account unused
     # for three months is deleted). Plain SMTP, so any provider works (an Infomaniak
     # mailbox, Scaleway TEM, Postmark...). Empty SMTP_HOST: no email at all, and nothing

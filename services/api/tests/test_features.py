@@ -224,50 +224,40 @@ def test_no_code_reads_a_features_switch_by_itself():
 
 # --- where a feature works ------------------------------------------------------------------
 
-def _apps(*rows: tuple[str, str, str]):
-    from app import clock
-    from app.models import AppClient
-
-    return [AppClient(user_id=u, platform=p, bundle_version=v, seen_at=clock.now())
-            for u, p, v in rows]
-
-
-def _where(works, clients=(), **facts):
+def _where(works, **facts):
     f = Feature("x", "X", "Y.", works=works)
-    return {w["platform"]: (w["state"], w["have"], w["people"])
-            for w in features.where(f, clients, facts)}
+    return {w["platform"]: (w["state"], w["build"], w["holds"]) for w in features.where(f, facts)}
 
 
-def test_where_a_feature_works_and_how_many_have_it():
-    from datetime import timedelta
-
-    from app import clock
-    from app.models import AppClient
-
-    clients = [*_apps(("a", "web", "2.8.0"), ("a", "ios", "2.8.0"), ("b", "ios", "2.7.0"),
-                      ("c", "android", "2.8.1")),
-               AppClient(user_id="gone", platform="ios", bundle_version="2.8.0",
-                         seen_at=clock.now() - timedelta(days=40))]
-    works = features.Works(web=None, ios="2.8.0", android="2.8.0")
-    assert _where(works, clients, phone_build="2.8.0", app_store="2.7.0", play="2.8.0") == {
-        "web": ("none", 0, 1), "ios": ("store", 1, 2), "android": ("live", 1, 1)}
+def _store(live=None, coming=None, state="review"):
+    return {"live": live, "next": {"version": coming, "state": state} if coming else None,
+            "testing": None, "sees_review": True}
 
 
-@pytest.mark.parametrize(("since", "build", "store", "state"), [
-    ("2.8.1", "2.8.0", "2.8.0", "live"),  # no store build of its own: 2.8.0 takes it by itself
-    ("2.8.1", "2.8.0", "2.7.0", "store"),
-    ("2.7.0", "2.8.0", "2.7.0", "live"),  # a newer build waits, but this one is out
-    ("2.8.0", None, None, "live"),  # the stores weren't read: don't claim it waits
-    ("next", "2.8.0", "2.8.0", "next"),
-    ("", "2.8.0", "2.7.0", "live"),
+BUILDS = ["2.8.0", "2.9.0", "2.12.0"]
+
+
+@pytest.mark.parametrize(("since", "store", "expected"), [
+    ("2.9.0", _store("2.9.0"), ("live", "2.9.0", False)),
+    ("2.9.0", _store("2.8.0", "2.9.0"), ("review", "2.9.0", True)),
+    ("2.9.0", _store("2.8.0", "2.12.0", "approved"), ("approved", "2.9.0", True)),
+    ("2.10.0", _store("2.9.0", "2.9.0"), ("unsent", "2.12.0", True)),  # the next store app has it
+    ("2.13.0", _store("2.12.0"), ("live", "2.12.0", False)),  # that app takes it by itself
+    ("2.13.0", _store("2.9.0"), ("unsent", "2.12.0", True)),
+    # Nobody can get the app there yet: it holds nothing back.
+    ("2.9.0", _store(None, "2.12.0"), ("review", "2.9.0", False)),
+    ("2.9.0", _store(None, "2.8.0"), ("unsent", "2.9.0", False)),
+    ("2.9.0", {**_store("2.8.0"), "sees_review": False}, ("not_live", "2.9.0", True)),
+    ("2.9.0", None, ("unknown", None, False)),  # the store wasn't read: no claim
+    ("", _store("2.8.0"), ("live", None, False)),
+    ("next", _store("2.12.0"), ("next", None, True)),
+    (None, _store("2.12.0"), ("none", None, False)),
 ])
-def test_a_feature_waits_for_the_store_only_when_its_app_isnt_there(since, build, store, state):
-    got = _where(features.Works(ios=since), phone_build=build, app_store=store)
-    assert got["ios"][0] == state
+def test_where_a_feature_stands_in_a_store(since, store, expected):
+    assert _where(features.Works(ios=since), phone_builds=BUILDS, ios=store)["ios"] == expected
 
 
-def test_a_build_not_released_yet_has_what_comes_next():
-    from app.version import app_version
+def test_the_website_always_runs_the_release():
+    assert _where(features.Works(web="2.9.0"))["web"] == ("live", None, False)
+    assert _where(features.Works(web="next"))["web"] == ("next", None, True)
 
-    clients = _apps(("a", "ios", app_version()), ("b", "ios", "1.0.0"))
-    assert _where(features.Works(ios="next"), clients)["ios"] == ("next", 1, 2)

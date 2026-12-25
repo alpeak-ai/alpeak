@@ -26,7 +26,6 @@ from __future__ import annotations
 
 import logging
 import os
-from collections.abc import Iterable
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, timedelta
 from typing import Any, Literal
@@ -297,25 +296,42 @@ def apps_have_it(f: Feature, repo: Repository, user_id: str) -> bool:
     return bool(apps) and all(_has(f.works, a) for a in apps)
 
 
-def where(f: Feature, clients: Iterable[AppClient], facts: dict[str, Any]) -> list[dict[str, Any]]:
-    """For admins, per platform: since which version, how many of the people there have it,
-    and its state: `none` (doesn't exist there), `next` (comes with the next release),
-    `store` (that version isn't in the store yet) or `live`. `facts`: versions.outside_facts."""
+def _store_build(since: str, builds: list[str]) -> str:
+    """The store app that brings `since`: the first one built from then on. Without one, the
+    newest: it takes later releases by itself."""
     from app.versions import newer
 
-    recent = [a for a in clients if _recent(a)]
-    build = facts.get("phone_build")
+    return next((b for b in builds if not newer(since, b)), builds[-1] if builds else since)
+
+
+def where(f: Feature, facts: dict[str, Any]) -> list[dict[str, Any]]:
+    """For admins, per platform (`facts`: versions.outside_facts):
+
+    * `build`: the store app it needs there, None when any will do;
+    * `state`: `none` (doesn't exist there), `next` (comes with the next release), `live`,
+      or where that app stands: `unsent`, app.stores' own word for it (`review`...),
+      `not_live` when its review can't be seen, or `unknown` when the store wasn't read;
+    * `holds`: releasing the feature now would leave people there without it. A store nobody
+      can get the app from yet holds nothing back."""
+    from app.versions import newer
+
+    builds = facts.get("phone_builds") or []
     out = []
     for platform, since in asdict(f.works).items():
-        here = [a for a in recent if a.platform == platform]
-        store = facts.get({"ios": "app_store", "android": "play"}.get(platform, ""))
-        # The store app that can run it: the newest phone build, or an older one that has it
-        # already. Later releases reach that app by themselves.
-        needs = build if since and build and newer(since, build) else since
-        state = ("none" if since is None else "next" if since == "next"
-                 else "store" if since and store and newer(needs, store) else "live")
-        out.append({"platform": platform, "since": since or None, "state": state,
-                    "people": len(here), "have": sum(_has(f.works, a) for a in here)})
+        store = facts.get(platform)
+        build, state = None, "live"
+        if since is None or since == "next":
+            state = since or "none"
+        elif since and platform != "web" and not store:
+            state = "unknown"
+        elif since and store:  # the website always runs the release
+            build = _store_build(since, builds)
+            coming = store["next"]
+            if not store["live"] or newer(build, store["live"]):
+                state = (coming["state"] if coming and not newer(build, coming["version"])
+                         else "unsent" if store["sees_review"] else "not_live")
+        holds = state == "next" or state not in ("none", "live", "unknown") and bool(store and store["live"])
+        out.append({"platform": platform, "build": build, "state": state, "holds": holds})
     return out
 
 

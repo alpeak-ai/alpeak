@@ -7,7 +7,8 @@
 3. groups count people per version, problems first, and leave out apps not seen lately;
 4. the Admin endpoint answers with the server's version and the apps (no outside lookups
    outside production), the record goes with the account and is in the download;
-5. the stores' release notes for a build, in the reader's language.
+5. the stores' release notes for a build, in the reader's language;
+6. where each store stands (app/stores.py): what people can get, and what is in review.
 """
 
 from __future__ import annotations
@@ -18,12 +19,18 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from fastapi.testclient import TestClient
 
-from app import app_clients, versions
+from app import app_clients, stores, versions
 from app.data.repository import InMemoryRepository
 from app.models import AppClient, JoinMode
 from app.version import app_version
 from tests.test_auth_oidc import OWNER_SUB, Issuer, signed_in_client
-from tests.test_push import FakeGoogle, _settings, google  # noqa: F401 (the fixture)
+from tests.test_push import (  # noqa: F401 (the fixture)
+    EC_KEY,
+    FakeGoogle,
+    _pem,
+    _settings,
+    google,
+)
 
 NOW = datetime(2026, 12, 19, 8, tzinfo=UTC)
 PHONE = "platform=android; app=2.4.0; bundle=2.4.1; shell=0123456789abcdef"
@@ -200,11 +207,6 @@ def test_play_notes_for_the_build_in_their_language(google: FakeGoogle, fresh_lo
     assert versions.play_notes(s, "2009000", "en") is None  # a draft
     assert versions.play_notes(s, "1", "en") is None
     assert google.open_edits == 0
-    assert versions.play_version(s) is None  # nothing for everyone yet
-    google.tracks[-1] = {"track": "production", "releases": [
-        _release("2007001", "completed"), _release("2008000", "halted")]}
-    versions._cache.clear()
-    assert versions.play_version(s) == "2.7.1"
 
 
 def test_no_play_notes_without_the_account_or_its_invitation(google: FakeGoogle, fresh_lookups: None):  # noqa: F811
@@ -226,3 +228,72 @@ def test_app_store_notes_for_the_version_in_their_language(google: FakeGoogle, f
     assert versions.store_notes(s, "ios", "2.9.0", "it") == "Rest timer"  # not there yet
     assert versions.store_notes(s, "ios", "3.0.0", "en") is None
     assert versions.store_notes(s, "web", "2.9.0", "en") is None
+
+
+# --- 6. Where each store stands -------------------------------------------------------------
+
+def _play(code: int, state: str) -> dict:
+    return {"activeArtifacts": [{"versionCode": code}],
+            "releaseLifecycleState": f"RELEASE_LIFECYCLE_STATE_{state}"}
+
+
+def test_google_play_tells_what_is_live_and_what_is_in_review(google: FakeGoogle, fresh_lookups: None):  # noqa: F811
+    s = _settings(google)
+    google.tracks = []
+    google.releases = {"production": [_play(2009000, "IN_REVIEW")],
+                       "internal": [_play(2012000, "PUBLISHED"), _play(2011000, "PUBLISHED")]}
+    # The first version is in review: nobody can get the app yet.
+    assert stores.google_play(s) == {"live": None, "next": {"version": "2.9.0", "state": "review"},
+                                     "testing": "2.12.0", "sees_review": True}
+    versions._cache.clear()
+    google.releases = {"production": [_play(2009000, "PUBLISHED"), _play(2008000, "NOT_APPROVED"),
+                                      _play(2011000, "QUEUED"), _play(2012000, "DRAFT")]}
+    # An older refusal is over; what Google has goes before our own draft.
+    assert stores.google_play(s) == {"live": "2.9.0", "next": {"version": "2.11.0", "state": "queued"},
+                                     "testing": None, "sees_review": True}
+    assert google.open_edits == 0
+
+
+def test_a_store_that_cant_be_read_is_none(google: FakeGoogle, fresh_lookups: None):  # noqa: F811
+    assert stores.google_play(_settings()) is None  # no account
+    versions._cache.clear()
+    assert stores.google_play(_settings(google)) is None  # not invited
+
+
+def _apple(google: FakeGoogle, *rows: tuple[str, str], build: str | None = None) -> None:  # noqa: F811
+    google.apple = {
+        "appStoreVersions": {"data": [
+            {"attributes": {"versionString": v, "appVersionState": st}} for v, st in rows]},
+        "builds": {"data": [], **({"included": [{"attributes": {"version": build}}]} if build else {})}}
+
+
+def test_the_app_store_with_a_key(google: FakeGoogle, fresh_lookups: None):  # noqa: F811
+    import jwt
+
+    s = _settings(asc_private_key=_pem(EC_KEY).replace("\n", "\\n"), asc_key_id="K1",
+                  asc_issuer_id="I1", asc_host=google.url)
+    _apple(google, ("2.12.0", "WAITING_FOR_REVIEW"), ("2.9.0", "READY_FOR_DISTRIBUTION"),
+           ("2.8.0", "REPLACED_WITH_NEW_VERSION"), build="2.12.0")
+    assert stores.app_store(s) == {"live": "2.9.0", "next": {"version": "2.12.0", "state": "waiting"},
+                                   "testing": "2.12.0", "sees_review": True}
+    claims = jwt.decode(google.apple_token, EC_KEY.public_key(), algorithms=["ES256"],
+                        audience="appstoreconnect-v1")
+    assert claims["iss"] == "I1" and claims["exp"] - claims["iat"] <= 1200
+    assert jwt.get_unverified_header(google.apple_token)["kid"] == "K1"
+    versions._cache.clear()
+    _apple(google, ("2.12.0", "METADATA_REJECTED"))
+    assert stores.app_store(s) == {"live": None, "next": {"version": "2.12.0", "state": "rejected"},
+                                   "testing": None, "sees_review": True}
+
+
+def test_the_app_store_without_a_key_tells_only_what_is_live(google: FakeGoogle, fresh_lookups: None,  # noqa: F811
+                                                             monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(versions, "APPLE_LOOKUP", f"{google.url}/lookup")
+    nothing = {"live": None, "next": None, "testing": None, "sees_review": False}
+    assert stores.app_store(_settings()) == nothing
+    versions._cache.clear()
+    google.app_store = {"ch": {"version": "2.9.0"}}
+    assert stores.app_store(_settings()) == {**nothing, "live": "2.9.0"}
+    versions._cache.clear()
+    monkeypatch.setattr(versions, "APPLE_LOOKUP", "http://127.0.0.1:1/lookup")
+    assert stores.app_store(_settings()) is None

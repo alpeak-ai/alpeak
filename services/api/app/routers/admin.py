@@ -600,13 +600,25 @@ class AppGroupOut(BaseModel):
     state: str  # current / updating / store / blocked / unknown (app.versions.app_state)
 
 
+class ComingOut(BaseModel):
+    version: str
+    state: str  # draft / waiting / review / queued / approved / publishing / rejected (app.stores)
+
+
+class StoreOut(BaseModel):
+    live: str | None  # the version people can get
+    next: ComingOut | None  # the one on its way there
+    testing: str | None  # the newest build testers can get
+    sees_review: bool  # False: no key, so `next` isn't known
+
+
 class VersionsOut(BaseModel):
     server: str  # the release this server runs
     latest_release: str | None  # the newest release on GitHub (None: not read)
     latest_release_at: datetime | None
     phone_build: str | None  # the newest app-v tag: sent to TestFlight + Play internal testing
-    app_store: str | None  # the version live on the App Store (None: none, or not read)
-    play: str | None  # the version Google Play gives everyone (None: not read)
+    ios: StoreOut | None  # None: the store wasn't read
+    android: StoreOut | None
     live_update: str | None  # the screens the phone apps are offered as a live update
     oldest_app: str | None  # older store apps must update from the store
     looked_up: bool  # False: this server doesn't read GitHub / the stores (tests, previews)
@@ -627,9 +639,9 @@ def versions_overview(_: str = Depends(require_admin)) -> VersionsOut:
         server=server,
         latest_release=release.get("version"),
         latest_release_at=release.get("at"),
-        phone_build=facts.get("phone_build"),
-        app_store=facts.get("app_store"),
-        play=facts.get("play"),
+        phone_build=versions.newest(facts.get("phone_builds") or []),
+        ios=facts.get("ios"),
+        android=facts.get("android"),
         live_update=(manifest or {}).get("version"),
         oldest_app=(manifest or {}).get("oldestApp") or None,
         looked_up=s.is_production,

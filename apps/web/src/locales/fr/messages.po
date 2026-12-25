@@ -2067,6 +2067,10 @@ msgstr "Faire aujourd’hui"
 msgid "Do the full workout instead"
 msgstr "Faire plutôt la séance complète"
 
+#: src/components/LifeCard.tsx
+msgid "Do the planned workout"
+msgstr "Faire la séance prévue"
+
 #: src/components/Today.tsx
 msgid "done"
 msgstr "fait"

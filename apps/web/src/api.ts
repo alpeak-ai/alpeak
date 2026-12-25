@@ -1329,11 +1329,25 @@ export async function getAdminUse(): Promise<AdminUse> {
 
 /** Admin > Versions (GET /admin/versions): what runs where. */
 export type AppState = 'current' | 'updating' | 'store' | 'blocked' | 'unknown'
+/** How far a version on its way got with a store. */
+type StoreState = 'draft' | 'waiting' | 'review' | 'queued' | 'approved' | 'publishing' | 'rejected'
+
+/** Where something that works since a version stands on one platform (services/api/app/features.py `where`). */
+export type AdminWhere = {
+  platform: 'web' | 'ios' | 'android'
+  since: string | null
+  build: string | null
+  state: 'none' | 'next' | 'live' | 'unknown' | 'not_live' | 'unsent' | 'testing' | StoreState
+  holds: boolean
+}
+
 /** Where the phone app stands in one store (services/api/app/stores.py). */
 export type AdminStore = {
   live: string | null
-  next: { version: string; state: 'draft' | 'waiting' | 'review' | 'queued' | 'approved' | 'publishing' | 'rejected' } | null
-  testing: string | null
+  /** `since`: when it was sent, where the store says. */
+  next: { version: string; state: StoreState; since: string | null } | null
+  /** The newest build on each test track. */
+  tests: { track: 'testflight' | 'internal' | 'closed' | 'open'; version: string }[]
   sees_review: boolean
 }
 
@@ -1341,6 +1355,7 @@ export type AdminVersions = {
   server: string
   latest_release: string | null
   latest_release_at: string | null
+  releases: { version: string; at: string; changes: string[]; where: AdminWhere[] }[]
   phone_build: string | null
   ios: AdminStore | null
   android: AdminStore | null

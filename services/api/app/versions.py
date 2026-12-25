@@ -23,6 +23,7 @@ its key.
 from __future__ import annotations
 
 import logging
+import re
 import time
 from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
@@ -100,11 +101,20 @@ def kept(key: str, read: Callable[[], Any], keep: float = _KEEP) -> Any:
     return value
 
 
-def latest_release() -> dict[str, str] | None:
-    def read() -> dict[str, str]:
-        r = _get_json(f"https://api.github.com/repos/{REPO}/releases/latest")
-        return {"version": str(r["tag_name"]).removeprefix("v"), "at": str(r["published_at"])}
-    return kept("release", read)
+def _changes(notes: str) -> list[str]:
+    """The merged pull requests' titles, from the notes GitHub writes for a release."""
+    return re.findall(r"^\* (.+?) by @\S+ in https://\S+$", notes, re.MULTILINE)
+
+
+def releases() -> list[dict[str, Any]] | None:
+    """The newest releases, newest first (one marked as a pre-release was rolled back)."""
+    def read() -> list[dict[str, Any]]:
+        rows = [{"version": str(r["tag_name"]).removeprefix("v"), "at": str(r["published_at"]),
+                 "changes": _changes(str(r.get("body") or "").replace("\r", ""))}
+                for r in _get_json(f"https://api.github.com/repos/{REPO}/releases?per_page=30")
+                if not r.get("prerelease")]
+        return sorted(rows, key=lambda r: version_key(r["version"]), reverse=True)
+    return kept("releases", read)
 
 
 def phone_builds() -> list[str] | None:
@@ -134,6 +144,10 @@ def live_update(public_url: str) -> dict[str, Any] | None:
         return None
     url = public_url.rstrip("/") + "/app-updates/latest.json"
     return kept(f"live-update:{url}", lambda: _get_json(url))
+
+
+def play_releases(settings: Settings) -> list[dict[str, Any]]:
+    return kept("play", lambda: _play_releases(settings)) or []
 
 
 def _play_releases(settings: Settings) -> list[dict[str, Any]]:
@@ -178,7 +192,7 @@ def store_notes(settings: Settings, platform: str, build: str, locale: str) -> s
 def play_notes(settings: Settings, build: str, locale: str) -> str | None:
     """Google Play's release notes for one build (its version code), in `locale`, else in
     English, else none."""
-    notes = [n for rel in kept("play", lambda: _play_releases(settings)) or []
+    notes = [n for rel in play_releases(settings)
              if build in rel.get("versionCodes", []) for n in rel.get("releaseNotes", [])]
     for lang in (locale, "en"):
         for n in notes:
@@ -200,7 +214,7 @@ def outside_facts(settings: Settings) -> dict[str, Any]:
     if not settings.is_production:
         return {}
     jobs: dict[str, Callable[[], Any]] = {
-        "release": latest_release, "phone_builds": phone_builds,
+        "releases": releases, "phone_builds": phone_builds,
         "live_update": lambda: live_update(settings.public_url),
         "ios": lambda: stores.app_store(settings), "android": lambda: stores.google_play(settings),
     }

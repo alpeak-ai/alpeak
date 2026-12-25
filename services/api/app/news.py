@@ -1,7 +1,7 @@
 """Announcements of new features to the members who were already here.
 
 A feature behind a switch comes with its announcement (AGENTS.md rule 16), and an admin
-chooses to send it when releasing the feature (Admin > Features): nothing goes out by itself.
+chooses to send it when releasing the feature (Admin > Releases): nothing goes out by itself.
 
 * **What one is.** Registered here (`ANNOUNCEMENTS`), in the code that ships the feature,
   so its words are translated like every other sentence: a title, one sentence, and what

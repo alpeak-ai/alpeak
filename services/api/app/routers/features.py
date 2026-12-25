@@ -2,7 +2,7 @@
 
 * GET /me/features — which features the signed-in person has now: {"features": {id: bool}}.
 
-Admins set them on the hosted service (its own Admin > Features screen, app.hosted); a
+Admins set them on the hosted service (its own Admin > Releases screen, app.hosted); a
 self-hosted server sets each with FEATURE_<ID> in its environment.
 """
 

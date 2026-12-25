@@ -66,7 +66,7 @@ function storeRow(platform: 'ios' | 'android', s: AdminStore | null, build: stri
   // Apple builds the app itself, and a build that fails there says nothing here. (Google's
   // is ours, and waits while a review runs.)
   const version = next?.version ?? ''
-  if (platform === 'ios' && build && s.testing && compareVersions(build, s.testing) > 0
+  if (platform === 'ios' && build && s.tests.length && s.tests.every((x) => compareVersions(build, x.version) > 0)
     && next?.state !== 'rejected' && next?.state !== 'approved') {
     return { key, name, tone: 'warn', state: next ? STORE_STATE()[next.state] : s.live ? t`Live` : t`Not out yet`,
       detail: next ? `${out} · ${t`Next: ${version}`}` : out,

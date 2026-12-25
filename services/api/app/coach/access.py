@@ -55,6 +55,12 @@ def _live(repo: Repository, user_id: str) -> list[Account]:
     return [a for a in repo.accounts_for_user(user_id) if a.deleted_at is None]
 
 
+def latest_sign_in(repo: Repository, user_id: str) -> Account | None:
+    """The sign-in this person uses now. One person can have several: a server that moves
+    to another sign-in provider keeps the old one's row, with the email it had then."""
+    return max(_live(repo, user_id), key=lambda a: _aware(a.last_seen_at), default=None)
+
+
 def is_active(repo: Repository, user_id: str) -> bool:
     """May this user use the app? (Blocking is separate: app.auth_oidc.)"""
     accounts = repo.accounts_for_user(user_id)

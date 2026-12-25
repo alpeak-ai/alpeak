@@ -437,6 +437,32 @@ def test_the_owner_can_block_a_member_at_once(signed_in_app, issuer):
     assert signed_in_app.get("/plans", headers=zoe).status_code == 200
 
 
+def test_after_a_provider_move_the_email_is_the_one_signed_in_with(signed_in_app, issuer):
+    """The server moved to another sign-in provider: the set-up person has a row from the
+    old one, with another address. Settings, Admin, the download and their emails all use
+    the address they sign in with now."""
+    from datetime import timedelta
+
+    from app.coach.join_mail import _email_of
+    from app.container import get_container
+    from app.models import Account, utcnow
+
+    repo = get_container().repo
+    before = utcnow() - timedelta(days=30)
+    repo.add_account(Account(
+        subject="https://old-provider.example|1", user_id=SINGLE_USER_ID,
+        email="old@example.com", display_name="Old Name", created_at=before, last_seen_at=before))
+    issuer.email = "new@example.com"
+    me = {"Authorization": f"Bearer {issuer.token(OWNER_SUB)}"}
+    _agree(signed_in_app, me)
+
+    assert signed_in_app.get("/me/settings", headers=me).json()["email"] == "new@example.com"
+    assert signed_in_app.get("/me/export", headers=me).json()["account"]["email"] == "new@example.com"
+    (member,) = signed_in_app.get("/admin/members", headers=me).json()
+    assert (member["email"], member["display_name"]) == ("new@example.com", "Alice A.")
+    assert _email_of(repo, SINGLE_USER_ID) == "new@example.com"
+
+
 def test_parallel_first_requests_make_one_user(issuer, tmp_path):
     """The app fires several calls right after sign-in: they must agree on one user
     (else rows written under the losing id are orphaned)."""

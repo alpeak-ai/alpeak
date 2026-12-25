@@ -178,12 +178,13 @@ def _members(c, me: str | None = None) -> list[MemberOut]:
         m = allowance.membership_for(c.repo, acct.user_id, c.settings, now)
         user = c.repo.get_user_model(acct.user_id)
         st = allowance.status(c.repo, acct.user_id, c.settings, now)
+        latest = access.latest_sign_in(c.repo, acct.user_id) or acct
         seen[acct.user_id] = MemberOut(
-            user_id=acct.user_id, email=acct.email, display_name=acct.display_name,
+            user_id=acct.user_id, email=latest.email, display_name=latest.display_name,
             tier=m.tier.value, effective_tier=st.tier.value,
             trial_ends_on=m.trial_ends_at.date().isoformat() if m.trial_ends_at else None,
             month_spent_usd=spend.get(acct.user_id, 0.0), allowance_usd=st.allowance_usd,
-            created_at=acct.created_at, last_seen_at=acct.last_seen_at,
+            created_at=acct.created_at, last_seen_at=latest.last_seen_at,
             last_used_at=use_clock.last_used(c.repo, acct.user_id),
             blocked=acct.blocked_at is not None,
             safety_flags=sorted(k for k in user.safety_flags if k in red_flags.HOLDS),

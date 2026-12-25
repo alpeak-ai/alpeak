@@ -34,7 +34,7 @@ import time
 from typing import Any
 
 from app import i18n, problems
-from app.coach import consent
+from app.coach import access, consent
 from app.coach.feed import MAIN_CONVERSATION_ID
 from app.data.observation import ObservationQuery
 from app.models import UserModel, utcnow
@@ -126,7 +126,7 @@ def export_user_data(c, user_id: str) -> dict[str, Any]:
     repo = c.repo
     mine = [a for a in repo.list_accounts() if a.user_id == user_id]
     # The live sign-in, if any (an earlier, deleted one may remain after coming back).
-    account = next((a for a in mine if a.deleted_at is None), mine[0] if mine else None)
+    account = access.latest_sign_in(repo, user_id) or (mine[0] if mine else None)
     membership = repo.get_membership(user_id)
     main = conversation_key(user_id, MAIN_CONVERSATION_ID)
     keys = repo.list_conversations(user_id)

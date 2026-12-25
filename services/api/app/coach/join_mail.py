@@ -55,10 +55,10 @@ def _app_url(settings: Settings) -> str:
 
 
 def _email_of(repo, user_id: str) -> str | None:
-    for a in repo.accounts_for_user(user_id):
-        if a.deleted_at is None and a.email:
-            return a.email
-    return None
+    from app.coach import access
+
+    account = access.latest_sign_in(repo, user_id)
+    return account.email if account else None
 
 
 @dataclass

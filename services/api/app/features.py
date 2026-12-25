@@ -86,7 +86,7 @@ FEATURES: tuple[Feature, ...] = (
         i18n.N_("Welcome back"),
         i18n.N_("After a week or more without a workout, Today offers to pick the plan up where they stopped, with a short, easier workout first. Nothing is moved or asked while they're away."),
         default="admins",
-        works=Works(web="next", ios="next", android="next"),
+        works=Works(web="2.14.0", ios="2.14.0", android="2.14.0"),
     ),
     Feature(
         "good_days",
@@ -140,7 +140,7 @@ FEATURES: tuple[Feature, ...] = (
         i18n.N_("Mobility programme"),
         i18n.N_("Setup offers one more goal, “Improve mobility”. Their programme is then a few gentle minutes on the days they choose, for wherever they feel stiff or sore. What feels good to them comes back more often, and how it feels after shapes the next one. Everyone else sees nothing new."),
         default="admins",
-        works=Works(web="next", ios="next", android="next"),
+        works=Works(web="2.14.0", ios="2.14.0", android="2.14.0"),
     ),
     Feature(
         "new_look",

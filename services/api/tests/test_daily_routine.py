@@ -52,16 +52,16 @@ def _user(**kw) -> UserModel:
     return UserModel(user_id="u", **{"age": 45, "equipment": ["bands"], **kw})
 
 
-def _do(r: Routine, u: UserModel, n: int, *, worse=False, after: After | None = After.looser,
+def _do(r: Routine, u: UserModel, n: int, *, after: After | None = After.looser,
         areas: list[str] | None = None) -> dr.Today:
     """Day `n`'s routine, done."""
     day = MONDAY + timedelta(days=n)
     r.areas = r.areas if areas is None else areas
     who = dr.person(r, u)
     r.picks = dr.with_picks(r, who, day).picks
-    built = dr.build(r, who, day, CATALOG, worse=worse)
+    built = dr.build(r, who, day, CATALOG)
     d = r.day(day)
-    d.areas, d.worse, d.after, d.finished = r.areas, worse, after, True
+    d.areas, d.after, d.finished = r.areas, after, True
     d.done = [i.move.id for i in built.items]
     d.practised = [i.pick for i in built.items if i.pick]
     return built
@@ -116,9 +116,8 @@ def test_routines_hold_up_for_all_sorts_of_people():
         for n in range(42):
             if rng.random() < 0.25:
                 continue
-            worse = bool(r.areas) and rng.random() < 0.1
-            built = _do(r, u, n, worse=worse, after=rng.choice([None, *After]))
-            moves, about = [i.move for i in built.items], (r, n, worse)
+            built = _do(r, u, n, after=rng.choice([None, *After]))
+            moves, about = [i.move for i in built.items], (r, n)
             who = dr.person(r, u)
             seen += 1
             assert len({m.id for m in moves}) == len(moves), about
@@ -140,8 +139,6 @@ def test_routines_hold_up_for_all_sorts_of_people():
                 assert not any("flex" in m.flags for m in moves), about
             if Limit.bendy in who.limits:
                 assert not any("endrange" in m.flags for m in moves), about
-            if worse:
-                assert not any(set(r.areas) & m.hard for m in moves), about
             # Where they feel it is what it's for. (Little moves the legs of someone seated.)
             for a in r.areas if len(r.areas) <= (2 if r.minutes == 3 else 3) else []:
                 if not r.hidden and not (Limit.seated in who.limits and a in LEGS) and not (
@@ -289,8 +286,8 @@ def repo(monkeypatch):
     return r
 
 
-def _say(repo, *areas, worse=False, day=MONDAY):
-    return routine_service.say(repo, CATALOG, repo.get_user_model("u"), day, areas, worse)
+def _say(repo, *areas, day=MONDAY):
+    return routine_service.say(repo, CATALOG, repo.get_user_model("u"), day, areas)
 
 
 def _did(repo, day=MONDAY, **kw):
@@ -388,19 +385,11 @@ def test_left_part_way_the_workout_waits(repo):
     assert repo.list_plans("u")[-1].all_sessions()[0].status == SessionStatus.planned
 
 
-def test_worse_than_usual_makes_today_gentle_there(repo):
-    _set_up(repo)
-    _say(repo, "shoulder", worse=True)
-    session = repo.list_plans("u")[-1].all_sessions()[0]
-    assert not any("shoulder" in MOVES[i].hard for i in _ids(session))
-    assert _view(repo)["today"]["changed"]
-
-
 def test_the_next_day_remembers_where(repo):
     _set_up(repo)
-    _say(repo, "shoulder", "knee", worse=True)
+    _say(repo, "shoulder", "knee")
     today = _view(repo, MONDAY + timedelta(days=1))["today"]
-    assert today["areas"] == ["shoulder", "knee"] and not today["worse"]
+    assert today["areas"] == ["shoulder", "knee"]
 
 
 def test_what_feels_good_is_kept(repo):
@@ -432,8 +421,6 @@ def test_the_coach_changes_it_but_not_its_exercises(repo):
                             conversation_id="c", plan_provider=lambda: repo.list_plans("u")[-1])
     out = tools._tool_change_routine({"where": ["shoulder"], "minutes": 8}, ctx)["mobility_programme"]
     assert out["where_they_feel_it"] == ["shoulder"] and out["minutes"] == 8
-    out = tools._tool_change_routine({"worse_than_usual": True}, ctx)["mobility_programme"]
-    assert out["today"]["worse_than_usual"] and out["where_they_feel_it"] == ["shoulder"]
     s = repo.list_plans("u")[-1].all_sessions()[2]
     out = tools._tool_propose_plan_change({"ops": [{
         "action": "adjust", "session_id": s.id, "prescription_id": s.prescriptions[0].id,
@@ -477,8 +464,8 @@ def test_the_routes(client):
     plan_service.create_plan(repo, CATALOG, user, from_day=clock.today(), weeks=4)
     first = client.get("/routine", params={"day": day}).json()
     assert len(first["areas"]) == 8 and first["today"]["items"] and first["plan"] is None
-    state = client.post("/routine/today", json={"day": day, "areas": ["shoulder"], "worse": True}).json()
-    assert state["today"]["changed"] and state["today"]["areas"] == ["shoulder"] and state["plan"]
+    state = client.post("/routine/today", json={"day": day, "areas": ["shoulder"]}).json()
+    assert state["today"]["areas"] == ["shoulder"] and state["plan"]
     done = [i["exercise_id"] for i in state["today"]["items"]]
     state = client.post("/routine/done", json={
         "day": day, "areas": ["shoulder"], "done": done, "minutes": 5, "finished": True,

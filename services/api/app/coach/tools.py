@@ -345,8 +345,6 @@ class ChangeRoutineArgs(BaseModel):
     where: list[RoutineArea] | None = Field(default=None, description=(
         "everywhere they feel stiff or sore, the ones already there included; an empty list = "
         "all over; left out = no change"))
-    worse_than_usual: bool = Field(default=False, description=(
-        "only when they say it's worse than usual today: today's workout goes easier on it"))
     minutes: Literal[3, 5, 8, 10] | None = Field(default=None, description="how long each one is")
     plan_around: list[Literal["no_floor", "seated", "bones", "bendy", "balance"]] | None = Field(
         default=None, description=(
@@ -1695,10 +1693,8 @@ def _tool_change_routine(args: dict, ctx: ToolContext) -> dict:
     routine_service.settings(
         ctx.repo, ctx.catalog, user, today, minutes=parsed.minutes,
         limits=None if parsed.plan_around is None else [Limit(x) for x in parsed.plan_around])
-    if parsed.where is not None or parsed.worse_than_usual:
-        where = (routine_service.routine_of(ctx.repo, user, today).areas
-                 if parsed.where is None else parsed.where)
-        routine_service.say(ctx.repo, ctx.catalog, user, today, where, parsed.worse_than_usual)
+    if parsed.where is not None:
+        routine_service.say(ctx.repo, ctx.catalog, user, today, parsed.where)
     return {"ok": True, "mobility_programme": routine_service.for_coach(
         ctx.repo, ctx.catalog, user, today)}
 

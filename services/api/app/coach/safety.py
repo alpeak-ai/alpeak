@@ -155,6 +155,8 @@ REGION_PATTERNS: dict[str, set[MovementPattern]] = {
     "shoulder": {MovementPattern.vertical_push, MovementPattern.horizontal_push},
     "elbow": {MovementPattern.horizontal_push, MovementPattern.vertical_push},
     "wrist": {MovementPattern.horizontal_push},
+    "neck": {MovementPattern.vertical_push},
+    "ankle": {MovementPattern.lunge},
 }
 
 # Muscles that are loaded or heavily stabilised by training a body region. Shared by the
@@ -168,6 +170,8 @@ REGION_MUSCLES: dict[str, set[str]] = {
     "shoulder": {"shoulders", "chest"},
     "elbow": {"triceps", "biceps"},
     "wrist": {"forearms"},
+    "neck": {"neck", "traps"},
+    "ankle": {"calves"},
     "hamstring": {"hamstrings"},
     "quad": {"quadriceps"},
     "glute": {"glutes"},
@@ -454,13 +458,13 @@ def weekly_volume(plan: Plan, catalog: ExerciseCatalog, *,
                 home = session.counts_in_week
                 counts = by_week.setdefault(week.index if home is None else home, {})
                 for p in session.prescriptions:
-                    if loaded_only and p.work_seconds:
-                        continue
                     if as_programmed and p.stands_for:
                         for ex_id, sets in p.stands_for.items():
                             src = p.model_copy(update={"exercise_id": ex_id})
                             for muscle in _muscles_for(src, catalog):
                                 counts[muscle] = counts.get(muscle, 0) + sets
+                        continue
+                    if loaded_only and p.work_seconds:
                         continue
                     if is_drill(catalog.get(p.exercise_id)):
                         continue  # a stretch or a balance drill is practice, not a hard set
@@ -617,9 +621,11 @@ def pattern_gaps(before: Plan, after: Plan, catalog: ExerciseCatalog) -> list[Is
     from collections import Counter
 
     def patterns(session) -> Counter:
+        # What stands in for a lift for a short while (away, a sore spot) counts as that lift.
         return Counter(
             ex.movement_pattern for p in session.prescriptions
-            if (ex := catalog.get(p.exercise_id)) is not None
+            for i in (p.stands_for or [p.exercise_id])
+            if (ex := catalog.get(i)) is not None
             and ex.movement_pattern in MAIN_PATTERNS)
 
     old = {s.id: s for s in before.all_sessions()}

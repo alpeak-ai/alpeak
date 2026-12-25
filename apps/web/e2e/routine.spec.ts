@@ -105,7 +105,7 @@ test('picked in setup at 36: the first workout, start to finish', async ({ page 
   await shot(page, '36-b-plan')
 })
 
-test('from 60 it asks what to plan around, and a sore day goes easier', async ({ page, request }) => {
+test('from 60 it asks what to plan around, and each time where they feel it', async ({ page, request }) => {
   await setUp(page, '60 to 69', '63', async () => {
     await page.getByRole('button', { name: 'Getting down to the floor is hard' }).click()
   })
@@ -117,19 +117,17 @@ test('from 60 it asks what to plan around, and a sore day goes easier', async ({
   await page.getByRole('button', { name: 'Loosen up details' }).click()
   await shot(page, '63-6-details')
   await page.getByRole('dialog').getByRole('button', { name: 'Start workout' }).click()
-  await page.getByRole('checkbox', { name: /Worse than usual/ }).click()
   await page.getByRole('button', { name: 'Length and what to avoid' }).click()
   await expect(page.getByRole('checkbox', { name: 'Nothing down on the floor' })).toBeChecked()
   await page.getByRole('radio', { name: '5 min' }).click()
   await expect(page.getByRole('radio', { name: '5 min' })).toBeChecked()
   await shot(page, '63-7-options')
   await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click()
-  await shot(page, '63-8-worse')
   await page.getByTestId('routine-start').click()
   await expect(page.getByTestId('routine-player')).toBeVisible()
   const day = await dayOf(0)
   const saved = await (await request.get(`${API_URL}/routine?day=${day}`)).json()
-  expect(saved.today).toMatchObject({ worse: true, areas: ['shoulder'] })
+  expect(saved.today).toMatchObject({ areas: ['shoulder'] })
   expect(saved.minutes).toBe(5)
 })
 

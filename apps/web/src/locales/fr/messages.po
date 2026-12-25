@@ -635,6 +635,10 @@ msgstr "{sets, plural, one {# série} other {# séries}}"
 msgid "{short, plural, one {# rep short of the plan, so {added} s more rest.} other {# reps short of the plan, so {added} s more rest.}}"
 msgstr "{short, plural, one {# répétition de moins que prévu, alors {added} s de repos en plus.} other {# répétitions de moins que prévu, alors {added} s de repos en plus.}}"
 
+#: src/components/SwapSheet.tsx
+msgid "{spot}: these go easy on it, for this workout only."
+msgstr "{spot} : ces exercices ménagent la zone, juste pour cette séance."
+
 #: src/components/AdminVersions.tsx
 msgid "{store} refused {version}. The reason is in {console_}."
 msgstr "{store} a refusé la version {version}. La raison est dans {console_}."
@@ -1071,7 +1075,7 @@ msgstr "application Android"
 msgid "Ankle"
 msgstr "Cheville"
 
-#: src/components/SetupFlow.tsx
+#: src/components/BodySpots.tsx
 msgid "Ankles or feet"
 msgstr "Chevilles ou pieds"
 
@@ -2062,13 +2066,13 @@ msgstr "Le faire à la fin"
 msgid "Do it today"
 msgstr "Faire aujourd’hui"
 
-#: src/components/Today.tsx
-msgid "Do the full workout instead"
-msgstr "Faire plutôt la séance complète"
-
 #: src/components/LifeCard.tsx
 msgid "Do the planned workout"
 msgstr "Faire la séance prévue"
+
+#: src/components/Today.tsx
+msgid "Do the usual workout instead"
+msgstr "Garder ma séance habituelle"
 
 #: src/components/Today.tsx
 msgid "done"
@@ -2851,7 +2855,7 @@ msgstr "Hanche"
 msgid "hip flexors"
 msgstr "fléchisseurs de hanche"
 
-#: src/components/SetupFlow.tsx
+#: src/components/BodySpots.tsx
 msgid "Hips"
 msgstr "Hanches"
 
@@ -3144,6 +3148,10 @@ msgstr "Je suis ton coach. Parle-moi un peu de toi : je construis tes séances 
 msgid "If something goes wrong in the app, we save a short error report on our servers to fix it: what went wrong, when and on which screen. Never your workouts, messages or health data. These reports are deleted after 30 days."
 msgstr "Si quelque chose ne marche pas dans l’application, on enregistre un court rapport d’erreur sur nos serveurs pour corriger le problème : ce qui n’a pas marché, quand et sur quel écran. Jamais tes séances, tes messages ni tes données de santé. Ces rapports sont supprimés au bout de 30 jours."
 
+#: src/components/SwapSheet.tsx
+msgid "If the pain is sharp or keeps coming back, see a doctor or physio."
+msgstr "Si la douleur est vive ou revient souvent, vois un médecin ou un kiné."
+
 #: src/components/Consent.tsx
 msgid "If you joined through a link with a short code in it, like an ad or a post, we keep that code to see which links bring people, only as totals."
 msgstr "Si ton inscription vient d’un lien avec un petit code, comme une pub ou un post, on garde ce code pour voir quels liens amènent du monde, uniquement en totaux."
@@ -3365,7 +3373,7 @@ msgstr "Type d’événement"
 msgid "Knee"
 msgstr "Genou"
 
-#: src/components/SetupFlow.tsx
+#: src/components/BodySpots.tsx
 msgid "Knees"
 msgstr "Genoux"
 
@@ -3695,6 +3703,7 @@ msgstr "Bas"
 msgid "lower back"
 msgstr "bas du dos"
 
+#: src/components/BodySpots.tsx
 #: src/components/SetupFlow.tsx
 msgid "Lower back"
 msgstr "Bas du dos"
@@ -3960,6 +3969,7 @@ msgstr "Nom ou adresse"
 msgid "neck"
 msgstr "cou"
 
+#: src/components/BodySpots.tsx
 #: src/components/SetupFlow.tsx
 msgid "Neck"
 msgstr "Cou"
@@ -5510,7 +5520,7 @@ msgstr "Épaule"
 msgid "shoulders"
 msgstr "épaules"
 
-#: src/components/SetupFlow.tsx
+#: src/components/BodySpots.tsx
 msgid "Shoulders"
 msgstr "Épaules"
 
@@ -5529,6 +5539,10 @@ msgstr "Faire la visite"
 #: src/components/GuestSetup.tsx
 msgid "Show my first week"
 msgstr "Voir ma première semaine"
+
+#: src/components/Today.tsx
+msgid "Show where"
+msgstr "Montrer où"
 
 #: src/components/SignIn.tsx
 msgid "Sign in"
@@ -5689,6 +5703,10 @@ msgstr "À prendre en compte : {named}."
 msgid "Something went wrong. Try again."
 msgstr "Un souci est survenu. Réessaie."
 
+#: src/components/SwapSheet.tsx
+msgid "Somewhere else"
+msgstr "Ailleurs"
+
 #: src/components/Coach.tsx
 msgid "Sore"
 msgstr "Courbatures"
@@ -5697,6 +5715,10 @@ msgstr "Courbatures"
 msgctxt "check-in scale end"
 msgid "Sore"
 msgstr "Courbatures"
+
+#: src/components/Today.tsx
+msgid "Sore in one spot?"
+msgstr "Mal à un endroit précis ?"
 
 #: src/components/ProfileCards.tsx
 msgid "Sore right now"
@@ -6559,6 +6581,7 @@ msgstr "Mise en ligne"
 msgid "Upper"
 msgstr "Haut"
 
+#: src/components/BodySpots.tsx
 #: src/components/SetupFlow.tsx
 msgid "Upper back"
 msgstr "Haut du dos"
@@ -6717,6 +6740,10 @@ msgstr "Nous devons vérifier que cette adresse e-mail est bien la tienne. Ouvre
 #: src/components/LoginPage.tsx
 msgid "We sent a 6-digit code to {0}."
 msgstr "On t’a envoyé un code à 6 chiffres à {0}."
+
+#: src/components/Today.tsx
+msgid "We swap what's hard on it, for today."
+msgstr "On remplace ce qui force dessus, juste pour aujourd’hui."
 
 #: src/components/SetupFlow.tsx
 msgid "We'll build the week around you."
@@ -6962,6 +6989,10 @@ msgstr "Où est-ce que ça coince aujourd’hui ?"
 msgid "Where do you feel stiff or sore?"
 msgstr "Où est-ce raide ou douloureux ?"
 
+#: src/components/SwapSheet.tsx
+msgid "Where does it hurt?"
+msgstr "Où as-tu mal ?"
+
 #: src/components/AdminInsights.tsx
 msgid "Where members come from"
 msgstr "D’où viennent les membres"
@@ -7206,15 +7237,11 @@ msgctxt "how the body feels after"
 msgid "Worse"
 msgstr "Moins bien"
 
-#: src/components/Routine.tsx
-msgid "Worse than usual: only gentle moves"
-msgstr "Pire que d’habitude : que des mouvements doux"
-
 #: src/components/SetupFlow.tsx
 msgid "Wrist"
 msgstr "Poignet"
 
-#: src/components/SetupFlow.tsx
+#: src/components/BodySpots.tsx
 msgid "Wrists or hands"
 msgstr "Poignets ou mains"
 

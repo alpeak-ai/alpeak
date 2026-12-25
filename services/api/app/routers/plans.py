@@ -8,6 +8,7 @@ from app import clock
 from app.auth import get_user_id, plan_not_on_hold
 from app.coach import safety
 from app.coach.schemas import PlanReportOut
+from app.coach.sore_spots import Spot
 from app.container import get_container
 from app.entitlements import Entitlement as E
 from app.entitlements import free
@@ -171,6 +172,8 @@ class SwapOptionsOut(BaseModel):
 class SwapRequest(BaseModel):
     exercise_id: str
     reason: Literal["not_for_me", "this_workout"]
+    #: Where it hurts: this workout only, whatever the reason.
+    sore: Spot | None = None
 
 
 class SwapOut(BaseModel):
@@ -212,11 +215,13 @@ def _option(e, slot=None, user=None) -> SwapOption:
 @router.get(_SWAP_PATH, response_model=SwapOptionsOut)
 def swap_options(plan_id: str, session_id: str, prescription_id: str,
                  done: bool = False, q: str = Query(default="", max_length=100),
+                 sore: Spot | None = None,
                  user_id: str = Depends(get_user_id)) -> SwapOptionsOut:
     """What an exercise can be swapped for (app.coach.exercise_swap.options), best first.
+    `sore`: where it hurts, for what spares it.
     `done`: what may have been done in its place, for the log, on any workout; with `q`,
     any exercise of the catalog whose name holds the words (they did what they did)."""
-    from app.coach import exercise_swap
+    from app.coach import exercise_swap, sore_spots
     from app.routers.profile import search_exercises
 
     c = get_container()
@@ -228,7 +233,8 @@ def swap_options(plan_id: str, session_id: str, prescription_id: str,
                      if e is not None]
         else:
             found = exercise_swap.options(c.repo, c.catalog, plan, session_id, prescription_id,
-                                          limit=6 if done else 4, done=done)
+                                          limit=6 if done else 4, done=done,
+                                          sore=None if done else sore)
     except LookupError as exc:
         raise HTTPException(404, "exercise not found") from exc
     except exercise_swap.SwapError as exc:
@@ -238,7 +244,10 @@ def swap_options(plan_id: str, session_id: str, prescription_id: str,
     user = c.repo.get_user_model(user_id)
     reason = exercise_swap.why_none(c.repo, c.catalog, plan, session_id, prescription_id) \
         if not found and not done else None
-    return SwapOptionsOut(options=[_option(e, slot, user) for e in found], none_reason=reason)
+    # For a sore spot, often another kind of exercise: at its own reps.
+    return SwapOptionsOut(options=[
+        _option(e, slot if sore is None or slot is None else sore_spots.fill(slot, e), user)
+        for e in found], none_reason=reason)
 
 
 @router.get("/plans/{plan_id}/sessions/{session_id}/more", response_model=list[Prescription])
@@ -277,7 +286,8 @@ def swap_exercise(plan_id: str, session_id: str, prescription_id: str, req: Swap
     plan = _owned(plan_id, user_id)
     try:
         out = exercise_swap.swap(c.repo, c.catalog, plan, session_id, prescription_id,
-                                 req.exercise_id, req.reason, today=clock.today())
+                                 req.exercise_id, req.reason, today=clock.today(),
+                                 sore=req.sore)
     except LookupError as exc:
         raise HTTPException(404, "exercise not found") from exc
     except exercise_swap.SwapError as exc:

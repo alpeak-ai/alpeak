@@ -2,7 +2,7 @@ import { formatNumber, i18n, intlLocale } from '../i18n'
 import { PushAsk } from './PushAsk'
 import { CalendarAsk } from './CalendarAsk'
 import { WhatsNew } from './WhatsNew'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
 import { deleteEvent, getHistoryNote, getStoreNotes, redoChange, setSessionStatus, getSyncedSleep, markHistoryNoteSeen, saveReadiness, undoChange } from '../api'
 import { trialNudge } from '../lib/membership'
@@ -10,6 +10,7 @@ import { planOver, planProgress } from '../lib/climb'
 import { useFeatureState } from '../lib/features'
 import { NextPlan } from './NextPlan'
 import { Peak } from './Peak'
+import { BodySpots } from './BodySpots'
 import { useMembership } from './Membership'
 import { syncQueue } from '../offlineQueue'
 import { onStoreUpdate, openStore, type StoreUpdate } from '../liveUpdate'
@@ -332,7 +333,7 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, onPea
   /** Plan workouts counted from a watch or phone workout, by id. */
   counted?: Map<string, Activity>
   onUndone?: () => void
-  /** The toast's Undo took "Do the full workout instead" back: the changed workout is on again. */
+  /** The toast's Undo took "Do the usual workout instead" back: the changed workout is on again. */
   onRestored?: (e: Eased) => void
   onLog: (s: Session) => void; onStart: (s: Session) => void; onMenu: (s: Session) => void; onOpen: (s: Session) => void
 }) {
@@ -406,7 +407,7 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, onPea
       {lighter && (
         <p className="eased-note" data-testid="eased-note">
           <span>{lighter.note}</span>
-          <button className="link" disabled={undoing} onClick={() => undo(lighter)}><Trans>Do the full workout instead</Trans></button>
+          <button className="link" disabled={undoing} onClick={() => undo(lighter)}><Trans>Do the usual workout instead</Trans></button>
         </p>
       )}
       {/* Only when the card can't already say what to lift: a first-guess weight is in
@@ -832,6 +833,8 @@ function Readiness({ onEased }: { onEased: (e: Eased) => void }) {
   const [vals, setVals] = useState<Record<string, number | null>>({})
   const [busy, setBusy] = useState(false)
   const [open, setOpen] = useState(false)
+  // Where it is sore, once they say it is somewhere.
+  const [spots, setSpots] = useState<string[] | null>(null)
   // Last night's sleep from their health data, shown next to the Sleep row: the stars stay theirs to give.
   const [slept, setSlept] = useState<number | null>(null)
   // The coach's morning line from last night's data, in place of the question.
@@ -867,8 +870,8 @@ function Readiness({ onEased }: { onEased: (e: Eased) => void }) {
     setBusy(true)
     try {
       const payload = { day: isoDay(), sleep: vals.sleep ?? null, energy: vals.energy ?? null, soreness: vals.soreness ?? null, stress: vals.stress ?? null }
-      const saved = await saveReadiness(payload)
-      const { eased, ...entry } = saved ?? {}
+      const saved = await saveReadiness({ ...payload, areas: spots ?? [] })
+      const { eased, message, ...entry } = saved ?? {}
       setReadiness(saved ? entry : payload)
       setOpen(false)
       // A rough day: today's workout changes in front of them, and its card says how.
@@ -876,7 +879,7 @@ function Readiness({ onEased }: { onEased: (e: Eased) => void }) {
         replacePlan(eased.plan)
         onEased({ note: eased.note, planId: plan.id, version: eased.undo_version, at: Date.now() })
       } else {
-        toast(t`Check-in saved`)
+        toast(message ?? t`Check-in saved`)
       }
     } catch (e) {
       toast(errMsg(e), 'error')
@@ -885,7 +888,7 @@ function Readiness({ onEased }: { onEased: (e: Eased) => void }) {
     }
   }
 
-  const any = SCALE_DEFS.some((s) => vals[s.key] != null)
+  const any = SCALE_DEFS.some((s) => vals[s.key] != null) || !!spots?.length
   // What saving can do, said once: a rough day makes today's workout lighter (readiness_ease).
   const workoutToday = !!plan && allSessions(plan).some((s) => s.date === isoDay() && s.status === 'planned' && s.prescriptions.length > 0)
   return (
@@ -894,7 +897,8 @@ function Readiness({ onEased }: { onEased: (e: Eased) => void }) {
       {workoutToday && <p className="muted small-note"><Trans>Feeling rough? Today's workout gets a little lighter.</Trans></p>}
       <div className="scales">
         {SCALES.map((s) => (
-          <div className="scale" key={s.key}>
+          <Fragment key={s.key}>
+          <div className="scale">
             <span className="scale-label">{s.label}{s.key === 'sleep' && slept != null && <span className="muted"> · {sleptLabel(slept)}</span>}</span>
             <div className="scale-input">
               <div className="stars" role="radiogroup" aria-label={s.label}>
@@ -918,6 +922,19 @@ function Readiness({ onEased }: { onEased: (e: Eased) => void }) {
               <div className="scale-ends" aria-hidden="true"><span>{s.low}</span><span>{s.high}</span></div>
             </div>
           </div>
+          {s.key === 'soreness' && workoutToday && (
+            <div className="scale">
+              <span className="scale-label"><Trans>Sore in one spot?</Trans></span>
+              {!spots && <button className="btn small" onClick={() => setSpots([])}><Trans>Show where</Trans></button>}
+            </div>
+          )}
+          {s.key === 'soreness' && spots && (
+            <div className="sore-where">
+              <p className="muted small-note"><Trans>We swap what's hard on it, for today.</Trans></p>
+              <BodySpots on={spots} onTap={(id) => setSpots(spots.includes(id) ? spots.filter((x) => x !== id) : [...spots, id])} />
+            </div>
+          )}
+          </Fragment>
         ))}
       </div>
       <div className="row-end">

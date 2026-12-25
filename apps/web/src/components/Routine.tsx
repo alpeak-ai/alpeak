@@ -82,7 +82,6 @@ export function RoutineStart({ state, save, did, onClose }: {
   const [busy, setBusy] = useState(false)
   /** What they tapped here; null: as it was. */
   const [tapped, setTapped] = useState<string[] | null>(null)
-  const [worseNow, setWorse] = useState<boolean | null>(null)
 
   // The first one right after setup, which asked where: straight into it.
   const straight = !playing && !!state?.first && !state.hold && steps(state.today.items).length > 0
@@ -101,15 +100,14 @@ export function RoutineStart({ state, save, did, onClose }: {
 
   const { today, looser, answered } = state
   const areas = tapped ?? today.areas
-  const worse = areas.length > 0 && (worseNow ?? today.worse)
-  const asBefore = same(areas, today.areas) && worse === today.worse
+  const asBefore = same(areas, today.areas)
 
   async function start() {
     let now = state!
     if (!asBefore) {
       setBusy(true)
       try {
-        now = await sayRoutine({ day: isoDay(), areas, worse })
+        now = await sayRoutine({ day: isoDay(), areas })
         save(now)
       } catch (e) {
         toast(errMsg(e), 'error')
@@ -132,10 +130,7 @@ export function RoutineStart({ state, save, did, onClose }: {
         {state.hold ? <p className="muted">{state.hold}</p> : (
           <>
             <p className="muted"><Trans>Tap where it's stiff or sore.</Trans></p>
-            <BodySpots areas={state.areas} on={areas} disabled={busy || offline} onTap={(a) => setTapped(areas.includes(a) ? areas.filter((x) => x !== a) : [...areas, a])} onAll={() => setTapped([])} />
-            {areas.length > 0 && !offline && (
-              <button type="button" role="checkbox" aria-checked={worse} disabled={busy} className={`routine-worse${worse ? ' on' : ''}`} onClick={() => setWorse(!worse)}><span className="routine-box">{worse && <Icon name="check" size={16} />}</span><Trans>Worse than usual: only gentle moves</Trans></button>
-            )}
+            <BodySpots on={areas} disabled={busy || offline} onTap={(a) => setTapped(areas.includes(a) ? areas.filter((x) => x !== a) : [...areas, a])} onAll={() => setTapped([])} />
             {asBefore && today.changed && <p className="routine-changed">{today.changed}</p>}
             {answered >= 4 && looser * 2 > answered && <p className="routine-changed">{t`Looser after ${looser} of the last ${answered}`}</p>}
             {!offline && <button className="link-btn" onClick={() => setMenu(true)}><Trans>Length and what to avoid</Trans></button>}

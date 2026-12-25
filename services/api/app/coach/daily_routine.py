@@ -8,7 +8,7 @@ afresh from what they did (`models/routine.py`):
 * **Each spot gets something that loosens it**, what felt good to them first.
 * **Then what helps it last**: a little strength, and the everyday movement it is needed for
   (`routine_moves.Selection`), one step harder at a time when it doesn't leave them worse.
-* **Worse than usual**, or worse after the last one: only gentle things there that day.
+* **Worse after the last one**: only gentle things there the next time.
 * The rest is what to plan around: `fits`.
 """
 
@@ -221,12 +221,6 @@ def left_worse(d: RoutineDay, areas: Iterable[str] | None = None) -> bool:
         areas is None or not d.areas or bool(set(d.areas) & set(areas)))
 
 
-def _sorer_after(routine: Routine, day: date, areas: frozenset[str]) -> bool:
-    """The next morning was worse than usual in one of `areas`."""
-    after = routine.on(day + timedelta(days=1))
-    return after is not None and after.worse and bool(set(after.areas) & areas)
-
-
 def progress(routine: Routine, who: Person, day: date) -> Progress:
     out = Progress()
     done = routines(routine, day)
@@ -264,8 +258,7 @@ def progress(routine: Routine, who: Person, day: date) -> Progress:
 
     since_change: dict[str, int] = {}
     last_done: date | None = None
-    before = [d for d in routine.days if d.day < day]
-    for i, d in enumerate(before):
+    for d in (d for d in routine.days if d.day < day):
         if d.done:
             if last_done is not None and (d.day - last_done).days >= int(_N["away_days"]):
                 back_from_a_break(d.day)
@@ -274,13 +267,6 @@ def progress(routine: Routine, who: Person, day: date) -> Progress:
             grow(ex_id, by)
         for pick_id, a in at.items():
             areas = a.steps[a.step].moves
-            # Worse there twice in three days: one step back, for as long as it takes.
-            bad = d.worse and bool(set(d.areas) & areas)
-            if bad and a.step > 0 and d.day > a.since:
-                recent = before[max(0, i - 2):i + 1]
-                if sum(x.worse and bool(set(x.areas) & areas) for x in recent) >= 2:
-                    a.step, a.since, a.count, a.worse = a.step - 1, d.day, 0, 0
-                    continue
             if pick_id not in d.practised:
                 continue
             a.fresh = False
@@ -288,8 +274,6 @@ def progress(routine: Routine, who: Person, day: date) -> Progress:
                 a.worse += 1
                 if a.worse >= 2:
                     a.step, a.since, a.count, a.worse = max(0, a.step - 1), d.day, 0, 0
-                continue
-            if bad or _sorer_after(routine, d.day, areas):
                 continue
             a.worse = 0
             a.count += 1
@@ -309,7 +293,7 @@ def progress(routine: Routine, who: Person, day: date) -> Progress:
             if ready:
                 a.step, a.since, a.count, a.worse, a.fresh = a.step + 1, d.day, 0, 0, True
                 last_up = d.day
-        if not d.worse and d.after != After.worse:
+        if d.after != After.worse:
             for ex_id in d.done:
                 move = MOVES.get(ex_id)
                 if move is None or not move.roles & {STRONG, PRACTISE} or "own_time" in move.flags:
@@ -381,16 +365,12 @@ def keeps_getting_worse(routine: Routine, day: date) -> bool:
     return sum(left_worse(d) and (day - d.day).days <= 14 for d in recent) >= 3
 
 
-def build(routine: Routine, who: Person, day: date, catalog: ExerciseCatalog, *,
-          worse: bool = False) -> Today:
-    """The routine for `day`, for where they feel it (`who.sore`; nothing: all over).
-    `worse`: more than usual."""
+def build(routine: Routine, who: Person, day: date, catalog: ExerciseCatalog) -> Today:
+    """The routine for `day`, for where they feel it (`who.sore`; nothing: all over)."""
     routine = with_picks(routine, who, day)
     last = gentler_since(routine, day, who.sore)
-    bad: list[str] = list(who.sore) if worse else []
-    if last is not None:
-        bad = list(dict.fromkeys([*bad, *(a for a in who.sore or last.areas
-                                          if not last.areas or a in last.areas)]))
+    bad = [] if last is None else [a for a in who.sore or last.areas
+                                   if not last.areas or a in last.areas]
     now = progress(routine, who, day)
     turn = now.routines
     month = max(0, (day - routine.started).days) // 28
@@ -540,7 +520,8 @@ def build(routine: Routine, who: Person, day: date, catalog: ExerciseCatalog, *,
             extra.rounds -= 1
             continue
         out = next((i for i in reversed(items) if not i.keep and not i.stays), None) or next(
-            (i for i in reversed(items) if not i.keep and len(items) > 3), None)
+            # Every spot's own, when they don't all fit: the last ones wait for another day.
+            (i for i in reversed(items) if (not i.keep or i.role == OPEN) and len(items) > 3), None)
         if out is None:
             break
         items.remove(out)
@@ -550,8 +531,6 @@ def build(routine: Routine, who: Person, day: date, catalog: ExerciseCatalog, *,
         changed = ("keeps", None)
     elif last is not None:
         changed = ("since", None)
-    elif worse and who.sore:
-        changed = ("worse", None)
     elif now.away:
         changed = ("away", None)
     else:
@@ -566,7 +545,7 @@ def build(routine: Routine, who: Person, day: date, catalog: ExerciseCatalog, *,
 def on_day(routine: Routine, user: UserModel, day: date, catalog: ExerciseCatalog) -> Today:
     """`build`, from what they said that day (nothing yet: where they felt it last)."""
     said = routine.on(day) or RoutineDay(day=day, areas=routine.areas)
-    return build(routine, person(routine, user, said.areas), day, catalog, worse=said.worse)
+    return build(routine, person(routine, user, said.areas), day, catalog)
 
 
 def _anything(role: str, ok, who: Person, taken: set[str], areas: frozenset[str],

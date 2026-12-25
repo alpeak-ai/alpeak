@@ -184,6 +184,7 @@ def fresh_lookups() -> Iterator[None]:
     versions._cache.clear()
     yield
     versions._cache.clear()
+    versions.problems.clear()
 
 
 def _release(build: str, status: str, **notes: str) -> dict:
@@ -241,10 +242,10 @@ def test_google_play_tells_what_is_live_and_what_is_in_review(google: FakeGoogle
     s = _settings(google)
     google.tracks = []
     google.releases = {"production": [_play(2009000, "IN_REVIEW")],
-                       "internal": [_play(2012000, "PUBLISHED"), _play(2011000, "PUBLISHED")]}
+                       "internal": [_play(2012000, "PUBLISHED")]}
     # The first version is in review: nobody can get the app yet.
     assert stores.google_play(s) == {"live": None, "next": {"version": "2.9.0", "state": "review"},
-                                     "testing": "2.12.0", "sees_review": True}
+                                     "testing": None, "sees_review": True}
     versions._cache.clear()
     google.releases = {"production": [_play(2009000, "PUBLISHED"), _play(2008000, "NOT_APPROVED"),
                                       _play(2011000, "QUEUED"), _play(2012000, "DRAFT")]}
@@ -258,6 +259,11 @@ def test_a_store_that_cant_be_read_is_none(google: FakeGoogle, fresh_lookups: No
     assert stores.google_play(_settings()) is None  # no account
     versions._cache.clear()
     assert stores.google_play(_settings(google)) is None  # not invited
+    assert versions.problems["store:android"] == "The caller does not have permission"
+    google.tracks = []
+    versions._cache.clear()
+    assert stores.google_play(_settings(google)) is not None
+    assert "store:android" not in versions.problems
 
 
 def _apple(google: FakeGoogle, *rows: tuple[str, str], build: str | None = None) -> None:  # noqa: F811

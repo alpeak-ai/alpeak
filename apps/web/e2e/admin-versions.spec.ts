@@ -34,7 +34,7 @@ test('each store says where its review stands and what to do next', async ({ pag
   let android: object | null = null
   await page.route(`${API_URL}/admin/versions`, async (route) => {
     const r = await route.fetch()
-    await route.fulfill({ response: r, json: { ...await r.json(), looked_up: true, phone_build: '2.12.0', ios, android } })
+    await route.fulfill({ response: r, json: { ...await r.json(), looked_up: true, phone_build: '2.12.0', ios, android, unread: android ? {} : { android: 'Listing releases quota exceeded.' } } })
   })
   const store = (live: string | null, next: [string, string] | null = null, sees_review = true) =>
     ({ live, next: next && { version: next[0], state: next[1] }, testing: '2.12.0', sees_review })
@@ -72,4 +72,5 @@ test('each store says where its review stands and what to do next', async ({ pag
   ;[apple, google] = await see(store('2.9.0', null, false), null)
   await expect(apple).toContainText("This server can't see Apple's review yet.")
   await expect(google).toContainText("Newest build: 2.12.0Can't be read")
+  await expect(google).toContainText("Google's answer: Listing releases quota exceeded.")
 })

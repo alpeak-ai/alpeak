@@ -47,12 +47,15 @@ const STORE_STATE = () => ({
 
 /** One store's row: what people can get there, where the next version stands, and the step
  *  that is ours. While the store has it, there is nothing to do. */
-function storeRow(platform: 'ios' | 'android', s: AdminStore | null, build: string): Platform {
+function storeRow(platform: 'ios' | 'android', s: AdminStore | null, build: string, unread = ''): Platform {
   const [key, name, store, console_, href, open] = platform === 'ios'
     ? [platform, 'App Store', 'Apple', 'App Store Connect', 'https://appstoreconnect.apple.com', t`Open App Store Connect`]
     : [platform, 'Google Play', 'Google', 'Play Console', 'https://play.google.com/console', t`Open Play Console`]
   const link = { href, link: open }
-  if (!s) return { key, name, tone: '', state: t`Can't be read`, detail: build && t`Newest build: ${build}` }
+  if (!s) {
+    return { key, name, tone: '', state: t`Can't be read`, detail: build && t`Newest build: ${build}`,
+      note: unread && `${store}'s answer: ${unread}` }
+  }
   const out = s.live ? t`People get ${s.live}` : t`Nobody can get it yet`
   if (!s.sees_review) {
     return { key, name, tone: '', state: s.live ? t`Live` : t`Not out yet`, detail: out,
@@ -102,7 +105,7 @@ export function platforms(v: AdminVersions): Platform[] {
   rows.push(web)
 
   if (v.looked_up) {
-    rows.push(storeRow('ios', v.ios, v.phone_build ?? ''), storeRow('android', v.android, v.phone_build ?? ''))
+    rows.push(storeRow('ios', v.ios, v.phone_build ?? '', v.unread?.ios), storeRow('android', v.android, v.phone_build ?? '', v.unread?.android))
   }
   return rows
 }

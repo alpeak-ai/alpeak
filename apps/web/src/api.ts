@@ -1344,6 +1344,7 @@ export type AdminVersions = {
   phone_build: string | null
   ios: AdminStore | null
   android: AdminStore | null
+  unread?: { ios?: string; android?: string }
   live_update: string | null
   oldest_app: string | null
   looked_up: boolean

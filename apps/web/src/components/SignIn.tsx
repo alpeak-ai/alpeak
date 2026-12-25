@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import {
   canSignIn, initAuth, setSignedInHandler, setSignedOutHandler, signIn, signInOptions, type SignInOption,
 } from '../auth'
+import { SignInClosed } from '../nativeAuth'
 import { markSignedIn, readPendingSetup, signedInBefore } from '../pendingSetup'
 import { GuestSetup, LanguageSwitch } from './GuestSetup'
 import { t } from '@lingui/core/macro'
@@ -52,9 +53,9 @@ export function SignInButtons({ locked = false, joining = false }: { locked?: bo
   const go = (idpId?: string) => {
     setBusy(idpId ?? '')
     setFailed(false)
-    signIn(idpId).catch(() => {
+    signIn(idpId).catch((err: unknown) => {
       setBusy(null)
-      setFailed(true)
+      setFailed(!(err instanceof SignInClosed))
     })
   }
   return (

@@ -2,7 +2,7 @@
 
 Generated from `services/api/app/rulebook/` by `uv run python -m app.rulebook.docs`; edit the JSON, not this page. DESIGN.md §10 explains the model.
 
-131 rules, 48 mechanism claims, 63 sources. Basis: **evidence** (meta-analyses, systematic or narrative reviews, position stands, guidelines), **consensus** (expert Delphi), **convention** (coaching practice, no study behind it), **preference** (the athlete's call), **safety** (validator invariants in code, locked). **reference** rules are seeded for the coach and later work; the planner doesn't read them yet.
+132 rules, 48 mechanism claims, 63 sources. Basis: **evidence** (meta-analyses, systematic or narrative reviews, position stands, guidelines), **consensus** (expert Delphi), **convention** (coaching practice, no study behind it), **preference** (the athlete's call), **safety** (validator invariants in code, locked). **reference** rules are seeded for the coach and later work; the planner doesn't read them yet.
 
 ## Goal
 
@@ -186,6 +186,7 @@ Generated from `services/api/app/rulebook/` by `uv run python -m app.rulebook.do
 |---|---|---|---|
 | `ramp.return.v1` | **Ease back in after a break.** main_sets_minus 1; extra_rir 1; min_sets 2 | evidence | Returning after a break from training (low) |
 | `ramp.after_sick.v1` | **Easing back in after being sick.** workouts_short 1; workouts_mid 2; workouts_long 3; mid_from_days 4; long_from_days 8; main_sets_minus 1; extra_rir 1; min_sets 2. Acted on when the person says they're better after "I'm sick". Sick for under `mid_from_days` days: the next `workouts_short` workout is eased; under `long_from_days`: the next `workouts_mid`; longer: the next `workouts_long`. Eased = one set fewer on each exercise (not under `min_sets`) and `extra_rir` more rep in reserve, the same easing as the ramp-up week after a break (ramp.return.v1); the first one back also drops hard intervals. Convention: returning to training after a cold or flu is coaching practice rather than trials (the usual advice is to rest while there is a fever or chest symptoms and build back gradually); the detraining evidence says strength drops with the length of a break, so a longer illness gets a longer ramp. Saved with Undo. Behind the feature switch life_stretches. | convention | Returning after a break from training (low) |
+| `ramp.after_gap.v1` | **Picking the plan up after time away.** from_days 7; missed 2; whole_week_from_days 14; main_sets_minus 1; extra_rir 1; min_sets 2. Acted on when someone who did no workout for `from_days` days and missed at least `missed` comes back and picks their plan up. The first workout keeps its main exercises only; from `whole_week_from_days` days away (ramp.detraining.v1) the rest of that week is easier too. Eased = one set fewer (not under `min_sets`) and `extra_rir` more rep in reserve, as in the ramp-up week after a break (ramp.return.v1). Convention: how to restart after a week or two off is coaching practice; the detraining evidence says strength drops with the length of a break. Saved with Undo. Behind the feature switch welcome_back. | convention | Returning after a break from training (low) |
 | `ramp.detraining.v1` | **When a break is long enough to ease back in.** days_off 14 | evidence | Returning after a break from training (low) |
 
 ## Age

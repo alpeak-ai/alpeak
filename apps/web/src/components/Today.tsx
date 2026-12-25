@@ -35,7 +35,7 @@ import { atAGym, eventCovers, eventMeta, eventName, isDayRecord, openAwaySheet, 
 import { GymsNearMe } from './TravelGyms'
 import { ProgressLink } from './Progress'
 import { MakeItYours } from './MakeItYours'
-import { LifeCard, isSick, useLifeActions } from './LifeCard'
+import { LifeCard, WelcomeBack, isSick, useLifeActions, useWelcomeBack } from './LifeCard'
 import { msg, plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 
@@ -87,6 +87,7 @@ export function Today() {
   // Sleep and recovery data ease the workout on their own and say so on its card: the raw
   // baseline numbers leave Today (they stay in Progress and Profile).
   const life = useLifeActions()
+  const back = useWelcomeBack()
 
   const goCoach = (text?: string) => {
     if (text) setCoachDraft(text)
@@ -142,12 +143,15 @@ export function Today() {
   }
 
   const sickNow = life.on && isSick(plan)
+  // Back after a week or more: picking the plan up comes first, in place of the workout.
+  const away = sickNow ? null : back.away
+  const paused = sickNow || !!away
   // Nothing logged or skipped yet: the plan is new and its first workout leads the screen.
   const started = sessions.some((s) => s.status === 'done' || s.status === 'skipped')
   // Telling the coach more leads a new plan's first day; from the next day the week comes
   // first and the card waits under it, until the first workout is done.
   const firstDay = sessions.map((s) => s.date).sort()[0]
-  const yours = !started && !sickNow && !isRoutinePlan(plan) && <MakeItYours onStarter={(text) => { setCoachStarter(text); setTab('coach') }} />
+  const yours = !started && !paused && !isRoutinePlan(plan) && <MakeItYours onStarter={(text) => { setCoachStarter(text); setTab('coach') }} />
   const yoursFirst = !firstDay || today <= firstDay
   const upNext = (
     <UpNext
@@ -167,12 +171,12 @@ export function Today() {
     />
   )
 
-  const lighterWeek = !!cw?.week.is_deload && !over && <p className="sub"><Trans>Lighter week: fewer sets, fresher by next week.</Trans></p>
+  const lighterWeek = !!cw?.week.is_deload && !over && !paused && <p className="sub"><Trans>Lighter week: fewer sets, fresher by next week.</Trans></p>
   // The switch isn't known yet (first time on this device): neither look flashes first.
   if (mountain === undefined) return <div className="screen" aria-busy="true" />
 
   const climb = planProgress(plan)
-  const climbing = !sickNow && !over
+  const climbing = !paused && !over
   const onClimb = !!ts && isOpen(ts) && climb.open.includes(ts.id)
   const { done, total: planned } = climb
   const workout = done + 1
@@ -186,21 +190,21 @@ export function Today() {
       {/* What matters today, first: the workout, then how they feel (a rough day eases it). */}
 
       {/* Sick: getting better comes first, in place of the workout (app/coach/life_stretch.py). */}
-      {sickNow ? <LifeCard /> : !mountain && upNext}
-      {over && !sickNow && <NextPlan plan={plan} />}
+      {sickNow ? <LifeCard /> : away ? <WelcomeBack away={away} onKeepDates={back.keepDates} /> : !mountain && upNext}
+      {over && !paused && <NextPlan plan={plan} />}
       {!sickNow && <LifeCard />}
 
-      {ts && isOpen(ts) && !sickNow && <GymsNearMe trip={(plan.events ?? []).find((e) => atAGym(e) && eventCovers(e, today))} onOpen={() => setDayFor(today)} />}
+      {ts && isOpen(ts) && !paused && <GymsNearMe trip={(plan.events ?? []).find((e) => atAGym(e) && eventCovers(e, today))} onOpen={() => setDayFor(today)} />}
 
       <HistoryNote />
 
-      {stretchToday && !sickNow && (
+      {stretchToday && !paused && (
         <StretchCard session={stretchToday} onOpen={setDetailFor} onStart={(s) => setLive({ session: s, shown: true })} onMenu={setMenuFor} />
       )}
 
-      {walkToday && !sickNow && <WalkCard session={walkToday} from={countedFrom(activities).get(walkToday.id)} onOpen={setDetailFor} />}
+      {walkToday && !paused && <WalkCard session={walkToday} from={countedFrom(activities).get(walkToday.id)} onOpen={setDetailFor} />}
 
-      {!(ts && ts.status === 'done') && !sickNow && !isRoutinePlan(plan) && <Readiness onEased={setEased} />}
+      {!(ts && ts.status === 'done') && !paused && !isRoutinePlan(plan) && <Readiness onEased={setEased} />}
 
       {/* Once, with a plan: may the coach plan around their calendar? One ask at a time,
           so the notifications one waits for this card to go. */}
@@ -243,7 +247,7 @@ export function Today() {
             head={<><p className="eyebrow">{dateLine}</p><h1 className="sr-only"><Trans>Today</Trans></h1></>}
           >
             {lighterWeek}
-            {!sickNow && upNext}
+            {!paused && upNext}
           </Peak>
           <div className="peak-sheet">{rest}</div>
         </>
@@ -796,9 +800,9 @@ function recoveryEased(s: Session, planId: string): Eased | null {
   return w && Number.isFinite(version) ? { note: w.text, planId, version, at: 0 } : null
 }
 
-/** Easing back in after being sick (rule ramp.after_sick.v1): the card says so. */
+/** Easing back in after being sick or away (rules ramp.after_sick.v1, ramp.after_gap.v1): the card says so. */
 function afterSick(s: Session): string | null {
-  return s.why?.find((w) => w.rule === 'ramp.after_sick.v1')?.text ?? null
+  return s.why?.find((w) => w.rule === 'ramp.after_sick.v1' || w.rule === 'ramp.after_gap.v1')?.text ?? null
 }
 
 function afterSport(s: Session): string | null {

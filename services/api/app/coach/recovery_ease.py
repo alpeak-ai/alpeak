@@ -34,6 +34,7 @@ from app import clock, features, i18n, i18n_content, rulebook
 from app.coach import app_use, athlete_state, pending_proposal, plan_service, session_length
 from app.coach.life_stretch import KEEP_RULE, SICK_RULE
 from app.coach.readiness_ease import todays_workout
+from app.coach.welcome_back import RULE as GAP_RULE
 from app.data.repository import PlanVersionConflict
 from app.models import IntensityType, SessionStatus
 
@@ -239,7 +240,7 @@ def _lighter_now(plan: Plan, session: Session) -> bool:
     """A lighter week, a sick or busy stretch, or a workout eased back in: no push."""
     if plan.sick_since is not None or plan.keep is not None:
         return True
-    if any(w.rule in (SICK_RULE, KEEP_RULE) for w in session.why):
+    if any(w.rule in (SICK_RULE, KEEP_RULE, GAP_RULE) for w in session.why):
         return True
     return any(s.id == session.id for b in plan.blocks for w in b.weeks if w.is_deload
                for s in w.sessions)

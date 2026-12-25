@@ -969,16 +969,8 @@ msgid "More time over the holidays: one more set on the first exercise of each w
 msgstr "Più tempo durante le feste: una serie in più nel primo esercizio di ogni allenamento fino al 3 gennaio."
 
 #: app/coach/comeback_mail.py
-msgid "Your next workout is ready"
-msgstr "Il tuo prossimo allenamento è pronto"
-
-#: app/coach/comeback_mail.py
 msgid "It's been {n} days since you last opened Alpeak. No worries, life gets busy."
 msgstr "Sono passati {n} giorni dall’ultima volta che hai aperto Alpeak. Il tuo programma è ancora qui."
-
-#: app/coach/comeback_mail.py
-msgid "Your next workout is {focus}, on {day}. If your days have changed, or you'd rather start back lighter, tell me in one sentence and I'll rework the week."
-msgstr "Il prossimo allenamento è {day}: {focus}. Se i tuoi giorni sono cambiati o preferisci ripartire con calma, scrivimelo in una frase e risistemo la settimana."
 
 #: app/coach/comeback_mail.py
 #: app/coach/first_days_mail.py
@@ -987,8 +979,20 @@ msgid "You're getting this email because you train with Alpeak. To stop these em
 msgstr "Ricevi questa email perché ti alleni con Alpeak. Per non riceverle più, disattiva “Email dal tuo coach” nelle Impostazioni."
 
 #: app/coach/comeback_mail.py
+msgid "Your next workout is ready"
+msgstr "Il tuo prossimo allenamento è pronto"
+
+#: app/coach/comeback_mail.py
 msgid "Pick up where you left off"
 msgstr "Riprendi da dove avevi lasciato"
+
+#: app/coach/comeback_mail.py
+msgid "Your next workout is {focus}, on {day}. If your days have changed, or you'd rather start back lighter, tell me in one sentence and I'll rework the week."
+msgstr "Il prossimo allenamento è {day}: {focus}. Se i tuoi giorni sono cambiati o preferisci ripartire con calma, scrivimelo in una frase e risistemo la settimana."
+
+#: app/coach/comeback_mail.py
+msgid "Your plan can start again from where you stopped, with nothing to catch up on. The first workout back is a short, easier one."
+msgstr ""
 
 #: app/coach/confirm_questions.py
 #: app/coach/onboarding.py
@@ -1662,6 +1666,7 @@ msgstr[0] "Eccoti di nuovo! Il tuo prossimo allenamento è più leggero, per rip
 msgstr[1] "Eccoti di nuovo! I tuoi prossimi {n} allenamenti sono più leggeri, per riprendere con calma."
 
 #: app/coach/life_stretch.py
+#: app/coach/welcome_back.py
 msgid "Welcome back!"
 msgstr "Eccoti di nuovo!"
 
@@ -3934,6 +3939,18 @@ msgstr "Adattato ai tuoi giorni."
 msgid "Away, {kit}."
 msgstr "Fuori casa, {kit}."
 
+#: app/coach/welcome_back.py
+msgid "Your plan continues on {day} and now ends on {end}."
+msgstr ""
+
+#: app/coach/welcome_back.py
+msgid "Your plan continues today and now ends on {end}."
+msgstr ""
+
+#: app/coach/welcome_back.py
+msgid "Your next workout is a short, easier one, on {day}."
+msgstr ""
+
 #: app/entitlements.py
 msgid "This is part of a membership. Your plan and logging stay free."
 msgstr "Fa parte dell’abbonamento. Il tuo programma e gli allenamenti segnati restano gratis."
@@ -3953,6 +3970,14 @@ msgstr "Malattia o periodi impegnativi"
 #: app/features.py
 msgid "“I'm sick” keeps everything quiet until they're better, then eases them back in. “Busy for a few weeks” drops to a couple of short workouts a week until they go back to full training."
 msgstr "“Non sto bene” mette tutto in pausa finché la persona non sta meglio, poi la fa riprendere con calma. “Qualche settimana impegnativa” passa a due allenamenti brevi a settimana finché non torna all’allenamento completo."
+
+#: app/features.py
+msgid "Welcome back"
+msgstr ""
+
+#: app/features.py
+msgid "After a week or more without a workout, Today offers to pick the plan up where they stopped, with a short, easier workout first. Nothing is moved or asked while they're away."
+msgstr ""
 
 #: app/features.py
 msgid "Harder on good days"
@@ -4860,16 +4885,24 @@ msgid "Open my plan"
 msgstr "Vai al mio programma"
 
 #: app/news.py
+msgid "Time off? Your plan waits for you"
+msgstr ""
+
+#: app/news.py
+msgid "After a week or more away, pick your plan up where you stopped. The first workout back is a short, easier one."
+msgstr ""
+
+#: app/news.py
+msgid "Got it"
+msgstr "Ho capito"
+
+#: app/news.py
 msgid "A little more on good days"
 msgstr "Un po’ di più nei giorni buoni"
 
 #: app/news.py
 msgid "When your health data shows you slept and recovered well, that day's workout gets one more set on its first exercise. You'll see it on your workout when it happens."
 msgstr "Quando i tuoi dati di salute mostrano che hai dormito e recuperato bene, l’allenamento del giorno ha una serie in più nel primo esercizio. Lo vedrai nell’allenamento di quel giorno."
-
-#: app/news.py
-msgid "Got it"
-msgstr "Ho capito"
 
 #: app/news.py
 msgid "Log a workout from a photo"
@@ -5657,6 +5690,36 @@ msgstr "Ancora una ripresa con calma dopo la malattia: ti fermi una ripetizione 
 msgctxt "rulebook"
 msgid "Still easing back in after being sick: one set fewer on each exercise, and you stop each set one rep earlier."
 msgstr "Ancora una ripresa con calma dopo la malattia: una serie in meno per ogni esercizio, e ti fermi una ripetizione prima in ogni serie."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "First workout back: only the main exercises, at an easier effort."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "First workout back: only the main exercises, with fewer sets and at an easier effort."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "First workout back: only the main exercises, at an easier effort and with no hard intervals."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "First workout back: only the main exercises, with fewer sets, an easier effort and no hard intervals."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "First week back: an easier effort."
+msgstr ""
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "First week back: fewer sets, at an easier effort."
+msgstr ""
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"

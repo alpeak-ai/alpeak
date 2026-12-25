@@ -7,6 +7,8 @@
   they've built.
 * `GET /plans/{id}/keep`: how many workouts a week a busy stretch would keep (for the sheet).
 * `DELETE /plans/{id}/keep`: back to full training.
+* `POST /plans/{id}/back`: back after a week or more away, the plan picks up where they
+  stopped (app/coach/welcome_back.py, switch `welcome_back`; answer with Undo).
 
 The state itself rides on the plan (`Plan.sick_since`, `Plan.keep`).
 """
@@ -18,7 +20,7 @@ from pydantic import BaseModel
 
 from app import clock
 from app.auth import get_user_id, plan_not_on_hold
-from app.coach import life_stretch
+from app.coach import life_stretch, welcome_back
 from app.container import get_container
 from app.entitlements import Entitlement as E
 from app.entitlements import member
@@ -36,9 +38,9 @@ class LifeOut(BaseModel):
     undo_version: int | None = None
 
 
-def _plan(plan_id: str, user_id: str) -> Plan:
+def _plan(plan_id: str, user_id: str, feature=life_stretch) -> Plan:
     c = get_container()
-    if not life_stretch.on(c.repo, user_id):
+    if not feature.on(c.repo, user_id):
         raise HTTPException(404, "not found")
     plan = c.repo.get_plan(plan_id)
     if plan is None or plan.user_id != user_id:
@@ -92,3 +94,14 @@ def end_keep(plan_id: str, user_id: str = Depends(get_user_id),
     plan = _plan(plan_id, user_id)
     out = life_stretch.end_keep(c.repo, c.repo.get_user_model(user_id), plan, clock.today())
     return LifeOut(plan=out.plan, note=out.note)
+
+
+@router.post("/plans/{plan_id}/back", response_model=LifeOut)
+def back(plan_id: str, user_id: str = Depends(get_user_id),
+         _hold: None = Depends(plan_not_on_hold)) -> LifeOut:
+    c = get_container()
+    out = welcome_back.pick_up(c.repo, c.catalog, c.repo.get_user_model(user_id),
+                               _plan(plan_id, user_id, welcome_back), clock.today())
+    if out is None:
+        raise HTTPException(409, "nothing to pick up")
+    return LifeOut(plan=out.plan, note=out.note, undo_version=out.undo_version)

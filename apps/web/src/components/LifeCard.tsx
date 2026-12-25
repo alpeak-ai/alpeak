@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { endKeep, keepOffer, sickBetter, startKeep, startSick, undoChange } from '../api'
+import { endKeep, keepOffer, pickPlanUp, sickBetter, startKeep, startSick, undoChange } from '../api'
 import { useFeature } from '../lib/features'
 import { errMsg } from '../lib/sessionOps'
-import { fmtDay, isoDay } from '../lib/plan'
+import { awayFrom, fmtDay, isoDay } from '../lib/plan'
 import { useStore } from '../store'
+import type { LifeChange } from '../api'
 import type { Plan } from '../types'
 import { Sheet } from './ui/Sheet'
 import { plural, t } from '@lingui/core/macro'
@@ -85,11 +86,73 @@ export function KeepSheet({ onClose }: { onClose: () => void }) {
   )
 }
 
+/** Shows a change made to the plan: the new plan, one line, and Undo. */
+function useShowChange(): (planId: string, out: LifeChange) => void {
+  const { replacePlan, toast } = useStore()
+  return (planId, out) => {
+    replacePlan(out.plan)
+    const version = out.undo_version
+    toast(out.note, 'ok', version != null ? {
+      label: t`Undo`,
+      run: () => { undoChange(planId, version).then(replacePlan).catch((e) => toast(errMsg(e), 'error')) },
+    } : undefined)
+  }
+}
+
+const NOT_BACK = 'alpeak.keepDates'
+
+/** Back after a week or more away (services/api/app/coach/welcome_back.py, switch
+ *  `welcome_back`): one tap picks the plan up where they stopped. `away` is null when there
+ *  is nothing to offer, or they chose to keep the plan on its dates this time. */
+export function useWelcomeBack(): { away: ReturnType<typeof awayFrom>; keepDates: () => void } {
+  const on = useFeature('welcome_back')
+  const { plan } = useStore()
+  const away = on && plan ? awayFrom(plan) : null
+  const key = plan && away ? `${plan.id}|${away.since}` : ''
+  const [kept, setKept] = useState(() => { try { return localStorage.getItem(NOT_BACK) } catch { return null } })
+  return {
+    away: away && kept !== key ? away : null,
+    keepDates: () => {
+      setKept(key)
+      try { localStorage.setItem(NOT_BACK, key) } catch { /* storage blocked: asked again next time */ }
+    },
+  }
+}
+
+export function WelcomeBack({ away, onKeepDates }: { away: NonNullable<ReturnType<typeof awayFrom>>; onKeepDates: () => void }) {
+  const { plan, toast } = useStore()
+  const show = useShowChange()
+  const [busy, setBusy] = useState(false)
+  if (!plan) return null
+  const go = async () => {
+    setBusy(true)
+    try {
+      show(plan.id, await pickPlanUp(plan.id))
+    } catch (e) {
+      toast(errMsg(e), 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <section className="card upnext life-card" data-testid="welcome-back">
+      {away.trained && <p className="hero-label">{plural(away.days, { one: 'Last workout # day ago', other: 'Last workout # days ago' })}</p>}
+      <h2 className="upnext-title"><Trans>Welcome back</Trans></h2>
+      <p className="muted">{away.moves
+        ? t`No need to catch up on the workouts you missed. Start with a short, easier one, and the rest of your plan moves to later dates.`
+        : t`No need to catch up on the workouts you missed. Start with a short, easier one.`}</p>
+      <button className="btn primary block" disabled={busy} onClick={() => void go()}><Trans>Continue with an easier workout</Trans></button>
+      <button className="btn ghost block" disabled={busy} onClick={onKeepDates}><Trans>Keep my plan as it is</Trans></button>
+    </section>
+  )
+}
+
 /** Sick, or keeping what they've built: what it means now, and the one way out. Shown on
  *  Today (in place of the workout while sick) and at the top of the Plan. */
 export function LifeCard() {
   const on = useFeature(LIFE_FEATURE)
   const { plan, replacePlan, toast } = useStore()
+  const show = useShowChange()
   const [busy, setBusy] = useState(false)
   if (!on || !plan) return null
   const sick = isSick(plan)
@@ -105,15 +168,7 @@ export function LifeCard() {
       setBusy(false)
     }
   }
-  const better = () => run(async () => {
-    const out = await sickBetter(plan.id)
-    replacePlan(out.plan)
-    const version = out.undo_version
-    toast(out.note, 'ok', version != null ? {
-      label: t`Undo`,
-      run: () => { undoChange(plan.id, version).then(replacePlan).catch((e) => toast(errMsg(e), 'error')) },
-    } : undefined)
-  })
+  const better = () => run(async () => show(plan.id, await sickBetter(plan.id)))
   const full = () => run(async () => {
     const out = await endKeep(plan.id)
     replacePlan(out.plan)

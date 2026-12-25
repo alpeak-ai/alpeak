@@ -113,6 +113,11 @@ msgstr "{0, plural, one {# séance} other {# séances}}"
 msgid "{0, plural, one {Gift added: # month of Alpeak} other {Gift added: # months of Alpeak}}"
 msgstr "{0, plural, one {Cadeau ajouté : # mois d’Alpeak} other {Cadeau ajouté : # mois d’Alpeak}}"
 
+#. placeholder {0}: away.days
+#: src/components/LifeCard.tsx
+msgid "{0, plural, one {Last workout # day ago} other {Last workout # days ago}}"
+msgstr "{0, plural, one {Dernière séance il y a # jour} other {Dernière séance il y a # jours}}"
+
 #. placeholder {0}: bests.length
 #: src/components/LiveWorkout.tsx
 msgid "{0, plural, one {new best} other {new bests}}"
@@ -1761,6 +1766,10 @@ msgstr "Continuer vers {target}"
 msgid "Continue to payment"
 msgstr "Passer au paiement"
 
+#: src/components/LifeCard.tsx
+msgid "Continue with an easier workout"
+msgstr "Reprendre avec une séance plus facile"
+
 #: src/components/LoginPage.tsx
 #: src/components/SignIn.tsx
 msgid "Continue with Apple"
@@ -3305,6 +3314,10 @@ msgstr "Continuer"
 msgid "Keep in mind"
 msgstr "À garder en tête"
 
+#: src/components/LifeCard.tsx
+msgid "Keep my plan as it is"
+msgstr "Ne rien changer"
+
 #: src/components/Admin.tsx
 msgid "Keep the push address private: anyone who has it can send data in your members' names."
 msgstr "Garde l’adresse d’envoi secrète : avec elle, n’importe qui peut envoyer des données au nom de tes membres."
@@ -4154,6 +4167,14 @@ msgstr "Pas encore d’enregistrement"
 #: src/components/Admin.tsx
 msgid "No member matches."
 msgstr "Aucun membre ne correspond."
+
+#: src/components/LifeCard.tsx
+msgid "No need to catch up on the workouts you missed. Start with a short, easier one, and the rest of your plan moves to later dates."
+msgstr "Pas besoin de rattraper les séances manquées. Reprends avec une séance courte, plus facile, et la suite est décalée à plus tard."
+
+#: src/components/LifeCard.tsx
+msgid "No need to catch up on the workouts you missed. Start with a short, easier one."
+msgstr "Pas besoin de rattraper les séances manquées. Reprends avec une séance courte, plus facile."
 
 #: src/components/Admin.tsx
 msgid "No one else has signed in yet."
@@ -6753,6 +6774,10 @@ msgstr "Poids en lb"
 #: src/components/Admin.tsx
 msgid "Welcome"
 msgstr "Bienvenue"
+
+#: src/components/LifeCard.tsx
+msgid "Welcome back"
+msgstr "Content de te revoir"
 
 #: src/components/Admin.tsx
 msgid "Welcome note"

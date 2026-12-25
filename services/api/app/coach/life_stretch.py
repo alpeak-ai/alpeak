@@ -102,8 +102,9 @@ def _intervals(p: Prescription) -> bool:
     return any(w.rule in _INTERVALS for w in p.why)
 
 
-def _ease(s: Session, catalog: ExerciseCatalog, *, first: bool, version: int) -> None:
-    rule = rulebook.get().rule(SICK_RULE)
+def ease(s: Session, catalog: ExerciseCatalog, rule: rulebook.Rule, *, first: bool,
+         version: int) -> None:
+    """Make a workout easier by `rule` (ramp.after_sick.v1, ramp.after_gap.v1)."""
     minus, extra, floor = (int(rule.then["main_sets_minus"]), float(rule.then["extra_rir"]),
                            int(rule.then["min_sets"]))
     dropped = False
@@ -123,7 +124,7 @@ def _ease(s: Session, catalog: ExerciseCatalog, *, first: bool, version: int) ->
     # The line says what changed, no more: a set fewer only where one came off.
     variant = ("first" if first else "next") + ("_sets" if fewer else "") \
         + ("_intervals" if dropped else "")
-    s.why = [w for w in s.why if w.rule != SICK_RULE]
+    s.why = [w for w in s.why if w.rule != rule.id]
     s.why.append(rule.trace(variant, kind="load", version=version))
 
 
@@ -147,7 +148,7 @@ def better(repo: Repository, catalog: ExerciseCatalog, user: UserModel, plan: Pl
         ahead = sorted((s for s in p.all_sessions() if s.date >= today and _open(s)
                         and s.prescriptions), key=lambda s: s.date)[:n]
         for i, s in enumerate(ahead):
-            _ease(s, catalog, first=i == 0, version=p.version)
+            ease(s, catalog, rulebook.get().rule(SICK_RULE), first=i == 0, version=p.version)
             eased.append(s.id)
         p.sick_since = None
 
@@ -220,8 +221,10 @@ def _pick(cands: list[Session], n: int, keep_dates: list[date],
     return sorted(chosen, key=lambda s: s.date)
 
 
-def _shorten(s: Session, catalog: ExerciseCatalog, keep_sets: int) -> list[Prescription]:
-    main = [p.model_copy(update={"sets": min(p.sets, keep_sets)}, deep=True)
+def main_only(s: Session, catalog: ExerciseCatalog, keep_sets: int | None = None
+              ) -> list[Prescription]:
+    """A workout's main exercises, `keep_sets` each at most, and its cardio piece."""
+    main = [p.model_copy(update={"sets": min(p.sets, keep_sets or p.sets)}, deep=True)
             for p in _main(s, catalog)]
     if not main:
         # Nothing heavy to keep (a cardio or mobility workout): it stays as it is.
@@ -261,7 +264,7 @@ def _keep_weeks(p: Plan, catalog: ExerciseCatalog, today: date) -> int:
         slots = max(0, keep.per_week - len(done) - len(kept))
         chosen = _pick(cands, slots, [s.date for s in done + kept], catalog)
         dropped = [s for s in cands if s not in chosen]
-        new = {s.id: _shorten(s, catalog, keep_sets) for s in chosen}
+        new = {s.id: main_only(s, catalog, keep_sets) for s in chosen}
         # A movement only the dropped workouts had joins a kept one, so the week still
         # trains every main movement.
         have = {pt for s in chosen for p in new[s.id] if (pt := _pattern(p, catalog))}

@@ -37,21 +37,30 @@ RC_KEY = "sk_revenuecat"
 
 
 class RevenueCatApi:
-    """RevenueCat's extend and defer calls, over real HTTP."""
+    """RevenueCat's API (V2) for one project, over real HTTP: finding a subscription by the
+    store's id for it, and extending it."""
 
     def __init__(self) -> None:
         self.calls: list[tuple[str, str, dict]] = []
+        self.found: list[dict] = []
         self.fail = False
         api = self
 
         class Handler(BaseHTTPRequestHandler):
-            def do_POST(self):
-                body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-                api.calls.append((self.path, self.headers["Authorization"], body))
+            def _answer(self, body: dict, out: dict) -> None:
+                api.calls.append((f"{self.command} {self.path}", self.headers["Authorization"], body))
+                raw = json.dumps(out).encode()
                 self.send_response(500 if api.fail else 200)
-                self.send_header("Content-Length", "2")
+                self.send_header("Content-Length", str(len(raw)))
                 self.end_headers()
-                self.wfile.write(b"{}")
+                self.wfile.write(raw)
+
+            def do_GET(self):
+                self._answer({}, {"object": "list", "items": api.found})
+
+            def do_POST(self):
+                self._answer(json.loads(self.rfile.read(int(self.headers["Content-Length"]))),
+                             {"object": "subscription"})
 
             def log_message(self, *args) -> None:
                 pass
@@ -99,6 +108,7 @@ def client(issuer, stripe, revenuecat, smtp) -> Iterator[TestClient]:
         issuer, admin_token=issuer.admin_token, join=JoinMode.anyone,
         extra_env={**smtp_env(smtp), **_env(stripe), "PUBLIC_URL": PUBLIC,
                    "FEATURE_INVITE_FRIENDS": "on", "REVENUECAT_SECRET_KEY": RC_KEY,
+                   "REVENUECAT_PROJECT_ID": "proj1",
                    "REVENUECAT_API_URL": revenuecat.url})
 
 
@@ -296,27 +306,36 @@ def test_a_subscription_about_to_end_or_a_stripe_outage_keeps_the_month(client, 
     assert not any(c[0] == "POST /v1/subscriptions/sub_1" for c in stripe.calls)
 
 
-@pytest.mark.parametrize("store,path", [
-    ("app_store", "2000000123/extend"), ("play_store", "alpeak_monthly/defer")])
+@pytest.mark.parametrize("store,order", [
+    ("app_store", "2000000123"), ("play_store", "GPA.1234-5678..0")])
 def test_paying_in_the_phone_app_the_store_moves_the_next_payment(client, issuer, revenuecat,
-                                                                  store, path):
+                                                                  store, order):
     uid, h, _, _ = _earned(client, issuer)
     ends = (clock.now() + timedelta(days=12)).replace(microsecond=0)
     _c().repo.save_store_subscription(Subscription(
-        user_id=uid, provider=store, customer_id="", subscription_id="2000000123",
+        user_id=uid, provider=store, customer_id="", subscription_id=order,
         state=SubscriptionState.active, current_period_end=ends))
+
+    def waits() -> bool:
+        return client.get("/me/plan", headers=h).json()["free_months"] == 1
+
     revenuecat.fail = True
     _run()
-    assert client.get("/me/plan", headers=h).json()["free_months"] == 1
+    assert waits()
     revenuecat.fail = False
+    revenuecat.found = [{"id": "sub_other", "customer_id": "someone-else"}]
+    _run()  # never someone else's
+    assert waits() and not any(c[0].startswith("POST") for c in revenuecat.calls)
+    revenuecat.found.append({"id": "sub_hers", "customer_id": uid})
     revenuecat.calls.clear()
     for _ in range(2):
         _run()
-    ((called, auth, body),) = revenuecat.calls
-    later = billing.add_months(ends, 1)
-    assert called == f"/v1/subscribers/{uid}/subscriptions/{path}" and auth == f"Bearer {RC_KEY}"
-    assert body == ({"extend_by_days": (later - ends).days, "extend_reason_code": 0}
-                    if store == "app_store" else {"expiry_time_ms": int(later.timestamp() * 1000)})
+    find, extend = revenuecat.calls
+    assert find[0] == f"GET /v2/projects/proj1/subscriptions?store_subscription_identifier={order}"
+    assert extend == ("POST /v2/projects/proj1/subscriptions/sub_hers/actions/extend",
+                      f"Bearer {RC_KEY}",
+                      {"extend_by_days": (billing.add_months(ends, 1) - ends).days,
+                       "extend_reason_code": "other"})
     assert _c().repo.list_passes(uid) == []
 
 

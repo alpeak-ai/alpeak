@@ -196,9 +196,12 @@ class Settings(BaseSettings):
     # show the store's prices and buy. Empty: no buying in the app on that platform.
     revenuecat_apple_key: str = ""
     revenuecat_google_key: str = ""
-    # RevenueCat's secret API key (v1): moves a store subscription's next payment a month
-    # later for a free month (app/billing/invites.py). Empty: those months wait.
+    # RevenueCat's secret API key (V2, only "Subscriptions: read & write" under customer
+    # information) and the project's id (Project settings > General): move a store
+    # subscription's next payment a month later for a free month (app/billing/invites.py).
+    # Either empty: those months wait.
     revenuecat_secret_key: str = ""
+    revenuecat_project_id: str = ""
     # RevenueCat's API address; empty = api.revenuecat.com. Only tests set it.
     revenuecat_api_url: str = ""
     # Phone notifications (app/push.py), sent straight to Apple and Google, no service in

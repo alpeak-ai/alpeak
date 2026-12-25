@@ -530,6 +530,11 @@ export async function sickBetter(planId: string): Promise<LifeChange> {
   return json(await apiFetch(`${API_URL}/plans/${planId}/sick/better`, { method: 'POST' }))
 }
 
+/** Back after a week or more away: the plan picks up where they stopped, with Undo. */
+export async function pickPlanUp(planId: string): Promise<LifeChange> {
+  return json(await apiFetch(`${API_URL}/plans/${planId}/back`, { method: 'POST' }))
+}
+
 /** Busy for a few weeks: a few short workouts a week keep what they've built. */
 export async function startKeep(planId: string): Promise<LifeChange> {
   return json(await apiFetch(`${API_URL}/plans/${planId}/keep`, { method: 'POST' }))

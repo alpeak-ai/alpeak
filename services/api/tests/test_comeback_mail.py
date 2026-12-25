@@ -10,7 +10,8 @@ from email import message_from_bytes, policy
 
 import pytest
 
-from app.coach import comeback_mail, plan_service
+from app import features
+from app.coach import comeback_mail, plan_service, welcome_back
 from app.config import Settings
 from app.data.exercise_db import get_catalog
 from app.data.repository import InMemoryRepository
@@ -85,3 +86,14 @@ def test_in_french_and_never_when_turned_off(smtp):
     assert msg["Subject"] == "Ta prochaine séance t’attend"
     assert _body(msg).startswith("Ça fait 10 jours que tu n’as pas ouvert Alpeak.")
 
+
+
+def test_offers_to_pick_the_plan_up_only_when_today_does(smtp):
+    """The email says the plan can start again when Today offers it: switch on, workouts missed."""
+    repo, user, plan = _setup()
+    ten = datetime(2026, 11, 13, 19, tzinfo=UTC)
+    features.set_everyone(repo, welcome_back.FEATURE, "on")
+    assert comeback_mail.send_if_due(_settings(smtp), repo, user, plan, now=ten)
+    (msg,) = smtp.messages
+    assert "Your plan can start again from where you stopped" in _body(msg)
+    assert "Your next workout is " not in _body(msg)

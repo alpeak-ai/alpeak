@@ -42,9 +42,23 @@ def due(repo: Repository, user: UserModel, now: datetime) -> int | None:
     return (now - last).days
 
 
-def content(plan: Plan, days: int, url: str, today: date) -> tuple[str, str] | None:
-    """(subject, body) in the current language, or None with no workout ahead."""
+def content(plan: Plan, days: int, url: str, today: date, *,
+            pick_up: bool = False) -> tuple[str, str] | None:
+    """(subject, body) in the current language, or None with no workout ahead. `pick_up`:
+    Today offers to pick the plan up where they stopped (app/coach/welcome_back.py)."""
     from app.coach.session_edit import day_label
+
+    since = i18n._("It's been {n} days since you last opened Alpeak. No worries, life gets busy.",
+                   n=days)
+    stop = i18n._("You're getting this email because you train with Alpeak. To stop these "
+                  "emails, turn off Emails from your coach in Settings.")
+    link = i18n._("Pick up where you left off") + "\n" + url
+    if pick_up:
+        return i18n._("Your next workout is ready"), "\n\n".join([
+            since,
+            i18n._("Your plan can start again from where you stopped, with nothing to catch up "
+                   "on. The first workout back is a short, easier one."),
+            link, stop])
 
     ahead = sorted((s for s in plan.all_sessions()
                     if s.date >= today and s.status in (SessionStatus.planned, SessionStatus.synced)),
@@ -54,14 +68,11 @@ def content(plan: Plan, days: int, url: str, today: date) -> tuple[str, str] | N
     nxt = ahead[0]
     subject = i18n._("Your next workout is ready")
     body = "\n\n".join([
-        i18n._("It's been {n} days since you last opened Alpeak. No worries, life gets busy.",
-               n=days),
+        since,
         i18n._("Your next workout is {focus}, on {day}. If your days have changed, or you'd "
                "rather start back lighter, tell me in one sentence and I'll rework the week.",
                focus=i18n_content.focus_name(nxt.focus), day=day_label(nxt.date)),
-        i18n._("Pick up where you left off") + "\n" + url,
-        i18n._("You're getting this email because you train with Alpeak. To stop these "
-               "emails, turn off Emails from your coach in Settings."),
+        link, stop,
     ])
     return subject, body
 
@@ -87,8 +98,15 @@ def send_if_due(settings: Settings, repo: Repository, user: UserModel, plan: Pla
     to = _email_of(repo, user.user_id)
     if to is None:
         return False
+    from app import entitlements
+    from app.coach import welcome_back
+
+    offered = (welcome_back.on(repo, user.user_id)
+               and entitlements.has(repo, user.user_id, settings, entitlements.Entitlement.adapting)
+               and welcome_back.away(plan, now.date()) is not None)
     with i18n.use(user.locale):
-        written = content(plan, days, settings.public_url.rstrip("/") + "/", now.date())
+        written = content(plan, days, settings.public_url.rstrip("/") + "/", now.date(),
+                          pick_up=offered)
     if written is None:
         return False
     try:

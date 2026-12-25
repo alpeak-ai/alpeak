@@ -687,6 +687,7 @@
           "block.length.ramp.v1",
           "ramp.return.v1",
           "ramp.after_sick.v1",
+          "ramp.after_gap.v1",
           "ramp.detraining.v1",
           "forecast.band.v1"
         ]

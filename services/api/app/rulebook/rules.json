@@ -2289,6 +2289,36 @@
       "note": "Acted on when the person says they're better after \"I'm sick\". Sick for under `mid_from_days` days: the next `workouts_short` workout is eased; under `long_from_days`: the next `workouts_mid`; longer: the next `workouts_long`. Eased = one set fewer on each exercise (not under `min_sets`) and `extra_rir` more rep in reserve, the same easing as the ramp-up week after a break (ramp.return.v1); the first one back also drops hard intervals. Convention: returning to training after a cold or flu is coaching practice rather than trials (the usual advice is to rest while there is a fever or chest symptoms and build back gradually); the detraining evidence says strength drops with the length of a break, so a longer illness gets a longer ramp. Saved with Undo. Behind the feature switch life_stretches."
     },
     {
+      "id": "ramp.after_gap.v1",
+      "domain": "ramp",
+      "title": "Picking the plan up after time away",
+      "basis": "convention",
+      "status": "active",
+      "then": {
+        "from_days": 7,
+        "missed": 2,
+        "whole_week_from_days": 14,
+        "main_sets_minus": 1,
+        "extra_rir": 1,
+        "min_sets": 2
+      },
+      "why": {
+        "first": "First workout back: only the main exercises, at an easier effort.",
+        "first_sets": "First workout back: only the main exercises, with fewer sets and at an easier effort.",
+        "first_intervals": "First workout back: only the main exercises, at an easier effort and with no hard intervals.",
+        "first_sets_intervals": "First workout back: only the main exercises, with fewer sets, an easier effort and no hard intervals.",
+        "next": "First week back: an easier effort.",
+        "next_sets": "First week back: fewer sets, at an easier effort."
+      },
+      "claims": [
+        "detraining_strength_loss"
+      ],
+      "used_by": [
+        "welcome_back.pick_up"
+      ],
+      "note": "Acted on when someone who did no workout for `from_days` days and missed at least `missed` comes back and picks their plan up. The first workout keeps its main exercises only; from `whole_week_from_days` days away (ramp.detraining.v1) the rest of that week is easier too. Eased = one set fewer (not under `min_sets`) and `extra_rir` more rep in reserve, as in the ramp-up week after a break (ramp.return.v1). Convention: how to restart after a week or two off is coaching practice; the detraining evidence says strength drops with the length of a break. Saved with Undo. Behind the feature switch welcome_back."
+    },
+    {
       "id": "age.older_adults.v1",
       "domain": "age",
       "title": "From 60: a gentler start and balance work",

@@ -162,6 +162,13 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
         switch="life_stretches",
     ),
     Announcement(
+        "welcome_back",
+        i18n.N_("Time off? Your plan waits for you"),
+        i18n.N_("After a week or more away, pick your plan up where you stopped. The first workout back is a short, easier one."),
+        i18n.N_("Got it"),
+        switch="welcome_back",
+    ),
+    Announcement(
         "good_days",
         i18n.N_("A little more on good days"),
         i18n.N_("When your health data shows you slept and recovered well, that day's workout gets one more set on its first exercise. You'll see it on your workout when it happens."),

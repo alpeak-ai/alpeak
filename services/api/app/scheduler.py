@@ -235,6 +235,7 @@ class BackgroundScheduler:
             next_plan,
             programme_jobs,
             push_news,
+            welcome_back,
         )
 
         c = self.container
@@ -249,6 +250,11 @@ class BackgroundScheduler:
         # Ten days away: one email from the coach, the next workout is ready
         # (app/coach/comeback_mail.py).
         comeback_mail.send_if_due(c.settings, c.repo, user, plans[-1])
+        # Away a week or more: nothing is moved, asked or built until they pick their plan up
+        # again (app/coach/welcome_back.py).
+        if (entitlements.has(c.repo, user_id, c.settings, E.adapting)
+                and welcome_back.on(c.repo, user_id) and welcome_back.away(plans[-1], today)):
+            return
         # Free (app.entitlements): no next programme, no moves, no check-ins; their plan
         # stays as it is.
         writing = programme_jobs.available(c, plans[-1])

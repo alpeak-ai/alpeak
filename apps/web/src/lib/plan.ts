@@ -174,7 +174,8 @@ export function weekStart(s: string): string {
 }
 
 export function todaySession(plan: Plan, today = isoDay()): Session | null {
-  return allSessions(plan).find((s) => s.date === today) ?? null
+  const on = allSessions(plan).filter((s) => s.date === today)
+  return on.find((s) => s.status !== 'skipped') ?? on[0] ?? null
 }
 
 /** A workout from the last few days that didn't happen and can still be done: the latest
@@ -187,6 +188,23 @@ export function missedToPickUp(plan: Plan, today = isoDay(), days = 3): Session 
   const last = missed[missed.length - 1]
   if (!last) return null
   return sessions.some((s) => s.date > last.date && s.status === 'done') ? null : last
+}
+
+/** Away from the plan long enough to pick it up again: a week or more since their last
+ *  workout, with two or more missed (services/api/app/coach/welcome_back.py `away`, which
+ *  decides). `since`: the last workout done, or the first one missed. `moves`: the plan
+ *  moves to later dates, unless a trip, a race or a busy stretch ties it to its own. */
+export function awayFrom(plan: Plan, today = isoDay()): { days: number; since: string; trained: boolean; moves: boolean } | null {
+  if (plan.sick_since || isRoutinePlan(plan)) return null
+  const all = allSessions(plan)
+  const last = all.filter((s) => s.status === 'done').map((s) => s.date).sort().pop()
+  const missed = all.filter((s) => s.date < today && isOpen(s) && !s.ad_hoc && (!last || s.date > last)).map((s) => s.date).sort()
+  if (missed.length < 2) return null
+  const since = last ?? missed[0]
+  const days = Math.round((Date.parse(today + 'T12:00:00Z') - Date.parse(since + 'T12:00:00Z')) / 86_400_000)
+  const tied = !!plan.keep || (plan.events ?? []).some((e) => (e.end_date ?? e.date) >= today)
+    || plan.blocks.some((b) => (b.why ?? []).some((w) => w.rule === 'block.length.event.v1'))
+  return days >= 7 ? { days, since, trained: !!last, moves: !tied } : null
 }
 
 export function nextSession(plan: Plan, today = isoDay()): Session | null {

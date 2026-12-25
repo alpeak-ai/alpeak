@@ -114,6 +114,11 @@ msgstr "{0, plural, one {# Workout} other {# Workouts}}"
 msgid "{0, plural, one {Gift added: # month of Alpeak} other {Gift added: # months of Alpeak}}"
 msgstr "{0, plural, one {Geschenk eingelöst: # Monat Alpeak} other {Geschenk eingelöst: # Monate Alpeak}}"
 
+#. placeholder {0}: away.days
+#: src/components/LifeCard.tsx
+msgid "{0, plural, one {Last workout # day ago} other {Last workout # days ago}}"
+msgstr "{0, plural, one {Letztes Workout vor # Tag} other {Letztes Workout vor # Tagen}}"
+
 #. placeholder {0}: bests.length
 #: src/components/LiveWorkout.tsx
 msgid "{0, plural, one {new best} other {new bests}}"
@@ -1762,6 +1767,10 @@ msgstr "Weiter zu {target}"
 msgid "Continue to payment"
 msgstr "Weiter zur Zahlung"
 
+#: src/components/LifeCard.tsx
+msgid "Continue with an easier workout"
+msgstr "Leichter weitermachen"
+
 #: src/components/LoginPage.tsx
 #: src/components/SignIn.tsx
 msgid "Continue with Apple"
@@ -2058,6 +2067,10 @@ msgstr "Heute machen"
 #: src/components/Today.tsx
 msgid "Do the full workout instead"
 msgstr "Lieber das volle Workout machen"
+
+#: src/components/LifeCard.tsx
+msgid "Do the planned workout"
+msgstr "Geplantes Workout machen"
 
 #: src/components/Today.tsx
 msgid "done"
@@ -3310,6 +3323,10 @@ msgstr "Zu beachten"
 msgid "Keep the push address private: anyone who has it can send data in your members' names."
 msgstr "Halte die Push-Adresse geheim: Wer sie hat, kann im Namen deiner Mitglieder Daten schicken."
 
+#: src/components/LifeCard.tsx
+msgid "Keep the same dates"
+msgstr "Termine beibehalten"
+
 #: src/components/Today.tsx
 msgid "Keeping your usual workout"
 msgstr "Du behältst dein gewohntes Workout"
@@ -4155,6 +4172,14 @@ msgstr "Noch keine Einträge"
 #: src/components/Admin.tsx
 msgid "No member matches."
 msgstr "Kein Mitglied passt."
+
+#: src/components/LifeCard.tsx
+msgid "No need to catch up on the workouts you missed. Start with a short, easier one, and the rest of your plan moves to later dates."
+msgstr "Verpasste Workouts musst du nicht nachholen. Starte mit einem kurzen, leichteren, und der Rest rückt nach hinten."
+
+#: src/components/LifeCard.tsx
+msgid "No need to catch up on the workouts you missed. Start with a short, easier one."
+msgstr "Verpasste Workouts musst du nicht nachholen. Starte mit einem kurzen, leichteren."
 
 #: src/components/Admin.tsx
 msgid "No one else has signed in yet."
@@ -6754,6 +6779,10 @@ msgstr "Gewicht in lb"
 #: src/components/Admin.tsx
 msgid "Welcome"
 msgstr "Willkommen"
+
+#: src/components/LifeCard.tsx
+msgid "Welcome back"
+msgstr "Willkommen zurück"
 
 #: src/components/Admin.tsx
 msgid "Welcome note"

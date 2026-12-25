@@ -2,7 +2,7 @@
  *  and its rest starts by itself. A goal with cardio in it has timed work. */
 import type { Page } from '@playwright/test'
 import { API_URL } from './env'
-import { expect, onboard, tab, test, skipLighter, startWorkout } from './fixtures'
+import { expect, onboard, onWorkoutDay, tab, test, skipLighter, startWorkout } from './fixtures'
 
 type Rx = { id: string; display_name: string; sets: number; work_seconds?: number | null; steady_cardio?: boolean }
 type Day = { id: string; date: string; prescriptions: Rx[] }
@@ -28,10 +28,7 @@ async function openTimed(page: Page) {
     .sort((a, b) => a.date.localeCompare(b.date))
     .find((x) => inWorkout(x).some((p) => p.work_seconds))
   expect(day, 'a plan with cardio has timed work').toBeTruthy()
-  await page.clock.install({ time: new Date(`${day!.date}T09:00:00+01:00`) })
-  await page.clock.resume()
-  await page.reload()
-  await tab(page, 'Today').click()
+  await onWorkoutDay(page, plans[0], day!.date)
   // Timed work done in more than one set, so its rest and next set show (else any).
   const list = inWorkout(day!)
   const timedAt = list.map((p, k) => (p.work_seconds ? k : -1)).filter((k) => k >= 0)
@@ -138,10 +135,7 @@ test('easy steady cardio after the lifting is offered when the workout is done, 
     .find((x) => x.prescriptions.length > inWorkout(x).length)
   expect(day, 'a plan with cardio has easy minutes after a workout').toBeTruthy()
   const easy = day!.prescriptions.find((p) => !inWorkout(day!).includes(p))!
-  await page.clock.install({ time: new Date(`${day!.date}T09:00:00+01:00`) })
-  await page.clock.resume()
-  await page.reload()
-  await tab(page, 'Today').click()
+  await onWorkoutDay(page, plans[0], day!.date)
   await startWorkout(page)
   const live = page.getByTestId('live-workout')
   // Not one of the workout's exercises…

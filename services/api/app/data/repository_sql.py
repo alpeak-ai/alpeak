@@ -381,10 +381,13 @@ class _DocumentRepository:
     def list_plans(self, user_id: str) -> list[Plan]:
         with self._lock:
             rows = self._execute(
-                self._sql("SELECT doc FROM plans WHERE user_id = ? ORDER BY pk"), (user_id,)
+                self._sql("SELECT doc FROM plans WHERE user_id = ?"), (user_id,)
             ).fetchall()
-        return with_guesses_all(self, user_id,
-                                [Plan.model_validate_json(_text(r[0])) for r in rows])
+        # Oldest first: the whole app reads the last one as the current plan. The key is a
+        # random id, so it says nothing about which came first.
+        plans = sorted((Plan.model_validate_json(_text(r[0])) for r in rows),
+                       key=lambda p: p.created_at)
+        return with_guesses_all(self, user_id, plans)
 
     # --- chat (episodic memory) ---
     def append_message(self, message: ChatMessage) -> ChatMessage:

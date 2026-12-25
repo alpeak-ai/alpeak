@@ -45,6 +45,6 @@ def next_plan(plan: Plan, from_feedback: bool) -> str:
     if from_feedback:
         return i18n.ngettext("Your next plan is ready: {n} week, built from your feedback.",
                              "Your next plan is ready: {n} weeks, built from your feedback.",
-                             weeks, n=weeks)
+                             weeks)
     return i18n.ngettext("Your next plan is ready: {n} week.",
-                         "Your next plan is ready: {n} weeks.", weeks, n=weeks)
+                         "Your next plan is ready: {n} weeks.", weeks)

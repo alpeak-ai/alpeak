@@ -40,7 +40,7 @@ from datetime import date, datetime, timedelta
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from app import clock, i18n, mail, news, problems, roles, versions
+from app import clock, features, i18n, mail, news, problems, roles, versions
 from app.auth import require_admin
 from app.coach import access, allowance, app_use, came_from, red_flags, test_member, use_clock
 from app.config import get_settings
@@ -604,19 +604,41 @@ class AppGroupOut(BaseModel):
 class ComingOut(BaseModel):
     version: str
     state: str  # draft / waiting / review / queued / approved / publishing / rejected (app.stores)
+    since: datetime | None  # when it was sent, where the store says
+
+
+class TestTrackOut(BaseModel):
+    track: str  # testflight / internal / closed / open
+    version: str
 
 
 class StoreOut(BaseModel):
     live: str | None  # the version people can get
     next: ComingOut | None  # the one on its way there
-    testing: str | None  # the newest build Apple has (None for Google Play)
+    tests: list[TestTrackOut]  # the newest build on each test track
     sees_review: bool  # False: no key, so `next` isn't known
+
+
+class WhereOut(BaseModel):
+    platform: str  # web / ios / android
+    since: str | None  # the first version with it; None = not there, or not in a release yet
+    build: str | None  # the store app it needs there; None = any
+    state: str  # none / next / live, or where that store app stands (features.where)
+    holds: bool  # releasing a feature now would leave people there without it
+
+
+class ReleaseOut(BaseModel):
+    version: str
+    at: datetime
+    changes: list[str]  # the merged pull requests' titles
+    where: list[WhereOut]
 
 
 class VersionsOut(BaseModel):
     server: str  # the release this server runs
     latest_release: str | None  # the newest release on GitHub (None: not read)
     latest_release_at: datetime | None
+    releases: list[ReleaseOut]  # the newest ones, newest first
     phone_build: str | None  # the newest app-v tag: sent to TestFlight + Play internal testing
     ios: StoreOut | None  # None: the store wasn't read
     android: StoreOut | None
@@ -635,12 +657,15 @@ def versions_overview(_: str = Depends(require_admin)) -> VersionsOut:
     s = get_settings()
     server = app_version()
     facts = versions.outside_facts(s)
-    release = facts.get("release") or {}
+    releases = facts.get("releases") or []
+    release = releases[0] if releases else {}
     manifest = facts.get("live_update")
     return VersionsOut(
         server=server,
         latest_release=release.get("version"),
         latest_release_at=release.get("at"),
+        releases=[ReleaseOut(**r, where=[WhereOut(**w) for w in features.where(
+            features.Works(*[r["version"]] * 3), facts)]) for r in releases],
         phone_build=versions.newest(facts.get("phone_builds") or []),
         ios=facts.get("ios"),
         android=facts.get("android"),

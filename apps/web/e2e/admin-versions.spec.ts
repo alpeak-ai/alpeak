@@ -37,7 +37,7 @@ test('each store says where its review stands and what to do next', async ({ pag
     await route.fulfill({ response: r, json: { ...await r.json(), looked_up: true, phone_build: '2.12.0', ios, android, unread: android ? {} : { android: 'Listing releases quota exceeded.' } } })
   })
   const store = (live: string | null, next: [string, string] | null = null, sees_review = true) =>
-    ({ live, next: next && { version: next[0], state: next[1] }, testing: '2.12.0', sees_review })
+    ({ live, next: next && { version: next[0], state: next[1], since: null }, tests: [{ track: 'testflight', version: '2.12.0' }], sees_review })
   const see = async (a: object | null, b: object | null) => {
     ios = a
     android = b
@@ -63,7 +63,7 @@ test('each store says where its review stands and what to do next', async ({ pag
   await expect(google).toContainText('Send 2.12.0 for review.')
 
   // A build that failed at Apple: nothing to send there.
-  ;[apple, google] = await see({ ...store(null, ['2.6.1', 'waiting']), testing: '2.6.1' }, { ...store('2.9.0', ['2.9.1', 'review']), testing: '2.9.0' })
+  ;[apple, google] = await see({ ...store(null, ['2.6.1', 'waiting']), tests: [{ track: 'testflight', version: '2.6.1' }] }, { ...store('2.9.0', ['2.9.1', 'review']), tests: [] })
   await expect(apple).toContainText('Next: 2.6.1Waiting for review')
   await expect(apple).toContainText("2.12.0 hasn't reached Apple.")
   await expect(page.getByTestId('admin-versions-head')).toHaveText('1 thing to do')

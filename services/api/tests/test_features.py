@@ -225,13 +225,12 @@ def test_no_code_reads_a_features_switch_by_itself():
 # --- where a feature works ------------------------------------------------------------------
 
 def _where(works, **facts):
-    f = Feature("x", "X", "Y.", works=works)
-    return {w["platform"]: (w["state"], w["build"], w["holds"]) for w in features.where(f, facts)}
+    return {w["platform"]: (w["state"], w["build"], w["holds"]) for w in features.where(works, facts)}
 
 
-def _store(live=None, coming=None, state="review"):
-    return {"live": live, "next": {"version": coming, "state": state} if coming else None,
-            "testing": None, "sees_review": True}
+def _store(live=None, coming=None, state="review", tests=()):
+    return {"live": live, "next": {"version": coming, "state": state, "since": None} if coming else None,
+            "tests": [{"track": "internal", "version": v} for v in tests], "sees_review": True}
 
 
 BUILDS = ["2.8.0", "2.9.0", "2.12.0"]
@@ -248,8 +247,18 @@ BUILDS = ["2.8.0", "2.9.0", "2.12.0"]
     ("2.9.0", _store(None, "2.12.0"), ("review", "2.9.0", False)),
     ("2.9.0", _store(None, "2.8.0"), ("unsent", "2.9.0", False)),
     ("2.9.0", {**_store("2.8.0"), "sees_review": False}, ("not_live", "2.9.0", True)),
+    # On a test track, and not sent any further.
+    ("2.9.0", _store("2.8.0", tests=["2.12.0"]), ("testing", "2.9.0", True)),
+    ("2.9.0", _store("2.8.0", "2.12.0", "draft", tests=["2.12.0"]), ("testing", "2.9.0", True)),
+    ("2.9.0", _store("2.8.0", "2.12.0", tests=["2.12.0"]), ("review", "2.9.0", True)),
+    ("2.9.0", _store("2.8.0", tests=["2.8.0"]), ("unsent", "2.9.0", True)),
     ("2.9.0", None, ("unknown", None, False)),  # the store wasn't read: no claim
     ("", _store("2.8.0"), ("live", None, False)),
+    # In every version, but the app itself isn't in that store yet.
+    ("", _store(None, "2.8.0", "waiting", tests=["2.12.0"]), ("waiting", "2.8.0", False)),
+    ("", _store(None, tests=["2.9.0", "2.12.0"]), ("testing", "2.12.0", False)),
+    ("", _store(None), ("unsent", None, False)),
+    ("", None, ("live", None, False)),
     ("next", _store("2.12.0"), ("next", None, True)),
     (None, _store("2.12.0"), ("none", None, False)),
 ])

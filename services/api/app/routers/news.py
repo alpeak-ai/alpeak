@@ -5,7 +5,7 @@
 * GET /me/whats-new — the new features this member has, for Settings > What's new.
 * POST /me/news/seen — closed or tried: every waiting one counts as seen.
 
-The hosted service's admins send them (its Admin > Features screen, app.hosted).
+The hosted service's admins send them (its Admin > Releases screen, app.hosted).
 """
 
 from __future__ import annotations

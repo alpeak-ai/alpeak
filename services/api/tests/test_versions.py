@@ -240,18 +240,20 @@ def _play(code: int, state: str) -> dict:
 
 def test_google_play_tells_what_is_live_and_what_is_in_review(google: FakeGoogle, fresh_lookups: None):  # noqa: F811
     s = _settings(google)
-    google.tracks = []
-    google.releases = {"production": [_play(2009000, "IN_REVIEW")],
-                       "internal": [_play(2012000, "PUBLISHED")]}
+    google.tracks = [{"track": "internal", "releases": [_release("2012000", "completed")]},
+                     {"track": "alpha", "releases": [_release("2012000", "draft"), _release("2009000", "completed")]},
+                     {"track": "production", "releases": [_release("2009000", "completed")]}]
+    google.releases = {"production": [_play(2009000, "IN_REVIEW")]}
     # The first version is in review: nobody can get the app yet.
-    assert stores.google_play(s) == {"live": None, "next": {"version": "2.9.0", "state": "review"},
-                                     "testing": None, "sees_review": True}
+    assert stores.google_play(s) == {"live": None, "next": {"version": "2.9.0", "state": "review", "since": None},
+                                     "tests": [{"track": "internal", "version": "2.12.0"}, {"track": "closed", "version": "2.9.0"}], "sees_review": True}
     versions._cache.clear()
+    google.tracks = []
     google.releases = {"production": [_play(2009000, "PUBLISHED"), _play(2008000, "NOT_APPROVED"),
                                       _play(2011000, "QUEUED"), _play(2012000, "DRAFT")]}
     # An older refusal is over; what Google has goes before our own draft.
-    assert stores.google_play(s) == {"live": "2.9.0", "next": {"version": "2.11.0", "state": "queued"},
-                                     "testing": None, "sees_review": True}
+    assert stores.google_play(s) == {"live": "2.9.0", "next": {"version": "2.11.0", "state": "queued", "since": None},
+                                     "tests": [], "sees_review": True}
     assert google.open_edits == 0
 
 
@@ -270,6 +272,7 @@ def _apple(google: FakeGoogle, *rows: tuple[str, str], build: str | None = None)
     google.apple = {
         "appStoreVersions": {"data": [
             {"attributes": {"versionString": v, "appVersionState": st}} for v, st in rows]},
+        "reviewSubmissions": {"data": [{"attributes": {"submittedDate": "2026-12-20T12:54:49.126Z"}}]},
         "builds": {"data": [], **({"included": [{"attributes": {"version": build}}]} if build else {})}}
 
 
@@ -280,22 +283,22 @@ def test_the_app_store_with_a_key(google: FakeGoogle, fresh_lookups: None):  # n
                   asc_issuer_id="I1", asc_host=google.url)
     _apple(google, ("2.12.0", "WAITING_FOR_REVIEW"), ("2.9.0", "READY_FOR_DISTRIBUTION"),
            ("2.8.0", "REPLACED_WITH_NEW_VERSION"), build="2.12.0")
-    assert stores.app_store(s) == {"live": "2.9.0", "next": {"version": "2.12.0", "state": "waiting"},
-                                   "testing": "2.12.0", "sees_review": True}
+    assert stores.app_store(s) == {"live": "2.9.0", "next": {"version": "2.12.0", "state": "waiting", "since": "2026-12-20T12:54:49.126Z"},
+                                   "tests": [{"track": "testflight", "version": "2.12.0"}], "sees_review": True}
     claims = jwt.decode(google.apple_token, EC_KEY.public_key(), algorithms=["ES256"],
                         audience="appstoreconnect-v1")
     assert claims["iss"] == "I1" and claims["exp"] - claims["iat"] <= 1200
     assert jwt.get_unverified_header(google.apple_token)["kid"] == "K1"
     versions._cache.clear()
     _apple(google, ("2.12.0", "METADATA_REJECTED"))
-    assert stores.app_store(s) == {"live": None, "next": {"version": "2.12.0", "state": "rejected"},
-                                   "testing": None, "sees_review": True}
+    assert stores.app_store(s) == {"live": None, "next": {"version": "2.12.0", "state": "rejected", "since": None},
+                                   "tests": [], "sees_review": True}
 
 
 def test_the_app_store_without_a_key_tells_only_what_is_live(google: FakeGoogle, fresh_lookups: None,  # noqa: F811
                                                              monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(versions, "APPLE_LOOKUP", f"{google.url}/lookup")
-    nothing = {"live": None, "next": None, "testing": None, "sees_review": False}
+    nothing = {"live": None, "next": None, "tests": [], "sees_review": False}
     assert stores.app_store(_settings()) == nothing
     versions._cache.clear()
     google.app_store = {"ch": {"version": "2.9.0"}}
@@ -303,3 +306,28 @@ def test_the_app_store_without_a_key_tells_only_what_is_live(google: FakeGoogle,
     versions._cache.clear()
     monkeypatch.setattr(versions, "APPLE_LOOKUP", "http://127.0.0.1:1/lookup")
     assert stores.app_store(_settings()) is None
+
+
+# --- 7. The releases ------------------------------------------------------------------------
+
+def test_releases_with_what_changed_and_where_each_stands(app_client, issuer, fresh_lookups: None,
+                                                          monkeypatch: pytest.MonkeyPatch):
+    notes = ("Self-hosting: ...\r\n\r\n## What's Changed\r\n"
+             "* Walks on the plan by @Someone in https://github.com/alpeak-ai/alpeak/pull/1\r\n"
+             "\r\n**Full Changelog**: https://github.com/x")
+    row = {"published_at": "2026-12-25T14:52:48Z", "body": notes, "prerelease": False}
+    monkeypatch.setattr(versions, "_get_json", lambda url: [
+        {**row, "tag_name": "v2.9.0", "body": None}, {**row, "tag_name": "v2.10.0"},
+        {**row, "tag_name": "v2.11.0", "prerelease": True}])  # rolled back
+    found = versions.releases()
+    assert found is not None
+    assert [(r["version"], r["changes"]) for r in found] == [("2.10.0", ["Walks on the plan"]), ("2.9.0", [])]
+
+    monkeypatch.setattr(versions, "outside_facts", lambda s: {
+        "releases": found, "phone_builds": ["2.9.0"], "android": None,
+        "ios": {"live": "2.9.0", "next": None, "tests": [], "sees_review": True}})
+    body = app_client.get("/admin/versions",
+                          headers={"Authorization": f"Bearer {issuer.token(OWNER_SUB)}"}).json()
+    assert body["latest_release"] == "2.10.0"
+    assert {w["platform"]: (w["state"], w["build"]) for w in body["releases"][0]["where"]} == {
+        "web": ("live", None), "ios": ("live", "2.9.0"), "android": ("unknown", None)}

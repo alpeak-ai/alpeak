@@ -14,7 +14,7 @@ import { API_URL } from './apiUrl'
 import { currentLocale } from './i18n'
 import { forgetLocalData, forgetOnForcedSignOut, forgetOtherAccounts } from './localData'
 import { isNative, NATIVE_POST_LOGOUT_URI, NATIVE_REDIRECT_URI } from './native'
-import { launchCallbackUrl, SystemBrowserNavigator } from './nativeAuth'
+import { launchCallbackUrl, onLateReturn, SystemBrowserNavigator, untilAnswered, whenReachable } from './nativeAuth'
 import { syncQueue } from './offlineQueue'
 import { retryingFetch } from './lib/updating'
 import { setTestMember, testMemberId, wantsOwner } from './testMember'
@@ -115,7 +115,7 @@ export async function initAuth(): Promise<AuthState> {
           popup_post_logout_redirect_uri: NATIVE_POST_LOGOUT_URI,
         },
         undefined,
-        new SystemBrowserNavigator(),
+        new SystemBrowserNavigator(cfg.issuer),
       )
     : new UserManager(settings)
   manager.events.addUserLoaded((u) => { current = u })
@@ -141,6 +141,7 @@ export async function initAuth(): Promise<AuthState> {
   const coldStartCallback = isNative ? await launchCallbackUrl() : null
   if (coldStartCallback) {
     try {
+      await whenReachable(cfg.issuer)
       current = await manager.signinRedirectCallback(coldStartCallback)
     } catch {
       current = await manager.getUser()
@@ -161,6 +162,14 @@ export async function initAuth(): Promise<AuthState> {
         current = null
       }
     }
+  }
+  if (isNative) {
+    onLateReturn((url) => {
+      void whenReachable(cfg.issuer)
+        .then(() => m.signinRedirectCallback(url))
+        .then(signedInOnPhone)
+        .catch(() => { /* used already, or an old one: the sign-in buttons are still there */ })
+    })
   }
   const signedIn = !!current && !current.expired
   if (signedIn) await forgetOtherAccounts()
@@ -210,6 +219,12 @@ export function signInOptions(): SignInOption[] {
   return options
 }
 
+async function signedInOnPhone(user: User): Promise<void> {
+  current = user
+  await forgetOtherAccounts()
+  onSignedIn?.()
+}
+
 /** Open the provider's sign-in page; with `idpId`, skip it and go straight to that
  *  provider (Apple, Google). ZITADEL reads the choice from a reserved scope. */
 export async function signIn(idpId?: string): Promise<void> {
@@ -223,9 +238,9 @@ export async function signIn(idpId?: string): Promise<void> {
   if (isNative) {
     // Resolves once the provider has sent the browser back to the app (or rejects when
     // the sheet is closed), then the app shows the signed-in screens.
-    current = await manager.signinPopup({ ui_locales: currentLocale(), ...(scope ? { scope } : {}) })
-    await forgetOtherAccounts()
-    onSignedIn?.()
+    const m = manager
+    await untilAnswered(() => m.metadataService.getMetadata())
+    await signedInOnPhone(await m.signinPopup({ ui_locales: currentLocale(), ...(scope ? { scope } : {}) }))
     return
   }
   const here = window.location.pathname + window.location.search

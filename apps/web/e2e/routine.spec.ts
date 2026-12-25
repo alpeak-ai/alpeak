@@ -27,7 +27,7 @@ async function setUp(page: Page, age: string, tag: string, more?: () => Promise<
   const flow = page.getByTestId('setup-flow')
   await expect(flow).toBeVisible()
   await shot(page, `${tag}-1-goal`)
-  await flow.getByRole('radio', { name: 'Feel less stiff' }).click()
+  await flow.getByRole('radio', { name: 'Improve mobility' }).click()
   await expect(flow).toHaveAttribute('data-screen', 'about')
   await expect(flow).not.toContainText('Height')
   await shot(page, `${tag}-2-age`)

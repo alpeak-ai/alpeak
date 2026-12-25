@@ -17,10 +17,9 @@ async function slowChat(page: Page, ms: number): Promise<void> {
 }
 
 test('a typed message shows what the coach is doing until the answer lands', async ({ page }) => {
+  await onboard(page)
+  await coachShowsUp(page)
   await page.goto('/coach')
-  await skipWelcome(page)
-  // Typing it all instead of the setup flow's taps.
-  await page.getByTestId('setup-flow').getByRole('button', { name: 'Or tell the coach in your own words' }).click()
   await slowChat(page, 4_000)
   const progress = page.waitForResponse((r) => r.url() === `${API_URL}/chat/progress` && r.ok())
 
@@ -33,16 +32,16 @@ test('a typed message shows what the coach is doing until the answer lands', asy
   await progress
   await expect(typing.getByRole('status')).toHaveText('Thinking it over…')
 
-  // The answer replaces the line (keyless: the note to tap an answer instead).
+  // The answer replaces the line (keyless: the message goes back in the box, to send later).
   await expect(typing).toHaveCount(0, { timeout: 10_000 })
-  await expect(page.getByText('Tap an answer instead').last()).toBeVisible()
+  await expect(page.getByLabel('Message')).toHaveValue('I train at home with a pair of dumbbells')
 })
 
 test('a long wait never looks stuck: the line keeps taking turns until the answer lands', async ({ page }) => {
   test.setTimeout(45_000)
+  await onboard(page)
+  await coachShowsUp(page)
   await page.goto('/coach')
-  await skipWelcome(page)
-  await page.getByTestId('setup-flow').getByRole('button', { name: 'Or tell the coach in your own words' }).click()
   await slowChat(page, 24_000)
   await page.getByLabel('Message').fill('I train at home with a pair of dumbbells')
   await page.getByRole('button', { name: 'Send' }).click()

@@ -1078,10 +1078,6 @@ msgstr "Another day"
 msgid "Answer"
 msgstr "Answer"
 
-#: src/components/Coach.tsx
-msgid "Answer with taps instead"
-msgstr "Answer with taps instead"
-
 #: src/components/SetupFlow.tsx
 msgid "Any days work"
 msgstr "Any days work"
@@ -2373,14 +2369,6 @@ msgstr "Feel it in:"
 msgid "Feeling good"
 msgstr "Feeling good"
 
-#: src/components/setupCoach.ts
-msgid "Feeling healthier: steady work that keeps you strong without wearing you out."
-msgstr "Feeling healthier: steady work that keeps you strong without wearing you out."
-
-#: src/components/setupCoach.ts
-msgid "Feeling less stiff: a few minutes of easy moves, for the spots that need it."
-msgstr "Feeling less stiff: a few minutes of easy moves, for the spots that need it."
-
 #: src/components/Today.tsx
 msgid "Feeling rough? Today's workout gets a little lighter."
 msgstr "Feeling rough? Today's workout gets a little lighter."
@@ -2560,10 +2548,6 @@ msgstr "Garmin addresses"
 msgid "Garmin connected"
 msgstr "Garmin connected"
 
-#: src/components/ProfileCards.tsx
-msgid "General fitness"
-msgstr "General fitness"
-
 #: src/components/AdminWelcomeNote.tsx
 msgid "German"
 msgstr "German"
@@ -2575,6 +2559,10 @@ msgstr "Get a note when your coach changes your week, or when there's something 
 #: src/components/You.tsx
 msgid "Get a notification when your coach changes your week or has a question for you, and when Alpeak has a new feature."
 msgstr "Get a notification when your coach changes your week or has a question for you, and when Alpeak has a new feature."
+
+#: src/components/ProfileCards.tsx
+msgid "Get fit and healthy"
+msgstr "Get fit and healthy"
 
 #: src/components/LiveWorkout.tsx
 #: src/components/RoutinePlayer.tsx
@@ -2595,17 +2583,13 @@ msgstr "Get stronger"
 msgid "Get well soon"
 msgstr "Get well soon"
 
-#: src/components/setupCoach.ts
-msgid "Getting back in shape: we start easier than you'd think and build up each week."
-msgstr "Getting back in shape: we start easier than you'd think and build up each week."
-
 #: src/components/ProfileCards.tsx
 msgid "getting better"
 msgstr "getting better"
 
 #: src/components/setupCoach.ts
-msgid "Getting fitter: strength and some cardio, so everyday things feel easier."
-msgstr "Getting fitter: strength and some cardio, so everyday things feel easier."
+msgid "Getting fit and healthy: strength and some cardio, so everyday things feel easier."
+msgstr "Getting fit and healthy: strength and some cardio, so everyday things feel easier."
 
 #: src/components/WhySheet.tsx
 msgid "Getting harder"
@@ -3173,6 +3157,10 @@ msgstr "If you stop the app using your data, it stops syncing, coaching and usin
 msgctxt "calendar event"
 msgid "Ignore"
 msgstr "Ignore"
+
+#: src/components/setupCoach.ts
+msgid "Improving mobility: a few minutes of easy moves, for the spots that need it."
+msgstr "Improving mobility: a few minutes of easy moves, for the spots that need it."
 
 #: src/components/Admin.tsx
 msgid "In Garmin's developer portal, use this as the app's redirect address:"
@@ -4540,10 +4528,6 @@ msgstr "Optional. You can connect any time later in Settings."
 #: src/components/ProfileCards.tsx
 msgid "Or in your words"
 msgstr "Or in your words"
-
-#: src/components/SetupFlow.tsx
-msgid "Or tell the coach in your own words"
-msgstr "Or tell the coach in your own words"
 
 #: src/components/ProfileCards.tsx
 msgid "Or type it"

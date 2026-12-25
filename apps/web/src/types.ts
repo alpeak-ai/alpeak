@@ -353,6 +353,8 @@ export interface QuickReply {
 export interface OnboardingChoice {
   value: string
   label: string
+  /** What it means, in a line under it. */
+  hint?: string | null
   keyboard: boolean
   prompt?: string | null
   opens: string | null

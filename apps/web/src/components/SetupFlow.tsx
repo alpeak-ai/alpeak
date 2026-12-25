@@ -81,8 +81,8 @@ export function screenOf(step: string): number {
 }
 
 const ICONS: Record<string, string> = {
-  build_muscle: 'muscle', get_stronger: 'barbell', lose_fat: 'flame', get_fitter: 'run',
-  feel_healthier: 'heart', mobility: 'stretch', after_baby: 'stroller', get_back: 'sync', other: 'pencil',
+  build_muscle: 'muscle', get_stronger: 'barbell', lose_fat: 'flame', get_fitter: 'heart',
+  mobility: 'stretch', after_baby: 'stroller', other: 'pencil',
   new: 'seed', some: 'bars', few_years: 'barbell', many_years: 'mountain', returning: 'sync',
   full_gym: 'gym', dumbbells: 'dumbbell', bands: 'band', bench: 'bench', pull_up_bar: 'pullup',
   kettlebells: 'kettlebell', barbell: 'barbell', machines: 'machine', none: 'bodyweight',
@@ -105,7 +105,7 @@ const SPOTS: [string, string, MessageDescriptor][] = [
  *  of text). Big tiles and plain choices, a progress bar, Back; a screen with a single
  *  question moves on as soon as it is answered. The last screen hands back to the coach.
  *  `start`: the screen to open on (a recap line reopens its question). */
-export function SetupFlow({ questions, active = true, busy, start = 0, reopen = 0, words, onDone, onClose, onLeave, closeIsBack = false, onType, corner = <span className="guest-corner"><LanguageSwitch /><SettingsLink /></span> }: {
+export function SetupFlow({ questions, active = true, busy, start = 0, reopen = 0, words, onDone, onClose, onLeave, closeIsBack = false, corner = <span className="guest-corner"><LanguageSwitch /><SettingsLink /></span> }: {
   questions: OnboardingQuestion[]; busy: boolean; start?: number
   /** On screen now (it stays mounted under other screens): the phone's back steps it back. */
   active?: boolean
@@ -119,8 +119,6 @@ export function SetupFlow({ questions, active = true, busy, start = 0, reopen = 
   onLeave?: () => void
   /** The first screen's top-left goes back (to the programme) rather than closing. */
   closeIsBack?: boolean
-  /** "Tell the coach in my own words": back to the chat, to type it all instead. */
-  onType?: () => void
   /** Top right: Settings once signed in; nothing before. */
   corner?: ReactNode
 }) {
@@ -344,10 +342,10 @@ export function SetupFlow({ questions, active = true, busy, start = 0, reopen = 
 
         {s.id === 'goal' && q('goal') && (
           <>
-            <div className="flow-tiles" role="radiogroup" aria-label={title}>
+            <div className="flow-list" role="radiogroup" aria-label={title}>
               {q('goal')!.choices.map((c) => (
-                <Tile key={c.value} icon={ICONS[c.value]} label={c.label} on={get('goal')[0] === c.value}
-                  wide={c.value === 'other' && q('goal')!.choices.length % 2 === 1} role="radio" onClick={() => pickOne('goal', c.value, true)} />
+                <Option key={c.value} icon={ICONS[c.value]} label={c.label} sub={c.hint ?? undefined}
+                  on={get('goal')[0] === c.value} onClick={() => pickOne('goal', c.value, true)} />
               ))}
             </div>
             {get('goal')[0] === 'other' && (
@@ -601,9 +599,6 @@ export function SetupFlow({ questions, active = true, busy, start = 0, reopen = 
             {last ? t`Finish` : t`Continue`}
           </button>
         )}
-        {at === 0 && onType && (
-          <button className="flow-link small center" onClick={onType}>{t`Or tell the coach in your own words`}</button>
-        )}
         {s.id === 'week' && !ready && days > 0 && get(minutesStep).length > 0 && (
           <p className="flow-hint center">{t`Pick ${days} days, or Any days work.`}</p>
         )}
@@ -622,12 +617,12 @@ export function SettingsLink() {
   )
 }
 
-function Tile({ icon, label, on, small, wide, role, onClick }: {
-  icon?: string; label: string; on: boolean; small?: boolean; wide?: boolean; role?: 'radio'; onClick: () => void
+function Tile({ icon, label, on, small, onClick }: {
+  icon?: string; label: string; on: boolean; small?: boolean; onClick: () => void
 }) {
   return (
-    <button className={`flow-tile${on ? ' on' : ''}${small ? ' small' : ''}${wide ? ' wide' : ''}`} onClick={onClick}
-      role={role} aria-checked={role ? on : undefined} aria-pressed={role ? undefined : on}>
+    <button className={`flow-tile${on ? ' on' : ''}${small ? ' small' : ''}`} onClick={onClick}
+      aria-pressed={on}>
       {on && <span className="flow-tick" aria-hidden="true"><Icon name="check" size={13} /></span>}
       <span className="flow-ic"><Icon name={icon ?? 'check'} size={22} /></span>
       <span className="flow-tile-label">{label}</span>

@@ -8,23 +8,27 @@ the in-memory store, plus the SQLite store for the daily totals.
 from __future__ import annotations
 
 from collections.abc import Iterator
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
 
 from app import clock, news
-from app.coach import app_use, feedback
+from app.coach import app_use, consent, feedback
 from app.coach.planner import generate_plan
 from app.data.exercise_db import get_catalog
 from app.data.repository import InMemoryRepository
 from app.models import (
     Account,
+    Block,
     ExperienceLevel,
     FeedbackAsks,
     FeedbackWhere,
+    Plan,
+    Session,
     SessionStatus,
     UserModel,
+    Week,
 )
 from tests.test_auth_oidc import OWNER_SUB, Issuer, signed_in_client
 from tests.test_my_data import _member
@@ -206,6 +210,7 @@ def test_use_is_counted_as_totals_without_anyone_in_them(client, issuer):
     assert use["members"] == 1 and use["with_plan"] == 1
     assert use["workouts_7d"] == 2 and use["active_7d"] == 1
     assert use["training_after_4_weeks"] == {"did": 1, "of": 1}
+    assert sum(w["joined"] for w in use["by_joining_week"]) == 1
     assert {r["name"]: r["last_7_days"] for r in use["totals"]} == counts
     assert ann_id not in str(use)
     assert client.get("/admin/use", headers=ann).status_code == 403
@@ -223,3 +228,46 @@ def test_daily_totals_add_up_on_the_database(tmp_path):
         ("2026-12-05", 1), ("2026-12-06", 3)]
     totals = app_use.totals(repo, NOW)
     assert totals == [("check_in", 4, 4)]
+
+
+# ---------------------------------------------------------------- who keeps training
+
+
+def _joined(repo, user_id: str, on: date, *programmes: list[int]) -> None:
+    """`user_id` joined `on` and did a workout that many days later, per programme."""
+    repo.save_account(Account(subject=f"iss|{user_id}", user_id=user_id,
+                              created_at=datetime.combine(on, NOW.timetz())))
+    consent.accept(repo, user_id, consent.CURRENT_VERSION, adult=True)
+    for i, days in enumerate(programmes):
+        plan = Plan(user_id=user_id, title="p", blocks=[Block(name="b", goal="get fit", weeks=[Week(
+            index=1, sessions=[Session(date=on + timedelta(days=d),
+                                       status=SessionStatus.done) for d in days])])],
+            created_at=NOW + timedelta(minutes=i))
+        repo.save_plan(plan)
+
+
+def test_who_keeps_training_by_the_week_they_joined():
+    repo = InMemoryRepository()
+    monday = date(2026, 11, 2)  # NOW is 34 days later
+    _joined(repo, "stays", monday, [0, 8, 15, 22], [27, 30])
+    _joined(repo, "stops", monday + timedelta(days=6), [1, 2])
+    _joined(repo, "returns", monday + timedelta(days=21), [0], [])
+    n = app_use.numbers(repo, NOW)
+    assert [(w.week, w.joined, w.trained, w.lately) for w in n.by_joining_week] == [
+        (monday + timedelta(days=28), 0, [None] * 5, 0),
+        (monday + timedelta(days=21), 1, [1, None, None, None, None], 0),
+        (monday + timedelta(days=14), 0, [0, 0, None, None, None], 0),
+        (monday + timedelta(days=7), 0, [0, 0, None, None, None], 0),
+        # "stops" joined on the Sunday, so week 4 is over for both only on 5 December.
+        (monday, 2, [2, 1, 1, None, None], 1),
+    ]
+    # Everyone's first programme is over; one went on to do a workout of the next.
+    assert n.second_programme == app_use.Share(1, 3)
+    assert n.back_after_break == app_use.Share(0, 1)
+
+
+def test_coming_back_after_a_break():
+    repo = InMemoryRepository()
+    _joined(repo, "ann", date(2026, 11, 2), [0, 14, 30])
+    _joined(repo, "bob", date(2026, 11, 2), [0, 14, 28])
+    assert app_use.numbers(repo, NOW).back_after_break == app_use.Share(1, 1)

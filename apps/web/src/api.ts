@@ -1305,6 +1305,12 @@ export type AdminUse = {
   first_week_workout: { did: number; of: number }
   training_after_4_weeks: { did: number; of: number }
   totals: { name: string; last_7_days: number; last_30_days: number }[]
+  /** Who keeps training. Missing from older servers. */
+  second_programme?: { did: number; of: number }
+  back_after_break?: { did: number; of: number }
+  /** By the week (its Monday) people joined in: how many did a workout in weeks 1, 2, 4, 8
+   *  and 12 after joining (null: not over yet), and in the last 7 days. */
+  by_joining_week?: { week: string; joined: number; trained: (number | null)[]; lately: number }[]
   /** Where members came from: the link code (null: none) and the app they joined in.
    *  Missing from older servers. */
   came_from?: { ref: string | null; platform: string; joined: number; with_plan: number; paying: number }[]

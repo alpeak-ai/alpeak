@@ -330,6 +330,10 @@ msgstr "il y a {days} jours"
 msgid "{did} of {aim} min"
 msgstr "{did} sur {aim} min"
 
+#: src/components/AdminInsights.tsx
+msgid "{did} of {of} ({pct}%)"
+msgstr "{did} sur {of} ({pct} %)"
+
 #: src/components/Progress.tsx
 msgid "{done, plural, one {# of {plannedThisWeek} workouts done this week.} other {# of {plannedThisWeek} workouts done this week.}}"
 msgstr "{done, plural, one {Cette semaine : # séance sur {plannedThisWeek} prévues.} other {Cette semaine : # séances sur {plannedThisWeek} prévues.}}"
@@ -800,10 +804,6 @@ msgstr "Une nouvelle version d’Alpeak est sur Google Play"
 #: src/components/Today.tsx
 msgid "A new version of Alpeak is on the App Store"
 msgstr "Une nouvelle version d’Alpeak est sur l’App Store"
-
-#: src/components/AdminInsights.tsx
-msgid "A workout in their first week"
-msgstr "Une séance la première semaine"
 
 #: src/lib/muscles.ts
 msgid "abductors"
@@ -1441,6 +1441,10 @@ msgstr "Quelques semaines chargées ?"
 #: src/components/Membership.tsx
 msgid "Buy"
 msgstr "Acheter"
+
+#: src/components/AdminInsights.tsx
+msgid "By the week they joined: how many did a workout in their 1st, 2nd, 4th, 8th and 12th week (the 1st is their first 7 days), and in the last 7 days. A dash means not all of them have got that far yet."
+msgstr "Par semaine d’inscription : combien ont fait une séance pendant leur 1re, 2e, 4e, 8e et 12e semaine (la 1re, ce sont leurs 7 premiers jours), et ces 7 derniers jours. Un tiret signifie que certains n’en sont pas encore là."
 
 #: src/components/EventCards.tsx
 #: src/components/ProfileCards.tsx
@@ -2766,7 +2770,7 @@ msgstr "Tu as un code cadeau ?"
 
 #: src/components/AdminInsights.tsx
 msgid "Have a plan"
-msgstr "Avec un entraînement"
+msgstr "Ont un programme d’entraînement"
 
 #: src/lib/traits.ts
 msgid "Health"
@@ -3378,6 +3382,10 @@ msgstr "Langues en cours de traduction"
 #: src/components/SessionSheets.tsx
 msgid "last {prev} kg"
 msgstr "la dernière fois : {prev} kg"
+
+#: src/components/AdminInsights.tsx
+msgid "Last 7 days"
+msgstr "7 derniers jours"
 
 #: src/components/EventCards.tsx
 msgid "Last day there"
@@ -4365,6 +4373,16 @@ msgstr "sur"
 msgid "of {reps}"
 msgstr "sur {reps}"
 
+#. placeholder {0}: use.second_programme.of
+#: src/components/AdminInsights.tsx
+msgid "Of the {0} who finished a programme, started the next"
+msgstr "Sur les {0} qui ont fini un programme d’entraînement, ont commencé le suivant"
+
+#. placeholder {0}: use.back_after_break.of
+#: src/components/AdminInsights.tsx
+msgid "Of the {0} who stopped for over 2 weeks, came back"
+msgstr "Sur les {0} qui ont arrêté plus de 2 semaines, ont repris"
+
 #: src/components/CalendarAsk.tsx
 msgctxt "calendar planning"
 msgid "Off"
@@ -4660,6 +4678,7 @@ msgid "Payment problem"
 msgstr "Problème de paiement"
 
 #: src/components/Admin.tsx
+#: src/components/AdminInsights.tsx
 msgid "People"
 msgstr "Personnes"
 
@@ -5786,10 +5805,6 @@ msgstr "Étape {0} sur {1}"
 msgid "Sticks to exercises you know, and changes them only when needed."
 msgstr "S’en tient aux exercices que tu connais, et ne les change que si nécessaire."
 
-#: src/components/AdminInsights.tsx
-msgid "Still training after 4 weeks"
-msgstr "S’entraînent encore après 4 semaines"
-
 #: src/components/Coach.tsx
 msgid "Still working on it"
 msgstr "J’y travaille encore"
@@ -6169,6 +6184,10 @@ msgstr "Son e-mail"
 #: src/components/GiftPage.tsx
 msgid "Their name"
 msgstr "Son prénom"
+
+#: src/components/AdminInsights.tsx
+msgid "Their week"
+msgstr "Leur semaine"
 
 #: src/components/GiftPage.tsx
 msgid "They get an email with a code on that day. Their months start when they open it, after their free trial."
@@ -6698,6 +6717,10 @@ msgstr "Semaine du {day}"
 msgid "Week of {day}, lighter week"
 msgstr "Semaine du {day}, allégée"
 
+#: src/components/AdminInsights.tsx
+msgid "Week they joined"
+msgstr "Semaine du"
+
 #. placeholder {0}: timeRange(v.weekdays)
 #: src/components/ProfileCards.tsx
 msgid "Weekdays {0}"
@@ -6940,6 +6963,10 @@ msgstr "Qui nous aide à le faire tourner"
 msgid "Who it's for"
 msgstr "Pour qui"
 
+#: src/components/AdminInsights.tsx
+msgid "Who keeps training"
+msgstr "Qui continue à s’entraîner"
+
 #: src/components/LiveWorkout.tsx
 msgid "Whole workout"
 msgstr "Tout l’entraînement"
@@ -7092,10 +7119,6 @@ msgstr "Séances"
 #: src/components/Integrations.tsx
 msgid "Workouts are no longer saved to {0}"
 msgstr "Tes séances ne sont plus enregistrées dans {0}"
-
-#: src/components/AdminInsights.tsx
-msgid "Workouts done (7 / 30 days)"
-msgstr "Séances faites (7 / 30 jours)"
 
 #: src/components/CalendarLink.tsx
 msgid "Workouts in your calendar"

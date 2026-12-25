@@ -38,7 +38,13 @@ const USE_NAMES: Record<string, MessageDescriptor> = {
 }
 
 function share(did: number, of: number): string {
-  return of ? `${did} / ${of} (${Math.round((100 * did) / of)}%)` : '–'
+  const pct = Math.round((100 * did) / of)
+  return of ? t`${did} of ${of} (${pct}%)` : '–'
+}
+
+/** A row whose label says how many people it is about. */
+function ofThose(label: string, { did, of }: { did: number; of: number }): [string, string] {
+  return [label, `${did} (${Math.round((100 * did) / of)}%)`]
 }
 
 export function AdminUseCard() {
@@ -58,16 +64,42 @@ export function AdminUseCard() {
     [t`Joined (7 / 30 days)`, `${use.joined_7d} / ${use.joined_30d}`],
     [t`Have a plan`, share(use.with_plan, use.members)],
     [t`Used the app (7 / 30 days)`, `${use.active_7d} / ${use.active_30d}`],
-    [t`Workouts done (7 / 30 days)`, `${use.workouts_7d} / ${use.workouts_30d}`],
-    [t`A workout in their first week`, share(use.first_week_workout.did, use.first_week_workout.of)],
-    [t`Still training after 4 weeks`, share(use.training_after_4_weeks.did, use.training_after_4_weeks.of)],
+    ...(use.second_programme?.of ? [ofThose(t`Of the ${use.second_programme.of} who finished a programme, started the next`, use.second_programme)] : []),
+    ...(use.back_after_break?.of ? [ofThose(t`Of the ${use.back_after_break.of} who stopped for over 2 weeks, came back`, use.back_after_break)] : []),
   ]
   return (
     <section className="card admin-card" data-testid="admin-use">
       <div className="admin-head"><h3><Trans>How it's used</Trans></h3></div>
       <dl className="admin-kv">
-        {rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className="num">{v}</dd></div>)}
+        {rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className="num nowrap">{v}</dd></div>)}
       </dl>
+      {(use.by_joining_week?.length ?? 0) > 0 && (
+        <>
+          <h4><Trans>Who keeps training</Trans></h4>
+          <p className="hint"><Trans>By the week they joined: how many did a workout in their 1st, 2nd, 4th, 8th and 12th week (the 1st is their first 7 days), and in the last 7 days. A dash means not all of them have got that far yet.</Trans></p>
+          <table className="admin-use-table who-stays" data-testid="admin-who-stays">
+            <thead>
+              <tr>
+                <th className="who-stays-week" rowSpan={2}><Trans>Week they joined</Trans></th>
+                <th className="num" rowSpan={2}><Trans>People</Trans></th>
+                <th className="who-stays-weeks" colSpan={5}><Trans>Their week</Trans></th>
+                <th className="num" rowSpan={2}><Trans>Last 7 days</Trans></th>
+              </tr>
+              <tr>{[1, 2, 4, 8, 12].map((n) => <th key={n} className="num">{n}</th>)}</tr>
+            </thead>
+            <tbody>
+              {use.by_joining_week!.map((w) => (
+                <tr key={w.week}>
+                  <td>{new Date(w.week + 'T12:00:00').toLocaleDateString(intlLocale(), { day: 'numeric', month: 'short' })}</td>
+                  <td className="num">{w.joined}</td>
+                  {w.trained.map((n, i) => <td key={i} className="num">{n ?? '–'}</td>)}
+                  <td className="num">{w.lately}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
       {totals.length > 0 && (
         <table className="admin-use-table">
           <thead><tr><th /><th className="num"><Trans>7 days</Trans></th><th className="num"><Trans>30 days</Trans></th></tr></thead>

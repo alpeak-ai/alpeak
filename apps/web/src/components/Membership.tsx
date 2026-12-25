@@ -111,6 +111,10 @@ export function membershipBadge(m: Membership): [Conn, string] {
   if (m.tier === 'coach') return ['ok', t`Member`]
   if (m.tier === 'trial' && m.trial_ends_on) {
     // When it ends, so this row says what to do before it does (amber in its last days).
+    if (m.free_months) {
+      const until = shortDay(addMonths(m.trial_ends_on, m.free_months))
+      return ['ok', t`Free until ${until}`]
+    }
     const ends = shortDay(m.trial_ends_on)
     return [trialNudge(m, isoDay()) ? 'warn' : 'ok', t`Trial ends ${ends}`]
   }
@@ -124,11 +128,11 @@ function shortDay(iso: string): string {
 }
 
 /** One sentence: what the person has right now. */
-/** The day `months` months after an ISO date, the last of a shorter month. */
-function monthsAfter(iso: string, months: number): string {
+/** The date `months` months after an ISO date, the last of a shorter month. */
+function addMonths(iso: string, months: number): string {
   const [y, mo, d] = isoDay(new Date(iso.length === 10 ? `${iso}T00:00` : iso)).split('-').map(Number)
   const last = new Date(y, mo + months, 0).getDate()
-  return day(isoDay(new Date(y, mo - 1 + months, Math.min(d, last))))
+  return isoDay(new Date(y, mo - 1 + months, Math.min(d, last)))
 }
 
 function statusLine(m: Membership): string {
@@ -150,7 +154,7 @@ function statusText(m: Membership): string {
   const free = m.free_months ?? 0
   const then = (line: string, ends: string) => {
     if (free <= 0) return line
-    const until = monthsAfter(ends, free)
+    const until = day(addMonths(ends, free))
     return `${line} ${plural(free, {
       one: `Then you have a free month from an invite, until ${until}.`,
       other: `Then you have # free months from invites, until ${until}.`,
@@ -158,7 +162,7 @@ function statusText(m: Membership): string {
   }
   if (s?.state === 'active' && s.current_period_end && m.next_payment_free) {
     const line = t`Monthly membership. The month from ${next} is free, thanks to an invite.`
-    const after = monthsAfter(s.current_period_end, 1)
+    const after = day(addMonths(s.current_period_end, 1))
     return free > 1 ? line : `${line} ${t`Next payment on ${after}.`}`
   }
   if (s?.state === 'active') {
@@ -177,7 +181,7 @@ function statusText(m: Membership): string {
   if (m.tier === 'trial' && m.trial_ends_on) {
     const until = day(m.trial_ends_on)
     if (free > 0) {
-      const last = monthsAfter(m.trial_ends_on, free)
+      const last = day(addMonths(m.trial_ends_on, free))
       return plural(free, {
         one: `Free trial until ${until}, then a free month from an invite, until ${last}. Nothing is charged after that.`,
         other: `Free trial until ${until}, then # free months from invites, until ${last}. Nothing is charged after that.`,

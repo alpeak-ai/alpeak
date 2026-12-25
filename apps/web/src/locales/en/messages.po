@@ -2512,6 +2512,10 @@ msgstr "Free trial"
 msgid "Free trial until {until}. Nothing is charged when it ends."
 msgstr "Free trial until {until}. Nothing is charged when it ends."
 
+#: src/components/Membership.tsx
+msgid "Free until {until}"
+msgstr "Free until {until}"
+
 #: src/components/AdminWelcomeNote.tsx
 msgid "French"
 msgstr "French"

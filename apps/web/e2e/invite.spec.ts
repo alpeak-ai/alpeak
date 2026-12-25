@@ -48,6 +48,7 @@ test('a free month to come shows on Membership, and the trial does not nag', asy
   await onboard(page)
   await expect(page.getByTestId('trial-nudge')).toHaveCount(0)
   await tab(page, 'Settings').click()
+  await expect(page.getByRole('button', { name: /^Membership/ })).toContainText('Free until')
   await page.getByRole('button', { name: /^Membership/ }).click()
   await expect(page.getByTestId('membership-status')).toContainText('then a free month from an invite, until')
 })

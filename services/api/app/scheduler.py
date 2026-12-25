@@ -226,6 +226,7 @@ class BackgroundScheduler:
         check-in that's due for `user_id`'s current plan, if any."""
         from app import i18n, push
         from app.coach import (
+            allowance,
             check_ins,
             comeback_mail,
             first_days_mail,
@@ -244,6 +245,7 @@ class BackgroundScheduler:
         first_days_mail.send_if_due(c.settings, c.repo, user, plans[-1] if plans else None)
         if not plans:
             return
+        allowance.cover_first_programme(c.repo, user_id, plans)
         # Ten days away: one email from the coach, the next workout is ready
         # (app/coach/comeback_mail.py).
         comeback_mail.send_if_due(c.settings, c.repo, user, plans[-1])

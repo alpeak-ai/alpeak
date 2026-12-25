@@ -9,7 +9,7 @@ allowance turns that meter into a monthly limit for everyone not on Included
 | Tier | Who | Coach (chat, adjustments, learning) |
 | --- | --- | --- |
 | included | the first admin, and anyone an admin puts on it (a self-hosted server's one user too) | unlimited (`LLM_MONTHLY_BUDGET_USD` still applies) |
-| trial | every new account, for `trial_days` | yes, up to the trial allowance |
+| trial | every new account, for `trial_days`, or until 4 days after their first programme's last workout if that is later (at most 60 days) | yes, up to the trial allowance |
 | coach | a paid membership, or set by an admin | yes, up to the Coach allowance |
 | free | a trial that ended | no model calls: plan, logging and sync only |
 

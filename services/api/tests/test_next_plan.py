@@ -8,11 +8,15 @@ from datetime import timedelta
 import pytest
 
 from app import clock
-from app.coach import next_plan, plan_service
+from app.coach import next_plan, plan_service, push_news
 from app.data.exercise_db import get_catalog
 from app.data.repository import InMemoryRepository
+from app.data.repository_sql import SqliteRepository
 from app.models import CheckIn, SessionStatus, UserModel
+from app.models.common import new_id
 from app.tenancy import conversation_key
+
+from .sources import client  # noqa: F401 (fixture)
 
 GEAR = ["barbell", "dumbbell", "cable", "machine", "body only"]
 TODAY = clock.today()
@@ -23,8 +27,8 @@ def catalog():
     return get_catalog()
 
 
-def _setup(catalog, *, answer: dict | None = None, done: bool = True, **user_kw):
-    repo = InMemoryRepository()
+def _setup(catalog, *, answer: dict | None = None, done: bool = True, repo=None, **user_kw):
+    repo = repo or InMemoryRepository()
     user = UserModel(days_per_week=3, goals=["hypertrophy"], equipment=GEAR, **user_kw)
     repo.save_user_model(user)
     plan = plan_service.create_plan(repo, catalog, user, start=TODAY - timedelta(weeks=5))
@@ -138,3 +142,33 @@ def test_no_next_plan_while_the_plan_is_on_hold(catalog):
     user.safety_flags = {"medical": TODAY.isoformat()}
     assert next_plan.maybe_build(repo, catalog, user, plan, TODAY) is None
     assert not repo.get_plan(plan.id).blocks[0].ended_noted
+
+
+def test_the_current_plan_is_the_newest_one_in_every_store(catalog):
+    """The app reads the last plan listed as the current one. Ten in a row, so an order by
+    their random ids can't pass by luck."""
+    _, user, plan = _setup(catalog)
+    for repo in (InMemoryRepository(), SqliteRepository(":memory:")):
+        made = [plan.model_copy(update={"id": new_id(), "created_at": clock.now() + timedelta(days=i)})
+                for i in range(10)]
+        for p in made:
+            repo.save_plan(p)
+        # A later change to an old plan doesn't make it the current one.
+        plan_service.update_plan(repo, made[0].id, lambda p: None)
+        assert [p.id for p in repo.list_plans(user.user_id)] == [p.id for p in made]
+
+
+@pytest.mark.parametrize("answer", [None, {"difficulty": "too_hard"}])
+def test_the_daily_job_moves_them_on_to_the_next_plan_and_tells_their_phone(client, catalog, answer):  # noqa: F811
+    from app.container import get_container
+    from app.scheduler import BackgroundScheduler
+
+    c = get_container()
+    _, user, plan = _setup(catalog, answer=answer, repo=c.repo)
+    BackgroundScheduler(c)._run_check_ins(today=TODAY)  # a failure in it is logged: fails here
+    plans = c.repo.list_plans(user.user_id)
+    assert len(plans) == 2 and plans[-1].id != plan.id
+    weeks = len(plans[-1].blocks[0].weeks)
+    said = push_news.next_plan(plans[-1], from_feedback=bool(answer))
+    assert said == (f"Your next plan is ready: {weeks} weeks, built from your feedback." if answer
+                    else f"Your next plan is ready: {weeks} weeks.")

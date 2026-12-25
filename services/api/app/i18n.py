@@ -257,7 +257,7 @@ def ngettext(singular: str, plural: str, n: int, /, **values: object) -> str:
         text = agree(found[min(PLURAL_FORM.get(lang, PLURAL_FORM["en"])(n), len(found) - 1)])
     else:
         text = singular if n == 1 else plural
-    return text.format(n=n, **_fields(values))
+    return text.format(**{"n": n, **_fields(values)})
 
 
 def join_and(items: list[str]) -> str:

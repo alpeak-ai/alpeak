@@ -62,6 +62,12 @@ test('each store says where its review stands and what to do next', async ({ pag
   await expect(apple).toContainText('Send 2.12.0 for review.')
   await expect(google).toContainText('Send 2.12.0 for review.')
 
+  // A build that failed at Apple: nothing to send there.
+  ;[apple, google] = await see({ ...store(null, ['2.6.1', 'waiting']), testing: '2.6.1' }, { ...store('2.9.0', ['2.9.1', 'review']), testing: '2.9.0' })
+  await expect(apple).toContainText('Next: 2.6.1Waiting for review')
+  await expect(apple).toContainText("2.12.0 hasn't reached Apple.")
+  await expect(page.getByTestId('admin-versions-head')).toHaveText('1 thing to do')
+
   // What can't be seen is said, not guessed.
   ;[apple, google] = await see(store('2.9.0', null, false), null)
   await expect(apple).toContainText("This server can't see Apple's review yet.")

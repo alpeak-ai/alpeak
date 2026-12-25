@@ -45,6 +45,16 @@ const STORE_STATE = () => ({
   approved: t`Ready to publish`, publishing: t`Going live`, rejected: t`Refused`,
 })
 
+/** Why a store can't be read, in a few words, and the step that fixes it. Google's own message
+ *  is a paragraph for developers, with the address of the page to open in the middle. */
+function whyUnread(store: string, console_: string, why: string, link: { href: string; link: string }): Pick<Platform, 'note' | 'todo'> {
+  const page = why.match(/https:\/\/console\.(?:developers|cloud)\.google\.com\/\S+/)?.[0]
+  if (page && /disabled/i.test(why)) return { todo: { text: `${store} access is turned off for this server.`, href: page, link: 'Turn it on' } }
+  if (/permission/i.test(why)) return { todo: { text: `This server's account has no access in ${console_}.`, ...link } }
+  const first = why.replace(/https?:\/\/\S+/g, '').split(/(?<=[.!?])\s/)[0].trim()
+  return { note: first && `${store}'s answer: ${first}` }
+}
+
 /** One store's row: what people can get there, where the next version stands, and the step
  *  that is ours. While the store has it, there is nothing to do. */
 function storeRow(platform: 'ios' | 'android', s: AdminStore | null, build: string, unread = ''): Platform {
@@ -54,7 +64,7 @@ function storeRow(platform: 'ios' | 'android', s: AdminStore | null, build: stri
   const link = { href, link: open }
   if (!s) {
     return { key, name, tone: '', state: t`Can't be read`, detail: build && t`Newest build: ${build}`,
-      note: unread && `${store}'s answer: ${unread}` }
+      ...whyUnread(store, console_, unread, link) }
   }
   const out = s.live ? t`People get ${s.live}` : t`Nobody can get it yet`
   if (!s.sees_review) {

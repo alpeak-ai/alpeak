@@ -32,9 +32,10 @@ test('each store says where its review stands and what to do next', async ({ pag
   await skipWelcome(page)
   let ios: object | null = null
   let android: object | null = null
+  let why = 'Listing releases quota exceeded.'
   await page.route(`${API_URL}/admin/versions`, async (route) => {
     const r = await route.fetch()
-    await route.fulfill({ response: r, json: { ...await r.json(), looked_up: true, phone_build: '2.12.0', ios, android, unread: android ? {} : { android: 'Listing releases quota exceeded.' } } })
+    await route.fulfill({ response: r, json: { ...await r.json(), looked_up: true, phone_build: '2.12.0', ios, android, unread: android ? {} : { android: why } } })
   })
   const store = (live: string | null, next: [string, string] | null = null, sees_review = true) =>
     ({ live, next: next && { version: next[0], state: next[1], since: null }, tests: [{ track: 'testflight', version: '2.12.0' }], sees_review })
@@ -73,4 +74,14 @@ test('each store says where its review stands and what to do next', async ({ pag
   await expect(apple).toContainText("This server can't see Apple's review yet.")
   await expect(google).toContainText("Newest build: 2.12.0Can't be read")
   await expect(google).toContainText("Google's answer: Listing releases quota exceeded.")
+
+  // Google's own words are a paragraph with an address in it: the reason, and the page to open.
+  why = 'Google Play Android Developer API has not been used in project 123 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/androidpublisher.googleapis.com/overview?project=123 then retry. If you enabled this API recently, wait a few minutes.'
+  ;[apple, google] = await see(store('2.9.0'), null)
+  await expect(google).toContainText('Google access is turned off for this server.')
+  await expect(google).not.toContainText('retry')
+  await expect(google.getByRole('link', { name: 'Turn it on' })).toHaveAttribute('href', 'https://console.developers.google.com/apis/api/androidpublisher.googleapis.com/overview?project=123')
+  why = 'The caller does not have permission'
+  ;[apple, google] = await see(store('2.9.0'), null)
+  await expect(google).toContainText("This server's account has no access in Play Console.")
 })

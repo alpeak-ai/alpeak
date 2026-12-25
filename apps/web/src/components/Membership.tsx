@@ -480,13 +480,15 @@ export function MembershipSheet({ initial, paid, onClose }: {
           </button>
         </div>
       )}
-      {!waiting && <GiftCodeEntry onRedeemed={async () => { setM(await getMembership()); void reloadStatus() }} />}
+      {/* Store rule (Apple 3.1.1): a phone app unlocks nothing with a code. */}
+      {!isNative && !waiting && <GiftCodeEntry onRedeemed={async () => { setM(await getMembership()); void reloadStatus() }} />}
       </>}
     </Sheet>
   )
 }
 
-/** "Have a gift code?": type it to add its months (GiftPage sends people here too). */
+/** "Have a gift code?": type it to add its months (GiftPage sends people here too). On the
+ *  website only; the months count in the phone apps too. */
 function GiftCodeEntry({ onRedeemed }: { onRedeemed: () => Promise<void> }) {
   const { offline, toast } = useStore()
   const [open, setOpen] = useState(false)

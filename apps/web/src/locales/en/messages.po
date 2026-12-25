@@ -3314,13 +3314,13 @@ msgstr "Keep going"
 msgid "Keep in mind"
 msgstr "Keep in mind"
 
-#: src/components/LifeCard.tsx
-msgid "Keep my plan as it is"
-msgstr "Keep my plan as it is"
-
 #: src/components/Admin.tsx
 msgid "Keep the push address private: anyone who has it can send data in your members' names."
 msgstr "Keep the push address private: anyone who has it can send data in your members' names."
+
+#: src/components/LifeCard.tsx
+msgid "Keep the same dates"
+msgstr "Keep the same dates"
 
 #: src/components/Today.tsx
 msgid "Keeping your usual workout"

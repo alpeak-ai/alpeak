@@ -44,7 +44,7 @@ test('back after three weeks: the plan picks up with a short workout, and Undo',
     await page.screenshot(shot('2-picked-up'))
     await page.getByRole('button', { name: 'Undo' }).click()
     await expect(card).toBeVisible()
-    await card.getByRole('button', { name: 'Keep my plan as it is' }).click()
+    await card.getByRole('button', { name: 'Keep the same dates' }).click()
     await expect(card).toHaveCount(0)
     await page.reload()
     await expect(tab(page, 'Today')).toBeVisible()

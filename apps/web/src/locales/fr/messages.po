@@ -3314,13 +3314,13 @@ msgstr "Continuer"
 msgid "Keep in mind"
 msgstr "À garder en tête"
 
-#: src/components/LifeCard.tsx
-msgid "Keep my plan as it is"
-msgstr "Ne rien changer"
-
 #: src/components/Admin.tsx
 msgid "Keep the push address private: anyone who has it can send data in your members' names."
 msgstr "Garde l’adresse d’envoi secrète : avec elle, n’importe qui peut envoyer des données au nom de tes membres."
+
+#: src/components/LifeCard.tsx
+msgid "Keep the same dates"
+msgstr "Garder les mêmes dates"
 
 #: src/components/Today.tsx
 msgid "Keeping your usual workout"
@@ -4170,7 +4170,7 @@ msgstr "Aucun membre ne correspond."
 
 #: src/components/LifeCard.tsx
 msgid "No need to catch up on the workouts you missed. Start with a short, easier one, and the rest of your plan moves to later dates."
-msgstr "Pas besoin de rattraper les séances manquées. Reprends avec une séance courte, plus facile, et la suite est décalée à plus tard."
+msgstr "Pas besoin de rattraper les séances manquées. Reprends avec une séance courte, plus facile, et la suite est repoussée."
 
 #: src/components/LifeCard.tsx
 msgid "No need to catch up on the workouts you missed. Start with a short, easier one."

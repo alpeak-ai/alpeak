@@ -142,7 +142,7 @@ export function WelcomeBack({ away, onKeepDates }: { away: NonNullable<ReturnTyp
         ? t`No need to catch up on the workouts you missed. Start with a short, easier one, and the rest of your plan moves to later dates.`
         : t`No need to catch up on the workouts you missed. Start with a short, easier one.`}</p>
       <button className="btn primary block" disabled={busy} onClick={() => void go()}><Trans>Continue with an easier workout</Trans></button>
-      <button className="btn ghost block" disabled={busy} onClick={onKeepDates}><Trans>Keep my plan as it is</Trans></button>
+      <button className="btn ghost block" disabled={busy} onClick={onKeepDates}><Trans>Keep the same dates</Trans></button>
     </section>
   )
 }

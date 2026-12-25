@@ -234,6 +234,25 @@ test('a workout done on the watch with the phone away: the phone picks it up, fi
   await expect(page.getByTestId('live-summary')).toHaveCount(0)
 })
 
+test('thrown away on the watch: the phone drops it too, live or not opened yet, and it can be done again', async ({ page }) => {
+  const { plan: [first] } = await coming(page)
+  const now = () => page.evaluate(() => Date.now())
+  const discard = (id: number, t0: number) => say(page, { k: 'a', id, w: first.w, t0, p: [{ id, on: 'end', t: Math.floor(t0 / 1000), a: 'discard', args: [] }] })
+  // Done and thrown away with the phone away: it never opens here.
+  const away = await now() - 60_000
+  await discard(900, away)
+  await expect.poll(async () => await heard(page)).toMatchObject({ k: 'idle', over: { w: first.w, t0: away } })
+  await expect(page.locator('[data-testid^="live-"]')).toHaveCount(0)
+
+  // Live on the phone's screen: it closes, and today's workout is still to do.
+  await page.getByRole('button', { name: 'Start workout' }).click()
+  await expect.poll(async () => (await lastView(page))?.scr).toBeTruthy()
+  const { t0 } = (await lastView(page))!
+  await discard(910, t0)
+  await expect.poll(async () => await heard(page)).toMatchObject({ k: 'idle', over: { w: first.w, t0 } })
+  await expect(page.getByRole('button', { name: 'Start workout' })).toBeVisible()
+})
+
 test('the watch is asked to open the app only when it does not answer', async ({ page }) => {
   await coming(page)
   await page.getByRole('button', { name: 'Start workout' }).click()

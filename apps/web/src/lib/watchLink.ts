@@ -95,8 +95,8 @@ export interface WatchView {
 }
 
 /** One press from the watch: an action by name, what it was made on and when (seconds since
- *  epoch). Their numbers only go up. */
-type WatchPress = { id: number; on: string; t: number; a: LiveAction; args?: unknown[] }
+ *  epoch). Their numbers only go up. `discard` throws the workout away. */
+type WatchPress = { id: number; on: string; t: number; a: LiveAction | 'discard'; args?: unknown[] }
 /** From the watch: its app opened; it's ready for more of what it lacks (`want`: that part of
  *  the coming workouts); or the presses not answered yet, oldest first (none yet: it just
  *  started), on the workout `w` begun at `t0`. The answer names their number in `re`. */
@@ -131,7 +131,7 @@ function subject(s: LiveState, c: Omit<LiveCtx, 'now'>): string {
  *  screen the phone has left is dropped, so it can't skip a set nobody meant to skip. */
 export function playPresses(s: LiveState, c: Omit<LiveCtx, 'now'>, presses: WatchPress[], now: number): LiveState {
   for (const x of presses) {
-    if (!FROM_WATCH.has(x.a)) continue
+    if (x.a === 'discard' || !FROM_WATCH.has(x.a)) continue
     const here = subject(s, c)
     // Done names its set: the rest or the lighter sets before it may still be on here.
     if (!ANYWHERE.has(x.a) && x.on !== here && !(x.a === 'done' && here.startsWith(`${x.on}:`))) continue
@@ -306,6 +306,8 @@ export interface WatchWorkout {
   /** Runs presses from the watch, on a workout it `began` then, and remembers the last one
    *  (`got`) with the workout. */
   play: (presses: WatchPress[], got: number | undefined, began: number) => void
+  /** Throws the workout away, which closes its screen. */
+  discard: () => void
   /** The last press run before this screen opened, if any. */
   got?: number
   figures: Record<string, Movement> | null
@@ -378,12 +380,21 @@ export function useWatchLink(workout: WatchWorkout) {
       })
     }
     push.current = send
-    /** Presses run on this workout; for another one, they wait until this one is over. */
+    /** Presses run on this workout; for another one, they wait until this one is over. True
+     *  once it was thrown away there: it is over, and the watch hears so (`useWatchIdle`). */
     const take = (m: WatchPresses) => {
-      if (m.w !== latest.current.view.w) { if (!isOver(m)) keep(m); return }
+      if (m.w !== latest.current.view.w) { if (!isOver(m)) keep(m); return false }
+      if (thrownAway(m)) {
+        // Another go at it than the one on here: this one goes on.
+        if (m.t0 !== latest.current.view.t0) { if (!isOver(m)) watchOver(m.w, m.t0); return false }
+        live = false
+        latest.current.discard()
+        return true
+      }
       const fresh = m.p.filter((x) => x.id > (got ?? 0))
       got = Math.max(got ?? 0, lastId(m)) || undefined
       if (!isOver(m)) latest.current.play(fresh, got, m.t0)
+      return false
     }
     /** The watch has gone on to a workout begun after this one (still to be saved here). */
     const elsewhere = () => readKept().some((k) => k.w !== latest.current.view.w && k.t0 > latest.current.view.t0)
@@ -395,7 +406,7 @@ export function useWatchLink(workout: WatchWorkout) {
       clearTimeout(ask)
       re = m.id
       if (m.k === 'hello') { sentFigs.clear(); labelled = false; has = [] }
-      else if (m.k === 'a') { running = true; take(m); running = false }
+      else if (m.k === 'a') { running = true; const gone = take(m); running = false; if (gone) return }
       if ((m.k === 'a' && m.w !== latest.current.view.w) || elsewhere()) {
         void WatchLink.send({ message: JSON.stringify({ k: 'kept', re }) }).catch(() => {})
         return
@@ -412,7 +423,7 @@ export function useWatchLink(workout: WatchWorkout) {
       // Nothing goes out before they are in (React can't draw them at once from here).
       running = true
       re = kept.id
-      queueMicrotask(() => { if (live) { take(kept); drop(kept); running = false; owed = true; send() } })
+      queueMicrotask(() => { if (live) { drop(kept); const gone = take(kept); running = false; if (!gone) { owed = true; send() } } })
     }
     return () => {
       live = false
@@ -436,6 +447,7 @@ export function watchOver(w: string, t0: number) {
   try { localStorage.setItem(OVER_KEY, JSON.stringify({ w, t0 })) } catch { /* private mode */ }
 }
 const overOf = (w: string) => { const o = read<Over>(OVER_KEY); return o?.w === w ? o.t0 : undefined }
+const thrownAway = (m: WatchPresses) => m.p.some((x) => x.a === 'discard')
 const isOver = (m: WatchPresses) => m.t0 <= (overOf(m.w) ?? -1)
 
 /** Presses for workouts that aren't open here yet: they wait on this device for them. */
@@ -488,9 +500,9 @@ const SILENT_MS = 8000
 /** With no workout in progress here: a watch is told so, and given the coming workouts, so it
  *  can start one with or without the phone. Presses on a workout that isn't open here open it
  *  (`begin`: false when it can't be done any more, null when that isn't known yet). `pickUp`:
- *  one was left halfway here, and goes on. `ready`: the plan has been fetched; `coming`
+ *  one was left halfway here, and goes on. `forget`: it was thrown away on the watch. `ready`: the plan has been fetched; `coming`
  *  is null while it is put together. */
-export function useWatchIdle(idle: boolean, o: { ready: boolean; coming: WatchPlan | null; begin: (w: string, now: boolean) => boolean | null; pickUp: () => boolean; onWatch: () => void }) {
+export function useWatchIdle(idle: boolean, o: { ready: boolean; coming: WatchPlan | null; begin: (w: string, now: boolean) => boolean | null; pickUp: () => boolean; forget: (w: string, t0: number) => void; onWatch: () => void }) {
   const latest = useRef(o)
   latest.current = o
   const tell = useRef<(() => void) | null>(null)
@@ -530,8 +542,13 @@ export function useWatchIdle(idle: boolean, o: { ready: boolean; coming: WatchPl
       // Taken by a watch, open or not: it is one to have workouts ready for.
       say({ k: 'idle', re, over, l: labels(), plan, figs }, re == null ? () => { latest.current.onWatch(); give() } : undefined)
     }
+    const forget = (m: WatchPresses) => {
+      if (!isOver(m)) { latest.current.forget(m.w, m.t0); watchOver(m.w, m.t0) }
+      drop(m)
+    }
     tell.current = () => {
       for (const kept of readKept()) {
+        if (thrownAway(kept)) { forget(kept); continue }
         const can = isOver(kept) ? false : latest.current.begin(kept.w, false)
         if (can) return
         if (can === false) drop(kept)
@@ -546,6 +563,7 @@ export function useWatchIdle(idle: boolean, o: { ready: boolean; coming: WatchPl
       clearTimeout(soon)
       turn++
       if (m.k === 'a') {
+        if (thrownAway(m)) { forget(m); news(m.id, { w: m.w, t0: m.t0 }); return }
         const can = isOver(m) ? false : latest.current.begin(m.w, !m.p.length && Date.now() - m.t0 < 15_000)
         if (can) keep(m)
         else news(m.id, can === false ? { w: m.w, t0: m.t0 } : undefined)

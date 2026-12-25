@@ -11,7 +11,7 @@ import { weightStep } from '../lib/weights'
 import { patchSession } from '../lib/sessionOps'
 import type { ExerciseHowTo, Plan } from '../types'
 import { useStore } from '../store'
-import { LiveWorkout, savedWorkout } from './LiveWorkout'
+import { forgetWorkout, LiveWorkout, savedWorkout } from './LiveWorkout'
 import { RoutineStart } from './Routine'
 
 /** The live workout, over any tab. Tucked away (its chevron) it stays running underneath when
@@ -32,7 +32,7 @@ export function LiveHost() {
   const idle = useFeature(WATCH_FEATURE) && !live && (!!plan || planLoaded)
   const { coming, onWatch } = useComing(plan, idle)
   useWatchIdle(idle, {
-    ready: planLoaded, coming, onWatch, pickUp,
+    ready: planLoaded, coming, onWatch, pickUp, forget: forgetWorkout,
     begin: (w, now) => {
       const session = plan ? findSession(plan, w) : undefined
       if (!plan || (!session && !planLoaded)) return null

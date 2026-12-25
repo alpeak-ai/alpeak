@@ -125,6 +125,11 @@ function store(s: Saved | null) {
   try { if (s) localStorage.setItem(KEY, JSON.stringify(s)); else localStorage.removeItem(KEY) } catch { /* private mode */ }
 }
 
+/** Lets go of the one begun at `startedAt`, thrown away on a watch. */
+export function forgetWorkout(sessionId: string, startedAt: number) {
+  if (savedWorkout(sessionId)?.startedAt === startedAt) store(null)
+}
+
 const fmtClock = (ms: number) => {
   const s = Math.max(0, Math.ceil(ms / 1000))
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
@@ -318,6 +323,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
   useWatchLink({
     view: watch, asks, open: !hidden, title: focusLabel(session.focus), figures, tips, got: resumed?.watchGot,
     ahead: () => screensAhead(liveNow.current, ctx.current, weightStep),
+    discard,
     play: (presses, got, began) => {
       watchGot.current = got
       if (presses.some((x) => x.a === 'done')) setDone()

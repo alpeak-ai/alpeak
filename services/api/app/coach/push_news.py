@@ -14,11 +14,6 @@ from app import i18n
 if TYPE_CHECKING:
     from app.models import Plan
 
-#: The check-ins worth a notification: a plan's real checkpoints. The others (missed
-#: workouts, recovery, a lift that stalls...) wait in the chat: on a lock screen they read
-#: as a nag, or show health details.
-CHECK_IN_KINDS = ("first_week", "end_of_plan")
-
 
 def moved(from_day: date, to_day: date, today: date) -> str:
     """A missed workout the coach moved (app/coach/missed_week.py)."""
@@ -31,9 +26,14 @@ def moved(from_day: date, to_day: date, today: date) -> str:
 
 
 def check_in(kind: str) -> str | None:
-    """A check-in question (app/coach/check_ins.py), or None for one that stays in the app."""
+    """A check-in question (app/coach/check_ins.py), or None for one that stays in the app: a
+    plan's checkpoints, and two workouts missed in a row, since someone who stopped coming
+    doesn't open the chat. The others (recovery, a lift that stalls...) read as a nag on a
+    lock screen, or show health details."""
     if kind == "first_week":
         return i18n._("First week done. How did it feel?")
+    if kind == "missed":
+        return i18n._("Are your training days still working for you?")
     if kind == "end_of_plan":
         return i18n._("Last week of this plan, a lighter one. How did it go?")
     return None

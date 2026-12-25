@@ -47,6 +47,8 @@ APPLE_LOOKUP = "https://itunes.apple.com/lookup"
 ACTIVE_DAYS = 30  # apps seen within this many days are counted
 _KEEP = 300.0
 _cache: dict[str, tuple[float, Any]] = {}
+# Why the last read of something failed, for the admin's eyes: the other side's own words.
+problems: dict[str, str] = {}
 
 
 def version_key(v: str) -> tuple[int, ...]:
@@ -74,14 +76,25 @@ def _get_json(url: str) -> Any:
         return r.json()
 
 
-def kept(key: str, read: Callable[[], Any]) -> Any:
+def _reason(exc: Exception) -> str:
+    if isinstance(exc, httpx.HTTPStatusError):
+        try:
+            return str(exc.response.json()["error"]["message"])
+        except (ValueError, KeyError, TypeError):
+            return f"HTTP {exc.response.status_code}"
+    return type(exc).__name__
+
+
+def kept(key: str, read: Callable[[], Any], keep: float = _KEEP) -> Any:
     hit = _cache.get(key)
-    if hit and time.monotonic() - hit[0] < _KEEP:
+    if hit and time.monotonic() - hit[0] < keep:
         return hit[1]
+    problems.pop(key, None)
     try:
         value = read()
     except (httpx.HTTPError, jwt.PyJWTError, ValueError, KeyError, TypeError, IndexError) as exc:
         logger.warning("versions: can't read %s (%s)", key, exc)
+        problems[key] = _reason(exc)
         value = None
     _cache[key] = (time.monotonic(), value)
     return value

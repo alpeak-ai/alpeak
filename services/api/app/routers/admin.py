@@ -608,7 +608,7 @@ class ComingOut(BaseModel):
 class StoreOut(BaseModel):
     live: str | None  # the version people can get
     next: ComingOut | None  # the one on its way there
-    testing: str | None  # the newest build testers can get
+    testing: str | None  # the newest build Apple has (None for Google Play)
     sees_review: bool  # False: no key, so `next` isn't known
 
 
@@ -619,6 +619,7 @@ class VersionsOut(BaseModel):
     phone_build: str | None  # the newest app-v tag: sent to TestFlight + Play internal testing
     ios: StoreOut | None  # None: the store wasn't read
     android: StoreOut | None
+    unread: dict[str, str]  # ios / android: the store's own reason when it wasn't read
     live_update: str | None  # the screens the phone apps are offered as a live update
     oldest_app: str | None  # older store apps must update from the store
     looked_up: bool  # False: this server doesn't read GitHub / the stores (tests, previews)
@@ -642,6 +643,7 @@ def versions_overview(_: str = Depends(require_admin)) -> VersionsOut:
         phone_build=versions.newest(facts.get("phone_builds") or []),
         ios=facts.get("ios"),
         android=facts.get("android"),
+        unread={p: why for p in ("ios", "android") if (why := versions.problems.get(f"store:{p}"))},
         live_update=(manifest or {}).get("version"),
         oldest_app=(manifest or {}).get("oldestApp") or None,
         looked_up=s.is_production,

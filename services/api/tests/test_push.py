@@ -96,7 +96,8 @@ class FakeGoogle:
                 if self.path.endswith("/releases"):
                     found = outer.releases.get(self.path.split("/")[-2])
                     if outer.tracks is None:
-                        self._send(403, {"error": {"status": "PERMISSION_DENIED"}})
+                        self._send(403, {"error": {"status": "PERMISSION_DENIED",
+                                                   "message": "The caller does not have permission"}})
                     elif found:
                         self._send(200, {"releases": found})
                     else:  # as Google does for a track without releases

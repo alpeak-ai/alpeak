@@ -2,7 +2,7 @@
 way there (being prepared, in review, approved, refused).
 
 * Google Play: its Developer API, with the notifications' service account once it is invited
-  in Play Console (view only). Each track lists its releases with their review state.
+  in Play Console (view only). The public track lists its releases with their review state.
 * App Store: the App Store Connect API, with a key of its own (ASC_*, role Developer: it can
   read, not submit). Without one, only the version people can get is known, from Apple's
   public lookup.
@@ -23,7 +23,7 @@ from app.config import Settings
 
 APPLE_APP_ID = "6844726779"
 PLAY_SCOPE = "https://www.googleapis.com/auth/androidpublisher"
-PLAY_TESTING = ("beta", "alpha", "internal")
+PLAY_KEEP = 1200.0  # seconds: see the limit in _google_play
 
 # Both stores' words in ours. `draft`: not sent. `waiting`: sent, the review hasn't begun.
 # `queued`: sent after the review that is running. `approved`: waits for us to publish it.
@@ -69,20 +69,14 @@ def _google_play(settings: Settings) -> dict[str, Any] | None:
     token = push.google_access_token(account, PLAY_SCOPE)
     app = f"{settings.play_host.rstrip('/')}/androidpublisher/v3/applications/{versions.BUNDLE_ID}"
 
-    def track(name: str) -> list[tuple[str, str]]:
-        out = []
-        for r in _get(f"{app}/tracks/{name}/releases", token).get("releases", []):
-            state = _PLAY.get(str(r.get("releaseLifecycleState")).removeprefix("RELEASE_LIFECYCLE_STATE_"))
-            if state and (v := _play_version(r)):
-                out.append((v, state))
-        return out
-
-    production = track("production")
-    testing = [r for name in PLAY_TESTING for r in track(name)]
+    production = []
+    # Google allows only a few of these reads an hour: the public track, and no other.
+    for r in _get(f"{app}/tracks/production/releases", token).get("releases", []):
+        state = _PLAY.get(str(r.get("releaseLifecycleState")).removeprefix("RELEASE_LIFECYCLE_STATE_"))
+        if state and (v := _play_version(r)):
+            production.append((v, state))
     live = versions.newest(v for v, state in production if state == "live")
-    return {"live": live, "next": _next(production, live),
-            "testing": versions.newest(v for v, state in testing if state == "live"),
-            "sees_review": True}
+    return {"live": live, "next": _next(production, live), "testing": None, "sees_review": True}
 
 
 def _app_store(settings: Settings) -> dict[str, Any] | None:
@@ -112,10 +106,10 @@ def _app_store(settings: Settings) -> dict[str, Any] | None:
 
 
 def app_store(settings: Settings) -> dict[str, Any] | None:
-    """`live`, `next` ({version, state}), `testing` (the newest build testers can get) and
+    """`live`, `next` ({version, state}), `testing` (the newest build Apple has) and
     `sees_review`; None when Apple can't be read."""
     return versions.kept("store:ios", lambda: _app_store(settings))
 
 
 def google_play(settings: Settings) -> dict[str, Any] | None:
-    return versions.kept("store:android", lambda: _google_play(settings))
+    return versions.kept("store:android", lambda: _google_play(settings), keep=PLAY_KEEP)

@@ -1807,6 +1807,26 @@ msgid "Done"
 msgstr "Fertig"
 
 #: app/coach/onboarding.py
+msgid "Bigger, more defined muscles"
+msgstr "Größere, definiertere Muskeln"
+
+#: app/coach/onboarding.py
+msgid "Use heavier and heavier weights"
+msgstr "Immer schwerere Gewichte"
+
+#: app/coach/onboarding.py
+msgid "Strength and cardio to slim down"
+msgstr "Kraft und Cardio, um schlanker zu werden"
+
+#: app/coach/onboarding.py
+msgid "A bit of everything, for more energy"
+msgstr "Von allem etwas, für mehr Energie"
+
+#: app/coach/onboarding.py
+msgid "Short, gentle workouts for stiff or sore spots"
+msgstr "Kurze, sanfte Workouts für steife oder schmerzende Stellen"
+
+#: app/coach/onboarding.py
 msgid "Under a year"
 msgstr "Unter einem Jahr"
 
@@ -1915,24 +1935,17 @@ msgid "Lose weight"
 msgstr "Abnehmen"
 
 #: app/coach/onboarding.py
-msgid "Get fitter overall"
-msgstr "Rundum fitter werden"
+#: app/models/goal.py
+msgid "Get fit and healthy"
+msgstr "Fit und gesund werden"
 
 #: app/coach/onboarding.py
-msgid "Feel healthier, move better"
-msgstr "Gesünder fühlen, besser bewegen"
+msgid "Improve mobility"
+msgstr "Beweglicher werden"
 
 #: app/coach/onboarding.py
 msgid "Get back in shape after a baby"
 msgstr "Nach der Geburt wieder in Form kommen"
-
-#: app/coach/onboarding.py
-msgid "Get back in shape"
-msgstr "Wieder in Form kommen"
-
-#: app/coach/onboarding.py
-msgid "Feel less stiff"
-msgstr "Weniger steif sein"
 
 #: app/coach/onboarding.py
 msgid "Mostly sitting"
@@ -2202,24 +2215,16 @@ msgid "Losing weight, got it."
 msgstr "Abnehmen, verstanden."
 
 #: app/coach/onboarding.py
-msgid "Getting fitter overall, got it."
-msgstr "Rundum fitter werden, verstanden."
-
-#: app/coach/onboarding.py
-msgid "Feeling healthier and moving better, got it."
-msgstr "Gesünder fühlen und besser bewegen, verstanden."
+msgid "Getting fit and healthy, got it."
+msgstr "Fit und gesund werden, notiert."
 
 #: app/coach/onboarding.py
 msgid "Congratulations! We'll start gently and build from there."
 msgstr "Herzlichen Glückwunsch! Wir starten sanft und steigern uns von da aus."
 
 #: app/coach/onboarding.py
-msgid "Getting back in shape, got it."
-msgstr "Wieder in Form kommen, verstanden."
-
-#: app/coach/onboarding.py
-msgid "Feeling less stiff, got it."
-msgstr "Weniger steif sein, alles klar."
+msgid "Improving mobility, got it."
+msgstr "Beweglicher werden, notiert."
 
 #: app/coach/onboarding.py
 msgid "No problem, we'll start with the basics."
@@ -2341,6 +2346,10 @@ msgstr "{n} Min."
 #: app/coach/onboarding.py
 msgid "Something else"
 msgstr "Etwas anderes"
+
+#: app/coach/onboarding.py
+msgid "Tell us in your own words"
+msgstr "Sag es mit deinen Worten"
 
 #: app/coach/onboarding.py
 msgid "Tell me what you want from training"
@@ -4006,8 +4015,8 @@ msgid "Mobility programme"
 msgstr "Mobilitätsprogramm"
 
 #: app/features.py
-msgid "Setup offers one more goal, “Feel less stiff”. Their programme is then a few gentle minutes on the days they choose, for wherever they feel stiff or sore. What feels good to them comes back more often, and how it feels after shapes the next one. Everyone else sees nothing new."
-msgstr "Bei der Einrichtung gibt es ein weiteres Ziel, „Weniger steif sein“. Das Training besteht dann aus ein paar sanften Minuten an den gewählten Tagen, für die Stellen, die steif sind oder wehtun. Was guttut, kommt öfter wieder, und das Gefühl danach bestimmt das nächste Mal. Alle anderen sehen nichts Neues."
+msgid "Setup offers one more goal, “Improve mobility”. Their programme is then a few gentle minutes on the days they choose, for wherever they feel stiff or sore. What feels good to them comes back more often, and how it feels after shapes the next one. Everyone else sees nothing new."
+msgstr "Bei der Einrichtung gibt es ein weiteres Ziel, „Beweglicher werden“. Das Training besteht dann aus ein paar sanften Minuten an den gewählten Tagen, für die Stellen, die steif sind oder wehtun. Was guttut, kommt öfter wieder, und das Gefühl danach bestimmt das nächste Mal. Alle anderen sehen nichts Neues."
 
 #: app/features.py
 msgid "New look"
@@ -4935,8 +4944,8 @@ msgid "Feeling stiff? There's a programme for that"
 msgstr "Steif? Dafür gibt es jetzt ein Training"
 
 #: app/news.py
-msgid "A few gentle minutes on the days you choose, for wherever you feel stiff. Pick “Feel less stiff” as your goal when you set up a plan."
-msgstr "Ein paar sanfte Minuten an den Tagen, die du wählst, für die Stellen, die steif sind. Wähle „Weniger steif sein“ als Ziel, wenn du dein Training erstellst."
+msgid "A few gentle minutes on the days you choose, for wherever you feel stiff. Pick “Improve mobility” as your goal when you set up a plan."
+msgstr "Ein paar sanfte Minuten an den Tagen, die du wählst, für die Stellen, die steif sind. Wähle „Beweglicher werden“ als Ziel, wenn du dein Training erstellst."
 
 #: app/news.py
 msgid "Going away? Find a gym there"

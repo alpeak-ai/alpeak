@@ -21,6 +21,8 @@ from __future__ import annotations
 import re
 from datetime import date
 
+import pytest
+
 from app.models import SINGLE_USER_ID
 
 from .harness import Scenario
@@ -71,8 +73,7 @@ def test_cold_start_by_taps_only_builds_on_the_last_answer_with_no_model(scenari
     assert first["question"]["step"] == "goal"
     assert first["question"]["text"] == "What do you want from training right now?"
     assert [c["label"] for c in first["question"]["choices"]] == [
-        "Build muscle", "Get stronger", "Lose weight", "Get fitter overall",
-        "Feel healthier, move better", "Get back in shape after a baby", "Something else",
+        "Build muscle", "Get stronger", "Lose weight", "Get fit and healthy", "Something else",
     ]
 
     for i, (step, values) in enumerate(TAPS):
@@ -322,23 +323,26 @@ def test_the_recap_says_new_to_strength_training_for_not_yet(scenario):
     assert exp.value == "New to strength training"
 
 
-def test_the_recap_says_the_goal_tile_they_picked(scenario):
-    """"Get back in shape" plans like "Get fitter overall"; the recap still says what they
-    picked, and the goal question shows that tile picked (coach eval heard_posture, 2026-12-04:
-    the athlete asked five times for the recap to say what they tapped)."""
-    s = scenario("new_to_training_muscle")
-    s.onboarding()
-    s.tap("goal", "get_back")
+@pytest.mark.parametrize("sent", ["get_fitter", "feel_healthier", "get_back"])
+@pytest.mark.parametrize(("age", "kind"), [("30_44", None), ("60_69", "health")])
+def test_one_goal_for_fitter_healthier_and_back_in_shape(scenario, sent, age, kind):
+    """They gave the same programme, so setup offers one goal (product decision, 2026-12-25).
+    An older app can still send the two it had; from 60 it is planned as staying strong for
+    everyday life, whichever of the goal and the age is answered last."""
     from app.coach import onboarding
     from app.models import SINGLE_USER_ID
 
+    s = scenario("new_to_training_muscle")
+    s.onboarding()
     repo = s.container.repo
-    user = repo.get_user_model(SINGLE_USER_ID)
-    inputs = onboarding.known_inputs(repo, SINGLE_USER_ID)
-    goal = next(i for i in onboarding.recap(user, inputs).items if i.step == "goal")
-    assert goal.value == "Get back in shape"
-    assert onboarding._current(user, inputs, "goal") == ["get_back"]
-    s.tap("goal", "get_fitter")
-    user = repo.get_user_model(SINGLE_USER_ID)
-    goal = next(i for i in onboarding.recap(user, inputs).items if i.step == "goal")
-    assert goal.value == "Get fitter overall"
+    for first, then in ((("goal", sent), ("age", age)), (("age", age), ("goal", sent))):
+        s.tap(*first)
+        s.tap(*then)
+        user = repo.get_user_model(SINGLE_USER_ID)
+        inputs = onboarding.known_inputs(repo, SINGLE_USER_ID)
+        assert onboarding.goal_label(user) == "Get fit and healthy"
+        assert onboarding._current(user, inputs, "goal") == ["get_fitter"]
+        assert (user.goal_kind and user.goal_kind.value) == kind
+    # A profile set up with the old goal reads as the new one.
+    user.goals = ["feel healthier and stay independent"]
+    assert onboarding._current(user, inputs, "goal") == ["get_fitter"]

@@ -9,7 +9,7 @@ type W = { index: number; walk_minutes?: number | null; walks?: S[] }
 type P = { id: string; blocks: { weeks: W[] }[] }
 
 test('walks sit on the week, get ticked off, moved, and filled in from the phone', async ({ page, request }) => {
-  await onboard(page, { goal: async (flow) => { await flow.getByRole('radio', { name: /Feel healthier/ }).click() } })
+  await onboard(page, { goal: async (flow) => { await flow.getByRole('radio', { name: /Get fit and healthy/ }).click() } })
   const plan = async () => (await (await request.get(`${API_URL}/plans`)).json() as P[]).at(-1)!
   const walks = async () => (await plan()).blocks[0].weeks.flatMap((w) => w.walks ?? [])
   const all = await walks()

@@ -184,7 +184,7 @@ def test_every_combination_of_the_questions_that_shape_the_programme():
             elif n >= 4:
                 assert "upper-body and lower-body" in r.recap.plan, a
             count += 1
-    assert count > 5000
+    assert count > 3500
 
 
 # "Something else" plans as get_fitter until the coach reads it (test below).

@@ -37,9 +37,10 @@ def test_one_card_builds_the_plan_with_no_model_and_no_recap_to_confirm(scenario
     first = s.onboarding()
     form = first["form"]
     assert [q["step"] for q in form if not q["step"].startswith("routine_")][-2:] == ["kit", "injuries"]
-    # "Get back in shape", not "… after a baby": that is heard from their own words.
-    goals = [c["value"] for c in form[0]["choices"]]
-    assert "after_baby" not in goals and "get_back" in goals and "other" in goals
+    # Few goals, each with a line on what it means ("after a baby" is heard from their words).
+    assert [c["value"] for c in form[0]["choices"] if c["value"] != "mobility"] == [
+        "build_muscle", "get_stronger", "lose_fat", "get_fitter", "other"]
+    assert all(c["hint"] for c in form[0]["choices"])
 
     built = _submit(s, ANSWERS, dumbbell_max_kg=3)
     assert built["created_plan"] and built["plan_id"]

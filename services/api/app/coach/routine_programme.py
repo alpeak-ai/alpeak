@@ -1,5 +1,5 @@
 """The mobility programme (rule book `mobility.daily_routine.v1`): for someone who picked
-"Feel less stiff" in setup, a plan whose workouts are the routines of
+"Improve mobility" in setup, a plan whose workouts are the routines of
 app/coach/daily_routine.py, on the days they chose.
 
 Its workouts are ordinary ones of the plan (moved, counted and done like any other). Their

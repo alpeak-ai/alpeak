@@ -70,3 +70,7 @@ GOAL_TEXT: dict[GoalKind, str] = {
     GoalKind.health: N_("feel healthier and stay independent"),
     GoalKind.after_birth: N_("get back in shape after having a baby"),
 }
+
+#: A picked goal in the plan's title, where the stored text isn't the words they picked.
+GOAL_TITLE: dict[str, str] = {
+    GOAL_TEXT[k]: N_("Get fit and healthy") for k in (GoalKind.fitness, GoalKind.health)}

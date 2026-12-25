@@ -304,6 +304,8 @@ def test_the_words_are_short_and_in_their_language():
             "Ta séance de lundi passe à jeudi."
         assert push_news.check_in("first_week") == \
             "Première semaine terminée. Tu l’as trouvée comment ?"
+        assert push_news.check_in("missed") == \
+            "Tes jours d’entraînement te conviennent-ils toujours ?"
         assert push.QUIET_UNTIL == dtime(8, 0)
 
 

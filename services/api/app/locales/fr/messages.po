@@ -2823,6 +2823,10 @@ msgid "{day}'s workout is now tomorrow."
 msgstr "Ta séance de {day} passe à demain."
 
 #: app/coach/push_news.py
+msgid "Are your training days still working for you?"
+msgstr "Tes jours d’entraînement te conviennent-ils toujours ?"
+
+#: app/coach/push_news.py
 msgid "Last week of this plan, a lighter one. How did it go?"
 msgstr "Dernière semaine de ce cycle, une semaine allégée. Alors, comment ça s’est passé ?"
 

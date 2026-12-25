@@ -4,23 +4,32 @@
  *  with the app they joined in. Someone who just agreed to the notice or just finished
  *  setup on this device is sent too, without a code, so "came straight to the app" is
  *  counted for everyone who joins, whatever the order they did things in. The server
- *  keeps it once, for new accounts only. No tracker, no device id. Kept free of Lingui. */
+ *  keeps it once, for new accounts only. A friend's invite (`i-…`,
+ *  app/billing/invites.py) is kept on the device until then instead: someone who finishes
+ *  setup the next day still gets the free month they were promised. No tracker, no device id. Kept free of Lingui. */
 import { postCameFrom } from './api'
 import { nativePlatform } from './native'
 import { readPendingSetup } from './pendingSetup'
 
 const KEY = 'alpeak.ref'
+const INVITE = 'i-'
 const REF = /^[a-z0-9][a-z0-9_-]{0,31}$/
 
 /** At start: remember the link's code for this visit. */
 export function noteRef(search: string = window.location.search): void {
   const ref = new URLSearchParams(search).get('ref')?.trim().toLowerCase()
   if (!ref || !REF.test(ref)) return
-  try { sessionStorage.setItem(KEY, ref) } catch { /* private mode: not counted */ }
+  try { (ref.startsWith(INVITE) ? localStorage : sessionStorage).setItem(KEY, ref) } catch { /* private mode: not counted */ }
 }
 
 function storedRef(): string | null {
-  try { return sessionStorage.getItem(KEY) } catch { return null }
+  try { return localStorage.getItem(KEY) ?? sessionStorage.getItem(KEY) } catch { return null }
+}
+
+/** The friend's invite this person opened, if any. */
+export function inviteCode(): string | null {
+  const ref = storedRef()
+  return ref?.startsWith(INVITE) ? ref : null
 }
 
 /** Right after the privacy agreement is in place (Consent.tsx), before setup answers
@@ -31,6 +40,6 @@ function storedRef(): string | null {
 export function sendCameFrom(justAgreed = false): void {
   const ref = storedRef()
   if (!justAgreed && ref === null && readPendingSetup() === null) return
-  try { sessionStorage.removeItem(KEY) } catch { /* nothing stored */ }
+  try { sessionStorage.removeItem(KEY); localStorage.removeItem(KEY) } catch { /* nothing stored */ }
   postCameFrom(ref, nativePlatform ?? 'web').catch(() => { /* an older server: not counted */ })
 }

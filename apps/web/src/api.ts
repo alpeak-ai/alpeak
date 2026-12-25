@@ -3,6 +3,7 @@ import type {
   AdminAllowance,
   AdminJoin,
   GiftConfig,
+  Invite,
   GiftOrder,
   AdminMember,
   NewsItem, WhatsNewItem,
@@ -739,6 +740,16 @@ export async function startCheckout(kind: 'monthly' | 'months_3' | 'months_6' | 
     body: JSON.stringify(test ? { kind, test } : { kind }),
   }))
   return res.pay_url
+}
+
+/** GET /me/invite: their own link and what inviting earned them. */
+export async function getInvite(): Promise<Invite> {
+  return json<Invite>(await apiFetch(`${API_URL}/me/invite`))
+}
+
+/** GET /invites/{code} (public): who sent this link ('' when their name isn't known). */
+export async function getInvitedBy(code: string): Promise<{ name: string; free_days: number }> {
+  return json(await apiFetch(`${API_URL}/invites/${encodeURIComponent(code)}`))
 }
 
 /** GET /gifts/config (public). */

@@ -1926,6 +1926,11 @@ h1, h2, h3 { text-wrap: balance; }
 .ridge-next { fill: var(--dim); opacity: .16; animation: ridge-next 1.2s ease-out both; }
 @keyframes ridge-next { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { .ridge-next { animation: none; } }
+/* Invite a friend (Invite.tsx). */
+.invite { display: flex; flex-direction: column; gap: 12px; }
+.invite p { margin: 0; }
+.invite-each { text-wrap: balance; }
+.membership-buy { margin-top: 12px; }
 /* A moment on the climb (first week, halfway, last stretch, the top) on the workout summary. */
 .climb-moment { margin: 16px 0 14px; padding: 16px; border-radius: 16px; text-align: center; background: color-mix(in srgb, var(--accent) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line)); animation: climb-moment .6s ease-out both; }
 .climb-moment h2 { font-family: var(--font-display); font-size: 1.35rem; margin: 6px 0 4px; }

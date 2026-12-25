@@ -180,6 +180,8 @@ def export_user_data(c, user_id: str) -> dict[str, Any]:
                      for f in repo.list_feedback(user_id)],
         "came_from": (cf.model_dump(mode="json", exclude={"user_id"})
                       if (cf := repo.get_came_from(user_id)) else None),
+        "invite": (i.model_dump(mode="json", exclude={"user_id"})
+                   if (i := repo.get_invite(user_id)) else None),
         "emails_sent": (sm.model_dump(mode="json")["mails"]
                         if (sm := repo.get_sent_mails(user_id)) else []),
         "problems": [p.model_dump(mode="json")

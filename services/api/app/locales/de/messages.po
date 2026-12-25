@@ -72,6 +72,26 @@ msgstr "Hier ist der Code auch für dich, falls du ihn lieber persönlich überr
 msgid "Hi {name},"
 msgstr "Hallo {name},"
 
+#: app/billing/invites.py
+msgid "You've earned a free month"
+msgstr "Du hast einen Gratismonat"
+
+#: app/billing/invites.py
+msgid "It starts by itself: when your free trial or the months you paid for end, or in place of a monthly payment."
+msgstr "Du musst nichts tun: Er beginnt, wenn dein Testzeitraum oder deine bezahlten Monate enden, oder ersetzt eine Monatszahlung."
+
+#: app/billing/invites.py
+msgid "You're getting this email because of an invite to Alpeak."
+msgstr "Du bekommst diese E-Mail wegen einer Einladung zu Alpeak."
+
+#: app/billing/invites.py
+msgid "A friend you invited has now trained on 3 different days. You both get a free month of Alpeak."
+msgstr "Jemand, den du eingeladen hast, hat jetzt an 3 verschiedenen Tagen trainiert. Dafür bekommt ihr beide einen Gratismonat Alpeak."
+
+#: app/billing/invites.py
+msgid "You've trained on 3 different days since a friend invited you. You both get a free month of Alpeak."
+msgstr "Seit deiner Einladung hast du an 3 verschiedenen Tagen trainiert. Dafür bekommt ihr beide einen Gratismonat Alpeak."
+
 #: app/coach/ad_hoc.py
 msgid "Extra workouts before the plan starts"
 msgstr "Zusätzliche Workouts vor dem Start deines Trainings"
@@ -4113,6 +4133,14 @@ msgstr "Fitnessstudios auf Reisen"
 msgid "When they say they'll train at a gym on a trip, the app lists a few near where they stay (the address from their calendar, or typed) and marks the best for their workouts, and Today has a link to the gyms near them while they're there. The list needs a Google Maps key on the server; without one they get a link to Google Maps."
 msgstr "Wer sagt, dass er auf einer Reise im Fitnessstudio trainiert, sieht ein paar in der Nähe der Unterkunft (Adresse aus dem Kalender oder eingetippt), das beste für die eigenen Workouts ist markiert. Vor Ort hat Heute einen Link zu den Studios in der Nähe. Die Liste braucht einen Google-Maps-Schlüssel auf dem Server; ohne ihn gibt es einen Link zu Google Maps."
 
+#: app/features.py
+msgid "Invite a friend"
+msgstr "Freunde einladen"
+
+#: app/features.py
+msgid "Members get a link to send to a friend, in Settings and when they finish a plan. Once the friend has trained on 3 different days, both get a free month (at most 2 a year for inviting). Only where payments are on."
+msgstr "Mitglieder bekommen einen Link zum Verschicken, in den Einstellungen und am Ende eines Trainingsplans. Sobald die eingeladene Person an 3 verschiedenen Tagen trainiert hat, bekommen beide einen Gratismonat (höchstens 2 pro Jahr fürs Einladen). Nur wo Zahlungen aktiviert sind."
+
 #: app/i18n.py
 msgctxt "list"
 msgid "{items} and {last}"
@@ -5043,6 +5071,14 @@ msgid "Add your trip on your Plan page and pick “A full gym”: you'll see gym
 msgstr "Trag deine Reise im Tab „Training“ ein und wähl „Komplettes Fitnessstudio“: Du siehst Studios in der Nähe deiner Unterkunft, mit unserem Tipp für dich, und deine Workouts bleiben Workouts fürs Studio."
 
 #: app/news.py
+msgid "Invite a friend, both get a free month"
+msgstr "Freunde einladen, beide trainieren einen Monat gratis"
+
+#: app/news.py
+msgid "Send a friend your link. Once they've trained on 3 different days, you both get a free month."
+msgstr "Verschick deinen Link. Sobald die eingeladene Person an 3 verschiedenen Tagen trainiert hat, bekommt ihr beide einen Gratismonat."
+
+#: app/news.py
 msgid "I'd like a few stretches at the end of my workouts."
 msgstr "Ich hätte gern ein paar Dehnübungen am Ende meiner Workouts."
 
@@ -5085,6 +5121,10 @@ msgstr "Erreicht Mitglieder, zu deren Ziel Gehen gehört, etwa Gesundheit, Fitne
 #: app/news.py
 msgid "Send it once the server has its Google Maps key: without one there is no list, only a link to Google Maps."
 msgstr "Erst senden, wenn der Server seinen Google-Maps-Schlüssel hat: Ohne ihn gibt es keine Liste, nur einen Link zu Google Maps."
+
+#: app/news.py
+msgid "Only where payments are on."
+msgstr "Nur wo Zahlungen aktiviert sind."
 
 #: app/push.py
 msgid "Your new week is ready."

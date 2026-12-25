@@ -52,6 +52,8 @@ PUBLIC_ROUTES = {
     # Give Alpeak: prices, and starting a gift's checkout (stores nothing; no model).
     ("GET", "/gifts/config"),
     ("POST", "/gifts/checkout"),
+    # A friend's link: who sent it, for the first screen (reads only; no model).
+    ("GET", "/invites/{code}"),
     # A calendar app reading someone's workouts by their private link (reads only; no model).
     ("GET", "/calendar/{token}.ics"),
     ("HEAD", "/calendar/{token}.ics"),

@@ -83,6 +83,12 @@ class BillingProvider(Protocol):
         """Stop the subscription at the provider now (no further charges)."""
         ...
 
+    def free_payment(self, sub: Subscription, month_id: str) -> bool:
+        """Make the next payment of `sub` free (app.billing.invites); asking again for the
+        same `month_id` changes nothing. False when this isn't the moment: another price
+        cut is still running, or the subscription is about to end."""
+        ...
+
     def prices(self) -> dict[str, Price]:
         """The price of each thing on sale (`KINDS`) as the provider has it.
         Raises a RuntimeError (e.g. StripeError) when the provider can't answer."""

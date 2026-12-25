@@ -52,6 +52,7 @@ import { AppearanceSheet, themeLabel } from './AppearanceSheet'
 import { WorkoutRows } from './WorkoutRows'
 import { askPush, markPushAsked, pushOffered, pushPermission, type PushPermission } from '../push'
 import { currentTheme } from '../theme'
+import { InviteSheet, useCanInvite } from './Invite'
 import { MembershipRow, MembershipSheet, useMembership } from './Membership'
 import { PrivacyNotice } from './Consent'
 import { t } from '@lingui/core/macro'
@@ -260,7 +261,7 @@ export function Profile() {
   )
 }
 
-type SettingsSheet = 'integrations' | 'calendar' | 'restart' | 'reset-plan' | 'data' | 'language' | 'appearance' | 'membership' | 'feedback' | 'whats-new'
+type SettingsSheet = 'integrations' | 'calendar' | 'restart' | 'reset-plan' | 'data' | 'language' | 'appearance' | 'membership' | 'feedback' | 'whats-new' | 'invite'
 
 /** Settings, its own tab: what people change rarely, most-used first. */
 export function Settings() {
@@ -276,15 +277,17 @@ export function Settings() {
   // page, and this one row (at the very end) is the way there.
   const admin = useIsAdmin()
   const [membership, reloadMembership] = useMembership()
+  const canInvite = useCanInvite()
   const [calendar, setCalendar] = useCalendarLink()
   // Back from the pay page (/settings?paid=1): open Membership, which waits for the payment.
   const [paid] = useState(() => new URLSearchParams(window.location.search).get('paid') === '1')
   // The three-month reminder email links to /settings?data=1: open Your data to download.
   const [wantsData] = useState(() => new URLSearchParams(window.location.search).get('data') === '1')
-  // /settings/membership (Today's line about the trial ending): open Membership at once.
+  // /settings/membership (Today's line about the trial ending) and /settings/invite (a
+  // finished plan): open that sheet at once.
   useEffect(() => {
-    if (section !== 'membership') return
-    setSheet('membership')
+    if (section !== 'membership' && section !== 'invite') return
+    setSheet(section)
     window.history.replaceState({ tab: 'settings' }, '', '/settings')
   }, [section])
   useEffect(() => {
@@ -314,6 +317,12 @@ export function Settings() {
       <section className="card settings-card">
         <MembershipRow m={membership} onOpen={() => setSheet('membership')} />
         <CoachingThisMonth />
+        {canInvite && (
+          <button className="setting" onClick={() => setSheet('invite')}>
+            <span className="grow"><Trans>Invite a friend</Trans></span>
+            <Icon name="chevron" size={16} />
+          </button>
+        )}
       </section>
 
       <SettingsGroup title={t`Training`}>
@@ -422,6 +431,7 @@ export function Settings() {
       {sheet === 'data' && <MyDataSheet onClose={() => setSheet(null)} />}
       {sheet === 'language' && <LanguageSheet languages={SHIPPED} onClose={() => setSheet(null)} />}
       {sheet === 'appearance' && <AppearanceSheet onClose={(next) => { setThemeShown(next); setSheet(null) }} />}
+      {sheet === 'invite' && <InviteSheet onClose={() => setSheet(null)} />}
       {sheet === 'membership' && membership && (
         <MembershipSheet initial={membership} paid={paid} onClose={() => { setSheet(null); void reloadMembership() }} />
       )}

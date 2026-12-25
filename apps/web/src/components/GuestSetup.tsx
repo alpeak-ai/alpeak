@@ -13,6 +13,7 @@ import { fmtDay, focusLabel, isoDay, relDay } from '../lib/plan'
 import { Building, useCoachStatus } from './Coach'
 import { FirstScreen } from './FirstScreen'
 import { HowToSheet } from './HowToSheet'
+import { InvitedLine } from './Invite'
 import { SCREENS, screenOf, SetupFlow, type SetupAnswers } from './SetupFlow'
 import { SignInButtons } from './SignIn'
 import { useBack } from '../lib/back'
@@ -106,6 +107,7 @@ export function GuestSetup({ onSignIn }: { onSignIn: () => void }) {
   const intro = stage === 'intro' && (
       <div className="app welcome-app">
         <FirstScreen look={newLookForAll()}>
+          <InvitedLine />
           {/* Back here after answering: their programme is where they left it. */}
           <button className="btn primary block" disabled={!questions} onClick={() => setStage(answers ? 'reveal' : 'flow')}><Trans>Get started</Trans></button>
           <button className="btn ghost block" onClick={onSignIn}><Trans>I already have an account</Trans></button>

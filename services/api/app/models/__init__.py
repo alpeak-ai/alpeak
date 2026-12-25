@@ -9,6 +9,7 @@ from .exercise import Exercise, MovementPattern
 from .feedback import CameFrom, Feedback, FeedbackAsks, FeedbackWhere, UseCount
 from .gift import Gift
 from .integration import ActivityKind, ActivitySummary, PerformedSet, RecoverySnapshot
+from .invite import FreeMonth, Invite
 from .knowledge import (
     Citation,
     CurationItem,
@@ -165,11 +166,13 @@ __all__ = [
     "Feedback",
     "FeedbackAsks",
     "FeedbackWhere",
+    "FreeMonth",
     "Gift",
     "HealthMetric",
     "HealthSample",
     "InsightType",
     "IntensityType",
+    "Invite",
     "JoinConfig",
     "JoinMode",
     "KeepStretch",

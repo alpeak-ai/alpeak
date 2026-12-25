@@ -32,6 +32,7 @@ from app.models import (
     Feature,
     Feedback,
     FeedbackAsks,
+    Invite,
     Learning,
     MailKind,
     Membership,
@@ -93,6 +94,7 @@ def _seed(repo, user_id: str, mark: str) -> None:
     repo.add_feedback(Feedback(user_id=user_id, rating=4, text=f"more rowing {mark}"))
     repo.save_feedback_asks(FeedbackAsks(user_id=user_id, shown_at=[clock.now()]))
     repo.save_came_from(CameFrom(user_id=user_id, ref=f"ad-{mark}"))
+    repo.save_invite(Invite(user_id=user_id, code=f"i-{mark}"))
     repo.save_sent_mails(SentMails(user_id=user_id, mails=[
         SentMail(kind=MailKind.welcome, at=clock.now())]))
 
@@ -122,7 +124,8 @@ def test_deleting_my_account_leaves_nothing_of_me(app_client):
     # The seed reached every per-user table (so the check below means something).
     assert set(_with(before, MARK)) >= {
         "accounts", "user_models", "plans", "traits", "learnings", "messages", "summaries",
-        "observations", "readiness", "sync_cursors", "feedback", "came_from", "routines",
+        "observations", "readiness", "sync_cursors", "feedback", "came_from", "invites",
+        "routines",
     }
     owner_rows = {n: [r for r in rows if BOB not in r] for n, rows in before.items()}
 

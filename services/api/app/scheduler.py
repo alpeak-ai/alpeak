@@ -634,6 +634,13 @@ class BackgroundScheduler:
             gifts.send_due(self.container.repo, self.container.settings, clock.today())
         except Exception:
             logger.exception("sending gifts failed")
+        # Friends who joined through an invite and have trained: both get a free month.
+        from app.billing import invites
+
+        try:
+            invites.run_daily(self.container.repo, self.container.settings)
+        except Exception:
+            logger.exception("giving free months failed")
 
     def _run_periodic_synthesis(self, user_id: str | None = None) -> None:
         self._for_each_user(self._periodic_synthesis_for, user_id)

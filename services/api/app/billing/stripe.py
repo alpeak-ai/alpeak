@@ -73,6 +73,7 @@ API_VERSION = "2025-03-31.basil"
 # Stripe's own libraries refuse a signature older than this.
 MAX_AGE_SECONDS = 300
 TIMEOUT_SECONDS = 10.0
+FREE_MONTH_COUPON = "free-month"
 
 STATES = {
     "active": SubscriptionState.active,
@@ -277,6 +278,22 @@ class StripeProvider:
 
     def cancel(self, sub: Subscription) -> None:
         self._call("DELETE", f"/v1/subscriptions/{sub.subscription_id}")
+
+    def free_payment(self, sub: Subscription, month_id: str) -> bool:
+        """The next payment free: a 100% coupon used once. Two coupons at a time would both
+        go on the same payment, so it waits for any other to be used up."""
+        path = f"/v1/subscriptions/{sub.subscription_id}"
+        now = self._call("GET", path)
+        if (now.get("metadata") or {}).get("free_month") == month_id:
+            return True  # done before, but our record of it was lost
+        if (now.get("status") != "active" or now.get("discounts")
+                or now.get("cancel_at_period_end") or now.get("cancel_at")):
+            return False
+        coupon = self.ensure_coupon({"id": FREE_MONTH_COUPON, "name": "Free month",
+                                     "percent_off": 100, "duration": "once"})
+        self._call("POST", path, {"discounts": [{"coupon": coupon}],
+                                  "metadata": {"free_month": month_id}})
+        return True
 
     def prices(self) -> dict[str, Price]:
         out: dict[str, Price] = {}

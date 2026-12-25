@@ -24,6 +24,7 @@ import { forThisDevice } from './lib/devices'
 import { nativePlatform } from './native'
 import { errMsg } from './lib/sessionOps'
 import { readCachedPlan, writeCachedPlan } from './localData'
+import { allSessions } from './lib/plan'
 import { getPendingCount, syncQueue } from './offlineQueue'
 import { prefetchMembership } from './lib/membership'
 import { i18n, setGrammaticalForm } from './i18n'
@@ -104,6 +105,8 @@ interface Store {
   openSettings: (section?: string | null) => void
   plan: Plan | null
   planLoaded: boolean
+  /** They trained in an earlier plan: this one's first workout isn't their first. */
+  trainedBefore: boolean
   report: PlanReport | null
   offline: boolean
   profile: ProfileOut | null
@@ -227,6 +230,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('popstate', onPop)
   }, [])
   const [plan, setPlan] = useState<Plan | null>(readCachedPlan)
+  const [trainedBefore, setTrainedBefore] = useState(false)
   const [planLoaded, setPlanLoaded] = useState(false)
   const [report, setReport] = useState<PlanReport | null>(null)
   const [offline, setOffline] = useState(!navigator.onLine)
@@ -294,6 +298,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const plans = await getPlans()
       const latest = plans[plans.length - 1] ?? null
       setPlan(latest)
+      setTrainedBefore(plans.slice(0, -1).some((p) => allSessions(p).some((s) => s.status === 'done')))
       writeCachedPlan(latest)
       return latest
     } catch {
@@ -642,12 +647,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const dismissSync = useCallback(() => setSyncJob(null), [])
 
   const value = useMemo<Store>(() => ({
-    tab, setTab, section, openSection, openSettings, plan, planLoaded, report, offline, profile, readiness, setReadiness, chatStatus, integrations, setIntegrations, health,
+    tab, setTab, section, openSection, openSettings, plan, planLoaded, trainedBefore, report, offline, profile, readiness, setReadiness, chatStatus, integrations, setIntegrations, health,
     usage, pendingLogs, messages, setMessages, messagesLoaded, hasOlder, loadOlder, convo, setConvo, coachDraft, setCoachDraft, coachStarter, setCoachStarter, coachOverWorkout, setCoachOverWorkout, live, setLive,
     reloadPlan, reloadProfile, reloadStatus, backOnScreen, refreshPending, replacePlan, toast, toasts, dismissToast,
     syncJob, startSync, dismissSync, onboarding, setOnboarding, reloadOnboarding, reloadMessages, watchWeek, weekWriting,
     tourOpen, startTour, endTour, skipTour,
-  }), [tourOpen, startTour, endTour, skipTour, onboarding, reloadOnboarding, reloadMessages, watchWeek, weekWriting, syncJob, startSync, dismissSync, tab, section, openSection, openSettings, plan, planLoaded, report, offline, profile, readiness, chatStatus, integrations, health, usage, pendingLogs,
+  }), [tourOpen, startTour, endTour, skipTour, onboarding, reloadOnboarding, reloadMessages, watchWeek, weekWriting, syncJob, startSync, dismissSync, tab, section, openSection, openSettings, plan, planLoaded, trainedBefore, report, offline, profile, readiness, chatStatus, integrations, health, usage, pendingLogs,
     messages, messagesLoaded, hasOlder, loadOlder, convo, coachDraft, coachStarter, coachOverWorkout, live, setTab, reloadPlan, reloadProfile, reloadStatus, backOnScreen, refreshPending,
     replacePlan, toast, toasts, dismissToast])
 

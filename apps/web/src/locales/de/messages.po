@@ -591,10 +591,6 @@ msgstr "{planned, plural, one {# Workout} other {# Workouts}}"
 msgid "{range} reps"
 msgstr "{range} Wiederholungen"
 
-#: src/components/Progress.tsx
-msgid "{reps, plural, one {# rep} other {# reps}}"
-msgstr "{reps, plural, one {# Wdh.} other {# Wdh.}}"
-
 #: src/components/routineItem.ts
 msgid "{reps, plural, one {# slow rep} other {# slow reps}}"
 msgstr "{reps, plural, one {# langsame Wiederholung} other {# langsame Wiederholungen}}"

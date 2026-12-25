@@ -5,6 +5,7 @@ import { Trans } from '@lingui/react/macro'
 import { API_URL } from '../apiUrl'
 import { restartSignIn } from '../auth'
 import { activate, currentLocale, supported } from '../i18n'
+import { inAppBrowser } from '../lib/inAppBrowser'
 import { LanguageSwitch } from './GuestSetup'
 import { ProviderMark } from './SignIn'
 import { BrandMark } from './ui/BrandMark'
@@ -153,6 +154,7 @@ export function LoginPage() {
   async function load(followProvider: boolean) {
     try {
       const i = await call<Info>(base)
+      if (inAppBrowser()) i.google_idp_id = '' // Google refuses to open there
       // The app's language: the phone app's sign-in sheet is a browser that never saw the
       // app, and would otherwise open in the phone's language.
       const lang = supported(i.ui_locale)

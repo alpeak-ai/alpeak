@@ -50,6 +50,22 @@ test('an email code signs the person in', async ({ page }) => {
   expect(seen[1].body).toEqual({ email: 'sam@example.com' })
 })
 
+for (const [where, userAgent] of Object.entries({
+  'Instagram on an iPhone': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/22B83 Instagram 360.0.0.30.109',
+  'another app on Android': 'Mozilla/5.0 (Linux; Android 15; Pixel 9 Build/AP4A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.0.0 Mobile Safari/537.36',
+})) {
+  test.describe(`opened inside ${where}`, () => {
+    test.use({ userAgent })
+    test('Google, which refuses to open there, is not offered; Apple and email are', async ({ page }) => {
+      await fakeLogin(page, { google: 'g-1', apple: 'a-1' })
+      await page.goto(`/auth/login?authRequest=${RID}`)
+      await expect(page.getByRole('button', { name: 'Continue with Apple' })).toBeVisible()
+      await expect(page.getByLabel('Email')).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Continue with Google' })).toHaveCount(0)
+    })
+  })
+}
+
 test('a sign-in the app started with Google goes straight to Google', async ({ page }) => {
   await fakeLogin(page, { google: 'g-1', idp: 'g-1' })
   await page.goto(`/auth/login?authRequest=${RID}`)

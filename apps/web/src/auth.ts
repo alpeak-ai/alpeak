@@ -13,6 +13,7 @@ import { UserManager, WebStorageStateStore, type User } from 'oidc-client-ts'
 import { API_URL } from './apiUrl'
 import { currentLocale } from './i18n'
 import { forgetLocalData, forgetOnForcedSignOut, forgetOtherAccounts } from './localData'
+import { inAppBrowser } from './lib/inAppBrowser'
 import { isNative, NATIVE_POST_LOGOUT_URI, NATIVE_REDIRECT_URI } from './native'
 import { launchCallbackUrl, onLateReturn, SystemBrowserNavigator, untilAnswered, whenReachable } from './nativeAuth'
 import { syncQueue } from './offlineQueue'
@@ -91,7 +92,7 @@ export async function initAuth(): Promise<AuthState> {
     return previewGuest && !testMemberId() ? { mode: 'token', guest: true } : { mode: 'token' }
   }
   emails = !!cfg.emails
-  options = (cfg.sign_in_options ?? []).filter((o) => o.kind === 'apple' || o.kind === 'google')
+  options = (cfg.sign_in_options ?? []).filter((o) => o.kind === 'apple' || (o.kind === 'google' && !inAppBrowser()))
   const origin = window.location.origin
   const settings = {
     authority: cfg.issuer,

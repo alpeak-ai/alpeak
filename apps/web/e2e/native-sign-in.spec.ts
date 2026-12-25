@@ -83,3 +83,13 @@ test('the sheet is reported closed too early: the return still signs the person 
   await signedIn(page)
   expect(exchanges).toHaveLength(1)
 })
+
+test('the return of a sign-out just before does not end the next sign-in', async ({ page }) => {
+  const { exchanges } = await signInScreen(page)
+  await phone(page, (p) => p.fire('appUrlOpen', { url: 'ai.alpeak.app:/auth/signed-out' }))
+  await page.waitForTimeout(400)
+  await expect(page.getByText(ERROR)).toHaveCount(0)
+  await comeBack(page)
+  await signedIn(page)
+  expect(exchanges).toHaveLength(1)
+})

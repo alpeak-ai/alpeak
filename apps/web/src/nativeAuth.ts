@@ -79,6 +79,9 @@ class SystemBrowserWindow implements IWindow {
     // Opening the sheet sends the app to the background, where a downloaded update would
     // otherwise switch in and reload the page waiting for the sign-in.
     const release = await holdSwitch()
+    // Only this page's own way back counts. The phone keeps a return URL nobody listened
+    // for and hands it to the next listener: a sign-out's must not end the next sign-in.
+    const returnTo = new URL(url).searchParams.has('post_logout_redirect_uri') ? NATIVE_POST_LOGOUT_URI : NATIVE_REDIRECT_URI
     return new Promise<NavigateResponse>((resolve, reject) => {
       let done = false
       let returned = false
@@ -92,10 +95,10 @@ class SystemBrowserWindow implements IWindow {
         fn()
       }
       const urlListener = App.addListener('appUrlOpen', ({ url: back }) => {
-        if (!isAuthReturnUrl(back)) return
+        if (!isAuthReturnUrl(back, [returnTo])) return
         returned = true
         finish(() => resolve(
-          isAuthReturnUrl(back, [NATIVE_REDIRECT_URI]) ? whenReachable(this.issuer).then(() => ({ url: back })) : { url: back },
+          returnTo === NATIVE_REDIRECT_URI ? whenReachable(this.issuer).then(() => ({ url: back })) : { url: back },
         ))
       })
       const closedListener = Browser.addListener('browserFinished', () => {

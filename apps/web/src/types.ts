@@ -1116,6 +1116,12 @@ export interface Membership {
 }
 
 /** GET /progress (app.coach.progress). Every number is what was lifted, never a target. */
+/** What they want to feel in daily life (app.coach.everyday). */
+export interface Everyday {
+  ask?: 'pick' | 'again' | null
+  areas: { area: string; ratings: { day: string; score: number }[] }[]
+}
+
 export interface ProgressSet {
   date: string
   weight_kg: number | null

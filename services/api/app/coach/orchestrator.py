@@ -42,6 +42,7 @@ from app.coach import (
     change_commit,
     check_ins,
     coach_notes,
+    everyday,
     explain,
     heard,
     next_plan,
@@ -1410,7 +1411,8 @@ class Orchestrator:
                 user, plan, earlier_message_at=_earlier_message_at(bundle.recent_turns, message)),
             state_note="\n\n".join(x for x in (health_note, state.prompt_block(),
                                                 check_ins.context_note(plan, clock.today(),
-                                                                       self.catalog))
+                                                                       self.catalog),
+                                                everyday.note(user))
                                      if x),
         )
 

@@ -20,7 +20,7 @@ import type {
   OnboardingInput,
   OnboardingQuestion,
   OnboardingState,
-  ForecastReport,
+  Everyday,  ForecastReport,
   Health,
   HealthDetails,
   GarminSetup,
@@ -1125,6 +1125,19 @@ export async function setAppVisible(visible: boolean): Promise<void> {
  *  its days, and the new records (app.coach.progress). */
 export async function getProgress(): Promise<Progress> {
   return json<Progress>(await apiFetch(`${API_URL}/progress`))
+}
+
+/** GET /everyday — what they want to feel in daily life, how they rated it, and whether to
+ *  ask now (app.coach.everyday). 404 when the switch is off. */
+export async function getEveryday(): Promise<Everyday> {
+  return json<Everyday>(await apiFetch(`${API_URL}/everyday`))
+}
+
+/** PUT /everyday — today's ratings (1 bad to 5 great); the areas given are the ones they follow. */
+export async function rateEveryday(scores: Record<string, number>): Promise<Everyday> {
+  return json<Everyday>(await apiFetch(`${API_URL}/everyday`, {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ scores }),
+  }))
 }
 
 /** GET /activities — the workouts that came in from a watch or phone, newest first, each

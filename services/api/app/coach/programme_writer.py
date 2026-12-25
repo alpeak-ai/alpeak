@@ -39,6 +39,7 @@ from pydantic import BaseModel, Field
 
 from app.coach import (
     coach_notes,
+    everyday,
     lighter_day,
     mobility,
     next_plan,
@@ -479,6 +480,8 @@ def _person(b: _Brief, earlier: list[Plan], words: str) -> str:
     out = [f"The person:\n{facts(b.user, _USER_FACTS)}"]
     if notes := coach_notes.prompt_lines(b.user):
         out.append("\n".join(notes))
+    if feel := everyday.note(b.user):
+        out.append(feel)
     if words.strip():
         out.append(f"What they typed when they set up:\n{words.strip()[-MAX_WORDS_CHARS:]}")
     if b.inputs is not None:

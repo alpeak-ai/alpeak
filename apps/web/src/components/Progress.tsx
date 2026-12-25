@@ -6,6 +6,7 @@ import { getProgress } from '../api'
 import { formatNumber } from '../i18n'
 import { fmtDay, fmtWork } from '../lib/plan'
 import type { Progress, ProgressLift, ProgressSet } from '../types'
+import { EverydayProgress } from './Everyday'
 import { Sheet } from './ui/Sheet'
 import { Icon } from './ui/Icon'
 
@@ -224,6 +225,7 @@ export function ProgressSheet({ p, thisWeek, onClose, children }: { p: Progress;
           <span>{coachSummary(p, thisWeek)}</span>
         </p>
 
+        <EverydayProgress />
         <DayOne lifts={p.lifts} />
 
         <h3 className="pg-h"><Trans>Workouts per week</Trans></h3>

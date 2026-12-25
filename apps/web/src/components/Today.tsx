@@ -34,6 +34,7 @@ import { Sheet } from './ui/Sheet'
 import { atAGym, eventCovers, eventMeta, eventName, isDayRecord, openAwaySheet, takeDayRequest } from './EventCards'
 import { GymsNearMe } from './TravelGyms'
 import { ProgressLink } from './Progress'
+import { EverydayAsk } from './Everyday'
 import { MakeItYours } from './MakeItYours'
 import { LifeCard, WelcomeBack, isSick, useLifeActions, useWelcomeBack } from './LifeCard'
 import { msg, plural, t } from '@lingui/core/macro'
@@ -213,6 +214,9 @@ export function Today() {
 
       {/* After the first workout, once: may the coach tell them when it changes their week? */}
       {started && calendarSettled && <PushAsk />}
+
+      {/* What they'd like to feel in daily life, and how it is near the end of the plan. */}
+      {!paused && !isRoutinePlan(plan) && <EverydayAsk />}
 
       {/* A new feature an admin announced, once (a sheet, the next time they open the app). */}
       <WhatsNew />

@@ -3980,6 +3980,14 @@ msgid "After a week or more without a workout, Today offers to pick the plan up 
 msgstr "Après une semaine ou plus sans séance, l’onglet Aujourd’hui propose de reprendre l’entraînement là où il s’est arrêté, avec une première séance courte et plus facile. Pendant l’absence, rien n’est déplacé ni demandé."
 
 #: app/features.py
+msgid "Progress in everyday life"
+msgstr "Progrès au quotidien"
+
+#: app/features.py
+msgid "After their first workout, Today asks what they'd like to improve in daily life (stairs, sleep, energy and so on, two at most) and how it is now. It asks again near the end of each plan, and Progress opens with the change."
+msgstr "Après la première séance, la page du jour demande ce que la personne aimerait améliorer au quotidien (escaliers, sommeil, énergie, etc., deux choses au plus) et où elle en est. La question revient vers la fin de chaque cycle, et les progrès s’ouvrent sur ce qui a changé."
+
+#: app/features.py
 msgid "Harder on good days"
 msgstr "Plus dur les bons jours"
 
@@ -4895,6 +4903,14 @@ msgstr "Après une semaine de pause ou plus, reprends ton entraînement là où 
 #: app/news.py
 msgid "Got it"
 msgstr "Compris"
+
+#: app/news.py
+msgid "See what training changes in your day"
+msgstr "Vois ce que l’entraînement change au quotidien"
+
+#: app/news.py
+msgid "Pick one or two things you'd like to improve, like your sleep or your energy. Your progress then shows how they change."
+msgstr "Choisis une ou deux choses que tu aimerais améliorer, comme ton sommeil ou ton énergie. Tes progrès montrent ensuite comment elles évoluent."
 
 #: app/news.py
 msgid "A little more on good days"

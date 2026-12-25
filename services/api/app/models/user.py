@@ -142,6 +142,22 @@ class PendingPush(Base):
     not_before: datetime = Field(default_factory=utcnow)
 
 
+#: What someone can want to feel in daily life (app/coach/everyday.py).
+EVERYDAY_AREAS = ("stairs", "carrying", "floor", "energy", "sleep", "back", "mood", "keeping_up")
+
+
+class EverydayRating(Base):
+    day: date
+    score: int = Field(ge=1, le=5)  # 1 bad .. 5 great
+
+
+class EverydayArea(Base):
+    """One thing they want training to change in their daily life, rated now and again."""
+
+    area: str  # EVERYDAY_AREAS
+    ratings: list[EverydayRating] = Field(default_factory=list)
+
+
 class UserModel(Base):
     """Structured profile (semantic memory, the stable part). Learnings are stored
     separately and layered on top."""
@@ -231,6 +247,8 @@ class UserModel(Base):
     # (app/coach/history_note.py): Today says so once, until they close it.
     history_note: dict[str, Any] | None = None
     history_note_seen: bool = False
+    # What they want to feel in daily life, with their ratings (app/coach/everyday.py).
+    everyday: list[EverydayArea] = Field(default_factory=list)
     # Their phone calendar as plain blocks, the next three weeks (app/coach/calendar_read.py);
     # empty when they haven't turned it on or stopped it.
     calendar_blocks: list[CalendarBlock] = Field(default_factory=list)

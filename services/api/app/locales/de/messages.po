@@ -3980,6 +3980,14 @@ msgid "After a week or more without a workout, Today offers to pick the plan up 
 msgstr ""
 
 #: app/features.py
+msgid "Progress in everyday life"
+msgstr ""
+
+#: app/features.py
+msgid "After their first workout, Today asks what they'd like to improve in daily life (stairs, sleep, energy and so on, two at most) and how it is now. It asks again near the end of each plan, and Progress opens with the change."
+msgstr ""
+
+#: app/features.py
 msgid "Harder on good days"
 msgstr "Härter an guten Tagen"
 
@@ -4895,6 +4903,14 @@ msgstr ""
 #: app/news.py
 msgid "Got it"
 msgstr "Alles klar"
+
+#: app/news.py
+msgid "See what training changes in your day"
+msgstr ""
+
+#: app/news.py
+msgid "Pick one or two things you'd like to improve, like your sleep or your energy. Your progress then shows how they change."
+msgstr ""
 
 #: app/news.py
 msgid "A little more on good days"

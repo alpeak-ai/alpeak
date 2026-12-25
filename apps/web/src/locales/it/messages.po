@@ -1076,6 +1076,7 @@ msgstr "Caviglie o piedi"
 msgid "Another day"
 msgstr "Un altro giorno"
 
+#: src/components/Everyday.tsx
 #: src/components/ProfileCards.tsx
 msgid "Answer"
 msgstr "Rispondi"
@@ -1271,6 +1272,11 @@ msgctxt "check-in scale end"
 msgid "Bad"
 msgstr "Pessimo"
 
+#: src/components/Everyday.tsx
+msgctxt "everyday life"
+msgid "Bad"
+msgstr "Male"
+
 #: src/components/ProfileCards.tsx
 msgid "Balanced"
 msgstr "Equilibrato"
@@ -1336,6 +1342,10 @@ msgstr "Serie migliore: {0}."
 #: src/components/AdminInsights.tsx
 msgid "Bests saved"
 msgstr "Record salvati"
+
+#: src/components/Everyday.tsx
+msgid "Better"
+msgstr "Meglio"
 
 #: src/lib/muscles.ts
 msgid "biceps"
@@ -1496,6 +1506,10 @@ msgstr "Tetti salvati"
 msgid "Cardio"
 msgstr "Cardio"
 
+#: src/components/Everyday.tsx
+msgid "Carrying heavy bags"
+msgstr "Portare borse pesanti"
+
 #. placeholder {0}: it.label
 #: src/components/Coach.tsx
 msgid "Change {0}"
@@ -1590,6 +1604,10 @@ msgstr "Verifica in corso…"
 msgid "chest"
 msgstr "petto"
 
+#: src/components/Everyday.tsx
+msgid "Choose"
+msgstr "Scegli"
+
 #: src/components/Integrations.tsx
 msgid "Choose what's shared"
 msgstr "Scegli cosa condividere"
@@ -1605,6 +1623,10 @@ msgstr "Cancella"
 #: src/components/ProfileCards.tsx
 msgid "Clears after 4 days, or as soon as you say it's fine."
 msgstr "Si toglie da solo dopo 4 giorni, o appena mi dici che è passato."
+
+#: src/components/Everyday.tsx
+msgid "Climbing stairs"
+msgstr "Salire le scale"
 
 #: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
@@ -1914,6 +1936,7 @@ msgstr "Giorno libero"
 msgid "Day one vs now"
 msgstr "Dal primo giorno a oggi"
 
+#: src/components/Everyday.tsx
 #: src/components/SetupFlow.tsx
 msgid "Day to day"
 msgstr "Vita di tutti i giorni"
@@ -2248,6 +2271,10 @@ msgstr "Resistenza"
 #: src/components/Today.tsx
 msgid "Energy"
 msgstr "Energia"
+
+#: src/components/Everyday.tsx
+msgid "Energy during the day"
+msgstr "Energia durante il giorno"
 
 #: src/components/AdminWelcomeNote.tsx
 msgid "English"
@@ -2609,6 +2636,10 @@ msgstr "Progressi"
 msgid "Getting stronger: a few main exercises, a little heavier as the weeks go by."
 msgstr "Diventare più forte: pochi esercizi fondamentali, un po’ più pesanti settimana dopo settimana."
 
+#: src/components/Everyday.tsx
+msgid "Getting up from the floor"
+msgstr "Rialzarmi da terra"
+
 #: src/components/Admin.tsx
 msgid "Gift"
 msgstr "Regalo"
@@ -2678,6 +2709,11 @@ msgstr "goblet squat"
 msgid "Going by your workouts"
 msgstr "In base ai tuoi allenamenti"
 
+#: src/components/Everyday.tsx
+msgctxt "everyday life"
+msgid "Good"
+msgstr "Bene"
+
 #: src/components/MoreSheet.tsx
 msgid "Good after this workout"
 msgstr "Ideali dopo questo allenamento"
@@ -2707,6 +2743,11 @@ msgstr "L’accesso con Google non è andato a buon fine. Riprova, o usa la tua 
 msgctxt "check-in scale end"
 msgid "Great"
 msgstr "Ottimo"
+
+#: src/components/Everyday.tsx
+msgctxt "everyday life"
+msgid "Great"
+msgstr "Benissimo"
 
 #: src/components/HowToSheet.tsx
 msgid "Grip:"
@@ -2939,6 +2980,14 @@ msgstr "Quanto spingere"
 #: src/components/MakeItYours.tsx
 msgid "How I like to be coached"
 msgstr "Come voglio che il coach mi segua"
+
+#: src/components/Everyday.tsx
+msgid "How is it now, near the end of your plan?"
+msgstr "Come va adesso che il programma sta finendo?"
+
+#: src/components/Everyday.tsx
+msgid "How is it now?"
+msgstr "Come va adesso?"
 
 #: src/components/Admin.tsx
 msgid "How it's going"
@@ -3322,6 +3371,10 @@ msgstr "Tieni privato l’indirizzo push: chiunque lo abbia può mandare dati a 
 #: src/components/LifeCard.tsx
 msgid "Keep the same dates"
 msgstr "Mantieni le stesse date"
+
+#: src/components/Everyday.tsx
+msgid "Keeping up with kids or friends"
+msgstr "Stare al passo con figli o amici"
 
 #: src/components/Today.tsx
 msgid "Keeping your usual workout"
@@ -3939,9 +3992,17 @@ msgstr "ms"
 msgid "Muscles"
 msgstr "Muscoli"
 
+#: src/components/Everyday.tsx
+msgid "My back"
+msgstr "La mia schiena"
+
 #: src/components/Routine.tsx
 msgid "My joints bend further than most people's"
 msgstr "Ho le articolazioni molto flessibili"
+
+#: src/components/Everyday.tsx
+msgid "My mood"
+msgstr "Il mio umore"
 
 #: src/components/AdminTestAccounts.tsx
 msgid "Name (optional)"
@@ -4266,12 +4327,18 @@ msgstr "non fatto di recente"
 msgid "Not for me"
 msgstr "Non fa per me"
 
+#: src/components/Everyday.tsx
+msgctxt "everyday life"
+msgid "Not great"
+msgstr "Così così"
+
 #: src/components/ProfileCards.tsx
 msgid "Not known yet"
 msgstr "Ancora da scoprire"
 
 #: src/components/CalendarAsk.tsx
 #: src/components/Consent.tsx
+#: src/components/Everyday.tsx
 #: src/components/ProfileCards.tsx
 #: src/components/PushAsk.tsx
 msgid "Not now"
@@ -4428,6 +4495,11 @@ msgstr "Offline. Coach non disponibile."
 #: src/components/Plan.tsx
 msgid "Offline. Showing the saved plan; logs are queued."
 msgstr "Offline. Vedi il programma salvato; gli allenamenti segnati si sincronizzeranno appena torni online."
+
+#: src/components/Everyday.tsx
+msgctxt "everyday life"
+msgid "OK"
+msgstr "OK"
 
 #: src/components/CalendarLink.tsx
 msgid "On"
@@ -4715,6 +4787,18 @@ msgstr "Scegli un peso che renda dure le ultime ripetizioni"
 #: src/components/SetupFlow.tsx
 msgid "Pick everything you have."
 msgstr "Scegli tutto quello che hai."
+
+#: src/components/Everyday.tsx
+msgid "Pick one or two."
+msgstr "Scegline una o due."
+
+#: src/components/Everyday.tsx
+msgid "Pick something else"
+msgstr "Scegli altro"
+
+#: src/components/Everyday.tsx
+msgid "Pick something you'd like to improve, like stairs, sleep or energy"
+msgstr "Scegli cosa vorresti migliorare, come il sonno o l’energia"
 
 #: src/components/ProfileCards.tsx
 msgid "Pick the hardest push-up, pull-up or squat you can do, so your workouts start at the right step."
@@ -5149,6 +5233,7 @@ msgid "Said they are under 18: no coaching"
 msgstr "Ha detto di avere meno di 18 anni: niente coaching"
 
 #: src/components/Coach.tsx
+#: src/components/Everyday.tsx
 #: src/components/LogReview.tsx
 #: src/components/ProfileCards.tsx
 #: src/components/Today.tsx
@@ -5192,6 +5277,10 @@ msgstr "Salva qui i tuoi allenamenti Alpeak"
 #: src/components/You.tsx
 msgid "Saved"
 msgstr "Salvato"
+
+#: src/components/Everyday.tsx
+msgid "Saved in your progress"
+msgstr "Salvato nei tuoi progressi"
 
 #: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
@@ -5616,6 +5705,11 @@ msgstr "L’ho saltato"
 #: src/components/ProfileCards.tsx
 #: src/components/Today.tsx
 #: src/lib/traits.ts
+msgid "Sleep"
+msgstr "Sonno"
+
+#: src/components/Everyday.tsx
+msgctxt "everyday life"
 msgid "Sleep"
 msgstr "Sonno"
 
@@ -6512,6 +6606,7 @@ msgstr "Finché non elimini l’account, cosa che puoi fare quando vuoi. I messa
 msgid "Up to date"
 msgstr ""
 
+#: src/components/Everyday.tsx
 #: src/components/Today.tsx
 #: src/components/UpdateRequired.tsx
 msgid "Update"
@@ -6845,6 +6940,14 @@ msgstr "Cosa avrai a disposizione? Scegli tutto quello che c’è."
 #: src/components/Feedback.tsx
 msgid "What would make it better?"
 msgstr "Cosa la renderebbe migliore?"
+
+#: src/components/Everyday.tsx
+msgid "What would you like to improve day to day, like stairs, sleep or energy?"
+msgstr "Cosa vorresti migliorare ogni giorno, come il sonno, l’energia o le scale?"
+
+#: src/components/Everyday.tsx
+msgid "What would you like to improve?"
+msgstr "Cosa vorresti migliorare?"
 
 #: src/components/ProfileCards.tsx
 msgid "What you can do"
@@ -7312,6 +7415,10 @@ msgstr "Le tue scelte"
 #: src/components/Tour.tsx
 msgid "Your coach"
 msgstr "Il tuo coach"
+
+#: src/components/Everyday.tsx
+msgid "Your coach asks again near the end of your plan."
+msgstr "Il coach te lo richiede verso la fine del programma."
 
 #: src/components/GuestSetup.tsx
 msgid "Your coach is an AI. It picks your workouts from the answers you just gave."

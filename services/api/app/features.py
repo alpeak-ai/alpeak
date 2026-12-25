@@ -89,6 +89,13 @@ FEATURES: tuple[Feature, ...] = (
         works=Works(web="2.14.0", ios="2.14.0", android="2.14.0"),
     ),
     Feature(
+        "everyday",
+        i18n.N_("Progress in everyday life"),
+        i18n.N_("After their first workout, Today asks what they'd like to improve in daily life (stairs, sleep, energy and so on, two at most) and how it is now. It asks again near the end of each plan, and Progress opens with the change."),
+        default="admins",
+        works=Works(web="next", ios="next", android="next"),
+    ),
+    Feature(
         "good_days",
         i18n.N_("Harder on good days"),
         i18n.N_("After a good night with good recovery in their health data, today's workout gets a little harder: one more set on its first exercise."),

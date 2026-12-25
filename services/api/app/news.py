@@ -169,6 +169,13 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
         switch="welcome_back",
     ),
     Announcement(
+        "everyday",
+        i18n.N_("See what training changes in your day"),
+        i18n.N_("Pick one or two things you'd like to improve, like your sleep or your energy. Your progress then shows how they change."),
+        i18n.N_("Got it"),
+        switch="everyday",
+    ),
+    Announcement(
         "good_days",
         i18n.N_("A little more on good days"),
         i18n.N_("When your health data shows you slept and recovered well, that day's workout gets one more set on its first exercise. You'll see it on your workout when it happens."),

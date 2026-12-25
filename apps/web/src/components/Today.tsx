@@ -68,7 +68,7 @@ function SetupCard({ onOpen }: { onOpen: () => void }) {
 }
 
 export function Today() {
-  const { plan, planLoaded, setTab, setCoachDraft, setCoachStarter, live, setLive } = useStore()
+  const { plan, planLoaded, trainedBefore, setTab, setCoachDraft, setCoachStarter, live, setLive } = useStore()
   // The mountain over the screen, or the plain cards; undefined until the switch is known.
   const mountain = useFeatureState('new_look')
   const today = isoDay()
@@ -146,8 +146,9 @@ export function Today() {
   // Back after a week or more: picking the plan up comes first, in place of the workout.
   const away = sickNow ? null : back.away
   const paused = sickNow || !!away
-  // Nothing logged or skipped yet: the plan is new and its first workout leads the screen.
-  const started = sessions.some((s) => s.status === 'done' || s.status === 'skipped')
+  // Nothing logged or skipped yet, in this plan or an earlier one: they're new here, and
+  // the plan's first workout leads the screen.
+  const started = trainedBefore || sessions.some((s) => s.status === 'done' || s.status === 'skipped')
   // Telling the coach more leads a new plan's first day; from the next day the week comes
   // first and the card waits under it, until the first workout is done.
   const firstDay = sessions.map((s) => s.date).sort()[0]
@@ -323,7 +324,7 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, onPea
   today: Session | null; next: Session | null
   /** A workout from the last few days that didn't happen, offered for today instead. */
   pickUp?: Session | null
-  /** The plan's first workout: "Your first workout: today / tomorrow / Wednesday". */
+  /** Their first workout ever: "Your first workout: today / tomorrow / Wednesday". */
   first?: boolean
   eased?: Eased | null
   /** Drawn on the mountain (Peak.tsx): the screen already says "Today". */

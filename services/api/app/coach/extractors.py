@@ -86,6 +86,7 @@ class ExtractedSet:
     day: date
     source: str
     external_id: str
+    seconds: int | None = None  # how long a timed set lasted
 
 
 @dataclass
@@ -134,6 +135,7 @@ class ExtractionContext:
                         day=obs.day,
                         source=obs.source,
                         external_id=obs.external_id,
+                        seconds=payload.get("duration_seconds"),
                     )
                     sets.append(set_data)
         return sets

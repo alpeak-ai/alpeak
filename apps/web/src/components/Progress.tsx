@@ -4,20 +4,25 @@ import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { getProgress } from '../api'
 import { formatNumber } from '../i18n'
-import { fmtDay } from '../lib/plan'
+import { fmtDay, fmtWork } from '../lib/plan'
 import type { Progress, ProgressLift, ProgressSet } from '../types'
 import { Sheet } from './ui/Sheet'
 import { Icon } from './ui/Icon'
 
-/** "60 kg × 8", "12 reps". */
+/** "60 kg × 8", "12 reps", "45 s". */
 function setWords(s: ProgressSet): string {
   const reps = s.reps ?? 0
   if (s.weight_kg) {
     const kg = formatNumber(s.weight_kg)
     return reps ? t`${kg} kg × ${reps}` : t`${kg} kg`
   }
-  return plural(reps, { one: '# rep', other: '# reps' })
+  return amountWords(s, amount(s))
 }
+
+/** What a set without a weight is counted in: its reps, or how long it lasted. */
+const amount = (s: ProgressSet): number => s.reps || s.seconds || 0
+const amountWords = (s: ProgressSet, n: number): string =>
+  !s.reps && s.seconds ? fmtWork(n) : plural(Math.round(n), { one: '# rep', other: '# reps' })
 
 /** The lift that went up the most since it was first done: name and kilos. */
 function biggestGain(lifts: ProgressLift[]): { name: string; kg: number; since: string } | null {
@@ -89,9 +94,9 @@ function dayOneVsNow(lifts: ProgressLift[]): { lift: ProgressLift; gain: number 
     .map((l) => {
       const gain = l.weighted
         ? (l.best.weight_kg ?? 0) - (l.first.weight_kg ?? 0)
-        : (l.best.reps ?? 0) - (l.first.reps ?? 0)
+        : amount(l.best) - amount(l.first)
       // Relative, so 5 kg on a curl ranks with 20 kg on a squat.
-      const base = l.weighted ? l.first.weight_kg || 1 : l.first.reps || 1
+      const base = l.weighted ? l.first.weight_kg || 1 : amount(l.first) || 1
       return { lift: l, gain, rel: gain / base }
     })
     .filter((x) => x.gain > 0)
@@ -108,11 +113,11 @@ function DayOne({ lifts }: { lifts: ProgressLift[] }) {
       <ul>
         {rows.map(({ lift: l, gain }) => {
           const kg = (n: number) => formatNumber(Math.round(n * 2) / 2)
-          const reps = (n: number) => String(Math.round(n))
+          const more = l.best.seconds && !l.best.reps ? `+${fmtWork(gain)}` : plural(gain, { one: '+# rep', other: '+# reps' })
           return (
             <li key={l.exercise}>
               <span className="pg-name">{l.exercise}</span>
-              <span className="pg-gain">{l.weighted ? t`+${kg(gain)} kg` : plural(gain, { one: '+# rep', other: '+# reps' })}</span>
+              <span className="pg-gain">{l.weighted ? t`+${kg(gain)} kg` : more}</span>
               <span className="pg-then num">
                 <span className="muted small">{fmtDay(l.first.date, { day: 'numeric', month: 'short' })}</span>
                 {setWords(l.first)}
@@ -122,8 +127,8 @@ function DayOne({ lifts }: { lifts: ProgressLift[] }) {
                 <b>
                   {l.weighted && l.best.weight_kg
                     ? <RollUp from={l.first.weight_kg ?? 0} to={l.best.weight_kg} render={(n) => t`${kg(n)} kg`} />
-                    : <RollUp from={l.first.reps ?? 0} to={l.best.reps ?? 0} render={(n) => plural(Math.round(n), { one: '# rep', other: '# reps' })} />}
-                  {l.weighted && l.best.weight_kg && l.best.reps ? <span className="pg-reps"> × {reps(l.best.reps)}</span> : null}
+                    : <RollUp from={amount(l.first)} to={amount(l.best)} render={(n) => amountWords(l.best, n)} />}
+                  {l.weighted && l.best.weight_kg && l.best.reps ? <span className="pg-reps"> × {l.best.reps}</span> : null}
                 </b>
               </span>
             </li>
@@ -166,9 +171,9 @@ function WeekBars({ weeks }: { weeks: Progress['weeks'] }) {
   )
 }
 
-/** A lift's days as a small line: the weight (or reps) of each day's best set. */
+/** A lift's days as a small line: the weight (or reps, or time) of each day's best set. */
 function Spark({ lift }: { lift: ProgressLift }) {
-  const ys = lift.points.map((p) => (lift.weighted ? p.weight_kg ?? 0 : p.reps ?? 0))
+  const ys = lift.points.map((p) => (lift.weighted ? p.weight_kg ?? 0 : amount(p)))
   if (ys.length < 2) return null
   const lo = Math.min(...ys)
   const hi = Math.max(...ys)

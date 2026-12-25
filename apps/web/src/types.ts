@@ -1120,11 +1120,13 @@ export interface ProgressSet {
   date: string
   weight_kg: number | null
   reps: number | null
+  /** How long it lasted, when no reps were counted (planks, cardio). */
+  seconds?: number | null
 }
 
 export interface ProgressLift {
   exercise: string
-  /** Done with a weight; otherwise the best set is the most reps. */
+  /** Done with a weight; otherwise the best set is the most reps, or the longest. */
   weighted: boolean
   sessions: number
   last_done: string

@@ -52,7 +52,9 @@ def _score(s: ExtractedSet) -> float:
 
 
 def _set(s: ExtractedSet) -> dict[str, Any]:
-    return {"date": s.day.isoformat(), "weight_kg": s.weight_kg, "reps": s.reps}
+    # A watch times every set: the seconds only say something where no reps were counted.
+    return {"date": s.day.isoformat(), "weight_kg": s.weight_kg, "reps": s.reps,
+            "seconds": None if s.reps else s.seconds}
 
 
 def progress(observations: list[Observation], *, as_of: date, user_id: str = "",
@@ -139,14 +141,17 @@ def weeks_in_a_row(days: set[date], as_of: date) -> int:
 
 
 def _better(a: ExtractedSet, b: ExtractedSet) -> bool:
-    """`a` beats `b`: a higher estimated best single; without weights, more reps; a heavier
-    set when neither says (reps past the range)."""
+    """`a` beats `b`: a higher estimated best single; without weights, more reps, or longer
+    when neither counted reps (planks, cardio); a heavier set when neither says (reps past
+    the range)."""
     sa, sb = _score(a), _score(b)
     if sa or sb:
         return sa > sb
     if a.weight_kg or b.weight_kg:
         return (a.weight_kg or 0) > (b.weight_kg or 0)
-    return (a.reps or 0) > (b.reps or 0)
+    if a.reps or b.reps:
+        return (a.reps or 0) > (b.reps or 0)
+    return (a.seconds or 0) > (b.seconds or 0)
 
 
 def _earlier_bests(observations: list[Observation], *, as_of: date, user_id: str

@@ -7,9 +7,11 @@ day that beat every earlier day on that lift. The first time a lift is done is n
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 from app import clock
+from app.coach.progress import progress
+from app.models import Observation, ObservationKind
 
 from .harness import Scenario
 
@@ -46,6 +48,25 @@ def test_progress_shows_workouts_each_lifts_best_and_new_records(scenario):
     assert record_lifts == {x["exercise"] for x in repeated}
     assert out["records"] == sorted(out["records"], key=lambda r: r["date"], reverse=True)
 
+
+def test_timed_work_is_counted_in_seconds():
+    """A plank or a bike has no reps: its best is the longest one, and a longer one is a
+    record. Seconds a watch puts on a set with reps are left out."""
+    today = clock.today()
+
+    def did(days_ago: int, name: str, **payload) -> Observation:
+        day = today - timedelta(days=days_ago)
+        return Observation(user_id="u1", source="manual", external_id=f"{name}{days_ago}",
+                           kind=ObservationKind.activity, day=day,
+                           timestamp=datetime(day.year, day.month, day.day, 12, tzinfo=UTC),
+                           payload={"type": "set", "exercise_name": name, **payload})
+
+    out = progress([did(9, "Plank", duration_seconds=30), did(2, "Plank", duration_seconds=45),
+                    did(2, "Push-Up", reps=10, duration_seconds=33)], as_of=today)
+    lifts = {x["exercise"]: x for x in out["lifts"]}
+    assert (lifts["Plank"]["first"]["seconds"], lifts["Plank"]["best"]["seconds"]) == (30, 45)
+    assert [(r["exercise"], r["seconds"]) for r in out["records"]] == [("Plank", 45)]
+    assert lifts["Push-Up"]["best"]["reps"] == 10 and lifts["Push-Up"]["best"]["seconds"] is None
 
 
 def test_the_workout_summary_names_new_bests_before_saving(scenario):

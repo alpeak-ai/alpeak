@@ -43,7 +43,7 @@ test('no card before the first workout, then progress from what was logged', asy
 test('day one vs now: a lift done three times shows its first set against the best now', async ({ page }) => {
   // Weeks of training can't be logged in a fresh plan (sets on days ahead don't count), so
   // the screen gets a member's progress as the API sends it after a few weeks.
-  const set = (date: string, weight_kg: number | null, reps: number) => ({ date, weight_kg, reps })
+  const set = (date: string, weight_kg: number | null, reps: number | null, seconds: number | null = null) => ({ date, weight_kg, reps, seconds })
   const lift = (exercise: string, weighted: boolean, sessions: number, first: object, best: object) =>
     ({ exercise, weighted, sessions, last_done: '2026-12-01', first, best, latest: best, points: [] })
   await page.route('**/progress', (route) => route.fulfill({ json: {
@@ -51,7 +51,8 @@ test('day one vs now: a lift done three times shows its first set against the be
     lifts: [
       lift('Goblet Squat', true, 4, set('2026-11-02', 16, 10), set('2026-11-30', 24, 10)),
       lift('Push-Up', false, 3, set('2026-11-03', null, 8), set('2026-11-27', null, 12)),
-      lift('Plank', false, 2, set('2026-11-03', null, 30), set('2026-11-27', null, 45)),
+      lift('Plank', false, 3, set('2026-11-03', null, null, 30), set('2026-11-27', null, null, 45)),
+      lift('Stationary Bike', false, 2, set('2026-11-03', null, null, 480), set('2026-11-27', null, null, 600)),
     ],
   } }))
   await onboard(page)
@@ -64,11 +65,36 @@ test('day one vs now: a lift done three times shows its first set against the be
   await expect(page.locator('.pg-coach')).toContainText(count ? `${count[1]} of ${count[2]} workouts done this week.` : '0 workouts done this week.')
   const dayOne = page.getByTestId('day-one')
   const rows = dayOne.getByRole('listitem')
-  // Biggest gain first, relative: +50% on the squat, +50% on push-ups; two workouts isn't enough.
-  await expect(rows).toHaveCount(2)
+  // Biggest gain first, relative: +50% on all three; two workouts isn't enough (the bike).
+  await expect(rows).toHaveCount(3)
   await expect(rows.first()).toContainText('16 kg × 10')
   await expect(rows.first()).toContainText('+8 kg')
   await expect(rows.first().getByText('24 kg')).toBeVisible()
   await expect(dayOne).toContainText('+4 reps')
-  await expect(dayOne).not.toContainText('Plank')
+  // Timed work counts in time, never "0 reps".
+  const plank = rows.filter({ hasText: 'Plank' })
+  await expect(plank).toContainText('30 s')
+  await expect(plank).toContainText('+15 s')
+  await expect(plank.getByText('45 s', { exact: true })).toBeVisible()
+  await expect(dayOne).not.toContainText('Stationary Bike')
+  await expect(page.getByTestId('progress-lift').filter({ hasText: 'Stationary Bike' })).toContainText('Best 10 min')
+  await expect(page.getByTestId('progress')).not.toContainText('0 reps')
+})
+
+test("a second plan doesn't open as the first workout ever", async ({ page }) => {
+  await onboard(page)
+  await tab(page, 'Today').click()
+  await expect(page.getByTestId('make-it-yours')).toBeVisible()
+  // An earlier plan they trained in, before the one they have.
+  await page.route('**/plans', async (route) => {
+    const [plan] = await (await route.fetch()).json()
+    const before = JSON.parse(JSON.stringify(plan))
+    before.id = 'earlier'
+    before.blocks[0].weeks[0].sessions[0].status = 'done'
+    await route.fulfill({ json: [before, plan] })
+  })
+  await page.reload()
+  await expect(page.getByTestId('make-it-yours')).toHaveCount(0)
+  await expect(page.getByText(/^Your first workout/)).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Start workout' }).or(page.getByText(/^Next · /)).first()).toBeVisible()
 })

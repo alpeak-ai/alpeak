@@ -496,6 +496,6 @@ def test_every_exercise_can_be_followed():
     """A mobility workout is followed by watching: no exercise without its figure."""
     figures = Path(__file__).parents[3] / "apps/web/src/figure"
     code = "\n".join(f.read_text() for f in figures.glob("*.ts"))
-    without = code.split("export const NO_FIGURE", 1)[1].split("\n}", 1)[0]
+    without = (figures / "movements.ts").read_text().split("export const NO_FIGURE", 1)[1].split("\n}", 1)[0]
     assert [i for i in MOVES if f"  {i}: " in without or not re.search(rf"\b{i}\b", code)] == [
         "breathing_pelvic_floor"]  # breathing: nothing to see

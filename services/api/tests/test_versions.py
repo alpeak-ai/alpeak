@@ -48,6 +48,9 @@ def test_header_is_read_strictly():
                 "platform=web; bundle=<script>", "platform=android; app=2; bundle=2.4.1; shell=XYZ!"
                 + "x" * 300):
         assert app_clients.parse(bad) is None
+    # The watch app that follows the phone.
+    assert (app_clients.parse(PHONE + "; watch=1.19.0") or {}).get("watch") == "1.19.0"
+    assert app_clients.parse(PHONE + "; watch=<x>") == app_clients.parse(PHONE)
     # A shell that isn't a fingerprint is dropped, the rest kept.
     assert "shell" not in (app_clients.parse("platform=ios; app=2.4.0; bundle=2.4.0; shell=nope") or {})
 

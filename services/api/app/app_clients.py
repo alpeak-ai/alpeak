@@ -2,12 +2,13 @@
 
 The web app sends `X-Alpeak-Client` with every API call (src/api.ts):
 
-    platform=android; app=2.4.0; bundle=2.4.1; shell=0123456789abcdef
+    platform=android; app=2.4.0; bundle=2.4.1; shell=0123456789abcdef; watch=1.19.0
 
 `platform` is web, ios or android; `app` the store app's own version (phone app only);
 `bundle` the screens it runs, which a live update can make newer than the store app;
 `shell` the phone app's native parts (scripts/native-inputs.mjs), which decide whether a
-live update fits it. Old apps send nothing and are simply not counted.
+live update fits it; `watch` the watch app that follows it, once one has spoken to it. Old
+apps send nothing and are simply not counted.
 
 One record per person and kind of device, written when something changed or once a day at
 most (`_WRITE_EVERY`), so most requests add no write. Deleted with the account.
@@ -47,6 +48,8 @@ def parse(value: str | None) -> dict[str, str] | None:
     out = {"platform": fields["platform"], "bundle": fields["bundle"], "app": fields["app"]}
     if _SHELL.match(fields.get("shell", "")):
         out["shell"] = fields["shell"]
+    if _VERSION.match(fields.get("watch", "")):
+        out["watch"] = fields["watch"]
     return out
 
 
@@ -60,7 +63,7 @@ def seen(repo: Repository, user_id: str, header: str | None,
     now = now or clock.now()
     client = AppClient(user_id=user_id, platform=fields["platform"],
                        app_version=fields.get("app"), bundle_version=fields["bundle"],
-                       shell=fields.get("shell"), seen_at=now)
+                       shell=fields.get("shell"), watch_version=fields.get("watch"), seen_at=now)
     last = repo.get_app_client(user_id, client.platform)
     if last is not None and _same(last, client) and now - _aware(last.seen_at) < _WRITE_EVERY:
         return
@@ -68,7 +71,7 @@ def seen(repo: Repository, user_id: str, header: str | None,
 
 
 def _same(a: AppClient, b: AppClient) -> bool:
-    return (a.app_version, a.bundle_version, a.shell) == (b.app_version, b.bundle_version, b.shell)
+    return a.model_dump(exclude={"seen_at"}) == b.model_dump(exclude={"seen_at"})
 
 
 def _aware(dt: datetime) -> datetime:

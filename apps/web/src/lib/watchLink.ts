@@ -99,8 +99,9 @@ export interface WatchView {
 type WatchPress = { id: number; on: string; t: number; a: LiveAction | 'discard'; args?: unknown[] }
 /** From the watch: its app opened; it's ready for more of what it lacks (`want`: that part of
  *  the coming workouts); or the presses not answered yet, oldest first (none yet: it just
- *  started), on the workout `w` begun at `t0`. The answer names their number in `re`. */
-type FromWatch = { k: 'hello' | 'more'; id: number; want?: string } | WatchPresses
+ *  started), on the workout `w` begun at `t0`. The answer names their number in `re`. A hello
+ *  says the watch app's version, `v`. */
+type FromWatch = { k: 'hello' | 'more'; id: number; want?: string; v?: string } | WatchPresses
 type WatchPresses = { k: 'a'; id: number; w: string; t0: number; p: WatchPress[] }
 
 const FROM_WATCH = new Set<LiveAction>(['done', 'skip', 'leaveRest', 'nextWarm', 'doneLighter', 'skipLighter', 'startTimed',
@@ -592,17 +593,20 @@ function hear(link: WatchLinkPlugin, f: (m: FromWatch) => void) {
     let m: FromWatch
     try { m = JSON.parse(message) } catch { return }
     heardAt = Date.now()
-    try { localStorage.setItem(WATCH_KEY, '1') } catch { /* private mode */ }
+    const v = m.k === 'hello' && m.v || readWatch() || '1'
+    try { localStorage.setItem(WATCH_KEY, v) } catch { /* private mode */ }
     if (live) f(m)
   }).then((h) => { if (live) handle = h; else void h.remove() })
   return () => { live = false; void handle?.remove() }
 }
-/** When a watch last spoke, since the app opened; and if one ever did, on this phone. */
+/** When a watch last spoke, since the app opened. */
 let heardAt = 0
 /** An open watch app speaks at least this often. */
 const OPEN_MS = 35_000
+/** The version of the watch app that spoke on this phone, null if none ever did ("1": one from
+ *  before it said its version). */
 const WATCH_KEY = 'alpeak.watch'
-export const readWatch = () => { try { return localStorage.getItem(WATCH_KEY) === '1' } catch { return false } }
+export const readWatch = () => { try { return localStorage.getItem(WATCH_KEY) } catch { return null } }
 
 /** Is there a link to a watch (the store app's)? And a watch that follows the workout on it? */
 export const hasWatchLink = () => watchLink() != null

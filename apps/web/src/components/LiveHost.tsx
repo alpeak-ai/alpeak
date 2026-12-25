@@ -62,7 +62,7 @@ const COMING = 7
 /** The coming workouts, ready for a watch (only for someone who uses one). */
 function useComing(plan: Plan | null, idle: boolean) {
   const asks = useAsks()
-  const [known, setKnown] = useState(readWatch)
+  const [known, setKnown] = useState(() => readWatch() != null)
   const on = idle && (known || readWatch()) && hasWatchLink()
   const sessions = useMemo(() => on && plan ? allSessions(plan).filter((s) => isOpen(s) && !isRoutine(s) && s.date > addDays(isoDay(), -7)).slice(0, COMING) : [], [on, plan])
   const [figures, setFigures] = useState<Record<string, Movement> | null>(null)

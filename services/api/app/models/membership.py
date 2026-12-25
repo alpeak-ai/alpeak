@@ -56,6 +56,7 @@ class AppClient(Base):
     app_version: str | None = None  # the store app's own version (phone app only)
     bundle_version: str  # the screens it runs (a live update can be newer than the store app)
     shell: str | None = None  # the phone app's native parts (scripts/native-inputs.mjs)
+    watch_version: str | None = None  # the watch app that follows it ("1": from before it said)
     seen_at: datetime = Field(default_factory=utcnow)
 
 

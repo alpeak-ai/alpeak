@@ -211,6 +211,13 @@ test('a watch whose app is closed is given the coming workouts unasked, each par
   await expect.poll(async () => (await planned()).length, { timeout: 15_000 }).toBeGreaterThan(0)
   await page.waitForTimeout(10_000)
   expect(await parts()).toEqual([])
+  // It says its version as it opens, which the phone keeps for its own reports.
+  const version = () => page.evaluate(() => localStorage.getItem('alpeak.watch'))
+  expect(await version()).toBeNull()
+  for (const m of [{ k: 'hello', id: 5, v: '1.19.0' }, { k: 'more', id: 6 }]) {
+    await page.evaluate((m) => (window as unknown as { watch: Watch }).watch.say(m), m)
+    expect(await version()).toBe('1.19.0')
+  }
 })
 
 test('a workout done on the watch with the phone away: the phone picks it up, finished, to save it', async ({ page }) => {

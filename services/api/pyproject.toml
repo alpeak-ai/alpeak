@@ -48,7 +48,7 @@ analysis = [
 evidence = [
     "paper-qa==2026.8.12",
     # PaperQA subclasses litellm.Router, which litellm 1.113 forbids.
-    "litellm==1.100.4",
+    "litellm==1.114.1",
 ]
 
 # PEP 735 dev group — installed by default on `uv sync`.

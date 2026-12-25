@@ -1769,7 +1769,7 @@ msgstr "Vai al pagamento"
 
 #: src/components/LifeCard.tsx
 msgid "Continue with an easier workout"
-msgstr "Riprendi con un allenamento più facile"
+msgstr "Riprendi con calma"
 
 #: src/components/LoginPage.tsx
 #: src/components/SignIn.tsx

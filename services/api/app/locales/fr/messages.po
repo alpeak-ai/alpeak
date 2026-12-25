@@ -3941,11 +3941,11 @@ msgstr "En déplacement, {kit}."
 
 #: app/coach/welcome_back.py
 msgid "Your plan continues on {day} and now ends on {end}."
-msgstr "Ton entraînement reprend le {day} et se termine maintenant le {end}."
+msgstr "Ton entraînement reprend le {day}. Nouvelle date de fin : {end}"
 
 #: app/coach/welcome_back.py
 msgid "Your plan continues today and now ends on {end}."
-msgstr "Ton entraînement reprend aujourd’hui et se termine maintenant le {end}."
+msgstr "Ton entraînement reprend aujourd’hui. Nouvelle date de fin : {end}"
 
 #: app/coach/welcome_back.py
 msgid "Your next workout is a short, easier one, on {day}."
@@ -5694,32 +5694,32 @@ msgstr "Tu reprends encore en douceur après avoir été malade : une série de
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "First workout back: only the main exercises, at an easier effort."
-msgstr "Séance de reprise : seulement les exercices principaux, avec un effort plus facile."
+msgstr "Séance de reprise : seulement les exercices principaux, avec un effort plus léger."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "First workout back: only the main exercises, with fewer sets and at an easier effort."
-msgstr "Séance de reprise : seulement les exercices principaux, avec moins de séries et un effort plus facile."
+msgstr "Séance de reprise : seulement les exercices principaux, avec moins de séries et un effort plus léger."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "First workout back: only the main exercises, at an easier effort and with no hard intervals."
-msgstr "Séance de reprise : seulement les exercices principaux, avec un effort plus facile et sans fractionné intense."
+msgstr "Séance de reprise : seulement les exercices principaux, avec un effort plus léger et sans fractionné intense."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "First workout back: only the main exercises, with fewer sets, an easier effort and no hard intervals."
-msgstr "Séance de reprise : seulement les exercices principaux, avec moins de séries, un effort plus facile et sans fractionné intense."
+msgstr "Séance de reprise : seulement les exercices principaux, avec moins de séries, un effort plus léger et sans fractionné intense."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "First week back: an easier effort."
-msgstr "Semaine de reprise : un effort plus facile."
+msgstr "Semaine de reprise : un effort plus léger."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"
 msgid "First week back: fewer sets, at an easier effort."
-msgstr "Semaine de reprise : moins de séries et un effort plus facile."
+msgstr "Semaine de reprise : moins de séries et un effort plus léger."
 
 #: app/rulebook/rules.json
 msgctxt "rulebook"

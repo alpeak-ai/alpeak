@@ -200,6 +200,21 @@ export async function skipLighter(page: Page): Promise<void> {
   if (await lighter.isVisible()) await lighter.getByRole('button', { name: /^Skip warm-up sets?$/ }).click()
 }
 
+/** Today on `date`, one of the plan's workout days. The days before it are skipped, not
+ *  missed: after a week of missed ones Today says welcome back instead. */
+export async function onWorkoutDay(
+  page: Page, plan: { id: string; blocks: { weeks: { sessions: { id: string; date: string }[] }[] }[] }, date: string,
+): Promise<void> {
+  for (const s of plan.blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions)).filter((x) => x.date < date)) {
+    const r = await page.request.post(`${API_URL}/plans/${plan.id}/sessions/${s.id}/status`, { data: { status: 'skipped' } })
+    expect(r.ok()).toBeTruthy()
+  }
+  await page.clock.install({ time: new Date(`${date}T09:00:00+01:00`) })
+  await page.clock.resume()
+  await page.reload()
+  await tab(page, 'Today').click()
+}
+
 /** "Start workout", past the warm-up and the first lift's lighter sets: the first working set. */
 export async function startWorkout(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Start workout' }).click()

@@ -191,7 +191,7 @@ export function Today() {
 
       {/* Sick: getting better comes first, in place of the workout (app/coach/life_stretch.py). */}
       {sickNow ? <LifeCard /> : away ? <WelcomeBack away={away} onKeepDates={back.keepDates} /> : !mountain && upNext}
-      {over && !paused && <NextPlan plan={plan} />}
+      {over && !sickNow && <NextPlan plan={plan} />}
       {!sickNow && <LifeCard />}
 
       {ts && isOpen(ts) && !paused && <GymsNearMe trip={(plan.events ?? []).find((e) => atAGym(e) && eventCovers(e, today))} onOpen={() => setDayFor(today)} />}

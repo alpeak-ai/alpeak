@@ -1,11 +1,11 @@
 /** A workout that ends with short hard efforts ends on a few easy minutes before the
  *  summary, not straight after the hardest moment. */
 import { API_URL } from './env'
-import { expect, onboard, startWorkout, tab, test } from './fixtures'
+import { expect, onboard, onWorkoutDay, startWorkout, test } from './fixtures'
 
 type Rx = { id: string; display_name: string; sets: number; work_seconds?: number | null; rest_seconds?: number | null; steady_cardio?: boolean; superset_group?: string | null }
 type Day = { id: string; date: string; prescriptions: Rx[] }
-type PlanShape = { blocks: { weeks: { sessions: Day[] }[] }[] }
+type PlanShape = { id: string; blocks: { weeks: { sessions: Day[] }[] }[] }
 
 const inWorkout = (d: Day) => {
   const first = d.prescriptions.findIndex((p) => !p.steady_cardio)
@@ -23,10 +23,7 @@ test('short hard efforts at the end: easy minutes, then the summary', async ({ p
   const day = plans[0].blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions))
     .sort((a, b) => a.date.localeCompare(b.date)).find(endsHard)
   expect(day, 'a fat-loss plan ends some workouts with short hard efforts').toBeTruthy()
-  await page.clock.install({ time: new Date(`${day!.date}T09:00:00+01:00`) })
-  await page.clock.resume()
-  await page.reload()
-  await tab(page, 'Today').click()
+  await onWorkoutDay(page, plans[0], day!.date)
   await startWorkout(page)
   await page.getByRole('button', { name: 'Close' }).first().click()
 

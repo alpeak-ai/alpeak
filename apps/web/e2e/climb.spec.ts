@@ -72,6 +72,10 @@ test('a plan that ended with workouts missed offers the next one in one tap', as
   await tab(page, 'Today').click()
   const next = page.getByTestId('next-plan')
   await expect(next).toContainText('Your plan has ended')
+  // Or they pick up the one they missed; no dates left to keep.
+  const back = page.getByTestId('welcome-back')
+  await expect(back.getByRole('button')).toHaveText(['Continue with an easier workout'])
+  if (process.env.BACK_SHOTS) await page.screenshot({ path: `${process.env.BACK_SHOTS}/ended.png`, fullPage: true })
   await next.getByRole('button', { name: 'Build my next plan' }).click()
   await expect(tab(page, 'Coach')).toHaveAttribute('aria-current', 'page')
   // No model here, so the words wait in the box (the coach sends them at once when it's up).

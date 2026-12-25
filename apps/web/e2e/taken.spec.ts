@@ -3,9 +3,9 @@
  *  swap choices, fetched as the workout started, with a weight to start from. */
 import { API_URL } from './env'
 import type { Page } from '@playwright/test'
-import { expect, onboard, skipLighter, startWorkout, tab, test, setDone } from './fixtures'
+import { expect, onboard, onWorkoutDay, skipLighter, startWorkout, tab, test, setDone } from './fixtures'
 
-type PlanShape = { blocks: { weeks: { sessions: { id: string; date: string }[] }[] }[] }
+type PlanShape = { id: string; blocks: { weeks: { sessions: { id: string; date: string }[] }[] }[] }
 
 type Rx = { id: string; display_name: string; needs_station?: boolean; steady_cardio?: boolean }
 type Day = { id: string; date: string; prescriptions: Rx[] }
@@ -14,16 +14,13 @@ type Day = { id: string; date: string; prescriptions: Rx[] }
  *  on that exercise. */
 async function onStation(page: Page) {
   await onboard(page)
-  const plans = (await (await page.request.get(`${API_URL}/plans`)).json()) as { blocks: { weeks: { sessions: Day[] }[] }[] }[]
+  const plans = (await (await page.request.get(`${API_URL}/plans`)).json()) as { id: string; blocks: { weeks: { sessions: Day[] }[] }[] }[]
   const day = plans[0].blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions)).sort((a, b) => a.date.localeCompare(b.date))
     .find((d) => d.prescriptions.some((p) => p.needs_station))
   expect(day, 'a gym plan has machine, cable or barbell work').toBeTruthy()
   const list = day!.prescriptions.filter((p, k) => !(k > 0 && p.steady_cardio))
   const i = list.findIndex((p) => p.needs_station)
-  await page.clock.install({ time: new Date(`${day!.date}T09:00:00+01:00`) })
-  await page.clock.resume()
-  await page.reload()
-  await tab(page, 'Today').click()
+  await onWorkoutDay(page, plans[0], day!.date)
   await startWorkout(page)
   const live = page.getByTestId('live-workout')
   await live.getByRole('group', { name: 'Exercises' }).getByRole('button').nth(i).click()

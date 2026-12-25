@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { endKeep, keepOffer, pickPlanUp, sickBetter, startKeep, startSick, undoChange } from '../api'
 import { useFeature } from '../lib/features'
 import { errMsg } from '../lib/sessionOps'
+import { planOver } from '../lib/climb'
 import { awayFrom, fmtDay, isoDay } from '../lib/plan'
 import { useStore } from '../store'
 import type { LifeChange } from '../api'
@@ -142,7 +143,8 @@ export function WelcomeBack({ away, onKeepDates }: { away: NonNullable<ReturnTyp
         ? t`No need to catch up on the workouts you missed. Start with a short, easier one, and the rest of your plan moves to later dates.`
         : t`No need to catch up on the workouts you missed. Start with a short, easier one.`}</p>
       <button className="btn primary block" disabled={busy} onClick={() => void go()}><Trans>Continue with an easier workout</Trans></button>
-      <button className="btn ghost block" disabled={busy} onClick={onKeepDates}>{away.moves ? t`Keep the same dates` : t`Do the planned workout`}</button>
+      {/* A plan that has ended has no dates to keep: the next plan's card is right below. */}
+      {!planOver(plan, isoDay()) && <button className="btn ghost block" disabled={busy} onClick={onKeepDates}>{away.moves ? t`Keep the same dates` : t`Do the planned workout`}</button>}
     </section>
   )
 }

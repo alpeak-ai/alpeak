@@ -162,7 +162,7 @@ FEATURES: tuple[Feature, ...] = (
         i18n.N_("Invite a friend"),
         i18n.N_("Members get a link to send to a friend, in Settings and when they finish a plan. Once the friend has trained on 3 different days, both get a free month (at most 2 a year for inviting). Only where payments are on."),
         default="admins",
-        works=Works(web="next", ios="next", android="next"),
+        works=Works(web="2.16.0", ios="2.16.0", android="2.16.0"),
     ),
 )
 

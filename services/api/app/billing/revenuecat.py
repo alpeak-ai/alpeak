@@ -27,7 +27,7 @@ and delete treat them like the website's.
 * **Sandbox.** Store test purchases (TestFlight, Play internal testing, the stores' own
   reviewers) arrive with environment SANDBOX and count like real ones: App Review must see
   what it bought work. Only testers the stores let in can make them.
-* **A free month** (`add_month`, app.billing.invites): our one call to RevenueCat's API. The
+* **A free month** (`add_month`, app.billing.invites): the one thing we ask RevenueCat's API. The
   store moves the subscription's next payment a month later and says so in an event like any
   other. Apple allows two a year per person.
 """
@@ -94,28 +94,34 @@ class RevenueCatError(RuntimeError):
 
 def add_month(settings: Settings, sub: Subscription) -> bool:
     """Move the next payment of a store subscription a month later. False without the
-    secret key."""
-    if not settings.revenuecat_secret_key or sub.current_period_end is None:
+    secret key and the project it's for."""
+    if (not settings.revenuecat_secret_key or not settings.revenuecat_project_id
+            or sub.current_period_end is None):
         return False
-    end = sub.current_period_end
-    end = end if end.tzinfo else end.replace(tzinfo=UTC)
-    later = add_months(end, 1)
-    person = f"/v1/subscribers/{quote(sub.user_id, safe='')}/subscriptions"
-    if sub.provider == "app_store":
-        path = f"{person}/{quote(sub.subscription_id, safe='')}/extend"
-        body = {"extend_by_days": (later - end).days, "extend_reason_code": 0}
-    else:
-        path = f"{person}/{MONTHLY_PRODUCT}/defer"
-        body = {"expiry_time_ms": int(later.timestamp() * 1000)}
+    path = f"/v2/projects/{quote(settings.revenuecat_project_id, safe='')}/subscriptions"
+    # RevenueCat has its own id for it; ours is the store's.
+    found = _call(settings, "GET", path,
+                  params={"store_subscription_identifier": sub.subscription_id})
+    theirs = next((s["id"] for s in found.get("items", [])
+                   if s.get("customer_id") == sub.user_id), None)
+    if theirs is None:
+        raise RevenueCatError("RevenueCat doesn't know this subscription")
+    days = (add_months(sub.current_period_end, 1) - sub.current_period_end).days
+    _call(settings, "POST", f"{path}/{quote(theirs, safe='')}/actions/extend",
+          json={"extend_by_days": days, "extend_reason_code": "other"})
+    return True
+
+
+def _call(settings: Settings, method: str, path: str, **kwargs: Any) -> dict[str, Any]:
     try:
-        res = httpx.post((settings.revenuecat_api_url or API_URL).rstrip("/") + path, json=body,
-                         headers={"Authorization": f"Bearer {settings.revenuecat_secret_key}"},
-                         timeout=10.0)
+        res = httpx.request(method, (settings.revenuecat_api_url or API_URL).rstrip("/") + path,
+                            headers={"Authorization": f"Bearer {settings.revenuecat_secret_key}"},
+                            timeout=10.0, **kwargs)
     except httpx.HTTPError as exc:
         raise RevenueCatError(f"RevenueCat could not be reached ({type(exc).__name__})") from exc
     if res.status_code >= 400:
         raise RevenueCatError(f"RevenueCat answered {res.status_code}")
-    return True
+    return res.json()
 
 
 def _ms(value: Any) -> datetime | None:

@@ -60,3 +60,6 @@ class CameFrom(Base):
     ref: str | None = None
     platform: str = "web"  # web, ios or android
     at: datetime = Field(default_factory=utcnow)
+    # Came through a friend's invite and has trained enough: both months were earned then
+    # (app.billing.invites).
+    invite_counted_at: datetime | None = None

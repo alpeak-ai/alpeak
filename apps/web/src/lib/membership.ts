@@ -88,7 +88,8 @@ export const TRIAL_ENDED_DAYS = 7
  *  where this server sells memberships. */
 export function trialNudge(m: Membership | null, today: string):
   { kind: 'ending'; on: string } | { kind: 'ended'; on: string } | null {
-  if (!m?.payments) return null
+  // A free month from an invite follows by itself (app/billing/invites.py).
+  if (!m?.payments || m.free_months) return null
   if (m.tier === 'trial' && m.trial_ends_on) {
     const left = daysBetween(today, m.trial_ends_on)
     return left >= 0 && left <= TRIAL_ENDING_DAYS ? { kind: 'ending', on: m.trial_ends_on } : null

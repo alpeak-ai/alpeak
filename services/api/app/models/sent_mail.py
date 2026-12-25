@@ -17,6 +17,7 @@ class MailKind(str, Enum):
     invite = "invite"  # a waiting-list address invited (app.coach.join_mail)
     gift_receipt = "gift_receipt"  # to who bought a gift (app.billing.gifts)
     gift = "gift"  # to who a gift is for (app.billing.gifts)
+    free_month = "free_month"  # an invite earned them a month (app.billing.invites)
     sign_in_code = "sign_in_code"  # app.login_mail
     first_days = "first_days"  # how is it going, a few days in (app.coach.first_days_mail)
     first_workout = "first_workout"  # the eve of the first workout (app.coach.start_day)

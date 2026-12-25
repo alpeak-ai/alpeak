@@ -27,6 +27,9 @@ and delete treat them like the website's.
 * **Sandbox.** Store test purchases (TestFlight, Play internal testing, the stores' own
   reviewers) arrive with environment SANDBOX and count like real ones: App Review must see
   what it bought work. Only testers the stores let in can make them.
+* **A free month** (`add_month`, app.billing.invites): our one call to RevenueCat's API. The
+  store moves the subscription's next payment a month later and says so in an event like any
+  other. Apple allows two a year per person.
 """
 
 from __future__ import annotations
@@ -35,18 +38,22 @@ import hmac
 import logging
 from datetime import UTC, datetime
 from typing import Any
+from urllib.parse import quote
+
+import httpx
 
 from app import clock
-from app.billing import OFFERS, BillingUpdate, UpdateKind
+from app.billing import OFFERS, BillingUpdate, UpdateKind, add_months
 from app.config import Settings
-from app.models import SubscriptionState
+from app.models import Subscription, SubscriptionState
 
 logger = logging.getLogger("alpeak.billing")
 
 # Product ids in App Store Connect and Google Play Console (Google: the subscription's id;
 # its base plan comes after a colon).
+MONTHLY_PRODUCT = "alpeak_monthly"
 PRODUCTS: dict[str, str] = {
-    "alpeak_monthly": "monthly",
+    MONTHLY_PRODUCT: "monthly",
     "alpeak_3_months": "months_3",
     # Apple never reuses a deleted product's id: the App Store's 3 months had to be made again.
     "alpeak_3_months_2": "months_3",
@@ -76,6 +83,39 @@ def verify(settings: Settings, authorization: str | None) -> bool:
     if given.lower().startswith("bearer "):
         given = given[7:].strip()
     return hmac.compare_digest(given.encode(), secret.encode())
+
+
+API_URL = "https://api.revenuecat.com"
+
+
+class RevenueCatError(RuntimeError):
+    """RevenueCat refused a call or couldn't be reached."""
+
+
+def add_month(settings: Settings, sub: Subscription) -> bool:
+    """Move the next payment of a store subscription a month later. False without the
+    secret key."""
+    if not settings.revenuecat_secret_key or sub.current_period_end is None:
+        return False
+    end = sub.current_period_end
+    end = end if end.tzinfo else end.replace(tzinfo=UTC)
+    later = add_months(end, 1)
+    person = f"/v1/subscribers/{quote(sub.user_id, safe='')}/subscriptions"
+    if sub.provider == "app_store":
+        path = f"{person}/{quote(sub.subscription_id, safe='')}/extend"
+        body = {"extend_by_days": (later - end).days, "extend_reason_code": 0}
+    else:
+        path = f"{person}/{MONTHLY_PRODUCT}/defer"
+        body = {"expiry_time_ms": int(later.timestamp() * 1000)}
+    try:
+        res = httpx.post((settings.revenuecat_api_url or API_URL).rstrip("/") + path, json=body,
+                         headers={"Authorization": f"Bearer {settings.revenuecat_secret_key}"},
+                         timeout=10.0)
+    except httpx.HTTPError as exc:
+        raise RevenueCatError(f"RevenueCat could not be reached ({type(exc).__name__})") from exc
+    if res.status_code >= 400:
+        raise RevenueCatError(f"RevenueCat answered {res.status_code}")
+    return True
 
 
 def _ms(value: Any) -> datetime | None:

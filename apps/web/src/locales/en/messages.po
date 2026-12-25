@@ -331,6 +331,10 @@ msgstr "{build} is built too. Send it once this one is out."
 msgid "{d}d ago"
 msgstr "{d}d ago"
 
+#: src/components/Invite.tsx
+msgid "{days, plural, one {Your first day is free, no card needed.} other {Your first # days are free, no card needed.}}"
+msgstr "{days, plural, one {Your first day is free, no card needed.} other {Your first # days are free, no card needed.}}"
+
 #: src/components/Admin.tsx
 msgid "{days} days ago"
 msgstr "{days} days ago"
@@ -381,6 +385,18 @@ msgstr "{first} to {last}"
 msgid "{focus} details"
 msgstr "{focus} details"
 
+#: src/components/Membership.tsx
+msgid "{free, plural, one {Free trial until {until}, then a free month from an invite, until {last}. Nothing is charged after that.} other {Free trial until {until}, then # free months from invites, until {last}. Nothing is charged after that.}}"
+msgstr "{free, plural, one {Free trial until {until}, then a free month from an invite, until {last}. Nothing is charged after that.} other {Free trial until {until}, then # free months from invites, until {last}. Nothing is charged after that.}}"
+
+#: src/components/Membership.tsx
+msgid "{free, plural, one {Then you have a free month from an invite, until {until}.} other {Then you have # free months from invites, until {until}.}}"
+msgstr "{free, plural, one {Then you have a free month from an invite, until {until}.} other {Then you have # free months from invites, until {until}.}}"
+
+#: src/components/Membership.tsx
+msgid "{free, plural, one {You have a free month coming, thanks to an invite.} other {You have # free months coming, thanks to your invites.}}"
+msgstr "{free, plural, one {You have a free month coming, thanks to an invite.} other {You have # free months coming, thanks to your invites.}}"
+
 #: src/components/Progress.tsx
 msgid "{gain, plural, one {+# rep} other {+# reps}}"
 msgstr "{gain, plural, one {+# rep} other {+# reps}}"
@@ -404,6 +420,10 @@ msgstr "{kg} kg × {reps}"
 #: src/components/ClimbMoment.tsx
 msgid "{left, plural, one {# to go} other {# to go}}"
 msgstr "{left, plural, one {# to go} other {# to go}}"
+
+#: src/components/Invite.tsx
+msgid "{left, plural, one {A friend invited you too: train on # more day and you both get your free month.} other {A friend invited you too: train on # more days and you both get your free month.}}"
+msgstr "{left, plural, one {A friend invited you too: train on # more day and you both get your free month.} other {A friend invited you too: train on # more days and you both get your free month.}}"
 
 #: src/lib/traits.ts
 msgid "{lift}: heaviest single rep (estimate)"
@@ -525,6 +545,10 @@ msgstr "{name} can use the app again"
 #: src/lib/skips.ts
 msgid "{name} hurts when I do it."
 msgstr "{name} hurts when I do it."
+
+#: src/components/Invite.tsx
+msgid "{name} invited you."
+msgstr "{name} invited you."
 
 #: src/components/Admin.tsx
 msgid "{name} is in. Email isn't set up, so tell them yourself."
@@ -777,6 +801,10 @@ msgstr "A few trusted services do part of the work: one handles signing in (if y
 #: src/components/GiftPage.tsx
 msgid "A few words (optional)"
 msgstr "A few words (optional)"
+
+#: src/components/Invite.tsx
+msgid "A friend invited you."
+msgstr "A friend invited you."
 
 #: src/components/EventCards.tsx
 msgid "A full gym"
@@ -1809,6 +1837,10 @@ msgstr "Copied 1 address"
 msgid "Copy"
 msgstr "Copy"
 
+#: src/components/Invite.tsx
+msgid "Copy my link"
+msgstr "Copy my link"
+
 #: src/components/CalendarLink.tsx
 msgid "Copy the link"
 msgstr "Copy the link"
@@ -2468,6 +2500,10 @@ msgstr "Free"
 msgid "Free · trial ended"
 msgstr "Free · trial ended"
 
+#: src/components/Invite.tsx
+msgid "Free months earned by inviting this year: {earned} of {limit}."
+msgstr "Free months earned by inviting this year: {earned} of {limit}."
+
 #: src/components/Membership.tsx
 msgid "Free trial"
 msgstr "Free trial"
@@ -3102,6 +3138,10 @@ msgstr "I haven't used it yet"
 msgid "I lose my balance easily"
 msgstr "I lose my balance easily"
 
+#: src/components/Invite.tsx
+msgid "I train with Alpeak. Join with my link: once you've trained on 3 different days, we both get a free month."
+msgstr "I train with Alpeak. Join with my link: once you've trained on 3 different days, we both get a free month."
+
 #: src/components/Today.tsx
 msgid "I trained on {long} but it isn't logged. Can you help me log it?"
 msgstr "I trained on {long} but it isn't logged. Can you help me log it?"
@@ -3148,6 +3188,10 @@ msgstr "I'm your coach. Tell me a little about you and I'll build training aroun
 msgid "If something goes wrong in the app, we save a short error report on our servers to fix it: what went wrong, when and on which screen. Never your workouts, messages or health data. These reports are deleted after 30 days."
 msgstr "If something goes wrong in the app, we save a short error report on our servers to fix it: what went wrong, when and on which screen. Never your workouts, messages or health data. These reports are deleted after 30 days."
 
+#: src/components/Consent.tsx
+msgid "If the link was a friend's invite, we use it to give you both a free month once you've trained on 3 different days. Your friend then learns that someone they invited did, not who. If you invite someone, they see your first name."
+msgstr "If the link was a friend's invite, we use it to give you both a free month once you've trained on 3 different days. Your friend then learns that someone they invited did, not who. If you invite someone, they see your first name."
+
 #: src/components/SwapSheet.tsx
 msgid "If the pain is sharp or keeps coming back, see a doctor or physio."
 msgstr "If the pain is sharp or keeps coming back, see a doctor or physio."
@@ -3163,6 +3207,10 @@ msgstr "If you know it"
 #: src/components/Consent.tsx
 msgid "If you let the phone app read your calendar, it looks at the next three weeks on your phone and sends when you're busy, travelling or doing sport. If you agree, it also sends the names of your events and calendars once, so an AI can tell a trip from a meeting. We don't keep those names. Places, notes and guests never leave your phone. Your coach moves workouts around your events. Only the next three weeks are kept. Turn calendar access off in your phone's settings and what was sent is deleted the next time you open the app."
 msgstr "If you let the phone app read your calendar, it looks at the next three weeks on your phone and sends when you're busy, travelling or doing sport. If you agree, it also sends the names of your events and calendars once, so an AI can tell a trip from a meeting. We don't keep those names. Places, notes and guests never leave your phone. Your coach moves workouts around your events. Only the next three weeks are kept. Turn calendar access off in your phone's settings and what was sent is deleted the next time you open the app."
+
+#: src/components/Membership.tsx
+msgid "If you pay today, your free month comes after."
+msgstr "If you pay today, your free month comes after."
 
 #: src/components/You.tsx
 msgid "If you stop the app using your data, it stops syncing, coaching and using AI with it. Your data stays, so you can still download it, or pick up where you left off by agreeing again next time you open the app."
@@ -3256,6 +3304,15 @@ msgstr "Invite"
 #: src/components/Admin.tsx
 msgid "Invite {0}"
 msgstr "Invite {0}"
+
+#: src/components/Invite.tsx
+#: src/components/You.tsx
+msgid "Invite a friend"
+msgstr "Invite a friend"
+
+#: src/components/Invite.tsx
+msgid "Invite a friend: a free month each"
+msgstr "Invite a friend: a free month each"
 
 #. placeholder {0}: daysAgo(w.invitedAt)
 #: src/components/Admin.tsx
@@ -3566,6 +3623,7 @@ msgid "Limitations"
 msgstr "Limitations"
 
 #: src/components/CalendarLink.tsx
+#: src/components/Invite.tsx
 msgid "Link copied"
 msgstr "Link copied"
 
@@ -3877,6 +3935,10 @@ msgstr "Monthly membership."
 msgid "Monthly membership. Next payment on {next}."
 msgstr "Monthly membership. Next payment on {next}."
 
+#: src/components/Membership.tsx
+msgid "Monthly membership. The month from {next} is free, thanks to an invite."
+msgstr "Monthly membership. The month from {next} is free, thanks to an invite."
+
 #: src/components/LogReview.tsx
 #: src/components/Walks.tsx
 msgid "More"
@@ -4074,6 +4136,10 @@ msgstr "Next · {rel}"
 #: src/lib/watchLink.ts
 msgid "Next exercise"
 msgstr "Next exercise"
+
+#: src/components/Membership.tsx
+msgid "Next payment on {after}."
+msgstr "Next payment on {after}."
 
 #: src/components/LiveWorkout.tsx
 #: src/lib/watchLink.ts
@@ -4485,6 +4551,14 @@ msgstr "On it: your plan updates in a moment."
 #: src/components/Forecast.tsx
 msgid "On track"
 msgstr "On track"
+
+#: src/components/Invite.tsx
+msgid "Once you've trained on 3 different days, you both get one more month free."
+msgstr "Once you've trained on 3 different days, you both get one more month free."
+
+#: src/components/Invite.tsx
+msgid "Once your friend has trained on 3 different days, you both get a free month."
+msgstr "Once your friend has trained on 3 different days, you both get a free month."
 
 #: src/components/ProfileCards.tsx
 msgid "One or two new exercises every few weeks, each with a reason."
@@ -5363,6 +5437,10 @@ msgstr "Send it on"
 #: src/components/LoginPage.tsx
 msgid "Send me a code"
 msgstr "Send me a code"
+
+#: src/components/Invite.tsx
+msgid "Send my link"
+msgstr "Send my link"
 
 #: src/components/SyncBar.tsx
 msgid "Sending failed"
@@ -7297,6 +7375,10 @@ msgstr "You answer the setup questions again and get a new plan. Your logged wor
 msgid "You are here"
 msgstr "You are here"
 
+#: src/components/Invite.tsx
+msgid "You can earn up to {limit} free months a year."
+msgstr "You can earn up to {limit} free months a year."
+
 #. placeholder {0}: PRIVACY.contact
 #: src/components/Consent.tsx
 msgid "You can't use the app with this account right now. If you think that's a mistake, write to {0}."
@@ -7615,6 +7697,18 @@ msgstr "Your workouts will be saved to {0}"
 #: src/components/Integrations.tsx
 msgid "Your workouts, sleep and heart rate from Garmin come in by themselves, so the coach plans around how you really train and recover."
 msgstr "Your workouts, sleep and heart rate from Garmin come in by themselves, so the coach plans around how you really train and recover."
+
+#: src/components/Invite.tsx
+msgid "Yours replaces one of your monthly payments."
+msgstr "Yours replaces one of your monthly payments."
+
+#: src/components/Invite.tsx
+msgid "Yours starts when your membership ends."
+msgstr "Yours starts when your membership ends."
+
+#: src/components/Invite.tsx
+msgid "Yours starts when your trial ends."
+msgstr "Yours starts when your trial ends."
 
 #: src/components/ProfileCards.tsx
 #: src/lib/traits.ts

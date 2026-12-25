@@ -5,6 +5,7 @@ import { addDays, fmtDay, isoDay, planWeeks } from '../lib/plan'
 import { useStore } from '../store'
 import type { Plan } from '../types'
 import { ClimbMomentCard } from './ClimbMoment'
+import { InviteButton } from './Invite'
 import { useMembership } from './Membership'
 
 /** A plan with nothing left to do: well done, and what comes next. The coach builds the next
@@ -35,7 +36,7 @@ export function NextPlan({ plan }: { plan: Plan }) {
   if (reached && done > 0) {
     return (
       <div data-testid="next-plan">
-        <ClimbMomentCard m={{ kind: 'top', done, left: 0, weeks: planWeeks(plan).length }} next={next}>{action}</ClimbMomentCard>
+        <ClimbMomentCard m={{ kind: 'top', done, left: 0, weeks: planWeeks(plan).length }} next={next}>{action}<InviteButton /></ClimbMomentCard>
       </div>
     )
   }

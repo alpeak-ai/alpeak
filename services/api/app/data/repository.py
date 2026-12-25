@@ -28,6 +28,7 @@ from app.models import (
     Feedback,
     FeedbackAsks,
     Gift,
+    Invite,
     JoinConfig,
     LastUse,
     Learning,
@@ -323,6 +324,15 @@ class Repository(Protocol):
 
     def list_came_from(self) -> list[CameFrom]: ...
 
+    # --- inviting friends (app.billing.invites) ---
+    def get_invite(self, user_id: str) -> Invite | None: ...
+
+    def get_invite_by_code(self, code: str) -> Invite | None: ...
+
+    def list_invites(self) -> list[Invite]: ...
+
+    def save_invite(self, invite: Invite) -> Invite: ...
+
     def count_use(self, day: str, name: str) -> None:
         """Add one to the day's total for `name` (no user: totals only)."""
         ...
@@ -399,6 +409,7 @@ class InMemoryRepository:
         self._feedback: list[Feedback] = []
         self._feedback_asks: dict[str, FeedbackAsks] = {}
         self._came_from: dict[str, CameFrom] = {}
+        self._invites: dict[str, Invite] = {}
         self._sent_mails: dict[str, SentMails] = {}
         self._routines: dict[str, Routine] = {}
         self._problems: dict[str, Problems] = {}
@@ -852,6 +863,19 @@ class InMemoryRepository:
     def list_came_from(self) -> list[CameFrom]:
         return list(self._came_from.values())
 
+    def get_invite(self, user_id: str) -> Invite | None:
+        return self._invites.get(user_id)
+
+    def get_invite_by_code(self, code: str) -> Invite | None:
+        return next((i for i in self._invites.values() if i.code == code), None)
+
+    def list_invites(self) -> list[Invite]:
+        return list(self._invites.values())
+
+    def save_invite(self, invite: Invite) -> Invite:
+        self._invites[invite.user_id] = invite
+        return invite
+
     def count_use(self, day: str, name: str) -> None:
         self._use_counts[(day, name)] = self._use_counts.get((day, name), 0) + 1
 
@@ -890,6 +914,7 @@ class InMemoryRepository:
             self._feedback = [f for f in self._feedback if f.user_id != user_id]
             self._feedback_asks.pop(user_id, None)
             self._came_from.pop(user_id, None)
+            self._invites.pop(user_id, None)
             self._sent_mails.pop(user_id, None)
             self._problems.pop(user_id, None)
         # Usage rows stay: they are this month's spend against the allowance, and starting

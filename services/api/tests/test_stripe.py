@@ -66,6 +66,7 @@ class StripeApi:
         self.versions: set[str] = set()
         self.fail = False  # answer every call with a 500
         self.coupons: dict[str, dict[str, str]] = {}
+        self.subs: dict[str, dict] = {}  # the subscriptions Stripe holds, by path
         api = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -97,6 +98,12 @@ class StripeApi:
                 if path == "/v1/coupons":
                     api.coupons[body["id"]] = body
                     return self._send(200, {"id": body["id"], "object": "coupon"})
+                if path in api.subs:
+                    sub = api.subs[path]
+                    sub["discounts"] = [v for k, v in body.items() if k.startswith("discounts[")]
+                    sub["metadata"] = {**sub.get("metadata", {}), **{
+                        k[9:-1]: v for k, v in body.items() if k.startswith("metadata[")}}
+                    return self._send(200, sub)
                 if path == "/v1/billing_portal/sessions":
                     return self._send(200, {"id": "bps_1",
                                             "url": "https://billing.stripe.com/p/session/test_1"})
@@ -124,6 +131,8 @@ class StripeApi:
                                             "data": [{"id": found, "object": "price"}] if found else []})
                 if got[0].startswith("/v1/coupons/") and got[0].rsplit("/", 1)[1] in api.coupons:
                     return self._send(200, {"id": got[0].rsplit("/", 1)[1], "object": "coupon"})
+                if got[0] in api.subs:
+                    return self._send(200, api.subs[got[0]])
                 if got[0] in amounts:
                     return self._send(200, {"id": got[0].rsplit("/", 1)[1], "object": "price",
                                             "unit_amount": amounts[got[0]], "currency": "eur"})

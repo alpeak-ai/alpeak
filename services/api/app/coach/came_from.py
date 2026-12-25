@@ -77,6 +77,7 @@ def totals(repo: Repository, now: datetime | None = None) -> list[SourceTotal]:
     Admins, test members and people who haven't agreed to the privacy notice are left
     out, as in the other usage totals (app.coach.app_use)."""
     from app import billing
+    from app.billing import invites
     from app.coach import app_use
 
     now = now or clock.now()
@@ -85,7 +86,9 @@ def totals(repo: Repository, now: datetime | None = None) -> list[SourceTotal]:
     for cf in repo.list_came_from():
         if cf.user_id not in live or not app_use.counted(repo, cf.user_id):
             continue
-        r = rows.setdefault((cf.ref, cf.platform), [0, 0, 0])
+        # Friends' links are one source together: nobody's own link is listed.
+        ref = "invite" if (cf.ref or "").startswith(invites.PREFIX) else cf.ref
+        r = rows.setdefault((ref, cf.platform), [0, 0, 0])
         r[0] += 1
         r[1] += bool(repo.list_plans(cf.user_id))
         r[2] += billing.pays(repo, cf.user_id, now)

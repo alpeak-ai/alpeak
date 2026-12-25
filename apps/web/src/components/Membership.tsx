@@ -85,7 +85,7 @@ function storeName(store: string | undefined): string {
 }
 
 /** Paying now: a live subscription, or a cancelled one whose paid month still runs. */
-function subscribed(m: Membership): boolean {
+export function subscribed(m: Membership): boolean {
   const s = currentSub(m)
   return !!s && (s.state === 'active' || s.state === 'past_due' || s.state === 'paused'
     || (s.state === 'cancelled' && m.tier === 'coach' && !m.pass_ends_on))
@@ -124,6 +124,13 @@ function shortDay(iso: string): string {
 }
 
 /** One sentence: what the person has right now. */
+/** The day `months` months after an ISO date, the last of a shorter month. */
+function monthsAfter(iso: string, months: number): string {
+  const [y, mo, d] = isoDay(new Date(iso.length === 10 ? `${iso}T00:00` : iso)).split('-').map(Number)
+  const last = new Date(y, mo + months, 0).getDate()
+  return day(isoDay(new Date(y, mo - 1 + months, Math.min(d, last))))
+}
+
 function statusLine(m: Membership): string {
   const line = statusText(m)
   return m.test_purchase ? t`${line} (test payment)` : line
@@ -139,18 +146,43 @@ function statusText(m: Membership): string {
   }
   if (s?.state === 'past_due') return t`Your last payment didn't go through. Update your card to keep your membership.`
   if (s?.state === 'paused') return t`Your membership is paused. Nothing is charged while it is.`
-  if (s?.state === 'active') return next ? t`Monthly membership. Next payment on ${next}.` : t`Monthly membership.`
+  // Free months from an invite (Invite.tsx), still to come.
+  const free = m.free_months ?? 0
+  const then = (line: string, ends: string) => {
+    if (free <= 0) return line
+    const until = monthsAfter(ends, free)
+    return `${line} ${plural(free, {
+      one: `Then you have a free month from an invite, until ${until}.`,
+      other: `Then you have # free months from invites, until ${until}.`,
+    })}`
+  }
+  if (s?.state === 'active' && s.current_period_end && m.next_payment_free) {
+    const line = t`Monthly membership. The month from ${next} is free, thanks to an invite.`
+    const after = monthsAfter(s.current_period_end, 1)
+    return free > 1 ? line : `${line} ${t`Next payment on ${after}.`}`
+  }
+  if (s?.state === 'active') {
+    const line = next ? t`Monthly membership. Next payment on ${next}.` : t`Monthly membership.`
+    return free > 0 ? `${line} ${plural(free, { one: 'You have a free month coming, thanks to an invite.', other: 'You have # free months coming, thanks to your invites.' })}` : line
+  }
   if (s?.state === 'cancelled' && m.tier === 'coach' && !m.pass_ends_on && next) {
     const until = next
-    return t`Your membership runs until ${until}. It won't renew.`
+    return then(t`Your membership runs until ${until}. It won't renew.`, s.current_period_end ?? '')
   }
   if (m.pass_ends_on) {
     const until = day(m.pass_ends_on)
-    return t`Your membership runs until ${until}. It won't renew.`
+    return then(t`Your membership runs until ${until}. It won't renew.`, m.pass_ends_on)
   }
   if (m.tier === 'coach') return t`You're a member.`
   if (m.tier === 'trial' && m.trial_ends_on) {
     const until = day(m.trial_ends_on)
+    if (free > 0) {
+      const last = monthsAfter(m.trial_ends_on, free)
+      return plural(free, {
+        one: `Free trial until ${until}, then a free month from an invite, until ${last}. Nothing is charged after that.`,
+        other: `Free trial until ${until}, then # free months from invites, until ${last}. Nothing is charged after that.`,
+      })
+    }
     return t`Free trial until ${until}. Nothing is charged when it ends.`
   }
   return t`Your free trial has ended. Your plan and logging stay.`
@@ -193,6 +225,8 @@ export function MembershipSheet({ initial, paid, onClose }: {
 }) {
   const { offline, toast, reloadStatus } = useStore()
   const [m, setM] = useState(initial)
+  // Opened on what the phone kept: the fresh read follows a moment later.
+  useEffect(() => { setM(initial) }, [initial])
   const [kind, setKind] = useState<Kind>(initial.pass_ends_on || subscribed(initial) ? 'months_3' : 'monthly')
   const [busy, setBusy] = useState(false)
   const [waiting, setWaiting] = useState(paid)
@@ -226,9 +260,13 @@ export function MembershipSheet({ initial, paid, onClose }: {
   }, [paid, reloadStatus])
 
   const live = subscribed(m)
+  const waits = (m.free_months ?? 0) > 0
+  // On the trial with a free month to come there's nothing to pay for yet (the status says
+  // until when), unless a lower price is on now.
+  const freeForNow = m.tier === 'trial' && waits && !m.offer
   const onPass = !!m.pass_ends_on
   // Test payments (admins, the Stripe sandbox) are on the Admin page, not here.
-  const canBuy = !isNative && !live && !included(m)
+  const canBuy = !isNative && !live && !included(m) && !freeForNow
   // The phone app: the store's options, once RevenueCat has them (none = nothing sold here).
   // Usually read already when the app opened (lib/membership), so they show at once.
   const [store, setStore] = useState<StoreOption[] | null>(() =>
@@ -251,7 +289,7 @@ export function MembershipSheet({ initial, paid, onClose }: {
     return () => { stop = true }
   }, [m.store_user_id])
   const storeOn = isNative && store !== null && store.length > 0
-  const canBuyInStore = storeOn && !live && !included(m)
+  const canBuyInStore = storeOn && !live && !included(m) && !freeForNow
   const monthly = money(m.prices.monthly)
   // The New Year offer: a lower price for the first months (server: app.billing.new_year).
   const offer = m.offer && m.prices.monthly ? m.offer : null
@@ -380,8 +418,8 @@ export function MembershipSheet({ initial, paid, onClose }: {
             <span className="spinner" aria-hidden /> {restoring ? t`Looking for your membership…` : t`Confirming your payment…`}
           </p>
         : <p className="detail" data-testid="membership-status">{statusLine(m)}</p>}
-      {/* What a membership is for, wherever there's one to buy here. */}
-      {(canBuy && options.length > 0 || canBuyInStore) && !waiting && (
+      {/* What a membership is for: with the ways to buy one, or while nothing is due yet. */}
+      {(canBuy && options.length > 0 || canBuyInStore || freeForNow) && !waiting && (
         <p className="detail membership-includes">{t`Your plan and logging stay free. A membership adapts your training to how you're doing, builds your next plan when one ends, and you get every new feature.`}</p>
       )}
       {canBuy && !waiting && options.length > 0 && (
@@ -400,6 +438,7 @@ export function MembershipSheet({ initial, paid, onClose }: {
               </li>
             ))}
           </ul>
+          {waits && <p className="detail"><Trans>If you pay today, your free month comes after.</Trans></p>}
           <button className="btn primary block membership-buy" disabled={busy || offline} onClick={() => { void buy() }}>
             {busy ? t`Opening…` : t`Continue to payment`}
           </button>
@@ -446,6 +485,7 @@ export function MembershipSheet({ initial, paid, onClose }: {
               )
             })}
           </ul>
+          {waits && <p className="detail"><Trans>If you pay today, your free month comes after.</Trans></p>}
           <button className="btn primary block membership-buy" disabled={busy || offline || !picked} onClick={() => { void buyHere() }}>
             {busy ? t`Opening…` : kind === 'monthly' ? t`Subscribe` : t`Buy`}
           </button>

@@ -297,6 +297,10 @@ class PlanOut(BaseModel):
     # What they may use now (app.entitlements): free ones always, membership ones on a
     # trial, paying or Included.
     entitlements: list[str] = []
+    # Free months from inviting friends that haven't started yet (app.billing.invites), and
+    # whether the next payment on the website is one of them.
+    free_months: int = 0
+    next_payment_free: bool = False
     # The coach builds their next plan when this one ends (app.coach.next_plan): not on Free,
     # nor while their training is on hold.
     next_plan: bool = False
@@ -326,7 +330,7 @@ def my_plan(user_id: str = Depends(get_user_id)) -> PlanOut:
     from datetime import UTC
 
     from app import billing, roles
-    from app.billing import revenuecat
+    from app.billing import invites, revenuecat
     from app.coach import allowance, red_flags
 
     c = get_container()
@@ -335,7 +339,10 @@ def my_plan(user_id: str = Depends(get_user_id)) -> PlanOut:
     sub = c.repo.get_subscription(user_id)
     pass_end = billing.pass_ends_at(c.repo, user_id, now)
     store = billing.store_subscription(c.repo, user_id, now)
+    invite = c.repo.get_invite(user_id)
     return PlanOut(
+        free_months=invites.waiting(invite, now),
+        next_payment_free=invites.next_payment_free(invite, now),
         payments=billing.enabled(c.settings), tier=st.tier.value,
         trial_ends_on=st.trial_ends_on.isoformat() if st.trial_ends_on else None,
         trial_ended_on=_trial_ended_on(c.repo, user_id, st.tier, now),

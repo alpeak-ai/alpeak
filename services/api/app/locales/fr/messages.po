@@ -72,6 +72,26 @@ msgstr "Ta copie du code, si tu préfères le donner toi-même :"
 msgid "Hi {name},"
 msgstr "Salut {name},"
 
+#: app/billing/invites.py
+msgid "You've earned a free month"
+msgstr "Un mois gratuit pour toi"
+
+#: app/billing/invites.py
+msgid "It starts by itself: when your free trial or the months you paid for end, or in place of a monthly payment."
+msgstr "Tu n’as rien à faire : il commence à la fin de ton essai gratuit ou des mois déjà payés, ou remplace un paiement mensuel."
+
+#: app/billing/invites.py
+msgid "You're getting this email because of an invite to Alpeak."
+msgstr "Tu reçois cet e-mail suite à une invitation sur Alpeak."
+
+#: app/billing/invites.py
+msgid "A friend you invited has now trained on 3 different days. You both get a free month of Alpeak."
+msgstr "Quelqu’un que tu as invité en est à 3 jours d’entraînement. C’est un mois gratuit d’Alpeak pour chacun."
+
+#: app/billing/invites.py
+msgid "You've trained on 3 different days since a friend invited you. You both get a free month of Alpeak."
+msgstr "Tu en es à 3 jours d’entraînement depuis ton invitation. C’est un mois gratuit d’Alpeak pour toi et pour la personne qui t’a fait venir."
+
 #: app/coach/ad_hoc.py
 msgid "Extra workouts before the plan starts"
 msgstr "Séances en plus avant le début du cycle"
@@ -4113,6 +4133,14 @@ msgstr "Salles de sport en voyage"
 msgid "When they say they'll train at a gym on a trip, the app lists a few near where they stay (the address from their calendar, or typed) and marks the best for their workouts, and Today has a link to the gyms near them while they're there. The list needs a Google Maps key on the server; without one they get a link to Google Maps."
 msgstr "Quand quelqu’un dit qu’il s’entraînera en salle pendant un voyage, l’application en propose quelques-unes près de là où il loge (l’adresse de son agenda, ou saisie) et indique la meilleure pour ses séances. Sur place, Aujourd’hui a un lien vers les salles autour. La liste demande une clé Google Maps sur le serveur ; sans elle, un lien ouvre Google Maps."
 
+#: app/features.py
+msgid "Invite a friend"
+msgstr "Inviter un ami"
+
+#: app/features.py
+msgid "Members get a link to send to a friend, in Settings and when they finish a plan. Once the friend has trained on 3 different days, both get a free month (at most 2 a year for inviting). Only where payments are on."
+msgstr "Un lien à envoyer à un ami, dans Réglages et à la fin d’un programme d’entraînement. Après 3 jours d’entraînement de cet ami, un mois gratuit pour chacun (au plus 2 par an pour les invitations). Seulement là où les paiements sont activés."
+
 #: app/i18n.py
 msgctxt "list"
 msgid "{items} and {last}"
@@ -5043,6 +5071,14 @@ msgid "Add your trip on your Plan page and pick “A full gym”: you'll see gym
 msgstr "Ajoute ton voyage dans l’onglet Entraînement et choisis « Salle de sport complète » : tu vois les salles près de là où tu loges, avec notre choix pour toi, et tes séances restent des séances en salle."
 
 #: app/news.py
+msgid "Invite a friend, both get a free month"
+msgstr "Invite un ami, un mois gratuit pour chacun"
+
+#: app/news.py
+msgid "Send a friend your link. Once they've trained on 3 different days, you both get a free month."
+msgstr "Envoie ton lien à un ami. Après ses 3 premiers jours d’entraînement, c’est un mois gratuit pour chacun."
+
+#: app/news.py
 msgid "I'd like a few stretches at the end of my workouts."
 msgstr "J’aimerais quelques étirements à la fin de mes séances."
 
@@ -5085,6 +5121,10 @@ msgstr "Pour les membres dont l’objectif va avec la marche, comme la santé, l
 #: app/news.py
 msgid "Send it once the server has its Google Maps key: without one there is no list, only a link to Google Maps."
 msgstr "À envoyer une fois la clé Google Maps ajoutée au serveur : sans elle, pas de liste, seulement un lien vers Google Maps."
+
+#: app/news.py
+msgid "Only where payments are on."
+msgstr "Seulement là où les paiements sont activés."
 
 #: app/push.py
 msgid "Your new week is ready."

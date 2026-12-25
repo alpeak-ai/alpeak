@@ -196,6 +196,11 @@ class Settings(BaseSettings):
     # show the store's prices and buy. Empty: no buying in the app on that platform.
     revenuecat_apple_key: str = ""
     revenuecat_google_key: str = ""
+    # RevenueCat's secret API key (v1): moves a store subscription's next payment a month
+    # later for a free month (app/billing/invites.py). Empty: those months wait.
+    revenuecat_secret_key: str = ""
+    # RevenueCat's API address; empty = api.revenuecat.com. Only tests set it.
+    revenuecat_api_url: str = ""
     # Phone notifications (app/push.py), sent straight to Apple and Google, no service in
     # between. iPhone: an APNs auth key (Apple Developer > Keys, "Apple Push Notifications
     # service"): the .p8 file's text, its key id and the team id; APNS_TOPIC is the app's

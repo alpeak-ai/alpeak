@@ -1113,6 +1113,20 @@ export interface Membership {
   next_plan?: boolean
   /** Manage membership can open the payment provider's page for the website subscription. */
   can_manage?: boolean
+  /** Free months from inviting friends that haven't started yet, and whether the next
+   *  website payment is one of them. Older servers don't send them. */
+  free_months?: number
+  next_payment_free?: boolean
+}
+
+/** GET /me/invite (app/billing/invites.py). */
+export interface Invite {
+  link: string
+  /** Free months for inviting, in the last year, of at most `limit`. */
+  earned: number
+  limit: number
+  /** Someone a friend invited: training days left until both get their month. */
+  days_left: number | null
 }
 
 /** GET /progress (app.coach.progress). Every number is what was lifted, never a target. */

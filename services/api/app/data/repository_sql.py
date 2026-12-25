@@ -45,6 +45,7 @@ from app.models import (
     Feedback,
     FeedbackAsks,
     Gift,
+    Invite,
     JoinConfig,
     LastUse,
     Learning,
@@ -199,6 +200,7 @@ class _DocumentRepository:
             ),
             f"CREATE TABLE IF NOT EXISTS feedback_asks (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
             f"CREATE TABLE IF NOT EXISTS came_from (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
+            f"CREATE TABLE IF NOT EXISTS invites (pk TEXT PRIMARY KEY, code TEXT NOT NULL, doc {d} NOT NULL)",
             f"CREATE TABLE IF NOT EXISTS routines (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
             f"CREATE TABLE IF NOT EXISTS sent_mails (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
             f"CREATE TABLE IF NOT EXISTS problems (pk TEXT PRIMARY KEY, doc {d} NOT NULL)",
@@ -208,6 +210,7 @@ class _DocumentRepository:
                 "(day TEXT NOT NULL, name TEXT NOT NULL, n BIGINT NOT NULL, "
                 "PRIMARY KEY (day, name))"
             ),
+            "CREATE UNIQUE INDEX IF NOT EXISTS ix_invites_code ON invites(code)",
             "CREATE INDEX IF NOT EXISTS ix_feedback_user ON feedback(user_id)",
             "CREATE INDEX IF NOT EXISTS ix_accounts_user ON accounts(user_id)",
             "CREATE INDEX IF NOT EXISTS ix_coach_passes_user ON coach_passes(user_id)",
@@ -1237,6 +1240,37 @@ class _DocumentRepository:
             rows = self._execute(self._sql("SELECT doc FROM came_from")).fetchall()
         return [CameFrom.model_validate_json(_text(r[0])) for r in rows]
 
+    def get_invite(self, user_id: str) -> Invite | None:
+        with self._lock:
+            row = self._execute(
+                self._sql("SELECT doc FROM invites WHERE pk = ?"), (user_id,)
+            ).fetchone()
+        return Invite.model_validate_json(_text(row[0])) if row else None
+
+    def get_invite_by_code(self, code: str) -> Invite | None:
+        with self._lock:
+            row = self._execute(
+                self._sql("SELECT doc FROM invites WHERE code = ?"), (code,)
+            ).fetchone()
+        return Invite.model_validate_json(_text(row[0])) if row else None
+
+    def list_invites(self) -> list[Invite]:
+        with self._lock:
+            rows = self._execute(self._sql("SELECT doc FROM invites")).fetchall()
+        return [Invite.model_validate_json(_text(r[0])) for r in rows]
+
+    def save_invite(self, invite: Invite) -> Invite:
+        with self._lock:
+            self._execute(
+                self._sql(
+                    "INSERT INTO invites (pk, code, doc) VALUES (?, ?, @doc@) "
+                    "ON CONFLICT (pk) DO UPDATE SET doc = excluded.doc"
+                ),
+                (invite.user_id, invite.code, _dump(invite)),
+            )
+            self._commit()
+        return invite
+
     def count_use(self, day: str, name: str) -> None:
         with self._lock:
             self._execute(
@@ -1329,6 +1363,7 @@ class _DocumentRepository:
                 self._execute(self._sql("DELETE FROM feedback WHERE user_id = ?"), (user_id,))
                 self._execute(self._sql("DELETE FROM feedback_asks WHERE pk = ?"), (user_id,))
                 self._execute(self._sql("DELETE FROM came_from WHERE pk = ?"), (user_id,))
+                self._execute(self._sql("DELETE FROM invites WHERE pk = ?"), (user_id,))
                 self._execute(self._sql("DELETE FROM sent_mails WHERE pk = ?"), (user_id,))
                 self._execute(self._sql("DELETE FROM problems WHERE pk = ?"), (user_id,))
             # Usage rows stay: this month's spend counts against the allowance, and starting

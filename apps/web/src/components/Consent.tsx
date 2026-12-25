@@ -217,6 +217,7 @@ export function PrivacyNotice({ onClose }: { onClose: () => void }) {
         <h3><Trans>What it's for</Trans></h3>
         <p><Trans>Building your plan, adjusting it as you train and answering your questions. To see what to improve, we also count how often each part of the app is used, as daily totals that don't say who did what. Your data is never sold or used for ads.</Trans></p>
         <p><Trans>If you joined through a link with a short code in it, like an ad or a post, we keep that code to see which links bring people, only as totals.</Trans></p>
+        <p><Trans>If the link was a friend's invite, we use it to give you both a free month once you've trained on 3 different days. Your friend then learns that someone they invited did, not who. If you invite someone, they see your first name.</Trans></p>
         <h3><Trans>Who it's for</Trans></h3>
         <p><Trans>Adults, 18 and over. The coach plans training; it isn't medical advice. If something feels wrong, like chest pain, fainting or numbness, stop and see a doctor.</Trans></p>
         <h3><Trans>Apps you connect</Trans></h3>

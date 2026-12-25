@@ -103,6 +103,13 @@ def _connected(provider_id: str, user_id: str) -> bool:
     return any(p.name == provider_id for p in integrations_of(get_container()).sources(user_id))
 
 
+def _payments_on() -> bool:
+    from app import billing
+    from app.container import get_container
+
+    return billing.enabled(get_container().settings)
+
+
 def _walks_on_their_plan(repo: Repository, user_id: str) -> bool:
     """Their programme has walks, or gets them from its next week (app/coach/walks.py)."""
     from app import entitlements
@@ -254,6 +261,16 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
         route="/plan",
         switch="travel_gyms",
         note=i18n.N_("Send it once the server has its Google Maps key: without one there is no list, only a link to Google Maps."),
+    ),
+    Announcement(
+        "invite_friends",
+        i18n.N_("Invite a friend, both get a free month"),
+        i18n.N_("Send a friend your link. Once they've trained on 3 different days, you both get a free month."),
+        i18n.N_("Open Settings"),
+        route="/settings",
+        switch="invite_friends",
+        applies=lambda repo, user_id: _payments_on(),
+        note=i18n.N_("Only where payments are on."),
     ),
 )
 

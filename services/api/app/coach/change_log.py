@@ -12,7 +12,7 @@ from collections.abc import Iterable
 
 from app import i18n, i18n_content
 from app.models import ChangeItem, Plan, Session, SessionChange, SessionStatus
-from app.models.plan import IntensityType, Prescription
+from app.models.plan import LOOSEN_UP, IntensityType, Prescription
 
 
 def _reps(p: Prescription) -> str:
@@ -50,6 +50,8 @@ def describe(before: Session | None, after: Session) -> list[ChangeItem]:
         items.append(ChangeItem(kind="unskipped"))
     if after.date != before.date:
         items.append(ChangeItem(kind="moved", day_from=before.date))
+    if after.focus == LOOSEN_UP:
+        return items  # its exercises follow how it felt, every time
     old = {p.id: p for p in before.prescriptions}
     new_ids = {p.id for p in after.prescriptions}
     for p in after.prescriptions:

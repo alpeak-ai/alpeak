@@ -130,10 +130,10 @@ FEATURES: tuple[Feature, ...] = (
     ),
     Feature(
         "mobility_routine",
-        i18n.N_("Loosen up: a few minutes a day"),
-        i18n.N_("They tap where they feel stiff or sore on Today and follow a few gentle minutes for that spot, or for all over. What feels good to them comes back more often, and how it feels after shapes the next one."),
+        i18n.N_("Mobility programme"),
+        i18n.N_("Setup offers one more goal, “Feel less stiff”. Their programme is then a few gentle minutes on the days they choose, for wherever they feel stiff or sore. What feels good to them comes back more often, and how it feels after shapes the next one. Everyone else sees nothing new."),
         default="admins",
-        works=Works(web="2.13.0", ios="2.13.0", android="2.13.0"),
+        works=Works(web="next", ios="next", android="next"),
     ),
     Feature(
         "new_look",

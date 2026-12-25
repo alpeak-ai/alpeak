@@ -21,7 +21,15 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from app.models.plan import SECONDS_PER_REP, LighterSet, WarmUp, WarmUpStep, WarmUpStyle, Why
+from app.models.plan import (
+    LOOSEN_UP,
+    SECONDS_PER_REP,
+    LighterSet,
+    WarmUp,
+    WarmUpStep,
+    WarmUpStyle,
+    Why,
+)
 
 if TYPE_CHECKING:
     from app.data.exercise_db import ExerciseCatalog
@@ -82,10 +90,11 @@ def is_lift(ex: Exercise | None) -> bool:
 
 def general(session: Session, catalog: ExerciseCatalog | None = None) -> WarmUp | None:
     """The general warm-up for `session`; None when it has no lifts, starts with cardio
-    (its first easy minutes are the warm-up) or the athlete skips it today."""
+    (its first easy minutes are the warm-up), starts gently by itself (the mobility
+    programme) or the athlete skips it today."""
     catalog = catalog or _catalog()
     style = session.warm_up_style or WarmUpStyle()
-    if style.skip or not session.prescriptions:
+    if style.skip or not session.prescriptions or session.focus == LOOSEN_UP:
         return None
     exercises = [catalog.get(p.exercise_id) for p in session.prescriptions]
     first = exercises[0]

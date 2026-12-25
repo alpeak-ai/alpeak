@@ -1456,7 +1456,6 @@ export function calendarFeedUrl(token: string): string {
 /** The daily routine. Every answer is its whole state; 404 where it's switched off
  *  or the server doesn't have it yet. */
 export const getRoutine = (day: string) => request<Routine>(`/routine?day=${day}`)
-export const stopRoutine = (day: string) => request<Routine>(`/routine?day=${day}`, { method: 'DELETE' })
 const sendRoutine = (path: string, method: string, body: unknown) => request<Routine>(path, {
   method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
 })

@@ -9,14 +9,14 @@ import { planOver, planProgress, toTheTop } from '../lib/climb'
 import { useFeatureState } from '../lib/features'
 import { useStore } from '../store'
 import type { Activity, AdaptPreview, PlannedEvent, Session } from '../types'
-import { addDays, afterWorkout, allSessions, allWeeks, currentWeek, findSession, focusLabel, fmtDay, isMobility, isOpen, isWalk, isoDay, planWeeks, weekLabel, walkMinutes, weekMonday, weekStart } from '../lib/plan'
+import { addDays, afterWorkout, allSessions, allWeeks, currentWeek, findSession, focusLabel, fmtDay, isMobility, isOpen, isRoutine, isWalk, isoDay, planWeeks, weekLabel, walkMinutes, weekMonday, weekStart } from '../lib/plan'
 import { EventRow, EventSheet, eventName, isDayRecord, eventWhen, takeAwayRequest } from './EventCards'
 import type { AwayRequest } from './EventCards'
 import { errMsg } from '../lib/sessionOps'
 import { ForecastCard } from './Forecast'
 import { ExerciseList } from './Today'
 import { alreadyDone, LogSheet, SessionMenu, WorkoutSheet } from './SessionSheets'
-import { savedWorkout } from './LiveWorkout'
+import { begun } from './LiveWorkout'
 import { ActionSheet } from './ui/Sheet'
 import { Icon } from './ui/Icon'
 import { WhySheet } from './WhySheet'
@@ -451,7 +451,7 @@ function SessionRow({ s, from, events = [], today, expanded, onToggle, onLog, on
               ? t`${walkMinutes(s)} min`
             : stretch
               ? <>{plural(main.length, { one: '# stretch', other: '# stretches' })}{s.estimated_minutes ? ` · ${t`~${s.estimated_minutes} min`}` : ''}</>
-              : <>{plural(main.length, { one: '# exercise', other: '# exercises' })} · {plural(setCount, { one: '# set', other: '# sets' })}</>}</span>
+              : <>{plural(main.length, { one: '# exercise', other: '# exercises' })} · {isRoutine(s) ? t`~${s.estimated_minutes ?? 0} min` : plural(setCount, { one: '# set', other: '# sets' })}</>}</span>
         </span>
         {label && <span className={`status ${state}`}>{state === 'done' && <Icon name="check" size={14} />}{label}</span>}
       </button>
@@ -461,17 +461,17 @@ function SessionRow({ s, from, events = [], today, expanded, onToggle, onLog, on
           <div className={startable ? 'row-end upnext-actions' : 'row-end'}>
             <button className="icon-btn bordered" onClick={onMenu} aria-label={t`Workout actions`}><Icon name="more" /></button>
             {startable && (
-              <button className="btn primary" onClick={onStart}>{savedWorkout(s.id)
+              <button className="btn primary" onClick={onStart}>{begun(s)
                 ? t({ context: 'workout card button', message: 'Resume workout' })
                 : t({ context: 'workout card button', message: 'Start workout' })}</button>
             )}
-            {!startable && s.status !== 'skipped' && (
+            {!startable && s.status !== 'skipped' && !isRoutine(s) && (
               <button className={`btn ${s.status === 'done' ? 'secondary' : 'primary'}`} onClick={onLog}>
                 {s.status === 'done' ? t`Edit log` : t`Log`}
               </button>
             )}
           </div>
-          {startable && !savedWorkout(s.id) && <button className="why-link log-after" onClick={onLog}>{alreadyDone()}</button>}
+          {startable && !begun(s) && !isRoutine(s) && <button className="why-link log-after" onClick={onLog}>{alreadyDone()}</button>}
         </div>
       )}
     </div>

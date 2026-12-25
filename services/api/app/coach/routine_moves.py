@@ -240,10 +240,29 @@ _add("hold_steady", _P, "shoulder", hard="shoulder", pos="any", reps=5, sides=Tr
 _add("lift_overhead_slow", _P, "shoulder", hard="shoulder", pos="any", reps=6, sides=True)
 
 
+# ---------------------------------------------------------------- for a body that gets down to
+# the floor easily (`SUPPLE`): never given to anyone else
+_add("rock_backs", f"{WARM} {OPEN}", "low_back hip shoulder", hard="hand knee", pos="floor",
+     reps=8, flags="flex supple",
+     gentle={"low_back": _SMALL, "hip": _SMALL, "shoulder": _SMALL})
+_add("ankle_rocks", f"{WARM} {OPEN}", "ankle", hard="knee", pos="floor", reps=8, sides=True,
+     flags="supple", gentle={"ankle": N_("Small rocks.")})
+_add("knee_hug", OPEN, "low_back hip", pos="floor", hold=30, flags="flex supple",
+     gentle={"low_back": _EASY, "hip": _EASY})
+_add("standing_quad_stretch", OPEN, "knee hip", hard="knee", hold=30, sides=True,
+     flags="endrange supple")
+_add("lunge_and_reach", f"{OPEN} {PRACTISE}", "hip upper_back", hard="hip knee hand", pos="floor",
+     reps=4, pace=8, sides=True, flags="endrange supple")
+_add("downward_dog", f"{OPEN} {PRACTISE}", "shoulder upper_back ankle", hard="shoulder hand",
+     pos="floor", hold=30, flags="endrange supple")
+
+
 for _id in ("floor_half", "floor_knee", "squat_half", "supported_squat", "low_step_up",
             "supported_calf_raise", "standing_hip_abduction", "tandem_stance",
             "single_leg_balance", "leg_swings"):
     MOVES[_id] = replace(MOVES[_id], note=_HOLD_ON)
+for _id in ("shoulder_blade_squeeze", "wall_push_hold", "seated_push_hold"):
+    MOVES[_id] = replace(MOVES[_id], note=N_("Hold for five seconds."))
 
 
 @dataclass(frozen=True)
@@ -326,6 +345,20 @@ PICKS: dict[str, Pick] = {p.id: p for p in (
           "seated_trunk_turns shoulder_rolls",
           "external_rotation_with_band chair_band_row shoulder_blade_squeeze wall_push_up",
           only="bendy"),
+    # For `SUPPLE`: moving freely in full, rather than an everyday movement.
+    _pick("back",
+          "bird_dog",
+          "childs_pose knee_hug rock_backs lying_hamstring_stretch",
+          "butt_lift_bridge dead_bug"),
+    _pick("lunge",
+          "lunge_and_reach",
+          "kneeling_hip_flexor_stretch lying_figure_four_stretch butterfly_stretch "
+          "standing_quad_stretch",
+          "butt_lift_bridge supported_squat standing_hip_abduction"),
+    _pick("overhead",
+          "wall_slide downward_dog",
+          "doorway_chest_stretch childs_pose rock_backs",
+          "wall_push_up shoulder_blade_squeeze band_pull_apart external_rotation_with_band"),
 )}
 
 #: What helps each area for good, beyond loosening it: the everyday movement it is needed for.
@@ -365,3 +398,39 @@ STAND_INS = ("sit_tall", "chair_hands", "look_turn", "chair_reach", "jar_turn")
 
 WARM_UPS = ("shoulder_rolls", "marching_in_place", "seated_march", "seated_trunk_turns",
             "standing_ankle_rocks", "arm_circles", "hand_open_close", "leg_swings")
+
+
+@dataclass(frozen=True)
+class Selection:
+    """What a routine is put together from."""
+
+    area_picks: dict[str, tuple[str, ...]]
+    soothe: dict[str, tuple[str, ...]]
+    stand_ins: tuple[str, ...]
+    warm_ups: tuple[str, ...]
+
+
+#: From 60, and for anyone who has something to plan around: chairs, walls and everyday movements.
+EVERYDAY = Selection(AREA_PICKS, SOOTHE, STAND_INS, WARM_UPS)
+#: Everyone else: on the floor and standing, further into each movement. Someone of 36 isn't
+#: practising getting out of a chair.
+SUPPLE = Selection(
+    area_picks={
+        "neck": ("overhead",), "shoulder": ("overhead",), "upper_back": ("overhead", "back"),
+        "low_back": ("back", "lunge"), "hip": ("lunge", "squat"), "knee": ("squat", "lunge"),
+        "ankle": ("squat",), "hand": ("jar",),
+    },
+    soothe={
+        "neck": ("neck_turns", "shoulder_rolls"),
+        "shoulder": ("wall_slide", "rock_backs", "pendulum_swing"),
+        "upper_back": ("childs_pose", "standing_side_bend", "shoulder_rolls"),
+        "low_back": ("rock_backs", "knee_hug", "butt_lift_bridge"),
+        "hip": ("standing_hip_flexor_stretch", "knee_hug", "rock_backs"),
+        "knee": ("heel_slide", "supported_squat"),
+        "ankle": ("ankle_rocks", "standing_ankle_rocks"),
+        "hand": ("hand_open_close", "wrist_circles"),
+    },
+    stand_ins=("wall_slide", "jar_turn"),
+    warm_ups=("leg_swings", "rock_backs", "shoulder_rolls", "marching_in_place",
+              "standing_ankle_rocks", "arm_circles", "hand_open_close"),
+)

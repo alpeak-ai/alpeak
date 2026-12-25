@@ -40,6 +40,7 @@ from typing import TYPE_CHECKING, Literal
 from pydantic import Field, field_validator
 
 from app import i18n, i18n_content
+from app.coach import routine_programme
 from app.models import Base, CheckIn, Plan, SessionStatus, UserModel
 from app.models.plan import Week
 
@@ -553,8 +554,8 @@ def due(repo: Repository, catalog: ExerciseCatalog, user: UserModel, plan: Plan,
     # Days away come up on a date: asked when seen, whatever was asked lately.
     if (facts := _trip(repo, user, plan, today)) is not None:
         return "trip", facts
-    if only is not None:
-        return None
+    if only is not None or routine_programme.is_one(plan):
+        return None  # the mobility programme asks how it feels after every workout
     end = _end_of_plan(plan, today)
     if end is not None and (gap is None or gap >= END_GAP_DAYS):
         return "end_of_plan", end

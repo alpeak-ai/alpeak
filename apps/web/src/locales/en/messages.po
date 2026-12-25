@@ -422,7 +422,6 @@ msgid "{memberCount} of {0} members"
 msgstr "{memberCount} of {0} members"
 
 #: src/components/EventCards.tsx
-#: src/components/Routine.tsx
 #: src/components/Walks.tsx
 msgid "{minutes} min"
 msgstr "{minutes} min"
@@ -430,10 +429,6 @@ msgstr "{minutes} min"
 #: src/components/Walks.tsx
 msgid "{minutes} min, fast enough to breathe harder but still talk"
 msgstr "{minutes} min, fast enough to breathe harder but still talk"
-
-#: src/components/Routine.tsx
-msgid "{minutes} minutes for your whole body, or tap the spot that needs it."
-msgstr "{minutes} minutes for your whole body, or tap the spot that needs it."
 
 #: src/components/Membership.tsx
 msgid "{months} months"
@@ -689,6 +684,7 @@ msgid "<0>The AI never gets your name or email, and your data never trains AI.</
 msgstr "<0>The AI never gets your name or email, and your data never trains AI.</0> It reads your training, health data and chat to write your coach's replies and plan changes."
 
 #. placeholder {0}: s.estimated_minutes
+#. placeholder {0}: s.estimated_minutes ?? 0
 #. placeholder {0}: session.estimated_minutes
 #: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx
@@ -1017,7 +1013,7 @@ msgstr "All members ceiling"
 msgid "all members this month, you excluded"
 msgstr "all members this month, you excluded"
 
-#: src/components/Routine.tsx
+#: src/components/BodySpots.tsx
 msgid "All over"
 msgstr "All over"
 
@@ -1071,6 +1067,10 @@ msgid "Ankle"
 msgstr "Ankle"
 
 #: src/components/SetupFlow.tsx
+msgid "Ankles or feet"
+msgstr "Ankles or feet"
+
+#: src/components/SetupFlow.tsx
 msgid "Another day"
 msgstr "Another day"
 
@@ -1101,6 +1101,10 @@ msgstr "Anyone with this link can see your workouts."
 #: src/components/Admin.tsx
 msgid "Anyone, {perDay} a day"
 msgstr "Anyone, {perDay} a day"
+
+#: src/components/SetupFlow.tsx
+msgid "Anything else I should know?"
+msgstr "Anything else I should know?"
 
 #: src/components/You.tsx
 msgid "Anything else the coach picks up shows here."
@@ -1556,6 +1560,7 @@ msgid "Check the number"
 msgstr "Check the number"
 
 #: src/components/GuestSetup.tsx
+#: src/components/Routine.tsx
 msgid "Check your connection and try again."
 msgstr "Check your connection and try again."
 
@@ -1582,10 +1587,6 @@ msgstr "Checking…"
 #: src/lib/muscles.ts
 msgid "chest"
 msgstr "chest"
-
-#: src/components/Routine.tsx
-msgid "Choose another spot"
-msgstr "Choose another spot"
 
 #: src/components/Integrations.tsx
 msgid "Choose what's shared"
@@ -2044,10 +2045,6 @@ msgstr "Dislikes"
 msgid "Dismiss"
 msgstr "Dismiss"
 
-#: src/components/Routine.tsx
-msgid "Do another one"
-msgstr "Do another one"
-
 #: src/components/TakenSheet.tsx
 msgid "Do it at the end"
 msgstr "Do it at the end"
@@ -2078,11 +2075,6 @@ msgstr "Done"
 msgctxt "live set button"
 msgid "Done"
 msgstr "Done"
-
-#. placeholder {0}: today.minutes
-#: src/components/Routine.tsx
-msgid "Done · {0} min"
-msgstr "Done · {0} min"
 
 #: src/components/RoutinePlayer.tsx
 msgid "Done · {minutes} min"
@@ -2138,6 +2130,10 @@ msgstr "Dumbbells only"
 #: src/lib/plan.ts
 msgid "each side"
 msgstr "each side"
+
+#: src/components/SetupFlow.tsx
+msgid "Each time"
+msgstr "Each time"
 
 #: src/components/SetupFlow.tsx
 msgid "Each workout"
@@ -2200,6 +2196,10 @@ msgstr "Effort"
 #: src/lib/plan.ts
 msgid "effort {v} out of 10"
 msgstr "effort {v} out of 10"
+
+#: src/components/RoutinePlayer.tsx
+msgid "Either side first"
+msgstr "Either side first"
 
 #: src/components/SetupFlow.tsx
 msgid "Elbow"
@@ -2372,6 +2372,10 @@ msgstr "Feeling good"
 #: src/components/setupCoach.ts
 msgid "Feeling healthier: steady work that keeps you strong without wearing you out."
 msgstr "Feeling healthier: steady work that keeps you strong without wearing you out."
+
+#: src/components/setupCoach.ts
+msgid "Feeling less stiff: a few minutes of easy moves, for the spots that need it."
+msgstr "Feeling less stiff: a few minutes of easy moves, for the spots that need it."
 
 #: src/components/Today.tsx
 msgid "Feeling rough? Today's workout gets a little lighter."
@@ -2684,10 +2688,6 @@ msgstr "Good after this workout"
 msgid "Good start. Next time, we build on these numbers."
 msgstr "Good start. Next time, we build on these numbers."
 
-#: src/components/Routine.tsx
-msgid "Good to know"
-msgstr "Good to know"
-
 #: src/components/LiveWorkout.tsx
 msgid "Good work. Your next workouts build on today."
 msgstr "Good work. Your next workouts build on today."
@@ -2856,6 +2856,10 @@ msgstr "Hip"
 msgid "hip flexors"
 msgstr "hip flexors"
 
+#: src/components/SetupFlow.tsx
+msgid "Hips"
+msgstr "Hips"
+
 #: src/lib/plan.ts
 msgid "hold"
 msgstr "hold"
@@ -2949,9 +2953,12 @@ msgstr "How it's used"
 
 #: src/components/Consent.tsx
 #: src/components/GiftPage.tsx
-#: src/components/Routine.tsx
 msgid "How long"
 msgstr "How long"
+
+#: src/components/Routine.tsx
+msgid "How long each time"
+msgstr "How long each time"
 
 #: src/components/ProfileCards.tsx
 msgid "How many in a row can you do? (optional)"
@@ -2976,6 +2983,10 @@ msgstr "How much training suits you"
 #: src/components/WhySheet.tsx
 msgid "How often"
 msgstr "How often"
+
+#: src/components/SetupFlow.tsx
+msgid "How old are you?"
+msgstr "How old are you?"
 
 #: src/components/Forecast.tsx
 msgid "How the last plan went"
@@ -3347,6 +3358,10 @@ msgstr "Kind of event"
 msgid "Knee"
 msgstr "Knee"
 
+#: src/components/SetupFlow.tsx
+msgid "Knees"
+msgstr "Knees"
+
 #: src/components/AdminInsights.tsx
 msgid "Known weights saved"
 msgstr "Known weights saved"
@@ -3415,6 +3430,10 @@ msgstr "Legs"
 #: src/components/SetupFlow.tsx
 msgid "Legs twice a week, the rest once."
 msgstr "Legs twice a week, the rest once."
+
+#: src/components/Routine.tsx
+msgid "Length and what to avoid"
+msgstr "Length and what to avoid"
 
 #: src/components/LogReview.tsx
 #: src/components/Walks.tsx
@@ -3615,6 +3634,7 @@ msgstr "Looking for your membership…"
 
 #: src/components/Routine.tsx
 #: src/components/RoutinePlayer.tsx
+#: src/lib/plan.ts
 msgid "Loosen up"
 msgstr "Loosen up"
 
@@ -4427,10 +4447,6 @@ msgstr "One set of each, then rest {r}"
 msgid "One set of each, then rest {r}. After the last set, rest {a}"
 msgstr "One set of each, then rest {r}. After the last set, rest {a}"
 
-#: src/components/RoutinePlayer.tsx
-msgid "One side, then the other"
-msgstr "One side, then the other"
-
 #: src/components/Admin.tsx
 msgid "Only people you let in can join"
 msgstr "Only people you let in can join"
@@ -5043,7 +5059,6 @@ msgstr "Resting HR"
 msgid "Resume"
 msgstr "Resume"
 
-#: src/components/Routine.tsx
 #: src/components/RoutinePlayer.tsx
 #: src/components/Today.tsx
 msgctxt "workout card button"
@@ -5080,10 +5095,6 @@ msgstr "Role"
 #: src/components/RoutinePlayer.tsx
 msgid "Round {round} of {rounds}"
 msgstr "Round {round} of {rounds}"
-
-#: src/components/Routine.tsx
-msgid "Routine options"
-msgstr "Routine options"
 
 #. placeholder {0}: PRIVACY.controller
 #. placeholder {1}: PRIVACY.contact
@@ -5245,10 +5256,6 @@ msgstr "See the last week"
 #: src/components/SummitSheet.tsx
 msgid "See the week"
 msgstr "See the week"
-
-#: src/components/Routine.tsx
-msgid "See what's in it"
-msgstr "See what's in it"
 
 #. placeholder {0}: daysAgo(m.last_seen_at)
 #: src/components/Admin.tsx
@@ -5424,6 +5431,10 @@ msgstr "Settings tab"
 msgid "Sex"
 msgstr "Sex"
 
+#: src/components/SetupFlow.tsx
+msgid "Short and often works better than long and rare."
+msgstr "Short and often works better than long and rare."
+
 #: src/components/ProfileCards.tsx
 msgid "Short explanations"
 msgstr "Short explanations"
@@ -5443,6 +5454,10 @@ msgstr "Shoulder"
 #: src/lib/muscles.ts
 msgid "shoulders"
 msgstr "shoulders"
+
+#: src/components/SetupFlow.tsx
+msgid "Shoulders"
+msgstr "Shoulders"
 
 #. placeholder {0}: emails.length
 #. placeholder {0}: items.length
@@ -5924,14 +5939,6 @@ msgstr "Syncing with Garmin and health apps is part of a membership. Your plan a
 msgid "Syncing…"
 msgstr "Syncing…"
 
-#: src/components/Routine.tsx
-msgid "Take it off Today"
-msgstr "Take it off Today"
-
-#: src/components/Routine.tsx
-msgid "Taken off Today"
-msgstr "Taken off Today"
-
 #: src/components/LiveWorkout.tsx
 msgid "Talk to your coach"
 msgstr "Talk to your coach"
@@ -5961,6 +5968,11 @@ msgstr "Tap again to stop"
 #: src/components/LiveWorkout.tsx
 msgid "Tap to see how"
 msgstr "Tap to see how"
+
+#: src/components/Routine.tsx
+#: src/components/SetupFlow.tsx
+msgid "Tap where it's stiff or sore."
+msgstr "Tap where it's stiff or sore."
 
 #: src/components/ProfileCards.tsx
 msgid "Target event"
@@ -6121,6 +6133,10 @@ msgstr "The full reasoning, with the research when you ask for it."
 msgid "The hardest one you can do with good form."
 msgstr "The hardest one you can do with good form."
 
+#: src/components/SetupFlow.tsx
+msgid "The moves that help aren't the same at 30 and at 70."
+msgstr "The moves that help aren't the same at 30 and at 70."
+
 #: src/components/RoutinePlayer.tsx
 msgid "The next one will be gentler."
 msgstr "The next one will be gentler."
@@ -6244,10 +6260,6 @@ msgstr "Today {0} of {1}"
 #: src/components/AdminInsights.tsx
 msgid "Today tab"
 msgstr "Today tab"
-
-#: src/components/Routine.tsx
-msgid "Today's workout goes easier on it too."
-msgstr "Today's workout goes easier on it too."
 
 #: src/components/Membership.tsx
 msgid "Today's workout: {focus}"
@@ -6432,7 +6444,6 @@ msgstr "Type, or send a photo"
 #: src/components/Coach.tsx
 #: src/components/LifeCard.tsx
 #: src/components/Plan.tsx
-#: src/components/Routine.tsx
 #: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
 #: src/components/Walks.tsx
@@ -6790,6 +6801,10 @@ msgstr "What the app keeps"
 msgid "What the coach has learned"
 msgstr "What the coach has learned"
 
+#: src/components/Routine.tsx
+msgid "What to watch out for"
+msgstr "What to watch out for"
+
 #: src/components/EventCards.tsx
 msgid "What will you have there? Pick everything that's there."
 msgstr "What will you have there? Pick everything that's there."
@@ -6836,6 +6851,10 @@ msgid "When can you train?"
 msgstr "When can you train?"
 
 #: src/components/SetupFlow.tsx
+msgid "When do you have a few minutes?"
+msgstr "When do you have a few minutes?"
+
+#: src/components/SetupFlow.tsx
 msgid "When to start"
 msgstr "When to start"
 
@@ -6863,6 +6882,14 @@ msgstr "Where \"{0}\" comes from"
 #: src/components/EventCards.tsx
 msgid "Where (optional)"
 msgstr "Where (optional)"
+
+#: src/components/Routine.tsx
+msgid "Where do you feel it today?"
+msgstr "Where do you feel it today?"
+
+#: src/components/SetupFlow.tsx
+msgid "Where do you feel stiff or sore?"
+msgstr "Where do you feel stiff or sore?"
 
 #: src/components/AdminInsights.tsx
 msgid "Where members come from"
@@ -7109,12 +7136,16 @@ msgid "Worse"
 msgstr "Worse"
 
 #: src/components/Routine.tsx
-msgid "Worse than usual, go easier today"
-msgstr "Worse than usual, go easier today"
+msgid "Worse than usual: only gentle moves"
+msgstr "Worse than usual: only gentle moves"
 
 #: src/components/SetupFlow.tsx
 msgid "Wrist"
 msgstr "Wrist"
+
+#: src/components/SetupFlow.tsx
+msgid "Wrists or hands"
+msgstr "Wrists or hands"
 
 #: src/components/Integrations.tsx
 #: src/components/ProfileCards.tsx

@@ -7,6 +7,7 @@
 .routine-plus { font-weight: 600; }
 .routine-worse { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; }
 
+.body-pick { display: grid; gap: 12px; }
 .body-spots { display: grid; grid-template-columns: minmax(0, 1fr) 124px minmax(0, 1fr); gap: 6px; align-items: stretch; }
 .body-names { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
 .body-names button { min-height: 48px; padding: 6px 4px; border-radius: 14px; border: 2px solid var(--line); font-size: 0.9375rem; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
@@ -40,11 +41,15 @@
 .routine-fig .fig > canvas, .routine-fig .fig > svg:not(.fig-turn) { position: absolute; inset: 0; width: 100%; height: 100% !important; max-height: none; background: none; }
 .routine-stage h1 { font-family: var(--font-display); font-size: 1.625rem; line-height: 1.15; }
 .routine-note { min-height: 1.5em; margin-top: 4px; font-size: 1.125rem; color: var(--muted); }
+.routine-note.how { font-size: 1rem; line-height: 1.4; max-width: 34em; }
 .routine-count { display: flex; align-items: baseline; justify-content: center; gap: 10px; font-size: 1.25rem; color: var(--muted); }
 .routine-count b { font-family: var(--font-display); font-size: 6rem; line-height: 1.05; color: var(--fg); font-variant-numeric: tabular-nums; }
 .routine-count.wait b { color: var(--dim); }
 .routine-own { font-size: 1.5rem; font-weight: 600; padding: 28px 0; }
 .routine-paused { gap: 10px; }
+.live-foot.routine-foot { flex-direction: row; gap: 10px; }
+.routine-foot .live-cta { flex: 1; margin: 0; }
+.routine-foot .ghost { flex: 0 0 96px; }
 .routine-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .routine-links { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .routine-links .link-btn { min-height: 44px; }
@@ -57,7 +62,7 @@
 .routine-fig .fig-turn { display: none; }
 .routine-side { font-size: 1.625rem; font-weight: 600; color: var(--accent-text); line-height: 1.25; }
 .routine-stage h1:focus { outline: none; }
-.routine-like { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 22px; border: 2px solid var(--line); font-weight: 600; }
+
 .routine-like.on { border-color: var(--accent); color: var(--accent-text); }
 .routine-like.on svg { fill: currentColor; }
 .routine-over h1 { margin-bottom: 28px; }

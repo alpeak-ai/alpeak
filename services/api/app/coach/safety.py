@@ -29,6 +29,7 @@ from app import i18n, rulebook
 from app.coach import capability
 from app.data.exercise_db import ExerciseCatalog
 from app.models import Exercise, MovementPattern, Plan, Prescription, SessionStatus
+from app.models.plan import LOOSEN_UP
 
 # --- screening vocabulary ---
 _PAIN_WORDS = ("pain", "hurts", "hurting", "tweak", "strain", "pinch", "ache", "aches", "aching",
@@ -447,6 +448,8 @@ def weekly_volume(plan: Plan, catalog: ExerciseCatalog, *,
             for session in week.sessions:
                 if skip_skipped and session.status == SessionStatus.skipped:
                     continue
+                if session.focus == LOOSEN_UP:
+                    continue
                 # A workout moved out of the week it was programmed for counts there.
                 home = session.counts_in_week
                 counts = by_week.setdefault(week.index if home is None else home, {})
@@ -478,7 +481,7 @@ def completed_volume(plan: Plan, catalog: ExerciseCatalog) -> dict[int, dict[str
             for session in week.sessions:
                 if session.status != SessionStatus.done:
                     continue
-                for p in session.prescriptions:
+                for p in session.prescriptions if session.focus != LOOSEN_UP else []:
                     logged = p.actuals[-1].sets if p.actuals else None
                     sets = logged if logged is not None else p.sets
                     if sets <= 0:
@@ -499,8 +502,9 @@ def _recovery_issues(plan: Plan, catalog: ExerciseCatalog, today: date | None = 
     # Build a date → muscles-trained map, then look for adjacent-day overlaps.
     by_date: dict[object, set[str]] = {}
     for session in plan.all_sessions():
-        if session.status == SessionStatus.skipped:
-            # A skipped workout trains nothing: a workout moved next to it is fine.
+        if session.status == SessionStatus.skipped or session.focus == LOOSEN_UP:
+            # A skipped workout trains nothing: a workout moved next to it is fine. The
+            # mobility programme is light enough for every day.
             continue
         if today is not None and session.date < today and session.status in (
                 SessionStatus.planned, SessionStatus.synced):

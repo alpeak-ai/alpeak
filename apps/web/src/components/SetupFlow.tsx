@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import type { OnboardingQuestion } from '../types'
 import { useBack } from '../lib/back'
+import { BodySpots } from './BodySpots'
 import { Icon } from './ui/Icon'
 import type { MessageDescriptor } from '@lingui/core'
 import { msg, t } from '@lingui/core/macro'
@@ -45,6 +46,17 @@ export const SCREENS: { id: string; eyebrow: MessageDescriptor; title: MessageDe
     sub: msg`An injury, a sore spot, a health condition.`, steps: ['injuries'] },
 ]
 
+/** The mobility programme's screens (goal "mobility", app/coach/routine_programme.py): what it
+ *  doesn't need to know isn't asked. */
+const MOBILITY_SCREENS: Record<string, Partial<(typeof SCREENS)[number]>> = {
+  goal: {},
+  about: { title: msg`How old are you?`, sub: msg`The moves that help aren't the same at 30 and at 70.` },
+  week: { title: msg`When do you have a few minutes?`, sub: msg`Short and often works better than long and rare.` },
+  care: { title: msg`Where do you feel stiff or sore?`, sub: msg`Tap where it's stiff or sore.` },
+}
+/** Asked what to plan around: getting down to the floor, balance, weak bones. */
+const OLDER = ['60_69', '70_plus']
+
 /** How far ahead a start day may be (the server refuses later ones). */
 export const START_MAX_DAYS = 60
 
@@ -70,7 +82,7 @@ export function screenOf(step: string): number {
 
 const ICONS: Record<string, string> = {
   build_muscle: 'muscle', get_stronger: 'barbell', lose_fat: 'flame', get_fitter: 'run',
-  feel_healthier: 'heart', after_baby: 'stroller', get_back: 'sync', other: 'pencil',
+  feel_healthier: 'heart', mobility: 'stretch', after_baby: 'stroller', get_back: 'sync', other: 'pencil',
   new: 'seed', some: 'bars', few_years: 'barbell', many_years: 'mountain', returning: 'sync',
   full_gym: 'gym', dumbbells: 'dumbbell', bands: 'band', bench: 'bench', pull_up_bar: 'pullup',
   kettlebells: 'kettlebell', barbell: 'barbell', machines: 'machine', none: 'bodyweight',
@@ -80,6 +92,13 @@ const AREAS: [string, MessageDescriptor][] = [
   ['Neck', msg`Neck`], ['Shoulder', msg`Shoulder`], ['Elbow', msg`Elbow`], ['Wrist', msg`Wrist`],
   ['Upper back', msg`Upper back`], ['Lower back', msg`Lower back`], ['Hip', msg`Hip`], ['Knee', msg`Knee`],
   ['Ankle', msg`Ankle`],
+]
+
+/** The same areas on the body the mobility programme shows (BodySpots). */
+const SPOTS: [string, string, MessageDescriptor][] = [
+  ['neck', 'Neck', msg`Neck`], ['shoulder', 'Shoulder', msg`Shoulders`], ['upper_back', 'Upper back', msg`Upper back`],
+  ['low_back', 'Lower back', msg`Lower back`], ['hip', 'Hip', msg`Hips`], ['knee', 'Knee', msg`Knees`],
+  ['ankle', 'Ankle', msg`Ankles or feet`], ['hand', 'Wrist', msg`Wrists or hands`],
 ]
 
 /** Setup, one screen at a time (the one-card setup still read as a wall
@@ -106,8 +125,6 @@ export function SetupFlow({ questions, active = true, busy, start = 0, reopen = 
   corner?: ReactNode
 }) {
   const byStep = useMemo(() => Object.fromEntries(questions.map((q) => [q.step, q])), [questions])
-  const screens = useMemo(() => SCREENS.filter((s) => s.steps.some((k) => byStep[k])), [byStep])
-  const [at, setAt] = useState(Math.min(start, Math.max(0, screens.length - 1)))
   // Body areas tapped earlier come back as the answer's values ("knee"): shown again as
   // "Yes" with those areas picked.
   const tappedAreas = (byStep.injuries?.preselected ?? [])
@@ -115,6 +132,11 @@ export function SetupFlow({ questions, active = true, busy, start = 0, reopen = 
   const [picked, setPicked] = useState<Record<string, string[]>>(() =>
     Object.fromEntries(questions.map((q) => [q.step,
       q.step === 'injuries' && tappedAreas.length ? ['explain'] : q.preselected ?? []])))
+  const mobility = picked.goal?.[0] === 'mobility'
+  const screens = useMemo(() => SCREENS.filter((s) => s.steps.some((k) => byStep[k]) && (!mobility || MOBILITY_SCREENS[s.id]))
+    .map((s) => (mobility ? { ...s, ...MOBILITY_SCREENS[s.id] } : s)), [byStep, mobility])
+  const opened = () => Math.max(0, screens.findIndex((s) => s.id === SCREENS[start]?.id))
+  const [at, setAt] = useState(opened)
   const [goalText, setGoalText] = useState(words?.goal ?? '')
   const [areas, setAreas] = useState<string[]>(tappedAreas)
   const [careText, setCareText] = useState(words?.care ?? '')
@@ -133,7 +155,7 @@ export function SetupFlow({ questions, active = true, busy, start = 0, reopen = 
   const bodyRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => () => { if (advance.current) window.clearTimeout(advance.current) }, [])
-  useEffect(() => { if (reopen) setAt(Math.min(start, Math.max(0, screens.length - 1))) }, [reopen]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (reopen) setAt(opened()) }, [reopen]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     bodyRef.current?.scrollTo?.({ top: 0 })
     // Moved by hand (Back, Continue): a pending move-on is dropped.
@@ -156,6 +178,8 @@ export function SetupFlow({ questions, active = true, busy, start = 0, reopen = 
   const dbVal = num(dbKg)
   const dbBad = dbVal !== null && !(dbVal >= DUMBBELL_KG[0] && dbVal <= DUMBBELL_KG[1])
   const careYes = get('injuries')[0] === 'explain'
+  const minutesStep = mobility ? 'routine_minutes' : 'session_minutes'
+  const askLimits = mobility && !!byStep.routine_limits && OLDER.includes(get('age')[0])
   const startOk = startOn > isoDay() && startOn <= addDays(isoDay(), START_MAX_DAYS)
 
   function screenReady(i: number): boolean {
@@ -164,14 +188,14 @@ export function SetupFlow({ questions, active = true, busy, start = 0, reopen = 
     switch (s.id) {
       case 'goal': return get('goal').length > 0 && (get('goal')[0] !== 'other' || goalText.trim().length > 0)
       case 'experience': return get('experience').length > 0
-      case 'about': return get('age').length > 0 && (!byStep.sex || get('sex').length > 0) && !heightBad && !weightBad
+      case 'about': return get('age').length > 0 && (mobility || !byStep.sex || get('sex').length > 0) && !heightBad && !weightBad
       case 'week': {
         const td = get('training_days')
-        return days > 0 && get('session_minutes').length > 0 && (td.includes(ANY) || td.length === days)
+        return days > 0 && get(minutesStep).length > 0 && (td.includes(ANY) || td.length === days)
           && (!pickingStart || startOk)
       }
       case 'equipment': return get('kit').length > 0 && !dbBad
-      case 'care': return get('injuries').length > 0 && (!careYes || areas.length > 0 || careText.trim().length > 0
+      case 'care': return mobility || get('injuries').length > 0 && (!careYes || areas.length > 0 || careText.trim().length > 0
         // Reopened after they told the coach about it: their words are already in.
         || (byStep.injuries?.preselected?.[0] === 'explain'))
       default: return true
@@ -227,7 +251,12 @@ export function SetupFlow({ questions, active = true, busy, start = 0, reopen = 
     const missing = screens.findIndex((_, i) => !screenReady(i))
     if (missing >= 0) { setAt(missing); return }
     const answers: Record<string, string[]> = {}
-    for (const q of questions) {
+    // Only what was on a screen.
+    const asked = (step: string) => (step === 'routine_minutes' ? mobility : step === 'routine_limits' ? askLimits
+      : !mobility || ['goal', 'age', 'days_per_week', 'training_days'].includes(step))
+    if (mobility) answers.injuries = areas.length ? areas.map((a) => a.toLowerCase()) : ['none']
+    if (askLimits) answers.routine_limits = get('routine_limits')
+    for (const q of questions.filter((x) => asked(x.step))) {
       const v = get(q.step)
       if (q.step === 'body') {
         const parts = imperial
@@ -252,7 +281,9 @@ export function SetupFlow({ questions, active = true, busy, start = 0, reopen = 
     }
     const notes: string[] = []
     if (get('goal')[0] === 'other' && goalText.trim()) notes.push(t`What I want from training: ${goalText.trim()}`)
-    if (careYes && (areas.length || careText.trim())) {
+    if (mobility) {
+      if (careText.trim()) notes.push(careText.trim())
+    } else if (careYes && (areas.length || careText.trim())) {
       const named = areas.map((a) => { const m = AREAS.find(([v]) => v === a)?.[1]; return (m ? i18n._(m) : a).toLowerCase() }).join(', ')
       const where = areas.length ? t`Something to work around: ${named}.` : ''
       notes.push([where, careText.trim()].filter(Boolean).join(' '))
@@ -264,7 +295,7 @@ export function SetupFlow({ questions, active = true, busy, start = 0, reopen = 
       note: notes.join('\n'),
       words: {
         goal: get('goal')[0] === 'other' ? goalText.trim() : undefined,
-        care: careYes ? careText.trim() || undefined : undefined,
+        care: careYes || mobility ? careText.trim() || undefined : undefined,
       },
     })
   }
@@ -275,7 +306,7 @@ export function SetupFlow({ questions, active = true, busy, start = 0, reopen = 
   const s = screens[at]
   if (!s) return null
   const last = at === screens.length - 1
-  const tapMovesOn = !last && (s.id === 'experience' || (s.id === 'goal' && get('goal')[0] !== 'other'))
+  const tapMovesOn = !last && (s.id === 'experience' || (mobility && s.id === 'about') || (s.id === 'goal' && get('goal')[0] !== 'other'))
   const ready = screenReady(at)
   const digits = (fn: (v: string) => void) => (e: ChangeEvent<HTMLInputElement>) => fn(e.target.value.replace(/[^\d.,]/g, ''))
   const q = (step: string) => byStep[step] as OnboardingQuestion | undefined
@@ -316,7 +347,7 @@ export function SetupFlow({ questions, active = true, busy, start = 0, reopen = 
             <div className="flow-tiles" role="radiogroup" aria-label={title}>
               {q('goal')!.choices.map((c) => (
                 <Tile key={c.value} icon={ICONS[c.value]} label={c.label} on={get('goal')[0] === c.value}
-                  wide={c.value === 'other'} role="radio" onClick={() => pickOne('goal', c.value, true)} />
+                  wide={c.value === 'other' && q('goal')!.choices.length % 2 === 1} role="radio" onClick={() => pickOne('goal', c.value, true)} />
               ))}
             </div>
             {get('goal')[0] === 'other' && (
@@ -339,20 +370,20 @@ export function SetupFlow({ questions, active = true, busy, start = 0, reopen = 
 
         {s.id === 'about' && (
           <>
-            {(['age', 'activity', 'sex'] as const).map((k) => q(k) && (
+            {(mobility ? ['age'] as const : ['age', 'activity', 'sex'] as const).map((k) => q(k) && (
               <section key={k} className="flow-field">
-                <h2 className="flow-label">{{ age: t`Age`, activity: t`Day to day`, sex: t`Plan for` }[k]}
-                  {k === 'activity' && <span>{t`Optional`}</span>}</h2>
+                {!mobility && <h2 className="flow-label">{{ age: t`Age`, activity: t`Day to day`, sex: t`Plan for` }[k]}
+                  {k === 'activity' && <span>{t`Optional`}</span>}</h2>}
                 <div className="flow-pills" role="radiogroup" aria-label={q(k)!.text}>
                   {q(k)!.choices.map((c) => (
                     <button key={c.value} role="radio" aria-checked={get(k)[0] === c.value}
                       className={`flow-pill${get(k)[0] === c.value ? ' on' : ''}`}
-                      onClick={() => pickOne(k, c.value)}>{c.label}</button>
+                      onClick={() => pickOne(k, c.value, mobility)}>{c.label}</button>
                   ))}
                 </div>
               </section>
             ))}
-            {q('body') && (
+            {!mobility && q('body') && (
               <section className="flow-field">
                 <h2 className="flow-label">{t`Height and weight`} <span>{t`Optional`}</span></h2>
                 <div className="flow-body-row">
@@ -425,14 +456,14 @@ export function SetupFlow({ questions, active = true, busy, start = 0, reopen = 
                 </button>
               </section>
             )}
-            {q('session_minutes') && (
+            {q(minutesStep) && (
               <section className="flow-field">
-                <h2 className="flow-label">{t`Each workout`}</h2>
-                <div className="flow-seg" role="radiogroup" aria-label={q('session_minutes')!.text}>
-                  {q('session_minutes')!.choices.map((c) => (
-                    <button key={c.value} role="radio" aria-checked={get('session_minutes')[0] === c.value}
-                      className={get('session_minutes')[0] === c.value ? 'on' : ''}
-                      onClick={() => pickOne('session_minutes', c.value)}>{c.label}</button>
+                <h2 className="flow-label">{mobility ? t`Each time` : t`Each workout`}</h2>
+                <div className="flow-seg" role="radiogroup" aria-label={q(minutesStep)!.text}>
+                  {q(minutesStep)!.choices.map((c) => (
+                    <button key={c.value} role="radio" aria-checked={get(minutesStep)[0] === c.value}
+                      className={get(minutesStep)[0] === c.value ? 'on' : ''}
+                      onClick={() => pickOne(minutesStep, c.value)}>{c.label}</button>
                   ))}
                 </div>
               </section>
@@ -462,7 +493,7 @@ export function SetupFlow({ questions, active = true, busy, start = 0, reopen = 
                 )}
               </section>
             )}
-            {q('split') && days >= 4 && (
+            {!mobility && q('split') && days >= 4 && (
               <section className="flow-field">
                 <h2 className="flow-label">{t`How to split the week`}</h2>
                 <div className="flow-seg stack" role="radiogroup" aria-label={q('split')!.text}>
@@ -505,7 +536,34 @@ export function SetupFlow({ questions, active = true, busy, start = 0, reopen = 
           </>
         )}
 
-        {s.id === 'care' && q('injuries') && (
+        {s.id === 'care' && mobility && (
+          <>
+            <section className="flow-field">
+              <BodySpots areas={SPOTS.map(([id, , name]) => ({ id, name: i18n._(name) }))} disabled={false}
+                on={SPOTS.filter(([, a]) => areas.includes(a)).map(([id]) => id)}
+                onTap={(id) => { const a = SPOTS.find(([v]) => v === id)![1]; setAreas((x) => (x.includes(a) ? x.filter((y) => y !== a) : [...x, a])) }} onAll={() => setAreas([])} />
+            </section>
+            {askLimits && (
+              <section className="flow-field">
+                <h2 className="flow-label">{q('routine_limits')!.text} <span>{t`Optional`}</span></h2>
+                <div className="flow-pills" role="group" aria-label={q('routine_limits')!.text}>
+                  {q('routine_limits')!.choices.map((c) => (
+                    <button key={c.value} aria-pressed={get('routine_limits').includes(c.value)} className={`flow-pill${get('routine_limits').includes(c.value) ? ' on' : ''}`}
+                      onClick={() => toggle('routine_limits', c.value, [])}>{c.label}</button>
+                  ))}
+                </div>
+              </section>
+            )}
+            <section className="flow-field">
+              <h2 className="flow-label">{t`Anything else I should know?`} <span>{t`Optional`}</span></h2>
+              <textarea className="flow-text" rows={2} maxLength={1000} value={careText}
+                aria-label={t`Anything else I should know?`} placeholder={t`What happened, what hurts, what your doctor said…`}
+                onChange={(e) => setCareText(e.target.value)} />
+            </section>
+          </>
+        )}
+
+        {s.id === 'care' && !mobility && q('injuries') && (
           <>
             <div className="flow-list" role="radiogroup" aria-label={title}>
               <Option icon="okcircle" label={t`All good`} sub={t`Nothing to note`} on={get('injuries')[0] === 'none'}
@@ -546,7 +604,7 @@ export function SetupFlow({ questions, active = true, busy, start = 0, reopen = 
         {at === 0 && onType && (
           <button className="flow-link small center" onClick={onType}>{t`Or tell the coach in your own words`}</button>
         )}
-        {s.id === 'week' && !ready && days > 0 && get('session_minutes').length > 0 && (
+        {s.id === 'week' && !ready && days > 0 && get(minutesStep).length > 0 && (
           <p className="flow-hint center">{t`Pick ${days} days, or Any days work.`}</p>
         )}
       </div>

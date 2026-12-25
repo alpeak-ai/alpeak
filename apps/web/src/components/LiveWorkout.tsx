@@ -8,9 +8,10 @@ import { countUse, doneInsteadOptions, getHowTo, moreAfter, sessionBests } from 
 import { localIso } from '../lib/healthUpload'
 import { phoneStore } from '../health'
 import { saveLiveWorkout } from '../healthSave'
+import { savedRun } from '../lib/routine'
 import { SKIP_REASONS, skipReasonLabel, useAfterSkips } from '../lib/skips'
 import type { ExerciseHowTo } from '../types'
-import { afterWorkout, allSessions, isOpen, fmtWork, focusLabel, isTimed, lastLoadFor, liftCue } from '../lib/plan'
+import { afterWorkout, allSessions, isOpen, isRoutine, isoDay, fmtWork, focusLabel, isTimed, lastLoadFor, liftCue } from '../lib/plan'
 import { errMsg, patchSession, saveLog } from '../lib/sessionOps'
 import { useBack } from '../lib/back'
 import { weightStep } from '../lib/weights'
@@ -118,6 +119,8 @@ export function savedWorkout(sessionId?: string): Saved | null {
     return s && (!sessionId || s.sessionId === sessionId) ? s : null
   } catch { return null }
 }
+/** Started and left part-way. */
+export const begun = (s: Session) => (isRoutine(s) ? s.date === isoDay() && !!savedRun() : !!savedWorkout(s.id))
 function store(s: Saved | null) {
   try { if (s) localStorage.setItem(KEY, JSON.stringify(s)); else localStorage.removeItem(KEY) } catch { /* private mode */ }
 }

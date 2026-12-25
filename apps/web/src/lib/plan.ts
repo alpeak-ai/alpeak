@@ -46,6 +46,7 @@ const FOCUS: Record<string, MessageDescriptor> = {
   pull: msg`Pull`,
   legs: msg`Legs`,
   cardio: msg`Cardio`,
+  loosen_up: msg`Loosen up`,
   mobility: msg`Stretching`,
   walk: msg`Walk`,
   logged_workout: msg`Logged workout`,
@@ -104,6 +105,11 @@ export function mobilitySessions(plan: Plan): Session[] {
 }
 
 export const isMobility = (s: Session) => s.focus === 'mobility'
+
+/** A workout of the mobility programme (rule mobility.daily_routine.v1): followed on the
+ *  phone, one exercise after the other, never logged by hand. */
+export const isRoutine = (s: Session) => s.focus === 'loosen_up'
+export const isRoutinePlan = (plan: Plan | null) => !!plan && allSessions(plan).some(isRoutine)
 
 /** The brisk walks between the workouts (rule cardio.walks.v1), apart from them the same way. */
 export function walkSessions(plan: Plan): Session[] {
@@ -213,12 +219,16 @@ export const repRange = (p: Prescription): string =>
 
 export function scheme(p: Prescription): string {
   // Spelled out, the way fitness apps say it: "3 sets · 6–12 reps", "3 sets · 30 s each side".
-  const sets = plural(p.sets, { one: '# set', other: '# sets' })
+  return `${plural(p.sets, { one: '# set', other: '# sets' })} · ${oneSet(p)}`
+}
+
+/** What one set is: "6–12 reps", "30 s each side". */
+export function oneSet(p: Prescription): string {
   const side = p.per_side ? ' ' + t`each side` : ''
-  if (p.work_seconds != null) return `${sets} · ${fmtWork(p.work_seconds)}${side}`
-  if (!p.rep_low) return `${sets} · ${t`hold`}${side}`
+  if (p.work_seconds != null) return `${fmtWork(p.work_seconds)}${side}`
+  if (!p.rep_low) return `${t`hold`}${side}`
   const range = repRange(p)
-  return `${sets} · ${range === '1' ? t`1 rep` : t`${range} reps`}${side}`
+  return `${range === '1' ? t`1 rep` : t`${range} reps`}${side}`
 }
 
 /** What was done in one logged record: "3 × 10 @ 40 kg", "3 × 1 min". */

@@ -1,29 +1,25 @@
-"""What the app and the coach do with someone's daily routine (app/coach/daily_routine.py):
-say where they feel it today, tick it off with how it feels after, change its settings. Saved
-on its own (`models/routine.py`), apart from the programme: it goes on between programmes too.
+"""What the app and the coach do with the routine of someone on the mobility programme
+(app/coach/routine_programme.py): say where they feel it today, tick it off with how it feels
+after, change its settings. Each of them writes the programme's workouts ahead again.
 """
 
 from __future__ import annotations
 
 from collections.abc import Iterable
-from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
 from app import features, i18n
-from app.coach import change_commit, daily_routine, plan_brief, readiness_ease, safety
-from app.coach.routine_moves import AREAS, HOW_NOW, MOVES, PICKS
+from app.coach import daily_routine, plan_service, planner, routine_programme, safety
+from app.coach.routine_moves import AREAS, HOW_NOW, MOVES
 from app.data.exercise_db import ExerciseCatalog
 from app.data.repository import Repository
-from app.i18n_content import exercise_name
-from app.models import Plan, SessionStatus, UserModel
-from app.models.readiness import ReadinessEntry
+from app.i18n_content import exercise, exercise_name
+from app.models import Actual, Plan, SessionStatus, UserModel
+from app.models.plan import LOOSEN_UP
 from app.models.routine import After, Limit, Routine, RoutineDay
 
-MINUTES = (3, 5, 8, 10)
-#: How sore "worse than usual" is on the check-in's scale (5 the worst): a rough sign
-#: (readiness.ease_today.v1).
-_WORSE = 4
+MINUTES = (3, *routine_programme.MINUTES)
 #: The areas a declared injury names (safety.body_regions), as the routine's.
 _FROM_REGION = {"neck": "neck", "shoulder": "shoulder", "back": "upper_back",
                 "lower back": "low_back", "hip": "hip", "knee": "knee", "ankle": "ankle",
@@ -34,31 +30,48 @@ class RoutineError(ValueError):
     """What was asked can't be done; the message is for the person, in their language."""
 
 
-def on(repo: Repository, user_id: str) -> bool:
+def offered(repo: Repository, user_id: str) -> bool:
+    """Setup can offer the mobility programme."""
     return features.is_on(daily_routine.FEATURE, user_id, repo)
+
+
+def on(repo: Repository, user_id: str) -> bool:
+    """They are on the mobility programme."""
+    return offered(repo, user_id) and routine_programme.is_one(todays_plan(repo, user_id))
 
 
 def routine_of(repo: Repository, user: UserModel, day: date) -> Routine:
     """Their routine; before the first one, what the app knows already."""
-    found = repo.get_routine(user.user_id)
-    if found is not None:
-        return found
-    routine = Routine(user_id=user.user_id, started=day)
-    regions = safety.injury_regions(user.injuries)
-    routine.areas = [a for r in regions if (a := _FROM_REGION.get(r))]
-    if any(n.kind == "condition" and n.text == plan_brief.SEATED_NOTE for n in user.coach_notes):
-        routine.limits.append(Limit.seated)
+    return repo.get_routine(user.user_id) or _known_already(
+        user, Routine(user_id=user.user_id, started=day), routine_programme.first_limits(user))
+
+
+def _known_already(user: UserModel, routine: Routine, limits: list[Limit]) -> Routine:
+    routine.areas = _known(a for r in safety.injury_regions(user.injuries)
+                           if (a := _FROM_REGION.get(r)))
+    routine.limits = limits
+    if user.session_minutes in MINUTES:
+        routine.minutes = user.session_minutes
     return routine
 
 
+def set_up(repo: Repository, user: UserModel, day: date, limits: list[Limit] | None) -> None:
+    """Setup's answers, on the routine they had before too: what felt good to them stays.
+    `limits` None: it wasn't asked."""
+    routine = repo.get_routine(user.user_id) or Routine(user_id=user.user_id, started=day)
+    repo.save_routine(_known_already(
+        user, routine, routine_programme.first_limits(user) if limits is None else limits))
+
+
 def _known(areas: Iterable[str]) -> list[str]:
-    return [a for a in AREAS if a in set(areas)]
+    named = set(areas)
+    return [a for a in AREAS if a in named]
 
 
-def settings(repo: Repository, user: UserModel, day: date, *, minutes: int | None = None,
-             limits: list[Limit] | None = None, unhide: bool = False,
-             stopped: bool = False) -> Routine:
-    """Change how long it is or what to plan around, turn it off or back on."""
+def settings(repo: Repository, catalog: ExerciseCatalog, user: UserModel, day: date, *,
+             minutes: int | None = None, limits: list[Limit] | None = None,
+             unhide: bool = False) -> Plan | None:
+    """Change how long it is or what to plan around."""
     if minutes is not None and minutes not in MINUTES:
         raise RoutineError(i18n._("Pick 3, 5, 8 or 10 minutes."))
     routine = routine_of(repo, user, day)
@@ -67,8 +80,7 @@ def settings(repo: Repository, user: UserModel, day: date, *, minutes: int | Non
         routine.limits = list(dict.fromkeys(limits))
     if unhide:
         routine.hidden = []
-    routine.stopped = stopped
-    return repo.save_routine(routine)
+    return _save(repo, catalog, user, routine, day)
 
 
 # ------------------------------------------------------------------ a day
@@ -79,88 +91,55 @@ def todays_plan(repo: Repository, user_id: str) -> Plan | None:
     return plans[-1] if plans else None
 
 
-def strength_today(plan: Plan | None, day: date) -> bool:
-    return plan is not None and any(
-        s.date == day and s.status != SessionStatus.skipped and s.prescriptions
-        for s in plan.all_sessions())
+def _save(repo: Repository, catalog: ExerciseCatalog, user: UserModel, routine: Routine,
+          day: date, did: Iterable[daily_routine.Item] = ()) -> Plan | None:
+    """Keep the routine, and the programme in step with it: that day's workout done once the
+    routine is, with what they `did`, and the ones ahead written again."""
+    repo.save_routine(routine)
+    plan = todays_plan(repo, user.user_id)
+    if plan is None or not routine_programme.is_one(plan):
+        return None
 
+    def follow(p: Plan) -> None:
+        said = routine.on(day)
+        session = next((s for s in p.all_sessions() if s.date == day and s.focus == LOOSEN_UP
+                        and s.status in (SessionStatus.planned, SessionStatus.synced)), None)
+        if said is not None and said.finished and session is not None:
+            session.status = SessionStatus.done
+            done = [routine_programme.prescribe(i, catalog) for i in did]
+            for x in done:
+                x.actuals = [Actual(sets=x.sets, reps=x.rep_low, duration_seconds=x.work_seconds)]
+            session.prescriptions = done or session.prescriptions
+        routine_programme.project(p, routine, user, catalog, day)
 
-@dataclass(frozen=True)
-class Said:
-    eased: readiness_ease.Eased | None = None
-    #: The plan, with today's workout put back as it was.
-    back: Plan | None = None
-    #: Why it couldn't be put back.
-    stays: str = ""
-
-
-def _feels(routine: Routine, user: UserModel, day: date, areas: Iterable[str],
-           worse: bool) -> tuple[Routine, RoutineDay]:
-    """Where they feel it that day, and what the routine works towards for it."""
-    routine.areas = _known(areas)
-    routine = daily_routine.with_picks(routine, daily_routine.person(routine, user), day)
-    today = routine.day(day)
-    today.areas, today.worse = routine.areas, worse and bool(routine.areas)
-    return routine, today
+    return plan_service.update_plan(repo, plan.id, follow)
 
 
 def say(repo: Repository, catalog: ExerciseCatalog, user: UserModel, day: date,
-        areas: Iterable[str], worse: bool, *, adapting: bool) -> Said:
-    """Where they feel it today (nothing: all over), and whether it's worse than usual. Then
-    today's workout goes easier on it too; a corrected answer puts it back."""
+        areas: Iterable[str], worse: bool) -> Plan | None:
+    """Where they feel it today (nothing: all over), and whether it's worse than usual."""
     routine = routine_of(repo, user, day)
-    was = routine.on(day)
-    before = (was.areas, was.worse) if was else ([], False)
-    routine, today = _feels(routine, user, day, areas, worse)
-    back, stays = None, ""
-    if today.eased_version is not None and before != (today.areas, today.worse):
-        back = _put_back(repo, user, today, day)
-        if back is None:
-            stays = i18n._("Your plan changed since, so today's workout stays as it is.")
-    repo.save_routine(routine)
-    eased = None
-    if adapting and today.worse:
-        rough = ReadinessEntry(user_id=user.user_id, day=day, soreness=_WORSE)
-        eased = readiness_ease.ease_today(repo, catalog, repo.get_user_model(user.user_id), rough,
-                                          day, areas=today.areas)
-        if eased is not None:
-            today.eased_version = eased.undo_version
-            repo.save_routine(routine)
-    return Said(eased, back, stays)
+    routine.areas = _known(areas)
+    today = routine.day(day)
+    today.areas, today.worse = routine.areas, worse and bool(routine.areas)
+    daily_routine.said_on(routine, user, day)
+    return _save(repo, catalog, user, routine, day)
 
 
-def _put_back(repo: Repository, user: UserModel, today: RoutineDay, day: date) -> Plan | None:
-    """Today's workout as it was before it was made easier, unless the plan changed since."""
-    version, today.eased_version = today.eased_version, None
-    plan = todays_plan(repo, user.user_id)
-    if plan is None:
-        return None
-    # Either way another answer may ease it again.
-    ids = {s.id for s in plan.all_sessions() if s.date == day}
-    fresh = repo.get_user_model(user.user_id)
-    fresh.readiness_eased = [i for i in fresh.readiness_eased if i not in ids]
-    repo.save_user_model(fresh)
-    try:
-        return change_commit.undo(repo, user.user_id, plan.id, version)
-    except change_commit.UndoError:
-        return None
-
-
-def did(repo: Repository, user: UserModel, day: date, *, areas: Iterable[str], done: list[str],
-        minutes: int, finished: bool, after: After | None, changed: dict[str, int],
-        liked: dict[str, bool], hidden: list[str]) -> Routine:
+def did(repo: Repository, catalog: ExerciseCatalog, user: UserModel, day: date, *,
+        areas: Iterable[str], done: list[str], minutes: int, finished: bool,
+        after: After | None, changed: dict[str, int], liked: dict[str, bool],
+        hidden: list[str]) -> Plan | None:
     """Tick off what they did that day, for where they felt it. Sent again, it adds to the
     same day."""
     routine = routine_of(repo, user, day)
-    was = routine.on(day)
-    if was is None:
-        routine, today = _feels(routine, user, day, areas, False)
-    else:
-        today = was
+    if routine.on(day) is None:
+        routine.areas = _known(areas)
+    today = daily_routine.said_on(routine, user, day)
+    # Before what they say now changes it.
+    items = daily_routine.on_day(routine, user, day, catalog).items
     today.done = list(dict.fromkeys([*today.done, *(i for i in done if i in MOVES)]))
-    steps = {p.id: set(PICKS[p.id].ladder) | set(daily_routine.BONES_LADDERS.get(p.id, ()))
-             for p in routine.picks if p.id in PICKS}
-    today.practised = [p for p, ids in steps.items() if ids & set(today.done)]
+    today.practised = daily_routine.practised(routine, today.done)
     today.finished = today.finished or finished
     today.minutes = max(today.minutes, minutes)
     today.after = after or today.after
@@ -169,7 +148,7 @@ def did(repo: Repository, user: UserModel, day: date, *, areas: Iterable[str], d
     routine.liked = [i for i in dict.fromkeys([*routine.liked, *liked])
                      if i in MOVES and liked.get(i, True)]
     routine.hidden = list(dict.fromkeys([*routine.hidden, *(i for i in hidden if i in MOVES)]))
-    return repo.save_routine(routine)
+    return _save(repo, catalog, user, routine, day, [i for i in items if i.move.id in today.done])
 
 
 # ------------------------------------------------------------------ what the app shows
@@ -180,18 +159,24 @@ def _name(catalog: ExerciseCatalog, exercise_id: str) -> str:
     return exercise_name(exercise_id, ex.name if ex else exercise_id)
 
 
+def _how(catalog: ExerciseCatalog, exercise_id: str) -> str:
+    """How to get into it and what to do, read while getting ready (the rest is in the how-to)."""
+    ex = catalog.get(exercise_id)
+    return " ".join((exercise(exercise_id).get("steps") or (ex.instructions if ex else []))[:2])
+
+
 def _items(built: daily_routine.Today, catalog: ExerciseCatalog, routine: Routine,
            areas: list[str]) -> list[dict[str, Any]]:
     out = []
     for i in built.items:
         m = i.move
         gentle = next((m.gentle[a] for a in areas if a in m.gentle), "")
-        note = gentle or m.note
+        note = " ".join(i18n._(x) for x in (gentle, m.note) if x)
         out.append({
             "exercise_id": m.id, "name": _name(catalog, m.id), "role": i.role,
             "reps": i.reps or None, "seconds": i.seconds, "sides": m.sides, "rounds": i.rounds,
-            "own_time": "own_time" in m.flags, "pos": m.pos, "note": i18n._(note) if note else "",
-            "gentle": bool(gentle), "liked": m.id in routine.liked,
+            "own_time": "own_time" in m.flags, "pos": m.pos, "note": note,
+            "how": _how(catalog, m.id), "gentle": bool(gentle), "liked": m.id in routine.liked,
         })
     return out
 
@@ -219,23 +204,29 @@ def view(repo: Repository, catalog: ExerciseCatalog, user: UserModel, day: date)
     """Everything the app shows of it."""
     routine = routine_of(repo, user, day)
     today = routine.on(day) or RoutineDay(day=day, areas=routine.areas)
-    strength = strength_today(todays_plan(repo, user.user_id), day)
-    built = daily_routine.build(routine, daily_routine.person(routine, user, today.areas), day,
-                                catalog, worse=today.worse, strength_day=strength)
+    built = daily_routine.on_day(routine, user, day, catalog)
     looser, answered = daily_routine.looser(routine, day)
     return {
-        "on": not routine.stopped, "started": bool(routine.days),
         "areas": [{"id": a, "name": i18n._(name)} for a, name in AREAS.items()],
-        "minutes": routine.minutes, "limits": routine.limits, "hidden": len(routine.hidden),
-        "looser": looser, "answered": answered, "days": daily_routine.week_days(routine, day),
+        "minutes": routine.minutes, "limits": routine.limits, "asks": _asks(routine, user),
+        "hidden": len(routine.hidden), "first": not any(d.done for d in routine.days),
+        "looser": looser, "answered": answered,
         "today": {
             "day": day, "areas": today.areas, "worse": today.worse, "done": today.done,
             "finished": today.finished, "minutes": today.minutes, "after": today.after,
-            "eased": today.eased_version is not None, "seconds": built.seconds,
+            "seconds": built.seconds,
             "ask": _how_now(today.areas), "changed": _changed(built, catalog),
             "items": _items(built, catalog, routine, today.areas),
         },
     }
+
+
+def _asks(routine: Routine, user: UserModel) -> list[Limit]:
+    """What to plan around that fits them: falls and thin bones from 60, the rest only when
+    they said so. What they told the coach isn't asked again."""
+    older = user.age_group() in planner.OLDER_BANDS
+    fits = {Limit.no_floor, *([Limit.balance, Limit.bones] if older else []), *routine.limits}
+    return [x for x in Limit if x in fits - daily_routine.told(user)]
 
 
 def _how_now(areas: list[str]) -> str:
@@ -246,18 +237,15 @@ def _how_now(areas: list[str]) -> str:
 
 def for_coach(repo: Repository, catalog: ExerciseCatalog, user: UserModel,
               day: date) -> dict[str, Any] | None:
-    """The routine as the chat's coach reads it. None when the switch is off."""
+    """The routine as the chat's coach reads it. None when they are on another programme."""
     if not on(repo, user.user_id):
         return None
     seen = view(repo, catalog, user, day)
-    if not seen["on"]:
-        return {"on": False}
     today = seen["today"]
     return {
-        "on": True, "minutes": seen["minutes"], "plan_around": [x.value for x in seen["limits"]],
+        "minutes": seen["minutes"], "plan_around": [x.value for x in seen["limits"]],
         "where_they_feel_it": today["areas"] or "all over",
         "today": {"worse_than_usual": today["worse"], "done": today["finished"],
                   "after": today["after"], "exercises": [i["name"] for i in today["items"]]},
         "looser_after": f"{seen['looser']} of the last {seen['answered']}",
-        "days_done_this_week": len(seen["days"]),
     }

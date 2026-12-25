@@ -36,7 +36,7 @@ def test_a_provider_that_never_answers_leaves_a_sound_programme(scenario, monkey
     monkeypatch.setattr(c, "gateway", LLMGateway(Settings(
         llm_provider="mistral", mistral_api_key="set-but-never-answered",
         llm_timeout_seconds=0.2)))
-    monkeypatch.setattr(programme_jobs, "available", lambda _c: True)
+    monkeypatch.setattr(programme_jobs, "available", lambda *_: True)
     resp = c.orchestrator._build_first_plan(c.repo.get_user_model(SINGLE_USER_ID), key)
     assert "I'm adjusting a few details" in resp.reply and "First workout" not in resp.reply
     week_jobs.wait()

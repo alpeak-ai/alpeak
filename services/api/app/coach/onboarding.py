@@ -31,7 +31,14 @@ from typing import Any
 from pydantic import BaseModel, Field
 
 from app import clock, i18n
-from app.coach import goal_copy, planner, start_day
+from app.coach import (
+    daily_routine,
+    goal_copy,
+    planner,
+    routine_programme,
+    routine_service,
+    start_day,
+)
 from app.coach.profile import ProfileService
 from app.data.repository import Repository
 from app.models import ExperienceLevel, ProfileTrait, TraitSource, TraitStatus, UserModel
@@ -39,6 +46,7 @@ from app.models.body import ActivityLevel, LifeStage, parse_measurements
 from app.models.goal import GOAL_TEXT, GoalKind
 from app.models.plan import ShownWorkout
 from app.models.profile import WEEKDAYS, PlanningInputs, concrete_steerable_value
+from app.models.routine import Limit
 from app.models.structured_profile import (
     BODY_MASS_KEY,
     EQUIPMENT_PRESET_KEY,
@@ -166,7 +174,11 @@ GOALS: dict[str, tuple[str, str]] = {
     # The setup flow's tile in its place ("after a baby" was oddly
     # specific): a general fitness start; a return after birth is heard from their words.
     "get_back": (GOAL_TEXT[GoalKind.fitness], i18n.N_("Get back in shape")),
+    # A programme of its own (app/coach/routine_programme.py), offered with its switch on.
+    "mobility": (routine_programme.GOAL, i18n.N_("Feel less stiff")),
 }
+#: Setup's tiles only: the chat's question doesn't list them.
+_TILES_ONLY = ("get_back", "mobility")
 
 ACTIVITY: dict[str, tuple[ActivityLevel, str]] = {
     # choice value -> (stored level, label)
@@ -249,7 +261,7 @@ STEPS: tuple[Step, ...] = (
         "goal",
         i18n.N_("What do you want from training right now?"),
         (
-            *(Choice(value=v, label=label) for v, (_, label) in GOALS.items() if v != "get_back"),
+            *(Choice(value=v, label=label) for v, (_, label) in GOALS.items() if v not in _TILES_ONLY),
             Choice(value="other", label=i18n.N_("Something else"), keyboard=True,
                    prompt=i18n.N_("Tell me what you want from training")),
         ),
@@ -261,6 +273,7 @@ STEPS: tuple[Step, ...] = (
             "feel_healthier": i18n.N_("Feeling healthier and moving better, got it."),
             "after_baby": i18n.N_("Congratulations! We'll start gently and build from there."),
             "get_back": i18n.N_("Getting back in shape, got it."),
+            "mobility": i18n.N_("Feeling less stiff, got it."),
         },
     ),
     Step(
@@ -408,6 +421,26 @@ SPLIT_STEP = Step(
 )
 
 
+# The mobility programme's own questions (app/coach/routine_programme.py), asked in place of
+# `session_minutes` and next to `injuries`. What to plan around is asked from 60 only:
+# younger people for whom it matters say so in their own words (daily_routine.told).
+ROUTINE_MINUTES_STEP = Step(
+    "routine_minutes", i18n.N_("How long can each one be?"),
+    tuple(Choice(value=str(n), label=f"{n} min") for n in routine_programme.MINUTES),
+)
+ROUTINE_LIMITS_STEP = Step(
+    "routine_limits", i18n.N_("Is any of this true for you?"),
+    (
+        Choice(value=Limit.no_floor.value, label=i18n.N_("Getting down to the floor is hard")),
+        Choice(value=Limit.balance.value, label=i18n.N_("I lose my balance easily")),
+        Choice(value=Limit.bones.value, label=i18n.N_("I have osteoporosis or weak bones")),
+    ),
+    multi=True,
+)
+#: What the mobility programme doesn't need to know.
+_NOT_FOR_MOBILITY = ("experience", "activity", "sex", "body", "equipment")
+
+
 def step(key: str) -> Step | None:
     return _BY_KEY.get(key)
 
@@ -500,6 +533,8 @@ def known(user: UserModel, inputs: PlanningInputs) -> set[str]:
         # Only an explicit answer: the "Nothing to note" tap or injuries they described.
         "injuries": user.constraints_asked or INJURIES_IN_WORDS in user.onboarding_answered,
     }
+    if routine_programme.chosen(user):
+        have.update(dict.fromkeys(_NOT_FOR_MOBILITY, True))
     return {k for k, v in have.items() if v}
 
 
@@ -586,7 +621,7 @@ def state(repo: Repository, user: UserModel, *, welcome: bool = False) -> State:
     inputs = prepare(repo, user)
     s = current_step(user, inputs)
     answered = len(known(user, inputs))
-    card = form(user, inputs)
+    card = form(user, inputs, mobility=routine_service.offered(repo, user.user_id))
     if s is not None:
         return State(question=question(s, user, inputs), answered=answered, welcome=welcome,
                      form=card)
@@ -668,11 +703,36 @@ def goal_label(user: UserModel) -> str:
     return goal[:1].upper() + goal[1:]
 
 
+def _mobility_recap(user: UserModel, inputs: PlanningInputs) -> Recap:
+    from app.coach import plan_length
+
+    minutes, areas = user.session_minutes or routine_programme.MINUTES[0], _join(user.injuries)
+    return Recap(
+        title=i18n._("Your plan"),
+        items=[
+            RecapItem(step="goal", label=i18n._("Goal"), value=goal_label(user)),
+            RecapItem(step="age", label=i18n._("Age"), value=age_label(user)),
+            RecapItem(step="days_per_week", label=i18n._("Days"), value=_days_text(user, inputs)),
+            RecapItem(step="session_minutes", label=i18n._("Workout length"),
+                      value=i18n._("{n} min", n=minutes)),
+            RecapItem(step="injuries", label=i18n._("Stiff or sore"),
+                      value=areas[:1].upper() + areas[1:] if areas else i18n._("All over")),
+        ],
+        plan=i18n._("{weeks} weeks, {minutes} minutes at a time",
+                    weeks=plan_length.default(user).weeks, minutes=minutes),
+        why=daily_routine.RULE.text(),
+        note=i18n._("You can change any of this later."),
+        build_label=i18n._("Build my plan"),
+    )
+
+
 def recap(user: UserModel, inputs: PlanningInputs, repo: Repository | None = None) -> Recap:
 
     from app.coach import plan_length
     from app.coach.session_edit import day_label
 
+    if routine_programme.chosen(user):
+        return _mobility_recap(user, inputs)
     goal = provisional_goal(user)
     if not user.goals and goal:
         # Planned like the build will plan it (`settle_goal`), on a copy.
@@ -768,9 +828,20 @@ def apply_answer(repo: Repository, user: UserModel, key: str, values: list[str])
     if key == "goal":
         if v not in GOALS:
             return None
+        was_mobility = routine_programme.chosen(user)
         user.goals = [GOALS[v][0]]
         user.goal_choice = v
         user.goal_kind = None
+        if v == "mobility":
+            user.equipment = user.equipment or ["body only"]
+            user.experience_level = user.experience_level or ExperienceLevel.beginner
+        elif was_mobility:  # changed their mind: what the mobility programme filled in is asked after all
+            if "equipment" not in user.onboarding_answered and user.equipment == ["body only"]:
+                user.equipment = []
+            if "experience" not in user.onboarding_answered:
+                user.experience_level = None
+            if user.session_minutes in routine_programme.MINUTES:
+                user.session_minutes = None
         note_life_stage(user)
         ack = s.acks[v]
     elif key == "experience":
@@ -838,9 +909,12 @@ def apply_answer(repo: Repository, user: UserModel, key: str, values: list[str])
                     "{days} it is. Which {n} other days?", n=short,
                     days=_join([i18n.day_name(str(d)) for d in days]))
     elif key == "session_minutes":
-        if v.rstrip("+") not in MINUTES:
+        if routine_programme.chosen(user) and v in map(str, routine_programme.MINUTES):
+            user.session_minutes = int(v)
+        elif v.rstrip("+") in MINUTES:
+            user.session_minutes = MINUTES[v.rstrip("+")]
+        else:
             return None
-        user.session_minutes = MINUTES[v.rstrip("+")]
         ack = (i18n._("{n} minutes or more it is.", n=user.session_minutes) if v.startswith("75")
                else i18n._("{n} minutes it is.", n=user.session_minutes))
     elif key == "equipment":
@@ -932,9 +1006,10 @@ def _current(user: UserModel, inputs: PlanningInputs, key: str) -> list[str]:
     return []
 
 
-def form(user: UserModel, inputs: PlanningInputs) -> list[Question]:
+def form(user: UserModel, inputs: PlanningInputs, *, mobility: bool = False) -> list[Question]:
     """Every setup question for the one setup card, each with what is answered so far
-    (`preselected`). The kit is one multi-pick of kinds, not a place."""
+    (`preselected`). The kit is one multi-pick of kinds, not a place. `mobility`: with the
+    mobility programme among the goals, and its questions."""
     out: list[Question] = []
     for s in STEPS:
         if s.key == "equipment":
@@ -948,6 +1023,9 @@ def form(user: UserModel, inputs: PlanningInputs) -> list[Question]:
             if s.key == "goal" and _current(user, inputs, "goal") != ["after_baby"]:
                 q.choices = [Choice(value="get_back", label=i18n._(GOALS["get_back"][1]))
                              if c.value == "after_baby" else c for c in q.choices]
+            if s.key == "goal" and mobility:
+                at = next(i for i, c in enumerate(q.choices) if c.value == "feel_healthier") + 1
+                q.choices.insert(at, Choice(value="mobility", label=i18n._(GOALS["mobility"][1])))
             if s.key == "injuries":
                 q.choices = [Choice(value="none", label=i18n._("Nothing to note")),
                              Choice(value="explain", label=i18n._("Yes, I'll say below"))]
@@ -962,6 +1040,14 @@ def form(user: UserModel, inputs: PlanningInputs) -> list[Question]:
                                         if user.split_choice in SPLIT else []))
             split.number, split.total = q.number, q.total
             out.append(split)
+    if mobility:  # beside the questions they take the place of, or go with
+        asked = [q.step for q in out]
+        for more, after in ((ROUTINE_LIMITS_STEP, "kit"), (ROUTINE_MINUTES_STEP, "session_minutes")):
+            minutes = more is ROUTINE_MINUTES_STEP and user.session_minutes in routine_programme.MINUTES
+            out.insert(asked.index(after) + 1, _localized(Question(
+                step=more.key, text=more.text, choices=list(more.choices), multi=more.multi,
+                number=len(STEPS), total=len(STEPS),
+                preselected=[str(user.session_minutes)] if minutes else [])))
     return out
 
 
@@ -989,7 +1075,10 @@ def apply_form(repo: Repository, user: UserModel, answers: dict[str, list[str]],
     applied: list[str] = []
     for s in STEPS:
         key = "kit" if s.key == "equipment" else s.key
-        vals = [v for v in answers.get(key, []) if isinstance(v, str)][:12]
+        if key == "session_minutes" and routine_programme.chosen(user):
+            vals = answers.get(ROUTINE_MINUTES_STEP.key, [])[:1]
+        else:
+            vals = [v for v in answers.get(key, []) if isinstance(v, str)][:12]
         if key == "injuries" and apply_injury_areas(user, vals):
             applied.append(key)
             continue
@@ -1018,6 +1107,10 @@ def apply_form(repo: Repository, user: UserModel, answers: dict[str, list[str]],
         user.start_on = start
         applied.append("start_on")
     user.onboarding_asking = None
+    if routine_programme.chosen(user):
+        said = answers.get(ROUTINE_LIMITS_STEP.key)
+        routine_service.set_up(repo, user, clock.today(), None if said is None else [
+            Limit(c.value) for c in ROUTINE_LIMITS_STEP.choices if c.value in said])
     return applied
 
 

@@ -35,7 +35,7 @@ tier, role and spend. Admins only (`require_admin`, app.roles).
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -481,6 +481,14 @@ class CameFromOut(BaseModel):
     paying: int
 
 
+class JoinedWeekOut(BaseModel):
+    week: date  # its Monday
+    joined: int
+    # With a workout in weeks 1, 2, 4, 8 and 12 after joining; None: not over yet.
+    trained: list[int | None]
+    lately: int  # with a workout in the last 7 days
+
+
 class UseOut(BaseModel):
     members: int
     joined_7d: int
@@ -492,6 +500,9 @@ class UseOut(BaseModel):
     workouts_30d: int
     first_week_workout: ShareOut
     training_after_4_weeks: ShareOut
+    second_programme: ShareOut
+    back_after_break: ShareOut
+    by_joining_week: list[JoinedWeekOut]
     totals: list[UseTotalOut]
     came_from: list[CameFromOut] = []
 
@@ -507,6 +518,11 @@ def use(_: str = Depends(require_admin)) -> UseOut:
         first_week_workout=ShareOut(did=n.first_week_workout.did, of=n.first_week_workout.of),
         training_after_4_weeks=ShareOut(did=n.training_after_4_weeks.did,
                                         of=n.training_after_4_weeks.of),
+        second_programme=ShareOut(did=n.second_programme.did, of=n.second_programme.of),
+        back_after_break=ShareOut(did=n.back_after_break.did, of=n.back_after_break.of),
+        by_joining_week=[JoinedWeekOut(week=w.week, joined=w.joined, trained=w.trained,
+                                       lately=w.lately)
+                         for w in n.by_joining_week],
         totals=[UseTotalOut(name=name, last_7_days=w, last_30_days=m)
                 for name, w, m in app_use.totals(repo)],
         came_from=[CameFromOut(ref=t.ref, platform=t.platform, joined=t.joined,

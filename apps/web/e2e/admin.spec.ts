@@ -34,7 +34,7 @@ test('the owner chooses who can join, and the daily number of new members', asyn
 
   // How the app is used and what people said: the browser is the admin, who isn't counted.
   await home.getByRole('button', { name: /^How it's used/ }).click()
-  await expect(page.getByTestId('admin-use').getByText('Admins and test members aren\'t counted.')).toBeVisible()
+  await expect(page.getByTestId('admin-use').getByText(/Admins and test members aren't counted/)).toBeVisible()
   await page.goBack()
   await home.getByRole('button', { name: /^Feedback/ }).click()
   await expect(page.getByTestId('admin-feedback').getByText('No feedback yet.')).toBeVisible()

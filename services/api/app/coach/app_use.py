@@ -21,6 +21,7 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
+from itertools import pairwise
 
 from starlette.types import ASGIApp, Receive, Scope, Send
 
@@ -148,6 +149,27 @@ class Share:
     of: int
 
 
+#: The weeks after joining that `JoinedWeek` looks at, and how many joining weeks are shown
+#: (enough for the oldest to have reached the last of them).
+WEEKS_AFTER = (1, 2, 4, 8, 12)
+JOINING_WEEKS = 14
+#: Days without a workout that count as a break.
+BREAK_DAYS = 14
+
+
+@dataclass(frozen=True)
+class JoinedWeek:
+    """The people who joined in the week starting on Monday `week`."""
+
+    week: date
+    joined: int
+    #: How many of them did a workout in each of `WEEKS_AFTER`, counted from the day each
+    #: joined; None until that week is over for all of them.
+    trained: list[int | None]
+    #: How many did a workout in the last 7 days.
+    lately: int
+
+
 @dataclass(frozen=True)
 class Numbers:
     members: int
@@ -160,14 +182,27 @@ class Numbers:
     workouts_30d: int
     first_week_workout: Share  # of those who joined 7+ days ago: a workout in week one
     training_after_4_weeks: Share  # of those who joined 28+ days ago: a workout this week
+    second_programme: Share  # of those whose first programme is over: a workout in a later one
+    back_after_break: Share  # of those who trained, then had a break: a workout after it
+    by_joining_week: list[JoinedWeek]  # newest first
 
 
 def _aware(dt: datetime) -> datetime:
     return dt if dt.tzinfo else dt.replace(tzinfo=UTC)
 
 
+def _trained_in(people: list[tuple[date, list[date]]], week: date, n: int,
+                day: date) -> int | None:
+    """How many of `people` (day joined, days with a workout), who joined in the week from
+    `week`, did a workout in their `n`th week; None while it runs for some of them."""
+    if day < week + timedelta(days=6 + 7 * n):
+        return None
+    return sum(any(7 * (n - 1) <= (d - joined).days < 7 * n for d in done)
+               for joined, done in people)
+
+
 def numbers(repo: Repository, now: datetime | None = None) -> Numbers:
-    from app.coach import use_clock
+    from app.coach import next_plan, use_clock
 
     now = now or clock.now()
     day = now.astimezone(UTC).date()
@@ -183,6 +218,9 @@ def numbers(repo: Repository, now: datetime | None = None) -> Numbers:
     with_plan = active_7 = active_30 = w7 = w30 = 0
     week1 = Share(0, 0)
     after4 = Share(0, 0)
+    second = Share(0, 0)
+    back = Share(0, 0)
+    weeks: dict[date, list[tuple[date, list[date]]]] = {}
     for uid, at in joined.items():
         plans = repo.list_plans(uid)
         with_plan += bool(plans)
@@ -198,6 +236,18 @@ def numbers(repo: Repository, now: datetime | None = None) -> Numbers:
             week1 = Share(week1.did + any(0 <= (d - start).days < 7 for d in done), week1.of + 1)
         if (day - start).days >= 28:
             after4 = Share(after4.did + any((day - d).days < 7 for d in done), after4.of + 1)
+        if plans and next_plan.finished(plans[0], day):
+            went_on = any(s.status == SessionStatus.done and s.date <= day
+                          for p in plans[1:] for s in p.all_sessions())
+            second = Share(second.did + went_on, second.of + 1)
+        trained = sorted(done)
+        returned = any((b - a).days > BREAK_DAYS for a, b in pairwise(trained))
+        if returned or (trained and (day - trained[-1]).days > BREAK_DAYS):
+            back = Share(back.did + returned, back.of + 1)
+        weeks.setdefault(start - timedelta(days=start.weekday()), []).append((start, done))
+    this_week = day - timedelta(days=day.weekday())
+    shown = [w for w in (this_week - timedelta(weeks=i) for i in range(JOINING_WEEKS))
+             if weeks and w >= min(weeks)]  # a week nobody joined shows as 0
     return Numbers(
         members=len(joined),
         joined_7d=sum(within(at, 7) for at in joined.values()),
@@ -205,6 +255,11 @@ def numbers(repo: Repository, now: datetime | None = None) -> Numbers:
         with_plan=with_plan, active_7d=active_7, active_30d=active_30,
         workouts_7d=w7, workouts_30d=w30,
         first_week_workout=week1, training_after_4_weeks=after4,
+        second_programme=second, back_after_break=back,
+        by_joining_week=[JoinedWeek(week=w, joined=len(people), trained=[
+            _trained_in(people, w, n, day) for n in WEEKS_AFTER],
+            lately=sum(any((day - d).days < 7 for d in done) for _, done in people))
+            for w in shown for people in [weeks.get(w, [])]],
     )
 
 

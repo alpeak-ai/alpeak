@@ -1482,6 +1482,10 @@ h1, h2, h3 { text-wrap: balance; }
 .admin-problem > p:first-child { margin: 0; color: var(--danger); }
 .admin-use-table { width: 100%; border-collapse: collapse; font-size: 0.9688rem; margin-bottom: 8px; }
 .admin-use-table th { font-size: 0.875rem; font-weight: 600; color: var(--dim); text-align: right; padding: 4px 0 4px 12px; }
+.admin-use-table.who-stays .num { padding-left: 9px; }
+.admin-use-table th.who-stays-week { text-align: left; padding-left: 0; }
+.admin-use-table th.who-stays-weeks { text-align: center; }
+.admin-card h4 + .hint { margin-top: 0; }
 .admin-use-table td { padding: 5px 0; border-top: 1px solid var(--line); }
 .admin-use-table td.num { text-align: right; padding-left: 12px; }
 .admin-feedback-row { align-items: flex-start; }

@@ -26,7 +26,18 @@ from app.coach import allowance
 from app.config import Settings
 from app.data.repository import InMemoryRepository
 from app.llm.gateway import AllowanceReachedError, LLMGateway, LLMNotConfiguredError
-from app.models import Account, Feature, Membership, Tier, UsageEvent
+from app.models import (
+    Account,
+    Block,
+    CoachPass,
+    Feature,
+    Membership,
+    Plan,
+    Session,
+    Tier,
+    UsageEvent,
+    Week,
+)
 from app.tenancy import acting_as
 from tests.test_tenancy import AS_BOB, BOB, OWNER, two_user_client
 
@@ -314,3 +325,66 @@ def test_the_owner_lifts_a_members_health_hold(app_client):
     row = app_client.delete(f"/admin/members/{BOB}/safety-hold", headers=OWNER).json()
     assert row["safety_flags"] == []
     assert not red_flags.is_minor(repo.get_user_model(BOB))
+
+
+# ------------------------------------------------- the trial covers the first programme
+
+
+NOW = datetime(2026, 12, 15, 9, 30, tzinfo=UTC)
+
+
+def _on_trial(last_workout_in: int) -> tuple[InMemoryRepository, list[Plan]]:
+    """Bob got in at NOW; his first programme's last workout is that many days later."""
+    repo = InMemoryRepository()
+    repo.save_account(Account(subject="iss|bob", user_id=BOB, created_at=NOW, activated_at=NOW))
+    allowance.membership_for(repo, BOB, SETTINGS, NOW)
+    day = NOW.date()
+    sessions = [Session(date=day + timedelta(days=d)) for d in (0, last_workout_in)]
+    sessions.append(Session(date=day + timedelta(days=50), ad_hoc=True))
+    return repo, [Plan(user_id=BOB, title="p", blocks=[
+        Block(name="b", goal="get fit", weeks=[Week(index=1, sessions=sessions)])])]
+
+
+def _trial_days(repo: InMemoryRepository) -> int:
+    m = repo.get_membership(BOB)
+    assert m is not None and m.trial_ends_at is not None
+    return (m.trial_ends_at - NOW).days
+
+
+@pytest.mark.parametrize(("last_workout_in", "days"), [(20, 30), (26, 30), (31, 35), (90, 60)])
+def test_the_trial_lasts_until_the_first_programme_is_over(last_workout_in, days):
+    repo, plans = _on_trial(last_workout_in)
+    for _ in range(2):  # daily: the second look changes nothing
+        allowance.cover_first_programme(repo, BOB, plans, NOW)
+        assert _trial_days(repo) == days
+    # A second programme doesn't move it.
+    later = Plan(user_id=BOB, title="p", blocks=[Block(name="b", goal="get fit", weeks=[Week(
+        index=1, sessions=[Session(date=NOW.date() + timedelta(days=55))])])])
+    allowance.cover_first_programme(repo, BOB, [*plans, later], NOW)
+    assert _trial_days(repo) == days
+
+
+def test_a_trial_that_is_over_or_followed_by_prepaid_months_keeps_its_date():
+    repo, plans = _on_trial(40)
+    allowance.cover_first_programme(repo, BOB, plans, NOW + timedelta(days=31))
+    assert _trial_days(repo) == 30
+    repo.save_pass(CoachPass(user_id=BOB, provider="gift", order_id="g1",
+                             starts_at=NOW + timedelta(days=30), ends_at=NOW + timedelta(days=60)))
+    allowance.cover_first_programme(repo, BOB, plans, NOW)
+    assert _trial_days(repo) == 30
+
+
+def test_the_daily_job_moves_the_trial(app_client):
+    from app.container import get_container
+    from app.scheduler import BackgroundScheduler
+
+    app_client.get("/me/plan", headers=AS_BOB)  # let in: the trial starts
+    repo = get_container().repo
+    repo.save_account(Account(subject="iss|bob", user_id=BOB))
+    before = repo.get_membership(BOB).trial_ends_at
+    [plan] = _on_trial(1)[1]
+    last = before.date() + timedelta(days=3)
+    plan.blocks[0].weeks[0].sessions = [Session(date=last)]
+    repo.save_plan(plan)
+    BackgroundScheduler(get_container())._run_check_ins(BOB)
+    assert repo.get_membership(BOB).trial_ends_at.date() == last + timedelta(days=4)

@@ -8,7 +8,8 @@ module turns that meter into a monthly allowance:
 * **Tiers** (`Membership`): Included is never capped here (`LLM_MONTHLY_BUDGET_USD` still
   applies, see app.coach.budget); an admin gives it, and an admin's own membership
   starts on it. Every other account starts on a trial of
-  `TRIAL_DAYS`, then falls to Free unless it is on Coach. Trial and Coach get a monthly
+  `TRIAL_DAYS` that lasts until their first programme is over (`cover_first_programme`),
+  then falls to Free unless it is on Coach. Trial and Coach get a monthly
   allowance in USD; Free gets none: plan and logging work without the model.
 * **Soft landing**: background work (profile learning, knowledge synthesis, summaries)
   stops at `ALLOWANCE_BACKGROUND_SHARE` of the allowance, so what is left goes to the
@@ -42,7 +43,7 @@ from app import clock, i18n
 from app.config import Settings
 from app.data.repository import Repository
 from app.llm.gateway import AllowanceReachedError
-from app.models import AllowanceConfig, Feature, Membership, Tier, UsageEvent
+from app.models import AllowanceConfig, Feature, Membership, Plan, Tier, UsageEvent
 
 # Work the athlete did not ask for this minute: it pauses first.
 BACKGROUND_FEATURES = frozenset({
@@ -56,6 +57,11 @@ BACKGROUND_FEATURES = frozenset({
 # allowance is used up (or on Free) who writes that they are in danger still gets the
 # crisis reply (app/routers/chat.py `_health_answer`). Only that path calls it then.
 ALWAYS_ALLOWED = frozenset({Feature.conversation_analysis})
+
+# A trial runs this many days past the last workout of the first programme, so the next one
+# has started when they decide, but never longer than TRIAL_MAX_DAYS after they got in.
+TRIAL_AFTER_PROGRAMME_DAYS = 4
+TRIAL_MAX_DAYS = 60
 
 # How long the all-members total may be reused before it is summed again (seconds).
 _CEILING_TTL = 60.0
@@ -113,6 +119,29 @@ def first_membership(repo: Repository, settings: Settings, user_id: str,
         trial_ends_at=now + timedelta(days=config(repo, settings).trial_days),
         updated_at=now,
     )
+
+
+def cover_first_programme(repo: Repository, user_id: str, plans: list[Plan],
+                          now: datetime | None = None) -> None:
+    """Move the end of a running trial past the last workout of the first of `plans` (oldest
+    first). Only ever later: nobody's trial gets shorter than the one they joined with. Run
+    daily, so it follows workouts that move. Someone with prepaid months keeps the date
+    those months were set to start on (app.billing.gifts)."""
+    now = now or clock.now()
+    m = repo.get_membership(user_id)
+    if (m is None or m.trial_ends_at is None or effective_tier(m, now) is not Tier.trial
+            or repo.list_passes(user_id)):
+        return
+    days = [s.date for s in plans[0].all_sessions() if not s.ad_hoc] if plans else []
+    let_in = [_aware(a.activated_at or a.created_at) for a in repo.accounts_for_user(user_id)]
+    if not days or not let_in:
+        return
+    ends = _aware(m.trial_ends_at)
+    over = datetime.combine(max(days) + timedelta(days=TRIAL_AFTER_PROGRAMME_DAYS),
+                            ends.timetz())
+    new = min(over, min(let_in) + timedelta(days=TRIAL_MAX_DAYS))
+    if new > ends:
+        repo.save_membership(m.model_copy(update={"trial_ends_at": new, "updated_at": now}))
 
 
 def is_included(repo: Repository, user_id: str, settings: Settings | None = None) -> bool:

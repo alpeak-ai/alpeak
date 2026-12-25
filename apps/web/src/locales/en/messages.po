@@ -1080,6 +1080,10 @@ msgstr "Another day"
 msgid "Answer"
 msgstr "Answer"
 
+#: src/components/Everyday.tsx
+msgid "Answer again"
+msgstr "Answer again"
+
 #: src/components/SetupFlow.tsx
 msgid "Any days work"
 msgstr "Any days work"
@@ -1536,6 +1540,10 @@ msgstr "Change the reps"
 #: src/components/LogReview.tsx
 msgid "Change the weight"
 msgstr "Change the weight"
+
+#: src/components/Everyday.tsx
+msgid "Change what I'm improving"
+msgstr "Change what I'm improving"
 
 #: src/components/SessionSheets.tsx
 msgid "Changed"
@@ -2979,10 +2987,6 @@ msgstr "How hard to push"
 #: src/components/MakeItYours.tsx
 msgid "How I like to be coached"
 msgstr "How I like to be coached"
-
-#: src/components/Everyday.tsx
-msgid "How is it now, near the end of your plan?"
-msgstr "How is it now, near the end of your plan?"
 
 #: src/components/Everyday.tsx
 msgid "How is it now?"
@@ -4792,10 +4796,6 @@ msgid "Pick one or two."
 msgstr "Pick one or two."
 
 #: src/components/Everyday.tsx
-msgid "Pick something else"
-msgstr "Pick something else"
-
-#: src/components/Everyday.tsx
 msgid "Pick something you'd like to improve, like stairs, sleep or energy"
 msgstr "Pick something you'd like to improve, like stairs, sleep or energy"
 
@@ -5230,6 +5230,10 @@ msgstr "Safety limit"
 #: src/components/Admin.tsx
 msgid "Said they are under 18: no coaching"
 msgstr "Said they are under 18: no coaching"
+
+#: src/components/Everyday.tsx
+msgid "Same"
+msgstr "Same"
 
 #: src/components/Coach.tsx
 #: src/components/Everyday.tsx
@@ -6605,7 +6609,6 @@ msgstr "Until you delete your account, which you can do any time. Chat messages 
 msgid "Up to date"
 msgstr "Up to date"
 
-#: src/components/Everyday.tsx
 #: src/components/Today.tsx
 #: src/components/UpdateRequired.tsx
 msgid "Update"
@@ -7339,6 +7342,10 @@ msgstr "You are here"
 msgid "You can't use the app with this account right now. If you think that's a mistake, write to {0}."
 msgstr "You can't use the app with this account right now. If you think that's a mistake, write to {0}."
 
+#: src/components/Everyday.tsx
+msgid "You chose to improve"
+msgstr "You chose to improve"
+
 #: src/components/LiveWorkout.tsx
 msgid "You finished on your watch. Save it here to add it to your week."
 msgstr "You finished on your watch. Save it here to add it to your week."
@@ -7415,10 +7422,6 @@ msgstr "Your choices"
 msgid "Your coach"
 msgstr "Your coach"
 
-#: src/components/Everyday.tsx
-msgid "Your coach asks again near the end of your plan."
-msgstr "Your coach asks again near the end of your plan."
-
 #: src/components/GuestSetup.tsx
 msgid "Your coach is an AI. It picks your workouts from the answers you just gave."
 msgstr "Your coach is an AI. It picks your workouts from the answers you just gave."
@@ -7426,6 +7429,10 @@ msgstr "Your coach is an AI. It picks your workouts from the answers you just ga
 #: src/components/Membership.tsx
 msgid "Your coach is ready for you."
 msgstr "Your coach is ready for you."
+
+#: src/components/Everyday.tsx
+msgid "Your coach keeps it in mind for your workouts, and asks again in a few weeks."
+msgstr "Your coach keeps it in mind for your workouts, and asks again in a few weeks."
 
 #: src/components/CalendarAsk.tsx
 msgid "Your coach only sees when you're busy, not your trips or other sports. It ignores all-day events unless you change them below."

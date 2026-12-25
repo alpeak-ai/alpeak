@@ -33,6 +33,7 @@ const SCORES: MessageDescriptor[] = [
   msg({ message: 'Great', context: 'everyday life' }),
 ]
 const areaName = (id: string) => { const a = AREAS.find((x) => x.id === id); return a ? i18n._(a.label) : id }
+const askedAgain = () => t`Your coach keeps it in mind for your workouts, and asks again in a few weeks.`
 const scoreWord = (n: number) => i18n._(SCORES[n - 1])
 
 /** The question they put away on this phone ("pick", or "again" after the ratings of a day). */
@@ -61,12 +62,12 @@ export function EverydayAsk() {
   const again = state.ask === 'again'
   const key = again ? `again|${state.areas[0]?.ratings.slice(-1)[0]?.day}` : 'pick'
   if (later === key) return null
-  const names = state.areas.map((a) => areaName(a.area)).join(', ')
+  const names = state.areas.map((a) => areaName(a.area)).join(' · ')
   return (
     <section className="card compact" data-testid="everyday-ask">
       {again
-        ? <><p><b>{names}</b></p><p className="muted"><Trans>How is it now, near the end of your plan?</Trans></p></>
-        : <p><Trans>What would you like to improve day to day, like stairs, sleep or energy?</Trans></p>}
+        ? <><p className="muted"><Trans>You chose to improve</Trans></p><p><b>{names}</b></p><p><Trans>How is it now?</Trans></p></>
+        : <><p><Trans>What would you like to improve day to day, like stairs, sleep or energy?</Trans></p><p className="muted small">{askedAgain()}</p></>}
       <div className="row-end">
         <button className="btn secondary" onClick={() => {
           setLater(key)
@@ -133,7 +134,7 @@ function EverydaySheet({ state, onSaved, onClose }: { state: Everyday; onSaved: 
             </div>
           </div>
         ))}
-        {!changing && <button className="btn ghost small" onClick={() => setChanging(true)}><Trans>Pick something else</Trans></button>}
+        {!changing && <button className="btn secondary" onClick={() => setChanging(true)}><Trans>Change what I'm improving</Trans></button>}
       </div>
     </Sheet>
   )
@@ -150,7 +151,7 @@ export function EverydayProgress() {
     <section className="everyday-progress" data-testid="everyday-progress">
       <div className="pg-h-row">
         <h3 className="pg-h"><Trans>Day to day</Trans></h3>
-        {state.areas.length > 0 && <button className="btn ghost small" onClick={() => setOpen(true)}><Trans>Update</Trans></button>}
+        {state.areas.length > 0 && <button className="btn secondary small" onClick={() => setOpen(true)}><Trans>Answer again</Trans></button>}
       </div>
       {state.areas.length === 0 ? (
         <button className="link-row everyday-pick" onClick={() => setOpen(true)}>
@@ -165,7 +166,8 @@ export function EverydayProgress() {
             return (
               <li key={a.area}>
                 <span className="pg-name">{areaName(a.area)}</span>
-                {now.score > first.score && <span className="pg-gain"><Trans>Better</Trans></span>}
+                {now.score > first.score ? <span className="pg-gain"><Trans>Better</Trans></span>
+                  : now !== first && now.score === first.score && <span className="pg-gain same"><Trans>Same</Trans></span>}
                 <span className="pg-then"><span className="muted small">{date(first.day)}</span>{scoreWord(first.score)}</span>
                 {now !== first && <span className="pg-now"><span className="muted small">{date(now.day)}</span><b>{scoreWord(now.score)}</b></span>}
               </li>
@@ -173,7 +175,7 @@ export function EverydayProgress() {
           })}
         </ul>
       )}
-      {waiting && <p className="muted small"><Trans>Your coach asks again near the end of your plan.</Trans></p>}
+      {waiting && <p className="muted small">{askedAgain()}</p>}
       {open && <EverydaySheet state={state} onSaved={setState} onClose={() => setOpen(false)} />}
     </section>
   )

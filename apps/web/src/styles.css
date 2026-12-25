@@ -1788,10 +1788,14 @@ h1, h2, h3 { text-wrap: balance; }
 .pg-now { grid-area: now; align-items: flex-end; }
 .pg-now b { font-size: 1.3438rem; font-weight: 750; font-variant-numeric: tabular-nums; }
 .pg-now .pg-reps { font-size: 1.0625rem; font-weight: 600; color: var(--muted); }
+.everyday .flow-pills { margin-top: 10px; }
+.everyday .flow-pill:disabled { opacity: 0.7; }
+.everyday > .btn { margin-top: 18px; }
 .everyday-pick { width: 100%; text-align: left; }
 .everyday-rate { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; font-weight: 600; }
 .everyday-rate .flow-seg button { font-size: 0.875rem; white-space: normal; line-height: 1.1; }
 .pg-gain { grid-area: gain; justify-self: end; font-size: 0.9062rem; font-weight: 700; color: var(--ok); }
+.pg-gain.same { color: var(--muted); }
 /* Plan: the weeks as a mountain ridge, climbed so far in full colour, the summit flagged,
    a dot where you are now. Tap a week to open it. */
 .ridge { position: relative; margin: 4px 0 16px; }

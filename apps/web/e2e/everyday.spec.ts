@@ -61,7 +61,7 @@ test('pick what to feel after the first workout, see it change near the end of t
       await route.fulfill({ json: now })
     })
     await page.reload()
-    await expect(ask).toContainText('Climbing stairs, Sleep')
+    await expect(ask).toContainText('Climbing stairs · Sleep')
     await ask.evaluate((el) => el.scrollIntoView({ block: 'center' }))
     await page.screenshot(shot('3-again'))
     await ask.getByRole('button', { name: 'Answer' }).click()
@@ -77,7 +77,7 @@ test('pick what to feel after the first workout, see it change near the end of t
     await expect(stairs).toContainText('Not great')
     await expect(stairs).toContainText('Good')
     await expect(stairs).toContainText('Better')
-    await expect(day.getByRole('listitem').filter({ hasText: 'Sleep' })).not.toContainText('Better')
+    await expect(day.getByRole('listitem').filter({ hasText: 'Sleep' })).toContainText('Same')
     await page.waitForTimeout(500)
     await page.screenshot(shot('5-progress'))
   } finally {

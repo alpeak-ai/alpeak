@@ -1,4 +1,6 @@
-import { t } from '@lingui/core/macro'
+import type { MessageDescriptor } from '@lingui/core'
+import { msg, t } from '@lingui/core/macro'
+import { useLingui } from '@lingui/react'
 import './routine.css'
 
 /** Where each area is on the drawing: circles [x, y, radius], on both sides of the body. */
@@ -12,15 +14,20 @@ const SPOTS: Record<string, [number, number, number][]> = {
   ankle: [[45, 242, 11], [75, 242, 11]],
   hand: [[17, 143, 11], [103, 143, 11]],
 }
+/** Their names, as a person says them. */
+export const SPOT_NAMES: Record<string, MessageDescriptor> = {
+  neck: msg`Neck`, shoulder: msg`Shoulders`, upper_back: msg`Upper back`, low_back: msg`Lower back`,
+  hip: msg`Hips`, knee: msg`Knees`, ankle: msg`Ankles or feet`, hand: msg`Wrists or hands`,
+}
 /** Beside the drawing, top to bottom as on the body. */
 const SIDES = [['neck', 'upper_back', 'low_back', 'hand'], ['shoulder', 'hip', 'knee', 'ankle']]
 
 /** Someone seen from the back, to tap where they feel it. */
-export function BodySpots({ areas, on, disabled, onTap, onAll }: { areas: { id: string; name: string }[]; on: string[]; disabled: boolean; onTap: (id: string) => void; /** Nowhere in particular. */ onAll: () => void }) {
-  const names = Object.fromEntries(areas.map((a) => [a.id, a.name]))
+export function BodySpots({ on, disabled = false, onTap, onAll }: { on: string[]; disabled?: boolean; onTap: (id: string) => void; /** Nowhere in particular, where that is an answer. */ onAll?: () => void }) {
+  const { i18n } = useLingui()
   const column = (ids: string[]) => (
     <div className="body-names">
-      {ids.map((id) => <button key={id} type="button" aria-pressed={on.includes(id)} disabled={disabled} className={on.includes(id) ? 'on' : ''} onClick={() => onTap(id)}>{names[id]}</button>)}
+      {ids.map((id) => <button key={id} type="button" aria-pressed={on.includes(id)} disabled={disabled} className={on.includes(id) ? 'on' : ''} onClick={() => onTap(id)}>{i18n._(SPOT_NAMES[id])}</button>)}
     </div>
   )
   return (
@@ -41,7 +48,7 @@ export function BodySpots({ areas, on, disabled, onTap, onAll }: { areas: { id: 
       </svg>
       {column(SIDES[1])}
     </div>
-    <div className="body-names"><button type="button" aria-pressed={!on.length} disabled={disabled} className={on.length ? '' : 'on'} onClick={onAll}>{t`All over`}</button></div>
+    {onAll && <div className="body-names"><button type="button" aria-pressed={!on.length} disabled={disabled} className={on.length ? '' : 'on'} onClick={onAll}>{t`All over`}</button></div>}
     </div>
   )
 }

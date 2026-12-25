@@ -95,10 +95,9 @@ const AREAS: [string, MessageDescriptor][] = [
 ]
 
 /** The same areas on the body the mobility programme shows (BodySpots). */
-const SPOTS: [string, string, MessageDescriptor][] = [
-  ['neck', 'Neck', msg`Neck`], ['shoulder', 'Shoulder', msg`Shoulders`], ['upper_back', 'Upper back', msg`Upper back`],
-  ['low_back', 'Lower back', msg`Lower back`], ['hip', 'Hip', msg`Hips`], ['knee', 'Knee', msg`Knees`],
-  ['ankle', 'Ankle', msg`Ankles or feet`], ['hand', 'Wrist', msg`Wrists or hands`],
+const SPOTS: [string, string][] = [
+  ['neck', 'Neck'], ['shoulder', 'Shoulder'], ['upper_back', 'Upper back'], ['low_back', 'Lower back'],
+  ['hip', 'Hip'], ['knee', 'Knee'], ['ankle', 'Ankle'], ['hand', 'Wrist'],
 ]
 
 /** Setup, one screen at a time (the one-card setup still read as a wall
@@ -537,8 +536,7 @@ export function SetupFlow({ questions, active = true, busy, start = 0, reopen = 
         {s.id === 'care' && mobility && (
           <>
             <section className="flow-field">
-              <BodySpots areas={SPOTS.map(([id, , name]) => ({ id, name: i18n._(name) }))} disabled={false}
-                on={SPOTS.filter(([, a]) => areas.includes(a)).map(([id]) => id)}
+              <BodySpots on={SPOTS.filter(([, a]) => areas.includes(a)).map(([id]) => id)}
                 onTap={(id) => { const a = SPOTS.find(([v]) => v === id)![1]; setAreas((x) => (x.includes(a) ? x.filter((y) => y !== a) : [...x, a])) }} onAll={() => setAreas([])} />
             </section>
             {askLimits && (

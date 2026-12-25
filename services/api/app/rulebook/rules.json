@@ -3564,6 +3564,23 @@
       "note": "Acted on when the athlete checks in on the day of a planned workout. A poor answer is sleep or energy at `poor_sleep_max`/`poor_energy_max` stars or fewer, or sore muscles or stress at `poor_body_min` or more on the stored 1-5 scale (where 5 is worst). One poor answer: `extra_rir` more rep in the tank on each lift. `fewer_sets_from` or more: also one set fewer on lifts with more than `min_sets` sets. Finishers are left alone. Once per workout; Undo puts it back. Convention: readiness scales are not validated for adjusting a session (Ibrahim 2024, Int J Exerc Sci 17(5):382-404), so the change is small and the athlete can undo it."
     },
     {
+      "id": "readiness.sore_spot.v1",
+      "domain": "readiness",
+      "title": "A workout goes around a sore spot for the day",
+      "basis": "convention",
+      "status": "active",
+      "then": {
+        "for": "this_workout",
+        "sets_most": 3
+      },
+      "claims": [],
+      "used_by": [
+        "sore_spots.around",
+        "exercise_swap.swap"
+      ],
+      "note": "Acted on when the athlete shows on the body drawing where it is sore (the check-in) or hurts (\"It hurts\" on an exercise). In today's workout only, each exercise that loads the spot is swapped for one from a short list per spot (sore_spots.KIND), the closest first: the same muscles, then the same half of the body, then what the workout works least; at its own reps, with at most `sets_most` sets. What loads a spot is what an injury there keeps out of a plan, plus what a sore day is no time for (free squats on a sore hip or ankle, pull-ups on a sore shoulder). Nothing fits: a circuit goes on without that move, and another exercise stays with a word to go light. The rest of the workout is untouched, Undo puts it back, and the weekly checks count the day as planned. Which exercise suits which spot is judgement, checked by hand, not a finding from studies."
+    },
+    {
       "id": "readiness.ease_from_data.v1",
       "domain": "readiness",
       "title": "A short night or low recovery in the health data eases today's workout",
@@ -4081,7 +4098,7 @@
         ]
       },
       "why": "A few gentle minutes on your days: moves that loosen the spots you tap, then a little strength for everyday things like getting up or reaching. How it feels after shapes the next one.",
-      "note": "The mobility programme picked in setup, behind the mobility_routine switch (app/coach/routine_programme.py, daily_routine.py). People say where they feel stiff or sore; each spot gets something that loosens it, then a little strength and the everyday movement it is needed for, in steps: training gains are largest in what is trained, and strength work through a full range improves range of motion as much as stretching does. The exercises, their steps and the joints each one loads are in app/coach/routine_moves.py; the joint marks follow measured loads: rotator cuff work in pendulum, table slide and wall slide against free arm raising (PMC8637301), kneecap load in low steps and shallow squats against lunges and deep squats (PMC10315869), hip load in bridges and one-leg work (PMC3812157), spine load in lifting from the floor and raising a weight in front (PMC4035320), and no stretches across the body with a sore outer hip (PMC4852446). How often a step goes up, how much an exercise grows and how long a routine is are conventions. It never promises less pain, and only gentle movement goes to an area that is worse than usual, or that the last routine left worse. How it feels right after, and what felt good, shape the next one: enjoying it while doing it predicts keeping it up better than what it is good for later (Woolley and Fishbach 2017).",
+      "note": "The mobility programme picked in setup, behind the mobility_routine switch (app/coach/routine_programme.py, daily_routine.py). People say where they feel stiff or sore; each spot gets something that loosens it, then a little strength and the everyday movement it is needed for, in steps: training gains are largest in what is trained, and strength work through a full range improves range of motion as much as stretching does. The exercises, their steps and the joints each one loads are in app/coach/routine_moves.py; the joint marks follow measured loads: rotator cuff work in pendulum, table slide and wall slide against free arm raising (PMC8637301), kneecap load in low steps and shallow squats against lunges and deep squats (PMC10315869), hip load in bridges and one-leg work (PMC3812157), spine load in lifting from the floor and raising a weight in front (PMC4035320), and no stretches across the body with a sore outer hip (PMC4852446). How often a step goes up, how much an exercise grows and how long a routine is are conventions. It never promises less pain, and only gentle movement goes to an area that the last routine left worse. How it feels right after, and what felt good, shape the next one: enjoying it while doing it predicts keeping it up better than what it is good for later (Woolley and Fishbach 2017).",
       "claims": [],
       "used_by": [
         "daily_routine.build",

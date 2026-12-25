@@ -5,7 +5,6 @@
 .routine-strip { display: flex; align-items: center; gap: 8px; width: 100%; color: var(--muted); }
 .routine-strip svg:last-child { margin-left: auto; }
 .routine-plus { font-weight: 600; }
-.routine-worse { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; }
 
 .body-pick { display: grid; gap: 12px; }
 .body-spots { display: grid; grid-template-columns: minmax(0, 1fr) 124px minmax(0, 1fr); gap: 6px; align-items: stretch; }
@@ -27,7 +26,7 @@
 .routine-limit { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 14px; border-radius: 14px; border: 2px solid var(--line); text-align: left; }
 .routine-limit.on { border-color: var(--accent); }
 .routine-box { flex: none; width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--dim); display: grid; place-items: center; }
-.routine-limit.on > .routine-box, .routine-worse.on > .routine-box { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.routine-limit.on > .routine-box { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
 .routine-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 0; text-align: left; }
 .routine-row b, .routine-row small { display: block; }
 
@@ -73,3 +72,5 @@
 .routine-more { color: var(--accent-text); font-weight: 600; }
 .routine-below { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
 .routine-below .link-btn { min-height: 44px; }
+
+.sore-where { display: grid; gap: 12px; margin-bottom: 6px; }

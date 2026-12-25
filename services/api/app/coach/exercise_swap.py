@@ -8,8 +8,9 @@ The athlete taps an exercise, picks why, then what instead:
 * **just this workout** (the equipment is taken, a crowded gym): this workout only, the plan
   keeps it after.
 
-"It hurts" is not a swap here: the app hands it to the coach, whose pain path asks and
-adapts (safety.pain.v1). The choices are the planner's (`planner.alternatives_for`): the same
+"It hurts" is this workout only too, for something that spares where it hurts
+(app/coach/sore_spots.py); anywhere the body drawing doesn't show goes to the coach, whose
+pain path asks and adapts (safety.pain.v1). The choices are the planner's (`planner.alternatives_for`): the same
 job (same main muscle, push for push), inside the athlete's equipment, level, injuries and dislikes, not already
 in the workout, one per kind of equipment first (a dumbbell row offers a cable, machine or
 bodyweight row, not three more dumbbell rows). The swap goes through the plan's diff path like any change.
@@ -23,6 +24,8 @@ from datetime import date
 from typing import Literal
 
 from app import i18n, i18n_content
+from app.coach import sore_spots
+from app.coach.sore_spots import Spot
 from app.data.exercise_db import ExerciseCatalog
 from app.data.repository import Repository
 from app.models import Exercise, Plan, SessionStatus
@@ -59,8 +62,11 @@ def check_slot(plan: Plan, session_id: str, prescription_id: str) -> None:
 
 
 def options(repo: Repository, catalog: ExerciseCatalog, plan: Plan, session_id: str,
-            prescription_id: str, *, limit: int = 4, done: bool = False) -> list[Exercise]:
+            prescription_id: str, *, limit: int = 4, done: bool = False,
+            sore: Spot | None = None) -> list[Exercise]:
     """What the exercise can be swapped for, best first (none: nothing else fits).
+
+    `sore`: where it hurts. The same job when it spares that spot, then what spares it.
 
     `done`: what the athlete may have done in its place, for the log ("did the barbell
     version instead"): the exercise as planned first, then the same list for it, on any
@@ -72,7 +78,13 @@ def options(repo: Repository, catalog: ExerciseCatalog, plan: Plan, session_id: 
         return []
     ex, user, inputs, history, taken, focus = ctx
     found = planner.alternatives_for(ex, catalog, user, inputs, history, taken=taken,
-                                     focuses={focus}, limit=limit)
+                                     focuses={focus}, limit=limit if sore is None else 40)
+    if sore is not None:
+        session, slot = _target(plan, session_id, prescription_id)
+        near = [e for e in found if sore_spots.spares(e, sore)][:2]
+        rest = sore_spots.instead(ex, [sore], session.prescriptions, user, inputs, catalog,
+                                  steady=slot.superset_group is None)
+        found = [*near, *(e for e in rest if e not in near)][:limit]
     # For the log, the exercise as planned comes first: what to go back to.
     return [ex, *found] if done else found
 
@@ -136,7 +148,8 @@ def why_none(repo: Repository, catalog: ExerciseCatalog, plan: Plan, session_id:
 
 
 def swap(repo: Repository, catalog: ExerciseCatalog, plan: Plan, session_id: str,
-         prescription_id: str, exercise_id: str, reason: Reason, *, today: date) -> Swapped:
+         prescription_id: str, exercise_id: str, reason: Reason, *, today: date,
+         sore: Spot | None = None) -> Swapped:
     """Make the swap, or SwapError. Raises LookupError for a workout or exercise that isn't
     in the plan."""
     from app.coach import log_correction, plan_service
@@ -144,12 +157,15 @@ def swap(repo: Repository, catalog: ExerciseCatalog, plan: Plan, session_id: str
 
     session, presc = _target(plan, session_id, prescription_id)
     old = catalog.get(presc.exercise_id)
-    new = next((c for c in options(repo, catalog, plan, session_id, prescription_id, limit=6)
+    new = next((c for c in options(repo, catalog, plan, session_id, prescription_id, limit=6,
+                                    sore=sore)
                 if c.id == exercise_id), None)
     if old is None or new is None:
         raise SwapError(i18n._("That exercise doesn't fit here. Pick one from the list."))
     old_name = i18n_content.exercise_name(old.id, old.name)
     new_name = i18n_content.exercise_name(new.id, new.name)
+    if sore is not None:
+        reason = "this_workout"
     if reason == "not_for_me":
         targets = [(s, p) for s in plan.all_sessions()
                    if s.status in (SessionStatus.planned, SessionStatus.synced)
@@ -164,6 +180,13 @@ def swap(repo: Repository, catalog: ExerciseCatalog, plan: Plan, session_id: str
     ops = [DiffOp(op=DiffOpType.swap_exercise, session_id=s.id, prescription_id=p.id,
                   new_exercise_id=new.id, new_display_name=new.name, rationale=rationale)
            for s, p in targets]
+    if sore is not None:
+        user = repo.get_user_model(plan.user_id)
+        if sore_spots.remember(user, [sore], today):
+            repo.save_user_model(user)
+        # Often another kind of exercise: with its own sets and reps.
+        ops = [sore_spots.change(session, sore_spots.replace(session, presc, new, [sore]), user,
+                                 catalog, rationale)]
     result = plan_service.apply_diff_versioned(
         repo, catalog, plan.id,
         PlanDiff(ops=ops, scope="block" if reason == "not_for_me" else "session",

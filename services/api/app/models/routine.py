@@ -38,7 +38,6 @@ class RoutinePick(Base):
 class RoutineDay(Base):
     day: date
     areas: list[str] = Field(default_factory=list)  # where they feel it; none: all over
-    worse: bool = False  # more than usual that day
     done: list[str] = Field(default_factory=list)  # exercise ids
     practised: list[str] = Field(default_factory=list)  # the picks among those
     finished: bool = False

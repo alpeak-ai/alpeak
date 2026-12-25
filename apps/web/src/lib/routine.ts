@@ -89,7 +89,7 @@ export const minutesOn = (built: { seconds: number }, asked: number) => Math.abs
 function carriedOver(k: Kept): Routine {
   const { today } = k.state
   if (k.day === isoDay()) return k.state
-  return { ...k.state, today: { ...today, day: isoDay(), worse: false, done: [], finished: false, minutes: 0, after: null, changed: '' } }
+  return { ...k.state, today: { ...today, day: isoDay(), done: [], finished: false, minutes: 0, after: null, changed: '' } }
 }
 
 /** The state with what they just did in it, before the server knows. */

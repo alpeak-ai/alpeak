@@ -2,7 +2,7 @@
 else. Every answer is the whole state, with the programme when it changed.
 
 * `GET /routine`: today's exercises, for where they felt it last.
-* `POST /routine/today`: where they feel it today, and whether it's worse than usual.
+* `POST /routine/today`: where they feel it today.
 * `POST /routine/done`: what they did that day and how it feels after. Sent twice, it
   counts once.
 * `PUT /routine`: how long it is, what to plan around.
@@ -53,7 +53,6 @@ class ItemOut(BaseModel):
 class DayOut(BaseModel):
     day: date
     areas: list[str]  # where they feel it; none: all over
-    worse: bool
     done: list[str]
     finished: bool
     minutes: int
@@ -127,7 +126,6 @@ def settings(req: SettingsIn, user_id: str = Depends(_on)) -> RoutineOut:
 class TodayIn(BaseModel):
     day: date
     areas: list[str] = Field(default=[], max_length=8)
-    worse: bool = False
 
 
 @router.post("/routine/today", response_model=RoutineOut, dependencies=[free(E.your_plan)])
@@ -135,7 +133,7 @@ def today(req: TodayIn, user_id: str = Depends(_on),
           _hold: None = Depends(plan_not_on_hold)) -> RoutineOut:
     c = get_container()
     plan = routine_service.say(c.repo, c.catalog, c.repo.get_user_model(user_id), _day(req.day),
-                               req.areas, req.worse)
+                               req.areas)
     return _state(user_id, req.day, plan)
 
 

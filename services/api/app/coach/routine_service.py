@@ -116,12 +116,11 @@ def _save(repo: Repository, catalog: ExerciseCatalog, user: UserModel, routine: 
 
 
 def say(repo: Repository, catalog: ExerciseCatalog, user: UserModel, day: date,
-        areas: Iterable[str], worse: bool) -> Plan | None:
-    """Where they feel it today (nothing: all over), and whether it's worse than usual."""
+        areas: Iterable[str]) -> Plan | None:
+    """Where they feel it today (nothing: all over)."""
     routine = routine_of(repo, user, day)
     routine.areas = _known(areas)
-    today = routine.day(day)
-    today.areas, today.worse = routine.areas, worse and bool(routine.areas)
+    routine.day(day).areas = routine.areas
     daily_routine.said_on(routine, user, day)
     return _save(repo, catalog, user, routine, day)
 
@@ -190,8 +189,6 @@ def _changed(built: daily_routine.Today, catalog: ExerciseCatalog) -> str:
                       "before you go on.")
     if what == "since":
         return i18n._("Gentler today, as it felt worse after the last one.")
-    if what == "worse":
-        return i18n._("Only gentle moves for it today. Stop anything that makes it hurt more.")
     if what == "away":
         return i18n._("A gentler start today.")
     if what == "liked" and about:
@@ -212,7 +209,7 @@ def view(repo: Repository, catalog: ExerciseCatalog, user: UserModel, day: date)
         "hidden": len(routine.hidden), "first": not any(d.done for d in routine.days),
         "looser": looser, "answered": answered,
         "today": {
-            "day": day, "areas": today.areas, "worse": today.worse, "done": today.done,
+            "day": day, "areas": today.areas, "done": today.done,
             "finished": today.finished, "minutes": today.minutes, "after": today.after,
             "seconds": built.seconds,
             "ask": _how_now(today.areas), "changed": _changed(built, catalog),
@@ -245,7 +242,7 @@ def for_coach(repo: Repository, catalog: ExerciseCatalog, user: UserModel,
     return {
         "minutes": seen["minutes"], "plan_around": [x.value for x in seen["limits"]],
         "where_they_feel_it": today["areas"] or "all over",
-        "today": {"worse_than_usual": today["worse"], "done": today["finished"],
-                  "after": today["after"], "exercises": [i["name"] for i in today["items"]]},
+        "today": {"done": today["finished"], "after": today["after"],
+                  "exercises": [i["name"] for i in today["items"]]},
         "looser_after": f"{seen['looser']} of the last {seen['answered']}",
     }

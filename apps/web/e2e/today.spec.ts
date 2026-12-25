@@ -78,6 +78,25 @@ test('a check-in is stars where more is better, saved on the stored scales', asy
   await expect(page.getByText('How do you feel today?')).toHaveCount(0)
 })
 
+test('sore somewhere: the check-in swaps what is hard on it, and Undo puts it back', async ({ page }) => {
+  const doToday = page.getByRole('button', { name: 'Do it today' })
+  if (await doToday.isVisible()) {
+    await doToday.click()
+    await expect(page.getByText(/^Your first workout: today/)).toBeVisible()
+  }
+  await page.getByRole('button', { name: 'Check in' }).click()
+  await page.getByRole('button', { name: 'Show where' }).click()
+  const save = page.getByRole('button', { name: 'Save', exact: true })
+  await expect(save).toBeDisabled()
+  await page.getByRole('button', { name: 'Knees' }).click()
+  await save.click()
+  const note = page.getByTestId('eased-note')
+  await expect(note).toContainText(/Easy on your knees today: .+ instead of .+/)
+  await note.getByRole('button', { name: 'Do the usual workout instead' }).click()
+  await expect(page.getByText('Keeping your usual workout')).toBeVisible()
+  await expect(note).toHaveCount(0)
+})
+
 test('a rough check-in makes today\'s workout lighter, and Undo puts it back', async ({ page }) => {
   // Train today: the first workout comes to today when it isn't already.
   const doToday = page.getByRole('button', { name: 'Do it today' })
@@ -95,7 +114,7 @@ test('a rough check-in makes today\'s workout lighter, and Undo puts it back', a
   const note = page.getByTestId('eased-note')
   await expect(note).toContainText("Rough day, so today's workout is a little lighter")
   await expect(meta).not.toHaveText(before ?? '')
-  await note.getByRole('button', { name: 'Do the full workout instead' }).click()
+  await note.getByRole('button', { name: 'Do the usual workout instead' }).click()
   await expect(page.getByText('Keeping your usual workout')).toBeVisible()
   await expect(note).toHaveCount(0)
   await expect(meta).toHaveText(before ?? '')

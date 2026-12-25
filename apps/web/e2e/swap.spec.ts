@@ -1,6 +1,6 @@
 /** Swap one exercise: the swap button on its row (or "Swap exercise" in its how-to), say
  *  why, pick what instead. "Not for me" changes it in every workout still to do; "It hurts"
- *  goes to the coach. Each option shows where it would start (its first-guess weight). */
+ *  asks where first. Each option shows where it would start (its first-guess weight). */
 import { expect, onboard, tab, test } from './fixtures'
 
 test.beforeEach(async ({ page }) => {
@@ -30,13 +30,30 @@ test('an exercise that isn\'t for you is swapped from its row', async ({ page })
   await expect(page.getByRole('dialog').getByRole('button', { name: `How to do ${name}` })).toHaveCount(0)
 })
 
-test('"It hurts" hands it to the coach', async ({ page }) => {
+test('"It hurts" asks where, and swaps it for something that spares it', async ({ page }) => {
   await page.getByRole('button', { name: /details$/ }).first().click()
   const first = page.getByRole('dialog').getByRole('button', { name: /^How to do / }).first()
   const name = ((await first.getAttribute('aria-label')) ?? '').replace('How to do ', '')
   await first.click()
   await page.getByTestId('swap-exercise').click()
   await page.getByRole('button', { name: 'It hurts' }).click()
+  await expect(page.getByRole('dialog', { name: 'Where does it hurt?' })).toBeVisible()
+  await page.getByRole('button', { name: 'Knees' }).click()
+  await expect(page.getByText('see a doctor or physio')).toBeVisible()
+  const top = page.getByTestId('swap-options').getByRole('button').first()
+  const pick = await nameOf(top)
+  await top.click()
+  await expect(page.getByText(`${pick} instead of ${name} for this workout.`)).toBeVisible()
+})
+
+test('pain the body drawing doesn\'t show goes to the coach', async ({ page }) => {
+  await page.getByRole('button', { name: /details$/ }).first().click()
+  const first = page.getByRole('dialog').getByRole('button', { name: /^How to do / }).first()
+  const name = ((await first.getAttribute('aria-label')) ?? '').replace('How to do ', '')
+  await first.click()
+  await page.getByTestId('swap-exercise').click()
+  await page.getByRole('button', { name: 'It hurts' }).click()
+  await page.getByRole('button', { name: 'Somewhere else' }).click()
   await expect(page.getByRole('textbox')).toHaveValue(`${name} hurts when I do it.`)
 })
 

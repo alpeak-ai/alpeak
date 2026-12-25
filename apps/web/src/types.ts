@@ -1221,7 +1221,6 @@ export interface RoutineToday {
   day: string
   /** Where they feel it; none: all over. */
   areas: string[]
-  worse: boolean
   done: string[]
   finished: boolean
   minutes: number

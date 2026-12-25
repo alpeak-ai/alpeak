@@ -6,16 +6,21 @@ still to do, it gets a little lighter on the spot: an extra rep in the tank on e
 and with two or more rough answers, one set fewer too. The change is saved like any coach
 change, so Undo puts it back (`change_commit.undo`), and it happens once per workout:
 editing the check-in later never stacks a second easing.
+
+Sore somewhere (a tap on the body drawing): what loads that spot is swapped, in the same
+change (app/coach/sore_spots.py).
 """
 
 from __future__ import annotations
 
 import logging
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
 
 from app import i18n, rulebook
-from app.coach import pending_proposal, plan_service
+from app.coach import pending_proposal, plan_service, sore_spots, start_loads
+from app.coach.profile import ProfileService
 from app.data.exercise_db import ExerciseCatalog
 from app.data.repository import Repository
 from app.models import DiffOp, DiffOpType, IntensityType, Plan, PlanDiff, SessionStatus, UserModel
@@ -32,7 +37,8 @@ _FINISHERS = frozenset({"cardio", "mobility", "balance"})
 class Eased:
     note: str
     plan: Plan
-    undo_version: int
+    #: None: nothing changed, only something to say.
+    undo_version: int | None
 
 
 def rough_signs(entry: ReadinessEntry) -> int:
@@ -104,34 +110,62 @@ def _note(entry: ReadinessEntry, signs: int, fewer: bool, warm_up: int = 0) -> s
 
 
 def ease_today(repo: Repository, catalog: ExerciseCatalog, user: UserModel,
-               entry: ReadinessEntry, today: date) -> Eased | None:
-    """Ease today's workout for a rough check-in, save it with Undo, and say what changed.
-    None when the day isn't rough, nothing is planned today, or it was eased already."""
-    if entry.day != today or rough_signs(entry) == 0:
+               entry: ReadinessEntry, today: date, spots: Sequence[sore_spots.Spot] = (),
+               *, adapting: bool = True) -> Eased | None:
+    """Fit today's workout to the check-in, save it with Undo, and say what changed: what
+    loads a sore spot is swapped, and a rough day makes the rest lighter, once per workout
+    (`adapting`: part of their membership). None when nothing changes."""
+    if entry.day != today:
         return None
+    if spots:
+        # They said where it is sore: that is what's gone easy on, not the whole workout.
+        entry = entry.model_copy(update={"soreness": None})
+        if sore_spots.remember(user, spots, today):
+            repo.save_user_model(user)
     plans = repo.list_plans(user.user_id)
-    if not plans:
+    plan = plans[-1] if plans else None
+    session = todays_workout(plan, today) if plan is not None else None
+    if plan is None or session is None:
         return None
-    plan = plans[-1]
-    session = todays_workout(plan, today)
-    if session is None or session.id in user.readiness_eased:
-        return None
-    signs = rough_signs(entry)
-    ops = ease_ops(session, catalog, signs)
-    if not ops:
-        return None
+    ops: list[DiffOp] = []
+    notes: list[str] = []
     with i18n.use(user.locale):
-        warm = next((op.warm_up_style.extra_minutes for op in ops
-                     if op.op == DiffOpType.set_warm_up and op.warm_up_style is not None), 0)
-        note = _note(entry, signs, any(op.op == DiffOpType.adjust_sets for op in ops), warm)
-    diff = PlanDiff(ops=ops, scope="session", rationale=note)
+        if spots:
+            inputs = ProfileService(repo).get_planning_inputs(user.user_id)
+            done = sore_spots.around(session, spots, user, inputs, catalog)
+            if done.swapped or done.dropped or done.kept:
+                notes.append(sore_spots.note(spots, done, catalog))
+            if done.swapped or done.dropped:
+                ops.append(sore_spots.change(session, done.prescriptions, user, catalog, notes[0]))
+                session = session.model_copy(update={"prescriptions": done.prescriptions})
+        signs = rough_signs(entry) if adapting and session.id not in user.readiness_eased else 0
+        lighter = ease_ops(session, catalog, signs) if signs else []
+        if lighter:
+            warm = next((op.warm_up_style.extra_minutes for op in lighter
+                         if op.op == DiffOpType.set_warm_up and op.warm_up_style is not None), 0)
+            fewer = any(op.op == DiffOpType.adjust_sets for op in lighter)
+            notes.append(_note(entry, signs, fewer, warm))
+        if spots and not notes:
+            notes.append(i18n._("Nothing in today's workout is hard on it, so it stays as it is."))
+    if not notes:
+        return None
+    note = " ".join(notes)
+    if not (ops or lighter):
+        return Eased(note=note, plan=plan, undo_version=None)
+    diff = PlanDiff(ops=[*ops, *lighter], scope="session", rationale=note)
     result = plan_service.apply_diff_versioned(repo, catalog, plan.id, diff,
                                                expected_version=plan.version, today=today)
     if not result.applied:
-        logger.info("check-in did not ease today's workout: %s", result.rejected_reason)
-        return None
-    pending_proposal.applied(user, plan.id, [note], before=plan,
-                             after_version=result.plan.version)
-    user.readiness_eased = [*user.readiness_eased, session.id][-20:]
+        logger.info("check-in did not change today's workout: %s", result.rejected_reason)
+        with i18n.use(user.locale):
+            return Eased(note=i18n._("Today's workout couldn't be changed. Tap an exercise to swap it."),
+                         plan=plan, undo_version=None) if spots else None
+    out = result.plan
+    # What came in starts from what is known of it, never from the old lift's weight.
+    if ops and start_loads.refresh_latest(repo, user.user_id, today=today):
+        out = repo.get_plan(plan.id) or out
+    pending_proposal.applied(user, plan.id, notes, before=plan, after_version=out.version)
+    if lighter:
+        user.readiness_eased = [*user.readiness_eased, session.id][-20:]
     repo.save_user_model(user)
-    return Eased(note=note, plan=result.plan, undo_version=result.plan.version)
+    return Eased(note=note, plan=out, undo_version=out.version)

@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 
 from app import clock, entitlements
 from app.auth import get_user_id
+from app.coach.sore_spots import SPOTS, Spot
 from app.container import get_container
 from app.entitlements import Entitlement as E
 from app.entitlements import free
@@ -31,10 +32,12 @@ class ReadinessIn(BaseModel):
     energy: int | None = Field(None, ge=1, le=5)
     stress: int | None = Field(None, ge=1, le=5)
     note: str | None = Field(None, max_length=NOTE_MAX_CHARS)
+    #: Where it is sore, from the body drawing: today's workout goes around it.
+    areas: list[Spot] = Field(default_factory=list, max_length=len(SPOTS))
 
 
 class EasedOut(BaseModel):
-    """Today's workout, made lighter for a rough check-in (app/coach/readiness_ease.py)."""
+    """Today's workout, fitted to the check-in (app/coach/readiness_ease.py)."""
     note: str
     plan: Plan
     undo_version: int
@@ -42,6 +45,8 @@ class EasedOut(BaseModel):
 
 class ReadinessOut(ReadinessEntry):
     eased: EasedOut | None = None
+    #: What to tell them when the workout stays as it is.
+    message: str | None = None
 
 
 @router.post("/readiness", response_model=ReadinessOut)
@@ -52,7 +57,7 @@ def save_readiness(
     """Submit your daily readiness scores. Re-submitting on the same day updates the
     existing entry (idempotent per day). A rough day with a workout still to do today
     makes it a little lighter, saved with Undo (`eased`)."""
-    from app.coach import readiness_ease
+    from app.coach import readiness_ease, red_flags
 
     entry = ReadinessEntry(
         user_id=user_id,
@@ -65,11 +70,18 @@ def save_readiness(
     )
     c = get_container()
     saved = c.repo.save_readiness(entry)
-    # Easing today's workout is Alpeak adapting: part of a membership (app.entitlements).
-    eased = readiness_ease.ease_today(c.repo, c.catalog, c.repo.get_user_model(user_id), saved,
-                                      clock.today()) if entitlements.has(
-        c.repo, user_id, c.settings, E.adapting) else None
-    return ReadinessOut(**saved.model_dump(), eased=None if eased is None else EasedOut(
+    user = c.repo.get_user_model(user_id)
+    if red_flags.plan_pause(user) is not None:
+        return ReadinessOut(**saved.model_dump())
+    # Going around a sore spot is their own swap; easing the workout is Alpeak adapting,
+    # part of a membership (app.entitlements).
+    spots = list(dict.fromkeys(req.areas))
+    eased = readiness_ease.ease_today(
+        c.repo, c.catalog, user, saved, clock.today(), spots,
+        adapting=entitlements.has(c.repo, user_id, c.settings, E.adapting))
+    if eased is None or eased.undo_version is None:
+        return ReadinessOut(**saved.model_dump(), message=eased.note if eased else None)
+    return ReadinessOut(**saved.model_dump(), eased=EasedOut(
         note=eased.note, plan=eased.plan, undo_version=eased.undo_version))
 
 

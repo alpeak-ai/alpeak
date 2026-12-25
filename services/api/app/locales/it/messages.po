@@ -761,6 +761,7 @@ msgid "Removed {exercise}"
 msgstr "Tolto {exercise}"
 
 #: app/coach/change_log.py
+#: app/coach/sore_spots.py
 msgid "{new} instead of {old}"
 msgstr "{new} al posto di {old}"
 
@@ -2881,6 +2882,7 @@ msgid "Sync"
 msgstr "Sincronizza"
 
 #: app/coach/readiness_ease.py
+#: app/coach/sore_spots.py
 msgid "{lead}: {rest}"
 msgstr "{lead}: {rest}"
 
@@ -2903,6 +2905,14 @@ msgstr "ti fermi una ripetizione prima in ogni serie."
 #: app/coach/readiness_ease.py
 msgid "And {minutes} more minutes of warm-up."
 msgstr "E {minutes} minuti in più di riscaldamento."
+
+#: app/coach/readiness_ease.py
+msgid "Nothing in today's workout is hard on it, so it stays as it is."
+msgstr "Niente nell’allenamento di oggi sforza quel punto, quindi resta com’è."
+
+#: app/coach/readiness_ease.py
+msgid "Today's workout couldn't be changed. Tap an exercise to swap it."
+msgstr "Non è stato possibile cambiare l’allenamento di oggi. Tocca un esercizio per sostituirlo."
 
 #: app/coach/red_flags.py
 msgid "Please stop training for today. What you describe can be a sign of something that needs a doctor, not a coach. If it's happening now, is severe, or comes with trouble breathing, call your local emergency number (112 in Europe) right away. Otherwise, please see a doctor before your next workout. I've put your plan on hold, and once a doctor has checked you and says you're fine to train, tell me and we'll pick it up again."
@@ -3301,10 +3311,6 @@ msgid "Gentler today, as it felt worse after the last one."
 msgstr "Oggi più leggera, perché dopo l’ultima andava peggio."
 
 #: app/coach/routine_service.py
-msgid "Only gentle moves for it today. Stop anything that makes it hurt more."
-msgstr "Oggi solo movimenti leggeri per questo punto. Lascia perdere tutto quello che fa più male."
-
-#: app/coach/routine_service.py
 msgid "A gentler start today."
 msgstr "Oggi si riparte con calma."
 
@@ -3521,6 +3527,50 @@ msgstr "di cosa tenere conto"
 #: app/coach/setup_turn.py
 msgid "Got it, I've noted {what}."
 msgstr "Ok, ne terrò conto: {what}."
+
+#: app/coach/sore_spots.py
+msgid "Easy on your neck today"
+msgstr "Oggi risparmiamo il collo"
+
+#: app/coach/sore_spots.py
+msgid "Easy on your shoulders today"
+msgstr "Oggi risparmiamo le spalle"
+
+#: app/coach/sore_spots.py
+msgid "Easy on your upper back today"
+msgstr "Oggi risparmiamo la parte alta della schiena"
+
+#: app/coach/sore_spots.py
+msgid "Easy on your lower back today"
+msgstr "Oggi risparmiamo la parte bassa della schiena"
+
+#: app/coach/sore_spots.py
+msgid "Easy on your hips today"
+msgstr "Oggi risparmiamo le anche"
+
+#: app/coach/sore_spots.py
+msgid "Easy on your knees today"
+msgstr "Oggi risparmiamo le ginocchia"
+
+#: app/coach/sore_spots.py
+msgid "Easy on your ankles and feet today"
+msgstr "Oggi risparmiamo caviglie e piedi"
+
+#: app/coach/sore_spots.py
+msgid "Easy on your wrists and hands today"
+msgstr "Oggi risparmiamo polsi e mani"
+
+#: app/coach/sore_spots.py
+msgid "Easy on your sore spots today"
+msgstr "Oggi risparmiamo i punti che fanno male"
+
+#: app/coach/sore_spots.py
+msgid "Left out: {names}."
+msgstr "Tolto: {names}."
+
+#: app/coach/sore_spots.py
+msgid "Go light on {names}, or skip it."
+msgstr "{names}: non forzare, oppure saltalo."
 
 #: app/coach/sport_ease.py
 msgid "{weekday}'s workout is a little lighter after {activity}."

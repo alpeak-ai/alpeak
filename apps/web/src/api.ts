@@ -315,7 +315,7 @@ export async function getPlanReport(planId: string): Promise<PlanReport> {
 
 /** The saved check-in; `eased`: today's workout, made lighter for a rough day, with the
  *  plan version Undo takes it back from. */
-export type ReadinessSaved = Record<string, unknown> & { eased?: { note: string; plan: Plan; undo_version: number } | null }
+export type ReadinessSaved = Record<string, unknown> & { eased?: { note: string; plan: Plan; undo_version: number } | null; message?: string | null }
 
 export async function saveReadiness(data: {
   day: string
@@ -324,6 +324,8 @@ export async function saveReadiness(data: {
   energy?: number | null
   stress?: number | null
   note?: string | null
+  /** Where it is sore (BodySpots). */
+  areas?: string[]
 }): Promise<ReadinessSaved> {
   const res = await apiFetch(`${API_URL}/readiness`, {
     method: 'POST',
@@ -1151,10 +1153,10 @@ export async function swapOptions(planId: string, sessionId: string, prescriptio
 }
 
 /** The swap list, and with none, why when something of theirs empties it (an injury,
- *  exercises they'd rather not do, their equipment). */
-export async function swapChoices(planId: string, sessionId: string, prescriptionId: string): Promise<{ options: DoneOption[]; none_reason?: string | null }> {
+ *  exercises they'd rather not do, their equipment). `sore`: where it hurts. */
+export async function swapChoices(planId: string, sessionId: string, prescriptionId: string, sore?: string | null): Promise<{ options: DoneOption[]; none_reason?: string | null }> {
   return json<{ options: DoneOption[]; none_reason?: string | null }>(
-    await apiFetch(swapPath(planId, sessionId, prescriptionId)))
+    await apiFetch(swapPath(planId, sessionId, prescriptionId) + (sore ? `?sore=${sore}` : '')))
 }
 
 /** An exercise that can be done in a slot: how a weight on it is logged (per dumbbell or
@@ -1213,12 +1215,12 @@ export async function followTaste(planId: string, sessionId: string): Promise<{ 
 /** POST …/prescriptions/{id}/swap — swap it: everywhere and remembered ("not_for_me"), or
  *  for this workout only ("this_workout"). */
 export async function swapExercise(
-  planId: string, sessionId: string, prescriptionId: string, exerciseId: string, reason: 'not_for_me' | 'this_workout',
+  planId: string, sessionId: string, prescriptionId: string, exerciseId: string, reason: 'not_for_me' | 'this_workout', sore?: string | null,
 ): Promise<{ plan: Plan; message: string }> {
   return json<{ plan: Plan; message: string }>(await apiFetch(swapPath(planId, sessionId, prescriptionId), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ exercise_id: exerciseId, reason }),
+    body: JSON.stringify({ exercise_id: exerciseId, reason, sore }),
   }))
 }
 
@@ -1479,5 +1481,5 @@ const sendRoutine = (path: string, method: string, body: unknown) => request<Rou
   method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
 })
 export const changeRoutine = (body: { day: string; minutes?: number; limits?: RoutineLimit[]; unhide?: boolean }) => sendRoutine('/routine', 'PUT', body)
-export const sayRoutine = (body: { day: string; areas: string[]; worse: boolean }) => sendRoutine('/routine/today', 'POST', body)
+export const sayRoutine = (body: { day: string; areas: string[] }) => sendRoutine('/routine/today', 'POST', body)
 export const routineDone = (body: RoutineDone) => sendRoutine('/routine/done', 'POST', body)

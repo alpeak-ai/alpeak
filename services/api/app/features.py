@@ -131,7 +131,7 @@ FEATURES: tuple[Feature, ...] = (
     Feature(
         "mobility_routine",
         i18n.N_("Mobility programme"),
-        i18n.N_("Setup offers one more goal, “Feel less stiff”. Their programme is then a few gentle minutes on the days they choose, for wherever they feel stiff or sore. What feels good to them comes back more often, and how it feels after shapes the next one. Everyone else sees nothing new."),
+        i18n.N_("Setup offers one more goal, “Improve mobility”. Their programme is then a few gentle minutes on the days they choose, for wherever they feel stiff or sore. What feels good to them comes back more often, and how it feels after shapes the next one. Everyone else sees nothing new."),
         default="admins",
         works=Works(web="next", ios="next", android="next"),
     ),

@@ -66,10 +66,11 @@ class Choice(BaseModel):
     (the answer is typed), with `prompt` as the box's hint so the tap visibly does
     something. `opens`: the client opens that input instead ("equipment": the Equipment
     screen in Profile; "body": height and weight fields under the question, sent back as
-    this step's answer, e.g. "170 cm, 80 kg")."""
+    this step's answer, e.g. "170 cm, 80 kg"). `hint`: what it means, in a line under it."""
 
     value: str
     label: str
+    hint: str | None = None
     keyboard: bool = False
     prompt: str | None = None
     opens: str | None = None
@@ -166,19 +167,38 @@ GOALS: dict[str, tuple[str, str]] = {
     "build_muscle": (GOAL_TEXT[GoalKind.muscle], i18n.N_("Build muscle")),
     "get_stronger": (GOAL_TEXT[GoalKind.strength], i18n.N_("Get stronger")),
     "lose_fat": (GOAL_TEXT[GoalKind.fat_loss], i18n.N_("Lose weight")),
-    "get_fitter": (GOAL_TEXT[GoalKind.fitness], i18n.N_("Get fitter overall")),
-    # Not only lifters (product decision, 2026-11-28): everyday strength at any age, and a return
-    # after having a baby.
-    "feel_healthier": (GOAL_TEXT[GoalKind.health], i18n.N_("Feel healthier, move better")),
-    "after_baby": (GOAL_TEXT[GoalKind.after_birth], i18n.N_("Get back in shape after a baby")),
-    # The setup flow's tile in its place ("after a baby" was oddly
-    # specific): a general fitness start; a return after birth is heard from their words.
-    "get_back": (GOAL_TEXT[GoalKind.fitness], i18n.N_("Get back in shape")),
+    # One goal for getting fitter, feeling healthier and getting back in shape: they gave the
+    # same programme (product decision, 2026-12-25). From 60 it is explained as `health`.
+    "get_fitter": (GOAL_TEXT[GoalKind.fitness], i18n.N_("Get fit and healthy")),
     # A programme of its own (app/coach/routine_programme.py), offered with its switch on.
-    "mobility": (routine_programme.GOAL, i18n.N_("Feel less stiff")),
+    "mobility": (routine_programme.GOAL, i18n.N_("Improve mobility")),
+    # Heard from their own words; offered only to someone who said it.
+    "after_baby": (GOAL_TEXT[GoalKind.after_birth], i18n.N_("Get back in shape after a baby")),
 }
-#: Setup's tiles only: the chat's question doesn't list them.
-_TILES_ONLY = ("get_back", "mobility")
+#: What each goal means, in the line under it.
+GOAL_HINTS: dict[str, str] = {
+    "build_muscle": i18n.N_("Bigger, more defined muscles"),
+    "get_stronger": i18n.N_("Use heavier and heavier weights"),
+    "lose_fat": i18n.N_("Strength and cardio to slim down"),
+    "get_fitter": i18n.N_("A bit of everything, for more energy"),
+    "mobility": i18n.N_("Short, gentle workouts for stiff or sore spots"),
+}
+#: Offered to the people they fit (`form`), not to everyone.
+_NOT_FOR_ALL = ("mobility", "after_baby")
+#: Goals offered before that are now `get_fitter`: an answer still on its way from an older
+#: app, and the goal text of a profile set up with one.
+_NOW_GET_FITTER = ("feel_healthier", "get_back")
+
+
+def _goal_value(text: str) -> str | None:
+    """The choice whose goal reads `text`, or None for a goal of their own."""
+    if text == GOAL_TEXT[GoalKind.health]:
+        return "get_fitter"
+    return next((v for v, (t, _) in GOALS.items() if t == text), None)
+
+
+def _goal_tile(value: str) -> Choice:
+    return Choice(value=value, label=GOALS[value][1], hint=GOAL_HINTS.get(value))
 
 ACTIVITY: dict[str, tuple[ActivityLevel, str]] = {
     # choice value -> (stored level, label)
@@ -251,7 +271,7 @@ def _localized(q: Question) -> Question:
     def choice(c: Choice) -> Choice:
         label = (_short_day(c.value.capitalize()) if q.step == "training_days" and c.value != "any"
                  else i18n._(c.label))
-        return c.model_copy(update={"label": label,
+        return c.model_copy(update={"label": label, "hint": i18n._(c.hint) if c.hint else c.hint,
                                     "prompt": i18n._(c.prompt) if c.prompt else c.prompt})
     return q.model_copy(update={"text": i18n._(q.text), "choices": [choice(c) for c in q.choices],
                                 "done_label": i18n._(q.done_label)})
@@ -261,19 +281,18 @@ STEPS: tuple[Step, ...] = (
         "goal",
         i18n.N_("What do you want from training right now?"),
         (
-            *(Choice(value=v, label=label) for v, (_, label) in GOALS.items() if v not in _TILES_ONLY),
-            Choice(value="other", label=i18n.N_("Something else"), keyboard=True,
+            *(_goal_tile(v) for v in GOALS if v not in _NOT_FOR_ALL),
+            Choice(value="other", label=i18n.N_("Something else"),
+                   hint=i18n.N_("Tell us in your own words"), keyboard=True,
                    prompt=i18n.N_("Tell me what you want from training")),
         ),
         acks={
             "build_muscle": i18n.N_("Building muscle, got it."),
             "get_stronger": i18n.N_("Getting stronger, got it."),
             "lose_fat": i18n.N_("Losing weight, got it."),
-            "get_fitter": i18n.N_("Getting fitter overall, got it."),
-            "feel_healthier": i18n.N_("Feeling healthier and moving better, got it."),
+            "get_fitter": i18n.N_("Getting fit and healthy, got it."),
             "after_baby": i18n.N_("Congratulations! We'll start gently and build from there."),
-            "get_back": i18n.N_("Getting back in shape, got it."),
-            "mobility": i18n.N_("Feeling less stiff, got it."),
+            "mobility": i18n.N_("Improving mobility, got it."),
         },
     ),
     Step(
@@ -695,12 +714,8 @@ def body_label(user: UserModel) -> str:
 
 def goal_label(user: UserModel) -> str:
     goal = (user.goals[0] if user.goals else "").replace("_", " ").strip()
-    if user.goal_choice in GOALS and GOALS[user.goal_choice][0] == goal:
-        return i18n._(GOALS[user.goal_choice][1])
-    for text, label in GOALS.values():
-        if goal == text:
-            return i18n._(label)
-    return goal[:1].upper() + goal[1:]
+    picked = _goal_value(goal)
+    return i18n._(GOALS[picked][1]) if picked else goal[:1].upper() + goal[1:]
 
 
 def _mobility_recap(user: UserModel, inputs: PlanningInputs) -> Recap:
@@ -826,12 +841,12 @@ def apply_answer(repo: Repository, user: UserModel, key: str, values: list[str])
     v = vals[0]
     ack: str | None
     if key == "goal":
+        v = "get_fitter" if v in _NOW_GET_FITTER else v
         if v not in GOALS:
             return None
         was_mobility = routine_programme.chosen(user)
         user.goals = [GOALS[v][0]]
-        user.goal_choice = v
-        user.goal_kind = None
+        _explain_as_health(user)
         if v == "mobility":
             user.equipment = user.equipment or ["body only"]
             user.experience_level = user.experience_level or ExperienceLevel.beginner
@@ -869,6 +884,7 @@ def apply_answer(repo: Repository, user: UserModel, key: str, values: list[str])
             user.age, user.age_band = None, v
         else:
             return None
+        _explain_as_health(user)
         ack = i18n.N_("Thanks.")
     elif key == "sex":
         if v not in SEX:
@@ -974,9 +990,8 @@ def apply_kit(repo: Repository, user: UserModel, values: list[str],
 def _current(user: UserModel, inputs: PlanningInputs, key: str) -> list[str]:
     """What the athlete answered for `key` so far, as the step's choice values."""
     if key == "goal":
-        if user.goal_choice in GOALS and user.goals and GOALS[user.goal_choice][0] == user.goals[0]:
-            return [user.goal_choice]
-        return [v for v, (text, _) in GOALS.items() if user.goals and user.goals[0] == text][:1]
+        picked = _goal_value(user.goals[0]) if user.goals else None
+        return [picked] if picked else []
     if key == "experience" and user.experience_level is not None:
         if (user.experience_choice in EXPERIENCE
                 and EXPERIENCE[user.experience_choice][0] == user.experience_level):
@@ -1018,14 +1033,12 @@ def form(user: UserModel, inputs: PlanningInputs, *, mobility: bool = False) -> 
                                     preselected=kit_values(user)))
         else:
             q = question(s, user, inputs)
-            # "Get back in shape" instead of "… after a baby", too specific for a tile:
-            # a return after birth is heard from their own words.
-            if s.key == "goal" and _current(user, inputs, "goal") != ["after_baby"]:
-                q.choices = [Choice(value="get_back", label=i18n._(GOALS["get_back"][1]))
-                             if c.value == "after_baby" else c for c in q.choices]
-            if s.key == "goal" and mobility:
-                at = next(i for i, c in enumerate(q.choices) if c.value == "feel_healthier") + 1
-                q.choices.insert(at, Choice(value="mobility", label=i18n._(GOALS["mobility"][1])))
+            if s.key == "goal":
+                more = [_goal_tile(v) for v in _NOT_FOR_ALL
+                        if (v == "mobility" and mobility) or _current(user, inputs, "goal") == [v]]
+                q.choices = [*q.choices[:-1],
+                             *_localized(Question(step="goal", text="", choices=more)).choices,
+                             q.choices[-1]]
             if s.key == "injuries":
                 q.choices = [Choice(value="none", label=i18n._("Nothing to note")),
                              Choice(value="explain", label=i18n._("Yes, I'll say below"))]
@@ -1386,7 +1399,6 @@ def start_over(repo: Repository, user: UserModel) -> None:
         if t.source == TraitSource.declared and t.key in (EQUIPMENT_PRESET_KEY, TRAINING_DAYS_KEY):
             repo.delete_trait(user.user_id, t.key)
     user.goals = []
-    user.goal_choice = None
     user.goal_kind = None
     user.experience_level = None
     user.experience_choice = None
@@ -1416,6 +1428,16 @@ def ask_again(user: UserModel, key: str) -> bool:
     user.onboarding_asking = key
     user.pending_stage = None
     return True
+
+
+def _explain_as_health(user: UserModel) -> None:
+    """From 60, "Get fit and healthy" is planned and explained as staying strong for
+    everyday life (`GoalKind.health`). Called when the goal or the age is answered."""
+    if user.goals and user.goals[0] == GOALS["get_fitter"][0]:
+        older = user.age_group() in ("60_69", "70_plus")
+        user.goal_kind = GoalKind.health if older else None
+    elif user.goals and _goal_value(user.goals[0]):
+        user.goal_kind = None  # a picked goal's own text says its kind
 
 
 def note_life_stage(user: UserModel) -> None:

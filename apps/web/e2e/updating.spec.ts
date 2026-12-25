@@ -3,7 +3,7 @@
  *  @api_updating) and the hosting proxy a 502. Here those answers are sent in the API's
  *  place for the first requests only; everything after goes to the real API. The test API
  *  is on another port, so the stand-ins carry the CORS headers the real one would. */
-import { expect, onboard, skipWelcome, tab, test, type Page } from './fixtures'
+import { coachShowsUp, expect, onboard, tab, test, type Page } from './fixtures'
 
 import { API_URL } from './env'
 
@@ -45,10 +45,9 @@ test('reads wait out a restarting API and the screen fills in, no error', async 
 })
 
 test('a message sent while the API restarts is not sent twice and says to try again', async ({ page }) => {
+  await onboard(page)
+  await coachShowsUp(page)
   await page.goto('/coach')
-  await skipWelcome(page)
-  // Typing it all instead of the setup flow's taps.
-  await page.getByTestId('setup-flow').getByRole('button', { name: 'Or tell the coach in your own words' }).click()
   let posts = 0
   await page.route(`${API_URL}/chat`, async (route) => {
     if (route.request().method() !== 'POST') return route.continue()

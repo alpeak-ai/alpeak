@@ -2086,12 +2086,12 @@ def plan_goal_words(goal: str, *, shown: bool = False) -> str:
     """A goal as the athlete reads it in the plan's title ("Lose weight"): a picked or
     model-read kind ("fat_loss") in its own words, typed text as typed, never an internal
     value (first-user feedback 2026-11-29: "Full-body fat_loss — 4-week block")."""
-    from app.models.goal import GOAL_TEXT, parse_goal_kind
+    from app.models.goal import GOAL_TEXT, GOAL_TITLE, parse_goal_kind
 
     kind = parse_goal_kind(goal)
     text = GOAL_TEXT[kind] if kind is not None else goal.replace("_", " ").strip()
     if shown and text.lower() in GOAL_TEXT.values():  # a picked goal, as stored
-        text = i18n._(text.lower())
+        text = i18n._(GOAL_TITLE.get(text.lower(), text.lower()))
     return text[:1].upper() + text[1:]
 
 

@@ -128,8 +128,6 @@ export function Coach({ active = true }: { active?: boolean }) {
   const [bodyOpen, setBodyOpen] = useState(false)
   // A recap line or "Change answers" reopens the setup flow on that screen.
   const [editing, setEditing] = useState<number | null>(null)
-  // "Or tell the coach in your own words": the chat instead of the flow, until they go back.
-  const [typingSetup, setTypingSetup] = useState(false)
   // Between the flow's answers and the words sent after them: the flow stays closed.
   const [finishing, setFinishing] = useState(false)
   // Setup answered before signing in (GuestSetup), being sent now that the account exists.
@@ -252,7 +250,7 @@ export function Coach({ active = true }: { active?: boolean }) {
   const historyStep = !!question && /^(history|conflict_)/.test(question.step)
   const showForm = onboarding && !recap && formQs.length > 0 && !!question && !historyStep
   // The setup flow takes the whole tab: first time through, or reopened from the recap.
-  const showFlow = !busy && !finishing && formQs.length > 0 && onboarding && ((showForm && !typingSetup) || (editing !== null && !!recap))
+  const showFlow = !busy && !finishing && formQs.length > 0 && onboarding && (showForm || (editing !== null && !!recap))
   // Multi-pick toggles start from the question's suggested spread.
   useEffect(() => {
     setPicked(question?.multi ? question.preselected : [])
@@ -601,8 +599,7 @@ export function Coach({ active = true }: { active?: boolean }) {
         {statusText && reason === 'offline' && <div className="coach-status" data-testid="coach-offline">{statusText}</div>}
         <SetupFlow key={`${editing ?? 'new'}:${formQs.map((q) => `${q.step}:${q.preselected.join('+')}`).join('|')}`}
           questions={formQs} active={active} busy={busy || tapsPaused} start={editing ?? 0}
-          onDone={(a) => void finishForm(a)} onClose={editing !== null ? () => setEditing(null) : undefined}
-          onType={editing === null ? () => { setTypingSetup(true); requestAnimationFrame(() => taRef.current?.focus()) } : undefined} />
+          onDone={(a) => void finishForm(a)} onClose={editing !== null ? () => setEditing(null) : undefined} />
       </div>
     )
   }
@@ -747,11 +744,6 @@ export function Coach({ active = true }: { active?: boolean }) {
             onTap={(v) => tapChoice(question, v)}
             onDone={() => donePicking(question)}
           />
-        )}
-        {showForm && typingSetup && !busy && !input && (
-          <div className="quick" data-testid="quick-replies">
-            <button className="chip wide" onClick={() => setTypingSetup(false)}>{t`Answer with taps instead`}</button>
-          </div>
         )}
         {!busy && !input && shownChips.length > 0 && (
           <div className="quick" data-testid="quick-replies">

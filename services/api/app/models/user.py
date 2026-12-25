@@ -152,9 +152,6 @@ class UserModel(Base):
     # The setup answer behind it ("new", "some", ...): "Not yet" and "Some, under a year"
     # are both beginner, and the recap must say what they answered.
     experience_choice: str | None = None
-    # The goal tile they picked, when two tiles plan the same ("Get back in shape" and
-    # "Get fitter overall"): the recap says what they picked.
-    goal_choice: str | None = None
     # The kind of programme the coach read a goal in their own words as ("run my first 5K"
     # -> fitness); None = the goal's own words say it (a tap, or an older account).
     goal_kind: GoalKind | None = None

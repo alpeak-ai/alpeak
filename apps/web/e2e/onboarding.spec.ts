@@ -64,8 +64,8 @@ test('one screen at a time: a single question moves on by itself, Back keeps the
   await flow.getByRole('button', { name: 'Back' }).click()
   await expect(flow).toHaveAttribute('data-screen', 'goal')
   await expect(flow.getByRole('radio', { name: 'Lose weight' })).toHaveAttribute('aria-checked', 'true')
-  // "Get back in shape", not "… after a baby" (that is heard from their own words).
-  await expect(flow.getByRole('radio', { name: 'Get back in shape' })).toBeVisible()
+  // Each goal says what it means ("after a baby" is heard from their own words).
+  await expect(flow.getByRole('radio', { name: 'Get fit and healthy' })).toContainText('A bit of everything, for more energy')
   await expect(flow.getByRole('radio', { name: /baby/ })).toHaveCount(0)
   // Nothing in the flow says how the app works inside.
   await expect(flow).not.toContainText(/trait|preset|kit\b|block/i)
@@ -191,15 +191,6 @@ test('what hurts is sent to the coach in their words, and with the coach offline
   await expect(log.getByText('The coach is offline right now.')).toBeVisible()
   await expect(log).toContainText('Your plan is ready')
   await expect(page.getByTestId('recap-card')).toHaveCount(0)
-})
-
-test('they can tell the coach in their own words instead, and go back to the taps', async ({ page }) => {
-  const flow = await open(page)
-  await flow.getByRole('button', { name: 'Or tell the coach in your own words' }).click()
-  await expect(flow).toHaveCount(0)
-  await expect(page.getByLabel('Message')).toBeVisible()
-  await page.getByRole('button', { name: 'Answer with taps instead' }).click()
-  await expect(page.getByTestId('setup-flow')).toHaveAttribute('data-screen', 'goal')
 })
 
 test('after a reload the thread keeps its order and the next answer still lands', async ({ page }) => {

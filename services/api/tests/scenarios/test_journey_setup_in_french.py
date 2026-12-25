@@ -25,7 +25,7 @@ def test_the_setup_card_recap_and_plan_message_are_in_french(scenario):
     form = {q["step"]: q for q in s.onboarding()["form"]}
     assert form["goal"]["text"] == "Qu’attends-tu de l’entraînement en ce moment ?"
     labels = {c["value"]: c["label"] for c in form["goal"]["choices"]}
-    assert labels["build_muscle"] == "Prendre du muscle" and labels["get_back"] == "Retrouver la forme"
+    assert labels["build_muscle"] == "Prendre du muscle" and labels["get_fitter"] == "Être en pleine forme"
     days = [c["label"] for c in form["training_days"]["choices"]]
     assert days[:2] == ["lun.", "mar."] and days[-1] == "N’importe quels jours"
     assert form["kit"]["choices"][0]["value"] == "full_gym"

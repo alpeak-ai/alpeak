@@ -123,7 +123,7 @@ def test_recap_says_only_what_is_true_of_the_answer():
     r = onboarding.recap(user, onboarding.prepare(repo, user), repo)
     items = {i.step: i.value for i in r.items}
     assert items["experience"] == "Under a year"
-    assert items["goal"] == "Get fitter overall"
+    assert items["goal"] == "Get fit and healthy"
 
 
 # ---------------------------------------------------------------- connected history

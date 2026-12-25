@@ -10,11 +10,9 @@ const GOAL: Record<string, MessageDescriptor> = {
   build_muscle: msg`Building muscle: moderate weights, and the last reps of each set feel hard.`,
   get_stronger: msg`Getting stronger: a few main exercises, a little heavier as the weeks go by.`,
   lose_fat: msg`Losing weight: strength training keeps your muscle, so what you lose is fat. Plus a little cardio.`,
-  get_fitter: msg`Getting fitter: strength and some cardio, so everyday things feel easier.`,
-  feel_healthier: msg`Feeling healthier: steady work that keeps you strong without wearing you out.`,
-  mobility: msg`Feeling less stiff: a few minutes of easy moves, for the spots that need it.`,
+  get_fitter: msg`Getting fit and healthy: strength and some cardio, so everyday things feel easier.`,
+  mobility: msg`Improving mobility: a few minutes of easy moves, for the spots that need it.`,
   after_baby: msg`We'll start gently and build from there.`,
-  get_back: msg`Getting back in shape: we start easier than you'd think and build up each week.`,
 }
 
 const EXPERIENCE: Record<string, MessageDescriptor> = {

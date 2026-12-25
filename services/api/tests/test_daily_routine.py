@@ -5,29 +5,37 @@ after, and what the app and the coach can do with it. Fixed dates, no AI."""
 from __future__ import annotations
 
 import random
+import re
 from datetime import date, timedelta
+from pathlib import Path
 
 import pytest
 
-from app import features
+from app import clock, features
 from app.coach import daily_routine as dr
-from app.coach import planner, routine_service, tools
+from app.coach import (
+    onboarding,
+    plan_service,
+    routine_programme,
+    routine_service,
+    safety,
+    tools,
+)
 from app.coach.routine_moves import (
     ALL_OVER,
-    AREA_PICKS,
     AREAS,
     BONES_LADDERS,
+    EVERYDAY,
     HOW_NOW,
     MOVES,
     PICKS,
     PRACTISE,
-    SOOTHE,
-    STAND_INS,
-    WARM_UPS,
+    SUPPLE,
 )
+from app.container import get_container
 from app.data.exercise_db import get_catalog
 from app.data.repository import InMemoryRepository
-from app.models import ExperienceLevel, IntensityType, SessionStatus, UserModel
+from app.models import ExperienceLevel, SessionStatus, UserModel
 from app.models.routine import After, Limit, Routine
 from tests.test_tenancy import AS_BOB, two_user_client
 
@@ -83,12 +91,13 @@ def test_every_exercise_is_in_the_catalog_and_every_reference_is_known():
         assert not set(m.gentle) & m.hard, f"{i} is hard on what it is gentle for"
         assert m.sides == ex.unilateral or i in (
             "tandem_stance", "sit_tall", "bed_roll", "sock_on"), i
+    sets = (EVERYDAY, SUPPLE)
     named = {i for p in PICKS.values() for i in (*p.ladder, *p.loosen, *p.strengthen)}
-    named |= {i for ids in (*SOOTHE.values(), *BONES_LADDERS.values()) for i in ids}
-    named |= {*STAND_INS, *WARM_UPS, *dr.BALANCE_DRILLS} | {m.harder for m in MOVES.values() if m.harder}
+    named |= {i for ids in (*(x for s in sets for x in s.soothe.values()), *BONES_LADDERS.values()) for i in ids}
+    named |= {i for s in sets for i in (*s.stand_ins, *s.warm_ups)} | {*dr.BALANCE_DRILLS} | {m.harder for m in MOVES.values() if m.harder}
     assert named <= set(MOVES)
-    assert set(SOOTHE) == set(AREAS) == set(AREA_PICKS) == set(HOW_NOW)
-    assert {p for picks in AREA_PICKS.values() for p in picks} == set(PICKS), "none is left unused"
+    assert all(set(s.soothe) == set(AREAS) == set(s.area_picks) == set(HOW_NOW) for s in sets)
+    assert {p for s in sets for picks in s.area_picks.values() for p in picks} == set(PICKS), "none is left unused"
     assert set(ALL_OVER) <= set(AREAS)
 
 
@@ -120,6 +129,11 @@ def test_routines_hold_up_for_all_sorts_of_people():
             assert sum(b and not a for a, b in zip([False, *floor], floor, strict=False)) <= 1, about
             if Limit.no_floor in who.limits:
                 assert not any(floor) and not any("to_floor" in m.flags for m in moves), about
+            # Nobody of 36 practises getting out of a chair, and nobody of 63 is on all fours.
+            if who.supple:
+                assert not any(m.pos == "sit" for m in moves), about
+            else:
+                assert not any("supple" in m.flags for m in moves), about
             if Limit.seated in who.limits:
                 assert all(m.pos in ("sit", "any") for m in moves), about
             if Limit.bones in who.limits or who.older:
@@ -134,14 +148,6 @@ def test_routines_hold_up_for_all_sorts_of_people():
                         {Limit.bendy, Limit.seated, Limit.bones} & who.limits):
                     assert any(a in m.moves for m in moves), (a, *about)
     assert seen > 1500
-
-
-def test_a_workout_day_leaves_the_strength_to_the_workout():
-    for _, r, u in _people(60):
-        day = dr.build(r, dr.person(r, u), MONDAY, CATALOG, strength_day=True)
-        assert all(i.role != "strong" or "balance" in i.move.moves
-                   or i.move.id == "shoulder_blade_squeeze"
-                   or any(i.move.id in SOOTHE[a] for a in r.areas or ALL_OVER) for i in day.items)
 
 
 def test_the_same_day_gives_the_same_routine_after_it_is_done():
@@ -200,7 +206,7 @@ def test_what_they_hide_stays_hidden():
 # ------------------------------------------------------------------ going up a step
 
 
-def _step(r, u, n, pick="shelf"):
+def _step(r, u, n, pick="overhead"):
     return dr.progress(r, dr.person(r, u), MONDAY + timedelta(days=n)).steps[pick]
 
 
@@ -260,103 +266,151 @@ def test_nobody_who_could_fall_stands_on_one_leg():
         assert not dr.suits(MOVES["single_leg_balance"], dr.Person(limits=frozenset({limit})))
 
 
-# ------------------------------------------------------------------ the app
+# ------------------------------------------------------------------ the programme
+
+SETUP = {"goal": ["mobility"], "experience": ["some"], "age": ["30_44"], "days_per_week": ["3"],
+         "training_days": ["monday", "wednesday", "friday"], "routine_minutes": ["10"],
+         "injuries": ["none"]}
+AT_63 = {**SETUP, "age": ["60_69"], "injuries": ["shoulder"], "routine_limits": ["no_floor", "bones"]}
+
+
+def _set_up(repo, answers=SETUP):
+    user = UserModel(user_id="u")
+    onboarding.apply_form(repo, user, answers)
+    repo.save_user_model(user)
+    return user, plan_service.create_plan(repo, CATALOG, user, from_day=MONDAY)
 
 
 @pytest.fixture
-def repo():
+def repo(monkeypatch):
+    monkeypatch.setattr(clock, "today", lambda: MONDAY)
     r = InMemoryRepository()
     features.set_everyone(r, dr.FEATURE, "on")
-    r.save_user_model(_user(goals=["build muscle"], days_per_week=3,
-                            equipment=["barbell", "dumbbell", "body only", "bands"]))
     return r
 
 
 def _say(repo, *areas, worse=False, day=MONDAY):
-    return routine_service.say(repo, CATALOG, repo.get_user_model("u"), day, areas, worse,
-                               adapting=True)
+    return routine_service.say(repo, CATALOG, repo.get_user_model("u"), day, areas, worse)
 
 
 def _did(repo, day=MONDAY, **kw):
-    return routine_service.did(repo, repo.get_user_model("u"), day, **{
+    routine_service.did(repo, CATALOG, repo.get_user_model("u"), day, **{
         "areas": [], "done": ["shoulder_rolls"], "minutes": 5, "finished": True, "after": None,
         "changed": {}, "liked": {}, "hidden": [], **kw})
+    return repo.get_routine("u")
 
 
 def _view(repo, day=MONDAY):
     return routine_service.view(repo, CATALOG, repo.get_user_model("u"), day)
 
 
-def test_there_is_a_routine_before_anything_is_said(repo):
+def _ids(session):
+    return [p.exercise_id for p in session.prescriptions]
+
+
+def test_setup_asks_only_what_the_programme_needs(repo):
+    user = UserModel(user_id="u")
+    assert onboarding.apply_form(repo, user, SETUP) and onboarding.complete(
+        user, onboarding.known_inputs(repo, "u"))
+    # Changed their mind: a strength programme asks what this one didn't.
+    onboarding.apply_form(repo, user, {"goal": ["get_stronger"]})
+    missing = set(onboarding.STEP_KEYS) - onboarding.known(user, onboarding.known_inputs(repo, "u"))
+    assert missing == {"activity", "sex", "body", "session_minutes", "equipment"}
+
+
+def test_the_goal_is_offered_only_with_the_switch_on(repo):
+    def steps():
+        form = onboarding.state(repo, UserModel(user_id="u")).form
+        return {q.step for q in form}, [c.value for c in form[0].choices]
+
+    assert "mobility" in steps()[1] and "routine_minutes" in steps()[0]
+    features.set_everyone(repo, dr.FEATURE, "off")
+    assert "mobility" not in steps()[1] and "routine_minutes" not in steps()[0]
+
+
+@pytest.mark.parametrize("answers", [SETUP, AT_63])
+def test_it_is_a_plan_on_their_days_that_passes_every_check(repo, answers):
+    _, plan = _set_up(repo, answers)
+    sessions = plan.all_sessions()
+    assert routine_programme.is_one(plan) and len(sessions) == 12
+    assert {s.date.weekday() for s in sessions} == {0, 2, 4}
+    assert all(8 <= s.estimated_minutes <= 11 and s.warm_up is None for s in sessions)
+    assert not safety.validate_plan(plan, CATALOG)
+    built = [i["exercise_id"] for i in _view(repo)["today"]["items"]]
+    assert built == _ids(sessions[0]), "the plan shows what Start plays"
+
+
+def test_every_day_of_the_week_is_fine(repo):
+    _, plan = _set_up(repo, {**SETUP, "days_per_week": ["5"], "training_days": ["any"]})
+    assert not safety.validate_plan(plan, CATALOG)
+
+
+def test_only_what_fits_them_is_asked(repo):
+    _set_up(repo)
+    assert _view(repo)["asks"] == [Limit.no_floor], "36: nothing about their bones"
+    _set_up(repo, AT_63)
     seen = _view(repo)
-    assert seen["on"] and seen["today"]["items"] and seen["today"]["areas"] == []
-    assert repo.get_routine("u") is None, "looking saves nothing"
+    assert set(seen["asks"]) == {Limit.no_floor, Limit.bones, Limit.balance}
+    assert set(seen["limits"]) == {Limit.no_floor, Limit.bones}
 
 
-def test_worse_than_usual_eases_only_what_works_it_and_taking_it_back_puts_it_back(repo):
-    plan = planner.generate_plan(repo.get_user_model("u"), CATALOG, start=MONDAY)
-    repo.save_plan(plan)
-    session = next(s for s in plan.all_sessions() if s.date == MONDAY)
-    before = {p.id: (p.sets, p.intensity_value) for p in session.prescriptions}
-    assert _say(repo, "shoulder").eased is None, "as usual changes nothing"
-    eased = _say(repo, "shoulder", worse=True).eased
-    assert eased is not None and eased.note
-    now = {p.id: p for s in eased.plan.all_sessions() if s.id == session.id for p in s.prescriptions}
-    touched = {i for i, was in before.items() if (now[i].sets, now[i].intensity_value) != was}
-    from app.coach.readiness_ease import uses
-    works = {p.id for p in session.prescriptions if uses(CATALOG.get(p.exercise_id), "shoulder")
-             and p.intensity_type == IntensityType.rir}
-    assert touched and touched == works and len(works) < len(before)
-    assert _view(repo)["today"]["eased"]
+def test_what_they_said_in_their_own_words_is_planned_around_and_not_asked(repo):
+    from app.coach.plan_brief import SEATED_NOTE
+    from app.models.user import CoachNote
 
-    back = _say(repo, "shoulder").back
-    assert back is not None
-    after = {p.id: (p.sets, p.intensity_value) for s in back.all_sessions()
-             if s.id == session.id for p in s.prescriptions}
-    assert after == before
-    assert _say(repo, "shoulder", "knee", worse=True).eased is not None, "worse after all"
+    user, _ = _set_up(repo)
+    user.injuries = ["osteoporosis in my hip", "sore left shoulder"]
+    user.coach_notes = [CoachNote(kind="condition", text=SEATED_NOTE)]
+    repo.save_user_model(user)
+    who = dr.person(repo.get_routine("u"), user)
+    assert {Limit.bones, Limit.seated} <= who.limits and not who.supple
+    assert _view(repo)["asks"] == [Limit.no_floor]
 
 
-def test_a_plan_changed_since_keeps_the_easier_workout_and_says_so(repo):
-    repo.save_plan(planner.generate_plan(repo.get_user_model("u"), CATALOG, start=MONDAY))
-    assert _say(repo, "shoulder", worse=True).eased
-    plan = repo.list_plans("u")[-1].model_copy(deep=True)
-    plan.version += 1
-    repo.save_plan(plan)
-    said = _say(repo, "knee", worse=True)
-    assert said.back is None and said.stays
-    assert said.eased is not None, "the knee gets its easier workout all the same"
+def test_doing_it_ticks_off_the_workout_and_shapes_the_ones_ahead(repo):
+    _set_up(repo)
+    first = _view(repo)["today"]["items"]
+    ids = [i["exercise_id"] for i in first]
+    for _ in range(2):  # sent twice, it counts once
+        _did(repo, done=[*ids[:-1], "nonsense"], after=After.looser, hidden=[ids[1]])
+    plan = repo.list_plans("u")[-1]
+    done, *ahead = plan.all_sessions()
+    assert done.status == SessionStatus.done and _ids(done) == ids[:-1]
+    assert all(p.actuals for p in done.prescriptions)
+    assert all(ids[1] not in _ids(s) for s in ahead), "hidden everywhere"
+    assert all(s.change is None for s in ahead), "nothing to announce"
+    assert len(repo.get_routine("u").days) == 1
 
 
-def test_done_twice_is_one_day_and_what_feels_good_is_kept(repo):
-    for _ in range(2):
-        r = _did(repo, areas=["shoulder"], done=["reach_table", "nonsense"], after=After.looser,
-                 liked={"reach_table": True, "nonsense": True})
-    assert len(r.days) == 1 and r.days[0].done == ["reach_table"] and r.days[0].practised == ["shelf"]
-    assert r.days[0].areas == r.areas == ["shoulder"] and r.liked == ["reach_table"]
-    assert _view(repo)["looser"] == _view(repo)["answered"] == 1
-    assert _did(repo, liked={"reach_table": False}).liked == []
+def test_left_part_way_the_workout_waits(repo):
+    _set_up(repo)
+    _did(repo, done=["rock_backs"], finished=False)
+    assert repo.list_plans("u")[-1].all_sessions()[0].status == SessionStatus.planned
+
+
+def test_worse_than_usual_makes_today_gentle_there(repo):
+    _set_up(repo)
+    _say(repo, "shoulder", worse=True)
+    session = repo.list_plans("u")[-1].all_sessions()[0]
+    assert not any("shoulder" in MOVES[i].hard for i in _ids(session))
+    assert _view(repo)["today"]["changed"]
 
 
 def test_the_next_day_remembers_where(repo):
+    _set_up(repo)
     _say(repo, "shoulder", "knee", worse=True)
     today = _view(repo, MONDAY + timedelta(days=1))["today"]
     assert today["areas"] == ["shoulder", "knee"] and not today["worse"]
 
 
-def test_what_they_told_the_app_is_known_already(repo):
-    from app.coach.plan_brief import SEATED_NOTE
-    from app.models.user import CoachNote
-
-    user = repo.get_user_model("u")
-    user.injuries = ["sore left shoulder", "bad lower back"]
-    user.coach_notes = [CoachNote(kind="condition", text=SEATED_NOTE)]
-    repo.save_user_model(user)
-    seen = _view(repo)
-    assert set(seen["today"]["areas"]) == {"shoulder", "low_back"} and Limit.seated in seen["limits"]
+def test_what_feels_good_is_kept(repo):
+    _set_up(repo)
+    assert _did(repo, liked={"rock_backs": True, "nonsense": True}).liked == ["rock_backs"]
+    assert _did(repo, liked={"rock_backs": False}).liked == []
 
 
 def test_the_question_after_is_about_where_they_felt_it(repo):
+    _set_up(repo)
     asks = []
     for areas in ((), ("shoulder",), ("shoulder", "knee")):
         _say(repo, *areas)
@@ -364,31 +418,46 @@ def test_the_question_after_is_about_where_they_felt_it(repo):
     assert asks == ["How do you feel now?", "How do your shoulders feel now?", "How does it feel now?"]
 
 
-def test_the_coach_changes_it_and_turns_it_off_and_on(repo, monkeypatch):
-    from app import clock
-    monkeypatch.setattr(clock, "today", lambda: MONDAY)
+def test_setting_up_again_keeps_what_felt_good(repo):
+    _set_up(repo)
+    _did(repo, liked={"rock_backs": True})
+    _set_up(repo, {**SETUP, "routine_minutes": ["5"], "injuries": ["knee"]})
+    r = repo.get_routine("u")
+    assert (r.minutes, r.areas, r.liked) == (5, ["knee"], ["rock_backs"])
+
+
+def test_the_coach_changes_it_but_not_its_exercises(repo):
+    _set_up(repo)
     ctx = tools.ToolContext(repo=repo, catalog=CATALOG, memory=None, user_id="u",
-                            conversation_id="c", plan_provider=lambda: None)
-    out = tools._tool_change_routine({"where": ["shoulder"], "minutes": 8}, ctx)
-    assert out["daily_routine"]["where_they_feel_it"] == ["shoulder"]
-    out = tools._tool_change_routine({"worse_than_usual": True}, ctx)
-    assert out["daily_routine"]["minutes"] == 8 and out["daily_routine"]["today"]["worse_than_usual"]
-    assert out["daily_routine"]["where_they_feel_it"] == ["shoulder"]
-    assert tools._tool_change_routine({"stop": True}, ctx)["daily_routine"] == {"on": False}
-    assert not _view(repo)["on"]
-    assert tools._tool_change_routine({"where": []}, ctx)["daily_routine"]["where_they_feel_it"] == "all over"
-    features.set_everyone(repo, dr.FEATURE, "off")
-    assert not tools._tool_change_routine({"where": ["shoulder"]}, ctx)["ok"]
+                            conversation_id="c", plan_provider=lambda: repo.list_plans("u")[-1])
+    out = tools._tool_change_routine({"where": ["shoulder"], "minutes": 8}, ctx)["mobility_programme"]
+    assert out["where_they_feel_it"] == ["shoulder"] and out["minutes"] == 8
+    out = tools._tool_change_routine({"worse_than_usual": True}, ctx)["mobility_programme"]
+    assert out["today"]["worse_than_usual"] and out["where_they_feel_it"] == ["shoulder"]
+    s = repo.list_plans("u")[-1].all_sessions()[2]
+    out = tools._tool_propose_plan_change({"ops": [{
+        "action": "adjust", "session_id": s.id, "prescription_id": s.prescriptions[0].id,
+        "sets": 3}], "rationale": "more"}, ctx)
+    assert not out["ok"], out
+
+
+def test_the_model_leaves_it_alone(repo):
+    from types import SimpleNamespace
+
+    from app.coach import check_ins, programme_jobs
+
+    user, plan = _set_up(repo)
+    live = SimpleNamespace(settings=SimpleNamespace(llm_offline=False))
+    assert not programme_jobs.available(live, plan)
+    assert check_ins.due(repo, CATALOG, user, plan, MONDAY + timedelta(days=20)) is None
+
+
+def test_everyone_else_sees_nothing_of_it(repo):
+    user = _user(goals=["build muscle"], days_per_week=3, equipment=["body only"])
+    repo.save_user_model(user)
+    plan_service.create_plan(repo, CATALOG, user, from_day=MONDAY)
+    assert not routine_service.on(repo, "u")
     assert "change_routine" not in str(tools.tool_dicts())
-    assert "change_routine" in str(tools.tool_dicts(routine=True))
-
-
-def test_a_skipped_workout_is_no_strength_day(repo):
-    plan = planner.generate_plan(repo.get_user_model("u"), CATALOG, start=MONDAY)
-    assert routine_service.strength_today(plan, MONDAY)
-    for s in plan.all_sessions():
-        s.status = SessionStatus.skipped
-    assert not routine_service.strength_today(plan, MONDAY)
 
 
 @pytest.fixture
@@ -398,26 +467,35 @@ def client():
 
 def test_the_routes(client):
     client.headers.update(AS_BOB)
-    from app import clock
-    from app.container import get_container
-
+    repo = get_container().repo
     day = clock.today().isoformat()
-    features.set_everyone(get_container().repo, dr.FEATURE, "off")
-    assert client.get("/routine", params={"day": day}).status_code == 404
-    features.set_everyone(get_container().repo, dr.FEATURE, "on")
+    features.set_everyone(repo, dr.FEATURE, "on")
+    assert client.get("/routine", params={"day": day}).status_code == 404, "not chosen"
+    user = repo.get_user_model("bob")
+    onboarding.apply_form(repo, user, {**SETUP, "training_days": ["any"]})
+    repo.save_user_model(user)
+    plan_service.create_plan(repo, CATALOG, user, from_day=clock.today(), weeks=4)
     first = client.get("/routine", params={"day": day}).json()
-    assert first["on"] and len(first["areas"]) == 8 and first["today"]["items"]
+    assert len(first["areas"]) == 8 and first["today"]["items"] and first["plan"] is None
     state = client.post("/routine/today", json={"day": day, "areas": ["shoulder"], "worse": True}).json()
-    assert state["today"]["changed"] and state["today"]["areas"] == ["shoulder"]
+    assert state["today"]["changed"] and state["today"]["areas"] == ["shoulder"] and state["plan"]
     done = [i["exercise_id"] for i in state["today"]["items"]]
     state = client.post("/routine/done", json={
         "day": day, "areas": ["shoulder"], "done": done, "minutes": 5, "finished": True,
         "after": "looser", "liked": {done[0]: True}, "hidden": [done[1]]}).json()
-    assert state["today"]["finished"] and state["today"]["after"] == "looser" and state["days"] == [day]
-    assert state["hidden"] == 1
+    assert state["today"]["finished"] and state["today"]["after"] == "looser" and state["hidden"] == 1
     assert client.post("/routine/done", json={"day": "2020-01-01", "done": []}).status_code == 422
     assert client.put("/routine", json={"day": day, "minutes": 7}).status_code == 422
-    state = client.put("/routine", json={"day": day, "minutes": 10, "limits": ["bones"], "unhide": True}).json()
-    assert (state["minutes"], state["limits"], state["hidden"]) == (10, ["bones"], 0)
-    assert client.request("DELETE", "/routine", params={"day": day}).json()["on"] is False
-    assert client.put("/routine", json={"day": day}).json()["on"] is True
+    state = client.put("/routine", json={"day": day, "minutes": 5, "limits": ["no_floor"], "unhide": True}).json()
+    assert (state["minutes"], state["limits"], state["hidden"]) == (5, ["no_floor"], 0)
+    features.set_everyone(repo, dr.FEATURE, "off")
+    assert client.get("/routine", params={"day": day}).status_code == 404
+
+
+def test_every_exercise_can_be_followed():
+    """A mobility workout is followed by watching: no exercise without its figure."""
+    figures = Path(__file__).parents[3] / "apps/web/src/figure"
+    code = "\n".join(f.read_text() for f in figures.glob("*.ts"))
+    without = code.split("export const NO_FIGURE", 1)[1].split("\n}", 1)[0]
+    assert [i for i in MOVES if f"  {i}: " in without or not re.search(rf"\b{i}\b", code)] == [
+        "breathing_pelvic_floor"]  # breathing: nothing to see

@@ -36,7 +36,7 @@ def test_one_card_builds_the_plan_with_no_model_and_no_recap_to_confirm(scenario
     s: Scenario = scenario("home_light_kit")
     first = s.onboarding()
     form = first["form"]
-    assert [q["step"] for q in form][-2:] == ["kit", "injuries"]
+    assert [q["step"] for q in form if not q["step"].startswith("routine_")][-2:] == ["kit", "injuries"]
     # "Get back in shape", not "… after a baby": that is heard from their own words.
     goals = [c["value"] for c in form[0]["choices"]]
     assert "after_baby" not in goals and "get_back" in goals and "other" in goals

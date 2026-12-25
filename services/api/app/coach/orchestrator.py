@@ -56,6 +56,7 @@ from app.coach import (
     red_flags,
     reply_guard,
     reply_language,
+    routine_programme,
     routine_service,
     safety,
     session_edit,
@@ -1115,10 +1116,10 @@ class Orchestrator:
             plan = plan_service.draft_plan(
                 self.repo, self.catalog, user, from_day=first,
                 asked=self._setup_words(conversation_id, user.user_id) if words else "")
-            if shown:
+            if shown and not routine_programme.is_one(plan):
                 plan = programme_jobs.with_shown(container, user, plan, shown)
             self.repo.save_plan(plan)
-        writing = programme_jobs.available(container)
+        writing = programme_jobs.available(container, plan)
         if writing:
             programme_jobs.first(container, plan, from_day=first if words else None, ask=words,
                                  shown=shown)
@@ -1944,7 +1945,9 @@ def _plan_ready(plan: Plan, can_sync: bool, tailored: list[str] | tuple[str, ...
     weeks = len(block)
     per_week = len(block[0].sessions) if block else len(sessions)
     # It starts "Your plan is ready" in English (or its translation): the web looks for it.
-    lines = [i18n._("Your plan is almost ready: {weeks} weeks, {per_week} workouts a week, the "
+    lines = [i18n._("Your plan is ready: {weeks} weeks, {per_week} short workouts a week.", weeks=weeks,
+                    per_week=per_week) if routine_programme.is_one(plan) else
+             i18n._("Your plan is almost ready: {weeks} weeks, {per_week} workouts a week, the "
                     "last week lighter.", weeks=weeks, per_week=per_week) if writing else
              i18n._("Your plan is ready: {weeks} weeks, {per_week} workouts a week, the last "
                     "week lighter.", weeks=weeks, per_week=per_week)]

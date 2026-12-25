@@ -5,8 +5,8 @@ import { useLifeActions } from './LifeCard'
 import type { Prescription, Session } from '../types'
 import { formatNumber } from '../i18n'
 import {
-  actualRestBetweenSets, actualScheme, lastActual, afterWorkout, exerciseBlocks, findSession, isMobility, fmtDay, fmtRest, fmtWork, focusLabel, isoDay, lastLoadFor,
-  liftCue, scheme, steadyTime,
+  actualRestBetweenSets, actualScheme, lastActual, afterWorkout, exerciseBlocks, findSession, isMobility, isRoutine, fmtDay, fmtRest, fmtWork, focusLabel, isoDay, lastLoadFor,
+  liftCue, oneSet, scheme, steadyTime,
 } from '../lib/plan'
 import {
   asPrescribedEntries, deleteLog, deleteRemovesSession, errMsg, hasManualLog, moveSession, patchSession, saveLog, skipSession,
@@ -114,8 +114,9 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
   const effort = look && main.length > 1 && main.every((p) => effortOf(p) === effortOf(main[0])) ? effortOf(main[0]) : null
   const sets = main.reduce((n, p) => n + p.sets, 0)
   const hasWhy = (session.why?.length ?? 0) > 0 || session.prescriptions.some((p) => (p.why?.length ?? 0) > 0)
-  // A stretch stays as the coach picked it (one per body area): no swap.
-  const swappable = !offline && !isMobility(session) && (session.status === 'planned' || session.status === 'synced')
+  // A stretch stays as the coach picked it (one per body area), and a mobility workout
+  // follows where they feel it: no swap.
+  const swappable = !offline && !isMobility(session) && !isRoutine(session) && (session.status === 'planned' || session.status === 'synced')
   // A sheet opened from this one: Back returns here, Close closes both (one tap gets out).
   if (why) return <WhySheet title={why.title} sections={why.sections} onClose={onClose} onBack={() => setWhy(null)} />
   if (weights) return <KnownWeightsSheet onClose={onClose} onBack={() => setWeights(false)} />
@@ -158,7 +159,7 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
       title={`${focusLabel(session.focus)} · ${fmtDay(session.date)}`}
       look={look ? { title: focusLabel(session.focus), small: session.date === isoDay() ? t`Today` : fmtDay(session.date) } : undefined}
       onClose={onClose}
-      footer={session.status !== 'skipped' ? (
+      footer={session.status !== 'skipped' && (startable || doToday || !isRoutine(session)) ? (
         <>
         <div className="row-end upnext-actions" style={{ marginTop: 0 }}>
           {!doToday && !startable && (
@@ -181,7 +182,7 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
         </div>
         {/* Today's, not done: one main action (Start); logging a workout done without the
             app is a link under it. */}
-        {startable && <button className="why-link log-after" onClick={onLog}>{alreadyDone()}</button>}
+        {startable && !isRoutine(session) && <button className="why-link log-after" onClick={onLog}>{alreadyDone()}</button>}
         </>
       ) : undefined}
     >
@@ -189,6 +190,7 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
         {session.estimated_minutes != null && <><b><Trans>~{session.estimated_minutes} min</Trans></b><span className="sep">·</span></>}
         {isMobility(session)
           ? plural(main.length, { one: '# stretch', other: '# stretches' })
+          : isRoutine(session) ? plural(main.length, { one: '# exercise', other: '# exercises' })
           : <>{plural(main.length, { one: '# exercise', other: '# exercises' })}<span className="sep">·</span>{plural(sets, { one: '# set', other: '# sets' })}</>}
       </p>
       {effort && <p className="wo-effort">{t`Every set: ${effort}`}</p>}
@@ -229,13 +231,13 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
                 const prevKg = plan ? lastLoadFor(plan, p.display_name, session.date) : null
                 const prev = prevKg == null ? null : formatNumber(prevKg)
                 const kg = look && session.status !== 'done' ? p.start_kg ?? p.guess_kg : null
-                const cue = kg == null ? ownCue(p) : null
+                const cue = kg == null && !isRoutine(session) ? ownCue(p) : null
                 const lighter = session.status !== 'done' ? session.lighter_sets?.[p.id] : undefined
                 const lighterSets = lighter?.length ? lighterLine(lighter) : null
                 // On its own line: next to the rest, the rest read as the one between warm-up sets.
                 const warmUpSets = lighterSets ? (lighter?.length === 1 ? t`Warm-up set: ${lighterSets}` : t`Warm-up sets: ${lighterSets}`) : null
                 const meta = [
-                  !superset ? restLine(block, after) : null,
+                  !superset && !isRoutine(session) ? restLine(block, after) : null,
                   p.tempo ? t`tempo ${p.tempo}` : null,
                   prev != null && prevKg !== p.start_kg ? t`last ${prev} kg` : null,
                   p.planned_display_name ? t`done instead of ${p.planned_display_name}` : null,
@@ -256,7 +258,7 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
                         </span>
                         {/* "3 sets · 6–12 reps · 2–3 reps in reserve", then the weight: the
                             way fitness apps lay it out. */}
-                        <span className="wo-scheme num" data-testid="wo-scheme">{[...scheme(p).split(' · '), effort ? null : effortOf(p)].filter(Boolean).map((part, i) => <span key={i} className="nowrap">{i > 0 && <span className="wo-dot"> · </span>}{part}</span>)}</span>
+                        <span className="wo-scheme num" data-testid="wo-scheme">{[...(isRoutine(session) && p.sets === 1 ? oneSet(p) : scheme(p)).split(' · '), effort ? null : effortOf(p)].filter(Boolean).map((part, i) => <span key={i} className="nowrap">{i > 0 && <span className="wo-dot"> · </span>}{part}</span>)}</span>
                         {/* A done workout says what was done, under what was planned. */}
                         {session.status === 'done' && didLine && <span className="wo-meta num"><span className="ok">{t`Done: ${didLine}`}</span></span>}
                         {/* Done: the weight to try is past, what was used is above. */}
@@ -487,8 +489,8 @@ export function SessionMenu({ session, onClose, onLog, onDetails }: { session: S
       onClose={onClose}
       actions={[
         ...(onDetails ? [{ label: t`Workout details`, onClick: onDetails }] : []),
-        { label: done ? t`Edit log` : t`Log workout`, onClick: onLog },
-        ...(!done ? [{ label: t`Done as prescribed`, onClick: () => void asPrescribed() }] : []),
+        ...(!isRoutine(session) ? [{ label: done ? t`Edit log` : t`Log workout`, onClick: onLog }] : []),
+        ...(!done && !isRoutine(session) ? [{ label: t`Done as prescribed`, onClick: () => void asPrescribed() }] : []),
         ...(!offline ? [
           { label: t`Move to another day`, keepOpen: true, onClick: () => setMoving(true) },
         ] : []),

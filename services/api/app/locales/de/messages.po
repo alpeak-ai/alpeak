@@ -1851,6 +1851,14 @@ msgid "How should your week be split?"
 msgstr "Wie soll deine Woche aufgeteilt sein?"
 
 #: app/coach/onboarding.py
+msgid "How long can each one be?"
+msgstr "Wie lang darf es jedes Mal sein?"
+
+#: app/coach/onboarding.py
+msgid "Is any of this true for you?"
+msgstr "Trifft davon etwas auf dich zu?"
+
+#: app/coach/onboarding.py
 msgid "{n} a week, any days"
 msgstr "{n}-mal pro Woche, beliebige Tage"
 
@@ -1921,6 +1929,10 @@ msgstr "Nach der Geburt wieder in Form kommen"
 #: app/coach/onboarding.py
 msgid "Get back in shape"
 msgstr "Wieder in Form kommen"
+
+#: app/coach/onboarding.py
+msgid "Feel less stiff"
+msgstr "Weniger steif sein"
 
 #: app/coach/onboarding.py
 msgid "Mostly sitting"
@@ -2103,6 +2115,22 @@ msgid "dumbbells up to {kg} kg"
 msgstr "Kurzhanteln bis {kg} kg"
 
 #: app/coach/onboarding.py
+msgid "Your plan"
+msgstr "Dein Training"
+
+#: app/coach/onboarding.py
+msgid "{weeks} weeks, {minutes} minutes at a time"
+msgstr "{weeks} Wochen, jedes Mal {minutes} Minuten"
+
+#: app/coach/onboarding.py
+msgid "You can change any of this later."
+msgstr "Du kannst all das später ändern."
+
+#: app/coach/onboarding.py
+msgid "Build my plan"
+msgstr "Mein Training erstellen"
+
+#: app/coach/onboarding.py
 msgid "{weeks} weeks, upper-body and lower-body workouts, the last week lighter"
 msgstr "{weeks} Wochen, Ober- und Unterkörper-Workouts, die letzte Woche leichter"
 
@@ -2117,18 +2145,6 @@ msgstr "Ober- und Unterkörpertage an deinen {days} Tagen bedeuten:"
 #: app/coach/onboarding.py
 msgid "Whole-body workouts on your {days} days mean"
 msgstr "Ganzkörper-Workouts an deinen {days} Tagen bedeuten:"
-
-#: app/coach/onboarding.py
-msgid "Your plan"
-msgstr "Dein Training"
-
-#: app/coach/onboarding.py
-msgid "You can change any of this later."
-msgstr "Du kannst all das später ändern."
-
-#: app/coach/onboarding.py
-msgid "Build my plan"
-msgstr "Mein Training erstellen"
 
 #: app/coach/onboarding.py
 msgid "You said {said} days a week, but your Garmin history shows about {value}. Which should I plan for?"
@@ -2202,6 +2218,10 @@ msgid "Getting back in shape, got it."
 msgstr "Wieder in Form kommen, verstanden."
 
 #: app/coach/onboarding.py
+msgid "Feeling less stiff, got it."
+msgstr "Weniger steif sein, alles klar."
+
+#: app/coach/onboarding.py
 msgid "No problem, we'll start with the basics."
 msgstr "Kein Problem, wir fangen mit den Grundlagen an."
 
@@ -2260,6 +2280,18 @@ msgstr "Keine Ausrüstung, kein Problem."
 #: app/coach/onboarding.py
 msgid "Good to hear."
 msgstr "Schön zu hören."
+
+#: app/coach/onboarding.py
+msgid "Getting down to the floor is hard"
+msgstr "Auf den Boden zu kommen fällt mir schwer"
+
+#: app/coach/onboarding.py
+msgid "I lose my balance easily"
+msgstr "Ich verliere leicht das Gleichgewicht"
+
+#: app/coach/onboarding.py
+msgid "I have osteoporosis or weak bones"
+msgstr "Ich habe Osteoporose oder schwache Knochen"
 
 #: app/coach/onboarding.py
 msgid "Goal"
@@ -2351,6 +2383,10 @@ msgid "Any"
 msgstr "Egal"
 
 #: app/coach/onboarding.py
+msgid "Stiff or sore"
+msgstr "Steif oder schmerzhaft"
+
+#: app/coach/onboarding.py
 msgid "Thanks, that helps."
 msgstr "Danke, das hilft."
 
@@ -2358,6 +2394,10 @@ msgstr "Danke, das hilft."
 #: app/coach/orchestrator.py
 msgid "Thanks."
 msgstr "Danke."
+
+#: app/coach/onboarding.py
+msgid "All over"
+msgstr "Der ganze Körper"
 
 #: app/coach/onboarding.py
 msgid "Start"
@@ -2461,12 +2501,8 @@ msgid "Never mind"
 msgstr "Doch nicht"
 
 #: app/coach/orchestrator.py
-msgid "Your plan is almost ready: {weeks} weeks, {per_week} workouts a week, the last week lighter."
-msgstr "Dein Training steht fast: {weeks} Wochen, {per_week} Workouts pro Woche, die letzte Woche leichter."
-
-#: app/coach/orchestrator.py
-msgid "Your plan is ready: {weeks} weeks, {per_week} workouts a week, the last week lighter."
-msgstr "Dein Training steht: {weeks} Wochen, {per_week} Workouts pro Woche, die letzte Woche leichter."
+msgid "Your plan is ready: {weeks} weeks, {per_week} short workouts a week."
+msgstr "Dein Training steht: {weeks} Wochen, {per_week} kurze Workouts pro Woche."
 
 #: app/coach/orchestrator.py
 msgid "Tap **Sync** to keep it in step with your connected app."
@@ -2496,6 +2532,14 @@ msgstr "Erzähl mir etwas mehr über dein Training."
 #: app/coach/orchestrator.py
 msgid "Sorry, I couldn't save that change, so your plan is as it was. Could you ask me again?"
 msgstr "Tut mir leid, ich konnte diese Änderung nicht speichern, dein Training ist also wie vorher. Kannst du mich noch mal fragen?"
+
+#: app/coach/orchestrator.py
+msgid "Your plan is almost ready: {weeks} weeks, {per_week} workouts a week, the last week lighter."
+msgstr "Dein Training steht fast: {weeks} Wochen, {per_week} Workouts pro Woche, die letzte Woche leichter."
+
+#: app/coach/orchestrator.py
+msgid "Your plan is ready: {weeks} weeks, {per_week} workouts a week, the last week lighter."
+msgstr "Dein Training steht: {weeks} Wochen, {per_week} Workouts pro Woche, die letzte Woche leichter."
 
 #: app/coach/orchestrator.py
 msgid "Your walks are on your plan, between your workouts."
@@ -2823,10 +2867,6 @@ msgid "{lead}: {rest}"
 msgstr "{lead}: {rest}"
 
 #: app/coach/readiness_ease.py
-msgid "{area}: {exercises} today. Stop each of those sets one rep earlier than planned."
-msgstr "{area}: heute {exercises}. Hör in jedem dieser Sätze eine Wiederholung früher auf als geplant."
-
-#: app/coach/readiness_ease.py
 msgid "Short night, so today's workout is a little lighter"
 msgstr "Kurze Nacht, deshalb ist dein Workout heute etwas leichter"
 
@@ -2845,14 +2885,6 @@ msgstr "du hörst bei jedem Satz eine Wiederholung früher auf."
 #: app/coach/readiness_ease.py
 msgid "And {minutes} more minutes of warm-up."
 msgstr "Und {minutes} Minuten mehr Aufwärmen."
-
-#: app/coach/readiness_ease.py
-msgid "{sets} sets of {exercise} instead of {usual}"
-msgstr "{sets} statt {usual} Sätze {exercise}"
-
-#: app/coach/readiness_ease.py
-msgid "fewer reps of {exercise}"
-msgstr "weniger Wiederholungen bei {exercise}"
 
 #: app/coach/red_flags.py
 msgid "Please stop training for today. What you describe can be a sign of something that needs a doctor, not a coach. If it's happening now, is severe, or comes with trouble breathing, call your local emergency number (112 in Europe) right away. Otherwise, please see a doctor before your next workout. I've put your plan on hold, and once a doctor has checked you and says you're fine to train, tell me and we'll pick it up again."
@@ -3230,6 +3262,18 @@ msgstr "Nur leicht neigen."
 msgid "Keep your hand below your shoulder."
 msgstr "Lass die Hand unter Schulterhöhe."
 
+#: app/coach/routine_moves.py
+msgid "Hold for five seconds."
+msgstr "Halte fünf Sekunden."
+
+#: app/coach/routine_programme.py
+msgid "better mobility and less stiffness"
+msgstr "mehr Beweglichkeit, weniger steif"
+
+#: app/coach/routine_programme.py
+msgid "Mobility: {weeks} weeks"
+msgstr "Beweglichkeit: {weeks} Wochen"
+
 #: app/coach/routine_service.py
 msgid "It has felt worse after several routines. Show it to a doctor or a physio before you go on."
 msgstr "Danach war es schon mehrmals schlechter. Lass es ärztlich oder in der Physiotherapie anschauen, bevor du weitermachst."
@@ -3265,10 +3309,6 @@ msgstr "Wie fühlt es sich jetzt an?"
 #: app/coach/routine_service.py
 msgid "Pick 3, 5, 8 or 10 minutes."
 msgstr "Wähle 3, 5, 8 oder 10 Minuten."
-
-#: app/coach/routine_service.py
-msgid "Your plan changed since, so today's workout stays as it is."
-msgstr "Dein Trainingsplan hat sich inzwischen geändert, darum bleibt das heutige Workout, wie es ist."
 
 #: app/coach/safety.py
 msgid "Go only as deep as feels fine for your knee, and skip it if it hurts."
@@ -3962,12 +4002,12 @@ msgid "Goals like health, fitness and losing weight get a few brisk walks a week
 msgstr "Bei Zielen wie Gesundheit, Fitness und Abnehmen kommen ein paar zügige Spaziergänge pro Woche dazu, abgehakt von Hand oder durch den Spaziergang, den das Handy aufgezeichnet hat. Die Minuten wachsen mit dem, was wirklich geschafft wurde."
 
 #: app/features.py
-msgid "Loosen up: a few minutes a day"
-msgstr "Locker werden: ein paar Minuten am Tag"
+msgid "Mobility programme"
+msgstr "Mobilitätsprogramm"
 
 #: app/features.py
-msgid "They tap where they feel stiff or sore on Today and follow a few gentle minutes for that spot, or for all over. What feels good to them comes back more often, and how it feels after shapes the next one."
-msgstr "Auf „Heute“ tippen sie an, wo es steif ist oder wehtut, und folgen ein paar sanften Minuten für diese Stelle oder für den ganzen Körper. Was guttut, kommt öfter wieder, und wie es sich danach anfühlt, bestimmt das nächste Mal."
+msgid "Setup offers one more goal, “Feel less stiff”. Their programme is then a few gentle minutes on the days they choose, for wherever they feel stiff or sore. What feels good to them comes back more often, and how it feels after shapes the next one. Everyone else sees nothing new."
+msgstr "Bei der Einrichtung gibt es ein weiteres Ziel, „Weniger steif sein“. Das Training besteht dann aus ein paar sanften Minuten an den gewählten Tagen, für die Stellen, die steif sind oder wehtun. Was guttut, kommt öfter wieder, und das Gefühl danach bestimmt das nächste Mal. Alle anderen sehen nichts Neues."
 
 #: app/features.py
 msgid "New look"
@@ -4076,6 +4116,10 @@ msgstr "Cardio"
 #: app/i18n_content.py
 msgid "mobility"
 msgstr "Mobilität"
+
+#: app/i18n_content.py
+msgid "loosen up"
+msgstr "Locker werden"
 
 #: app/i18n_content.py
 msgid "logged workout"
@@ -4887,12 +4931,12 @@ msgid "See my week"
 msgstr "Meine Woche ansehen"
 
 #: app/news.py
-msgid "Stiff or sore somewhere? Five minutes for it"
-msgstr "Irgendwo steif oder tut etwas weh? Fünf Minuten dafür"
+msgid "Feeling stiff? There's a programme for that"
+msgstr "Steif? Dafür gibt es jetzt ein Training"
 
 #: app/news.py
-msgid "Tap where you feel it on Today, and follow a few gentle minutes for that spot. Nothing to tap? It loosens you up all over."
-msgstr "Tippe auf „Heute“ an, wo du es spürst, und folge ein paar sanften Minuten für diese Stelle. Nichts anzutippen? Dann wird der ganze Körper locker."
+msgid "A few gentle minutes on the days you choose, for wherever you feel stiff. Pick “Feel less stiff” as your goal when you set up a plan."
+msgstr "Ein paar sanfte Minuten an den Tagen, die du wählst, für die Stellen, die steif sind. Wähle „Weniger steif sein“ als Ziel, wenn du dein Training erstellst."
 
 #: app/news.py
 msgid "Going away? Find a gym there"
@@ -6114,3 +6158,8 @@ msgstr "Du machst schon {activity}, das deckt deine Dehntage pro Woche ab, desha
 msgctxt "rulebook"
 msgid "Hold gently for {hold} seconds, breathing slowly: you should feel a stretch, never pain."
 msgstr "{hold} Sekunden sanft halten und langsam atmen: Du solltest eine Dehnung spüren, nie Schmerz."
+
+#: app/rulebook/rules.json
+msgctxt "rulebook"
+msgid "A few gentle minutes on your days: moves that loosen the spots you tap, then a little strength for everyday things like getting up or reaching. How it feels after shapes the next one."
+msgstr "Ein paar sanfte Minuten an deinen Tagen: Bewegungen, die die gewählten Stellen lockern, dann etwas Kraft für Alltägliches wie Aufstehen oder Greifen. Wie es sich danach anfühlt, bestimmt das nächste Mal."

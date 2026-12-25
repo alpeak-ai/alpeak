@@ -113,7 +113,7 @@ def test_from_the_setup_screen_to_the_programme(client, monkeypatch):  # noqa: F
 
     c = get_container()
     monkeypatch.setattr(type(c.settings), "llm_offline", property(lambda _s: False))
-    monkeypatch.setattr(programme_jobs, "available", lambda _c: True)
+    monkeypatch.setattr(programme_jobs, "available", lambda *_: True)
     setup.reset_week_limit()
 
     class Coach(Model):

@@ -1,12 +1,13 @@
-"""The daily routine (rule book `mobility.daily_routine.v1`), behind the feature switch
-`mobility_routine`: a few minutes that feel good, for wherever someone feels stiff or sore.
+"""The routine of the mobility programme (rule book `mobility.daily_routine.v1`), behind the
+feature switch `mobility_routine`: a few minutes that feel good, for wherever someone feels
+stiff or sore. The programme itself is app/coach/routine_programme.py.
 
 They say where they feel it, or nothing for all over. Fixed rules, no AI, and worked out
 afresh from what they did (`models/routine.py`):
 
 * **Each spot gets something that loosens it**, what felt good to them first.
 * **Then what helps it last**: a little strength, and the everyday movement it is needed for
-  (`AREA_PICKS`), one step harder at a time when it doesn't leave them worse.
+  (`routine_moves.Selection`), one step harder at a time when it doesn't leave them worse.
 * **Worse than usual**, or worse after the last one: only gentle things there that day.
 * The rest is what to plan around: `fits`.
 """
@@ -21,19 +22,18 @@ from itertools import pairwise
 from app import rulebook
 from app.coach.routine_moves import (
     ALL_OVER,
-    AREA_PICKS,
     BONES_LADDERS,
+    EVERYDAY,
     MOVES,
     OPEN,
     PICKS,
     PRACTISE,
-    SOOTHE,
-    STAND_INS,
     STRONG,
+    SUPPLE,
     WARM,
-    WARM_UPS,
     Move,
     Pick,
+    Selection,
     suits_seated,
 )
 from app.data.exercise_db import ExerciseCatalog
@@ -62,6 +62,12 @@ class Person:
     level: int = 1
     older: bool = False
     after_birth: bool = False
+    #: Under 60 with nothing to plan around but joints that bend far.
+    supple: bool = False
+
+    @property
+    def selection(self) -> Selection:
+        return SUPPLE if self.supple else EVERYDAY
 
     @property
     def careful(self) -> bool:
@@ -69,11 +75,29 @@ class Person:
         return bool(self.limits & {Limit.balance, Limit.bones}) or self.older or self.after_birth
 
 
+#: Words in what they told the coach that name something to plan around. Never asked of
+#: everyone: most people would wonder why.
+_TOLD = {Limit.bones: ("osteopor", "osteopen", "weak bones", "fragile bones", "brittle bones"),
+         Limit.bendy: ("hypermobil", "hyperlax", "ehlers", "double-jointed", "double jointed")}
+
+
+def told(user: UserModel) -> frozenset[Limit]:
+    """What to plan around that they said in their own words (setup, or the coach)."""
+    from app.coach import plan_brief, safety
+
+    notes = [n.text for n in user.coach_notes if n.kind == "condition"]
+    said = safety.fold(" ".join([*user.injuries, *notes]))
+    limits = {limit for limit, words in _TOLD.items() if any(w in said for w in words)}
+    if plan_brief.SEATED_NOTE in notes:
+        limits.add(Limit.seated)
+    return frozenset(limits)
+
+
 def person(routine: Routine, user: UserModel, areas: Iterable[str] | None = None) -> Person:
     """`areas`: where they feel it today."""
     from app.coach import planner
 
-    limits = frozenset(routine.limits)
+    limits = frozenset(routine.limits) | told(user)
     older = user.age_group() in planner.OLDER_BANDS
     trained = {ExperienceLevel.intermediate: 2, ExperienceLevel.advanced: 3}
     level = trained.get(user.experience_level, 1) if user.experience_level else 1
@@ -81,7 +105,9 @@ def person(routine: Routine, user: UserModel, areas: Iterable[str] | None = None
         level = 1
     return Person(limits=limits, sore=tuple(routine.areas if areas is None else areas), hidden=frozenset(routine.hidden),
                   equipment=tuple(user.equipment), level=level, older=older,
-                  after_birth=planner.after_birth(user))
+                  after_birth=planner.after_birth(user),
+                  supple=user.age_group() is not None and not older and not limits - {Limit.bendy}
+                  and not planner.after_birth(user))
 
 
 def ladder(pick: Pick, who: Person) -> list[Move]:
@@ -100,6 +126,8 @@ def suits(move: Move, who: Person, *, practice: bool = False) -> bool:
     """Can this person do `move` on an ordinary day?"""
     f, limits = move.flags, who.limits
     if move.id in who.hidden and not practice:
+        return False
+    if "supple" in f and not who.supple or who.supple and move.pos == "sit":
         return False
     if Limit.seated in limits and not suits_seated(move):
         return False
@@ -158,7 +186,7 @@ def routines(routine: Routine, before: date | None = None) -> list[RoutineDay]:
 
 def picks_for(areas: Iterable[str], who: Person) -> list[str]:
     """The everyday movements that go with where they feel it."""
-    wanted = [p for a in (list(areas) or ALL_OVER) for p in AREA_PICKS[a]]
+    wanted = [p for a in (list(areas) or ALL_OVER) for p in who.selection.area_picks[a]]
     return [p for p in dict.fromkeys(wanted) if possible(PICKS[p], who)]
 
 
@@ -167,6 +195,24 @@ def with_picks(routine: Routine, who: Person, day: date) -> Routine:
     has = {p.id for p in routine.picks}
     new = [RoutinePick(id=p, since=day) for p in picks_for(who.sore, who) if p not in has]
     return routine.model_copy(update={"picks": [*routine.picks, *new]}) if new else routine
+
+
+def said_on(routine: Routine, user: UserModel, day: date) -> RoutineDay:
+    """That day's entry, made for where they feel it when it's the first; what it works
+    towards is on the routine from then on."""
+    entry = routine.on(day)
+    if entry is None:
+        entry = routine.day(day)
+        entry.areas = routine.areas
+    routine.picks = with_picks(routine, person(routine, user, entry.areas), day).picks
+    return entry
+
+
+def practised(routine: Routine, done: Iterable[str]) -> list[str]:
+    """The movements it works towards that are among the exercises done."""
+    ids = set(done)
+    return [p.id for p in routine.picks if p.id in PICKS
+            and ids & {*PICKS[p.id].ladder, *BONES_LADDERS.get(p.id, ())}]
 
 
 def left_worse(d: RoutineDay, areas: Iterable[str] | None = None) -> bool:
@@ -336,9 +382,9 @@ def keeps_getting_worse(routine: Routine, day: date) -> bool:
 
 
 def build(routine: Routine, who: Person, day: date, catalog: ExerciseCatalog, *,
-          worse: bool = False, strength_day: bool = False) -> Today:
+          worse: bool = False) -> Today:
     """The routine for `day`, for where they feel it (`who.sore`; nothing: all over).
-    `worse`: more than usual. `strength_day`: a workout does the strength work today."""
+    `worse`: more than usual."""
     routine = with_picks(routine, who, day)
     last = gentler_since(routine, day, who.sore)
     bad: list[str] = list(who.sore) if worse else []
@@ -393,7 +439,7 @@ def build(routine: Routine, who: Person, day: date, catalog: ExerciseCatalog, *,
     for p in leads:
         add(practice(p), PRACTISE, pick=p, keep=True)
     if not leads:
-        add(next((MOVES[i] for i in STAND_INS if ok(MOVES[i])), None), PRACTISE, keep=True)
+        add(next((MOVES[i] for i in who.selection.stand_ins if ok(MOVES[i])), None), PRACTISE, keep=True)
     focus = PICKS[leads[0]] if leads else PICKS[order[0]] if order else next(iter(PICKS.values()))
     others = [PICKS[p] for p in order if p != focus.id]
     standing_up = any("stands" in i.move.flags and i.role == PRACTISE for i in items)
@@ -419,7 +465,7 @@ def build(routine: Routine, who: Person, day: date, catalog: ExerciseCatalog, *,
     if who.after_birth:
         add(next((m for m in [MOVES["breathing_pelvic_floor"]] if ok(m)), None),
             WARM, keep=not short)
-    warm = [MOVES[i] for i in WARM_UPS if ok(MOVES[i]) and i not in taken()
+    warm = [MOVES[i] for i in who.selection.warm_ups if ok(MOVES[i]) and i not in taken()
             and not MOVES[i].hard & set(who.sore)]
     warm.sort(key=lambda m: not m.moves & where)
     if warm and not any(i.role == WARM for i in items):
@@ -428,7 +474,7 @@ def build(routine: Routine, who: Person, day: date, catalog: ExerciseCatalog, *,
 
     # Every spot gets something that loosens it. More spots than there's time for take turns.
     def loosens(area: str) -> list[Move]:
-        ids = dict.fromkeys([*SOOTHE[area], *(i for i in routine.liked
+        ids = dict.fromkeys([*who.selection.soothe[area], *(i for i in routine.liked
                                               if i in MOVES and OPEN in MOVES[i].roles)])
         return liked_first([m for i in ids if (m := MOVES[i]) and area in m.moves and ok(m)
                             and i not in taken() and not m.hard & set(who.sore)])
@@ -443,7 +489,7 @@ def build(routine: Routine, who: Person, day: date, catalog: ExerciseCatalog, *,
             add(m, OPEN if OPEN in m.roles else STRONG, keep=True)
 
     # What stays for four weeks: one that strengthens.
-    if not (short or strength_day):
+    if not short:
         found = pick_from(STRONG)
         if found:
             add(found[month % min(3, len(found))], STRONG, stays=True)
@@ -464,7 +510,7 @@ def build(routine: Routine, who: Person, day: date, catalog: ExerciseCatalog, *,
         for i in items:
             if i.stays and i.role == STRONG and length() + i.total <= target + slack:
                 i.rounds = 2
-    turns = (OPEN,) if strength_day or short else (
+    turns = (OPEN,) if short else (
         (STRONG, OPEN) if Limit.bendy in who.limits or turn % 2 else (OPEN, STRONG))
     empty = 0
     most = int(_N["most_exercises"][str(routine.minutes)])
@@ -517,6 +563,12 @@ def build(routine: Routine, who: Person, day: date, catalog: ExerciseCatalog, *,
     return Today(items=_ordered(items), seconds=length(), changed=changed)
 
 
+def on_day(routine: Routine, user: UserModel, day: date, catalog: ExerciseCatalog) -> Today:
+    """`build`, from what they said that day (nothing yet: where they felt it last)."""
+    said = routine.on(day) or RoutineDay(day=day, areas=routine.areas)
+    return build(routine, person(routine, user, said.areas), day, catalog, worse=said.worse)
+
+
 def _anything(role: str, ok, who: Person, taken: set[str], areas: frozenset[str],
               standing_up: bool) -> list[Move]:
     """When what helps their picks has run out: anything gentle in that role, where they
@@ -526,7 +578,7 @@ def _anything(role: str, ok, who: Person, taken: set[str], areas: frozenset[str]
     found = [m for m in MOVES.values()
             if role in m.roles and PRACTISE not in m.roles and WARM not in m.roles
             and "balance" not in m.moves and ok(m) and m.id not in taken
-            and m.pos != "floor" and not m.hard & set(who.sore) and m.level == 1
+            and (who.supple or m.pos != "floor") and not m.hard & set(who.sore) and m.level == 1
             and not (standing_up and m.id == "sit_to_stand")]
     return [m for m in found if m.moves & areas] or found
 
@@ -552,10 +604,10 @@ def _ordered(items: list[Item]) -> list[Item]:
         there = 0 if i.move.pos == first else 1 if i.move.pos == "any" else 2
         if i.move.pos == "bed":
             return 0, 0
-        if i.role == PRACTISE:
+        if i.role == PRACTISE and not _on_floor(i):
             return 5, 2 - there
         if _on_floor(i):
-            return (4 if i.move.id != "breathing_pelvic_floor" else 1), 0
+            return (4 if i.move.id != "breathing_pelvic_floor" else 1), i.role == PRACTISE
         return (1, 0) if i.role == WARM else (2, there)
 
     out = sorted(items, key=rank)
@@ -569,12 +621,6 @@ def _ordered(items: list[Item]) -> list[Item]:
 
 
 # ------------------------------------------------------------------ how it goes
-
-
-def week_days(routine: Routine, day: date) -> list[date]:
-    """The days this week they did it."""
-    monday = day - timedelta(days=day.weekday())
-    return [d.day for d in routines(routine) if monday <= d.day < monday + timedelta(days=7)]
 
 
 def looser(routine: Routine, day: date) -> tuple[int, int]:

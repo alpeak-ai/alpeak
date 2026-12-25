@@ -4,18 +4,22 @@ import type { Movement } from '../figure/skeleton'
 import { useAsks } from '../lib/asks'
 import { useFeature } from '../lib/features'
 import { ctxFor, startOf } from '../lib/liveWorkout'
-import { addDays, afterWorkout, allSessions, findSession, fmtDay, focusLabel, isOpen, isoDay } from '../lib/plan'
+import { addDays, afterWorkout, allSessions, findSession, fmtDay, focusLabel, isOpen, isoDay, isRoutine, isRoutinePlan } from '../lib/plan'
+import { useRoutine } from '../lib/routine'
 import { hasWatchLink, readWatch, useWatchIdle, WATCH_FEATURE, watchFollows, watchPlan } from '../lib/watchLink'
 import { weightStep } from '../lib/weights'
+import { patchSession } from '../lib/sessionOps'
 import type { ExerciseHowTo, Plan } from '../types'
 import { useStore } from '../store'
 import { LiveWorkout, savedWorkout } from './LiveWorkout'
+import { RoutineStart } from './Routine'
 
 /** The live workout, over any tab. Tucked away (its chevron) it stays running underneath when
  *  a watch follows it, so the watch and the phone never part; else it ends here, kept on this
  *  device for Resume. */
 export function LiveHost() {
-  const { plan, planLoaded, live, setLive } = useStore()
+  const { plan, planLoaded, live, setLive, offline, backOnScreen, replacePlan } = useStore()
+  const { routine, save, did } = useRoutine(isRoutinePlan(plan), plan?.version, offline, backOnScreen, replacePlan)
   /** A workout left halfway today: a watch may have gone on with it, so it picks up out of
    *  sight, as the app opens or once the watch speaks. */
   const pickUp = () => {
@@ -39,6 +43,13 @@ export function LiveHost() {
   })
   if (!live) return null
   const { session, shown } = live
+  if (isRoutine(session)) {
+    return <RoutineStart state={routine} save={save} onClose={() => setLive(null)} did={(done) => {
+      // Done shows right away, also before it could be sent.
+      if (done.finished && plan) replacePlan(patchSession(plan, session.id, { status: 'done' }))
+      return did(done)
+    }} />
+  }
   // The plan's own copy: a change the coach makes mid-workout reaches the live screen.
   return <LiveWorkout key={session.id} session={(plan && findSession(plan, session.id)) || session} hidden={!shown}
     onShow={() => setLive({ session, shown: true })}
@@ -53,7 +64,7 @@ function useComing(plan: Plan | null, idle: boolean) {
   const asks = useAsks()
   const [known, setKnown] = useState(readWatch)
   const on = idle && (known || readWatch()) && hasWatchLink()
-  const sessions = useMemo(() => on && plan ? allSessions(plan).filter((s) => isOpen(s) && s.date > addDays(isoDay(), -7)).slice(0, COMING) : [], [on, plan])
+  const sessions = useMemo(() => on && plan ? allSessions(plan).filter((s) => isOpen(s) && !isRoutine(s) && s.date > addDays(isoDay(), -7)).slice(0, COMING) : [], [on, plan])
   const [figures, setFigures] = useState<Record<string, Movement> | null>(null)
   const [tips, setTips] = useState<Record<string, ExerciseHowTo | null>>({})
   const wanted = [...new Set(sessions.flatMap((s) => [...(s.warm_up?.steps ?? []), ...s.prescriptions].map((x) => x.exercise_id)))].filter((ex) => !(ex in tips)).join()

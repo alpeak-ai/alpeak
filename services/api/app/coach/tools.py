@@ -67,7 +67,8 @@ from app.coach.schemas import (
 )
 from app.data.exercise_db import ExerciseCatalog
 from app.data.repository import PlanNotFoundError, PlanVersionConflict, Repository
-from app.models import Actual, Plan, TraitStatus
+from app.models import Actual, DiffOpType, Plan, TraitStatus
+from app.models.plan import LOOSEN_UP
 
 if TYPE_CHECKING:
     from app.coach import week_jobs
@@ -336,7 +337,7 @@ class CancelEventArgs(BaseModel):
     every_week: bool = Field(default=False, description="remove every week of a weekly one")
 
 
-#: Where someone feels it, for the daily routine (app/coach/routine_moves.py).
+#: Where someone feels it, for the mobility programme (app/coach/routine_moves.py).
 RoutineArea = Literal["neck", "shoulder", "upper_back", "low_back", "hip", "knee", "ankle", "hand"]
 
 
@@ -345,15 +346,13 @@ class ChangeRoutineArgs(BaseModel):
         "everywhere they feel stiff or sore, the ones already there included; an empty list = "
         "all over; left out = no change"))
     worse_than_usual: bool = Field(default=False, description=(
-        "only when they say it's worse than usual today: today's routine and workout go "
-        "easier on it"))
-    minutes: Literal[3, 5, 8, 10] | None = Field(default=None, description="how long it takes a day")
+        "only when they say it's worse than usual today: today's workout goes easier on it"))
+    minutes: Literal[3, 5, 8, 10] | None = Field(default=None, description="how long each one is")
     plan_around: list[Literal["no_floor", "seated", "bones", "bendy", "balance"]] | None = Field(
         default=None, description=(
             "everything to plan around, the ones already there included: no_floor nothing down "
             "on the floor, seated does it sitting, bones osteoporosis or weak bones, bendy very "
             "flexible joints, balance loses their balance easily"))
-    stop: bool = Field(default=False, description="turn the daily routine off")
 
 
 class ChangeWalksArgs(BaseModel):
@@ -551,10 +550,11 @@ TOOLS: list[ToolSpec] = [
     ),
     ToolSpec(
         "change_routine",
-        "Their daily routine on Today (get_plan `daily_routine`), a few minutes that loosen where "
-        "they feel stiff or sore, apart from the workouts: say where they feel it, change how long "
-        "it is or what to plan around, or turn it off or back on. Saved at once, no card. Fixed "
-        "rules pick its exercises from this. Never say it treats or relieves pain.",
+        "Their mobility programme (get_plan `mobility_programme`): every workout is a few minutes "
+        "that loosen where they feel stiff or sore. Say where they feel it, change how long each "
+        "one is or what to plan around. Saved at once, no card. Fixed rules pick the exercises "
+        "from this, so propose_plan_change can't change them (days can move). Never say it "
+        "treats or relieves pain.",
         ChangeRoutineArgs,
     ),
     ToolSpec(
@@ -571,8 +571,8 @@ TOOLS: list[ToolSpec] = [
 
 
 def tool_dicts(plan: Plan | None = None, *, routine: bool = False) -> list[dict]:
-    """The tools the model sees: the walks' one only with walks on the plan, the daily
-    routine's only with its switch on."""
+    """The tools the model sees: the walks' one only with walks on the plan, the
+    mobility programme's only on that programme."""
     walks = plan is not None and any(
         w.walk_minutes is not None for b in plan.blocks for w in b.weeks)
     hidden = {"change_walks": not walks, "change_routine": not routine}
@@ -885,7 +885,7 @@ def _tool_get_plan(args: dict, ctx: ToolContext) -> dict:
         "title": plan.title,
         "upcoming": upcoming,
         **({"walks": on_foot} if on_foot else {}),
-        **({"daily_routine": routine} if routine else {}),
+        **({"mobility_programme": routine} if routine else {}),
     }
 
 
@@ -980,6 +980,11 @@ def _repair_ids(ops: list, plan: Plan) -> None:
                 spec.prescription_id = fix(spec.prescription_id, prescs)
 
 
+_EXERCISE_OPS = frozenset({DiffOpType.swap_exercise, DiffOpType.adjust_sets,
+                           DiffOpType.adjust_intensity, DiffOpType.set_exercises,
+                           DiffOpType.set_warm_up})
+
+
 def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
     """Resolve the model's ops into a typed PlanDiff, validate on a copy (no persist),
     and return the preview + expected_version for the version-checked apply."""
@@ -1007,6 +1012,7 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
     base = pending_proposal.overlay(plan, extras, reshaped)
     _repair_ids(parsed.ops, base)
     replaced: set[str] = set()
+    routine = {s.id for s in plan.all_sessions() if s.focus == LOOSEN_UP}
     context = adaptation.short_loop_context(
         base, ctx.catalog, equipment=user.equipment or None, injuries=list(injuries)
     )
@@ -1024,6 +1030,10 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
         replaceable={op.new_session.id for op in extras if op.new_session},
         replaced=replaced, state=state, asked=parsed.asked_for,
     )
+    if any(op.session_id in routine and op.op in _EXERCISE_OPS for op in diff.ops):
+        return {"ok": False, "detail": (
+            "not proposed: the exercises of the mobility programme follow where they feel it and "
+            "how it goes. Use change_routine; only days can be changed here.")}
     diff.ops, revised = pending_proposal.fold(
         diff.ops, extras, replaced, ctx.catalog, user.training_goal()
     )
@@ -1032,8 +1042,6 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
     )
     revised += reshape_revised
     diff.scope = parsed.scope or diff.scope
-    from app.models import DiffOpType
-
     if any(op.op in (DiffOpType.add_session, DiffOpType.move_session) for op in diff.ops):
         # Dates are the server's: the card and the reply must not repeat a model's
         # miscounted weekday. The server-written reply says what changes and the card
@@ -1210,8 +1218,6 @@ def _their_move(plan: Plan, diff, refused, catalog):
     """A change that is one move the athlete asked for, with the later workouts making up
     for it (`session_move.Move`), or None for any other change."""
     from app.coach import session_move
-    from app.models import DiffOpType
-
     if (len(diff.ops) != 1 or diff.ops[0].op != DiffOpType.move_session
             or not diff.ops[0].session_id or not diff.ops[0].new_date
             or any(getattr(i, "kind", None) not in session_move.OVERRIDABLE
@@ -1228,8 +1234,6 @@ def _without_moves_in_place(ops: list, base: Plan, notes: list[str]) -> list:
     """A move to the day the workout is already on changes nothing: drop it, so the athlete
     never gets a card that says "move Friday 11 Dec to Friday 11 Dec" (nightly eval,
     2026-12-08). With nothing else in the change, the model is told nothing was proposed."""
-    from app.models import DiffOpType
-
     days = {s.id: s.date for s in base.all_sessions()}
     kept = []
     for op in ops:
@@ -1275,8 +1279,6 @@ def _protected(user) -> list[str]:
 def _adds_load(op) -> bool:
     """Ops that put work on a day: a new or moved session, a reshaped one, more sets, less
     in reserve."""
-    from app.models import DiffOpType
-
     if op.op in (DiffOpType.add_session, DiffOpType.move_session, DiffOpType.set_exercises):
         return True
     if op.op == DiffOpType.adjust_sets:
@@ -1292,8 +1294,6 @@ def _state_advisories(diff, plan: Plan, catalog: ExerciseCatalog,
     while recovery reads stretched, or on muscles trained outside the plan the day before
     or after. The coach says so in a line and offers the easier option."""
     from app.coach.session_edit import day_label
-    from app.models import DiffOpType
-
     out: list[str] = []
     sessions = {s.id: s for s in plan.all_sessions()}
     for op in diff.ops:
@@ -1683,30 +1683,23 @@ def _tool_change_walks(args: dict, ctx: ToolContext) -> dict:
 
 
 def _tool_change_routine(args: dict, ctx: ToolContext) -> dict:
-    """The daily mobility routine (app/coach/routine_service.py), set up or changed from
-    the chat."""
-    from app import entitlements
+    """What the mobility programme goes by (app/coach/routine_service.py), changed from the
+    chat."""
     from app.coach import routine_service
-    from app.config import get_settings
     from app.models.routine import Limit
 
     if not routine_service.on(ctx.repo, ctx.user_id):
-        return {"ok": False, "detail": "no daily routine here"}
+        return {"ok": False, "detail": "not on the mobility programme"}
     parsed = ChangeRoutineArgs.model_validate(args)
     today, user = clock.today(), ctx.repo.get_user_model(ctx.user_id)
     routine_service.settings(
-        ctx.repo, user, today, minutes=parsed.minutes, stopped=parsed.stop,
+        ctx.repo, ctx.catalog, user, today, minutes=parsed.minutes,
         limits=None if parsed.plan_around is None else [Limit(x) for x in parsed.plan_around])
-    workout = ""
-    if not parsed.stop and (parsed.where is not None or parsed.worse_than_usual):
+    if parsed.where is not None or parsed.worse_than_usual:
         where = (routine_service.routine_of(ctx.repo, user, today).areas
                  if parsed.where is None else parsed.where)
-        said = routine_service.say(
-            ctx.repo, ctx.catalog, user, today, where, parsed.worse_than_usual,
-            adapting=entitlements.has(ctx.repo, ctx.user_id, get_settings(),
-                                      entitlements.Entitlement.adapting))
-        workout = said.eased.note if said.eased else said.stays
-    return {"ok": True, **({"todays_workout": workout} if workout else {}), "daily_routine": routine_service.for_coach(
+        routine_service.say(ctx.repo, ctx.catalog, user, today, where, parsed.worse_than_usual)
+    return {"ok": True, "mobility_programme": routine_service.for_coach(
         ctx.repo, ctx.catalog, user, today)}
 
 

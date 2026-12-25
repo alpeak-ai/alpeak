@@ -30,6 +30,7 @@ from app.coach import (
     pending_proposal,
     plan_service,
     programme_writer,
+    routine_programme,
     walks,
     week_jobs,
     week_writer,
@@ -70,8 +71,9 @@ class Job:
     shown: list[ShownWorkout] = field(default_factory=list)
 
 
-def available(container) -> bool:
-    return not container.settings.llm_offline
+def available(container, plan: Plan) -> bool:
+    """The mobility programme isn't the model's to write: fixed rules follow how it goes."""
+    return not container.settings.llm_offline and not routine_programme.is_one(plan)
 
 
 def first(container, plan: Plan, *, from_day: date | None = None, ask: bool = False,

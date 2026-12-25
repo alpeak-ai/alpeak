@@ -14,7 +14,7 @@ import { Icon } from './ui/Icon'
 
 /** Seconds to get ready: before the first exercise, the next one, one done somewhere else (a
  *  chair to fetch, down to the floor or up from it), the other side. */
-const READY = { first: 8, next: 10, move: 20, side: 5 }
+const READY = { first: 12, next: 12, move: 20, side: 5 }
 /** The app was away this long (phone locked, another app): it waits for them, paused. */
 const AWAY_S = 3
 
@@ -61,6 +61,11 @@ export function RoutinePlayer({ run: from, figures, onDid, onClose }: {
   const clock = useRef({ gone: 0, last: 0, said: -1 })
   const spent = useRef(run.spent)
   useWakeLock(!over)
+  useEffect(() => {
+    // Browsers only play sound once a tap allowed it.
+    document.addEventListener('pointerdown', cue.unlockSound)
+    return () => document.removeEventListener('pointerdown', cue.unlockSound)
+  }, [])
   // A screen reader starts on the exercise.
   const title = useRef<HTMLHeadingElement>(null)
   useEffect(() => { title.current?.focus({ preventScroll: true }) }, [])
@@ -196,7 +201,7 @@ export function RoutinePlayer({ run: from, figures, onDid, onClose }: {
   const { reps } = item
   const by = run.changed[item.exercise_id] ?? 0
   const own = phase === 'go' && item.own_time
-  const side = step.side === 1 ? t`One side, then the other` : step.side === 2 ? t`Other side` : ''
+  const side = step.side === 1 ? t`Either side first` : step.side === 2 ? t`Other side` : ''
   const total = run.items.length, place = step.index + 1
   const under = phase === 'ready' ? t`Get ready` : reps ? t`of ${reps}` : t`seconds`
   const { round } = step, { rounds } = item
@@ -206,7 +211,7 @@ export function RoutinePlayer({ run: from, figures, onDid, onClose }: {
       <div className="live-top">
         <button className="live-round" onClick={leave} aria-label={t`Close`}><Icon name="close" size={20} /></button>
         <span className="live-title">{t`${place} of ${total}`}</span>
-        {phase === 'ready' && !liked ? <span className="live-round placeholder" /> : <button className={`routine-like${liked ? ' on' : ''}`} aria-pressed={liked} onClick={like}><Icon name="heart" size={20} /><Trans>Feels good</Trans></button>}
+        <span className="live-round placeholder" />
       </div>
       <div className="routine-bar" aria-hidden="true">{run.items.map((_, i) => <i key={i} className={i < step.index ? 'done' : i === step.index ? 'on' : ''} />)}</div>
       <div className="routine-stage" onClick={() => setPaused((p) => !p)}>
@@ -215,30 +220,31 @@ export function RoutinePlayer({ run: from, figures, onDid, onClose }: {
         </div>
         {/* Said once as each one comes up, not with every number. */}
         <h1 ref={title} tabIndex={-1}>{item.name}</h1>
-        <p className="sr-only" aria-live="polite">{[item.name, where, dose({ ...item, rounds: 1, sides: false }), item.note].filter(Boolean).join('. ')}</p>
+        <p className="sr-only" aria-live="polite">{[item.name, where, dose({ ...item, rounds: 1, sides: false }), step.side === 2 ? '' : item.how, item.note].filter(Boolean).join('. ')}</p>
         {where && <p className="routine-side">{where}</p>}
-        <p className="routine-note">{[phase === 'ready' && !item.own_time && dose({ ...item, rounds: 1, sides: false }), item.note].filter(Boolean).join(' · ')}</p>
-        {run.liked[item.exercise_id] && <p className="routine-more" role="status"><Trans>You'll get this one more often.</Trans></p>}
+        <p className={`routine-note${phase === 'ready' ? ' how' : ''}`}>{phase === 'ready' && step.side !== 2 ? item.how : item.note}</p>
         {own ? <p className="routine-own"><Trans>In your own time</Trans></p> : (
           <p aria-hidden="true" className={`routine-count${phase === 'ready' ? ' wait' : ''}`} data-testid="routine-count"><b>{count}</b><span>{under}</span></p>
         )}
       </div>
       {paused ? (
         <div className="live-foot routine-paused" data-testid="routine-paused">
-          <button className="btn primary block live-cta" onClick={() => { cue.unlockSound(); setPaused(false) }}>{t({ context: 'workout card button', message: 'Resume' })}</button>
+          <button className="btn primary block live-cta" onClick={() => setPaused(false)}>{t({ context: 'workout card button', message: 'Resume' })}</button>
           <div className="routine-grid">
             {!item.own_time && <button className="btn secondary" disabled={by <= -2} onClick={() => nudge(-1)}><Trans>Make it easier</Trans></button>}
             {!item.own_time && <button className="btn secondary" disabled={by >= 2} onClick={() => nudge(1)}><Trans>Make it harder</Trans></button>}
             <button className="btn secondary" disabled={at === 0} onClick={back}><Trans>Previous</Trans></button>
-            <button className="btn secondary" onClick={skip}><Trans>Skip</Trans></button>
+            <button className="btn secondary" aria-pressed={liked} onClick={like}><Icon name={liked ? 'check' : 'heart'} size={18} /> <Trans>Feels good</Trans></button>
           </div>
+          <p className="routine-more" role="status">{run.liked[item.exercise_id] && t`You'll get this one more often.`}</p>
           <div className="routine-links">
             <button className="link-btn" onClick={() => setHowTo(true)}><Trans>How to do it</Trans></button>
             {item.role !== 'practise' && <button className="link-btn" onClick={hide}><Trans>Leave it out from now on</Trans></button>}
           </div>
         </div>
       ) : (
-        <div className="live-foot">
+        <div className="live-foot routine-foot">
+          <button className="btn ghost live-cta" onClick={skip}><Trans>Skip</Trans></button>
           {own ? <button className="btn primary block live-cta" onClick={() => go(at + 1, true)}><Trans>Done</Trans></button>
             : phase === 'ready' ? <button className="btn secondary block live-cta" onClick={() => { clock.current = { gone: 0, last: 0, said: -1 }; cue.go(); setPhase('go'); setGone(0) }}><Trans>Start now</Trans></button>
             : <button className="btn secondary block live-cta" onClick={() => setPaused(true)}><Trans>Pause</Trans></button>}

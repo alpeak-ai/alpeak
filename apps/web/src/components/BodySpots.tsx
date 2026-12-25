@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro'
+import './routine.css'
 
 /** Where each area is on the drawing: circles [x, y, radius], on both sides of the body. */
 const SPOTS: Record<string, [number, number, number][]> = {
@@ -15,7 +16,7 @@ const SPOTS: Record<string, [number, number, number][]> = {
 const SIDES = [['neck', 'upper_back', 'low_back', 'hand'], ['shoulder', 'hip', 'knee', 'ankle']]
 
 /** Someone seen from the back, to tap where they feel it. */
-export function BodySpots({ areas, on, disabled, onTap }: { areas: { id: string; name: string }[]; on: string[]; disabled: boolean; onTap: (id: string) => void }) {
+export function BodySpots({ areas, on, disabled, onTap, onAll }: { areas: { id: string; name: string }[]; on: string[]; disabled: boolean; onTap: (id: string) => void; /** Nowhere in particular. */ onAll: () => void }) {
   const names = Object.fromEntries(areas.map((a) => [a.id, a.name]))
   const column = (ids: string[]) => (
     <div className="body-names">
@@ -23,6 +24,7 @@ export function BodySpots({ areas, on, disabled, onTap }: { areas: { id: string;
     </div>
   )
   return (
+    <div className="body-pick">
     <div className="body-spots" role="group" aria-label={t`Where you feel it`}>
       {column(SIDES[0])}
       {/* The names beside it are the buttons a screen reader finds. */}
@@ -38,6 +40,8 @@ export function BodySpots({ areas, on, disabled, onTap }: { areas: { id: string;
         ))}
       </svg>
       {column(SIDES[1])}
+    </div>
+    <div className="body-names"><button type="button" aria-pressed={!on.length} disabled={disabled} className={on.length ? '' : 'on'} onClick={onAll}>{t`All over`}</button></div>
     </div>
   )
 }

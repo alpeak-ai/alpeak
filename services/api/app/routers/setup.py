@@ -29,8 +29,8 @@ from datetime import timedelta
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field, field_validator
 
-from app import clock
-from app.coach import first_week, onboarding, plan_service
+from app import clock, features
+from app.coach import daily_routine, first_week, onboarding, plan_service, routine_programme
 from app.coach.consent import CURRENT_VERSION, GUEST
 from app.coach.first_week import FirstWeek
 from app.coach.onboarding import Question, Recap
@@ -146,7 +146,8 @@ def _first_days(plan: Plan) -> list[Session]:
 
 @router.get("/setup/questions", response_model=QuestionsOut)
 def setup_questions() -> QuestionsOut:
-    return QuestionsOut(form=onboarding.form(_guest(), PlanningInputs()))
+    return QuestionsOut(form=onboarding.form(
+        _guest(), PlanningInputs(), mobility=features.on_for_everyone(daily_routine.FEATURE)))
 
 
 @router.get("/setup/exercises/{exercise_id}", response_model=ExerciseHowTo)
@@ -198,7 +199,9 @@ def setup_first_week_route(req: FirstWeekIn, request: Request) -> PreviewOut:
     try:
         draft = _drafted(repo, user)
         out.week = _first_days(draft)
-        if picked := _picked(f"ai {client_address(request)}", repo, user, draft, req.note):
+        if routine_programme.chosen(user):
+            out.first_week = FirstWeek(idea=out.recap.why, builds={}, workouts=[])
+        elif picked := _picked(f"ai {client_address(request)}", repo, user, draft, req.note):
             out.first_week, plan = picked
             out.week = _first_days(plan)
     except Exception:

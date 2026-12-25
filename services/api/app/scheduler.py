@@ -249,7 +249,7 @@ class BackgroundScheduler:
         comeback_mail.send_if_due(c.settings, c.repo, user, plans[-1])
         # Free (app.entitlements): no next programme, no moves, no check-ins; their plan
         # stays as it is.
-        writing = programme_jobs.available(c)
+        writing = programme_jobs.available(c, plans[-1])
         built = next_plan.maybe_build(c.repo, c.catalog, user, plans[-1], today,
                                       writing=writing) if (
             entitlements.has(c.repo, user_id, c.settings, E.new_programme)) else None

@@ -1190,7 +1190,7 @@ export interface NewsItem {
   starter: string
 }
 
-/** The daily mobility routine (services/api/app/routers/routine.py). */
+/** The mobility programme's routine (services/api/app/routers/routine.py). */
 export type RoutineAfter = 'looser' | 'same' | 'worse'
 export type RoutineLimit = 'no_floor' | 'seated' | 'bones' | 'bendy' | 'balance'
 export interface RoutineItem {
@@ -1206,6 +1206,8 @@ export interface RoutineItem {
   /** Where it's done; 'any': sitting or standing. */
   pos: 'stand' | 'sit' | 'any' | 'floor' | 'bed'
   note: string
+  /** Getting into it and what to do. */
+  how: string
   /** The gentle version, for where they feel it. */
   gentle: boolean
   /** Feels good to them. */
@@ -1220,8 +1222,6 @@ export interface RoutineToday {
   finished: boolean
   minutes: number
   after: RoutineAfter | null
-  /** Today's workout goes easier on it too. */
-  eased: boolean
   seconds: number
   /** The question right after. */
   ask: string
@@ -1229,26 +1229,23 @@ export interface RoutineToday {
   items: RoutineItem[]
 }
 export interface Routine {
-  on: boolean
-  /** They have said where, or done one, before. */
-  started: boolean
   areas: { id: string; name: string }[]
   minutes: number
   limits: RoutineLimit[]
+  /** The ones that fit this person. */
+  asks: RoutineLimit[]
+  /** None done yet. */
+  first: boolean
   /** Exercises they asked not to see again. */
   hidden: number
   /** How many of the last ones they answered for left them looser. */
   looser: number
   answered: number
-  /** The days they did it this week. */
-  days: string[]
   today: RoutineToday
   /** Why training waits (a health flag); '' when it doesn't. */
   hold: string
-  /** Today's workout made easier on it (with its Undo), or put back. */
-  note: string
+  /** Their programme, in step with what they just did or said. */
   plan: Plan | null
-  undo_version: number | null
 }
 export interface RoutineDone {
   day: string

@@ -8,8 +8,6 @@ import { deleteEvent, getHistoryNote, getStoreNotes, redoChange, setSessionStatu
 import { trialNudge } from '../lib/membership'
 import { planOver, planProgress } from '../lib/climb'
 import { useFeatureState } from '../lib/features'
-import { useRoutine } from '../lib/routine'
-import { RoutineCard } from './Routine'
 import { NextPlan } from './NextPlan'
 import { Peak } from './Peak'
 import { useMembership } from './Membership'
@@ -21,7 +19,7 @@ import type { Activity, Plan, PlannedEvent, Session } from '../types'
 import { WalkCard, WalkSheet, WalkWeek } from './Walks'
 import { ActivitySheet, activityMeta, activityTitle, countedFrom, usePlanActivities, viaLine } from './Activities'
 import {
-  afterWorkout, allSessions, allWeeks, addDays, currentWeek, findSession, focusLabel, fmtDay, isMobility, isOpen, isWalk, walkMinutes, walkSessions, weekMonday, isoDay, mobilitySessions,
+  afterWorkout, allSessions, allWeeks, addDays, currentWeek, findSession, focusLabel, fmtDay, isMobility, isOpen, isRoutine, isRoutinePlan, isWalk, walkMinutes, walkSessions, weekMonday, isoDay, mobilitySessions,
   actualScheme, lastActual, lastLoadFor, missedToPickUp, nextSession, fmtWork, relDay, scheme, steadyTime, todaySession, weekCounts, weekStart,
 } from '../lib/plan'
 import { muscleName } from '../lib/muscles'
@@ -29,7 +27,7 @@ import { errMsg } from '../lib/sessionOps'
 import { syncFailureReason } from '../lib/integrations'
 import { LogSheet, SessionMenu, alreadyDone, WorkoutSheet, canDoToday, needsWeight, useMoveWorkout } from './SessionSheets'
 import { useAsks } from '../lib/asks'
-import { savedWorkout } from './LiveWorkout'
+import { begun } from './LiveWorkout'
 import { KnownWeightsSheet } from './KnownWeights'
 import { Icon } from './ui/Icon'
 import { Sheet } from './ui/Sheet'
@@ -70,7 +68,7 @@ function SetupCard({ onOpen }: { onOpen: () => void }) {
 }
 
 export function Today() {
-  const { plan, planLoaded, setTab, setCoachDraft, setCoachStarter, live, setLive, offline, backOnScreen } = useStore()
+  const { plan, planLoaded, setTab, setCoachDraft, setCoachStarter, live, setLive } = useStore()
   // The mountain over the screen, or the plain cards; undefined until the switch is known.
   const mountain = useFeatureState('new_look')
   const today = isoDay()
@@ -89,13 +87,6 @@ export function Today() {
   // Sleep and recovery data ease the workout on their own and say so on its card: the raw
   // baseline numbers leave Today (they stay in Progress and Profile).
   const life = useLifeActions()
-  // The daily routine (switch mobility_routine) takes the place of the stretches on rest days.
-  const { routine, save: saveRoutine, did: didRoutine } = useRoutine(offline, backOnScreen)
-  const workoutToday = plan && todaySession(plan, today)
-  const routineCard = routine?.on && (
-    <RoutineCard state={routine} save={saveRoutine} did={didRoutine} workoutOpen={!!workoutToday && isOpen(workoutToday)}
-      onEased={(e) => plan && setEased(e && { ...e, planId: plan.id, at: Date.now(), stay: true })} />
-  )
 
   const goCoach = (text?: string) => {
     if (text) setCoachDraft(text)
@@ -116,7 +107,6 @@ export function Today() {
         ) : (
           <SetupCard onOpen={() => goCoach()} />
         )}
-        {planLoaded && routineCard}
         <Attention />
       </div>
     )
@@ -157,7 +147,7 @@ export function Today() {
   // Telling the coach more leads a new plan's first day; from the next day the week comes
   // first and the card waits under it, until the first workout is done.
   const firstDay = sessions.map((s) => s.date).sort()[0]
-  const yours = !started && !sickNow && <MakeItYours onStarter={(text) => { setCoachStarter(text); setTab('coach') }} />
+  const yours = !started && !sickNow && !isRoutinePlan(plan) && <MakeItYours onStarter={(text) => { setCoachStarter(text); setTab('coach') }} />
   const yoursFirst = !firstDay || today <= firstDay
   const upNext = (
     <UpNext
@@ -204,15 +194,13 @@ export function Today() {
 
       <HistoryNote />
 
-      {!sickNow && routineCard}
-
-      {stretchToday && !sickNow && !routine?.on && (
+      {stretchToday && !sickNow && (
         <StretchCard session={stretchToday} onOpen={setDetailFor} onStart={(s) => setLive({ session: s, shown: true })} onMenu={setMenuFor} />
       )}
 
       {walkToday && !sickNow && <WalkCard session={walkToday} from={countedFrom(activities).get(walkToday.id)} onOpen={setDetailFor} />}
 
-      {!(ts && ts.status === 'done') && !sickNow && !routine?.today.finished && <Readiness onEased={setEased} />}
+      {!(ts && ts.status === 'done') && !sickNow && !isRoutinePlan(plan) && <Readiness onEased={setEased} />}
 
       {/* Once, with a plan: may the coach plan around their calendar? One ask at a time,
           so the notifications one waits for this card to go. */}
@@ -231,7 +219,7 @@ export function Today() {
       {/* The week, and one line into Progress: everything else (sets per muscle, watch
           numbers, every lift) is one tap away. The main exercises' targets live on Plan;
           the last workout is a tap on its day. */}
-      <WeekCard sessions={sessions} stretches={[...stretches, ...walks]} events={plan.events ?? []} today={today} onDay={openDay} active={new Set([...outside.map((a) => a.day), ...(routine?.days ?? [])])}>
+      <WeekCard sessions={sessions} stretches={[...stretches, ...walks]} events={plan.events ?? []} today={today} onDay={openDay} active={new Set(outside.map((a) => a.day))}>
         <WalkWeek plan={plan} activities={activities} monday={shownWeek(sessions, today).start}
           week={allWeeks(plan).find((w) => weekMonday(w.week) === shownWeek(sessions, today).start)?.week} />
         <ProgressLink version={plan.version} thisWeek={weekCounts(sessions, weekStart(today))}>
@@ -325,7 +313,7 @@ function sessionMeta(s: Session): string {
 /** The next workout in one compact card: today's (to log), else the next one coming up.
  *  The exercise list is one tap away in the workout sheet. */
 /** Today's workout as a rough check-in left it (app/coach/readiness_ease.py). */
-interface Eased { note: string; planId: string; version: number; at: number; /** Said where they are, no jump to the workout. */ stay?: boolean }
+interface Eased { note: string; planId: string; version: number; at: number }
 
 function UpNext({ today, next, pickUp = null, first = false, eased = null, onPeak = false, counted, onUndone, onRestored, onLog, onStart, onMenu, onOpen }: {
   today: Session | null; next: Session | null
@@ -353,7 +341,7 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, onPea
   const card = useRef<HTMLElement>(null)
   // The check-in sits below this card: bring the workout into view as it changes.
   useEffect(() => {
-    if (eased && !eased.stay) card.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
+    if (eased) card.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
   }, [eased])
   const s = today && today.status !== 'skipped' ? today : pickUp ?? next
   if (!s) return null  // the plan is over: NextPlan says what comes next
@@ -362,16 +350,16 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, onPea
   const weekday = fmtDay(s.date, { weekday: 'long' })
   const rel = relDay(s.date)
   const tomorrow = s.date === addDays(isoDay(), 1)
-  const label = !done && savedWorkout(s.id) ? t({ context: 'workout started, not finished', message: 'In progress' })
+  const label = !done && begun(s) ? t({ context: 'workout started, not finished', message: 'In progress' })
     : s === pickUp ? (s.date === addDays(isoDay(), -1) ? t`Yesterday's workout` : t`${weekday}'s workout`)
     : first && !done
     ? (isToday ? t`Your first workout: today` : tomorrow ? t`Your first workout: tomorrow` : t`Your first workout: ${weekday}`)
     : isToday ? (done ? t`Done today` : t`Today`) : t`Next · ${rel}`
-  const plainToday = isToday && !done && !first && !savedWorkout(s.id)
+  const plainToday = isToday && !done && !first && !begun(s)
   const focus = focusLabel(s.focus)
   const loggedCount = s.prescriptions.filter((p) => p.actuals.length).length
   const via = loggedCount === 0 ? counted?.get(s.id) : undefined
-  const logged = via ? viaLine(via) : onPeak && loggedCount === 0 ? null
+  const logged = isRoutine(s) ? sessionMeta(s).split(' · ')[0] : via ? viaLine(via) : onPeak && loggedCount === 0 ? null
     : plural(loggedCount, { one: '# exercise logged', other: '# exercises logged' })
   // Eased on its own by last night's sleep and recovery data (app/coach/recovery_ease.py):
   // the same line and Undo as a rough check-in's.
@@ -425,7 +413,7 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, onPea
       <div className="row-end upnext-actions">
         {isToday && !done ? (
           <>
-            <button className="btn primary" onClick={() => onStart(s)}>{savedWorkout(s.id)
+            <button className="btn primary" onClick={() => onStart(s)}>{begun(s)
               ? t({ context: 'workout card button', message: 'Resume workout' })
               : t({ context: 'workout card button', message: 'Start workout' })}</button>
           </>
@@ -434,7 +422,7 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, onPea
             <button className="btn secondary" onClick={() => onOpen(s)}><Trans>Details</Trans></button>
             {/* Done with nothing said about how it felt (the watch recorded it, or "done as
                 prescribed"): asked here, in the same review as a log after the fact. */}
-            {isToday && (done && asks && !s.prescriptions.some((p) => p.actuals.some((x) => x.rpe != null || x.skipped_sets))
+            {isToday && !isRoutine(s) && (done && asks && !s.prescriptions.some((p) => p.actuals.some((x) => x.rpe != null || x.skipped_sets))
               ? <button className="btn primary" onClick={() => onLog(s)}>{t({ context: 'workout card button', message: 'How did it feel?' })}</button>
               : <button className="btn secondary" onClick={() => onLog(s)}>{t({ context: 'workout card button', message: 'Edit log' })}</button>)}
             {!isToday && (canDoToday(s, offline) || (s === pickUp && !offline)) && (
@@ -447,7 +435,7 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, onPea
       </div>
       {/* Trained already (without the app): log it after the fact. One main action on the
           card; this one is a link under it, so it never reads as a second way to start. */}
-      {isToday && !done && !savedWorkout(s.id) && <button className="why-link log-after" onClick={() => onLog(s)}>{alreadyDone()}</button>}
+      {isToday && !done && !begun(s) && !isRoutine(s) && <button className="why-link log-after" onClick={() => onLog(s)}>{alreadyDone()}</button>}
     </section>
   )
 }
@@ -473,7 +461,7 @@ function StretchCard({ session: s, onOpen, onStart, onMenu }: {
       </div>
       {!done && (
         <div className="row-end upnext-actions">
-          <button className="btn primary" onClick={() => onStart(s)}>{savedWorkout(s.id)
+          <button className="btn primary" onClick={() => onStart(s)}>{begun(s)
             ? t({ context: 'workout card button', message: 'Resume' })
             : t({ context: 'workout card button', message: 'Start' })}</button>
         </div>

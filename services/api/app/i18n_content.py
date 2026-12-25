@@ -148,6 +148,7 @@ _FOCUS = {
     "legs": i18n.N_("legs"),
     "cardio": i18n.N_("cardio"),
     "mobility": i18n.N_("mobility"),
+    "loosen_up": i18n.N_("loosen up"),
     "logged_workout": i18n.N_("logged workout"),
     "session": i18n.N_("workout"),
 }

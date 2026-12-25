@@ -410,6 +410,10 @@ class SessionChange(Base):
         return change_log.tag(self.items)
 
 
+#: The focus of a workout of the mobility programme (app/coach/routine_programme.py).
+LOOSEN_UP = "loosen_up"
+
+
 class Session(Base):
     id: str = Field(default_factory=new_id)
     date: date_
@@ -449,6 +453,9 @@ class Session(Base):
     # (app/coach/week_writer.py) places this workout: it always writes from these.
     base_date: date_ | None = None
     base_prescriptions: list[Prescription] | None = None
+    #: How long it takes when its sets and rests don't say: a mobility workout keeps its own
+    #: pace (app/coach/routine_programme.py).
+    own_minutes: int | None = None
 
     @computed_field  # type: ignore[prop-decorator]
     @property
@@ -480,6 +487,8 @@ class Session(Base):
     @property
     def estimated_minutes(self) -> int:
         """The warm-up, working sets and every prescribed rest, rounded up to the minute."""
+        if self.own_minutes:
+            return self.own_minutes
         return -(-session_seconds(self) // 60)
 
 

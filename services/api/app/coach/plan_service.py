@@ -163,13 +163,22 @@ def draft_plan(
                                        block_start=planner.block_start_for(start, from_day),
                                        today=start or from_day or clock.today(),
                                        said_worn_out=next_plan.worn_out(said), ahead=ahead)
-    plan = planner.generate_plan(user, catalog, weeks=weeks, start=start, inputs=inputs,
-                                 history=history, from_day=from_day,
-                                 brief=plan_brief.from_notes(user.coach_notes), length=length,
-                                 # A first plan with "any days work" starts today
-                                 # (schedule.start_today.v1); later plans follow the spread.
-                                 start_today=previous is None and from_day is not None,
-                                 walk_from=walks.carried(repo, user.user_id, previous, catalog))
+    from app.coach import routine_programme, routine_service
+
+    if routine_programme.chosen(user):
+        plan = routine_programme.build(
+            user, catalog, routine_service.routine_of(repo, user, from_day or start or clock.today()),
+            inputs, weeks=weeks or (length.weeks if length else plan_length.FIRST_WEEKS),
+            start=start, from_day=from_day,
+            start_today=previous is None and from_day is not None)
+    else:
+        plan = planner.generate_plan(user, catalog, weeks=weeks, start=start, inputs=inputs,
+                                     history=history, from_day=from_day,
+                                     brief=plan_brief.from_notes(user.coach_notes), length=length,
+                                     # A first plan with "any days work" starts today
+                                     # (schedule.start_today.v1); later plans follow the spread.
+                                     start_today=previous is None and from_day is not None,
+                                     walk_from=walks.carried(repo, user.user_id, previous, catalog))
     adjusted = plan.model_copy(deep=True)
     dose_why = next_plan.adjust_plan(adjusted, catalog, said)
     if dose_why and not safety.validate_plan(adjusted, catalog):

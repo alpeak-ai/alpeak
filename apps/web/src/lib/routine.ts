@@ -1,12 +1,10 @@
-/** The daily routine on this device: its last state (so Today opens drawn the way it
- *  will stay, and it can be done without a connection), a routine left part-way, and what was
- *  done but couldn't be sent yet. */
+/** The mobility programme's routine on this device: its last state (so it can be done without
+ *  a connection), one left part-way, and what was done but couldn't be sent yet. */
 import { useCallback, useEffect, useState } from 'react'
 import { HttpError, getRoutine, routineDone } from '../api'
 import { accountId } from '../auth'
-import type { Routine, RoutineAfter, RoutineDone, RoutineItem } from '../types'
-import { useFeatureState } from './features'
-import { isoDay, weekStart } from './plan'
+import type { Plan, Routine, RoutineAfter, RoutineDone, RoutineItem } from '../types'
+import { isoDay } from './plan'
 
 const ROUTINE_RUN_KEY = 'alpeak.routineRun'
 const KEY = 'alpeak.routine'
@@ -43,8 +41,8 @@ function write(key: string, value: unknown): void {
 }
 function kept(): Kept | null {
   const k = read<Kept>(KEY)
-  // `started`: a copy an older version of the app left has another shape.
-  return k && k.owner === accountId() && k.state?.started !== undefined ? k : null
+  // `first`: a copy an older version of the app left has another shape.
+  return k && k.owner === accountId() && k.state?.first !== undefined ? k : null
 }
 function keep(state: Routine, unsent: RoutineDone[]): void {
   // Never the plan: it has its own copy on the device.
@@ -89,21 +87,16 @@ export const minutesOn = (built: { seconds: number }, asked: number) => Math.abs
 
 /** Yesterday's state shows the routine, but nothing that was about that day. */
 function carriedOver(k: Kept): Routine {
-  const { today, days } = k.state
+  const { today } = k.state
   if (k.day === isoDay()) return k.state
-  const monday = weekStart(isoDay())
-  return {
-    ...k.state,
-    today: { ...today, day: isoDay(), worse: false, done: [], finished: false, minutes: 0, after: null, eased: false, changed: '' },
-    days: days.filter((d) => d >= monday),
-  }
+  return { ...k.state, today: { ...today, day: isoDay(), worse: false, done: [], finished: false, minutes: 0, after: null, changed: '' } }
 }
 
 /** The state with what they just did in it, before the server knows. */
 function withDone(s: Routine, done: RoutineDone): Routine {
   if (s.today.day !== done.day || !done.done.length) return s
   const today = { ...s.today, done: [...new Set([...s.today.done, ...done.done])], finished: s.today.finished || done.finished, minutes: Math.max(s.today.minutes, done.minutes), after: done.after ?? s.today.after }
-  return { ...s, started: true, today, days: [...new Set([...s.days, done.day])] }
+  return { ...s, first: false, today }
 }
 
 /** Sends what is waiting, oldest first and one at a time; each stays on the device until the
@@ -129,11 +122,15 @@ function flush(): Promise<Routine | null> {
   return sending
 }
 
-/** Their routine. Undefined until known, null where there is none to have (switched off). */
-export function useRoutine(offline: boolean, backOnScreen: number) {
-  const on = useFeatureState('mobility_routine')
+/** Their routine, for someone `on` the mobility programme. Undefined until known, null when it
+ *  can't be. `onPlan`: the programme as an answer left it. */
+export function useRoutine(on: boolean, version: number | undefined, offline: boolean, backOnScreen: number, onPlan: (p: Plan) => void) {
   const [state, setState] = useState<Routine | null | undefined>(() => { const k = kept(); return k ? carriedOver(k) : undefined })
-  const save = useCallback((next: Routine) => { keep(next, kept()?.unsent ?? []); setState(next) }, [])
+  const save = useCallback((next: Routine) => {
+    keep(next, kept()?.unsent ?? [])
+    setState(next)
+    if (next.plan) onPlan(next.plan)
+  }, [onPlan])
   const did = useCallback(async (done: RoutineDone) => {
     const k = kept()
     if (!k) return
@@ -141,22 +138,23 @@ export function useRoutine(offline: boolean, backOnScreen: number) {
     keep(next, [...k.unsent, done])
     setState(next)
     const answered = await flush()
+    if (answered?.plan) onPlan(answered.plan)
     if (answered?.today.day === isoDay()) setState(answered)
-  }, [])
+  }, [onPlan])
   useEffect(() => {
     if (!on || offline) return
     let live = true
     const left = savedRun() ? null : dropRun()
     const ask = async () => {
       if (left) await did(left)
-      else await flush()
+      else {
+        const sent = await flush()
+        if (sent?.plan) onPlan(sent.plan)
+      }
       return getRoutine(isoDay())
     }
-    ask().then((r) => { if (live) save(r) }).catch((e) => {
-      if (live && e instanceof HttpError && e.status === 404) setState(null)
-      else if (live) setState((s) => s ?? null)
-    })
+    ask().then((r) => { if (live) save(r) }).catch(() => { if (live) setState((s) => s ?? null) })
     return () => { live = false }
-  }, [on, offline, backOnScreen, save, did])
-  return { routine: on === false ? null : on === undefined ? undefined : state, save, did }
+  }, [on, version, offline, backOnScreen, save, did, onPlan])
+  return { routine: offline && state === undefined ? null : state, save, did }
 }

@@ -1,4 +1,4 @@
-"""The daily routine of one person (app/coach/daily_routine.py): where they feel it, which
+"""The routine of one person on the mobility programme (app/coach/daily_routine.py): where they feel it, which
 moves feel good, and the days they did it. What comes next is worked out from the days, never
 stored, so a day done twice or changed counts once."""
 
@@ -46,9 +46,6 @@ class RoutineDay(Base):
     after: After | None = None
     #: Easier (-1) or harder (+1) asked for on an exercise.
     changed: dict[str, int] = Field(default_factory=dict)
-    #: The plan version a "worse than usual" left after making today's workout lighter, so a
-    #: corrected answer puts it back.
-    eased_version: int | None = None
 
 
 class Routine(Base):
@@ -57,12 +54,10 @@ class Routine(Base):
     minutes: int = 5
     areas: list[str] = Field(default_factory=list)  # where they felt it last
     picks: list[RoutinePick] = Field(default_factory=list)
-    limits: list[Limit] = Field(default_factory=lambda: [Limit.no_floor])
+    limits: list[Limit] = Field(default_factory=list)
     liked: list[str] = Field(default_factory=list)  # exercises that feel good
     hidden: list[str] = Field(default_factory=list)  # exercises they don't want
     days: list[RoutineDay] = Field(default_factory=list)  # oldest first
-    #: Turned off: nothing on Today, their days kept for when they come back.
-    stopped: bool = False
 
     def on(self, day: date) -> RoutineDay | None:
         return next((d for d in self.days if d.day == day), None)

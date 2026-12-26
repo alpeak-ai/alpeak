@@ -328,7 +328,8 @@ class AdaptPreviewOut(BaseModel):
     accepted: list[str] = Field(default_factory=list, exclude=True)
 
 
-MAX_APPLY_OPS = 80
+#: A long plan with every exercise of every workout in one review.
+MAX_APPLY_OPS = 600
 
 
 class AdaptApplyRequest(BaseModel):

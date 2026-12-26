@@ -61,7 +61,8 @@ def applied(user: UserModel, plan_id: str, changes: list[str], *,
     user.pending_proposal = {
         "plan_id": plan_id,
         "applied_at": clock.now().isoformat(),
-        "changes": [c for c in changes if c][:8],
+        # The same change to several workouts is one line.
+        "changes": [c for c in dict.fromkeys(changes) if c][:8],
         **({"before": pack(before), "after_version": after_version}
            if before is not None and after_version is not None else {}),
     }

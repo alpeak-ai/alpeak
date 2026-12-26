@@ -195,6 +195,9 @@ class Prescription(Base):
     # sets). The weekly checks count it as those, so going back to the full programme
     # isn't a jump.
     stands_for: dict[str, int] = Field(default_factory=dict)
+    # The day a progress review last changed this exercise's sets here: the next review only
+    # reads what was logged after it (adaptation.propose_medium_loop).
+    reviewed_on: date_ | None = None
 
     @field_serializer("display_name")
     def _name_for_reader(self, name: str, info: SerializationInfo) -> str:

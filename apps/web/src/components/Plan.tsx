@@ -8,7 +8,7 @@ import { NextPlan } from './NextPlan'
 import { planOver, planProgress, toTheTop } from '../lib/climb'
 import { useFeatureState } from '../lib/features'
 import { useStore } from '../store'
-import type { Activity, AdaptPreview, PlannedEvent, Session } from '../types'
+import type { Activity, AdaptPreview, Plan as PlanDoc, PlannedEvent, Session } from '../types'
 import { addDays, afterWorkout, allSessions, allWeeks, currentWeek, findSession, focusLabel, fmtDay, isMobility, isOpen, isRoutine, isWalk, isoDay, planWeeks, weekLabel, walkMinutes, weekMonday, weekStart } from '../lib/plan'
 import { EventRow, EventSheet, eventName, isDayRecord, eventWhen, takeAwayRequest } from './EventCards'
 import type { AwayRequest } from './EventCards'
@@ -26,6 +26,48 @@ import { WalkSheet, WalkWeek } from './Walks'
 import { ActivityRow, ActivitySheet, countedFrom, usePlanActivities, viaLine } from './Activities'
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
+
+/** What a progress review changed: one line per kind of change, and the exercises' names (each
+ *  once, however many workouts have it) one tap away. */
+function ReviewChanges({ plan, preview, undone, saved }: { plan: PlanDoc; preview: AdaptPreview; undone: boolean; saved: boolean }) {
+  const [open, setOpen] = useState(false)
+  if (undone) return <p><Trans>Your plan is back as it was.</Trans></p>
+  const ops = preview.ops as { prescription_id?: string; sets_delta?: number }[]
+  const workouts = allSessions(plan).filter((s) => s.prescriptions.some((p) => ops.some((op) => op.prescription_id === p.id)))
+  // Each exercise with its new number of sets, when it's the same in every workout.
+  const exercises = (more: boolean) => {
+    const ids = new Set(ops.filter((op) => ((op.sets_delta ?? 0) > 0) === more).map((op) => op.prescription_id))
+    const sets = new Map<string, Set<number>>()
+    for (const p of workouts.flatMap((s) => s.prescriptions)) if (ids.has(p.id)) sets.set(p.display_name, (sets.get(p.display_name) ?? new Set()).add(p.sets))
+    return [...sets].map(([name, n]) => ({ name, sets: n.size === 1 ? [...n][0] : null }))
+  }
+  const from = workouts.length ? fmtDay(workouts.map((s) => s.date).sort()[0]) : ''
+  const groups = [{ title: t`One more set`, list: exercises(true) }, { title: t`One set fewer`, list: exercises(false) }].filter((g) => g.list.length)
+  return (
+    <>
+      <p className="review-lines">{preview.rationale}</p>
+      {preview.adjusted && <p className="sub" data-testid="adapt-adjusted">{preview.adjusted}</p>}
+      {/* A change to one exercise names it in its line. */}
+      {groups.some((g) => g.list.length > 1) && (
+        <button type="button" className="diff-more" aria-expanded={open} onClick={(e) => { if (!open) revealSoon(e.currentTarget.closest('.card')); setOpen(!open) }}>
+          {open ? t`Hide the exercises` : t`See the exercises`}
+          <Icon name="down" size={14} className={open ? 'flip' : undefined} />
+        </button>
+      )}
+      {open && groups.map(({ title, list }) => (
+        <div key={title} className="review-group">
+          <h4>{title}</h4>
+          <ul>
+            {list.map(({ name, sets }) => (
+              <li key={name}><span>{name}</span>{sets !== null && <span className="num">{plural(sets, { one: 'now # set', other: 'now # sets' })}</span>}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      {saved && <p className="ok-text"><Icon name="check" size={14} /> <Trans>Plan updated from {from}</Trans></p>}
+    </>
+  )
+}
 
 export function Plan() {
   const { plan, planLoaded, offline, replacePlan, toast, setTab, setCoachDraft, syncJob, startSync, integrations, watchWeek, live, setLive } = useStore()
@@ -200,7 +242,7 @@ export function Plan() {
       <NoveltyCard plan={plan} />
 
       {adapt && (
-        <section className="card proposal">
+        <section className="card" ref={revealSoon} data-testid="progress-review">
           <div className="card-head">
             <h3><Trans>Progress review</Trans></h3>
             {adapt.version !== null && !adapt.undone && plan.version === adapt.version && (
@@ -210,18 +252,8 @@ export function Plan() {
               })}><Trans>Undo</Trans></button>
             )}
           </div>
-          <p>{adapt.preview.rationale}</p>
-          {adapt.preview.adjusted && <p className="sub" data-testid="adapt-adjusted">{adapt.preview.adjusted}</p>}
-          {adapt.preview.ops.length > 0 && (
-            <ul className={`ops${adapt.undone ? ' undone' : ''}`}>
-              {adapt.preview.ops.map((op, i) => <li key={i}>{String((op as { rationale?: string }).rationale ?? op.op)}</li>)}
-            </ul>
-          )}
-          {adapt.preview.ops.length > 0 && !adapt.preview.applicable && adapt.preview.blocked_why && (
-            <p className="sub" data-testid="adapt-blocked">{adapt.preview.blocked_why}</p>
-          )}
-          {adapt.version !== null && (
-            <p className={adapt.undone ? 'sub' : 'ok-text'}>{adapt.undone ? <Trans>Undone</Trans> : <><Icon name="check" size={14} /> <Trans>Plan updated</Trans></>}</p>
+          {adapt.preview.blocked_why ? <p data-testid="adapt-blocked">{adapt.preview.blocked_why}</p> : (
+            <ReviewChanges plan={plan} preview={adapt.preview} undone={!!adapt.undone} saved={adapt.version !== null} />
           )}
           <div className="row-end">
             <button className="btn ghost" onClick={() => setAdapt(null)}><Trans>Close</Trans></button>

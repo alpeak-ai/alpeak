@@ -136,7 +136,7 @@ export function DeleteActivitySheet({ a, counted, onClose }: { a: Activity; coun
   }
   return (
     <Sheet
-      title={t`Delete workout?`}
+      title={counted ? t`Delete the recorded workout?` : t`Delete workout?`}
       onClose={onClose}
       footer={
         <div className="row-end" style={{ marginTop: 0 }}>
@@ -145,7 +145,7 @@ export function DeleteActivitySheet({ a, counted, onClose }: { a: Activity; coun
         </div>
       }
     >
-      <p className="sub activity-when">{counted ? name : activityTitle(a)} · {fmtDay(a.day)} · {activityMeta(a)}</p>
+      <p className="sub activity-when">{counted ? '' : `${activityTitle(a)} · `}{fmtDay(a.day)} · {activityMeta(a)}</p>
       <p className="activity-effect">
         <Trans>It leaves Alpeak for good: the next sync won't bring it back.</Trans>
         {counted && <>{' '}{reopens

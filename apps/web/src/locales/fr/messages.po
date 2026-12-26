@@ -2026,6 +2026,10 @@ msgid "Delete the recorded workout"
 msgstr "Supprimer la séance enregistrée"
 
 #: src/components/Activities.tsx
+msgid "Delete the recorded workout?"
+msgstr "Supprimer la séance enregistrée ?"
+
+#: src/components/Activities.tsx
 #: src/components/SessionSheets.tsx
 msgid "Delete workout"
 msgstr "Supprimer la séance"

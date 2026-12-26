@@ -12,6 +12,7 @@ from app.coach.memory.store import DefaultMemoryStore
 from app.coach.orchestrator import Orchestrator
 from app.coach.sync_jobs import SyncJobRegistry
 from app.coach.turn_limits import (
+    APP_ERRORS_PER_DAY,
     TOO_MANY_SEARCHES_MESSAGE,
     TOO_MUCH_DATA_MESSAGE,
     DailyBudget,
@@ -83,6 +84,7 @@ class Container:
         self.upload_rows = DailyBudget(self.settings.upload_rows_per_day, TOO_MUCH_DATA_MESSAGE, included)
         self.gym_searches = DailyBudget(self.settings.gym_searches_per_day, TOO_MANY_SEARCHES_MESSAGE, included)
         self.guest_weeks = DailyBudget(self.settings.guest_weeks_per_day, "")
+        self.app_errors = DailyBudget(APP_ERRORS_PER_DAY, "")
         self.place_suggestions = DailyBudget(
             self.settings.place_suggestions_per_day, TOO_MANY_SEARCHES_MESSAGE, included)
 

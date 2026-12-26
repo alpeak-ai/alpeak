@@ -186,10 +186,15 @@ class ReadLimiter:
 TOO_MANY_SEARCHES_MESSAGE = i18n.N_("That's a lot of searches for one day. Please try again tomorrow.")
 
 
+# Crashes one account's app may report a day (POST /app-errors); the app itself sends five
+# per page at most.
+APP_ERRORS_PER_DAY = 20
+
+
 class DailyBudget:
     """Per-member cap on something counted by the day: records stored by bulk uploads (the
     write limiter counts requests, and one request can carry 1,400 of the phone's health
-    records), gym searches (each one is paid for). `limit` 0 = none. Process local;
+    records), gym searches (each one is paid for), crash reports. `limit` 0 = none. Process local;
     Included is exempt."""
 
     def __init__(self, limit: int, message: str, exempt: Callable[[str], bool] = _nobody) -> None:

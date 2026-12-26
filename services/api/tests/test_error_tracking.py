@@ -189,6 +189,22 @@ def test_a_crash_in_the_app_is_reported_like_the_servers_own(tracked_app):
     assert event["user"] == {"id": SINGLE_USER_ID}
 
 
+def test_one_account_reports_only_so_many_app_crashes_a_day(tracked_app):
+    """The text of a crash report is whatever the sender wrote: one account can't fill the
+    tracker, the alert emails and the error triage with it."""
+    import sentry_sdk
+
+    from app.coach.turn_limits import APP_ERRORS_PER_DAY
+
+    client = TestClient(tracked_app)
+    for n in range(APP_ERRORS_PER_DAY + 5):
+        res = client.post("/app-errors", headers={"Authorization": f"Bearer {SECRET_TOKEN}"},
+                          json={"message": f"Error: made up {n}"})
+        assert res.status_code == 204
+    sentry_sdk.flush(timeout=5)
+    assert len([e for e in _events() if "made up" in json.dumps(e)]) == APP_ERRORS_PER_DAY
+
+
 def test_scrub_keeps_only_safe_request_fields():
     event = {
         "server_name": "host-1",

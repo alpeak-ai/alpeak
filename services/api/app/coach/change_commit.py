@@ -46,7 +46,8 @@ def commit(repo: Repository, catalog: ExerciseCatalog, user_id: str,
     athlete's notes and days first); else the plan as it is just before the ops."""
     try:
         diff = PlanDiff.model_validate(
-            {"ops": preview.ops, "scope": preview.scope, "rationale": preview.rationale})
+            {"ops": preview.ops, "scope": preview.scope, "rationale": preview.rationale,
+             "loop_type": preview.loop})
     except ValidationError:
         logger.warning("coach change could not be read back; not saved")
         return None

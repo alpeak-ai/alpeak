@@ -1,10 +1,18 @@
 /** Plan › Review my progress: a line per kind of change, the exercises one tap away, and the
  *  sets land on the workouts still to do. */
+import type { APIRequestContext } from '@playwright/test'
+
 import { expect, onboard, tab, test } from './fixtures'
 import { API_URL } from './env'
 import type { Plan, Session } from '../src/types'
 
 const shots = process.env.REVIEW_SHOTS
+
+// With progress_moment on, the review comes with that screen (progress-moment.spec.ts).
+const moment = async (request: APIRequestContext, mode: 'off' | null) =>
+  expect((await request.put(`${API_URL}/debug/features/progress_moment`, { data: { mode } })).ok()).toBeTruthy()
+test.beforeEach(async ({ request }) => moment(request, 'off'))
+test.afterEach(async ({ request }) => moment(request, null))
 
 test('the review reads at a glance, changes the workouts ahead, and can be undone', async ({ page }) => {
   await onboard(page)

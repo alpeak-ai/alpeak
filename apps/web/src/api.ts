@@ -28,6 +28,7 @@ import type {
   Integrations,
   Learning,
   Membership,
+  MomentResult,
   Plan,
   Prescription,
   PlannedEventIn,
@@ -1138,6 +1139,12 @@ export async function setAppVisible(visible: boolean): Promise<void> {
  *  its days, and the new records (app.coach.progress). */
 export async function getProgress(): Promise<Progress> {
   return json<Progress>(await apiFetch(`${API_URL}/progress`))
+}
+
+/** POST /progress/moment — the "how far you've come" screen opened by itself: what comes next
+ *  is saved in the plan (Undo: `undoChange`), and it won't open again for a month. */
+export async function openMoment(): Promise<MomentResult> {
+  return json<MomentResult>(await apiFetch(`${API_URL}/progress/moment`, { method: 'POST' }))
 }
 
 /** GET /activities — the workouts that came in from a watch or phone, newest first, each

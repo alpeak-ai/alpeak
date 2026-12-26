@@ -2,10 +2,14 @@ import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
-import { getProgress } from '../api'
+import { getProgress, openMoment, undoChange } from '../api'
 import { formatNumber } from '../i18n'
+import { useFeature } from '../lib/features'
 import { fmtDay, fmtWork } from '../lib/plan'
-import type { Progress, ProgressLift, ProgressSet } from '../types'
+import { errMsg } from '../lib/sessionOps'
+import { useStore } from '../store'
+import type { MomentResult, Progress, ProgressLift, ProgressSet } from '../types'
+import { MomentScreen } from './ProgressMoment'
 import { Sheet } from './ui/Sheet'
 import { Icon } from './ui/Icon'
 
@@ -193,31 +197,58 @@ function Spark({ lift }: { lift: ProgressLift }) {
  *  muscle, watch numbers). Nothing before the first workout. */
 export function ProgressLink({ version, thisWeek, children }: { version: number; thisWeek: WeekCount; children?: ReactNode }) {
   const [p, setP] = useState<Progress | null>(null)
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState<'moment' | 'lifts' | null>(null)
+  // What the screen put in the plan when it opened by itself.
+  const [next, setNext] = useState<MomentResult | null>(null)
+  const { live, replacePlan, toast } = useStore()
+  const training = !!live?.shown
+  const moment = useFeature('progress_moment') && p?.moment
   useEffect(() => {
-    let live = true
-    getProgress().then((r) => { if (live) setP(r) }).catch(() => { if (live) setP(null) })
-    return () => { live = false }
+    let current = true
+    getProgress().then((r) => { if (current) setP(r) }).catch(() => { if (current) setP(null) })
+    return () => { current = false }
   }, [version])
+  // About once a month, after a workout, wherever it was logged: it opens by itself.
+  const due = !!moment && !!p?.moment_due && !training
+  useEffect(() => {
+    if (!due) return
+    setOpen('moment')
+    setP((x) => x && { ...x, moment_due: false })
+    openMoment().then((r) => {
+      if (r.plan) replacePlan(r.plan)
+      setNext(r)
+    }).catch(() => {}) // the plan stays as it is; what they did still shows
+  }, [due, replacePlan])
   if (!p || p.workouts === 0) return null
   const highlight = progressHighlight(p)
   return (
     <>
-      <button className="pg-link" data-testid="progress-card" aria-label={t`Your progress`} onClick={() => setOpen(true)}>
+      <button className="pg-link" data-testid="progress-card" aria-label={t`Your progress`} onClick={() => setOpen(moment ? 'moment' : 'lifts')}>
         <Icon name={highlight ? 'bolt' : 'bars'} size={18} />
         <span className="grow">{highlight ?? t`Your progress`}</span>
         <Icon name="chevron" />
       </button>
-      {open && <ProgressSheet p={p} thisWeek={thisWeek} onClose={() => setOpen(false)}>{children}</ProgressSheet>}
+      {open === 'moment' && moment && (
+        <MomentScreen p={p} moment={moment} next={next} onClose={() => { setOpen(null); setNext(null) }} onLifts={() => setOpen('lifts')}
+          onUndo={async (plan) => {
+            try {
+              replacePlan(await undoChange(plan.id, plan.version))
+              setNext({ plan: null, changes: next?.changes ?? [] })
+            } catch (e) { toast(errMsg(e), 'error') }
+          }} />
+      )}
+      {open === 'lifts' && (
+        <ProgressSheet p={p} thisWeek={thisWeek} onClose={() => { setOpen(null); setNext(null) }} onBack={moment ? () => setOpen('moment') : undefined}>{children}</ProgressSheet>
+      )}
     </>
   )
 }
 
 /** The Progress screen: the coach's line, workouts per week, new bests, and every lift's
  *  best set with its trend. */
-export function ProgressSheet({ p, thisWeek, onClose, children }: { p: Progress; thisWeek: WeekCount; onClose: () => void; children?: ReactNode }) {
+export function ProgressSheet({ p, thisWeek, onClose, onBack, children }: { p: Progress; thisWeek: WeekCount; onClose: () => void; onBack?: () => void; children?: ReactNode }) {
   return (
-    <Sheet title={t`Your progress`} onClose={onClose}>
+    <Sheet title={t`Your progress`} onClose={onClose} onBack={onBack}>
       <div data-testid="progress">
         <p className="pg-coach">
           <span className="pg-coach-ic" aria-hidden="true"><Icon name="coach" size={15} /></span>

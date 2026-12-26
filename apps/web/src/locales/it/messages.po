@@ -134,6 +134,11 @@ msgstr "{0, plural, one {Sincronizzato # allenamento salvato} other {Sincronizza
 msgid "{0, plural, one {The top is right there: # workout to go.} other {The top is right there: # workouts to go.}}"
 msgstr "{0, plural, one {La vetta è lì: manca # allenamento.} other {La vetta è lì: mancano # allenamenti.}}"
 
+#. placeholder {0}: p.workouts
+#: src/components/ProgressMoment.tsx
+msgid "{0, plural, one {workout done} other {workouts done}}"
+msgstr "{0, plural, one {allenamento fatto} other {allenamenti fatti}}"
+
 #. placeholder {0}: eventName(e)
 #. placeholder {1}: fmtDay(e.date, { day: 'numeric', month: 'short' })
 #. placeholder {2}: fmtDay(e.end_date, { day: 'numeric', month: 'short' })
@@ -406,6 +411,10 @@ msgstr "{gain, plural, one {+# ripetizione} other {+# ripetizioni}}"
 msgid "{h}h ago"
 msgstr "{h} h fa"
 
+#: src/components/ProgressMoment.tsx
+msgid "{hours} h"
+msgstr "{hours} h"
+
 #: src/components/Admin.tsx
 msgid "{invited} invitations sent"
 msgstr "{invited} inviti inviati"
@@ -501,9 +510,21 @@ msgstr "{n, plural, one {# settimana di fila} other {# settimane di fila}}"
 msgid "{n, plural, one {A new best in the last 4 weeks: {lifts}.} other {# new bests in the last 4 weeks, including {lifts}.}}"
 msgstr "{n, plural, one {Un nuovo record nelle ultime 4 settimane: {lifts}.} other {# nuovi record nelle ultime 4 settimane, tra cui {lifts}.}}"
 
+#: src/components/ProgressMoment.tsx
+msgid "{n, plural, one {Added to your plan: 1 more set, starting {day}} other {Added to your plan: 1 more set of each, starting {day}}}"
+msgstr "{n, plural, one {Aggiunto al programma: 1 serie, da {day}} other {Aggiunto al programma: 1 serie per esercizio, da {day}}}"
+
+#: src/components/ProgressMoment.tsx
+msgid "{n, plural, one {Changed in your plan: 1 set fewer, starting {day}} other {Changed in your plan: 1 set fewer of each, starting {day}}}"
+msgstr "{n, plural, one {Modificato nel programma: 1 serie in meno, da {day}} other {Modificato nel programma: 1 serie in meno per esercizio, da {day}}}"
+
 #: src/components/LifeCard.tsx
 msgid "{n, plural, one {One short workout a week keeps your fitness.} other {# short workouts a week keep your fitness.}}"
 msgstr "{n, plural, one {Un allenamento breve a settimana mantiene la tua forma.} other {# allenamenti brevi a settimana mantengono la tua forma.}}"
+
+#: src/components/ProgressMoment.tsx
+msgid "{n, plural, other {# exercises}}"
+msgstr "{n, plural, other {# esercizi}}"
 
 #: src/components/setupCoach.ts
 msgid "{n} days a week: upper-body and lower-body days, so each gets a rest in between."
@@ -700,6 +721,10 @@ msgstr "{v}% del tuo massimale"
 msgid "{weekday}'s workout"
 msgstr "Allenamento di {weekday}"
 
+#: src/components/ProgressMoment.tsx
+msgid "{weeks, plural, one {week in a row} other {weeks in a row}}"
+msgstr "{weeks, plural, one {settimana di fila} other {settimane di fila}}"
+
 #: src/components/TravelGyms.tsx
 msgid "{where} until {until}"
 msgstr "{where}, fino a {until}"
@@ -838,6 +863,10 @@ msgstr "Una o due righe sul perché, in parole semplici."
 #: src/components/SetupFlow.tsx
 msgid "A little about you"
 msgstr "Qualcosa su di te"
+
+#: src/components/ProgressMoment.tsx
+msgid "A little less: {what}"
+msgstr "Un po’ meno: {what}"
 
 #: src/components/Today.tsx
 msgid "A new version of Alpeak is on Google Play"
@@ -1177,6 +1206,15 @@ msgstr "L’accesso con Apple non è andato a buon fine. Riprova, o usa la tua e
 msgid "Apps you connect"
 msgstr "App che colleghi"
 
+#: src/components/ProgressMoment.tsx
+msgctxt "body part in a list"
+msgid "arms"
+msgstr "braccia"
+
+#: src/components/ProgressMoment.tsx
+msgid "Arms"
+msgstr "Braccia"
+
 #. placeholder {0}: planned.display_name
 #: src/components/DoneInsteadSheet.tsx
 msgid "As planned: {0}"
@@ -1227,6 +1265,11 @@ msgstr "In viaggio"
 msgid "Away or busy"
 msgstr "Fuori casa o molti impegni"
 
+#: src/components/ProgressMoment.tsx
+msgctxt "body part in a list"
+msgid "back"
+msgstr "schiena"
+
 #: src/components/Admin.tsx
 #: src/components/Coach.tsx
 #: src/components/GuestSetup.tsx
@@ -1237,6 +1280,11 @@ msgstr "Fuori casa o molti impegni"
 #: src/components/ui/Sheet.tsx
 msgid "Back"
 msgstr "Indietro"
+
+#: src/components/ProgressMoment.tsx
+msgctxt "body part"
+msgid "Back"
+msgstr "Schiena"
 
 #: src/components/Walks.tsx
 msgid "Back on your plan"
@@ -1629,6 +1677,15 @@ msgstr "Verifica in corso…"
 msgid "chest"
 msgstr "petto"
 
+#: src/components/ProgressMoment.tsx
+msgctxt "body part in a list"
+msgid "chest"
+msgstr "petto"
+
+#: src/components/ProgressMoment.tsx
+msgid "Chest"
+msgstr "Petto"
+
 #: src/components/Integrations.tsx
 msgid "Choose what's shared"
 msgstr "Scegli cosa condividere"
@@ -1853,6 +1910,15 @@ msgstr "Copia il link"
 #: src/components/Admin.tsx
 msgid "Copy website addresses"
 msgstr "Copia gli indirizzi del sito"
+
+#: src/components/ProgressMoment.tsx
+msgctxt "body part in a list"
+msgid "core"
+msgstr "addome"
+
+#: src/components/ProgressMoment.tsx
+msgid "Core"
+msgstr "Addome"
 
 #: src/components/Admin.tsx
 msgid "Couldn't bring in new sign-ups from the website just now. They'll show up next time."
@@ -2124,6 +2190,11 @@ msgstr "fatto"
 msgid "Done"
 msgstr "Fatto"
 
+#: src/components/ProgressMoment.tsx
+msgctxt "closes a screen"
+msgid "Done"
+msgstr "Fine"
+
 #: src/components/LiveWorkout.tsx
 msgctxt "live set button"
 msgid "Done"
@@ -2279,6 +2350,11 @@ msgstr "Email"
 #: src/components/You.tsx
 msgid "Emails from your coach"
 msgstr "Email dal tuo coach"
+
+#. placeholder {0}: longDay(top.lastDay)
+#: src/components/ProgressMoment.tsx
+msgid "Ends {0}"
+msgstr "Fine: {0}"
 
 #: src/components/AdminWelcomeNote.tsx
 msgid "Ends every welcome and invitation email. Leave it empty for none."
@@ -2728,6 +2804,10 @@ msgstr "In base ai tuoi allenamenti"
 #: src/components/AdminVersions.tsx
 msgid "Going live"
 msgstr ""
+
+#: src/components/ProgressMoment.tsx
+msgid "Going well: {what}"
+msgstr "Buoni progressi: {what}"
 
 #: src/components/MoreSheet.tsx
 msgid "Good after this workout"
@@ -3512,6 +3592,12 @@ msgstr "ginocchio sinistro (separa le voci con una virgola)"
 msgid "Left out unless you ask for them."
 msgstr "Esclusi, a meno che tu non li chieda."
 
+#: src/components/ProgressMoment.tsx
+msgctxt "body part in a list"
+msgid "legs"
+msgstr "gambe"
+
+#: src/components/ProgressMoment.tsx
 #: src/lib/plan.ts
 msgid "Legs"
 msgstr "Gambe"
@@ -4507,6 +4593,10 @@ msgstr "Dei {0} che hanno finito un programma, hanno iniziato il successivo"
 msgid "Of the {0} who stopped for over 2 weeks, came back"
 msgstr "Dei {0} fermi per più di 2 settimane, sono tornati"
 
+#: src/components/ProgressMoment.tsx
+msgid "of training"
+msgstr "di allenamento"
+
 #: src/components/CalendarAsk.tsx
 msgctxt "calendar planning"
 msgid "Off"
@@ -4997,6 +5087,10 @@ msgstr "Domande del profilo con risposta"
 #: src/components/AdminInsights.tsx
 msgid "Profile tab"
 msgstr "Pagina Profilo"
+
+#: src/components/ProgressMoment.tsx
+msgid "Progress by exercise"
+msgstr "Progressi per esercizio"
 
 #: src/components/AdminInsights.tsx
 msgid "Progress opened"
@@ -5626,7 +5720,13 @@ msgstr "Spalla"
 msgid "shoulders"
 msgstr "spalle"
 
+#: src/components/ProgressMoment.tsx
+msgctxt "body part in a list"
+msgid "shoulders"
+msgstr "spalle"
+
 #: src/components/BodySpots.tsx
+#: src/components/ProgressMoment.tsx
 msgid "Shoulders"
 msgstr "Spalle"
 
@@ -6426,6 +6526,7 @@ msgstr "oggi"
 #: src/App.tsx
 #: src/components/Coach.tsx
 #: src/components/Plan.tsx
+#: src/components/ProgressMoment.tsx
 #: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
 #: src/components/Tour.tsx
@@ -6627,6 +6728,7 @@ msgstr "Scrivi o manda una foto"
 #: src/components/Coach.tsx
 #: src/components/LifeCard.tsx
 #: src/components/Plan.tsx
+#: src/components/ProgressMoment.tsx
 #: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
 #: src/components/Walks.tsx
@@ -7457,6 +7559,10 @@ msgstr "Sei offline. Riprova quando torni online."
 msgid "You're on the list"
 msgstr "Sei in lista"
 
+#: src/components/ProgressMoment.tsx
+msgid "You've come a long way!"
+msgstr "Quanta strada hai fatto!"
+
 #. placeholder {0}: focusLabel(s.focus)
 #. placeholder {1}: fmtDay(s.date, { weekday: 'long', day: 'numeric', month: 'long' })
 #: src/components/Today.tsx
@@ -7676,6 +7782,7 @@ msgid "Your plan has ended"
 msgstr "Il tuo programma è finito"
 
 #: src/components/Plan.tsx
+#: src/components/ProgressMoment.tsx
 msgid "Your plan is back as it was."
 msgstr "Il tuo programma è tornato com’era."
 
@@ -7694,6 +7801,11 @@ msgstr "I tuoi progressi"
 #: src/components/LiveWorkout.tsx
 msgid "Your starting line"
 msgstr "Il tuo punto di partenza"
+
+#. placeholder {0}: longDay(moment.since)
+#: src/components/ProgressMoment.tsx
+msgid "Your strength since {0}"
+msgstr "La tua forza dall’inizio ({0})"
 
 #: src/components/You.tsx
 msgid "Your trial runs until {trialEnds}."

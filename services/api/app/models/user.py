@@ -246,6 +246,8 @@ class UserModel(Base):
     tour_seen: bool = False
     # Announcements of new features (app.news) already shown or opened: never again.
     news_seen: list[str] = Field(default_factory=list)
+    # The day the "how far you've come" screen last opened by itself (app/coach/progress_moment.py).
+    progress_moment_on: date | None = None
     # Connected history during onboarding (app/coach/onboarding.py): None = nothing read
     # yet; "offered" = the one confirm message is the pending question; "changing" = they
     # tapped "Change something" and pick what to re-ask; "done" = settled. What was offered

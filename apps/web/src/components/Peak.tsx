@@ -63,8 +63,11 @@ const spot = (x: number, y: number) => ({ left: `${(x / W) * 100}%`, top: `${(y 
 
 /** The mountain itself. With `climbed` (0 to 1): the way up to the flag, and the dot at how
  *  far they are. */
-export function PeakPicture({ climbed, label, onLabel, camps = [], onFlag }: {
+export function PeakPicture({ climbed, label, onLabel, camps = [], onFlag, start, top }: {
   climbed?: number
+  /** The way up as time instead of the plan: the first day at its foot, the last at its top. */
+  start?: string
+  top?: string
   /** What the dot stands for ("Workout 5 of 9"), next to it, under "Your plan" (not where the
    *  weeks are on the way up: that's the plan). */
   label?: string | null
@@ -78,7 +81,7 @@ export function PeakPicture({ climbed, label, onLabel, camps = [], onFlag }: {
   const way = climbed == null ? null : wayTo(climbed)
   const [x, y] = way ? way[way.length - 1] : [0, 0]
   const names = named(camps)
-  const words = <span>{!camps.length && <small><Trans>Your plan</Trans></small>}{label}</span>
+  const words = <span>{!camps.length && !start && <small><Trans>Your plan</Trans></small>}{label}</span>
   return (
     <div className="peak-picture" data-light={at}>
       <img src={PICTURES[at]} alt="" className={loaded ? 'in' : ''} ref={(el) => { if (el?.complete) setLoaded(true) }} onLoad={() => setLoaded(true)} />
@@ -106,6 +109,8 @@ export function PeakPicture({ climbed, label, onLabel, camps = [], onFlag }: {
             style={{ right: `${((W - cx - 8) / W) * 100}%`, top: `${(cy / H) * 100}%` }} onClick={c.onOpen}>{c.name}</button>
         )
       })}
+      {start && <div className="peak-label edge" style={{ right: `${((W - WAY[0][0] + 12) / W) * 100}%`, top: spot(0, WAY[0][1] - 4).top }}><span>{start}</span></div>}
+      {top && <div className="peak-label edge" style={spot(212, 132)}><span>{top}</span></div>}
       {onFlag && <button className="peak-top" data-testid="ridge-flag" style={spot(199, 134)} onClick={onFlag} aria-label={t`The top`} />}
       {label && (onLabel
         ? <button className="peak-label" style={spot(x + 18, y)} onClick={onLabel}>{words}</button>

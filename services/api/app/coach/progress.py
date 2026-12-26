@@ -12,6 +12,9 @@ activities, `ExtractionContext.extracted_sets`), never from the plan's targets:
   `RECORD_DAYS` days, newest first. The first time a lift is done is not a record: there is
   nothing to beat yet.
 
+- **moment**: how far they've come since the start, for the screen that opens by itself
+  (app/coach/progress_moment.py); `moment_due`: open it now.
+
 Pure: `progress(observations, as_of=...)`; `progress_for` reads the athlete's observations.
 """
 
@@ -19,15 +22,19 @@ from __future__ import annotations
 
 from collections import defaultdict
 from datetime import date, timedelta
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from app.data.dedupe import effective_observations
 from app.data.observation import ObservationQuery
 from app.data.repository import Repository
-from app.models import Observation, SessionStatus
+from app.models import Observation, Plan, SessionStatus
 
+from . import progress_moment
 from .athlete_state import session_day
 from .extractors import E1RMExtractor, ExtractedSet, ExtractionContext
+
+if TYPE_CHECKING:
+    from app.data.exercise_db import ExerciseCatalog
 
 #: Weeks of workouts shown.
 WEEKS = 8
@@ -58,14 +65,15 @@ def _set(s: ExtractedSet) -> dict[str, Any]:
 
 
 def progress(observations: list[Observation], *, as_of: date, user_id: str = "",
-             done_days: set[date] | None = None) -> dict[str, Any]:
-    """`done_days`: days a plan workout was marked done (a synced watch workout counted
-    as the planned one may bring no named sets), so the weeks agree with the plan."""
+             plans: list[Plan] | None = None, catalog: ExerciseCatalog | None = None) -> dict[str, Any]:
+    """`plans`: the days their workouts were marked done count too (a synced watch workout
+    counted as the planned one may bring no named sets), so the weeks agree with the plan."""
     start = as_of - timedelta(days=HISTORY_DAYS)
     recent = [o for o in observations if start < o.day <= as_of]
     sets = [s for s in ExtractionContext(user_id=user_id, observations=recent).extracted_sets
             if s.exercise_name]
-    trained = {s.day for s in sets} | {d for d in (done_days or set()) if start < d <= as_of}
+    done_days = {session_day(s) for plan in plans or [] for s in plan.all_sessions() if s.status == SessionStatus.done}
+    trained = {s.day for s in sets} | {d for d in done_days if start < d <= as_of}
 
     # ---- workouts per week (Monday weeks)
     monday = as_of - timedelta(days=as_of.weekday())
@@ -122,7 +130,9 @@ def progress(observations: list[Observation], *, as_of: date, user_id: str = "",
     records.sort(key=lambda r: r["date"], reverse=True)
     return {"as_of": as_of.isoformat(), "weeks": weeks, "lifts": lifts[:MAX_LIFTS],
             "records": records, "workouts": len(trained),
-            "weeks_in_a_row": weeks_in_a_row(trained, as_of)}
+            "weeks_in_a_row": weeks_in_a_row(trained, as_of),
+            "last_trained": max(trained).isoformat() if trained else None,
+            "moment": progress_moment.summary(sets, trained, plans or [], catalog, as_of) if catalog else None}
 
 
 def weeks_in_a_row(days: set[date], as_of: date) -> int:
@@ -217,12 +227,11 @@ def bests_and_firsts_for(repo: Repository, user_id: str,
             first_times(observations, done, as_of=as_of, user_id=user_id))
 
 
-def progress_for(repo: Repository, user_id: str, *, as_of: date) -> dict[str, Any]:
-    """`progress` over the athlete's stored observations and the days their plans' workouts
-    were done."""
+def progress_for(repo: Repository, user_id: str, catalog: ExerciseCatalog, *, as_of: date) -> dict[str, Any]:
+    """`progress` over the athlete's stored observations and their plans."""
     observations = effective_observations(repo, ObservationQuery(
         user_id=user_id, start_day=as_of - timedelta(days=HISTORY_DAYS), end_day=as_of,
     ))
-    done_days = {session_day(s) for plan in repo.list_plans(user_id)
-                 for s in plan.all_sessions() if s.status == SessionStatus.done}
-    return progress(observations, as_of=as_of, user_id=user_id, done_days=done_days)
+    plans = repo.list_plans(user_id)
+    out = progress(observations, as_of=as_of, user_id=user_id, plans=plans, catalog=catalog)
+    return {**out, "moment_due": progress_moment.due(repo, user_id, out, plans, as_of)}

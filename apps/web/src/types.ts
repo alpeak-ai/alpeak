@@ -1161,6 +1161,27 @@ export interface Progress {
   workouts: number
   /** Weeks in a row with a workout, up to this one (this week counts once trained in). */
   weeks_in_a_row?: number
+  /** How far they've come since the start; null in the first weeks, or when nothing went up
+   *  (app.coach.progress_moment). Missing from an older server. */
+  moment?: ProgressMoment | null
+  /** Its screen should open by itself now. */
+  moment_due?: boolean
+}
+
+export type BodyArea = 'legs' | 'back' | 'chest' | 'shoulders' | 'arms' | 'core'
+
+export interface ProgressMoment {
+  /** The first workout's day. */
+  since: string
+  hours: number
+  /** How much stronger, the most improved first. */
+  areas: { area: BodyArea; percent: number }[]
+}
+
+/** POST /progress/moment: what the workouts ahead got; no plan when nothing changed. */
+export interface MomentResult {
+  plan: Plan | null
+  changes: { more: boolean; since: string; areas: BodyArea[]; exercises: string[] }[]
 }
 
 /** GET /gifts/config (public): whether gifts are on sale, and what each costs. */

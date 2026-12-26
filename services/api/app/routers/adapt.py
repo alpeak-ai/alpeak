@@ -19,6 +19,7 @@ from app.coach import (
     output_guard,
     pending_proposal,
     plan_service,
+    progress_moment,
     red_flags,
     safety,
 )
@@ -109,7 +110,6 @@ def adapt_preview(
         return _held(plan_id, plan.version, paused)
 
     if req.message:
-        loop = "short"
         # Pain in the chest is never worked around: in code, before any model.
         flags = safety.screen_message(req.message)
         if (red := red_flags.from_body_flags(flags)) is not None:
@@ -163,35 +163,11 @@ def adapt_preview(
                 status_code=429, detail={"reason": "budget_reached", "message": str(exc)},
             ) from exc
     else:
-        loop = "medium"
-        from app.coach.profile import ProfileService
-        from app.models import TraitStatus
+        found = progress_moment.review(c.repo, c.catalog, user, plan)
+        return _preview_out(plan_id, "medium", found.result, plan.version, adjusted=found.adjusted)
 
-        profile = ProfileService(c.repo)
-        hrv = profile.get_trait("hrv_readiness", user_id)
-        hrv_z = (
-            hrv.numeric_value()
-            if hrv is not None and hrv.status == TraitStatus.active and hrv.is_numeric()
-            else None
-        )
-        from app.coach import forecast, session_length
-
-        diff = adaptation.propose_medium_loop(
-            plan, c.catalog, hrv_readiness_z=hrv_z,
-            forecast_status=forecast.statuses_for(plan, c.repo, c.catalog),
-            window_minutes=session_length.window_minutes(
-                user, profile.get_planning_inputs(user_id)),
-        )
-
-    result = adaptation.validate_and_apply(plan, diff, c.catalog, today=clock.today())
-    adjusted = ""
-    if diff.ops and not result.applied and not result.conflict:
-        # Refused as asked: the closest version that passes (app/coach/plan_fix.py).
-        from app.coach import plan_fix
-
-        if fix := plan_fix.find(plan, diff, result, c.catalog, today=clock.today()):
-            result, adjusted = fix.result, fix.words
-    return _preview_out(plan_id, loop, result, plan.version, adjusted=adjusted)
+    found = progress_moment.checked(plan, diff, c.catalog)
+    return _preview_out(plan_id, "short", found.result, plan.version, adjusted=found.adjusted)
 
 
 @router.post("/plans/{plan_id}/adapt/apply", dependencies=[member(E.adapting)], response_model=Plan)

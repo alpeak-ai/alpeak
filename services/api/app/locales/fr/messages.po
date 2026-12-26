@@ -113,6 +113,10 @@ msgid "No extra sets while your recovery is low."
 msgstr "Pas de série en plus le temps que ta récupération remonte."
 
 #: app/coach/adaptation.py
+msgid "Only your lighter week is left. Nothing to change."
+msgstr "Il ne te reste que la semaine allégée. Je ne change rien."
+
+#: app/coach/adaptation.py
 msgid "Your plan suits you right now. Nothing to change."
 msgstr "Ton entraînement te convient bien en ce moment. Je ne change rien."
 

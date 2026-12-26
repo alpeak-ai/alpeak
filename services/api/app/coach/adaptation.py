@@ -1603,10 +1603,18 @@ def propose_medium_loop(
         said += _forecast_ops(plan, forecast_status, ops, touched, as_of,
                               fits=None if suppressed else fits)
 
+    if not ops and _only_lighter_weeks_left(plan, as_of):
+        said.append(i18n._("Only your lighter week is left. Nothing to change."))
     rationale = "\n".join(said) or (
         i18n._("Your plan suits you right now. Nothing to change.") if enough
         else i18n._("Not enough recent workouts to suggest a change yet. Keep logging them."))
     return PlanDiff(ops=ops, scope="block", rationale=rationale, evidence=[], loop_type=LoopType.medium)
+
+
+def _only_lighter_weeks_left(plan: Plan, as_of: date) -> bool:
+    left = [w.is_deload for b in plan.blocks for w in b.weeks for s in w.sessions
+            if s.status == SessionStatus.planned and not s.ad_hoc and s.date >= as_of]
+    return bool(left) and all(left)
 
 
 def _name_in(plan: Plan, exercise_id: str) -> str:

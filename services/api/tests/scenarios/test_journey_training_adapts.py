@@ -20,10 +20,12 @@ from app.models import SINGLE_USER_ID
 from .harness import Scenario
 
 
-def _two_weeks_in(s: Scenario, **intake) -> dict:
+def _two_weeks_in(s: Scenario, *, weeks: int = 6, **intake) -> dict:
+    """Two weeks into a 6-week block: on a weekend a 4-week block has only its lighter week
+    left, which a review leaves alone."""
     s.connect_garmin()
     s.declare_intake(**intake)
-    return s.build_plan(started_weeks_ago=2)
+    return s.build_plan(weeks=weeks, started_weeks_ago=2)
 
 
 def test_watch_workout_on_a_planned_day_marks_the_session_done(scenario):
@@ -117,6 +119,21 @@ def test_reviewing_twice_changes_the_plan_once(scenario, reps, rpe):
     again = s.review_progress(plan["id"])
     assert not acted & {(op["session_id"], op["prescription_id"]) for op in again["ops"]}, \
         again["rationale"]
+
+
+@pytest.mark.parametrize(("reps", "rpe"), [("top", 7.0), ("bottom", 10.0)])
+def test_a_review_leaves_the_lighter_week_alone_and_says_so(scenario, reps, rpe):
+    s: Scenario = scenario("steady_intermediate")
+    s.connect_garmin()
+    s.declare_intake()
+    plan = s.build_plan(weeks=4, started_weeks_ago=3)  # its last week is the lighter one
+    for ses in s.past_sessions(plan):
+        s.log_session(plan["id"], ses, reps=reps, rpe=rpe)
+    preview = s.review_progress(plan["id"])
+    assert preview["ops"] == []
+    if any(ses["status"] == "planned" for ses in s.sessions(s.plan(plan["id"]))):
+        assert preview["rationale"].endswith(
+            "Only your lighter week is left. Nothing to change.")
 
 
 def test_missed_workouts_ease_the_week_once(scenario):

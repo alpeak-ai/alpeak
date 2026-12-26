@@ -152,7 +152,8 @@ def test_missed_sessions_are_named_not_eased(scenario):
     preview = s.review_progress(plan["id"])
     assert not any(op["sets_delta"] == -1 and "Barbell Back Squat is" in op["rationale"]
                    for op in preview["ops"])
-    assert "Barbell Back Squat behind forecast" in preview["rationale"]
+    assert "going slower than planned" in preview["rationale"]
+    assert "you missed" in preview["rationale"]
 
 
 def test_one_good_day_is_not_ahead_enough_to_move_the_plan(scenario):

@@ -655,6 +655,10 @@ msgstr "{setCount} of {0}"
 msgid "{sets, plural, one {# set} other {# sets}}"
 msgstr "{sets, plural, one {# set} other {# sets}}"
 
+#: src/components/Plan.tsx
+msgid "{sets, plural, one {now # set} other {now # sets}}"
+msgstr "{sets, plural, one {now # set} other {now # sets}}"
+
 #: src/components/LiveWorkout.tsx
 msgid "{short, plural, one {# rep short of the plan, so {added} s more rest.} other {# reps short of the plan, so {added} s more rest.}}"
 msgstr "{short, plural, one {# rep short of the plan, so {added} s more rest.} other {# reps short of the plan, so {added} s more rest.}}"
@@ -2870,6 +2874,10 @@ msgstr "Here are your days. I'll pick the exercises as soon as you sign in."
 msgid "Hide evidence"
 msgstr "Hide evidence"
 
+#: src/components/Plan.tsx
+msgid "Hide the exercises"
+msgstr "Hide the exercises"
+
 #: src/components/Coach.tsx
 msgid "Hide the workouts"
 msgstr "Hide the workouts"
@@ -4564,6 +4572,10 @@ msgstr "Once you've trained on 3 different days, you both get one more month fre
 msgid "Once your friend has trained on 3 different days, you both get a free month."
 msgstr "Once your friend has trained on 3 different days, you both get a free month."
 
+#: src/components/Plan.tsx
+msgid "One more set"
+msgstr "One more set"
+
 #: src/components/ProfileCards.tsx
 msgid "One or two new exercises every few weeks, each with a reason."
 msgstr "One or two new exercises every few weeks, each with a reason."
@@ -4571,6 +4583,10 @@ msgstr "One or two new exercises every few weeks, each with a reason."
 #: src/components/ProfileCards.tsx
 msgid "One plain line of why, only when it matters."
 msgstr "One plain line of why, only when it matters."
+
+#: src/components/Plan.tsx
+msgid "One set fewer"
+msgstr "One set fewer"
 
 #: src/components/SessionSheets.tsx
 msgid "One set of each with {p} between, then rest {r}"
@@ -4909,10 +4925,13 @@ msgid "Plan tab"
 msgstr "Plan tab"
 
 #: src/components/Coach.tsx
-#: src/components/Plan.tsx
 #: src/store.tsx
 msgid "Plan updated"
 msgstr "Plan updated"
+
+#: src/components/Plan.tsx
+msgid "Plan updated from {from}"
+msgstr "Plan updated from {from}"
 
 #: src/components/CalendarAsk.tsx
 msgid "Plan your workouts around your calendar?"
@@ -5395,6 +5414,10 @@ msgstr "See my first workout"
 #: src/components/Today.tsx
 msgid "See options"
 msgstr "See options"
+
+#: src/components/Plan.tsx
+msgid "See the exercises"
+msgstr "See the exercises"
 
 #: src/components/SummitSheet.tsx
 msgid "See the last week"
@@ -6613,7 +6636,6 @@ msgid "Undo"
 msgstr "Undo"
 
 #: src/components/Coach.tsx
-#: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx
 #: src/components/Walks.tsx
 #: src/components/You.tsx
@@ -7651,6 +7673,10 @@ msgstr "Your plan has changed since. Ask your coach to change it back."
 #: src/components/NextPlan.tsx
 msgid "Your plan has ended"
 msgstr "Your plan has ended"
+
+#: src/components/Plan.tsx
+msgid "Your plan is back as it was."
+msgstr "Your plan is back as it was."
 
 #: src/components/Coach.tsx
 msgid "Your plan is ready"

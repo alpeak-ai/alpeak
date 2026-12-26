@@ -656,6 +656,10 @@ msgstr "{setCount} di {0}"
 msgid "{sets, plural, one {# set} other {# sets}}"
 msgstr "{sets, plural, one {# serie} other {# serie}}"
 
+#: src/components/Plan.tsx
+msgid "{sets, plural, one {now # set} other {now # sets}}"
+msgstr "{sets, plural, one {ora # serie} other {ora # serie}}"
+
 #: src/components/LiveWorkout.tsx
 msgid "{short, plural, one {# rep short of the plan, so {added} s more rest.} other {# reps short of the plan, so {added} s more rest.}}"
 msgstr "{short, plural, one {# ripetizione in meno del previsto, quindi {added} s di recupero in più.} other {# ripetizioni in meno del previsto, quindi {added} s di recupero in più.}}"
@@ -2871,6 +2875,10 @@ msgstr "Ecco i tuoi giorni. Scelgo gli esercizi appena accedi."
 msgid "Hide evidence"
 msgstr "Nascondi le fonti"
 
+#: src/components/Plan.tsx
+msgid "Hide the exercises"
+msgstr "Nascondi gli esercizi"
+
 #: src/components/Coach.tsx
 msgid "Hide the workouts"
 msgstr "Nascondi gli allenamenti"
@@ -4565,6 +4573,10 @@ msgstr "Dopo 3 giorni di allenamento avete entrambi un mese gratis in più."
 msgid "Once your friend has trained on 3 different days, you both get a free month."
 msgstr "Quando la persona che inviti ha fatto 3 giorni di allenamento, avete entrambi un mese gratis."
 
+#: src/components/Plan.tsx
+msgid "One more set"
+msgstr "Una serie in più"
+
 #: src/components/ProfileCards.tsx
 msgid "One or two new exercises every few weeks, each with a reason."
 msgstr "Uno o due esercizi nuovi a distanza di qualche settimana, ognuno con il suo perché."
@@ -4572,6 +4584,10 @@ msgstr "Uno o due esercizi nuovi a distanza di qualche settimana, ognuno con il 
 #: src/components/ProfileCards.tsx
 msgid "One plain line of why, only when it matters."
 msgstr "Una riga semplice sul perché, solo quando serve."
+
+#: src/components/Plan.tsx
+msgid "One set fewer"
+msgstr "Una serie in meno"
 
 #: src/components/SessionSheets.tsx
 msgid "One set of each with {p} between, then rest {r}"
@@ -4910,10 +4926,13 @@ msgid "Plan tab"
 msgstr "Pagina Programma"
 
 #: src/components/Coach.tsx
-#: src/components/Plan.tsx
 #: src/store.tsx
 msgid "Plan updated"
 msgstr "Programma aggiornato"
+
+#: src/components/Plan.tsx
+msgid "Plan updated from {from}"
+msgstr "Programma aggiornato da {from}"
 
 #: src/components/CalendarAsk.tsx
 msgid "Plan your workouts around your calendar?"
@@ -5396,6 +5415,10 @@ msgstr "Vedi il mio primo allenamento"
 #: src/components/Today.tsx
 msgid "See options"
 msgstr "Vedi le offerte"
+
+#: src/components/Plan.tsx
+msgid "See the exercises"
+msgstr "Vedi gli esercizi"
 
 #: src/components/SummitSheet.tsx
 msgid "See the last week"
@@ -6614,7 +6637,6 @@ msgid "Undo"
 msgstr "Annulla"
 
 #: src/components/Coach.tsx
-#: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx
 #: src/components/Walks.tsx
 #: src/components/You.tsx
@@ -7652,6 +7674,10 @@ msgstr "Il programma è cambiato da allora. Chiedi al coach di rimetterlo com’
 #: src/components/NextPlan.tsx
 msgid "Your plan has ended"
 msgstr "Il tuo programma è finito"
+
+#: src/components/Plan.tsx
+msgid "Your plan is back as it was."
+msgstr "Il tuo programma è tornato com’era."
 
 #: src/components/Coach.tsx
 msgid "Your plan is ready"

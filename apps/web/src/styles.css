@@ -511,7 +511,6 @@ h1, h2, h3 { text-wrap: balance; }
 .srow-detail .ex-list { margin-top: 0; }
 .srow-detail .row-end { margin-top: 8px; }
 
-.proposal p { font-size: 1rem; }
 .ops { margin: 10px 0 0; padding: 0; list-style: none; font-size: 0.9688rem; display: flex; flex-direction: column; gap: 10px; }
 .ops .op-line { padding-left: 14px; position: relative; }
 .ops .op-line::before { content: ''; position: absolute; left: 2px; top: 0.6em; width: 5px; height: 5px; border-radius: 50%; background: var(--muted); }
@@ -606,10 +605,16 @@ h1, h2, h3 { text-wrap: balance; }
 .diff-head { display: flex; align-items: center; gap: 6px; font-size: 0.875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent-text); }
 .diff-head .diff-undo { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 600; }
 .diff.undone .diff-head { color: var(--muted); }
-.diff.undone > :not(.diff-head), .ops.undone { opacity: 0.5; text-decoration: line-through; }
+.diff.undone > :not(.diff-head) { opacity: 0.5; text-decoration: line-through; }
 .diff-why { margin-top: 6px; font-size: 0.9688rem; }
 .diff-time { margin-top: 8px; font-size: 0.9062rem; color: var(--warn); display: flex; align-items: center; gap: 6px; }
 .diff .row-end { margin-top: 10px; }
+.review-lines { white-space: pre-line; }
+.review-group { margin-top: 10px; }
+.review-group h4 { margin: 0; font-size: 0.9375rem; font-weight: 600; color: var(--muted); }
+.review-group ul { margin: 4px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.review-group li { display: flex; justify-content: space-between; gap: 12px; }
+.review-group li .num { flex: none; color: var(--muted); }
 .diff-summary { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 1.0625rem; font-weight: 600; }
 .diff-summary li { padding-left: 14px; position: relative; }
 .diff-summary li::before { content: ''; position: absolute; left: 2px; top: 0.6em; width: 5px; height: 5px; border-radius: 50%; background: var(--accent-text); }

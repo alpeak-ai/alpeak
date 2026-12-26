@@ -101,18 +101,6 @@ msgid "Logged without a set count (counted as {sets})"
 msgstr "Ohne Satzanzahl eingetragen (zählt als {sets})"
 
 #: app/coach/adaptation.py
-msgid "Based on your recent workouts: {changes}."
-msgstr "Nach deinen letzten Workouts: {changes}."
-
-#: app/coach/adaptation.py
-msgid "Not enough recent workouts to suggest a change yet. Keep logging them."
-msgstr "Noch zu wenige Workouts, um etwas zu ändern. Trag sie weiter ein."
-
-#: app/coach/adaptation.py
-msgid "one more set on {exercise}"
-msgstr "ein Satz mehr bei {exercise}"
-
-#: app/coach/adaptation.py
 msgid "Your recovery readings are well below your usual, so I'm easing this week to let you recover."
 msgstr "Deine Erholungswerte liegen deutlich unter dem Üblichen, deshalb mache ich diese Woche leichter, damit du dich erholst."
 
@@ -121,32 +109,77 @@ msgid "You missed {skipped} of {elapsed} workouts so far, so I'm easing back in 
 msgstr "Du hast bisher {skipped} von {elapsed} Workouts verpasst, deshalb steigen wir diese Woche ruhiger wieder ein, statt noch mehr draufzupacken."
 
 #: app/coach/adaptation.py
+msgid "No extra sets while your recovery is low."
+msgstr "Keine zusätzlichen Sätze, solange deine Erholung niedrig ist."
+
+#: app/coach/adaptation.py
+msgid "Your plan suits you right now. Nothing to change."
+msgstr "Dein Training passt gerade gut zu dir. Ich ändere nichts."
+
+#: app/coach/adaptation.py
+msgid "Not enough recent workouts to suggest a change yet. Keep logging them."
+msgstr "Noch zu wenige Workouts, um etwas zu ändern. Trag sie weiter ein."
+
+#: app/coach/adaptation.py
+#: app/coach/forecast.py
+msgid "Likely why: {causes}."
+msgstr "Wahrscheinliche Gründe: {causes}."
+
+#: app/coach/adaptation.py
 msgid "There's no upcoming workout to adjust."
 msgstr "Es steht kein Workout an, das ich anpassen kann."
 
 #: app/coach/adaptation.py
-msgid "no extra sets while your recovery is low"
-msgstr "keine zusätzlichen Sätze, solange deine Erholung niedrig ist"
+msgid "You did all your reps on {exercise} {times} times, so it gets one more set."
+msgstr "Bei {exercise} hast du {times}-mal alle Wiederholungen geschafft, deshalb kommt ein Satz dazu."
 
 #: app/coach/adaptation.py
-msgid "an easier week while your recovery is low"
-msgstr "eine leichtere Woche, solange deine Erholung niedrig ist"
+msgid "{exercise} took everything you had: one set fewer."
+msgstr "Bei {exercise} bist du ans Limit gegangen: ein Satz weniger."
 
 #: app/coach/adaptation.py
-msgid "an easier week after {skipped} missed workouts"
-msgstr "eine leichtere Woche nach {skipped} verpassten Workouts"
+msgid "{n} exercises took everything you had: one set fewer each."
+msgstr "Bei {n} Übungen bist du ans Limit gegangen: jeweils ein Satz weniger."
 
 #: app/coach/adaptation.py
-msgid "{exercise} ahead of forecast, adding a set"
-msgstr "{exercise}: besser als erwartet, ein Satz mehr"
+msgid "You did all your reps on {exercise}: one more set."
+msgstr "Bei {exercise} hast du alle Wiederholungen geschafft: ein Satz mehr."
 
 #: app/coach/adaptation.py
-msgid "one set less on {exercise}"
-msgstr "ein Satz weniger bei {exercise}"
+msgid "You did all your reps on {n} exercises: one more set each."
+msgstr "Bei {n} Übungen hast du alle Wiederholungen geschafft: jeweils ein Satz mehr."
 
 #: app/coach/adaptation.py
-msgid "{exercise} ahead of forecast"
-msgstr "{exercise}: besser als erwartet"
+msgid "{exercise} is going better than planned: one more set next time."
+msgstr "{exercise} läuft besser als erwartet: nächstes Mal ein Satz mehr."
+
+#: app/coach/adaptation.py
+msgid "{n} exercises are going better than planned: one more set each next time."
+msgstr "{n} Übungen laufen besser als erwartet: nächstes Mal jeweils ein Satz mehr."
+
+#: app/coach/adaptation.py
+msgid "{exercise} is going slower than planned: one set fewer next time."
+msgstr "{exercise} läuft schwächer als erwartet: nächstes Mal ein Satz weniger."
+
+#: app/coach/adaptation.py
+msgid "{n} exercises are going slower than planned: one set fewer each next time."
+msgstr "{n} Übungen laufen schwächer als erwartet: nächstes Mal jeweils ein Satz weniger."
+
+#: app/coach/adaptation.py
+msgid "{exercise} is going slower than planned."
+msgstr "{exercise} läuft schwächer als erwartet."
+
+#: app/coach/adaptation.py
+msgid "{n} exercises are going slower than planned."
+msgstr "{n} Übungen laufen schwächer als erwartet."
+
+#: app/coach/adaptation.py
+msgid "{exercise} has been an all-out effort {times} times, so I'm taking off a set to protect your recovery."
+msgstr "Bei {exercise} bist du {times}-mal bis ans Limit gegangen, deshalb nehme ich einen Satz raus, damit du dich gut erholst."
+
+#: app/coach/adaptation.py
+msgid "Adding a set on the next workout."
+msgstr "Beim nächsten Workout kommt ein Satz dazu."
 
 #: app/coach/adaptation.py
 msgid "Same change on {day} (lighter week)"
@@ -155,18 +188,6 @@ msgstr "Gleiche Änderung am {day} (leichtere Woche)"
 #: app/coach/adaptation.py
 msgid "Same change on {day}"
 msgstr "Gleiche Änderung am {day}"
-
-#: app/coach/adaptation.py
-msgid "You've done the most reps on {exercise} {times} times with reps in reserve, so I'm adding a set to keep you progressing."
-msgstr "Bei {exercise} hast du {times}-mal die meisten Wiederholungen geschafft, mit Wiederholungen in Reserve – deshalb kommt ein Satz dazu, damit du weiter Fortschritte machst."
-
-#: app/coach/adaptation.py
-msgid "{exercise} behind forecast, easing a set ({causes})"
-msgstr "{exercise}: schwächer als erwartet, ein Satz weniger ({causes})"
-
-#: app/coach/adaptation.py
-msgid "{exercise} behind forecast, easing a set"
-msgstr "{exercise}: schwächer als erwartet, ein Satz weniger"
 
 #: app/coach/adaptation.py
 #: app/coach/pending_proposal.py
@@ -180,28 +201,12 @@ msgid "Move {focus} from {day} to {new_day}"
 msgstr "{focus} vom {day} auf {new_day} verschieben"
 
 #: app/coach/adaptation.py
-msgid "{exercise} has been an all-out effort {times} times, so I'm taking off a set to protect your recovery."
-msgstr "Bei {exercise} bist du {times}-mal bis ans Limit gegangen, deshalb nehme ich einen Satz raus, damit du dich gut erholst."
-
-#: app/coach/adaptation.py
-msgid "Adding a set on the next workout."
-msgstr "Beim nächsten Workout kommt ein Satz dazu."
-
-#: app/coach/adaptation.py
-msgid "{exercise} behind forecast ({causes})"
-msgstr "{exercise}: schwächer als erwartet ({causes})"
-
-#: app/coach/adaptation.py
-msgid "{exercise} behind forecast"
-msgstr "{exercise}: schwächer als erwartet"
+msgid "Easing a set on the next workout."
+msgstr "Beim nächsten Workout ein Satz weniger."
 
 #: app/coach/adaptation.py
 msgid "Skipping this workout to recover."
 msgstr "Dieses Workout fällt aus, damit du dich erholst."
-
-#: app/coach/adaptation.py
-msgid "Easing a set on the next workout."
-msgstr "Beim nächsten Workout ein Satz weniger."
 
 #: app/coach/adaptation.py
 msgid "Made it a little easier."
@@ -1459,10 +1464,6 @@ msgstr "Deine nächste Phase setzt dort an und steigert sich etwas schneller."
 #: app/coach/forecast.py
 msgid "**How your last plan went: what we expected and what you did**"
 msgstr "**Wie deine letzte Phase lief: was wir erwartet haben und was du geschafft hast**"
-
-#: app/coach/forecast.py
-msgid "Likely why: {causes}."
-msgstr "Wahrscheinliche Gründe: {causes}."
 
 #: app/coach/forecast.py
 msgid "No visible cause in your workouts, sleep, recovery or other sport."

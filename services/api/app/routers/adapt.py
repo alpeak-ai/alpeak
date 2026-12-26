@@ -167,17 +167,20 @@ def adapt_preview(
         from app.coach.profile import ProfileService
         from app.models import TraitStatus
 
-        hrv = ProfileService(c.repo).get_trait("hrv_readiness", user_id)
+        profile = ProfileService(c.repo)
+        hrv = profile.get_trait("hrv_readiness", user_id)
         hrv_z = (
             hrv.numeric_value()
             if hrv is not None and hrv.status == TraitStatus.active and hrv.is_numeric()
             else None
         )
-        from app.coach import forecast
+        from app.coach import forecast, session_length
 
         diff = adaptation.propose_medium_loop(
             plan, c.catalog, hrv_readiness_z=hrv_z,
             forecast_status=forecast.statuses_for(plan, c.repo, c.catalog),
+            window_minutes=session_length.window_minutes(
+                user, profile.get_planning_inputs(user_id)),
         )
 
     result = adaptation.validate_and_apply(plan, diff, c.catalog, today=clock.today())
@@ -212,7 +215,8 @@ def adapt_apply(
         raise HTTPException(423, {"reason": "health_hold", "message": paused})
     try:
         diff = PlanDiff.model_validate(
-            {"ops": req.ops, "scope": req.scope, "rationale": req.rationale}
+            {"ops": req.ops, "scope": req.scope, "rationale": req.rationale,
+             "loop_type": req.loop}
         )
     except ValidationError as exc:
         # A malformed change is the caller's error, not a server fault.

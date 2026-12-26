@@ -114,6 +114,9 @@ export function PeakPicture({ climbed, label, onLabel, camps = [], onFlag }: {
   )
 }
 
+/** How far the sheet under the picture lies over its foot (styles.css, .peak-sheet). */
+const SHEET_OVER = 40
+
 /** Is the picture what lies under the phone's clock and battery? Their colour follows.
  *  `covered`: something else fills the screen over it (the live workout). */
 export function useUnderClock<T extends HTMLElement>(covered = false) {
@@ -122,7 +125,10 @@ export function useUnderClock<T extends HTMLElement>(covered = false) {
   useEffect(() => {
     const el = box.current
     if (!el || typeof IntersectionObserver === 'undefined') return
-    const seen = new IntersectionObserver(([e]) => setAtTop(e.isIntersecting), { rootMargin: '0px 100% -98% 100%' })
+    // Under the whole strip, not just its last pixels: the sheet that lies over the picture's
+    // foot is under the clock well before the picture has left the screen.
+    const strip = parseFloat(getComputedStyle(document.querySelector('.app') ?? el, '::before').height) || 0
+    const seen = new IntersectionObserver(([e]) => setAtTop(e.isIntersecting), { rootMargin: `-${Math.ceil(strip) + SHEET_OVER}px 100% 0px 100%` })
     seen.observe(el)
     return () => seen.disconnect()
   }, [])

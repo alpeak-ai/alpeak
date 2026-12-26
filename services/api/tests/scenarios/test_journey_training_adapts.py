@@ -9,8 +9,11 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 
+import pytest
+
 from app import clock
 from app.coach.extractors import movement_pattern
+from app.coach.session_length import GRACE_MINUTES
 from app.data.observation import ObservationQuery
 from app.models import SINGLE_USER_ID
 
@@ -64,6 +67,67 @@ def test_beating_the_rep_range_easily_progresses_the_plan(scenario):
     assert r.status_code == 200, r.text
     assert r.json()["version"] == v0 + 1
     assert s.report(plan["id"])["issues"] == []
+
+
+def _sets(plan: dict, session_id: str, prescription_id: str) -> int:
+    ses = next(x for b in plan["blocks"] for w in b["weeks"] for x in w["sessions"]
+               if x["id"] == session_id)
+    return next(p["sets"] for p in ses["prescriptions"] if p["id"] == prescription_id)
+
+
+@pytest.mark.parametrize(("reps", "rpe", "delta"), [("top", 7.0, 1), ("bottom", 10.0, -1)])
+def test_a_review_changes_the_workouts_still_to_do(scenario, reps, rpe, delta):
+    """Thib, 2026-12-26: the review said "one more set" on seven exercises and put every one
+    of them on a workout already done."""
+    s: Scenario = scenario("steady_intermediate")
+    plan = _two_weeks_in(s, session_minutes=60)
+    for ses in s.past_sessions(plan):
+        s.log_session(plan["id"], ses, reps=reps, rpe=rpe)
+    before = s.plan(plan["id"])
+    preview = s.review_progress(plan["id"])
+    assert preview["ops"], preview["rationale"]
+    r = s.apply(plan["id"], preview)
+    assert r.status_code == 200, r.text
+    after = r.json()
+
+    changed = {op["session_id"] for op in preview["ops"]}
+    for ses in s.sessions(after):
+        if ses["id"] in changed:
+            assert ses["status"] == "planned" and ses["date"] >= clock.today().isoformat()
+            if delta > 0:
+                assert ses["estimated_minutes"] <= 60 + GRACE_MINUTES
+    for op in preview["ops"]:
+        ids = op["session_id"], op["prescription_id"]
+        assert _sets(after, *ids) == _sets(before, *ids) + delta
+    # However many exercises change, the words stay short enough to read.
+    assert len(preview["rationale"]) < 260, preview["rationale"]
+
+
+@pytest.mark.parametrize(("reps", "rpe"), [("top", 7.0), ("bottom", 10.0)])
+def test_reviewing_twice_changes_the_plan_once(scenario, reps, rpe):
+    """The same workouts never move the plan twice."""
+    s: Scenario = scenario("steady_intermediate")
+    plan = _two_weeks_in(s)
+    for ses in s.past_sessions(plan):
+        s.log_session(plan["id"], ses, reps=reps, rpe=rpe)
+    first = s.review_progress(plan["id"])
+    assert s.apply(plan["id"], first).status_code == 200
+
+    acted = {(op["session_id"], op["prescription_id"]) for op in first["ops"]}
+    again = s.review_progress(plan["id"])
+    assert not acted & {(op["session_id"], op["prescription_id"]) for op in again["ops"]}, \
+        again["rationale"]
+
+
+def test_missed_workouts_ease_the_week_once(scenario):
+    s: Scenario = scenario("steady_intermediate")
+    s.connect_garmin()
+    s.declare_intake()
+    plan = s.build_plan(weeks=6, started_weeks_ago=2)
+    for ses in s.past_sessions(plan):
+        s.skip_session(plan["id"], ses)
+    assert s.apply(plan["id"], s.review_progress(plan["id"])).status_code == 200
+    assert s.review_progress(plan["id"])["ops"] == []
 
 
 def test_grinding_at_max_effort_backs_the_plan_off(scenario):

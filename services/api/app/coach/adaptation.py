@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import json
 import logging
-from collections.abc import Collection
+from collections.abc import Callable, Collection
 from dataclasses import dataclass
 from datetime import date
 from typing import TYPE_CHECKING, Any
@@ -162,6 +162,8 @@ def apply_diff(plan: Plan, diff: PlanDiff, catalog: ExerciseCatalog | None = Non
                     presc.notes = op.rationale
         elif op.op == DiffOpType.adjust_sets and presc and op.sets_delta:
             presc.sets = max(MIN_SETS, presc.sets + op.sets_delta)
+            if diff.loop_type == LoopType.medium:
+                presc.reviewed_on = clock.today()
             from app.coach import trace
 
             trace.note_change(presc, op.rationale, exercise_changed=False)
@@ -1431,14 +1433,35 @@ def _ease_upcoming(plan: Plan, as_of: date, rationale: str) -> list[DiffOp]:
     for session in plan.all_sessions():
         if session.status != SessionStatus.planned or not 0 <= (session.date - as_of).days < 7:
             continue
-        main = next((p for p in session.prescriptions if p.sets > 2), None)
-        if main is None:
-            continue
+        main = next((p for p in session.prescriptions if p.sets > MIN_SETS), None)
+        if main is None or any(p.reviewed_on for p in session.prescriptions):
+            continue  # nothing to take off, or a review already changed this workout
         ops.append(DiffOp(
             op=DiffOpType.adjust_sets, session_id=session.id, prescription_id=main.id,
             sets_delta=-MAX_SETS_CHANGE_PER_PASS, rationale=rationale,
         ))
     return ops
+
+
+def _remaining(plan: Plan, exercise_id: str, as_of: date) -> list[tuple[Session, Prescription]]:
+    """Where the plan still has this exercise, from `as_of` on, lighter weeks aside."""
+    return [(s, p) for b in plan.blocks for w in b.weeks if not w.is_deload for s in w.sessions
+            if s.status == SessionStatus.planned and not s.ad_hoc and s.date >= as_of
+            for p in s.prescriptions if p.exercise_id == exercise_id]
+
+
+def _sets_ops(targets: list[tuple[Session, Prescription]], delta: int, rationale: str,
+              evidence: list[str] | None = None) -> list[DiffOp]:
+    return [DiffOp(op=DiffOpType.adjust_sets, session_id=s.id, prescription_id=p.id,
+                   sets_delta=delta, rationale=rationale, evidence=evidence or [])
+            for s, p in targets if delta > 0 or p.sets > MIN_SETS]
+
+
+def _since_review(plan: Plan, exercise_id: str) -> date | None:
+    """The day a review last changed this exercise's sets: what was logged up to then is
+    already acted on."""
+    return max((p.reviewed_on for s in plan.all_sessions() for p in s.prescriptions
+                if p.exercise_id == exercise_id and p.reviewed_on), default=None)
 
 
 def propose_medium_loop(
@@ -1448,47 +1471,66 @@ def propose_medium_loop(
     hrv_readiness_z: float | None = None,
     as_of: date | None = None,
     forecast_status: list[LiftStatus] | None = None,
+    window_minutes: int | None = None,
 ) -> PlanDiff:
     """Read accumulated Actuals (+ recovery) and propose a block-level progression/regression
-    diff.
+    diff: what changes is the exercise in every workout still to do (lighter weeks aside),
+    never a workout already done.
+
+    Signals (per exercise, over its logged sessions since a review last changed it, so the
+    same workouts never move the plan twice):
+      * consistently at/above the top of the prescribed rep range, RPE ≤ 8 → add a set
+        (progress), capped at +1/pass.
+      * consistently RPE ≥ 9.5 → remove a set (back off).
+    Hysteresis: needs ≥ MIN_SESSIONS_FOR_SIGNAL corroborating logged sessions before acting,
+    so one good/bad day never whipsaws the plan.
+
+    Added sets go in one exercise at a time, the clearest signal first, and only while the
+    plan's checks pass and the workouts stay within the athlete's usual length
+    (`window_minutes`; unknown: the plan's longest workout): seven exercises progressing at once don't make every workout a
+    quarter of an hour longer.
 
     Forecasts (`forecast_status`, from `forecast.check`): a lift ahead of its band gets a set
-    to progress faster (unless recovery is low); one below it for 2+ weeks running names the
-    visible cause first and then eases a set on its next session, except when the cause is
+    on its next workout (unless recovery is low); one below it for 2+ weeks running names the
+    visible cause first and then eases a set on its next workout, except when the cause is
     only missed sessions (showing up is the fix, not a lighter dose).
 
     Recovery gates progression: when HRV readiness is ≥ 1 SD under baseline
-    (`hrv_readiness_z`), no set is added and the coming week's main lifts ease off — the
+    (`hrv_readiness_z`), no set is added and the coming week's main lifts ease off: the
     logged sets can look fine while the athlete is overreaching (§9 medium loop inputs).
     Missing a third or more of the sessions so far (and at least two) eases the coming
     week the same way instead of only saying so.
 
-    Signals (per exercise, aggregated across its logged sessions):
-      * consistently at/above the top of the prescribed rep range, RPE ≤ 8 → add a set
-        (progress), capped at +1/pass.
-      * consistently missed (skipped sessions) or RPE ≥ 9.5 → remove a set (back off).
-    Hysteresis: needs ≥ MIN_SESSIONS_FOR_SIGNAL corroborating logged sessions before acting,
-    so one good/bad day never whipsaws the plan.
+    The rationale is one short line per kind of change, however many exercises change (each op
+    keeps its own reason, for the exercise's "Why?"); the review card has their names.
     """
-    # Group logged performance by exercise_id across the plan's done sessions.
+    from app.coach import session_length
+
+    as_of = as_of or clock.today()
+    suppressed = hrv_readiness_z is not None and hrv_readiness_z <= RECOVERY_SUPPRESSED_Z
+
+    # Logged performance by exercise_id across the plan's done sessions.
     hits: dict[str, list] = {}
     skipped = 0
-    total_planned = 0
+    enough = False  # an exercise logged often enough to judge
     for session in plan.all_sessions():
         if session.status == SessionStatus.skipped:
             skipped += 1
-        total_planned += 1
         if session.status != SessionStatus.done:
             continue
         for presc in session.prescriptions:
             a = _latest_actual(presc)
             if a is not None:
-                hits.setdefault(presc.exercise_id, []).append((presc, a))
+                hits.setdefault(presc.exercise_id, []).append((session.date, presc, a))
 
+    raises: list[tuple[int, str, list[DiffOp]]] = []  # times, exercise, ops
     ops: list[DiffOp] = []
-    notes: list[str] = []
-    progress_notes: list[str] = []
-    for records in hits.values():
+    lowered: list[str] = []
+    touched: set[str] = set()
+    for exercise_id, logged in hits.items():
+        enough = enough or len(logged) >= MIN_SESSIONS_FOR_SIGNAL
+        since = _since_review(plan, exercise_id)
+        records = [(p, a) for day, p, a in logged if since is None or day > since]
         if len(records) < MIN_SESSIONS_FOR_SIGNAL:
             continue  # not enough corroboration yet (anti-whipsaw)
         beat_top = 0
@@ -1499,126 +1541,123 @@ def propose_medium_loop(
                 beat_top += 1
             if (a.rpe or 0) >= 9.5:
                 maxed_rpe += 1
-        target_presc = records[-1][0]
+        targets = _remaining(plan, exercise_id, as_of)
+        name = i18n_content.exercise_name(exercise_id, records[-1][0].display_name)
         if beat_top >= MIN_SESSIONS_FOR_SIGNAL:
-            ops.append(
-                DiffOp(
-                    op=DiffOpType.adjust_sets,
-                    session_id=_session_of(plan, target_presc.id),
-                    prescription_id=target_presc.id,
-                    sets_delta=MAX_SETS_CHANGE_PER_PASS,
-                    rationale=i18n._("You've done the most reps on {exercise} {times} "
-                                     "times with reps in reserve, so I'm adding a set to keep you "
-                                     "progressing.", exercise=target_presc.display_name, times=beat_top),
-                )
-            )
-            progress_note = i18n._("one more set on {exercise}", exercise=target_presc.display_name)
-            progress_notes.append(progress_note)
-            notes.append(progress_note)
+            found = _sets_ops(targets, MAX_SETS_CHANGE_PER_PASS, i18n._(
+                "You did all your reps on {exercise} {times} times, so it gets one more set.",
+                exercise=name, times=beat_top))
+            if found:
+                raises.append((beat_top, exercise_id, found))
         elif maxed_rpe >= MIN_SESSIONS_FOR_SIGNAL:
-            ops.append(
-                DiffOp(
-                    op=DiffOpType.adjust_sets,
-                    session_id=_session_of(plan, target_presc.id),
-                    prescription_id=target_presc.id,
-                    sets_delta=-MAX_SETS_CHANGE_PER_PASS,
-                    rationale=i18n._("{exercise} has been an all-out effort {times} times, so I'm "
-                                     "taking off a set to protect your recovery.",
-                                     exercise=target_presc.display_name, times=maxed_rpe),
-                )
-            )
-            notes.append(i18n._("one set less on {exercise}", exercise=target_presc.display_name))
-
-    as_of = as_of or clock.today()
-    suppressed = hrv_readiness_z is not None and hrv_readiness_z <= RECOVERY_SUPPRESSED_Z
-    if suppressed:
-        dropped = [op for op in ops if (op.sets_delta or 0) > 0]
-        ops = [op for op in ops if (op.sets_delta or 0) <= 0]
-        if dropped:
-            notes = [n for n in notes if n not in progress_notes]
-            notes.append(i18n._("no extra sets while your recovery is low"))
+            found = _sets_ops(targets, -MAX_SETS_CHANGE_PER_PASS, i18n._(
+                "{exercise} has been an all-out effort {times} times, so I'm taking off a set "
+                "to protect your recovery.", exercise=name, times=maxed_rpe))
+            if found:
+                ops.extend(found)
+                lowered.append(name)
+                touched.add(exercise_id)
 
     elapsed = sum(1 for s_ in plan.all_sessions() if s_.date < as_of)
     missed_a_lot = skipped >= MIN_SESSIONS_FOR_SIGNAL and skipped * 3 >= max(1, elapsed)
-    if (suppressed or missed_a_lot) and not any((op.sets_delta or 0) < 0 for op in ops):
+    said: list[str] = []
+    if (suppressed or missed_a_lot) and not ops:
         reason = (
             i18n._("Your recovery readings are well below your usual, so I'm easing this week "
                    "to let you recover.") if suppressed
             else i18n._("You missed {skipped} of {elapsed} workouts so far, so I'm easing back "
                         "in this week rather than piling on.", skipped=skipped, elapsed=elapsed)
         )
-        ops.extend(_ease_upcoming(plan, as_of, reason))
-        notes.append(i18n._("an easier week while your recovery is low") if suppressed
-                     else i18n._("an easier week after {skipped} missed workouts", skipped=skipped))
+        if eased := _ease_upcoming(plan, as_of, reason):
+            ops.extend(eased)
+            said.append(reason)
 
+    # Their usual length, else the longest workout the plan has for them.
+    window = window_minutes or max(
+        (s.estimated_minutes for s in plan.all_sessions() if s.status == SessionStatus.planned),
+        default=None)
+
+    def fits(more: list[DiffOp]) -> bool:
+        diff = PlanDiff(ops=[*ops, *more], scope="block", loop_type=LoopType.medium)
+        result = validate_and_apply(plan, diff, catalog, today=as_of)
+        return result.applied and not session_length.check(
+            plan, result.plan, diff, window, catalog)[1]
+
+    raised: list[str] = []
+    held = suppressed and bool(raises)
+    if not suppressed:
+        for _times, exercise_id, found in sorted(raises, key=lambda r: -r[0]):
+            if fits(found):
+                ops.extend(found)
+                raised.append(i18n_content.exercise_name(exercise_id, _name_in(plan, exercise_id)))
+                touched.add(exercise_id)
+    if lowered:
+        said.append(i18n._("{exercise} took everything you had: one set fewer.", exercise=lowered[0]) if len(lowered) == 1
+            else i18n._("{n} exercises took everything you had: one set fewer each.", n=len(lowered)))
+    if raised:
+        said.insert(0, i18n._("You did all your reps on {exercise}: one more set.", exercise=raised[0]) if len(raised) == 1
+            else i18n._("You did all your reps on {n} exercises: one more set each.", n=len(raised)))
+    if held and not said:
+        said.append(i18n._("No extra sets while your recovery is low."))
     if forecast_status:
-        _forecast_ops(plan, forecast_status, ops, notes, as_of, suppressed=suppressed)
+        said += _forecast_ops(plan, forecast_status, ops, touched, as_of,
+                              fits=None if suppressed else fits)
 
-    rationale = (
-        i18n._("Based on your recent workouts: {changes}.", changes="; ".join(notes))
-        if notes
-        else i18n._("Not enough recent workouts to suggest a change yet. Keep logging them.")
-    )
+    rationale = "\n".join(said) or (
+        i18n._("Your plan suits you right now. Nothing to change.") if enough
+        else i18n._("Not enough recent workouts to suggest a change yet. Keep logging them."))
     return PlanDiff(ops=ops, scope="block", rationale=rationale, evidence=[], loop_type=LoopType.medium)
 
 
-def _next_planned(plan: Plan, exercise_id: str, as_of: date) -> tuple[str, Prescription] | None:
-    for s in sorted(plan.all_sessions(), key=lambda s: s.date):
-        if s.status != SessionStatus.planned or s.date < as_of:
-            continue
-        for p in s.prescriptions:
-            if p.exercise_id == exercise_id:
-                return s.id, p
-    return None
+def _name_in(plan: Plan, exercise_id: str) -> str:
+    return next((p.display_name for s in plan.all_sessions() for p in s.prescriptions
+                 if p.exercise_id == exercise_id), exercise_id)
 
 
-def _forecast_ops(plan: Plan, statuses: list[LiftStatus], ops: list[DiffOp], notes: list[str],
-                  as_of: date, *, suppressed: bool) -> None:
-    """Expected vs actual (DESIGN.md §9 forecasts) on top of the per-session signals."""
+def _forecast_ops(plan: Plan, statuses: list[LiftStatus], ops: list[DiffOp], touched: set[str],
+                  as_of: date, *, fits: Callable[[list[DiffOp]], bool] | None) -> list[str]:
+    """Expected vs actual (DESIGN.md §9 forecasts) on top of the per-session signals: adds to
+    `ops` and returns what to say. `fits`: whether more sets have room (None: no set is added,
+    recovery is low). A next workout a review already changed is left alone."""
     from app.coach.forecast import is_missed_cause
 
-    by_id = {p.id: p.exercise_id for s in plan.all_sessions() for p in s.prescriptions}
-    touched = {by_id.get(op.prescription_id or "") for op in ops}
+    ahead: list[str] = []
+    eased: list[LiftStatus] = []
+    behind: list[LiftStatus] = []
     for st in statuses:
-        nxt = _next_planned(plan, st.exercise_id, as_of)
-        if st.status == "ahead":
-            if not st.ahead_confirmed:
-                continue  # one good session never moves the plan
-            if suppressed or nxt is None or st.exercise_id in touched:
-                notes.append(i18n._("{exercise} ahead of forecast", exercise=st.lift))
-                continue
-            ops.append(DiffOp(
-                op=DiffOpType.adjust_sets, session_id=nxt[0], prescription_id=nxt[1].id,
-                sets_delta=MAX_SETS_CHANGE_PER_PASS,
-                rationale=st.text + " " + i18n._("Adding a set on the next workout."),
-                evidence=[f"forecast:{st.exercise_id}:ahead"],
-            ))
-            touched.add(st.exercise_id)
-            notes.append(i18n._("{exercise} ahead of forecast, adding a set", exercise=st.lift))
+        if st.exercise_id in touched:
+            continue
+        nxt = min(_remaining(plan, st.exercise_id, as_of), key=lambda t: t[0].date, default=None)
+        if nxt is not None and nxt[1].reviewed_on is not None:
+            continue
+        if st.ahead_confirmed and nxt is not None and fits is not None:
+            found = _sets_ops([nxt], MAX_SETS_CHANGE_PER_PASS,
+                              st.text + " " + i18n._("Adding a set on the next workout."),
+                              [f"forecast:{st.exercise_id}:ahead"])
+            if fits(found):
+                ops.extend(found)
+                ahead.append(st.lift)
         elif st.behind:
             only_missed = bool(st.causes) and all(is_missed_cause(c) for c in st.causes)
-            if only_missed or nxt is None or st.exercise_id in touched or nxt[1].sets <= MIN_SETS:
-                notes.append(i18n._("{exercise} behind forecast ({causes})", exercise=st.lift,
-                                    causes="; ".join(st.causes)) if st.causes else
-                             i18n._("{exercise} behind forecast", exercise=st.lift))
-                continue
-            ops.append(DiffOp(
-                op=DiffOpType.adjust_sets, session_id=nxt[0], prescription_id=nxt[1].id,
-                sets_delta=-MAX_SETS_CHANGE_PER_PASS,
-                rationale=st.text + " " + i18n._("Easing a set on the next workout."),
-                evidence=[f"forecast:{st.exercise_id}:below"],
-            ))
-            touched.add(st.exercise_id)
-            notes.append(i18n._("{exercise} behind forecast, easing a set ({causes})", exercise=st.lift,
-                                causes="; ".join(st.causes)) if st.causes else
-                         i18n._("{exercise} behind forecast, easing a set", exercise=st.lift))
-
-
-def _session_of(plan: Plan, presc_id: str) -> str | None:
-    for s in plan.all_sessions():
-        if any(p.id == presc_id for p in s.prescriptions):
-            return s.id
-    return None
+            found = [] if only_missed or nxt is None else _sets_ops(
+                [nxt], -MAX_SETS_CHANGE_PER_PASS,
+                st.text + " " + i18n._("Easing a set on the next workout."),
+                [f"forecast:{st.exercise_id}:below"])
+            ops.extend(found)
+            (eased if found else behind).append(st)
+    said: list[str] = []
+    if ahead:
+        said.append(i18n._("{exercise} is going better than planned: one more set next time.", exercise=ahead[0]) if len(ahead) == 1
+            else i18n._("{n} exercises are going better than planned: one more set each next time.", n=len(ahead)))
+    if eased:
+        said.append(i18n._("{exercise} is going slower than planned: one set fewer next time.", exercise=eased[0].lift) if len(eased) == 1
+            else i18n._("{n} exercises are going slower than planned: one set fewer each next time.", n=len(eased)))
+    if behind:
+        said.append(i18n._("{exercise} is going slower than planned.", exercise=behind[0].lift) if len(behind) == 1
+            else i18n._("{n} exercises are going slower than planned.", n=len(behind)))
+    if causes := list(dict.fromkeys(c for st in [*eased, *behind] for c in st.causes)):
+        said.append(i18n._("Likely why: {causes}.", causes="; ".join(causes)))
+    return said
 
 
 def propose_long_loop(

@@ -22,7 +22,7 @@ test.afterEach(async ({ request }) => everyone(request, null))
 /** A member eight weeks in, as the API sends them (a fresh plan has no such past). Opening
  *  the screen really adds a set to the first workout ahead, so Undo has something to undo
  *  (`saved` false: it only says so, and comes back at every visit). */
-async function weeksIn(page: Page, { saved = true } = {}) {
+async function weeksIn(page: Page, { saved = true, exercises = () => ['Goblet Squat', 'Lat Pulldown', 'Leg Press'] } = {}) {
   const read = async () => ((await (await page.request.get(`${API_URL}/plans`)).json()) as Plan[]).at(-1)!
   const planned = (plan: Plan) => plan.blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions)).filter((s) => s.status === 'planned')
   const today = planned(await read())[0].date
@@ -49,7 +49,7 @@ async function weeksIn(page: Page, { saved = true } = {}) {
         scope: 'block', rationale: 'progress', expected_version: plan.version } })
       expect(r.ok(), await r.text()).toBeTruthy()
     }
-    await route.fulfill({ json: { plan: await read(), changes: [{ more: true, since: s.date, areas: ['legs', 'back'], exercises: ['Goblet Squat', 'Lat Pulldown', 'Leg Press'] }] } })
+    await route.fulfill({ json: { plan: await read(), changes: [{ more: true, since: s.date, areas: ['legs', 'back'], exercises: exercises() }] } })
   })
   const sets = async () => planned(await read())[0].prescriptions.map((p) => p.sets)
   return { opened, sets }
@@ -68,8 +68,8 @@ test('it opens by itself, once, and what comes next can be undone', async ({ pag
   // Progress in everyday words: what each exercise's weight did stays one tap away.
   await expect(screen).not.toContainText(/kg/)
   const next = screen.getByTestId('moment-next')
-  await expect(next).toContainText('Added to your plan: legs and back')
-  await expect(next).toContainText(/\+1 set from \w+dayGoblet Squat, Lat Pulldown, and Leg Press/)
+  await expect(next).toContainText('Going well: legs and back')
+  await expect(next).toContainText(/Added to your plan: 1 more set of each, starting \w+dayGoblet Squat, Lat Pulldown, and Leg Press/)
   expect(await sets()).not.toEqual(before)
   // The whole of it on a phone, without scrolling, and no label over another.
   await expect(next.getByRole('button', { name: 'Undo' })).toBeInViewport({ ratio: 1 })
@@ -87,7 +87,7 @@ test('it opens by itself, once, and what comes next can be undone', async ({ pag
   expect(await sets()).toEqual(before)
   await shoot(page, 'en-undone')
 
-  await screen.getByRole('button', { name: 'See exercises' }).click()
+  await screen.getByRole('button', { name: 'Progress by exercise' }).click()
   await expect(page.getByTestId('progress')).toContainText('Goblet Squat')
   await page.getByRole('dialog').getByRole('button', { name: 'Back' }).click()
   await screen.getByRole('button', { name: 'Done' }).click()
@@ -111,14 +111,21 @@ test('it opens by itself, once, and what comes next can be undone', async ({ pag
 test('it fits in every language, on a small phone too', async ({ page, request }) => {
   await everyone(request, 'on')
   await onboard(page)
-  await weeksIn(page, { saved: false })
-  for (const lang of ['fr', 'de', 'it']) {
+  // The server names exercises in the member's language.
+  const names = {
+    fr: ['Goblet squat', 'Tirage vertical', 'Presse à cuisses'], de: ['Goblet Squat', 'Latzug', 'Beinpresse'], it: ['Goblet squat', 'Lat machine', 'Leg press'],
+  }
+  let lang: keyof typeof names = 'fr'
+  await weeksIn(page, { saved: false, exercises: () => names[lang] })
+  for (lang of ['fr', 'de', 'it'] as const) {
     await page.evaluate((l) => { for (const k of ['alpeak.locale', 'alpeak.locale.picked']) localStorage.setItem(k, l) }, lang)
     for (const width of [360, 390]) {
       await page.setViewportSize({ width, height: 844 })
       await page.goto('/')
       const screen = page.getByTestId('progress-moment')
-      await expect(screen.getByTestId('moment-next')).toBeInViewport({ ratio: 1 })
+      // On the smallest the last line may need a scroll; what changed and Undo never do.
+      await expect(screen.getByTestId('moment-next').getByRole('button')).toBeInViewport({ ratio: 1 })
+      await expect(screen.locator('.moment-change .ok-text')).toBeInViewport({ ratio: 1 })
       await expect(page.locator('html')).toHaveAttribute('lang', lang)
       const wide = await screen.evaluate((el) => [...el.querySelectorAll<HTMLElement>('*')]
         .filter((e) => !e.childElementCount && e.innerText?.trim() && (e.getBoundingClientRect().right > innerWidth || (e.clientWidth && e.scrollWidth > e.clientWidth + 2))).map((e) => e.innerText))

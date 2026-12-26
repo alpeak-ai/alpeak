@@ -509,6 +509,14 @@ msgstr "{n, plural, one {# semaine d’affilée} other {# semaines d’affilée}
 msgid "{n, plural, one {A new best in the last 4 weeks: {lifts}.} other {# new bests in the last 4 weeks, including {lifts}.}}"
 msgstr "{n, plural, one {Un nouveau record ces 4 dernières semaines : {lifts}.} other {# nouveaux records ces 4 dernières semaines, dont {lifts}.}}"
 
+#: src/components/ProgressMoment.tsx
+msgid "{n, plural, one {Added to your plan: 1 more set, starting {day}} other {Added to your plan: 1 more set of each, starting {day}}}"
+msgstr "{n, plural, one {Ajouté : 1 série de plus, dès {day}} other {Ajouté : 1 série de plus à ces exercices, dès {day}}}"
+
+#: src/components/ProgressMoment.tsx
+msgid "{n, plural, one {Changed in your plan: 1 set fewer, starting {day}} other {Changed in your plan: 1 set fewer of each, starting {day}}}"
+msgstr "{n, plural, one {Allégé : 1 série de moins, dès {day}} other {Allégé : 1 série de moins à ces exercices, dès {day}}}"
+
 #: src/components/LifeCard.tsx
 msgid "{n, plural, one {One short workout a week keeps your fitness.} other {# short workouts a week keep your fitness.}}"
 msgstr "{n, plural, one {Une séance courte par semaine suffit à garder ta forme.} other {# séances courtes par semaine suffisent à garder ta forme.}}"
@@ -729,10 +737,6 @@ msgstr "+{0} kg"
 msgid "+{kg} kg"
 msgstr "+{kg} kg"
 
-#: src/components/ProgressMoment.tsx
-msgid "+1 set from {day}"
-msgstr "+1 série dès {day}"
-
 #: src/components/Consent.tsx
 msgid "<0>Never sold, never used for ads.</0> It's used only to coach you."
 msgstr "<0>Jamais vendues, jamais utilisées pour la publicité.</0> Elles servent uniquement à te coacher."
@@ -778,10 +782,6 @@ msgstr "1 personne entrée"
 #: src/lib/plan.ts
 msgid "1 rep"
 msgstr "1 répétition"
-
-#: src/components/ProgressMoment.tsx
-msgid "1 set fewer from {day}"
-msgstr "1 série de moins dès {day}"
 
 #: src/components/LiveWorkout.tsx
 msgid "15 seconds less"
@@ -989,10 +989,6 @@ msgstr "Ajouter…"
 #: src/components/You.tsx
 msgid "Added"
 msgstr "Ajouté"
-
-#: src/components/ProgressMoment.tsx
-msgid "Added to your plan: {what}"
-msgstr "Ajouté à ton entraînement : {what}"
 
 #: src/components/SessionSheets.tsx
 msgid "added when logged"
@@ -2807,6 +2803,10 @@ msgstr "D’après tes séances"
 #: src/components/AdminVersions.tsx
 msgid "Going live"
 msgstr "Mise en ligne en cours"
+
+#: src/components/ProgressMoment.tsx
+msgid "Going well: {what}"
+msgstr "Ça progresse : {what}"
 
 #: src/components/MoreSheet.tsx
 msgid "Good after this workout"
@@ -5087,6 +5087,10 @@ msgstr "Réponses aux questions du profil"
 msgid "Profile tab"
 msgstr "Onglet Profil"
 
+#: src/components/ProgressMoment.tsx
+msgid "Progress by exercise"
+msgstr "Progrès par exercice"
+
 #: src/components/AdminInsights.tsx
 msgid "Progress opened"
 msgstr "Page Progrès ouverte"
@@ -5483,10 +5487,6 @@ msgstr "Voir"
 #: src/components/Coach.tsx
 msgid "See each workout"
 msgstr "Voir chaque séance"
-
-#: src/components/ProgressMoment.tsx
-msgid "See exercises"
-msgstr "Voir les exercices"
 
 #: src/components/TravelGyms.tsx
 msgid "See gyms there on Google Maps"

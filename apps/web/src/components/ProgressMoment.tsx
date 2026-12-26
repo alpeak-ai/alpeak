@@ -33,8 +33,10 @@ function NextLine({ c, today }: { c: MomentResult['changes'][number]; today: str
   const day = fmtDay(c.since, { weekday: 'long', ...(c.since < addDays(today, 7) ? {} : { day: 'numeric', month: 'long' }) })
   return (
     <div className="moment-change">
-      <b>{c.more ? t`Added to your plan: ${what}` : t`A little less: ${what}`}</b>
-      <span className="ok-text"><Icon name="check" size={14} /> {c.more ? t`+1 set from ${day}` : t`1 set fewer from ${day}`}</span>
+      <b>{c.more ? t`Going well: ${what}` : t`A little less: ${what}`}</b>
+      <span className="ok-text"><Icon name="check" size={14} /> <span>{c.more
+        ? plural(n, { one: `Added to your plan: 1 more set, starting ${day}`, other: `Added to your plan: 1 more set of each, starting ${day}` })
+        : plural(n, { one: `Changed in your plan: 1 set fewer, starting ${day}`, other: `Changed in your plan: 1 set fewer of each, starting ${day}` })}</span></span>
       {n > 1 && c.areas.length > 0 && <small>{n <= 3 ? list(c.exercises) : plural(n, { other: '# exercises' })}</small>}
     </div>
   )
@@ -94,7 +96,7 @@ export function MomentScreen({ p, moment, next, onClose, onLifts, onUndo }: {
         </Peak>
       </div>
       <div className="live-foot live-foot-row">
-        <button className="live-cta quiet" onClick={onLifts}>{t`See exercises`}</button>
+        <button className="live-cta quiet" onClick={onLifts}>{t`Progress by exercise`}</button>
         <button className="live-cta" onClick={onClose}>{t({ message: 'Done', context: 'closes a screen' })}</button>
       </div>
     </div>

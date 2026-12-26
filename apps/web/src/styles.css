@@ -276,8 +276,8 @@ h1, h2, h3 { text-wrap: balance; }
 .peak-picture img { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 0.3s; }
 .peak-picture img.in { opacity: 1; }
 .peak-picture::after {
-  content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(180deg, rgba(7, 30, 44, 0.42) 0, transparent 20%, transparent 48%, rgba(7, 30, 44, 0.68) 68%, var(--foot) 100%);
+  content: ''; position: absolute; inset: 0 0 -1px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(7, 30, 44, 0.42) 0, transparent 20%, transparent 48%, rgba(7, 30, 44, 0.68) 68%, var(--foot) 99%);
 }
 .peak-picture svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .peak-way { stroke: rgba(255, 255, 255, 0.85); stroke-width: 2; stroke-dasharray: 1 6; }
@@ -367,6 +367,34 @@ h1, h2, h3 { text-wrap: balance; }
 .peak .live-stats div { padding: 0; border: 0; background: none; text-align: left; }
 .peak .live-stats b { font-size: 1.875rem; line-height: 1.1; }
 .peak .live-stats small { color: #e3edf1; }
+/* How far they've come (components/ProgressMoment.tsx): all of it on the mountain, whatever the theme. */
+.live-screen.moment { background: #0b1c27; color: #fff; }
+.live-screen.moment .peak { min-height: 100%; padding-bottom: 12px; }
+.moment .peak-picture { top: -60px; background: #0b1c27; }
+.moment .peak-label:not(.edge) span { background: #fff; color: #0b2f3c; }
+.moment .peak-words::before { aspect-ratio: 390 / 274; }
+.moment .peak-title { max-width: 8.5em; font-size: 2.25rem; }
+.moment .peak .live-stats { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; align-items: start; gap: 18px; margin-top: 12px; }
+.moment .live-stats small { white-space: normal; }
+.moment h2 { margin: 18px 0 2px; font-size: 0.9688rem; font-weight: 600; color: #c3d2da; }
+.moment-areas { list-style: none; margin: 0; padding: 0; }
+.moment-areas li { display: grid; grid-template-columns: minmax(84px, auto) 1fr 64px; align-items: center; gap: 12px; min-height: 34px; font-weight: 600; }
+.moment-areas b { text-align: right; font-family: var(--font-display); font-size: 1.1875rem; color: #7dd3dc; white-space: nowrap; }
+.moment-bar { display: flex; height: 10px; border-radius: 5px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.moment-bar::before { content: ''; width: 55%; background: rgba(255, 255, 255, 0.24); }
+.moment-bar i { background: #5cc4cf; animation: moment-grow 0.8s 0.9s both ease-out; transform-origin: left; }
+@keyframes moment-grow { from { transform: scaleX(0); } }
+.moment-next { margin-top: 12px; padding: 12px 16px; border-radius: 16px; background: rgba(255, 255, 255, 0.09); animation: flow-in 0.3s ease-out; }
+.moment-change + .moment-change { margin-top: 10px; }
+.moment-change b, .moment-change small { display: block; }
+.moment-change .ok-text { margin: 2px 0; color: #6fdca8; font-size: 0.9375rem; font-weight: 600; }
+.moment-change small { color: #c3d2da; font-size: 0.875rem; }
+/* Beside the title, so the words keep the whole width. */
+.moment-next .link-btn { float: right; min-height: 44px; margin: -11px 0 -10px 12px; color: #dbe7ec; font-weight: 600; }
+.moment .live-foot { flex-direction: row; background: #0b1c27; }
+.moment .live-cta { height: 54px; border-radius: 27px; background: #fff; color: #0b2f3c; font-size: 1.0625rem; }
+.moment .live-cta.quiet { background: rgba(255, 255, 255, 0.14); color: #fff; }
+@media (prefers-reduced-motion: reduce) { .moment-bar i, .moment-next { animation: none; } }
 /* The first screen, on the mountain. */
 .welcome.on-peak { --foot: #0b1c27; display: flex; flex-direction: column; justify-content: flex-end; padding: 0; overflow: hidden; background: var(--foot); color: #fff; }
 .welcome.on-peak .brand { color: #fff; }

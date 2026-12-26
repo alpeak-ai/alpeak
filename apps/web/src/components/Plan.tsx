@@ -6,7 +6,7 @@ import { Ridge } from './Ridge'
 import { SummitSheet, WeekMarkSheet } from './SummitSheet'
 import { NextPlan } from './NextPlan'
 import { planOver, planProgress, toTheTop } from '../lib/climb'
-import { useFeatureState } from '../lib/features'
+import { useFeature, useFeatureState } from '../lib/features'
 import { useStore } from '../store'
 import type { Activity, AdaptPreview, Plan as PlanDoc, PlannedEvent, Session } from '../types'
 import { addDays, afterWorkout, allSessions, allWeeks, currentWeek, findSession, focusLabel, fmtDay, isMobility, isOpen, isRoutine, isWalk, isoDay, planWeeks, weekLabel, walkMinutes, weekMonday, weekStart } from '../lib/plan'
@@ -72,6 +72,8 @@ function ReviewChanges({ plan, preview, undone, saved }: { plan: PlanDoc; previe
 export function Plan() {
   const { plan, planLoaded, offline, replacePlan, toast, setTab, setCoachDraft, syncJob, startSync, integrations, watchWeek, live, setLive } = useStore()
   const mountain = useFeatureState('new_look')
+  // The review comes by itself, with how far they've come (ProgressMoment.tsx).
+  const reviewsItself = useFeature('progress_moment')
   const syncing = syncJob?.state === 'running'
   const today = isoDay()
   const cw = plan ? currentWeek(plan, today) : null
@@ -360,7 +362,7 @@ export function Plan() {
             { label: t`Away or busy`, keepOpen: true, onClick: () => { setPlanMenu(false); setFromMenu(true); setEventSheet(true) } },
             ...(life.on && !life.keeping ? [{ label: t`Busy for a few weeks`, keepOpen: true, onClick: () => { setPlanMenu(false); life.openKeep() } }] : []),
             ...(life.on && !life.sick ? [{ label: t`I'm sick`, onClick: () => void life.sayingSick() }] : []),
-            { label: t`Review my progress`, onClick: review },
+            ...(reviewsItself ? [] : [{ label: t`Review my progress`, onClick: review }]),
             ...(integrations?.any_connected && !integrations.membership_needed ? [{ label: t`Sync`, disabled: syncing, onClick: () => void startSync('sync', planId) }] : []),
           ]}
         />

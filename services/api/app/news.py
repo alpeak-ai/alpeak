@@ -236,6 +236,13 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
         switch="new_look",
     ),
     Announcement(
+        "progress_moment",
+        i18n.N_("See how far you've come"),
+        i18n.N_("About once a month, after a workout, Alpeak now shows how much stronger you got and what comes next in your plan."),
+        i18n.N_("Got it"),
+        switch="progress_moment",
+    ),
+    Announcement(
         "walks",
         i18n.N_("Walks in your week"),
         i18n.N_("Brisk walks now have their place between your workouts. Tick them off, or let your phone's health data do it."),

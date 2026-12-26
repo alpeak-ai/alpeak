@@ -164,6 +164,13 @@ FEATURES: tuple[Feature, ...] = (
         default="admins",
         works=Works(web="2.16.0", ios="2.16.0", android="2.16.0"),
     ),
+    Feature(
+        "progress_moment",
+        i18n.N_("How far you've come"),
+        i18n.N_("About once a month, after a workout and only when something went up, a screen shows what they've done since they started and how much stronger they got, then puts what comes next in their plan, with Undo. It takes the place of “Review my progress” on Plan."),
+        default="admins",
+        works=Works(web="next", ios="next", android="next"),
+    ),
 )
 
 

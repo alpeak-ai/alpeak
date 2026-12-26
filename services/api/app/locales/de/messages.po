@@ -4146,6 +4146,14 @@ msgstr "Freunde einladen"
 msgid "Members get a link to send to a friend, in Settings and when they finish a plan. Once the friend has trained on 3 different days, both get a free month (at most 2 a year for inviting). Only where payments are on."
 msgstr "Mitglieder bekommen einen Link zum Verschicken, in den Einstellungen und am Ende eines Trainingsplans. Sobald die eingeladene Person an 3 verschiedenen Tagen trainiert hat, bekommen beide einen Gratismonat (höchstens 2 pro Jahr fürs Einladen). Nur wo Zahlungen aktiviert sind."
 
+#: app/features.py
+msgid "How far you've come"
+msgstr "Wie weit du gekommen bist"
+
+#: app/features.py
+msgid "About once a month, after a workout and only when something went up, a screen shows what they've done since they started and how much stronger they got, then puts what comes next in their plan, with Undo. It takes the place of “Review my progress” on Plan."
+msgstr "Etwa einmal im Monat, nach einem Workout und nur, wenn es vorangeht, zeigt ein Bildschirm, was seit dem Start geschafft wurde und wie viel stärker man geworden ist. Danach wird das Training angepasst, mit Rückgängig. Er ersetzt „Meinen Fortschritt ansehen“ im Tab „Training“."
+
 #: app/i18n.py
 msgctxt "list"
 msgid "{items} and {last}"
@@ -5046,6 +5054,14 @@ msgstr "Dein Training ist jetzt ein Berg: Mit jedem Workout kommst du dem Gipfel
 #: app/news.py
 msgid "See how far you are"
 msgstr "Zeig mir, wo ich stehe"
+
+#: app/news.py
+msgid "See how far you've come"
+msgstr "Sieh, wie weit du gekommen bist"
+
+#: app/news.py
+msgid "About once a month, after a workout, Alpeak now shows how much stronger you got and what comes next in your plan."
+msgstr "Etwa einmal im Monat zeigt dir Alpeak jetzt nach einem Workout, wie viel stärker du geworden bist und wie dein Training weitergeht."
 
 #: app/news.py
 msgid "Walks in your week"

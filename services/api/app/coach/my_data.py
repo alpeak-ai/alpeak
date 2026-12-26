@@ -36,6 +36,7 @@ from typing import Any
 from app import i18n, problems
 from app.coach import access, consent
 from app.coach.feed import MAIN_CONVERSATION_ID
+from app.data.dedupe import is_deleted
 from app.data.observation import ObservationQuery
 from app.models import UserModel, utcnow
 from app.tenancy import conversation_key, public_conversation_id
@@ -169,7 +170,8 @@ def export_user_data(c, user_id: str) -> dict[str, Any]:
         "plans": _dump(repo.list_plans(user_id)),
         "chat": chats[0],
         "other_conversations": [c for c in chats[1:] if c["messages"] or c["summary"]],
-        "workouts_and_health": credited(repo.query_observations(ObservationQuery(user_id=user_id)),
+        "workouts_and_health": credited([o for o in repo.query_observations(ObservationQuery(user_id=user_id))
+                                         if not is_deleted(o)],
                                         integrations_of(c).attributions()),
         "readiness": _dump(repo.list_readiness(user_id, limit=100_000)),
         "mobility_routine": (r.model_dump(mode="json", exclude={"user_id"})

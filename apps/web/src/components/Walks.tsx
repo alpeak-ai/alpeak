@@ -7,7 +7,7 @@ import type { Activity, Actual, Plan, Session, Week } from '../types'
 import { focusLabel, fmtDay, isoDay, walkMinutes, weekMoved } from '../lib/plan'
 import { errMsg, moveSession, patchSession, saveLog } from '../lib/sessionOps'
 import { setSessionStatus } from '../api'
-import { viaLine } from './Activities'
+import { DeleteActivitySheet, viaLine } from './Activities'
 import { Icon } from './ui/Icon'
 import { Sheet } from './ui/Sheet'
 import { t } from '@lingui/core/macro'
@@ -79,9 +79,11 @@ export function WalkSheet({ session: s, from, onClose }: { session: Session; fro
   const ahead = s.date > today && !done
   const [minutes, setMinutes] = useState(walkMinutes(s))
   const [moving, setMoving] = useState(false)
+  const [deleting, setDeleting] = useState(false)
   const [date, setDate] = useState(s.date > today ? s.date : today)
   const go = (what: Promise<unknown>) => { onClose(); void what }
   const why = s.why?.[0]?.text
+  if (deleting && from) return <DeleteActivitySheet a={from} counted={s} onClose={onClose} />
   if (moving) {
     return (
       <Sheet title={t`Move walk`} onClose={onClose} footer={
@@ -122,7 +124,10 @@ export function WalkSheet({ session: s, from, onClose }: { session: Session; fro
       {!walk.offline && s.status !== 'skipped' && (
         <div className="link-row">
           {done
-            ? <button className="why-link" onClick={() => go(walk.reopen(s))}><Trans>I didn't do it</Trans></button>
+            ? <>
+                <button className="why-link" onClick={() => go(walk.reopen(s))}><Trans>I didn't do it</Trans></button>
+                {from && <button className="why-link" onClick={() => setDeleting(true)}>{t`Delete the recorded workout`}</button>}
+              </>
             : <>
                 <button className="why-link" onClick={() => setMoving(true)}>{t`Move to another day`}</button>
                 <button className="why-link" onClick={() => go(walk.skip(s))}><Trans>Skip this walk</Trans></button>

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { setSessionStatus, undoChange } from '../api'
 import { useStore } from '../store'
 import { useLifeActions } from './LifeCard'
-import type { Prescription, Session } from '../types'
+import type { Activity, Prescription, Session } from '../types'
 import { formatNumber } from '../i18n'
 import {
   actualRestBetweenSets, actualScheme, lastActual, afterWorkout, exerciseBlocks, findSession, isMobility, isRoutine, fmtDay, fmtRest, fmtWork, focusLabel, isoDay, lastLoadFor,
@@ -11,6 +11,7 @@ import {
 import {
   asPrescribedEntries, deleteLog, deleteRemovesSession, errMsg, hasManualLog, moveSession, patchSession, saveLog, skipSession,
 } from '../lib/sessionOps'
+import { DeleteActivitySheet } from './Activities'
 import { ActionSheet, Sheet } from './ui/Sheet'
 import { WhySheet, type WhySection } from './WhySheet'
 import { KnownWeightsSheet } from './KnownWeights'
@@ -369,11 +370,13 @@ function restLine(block: Prescription[], after: number | null): string | null {
   return out || null
 }
 
-/** The per-session overflow menu: done as prescribed, move, skip, delete a log (the watch follows on the next Sync). */
-export function SessionMenu({ session, onClose, onLog, onDetails }: { session: Session; onClose: () => void; onLog: () => void; onDetails?: () => void }) {
+/** The per-session overflow menu: done as prescribed, move, skip, delete a log (the watch
+ *  follows on the next Sync) or the imported workout it was counted `from`. */
+export function SessionMenu({ session, from, onClose, onLog, onDetails }: { session: Session; from?: Activity; onClose: () => void; onLog: () => void; onDetails?: () => void }) {
   const { plan, offline, replacePlan, reloadPlan, reloadProfile, refreshPending, toast } = useStore()
   const [moving, setMoving] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [deletingFrom, setDeletingFrom] = useState(false)
   const [busy, setBusy] = useState(false)
   const [date, setDate] = useState(session.date)
   const move = useMoveWorkout()
@@ -429,6 +432,8 @@ export function SessionMenu({ session, onClose, onLog, onDetails }: { session: S
       </Sheet>
     )
   }
+
+  if (deletingFrom && from) return <DeleteActivitySheet a={from} counted={session} onClose={onClose} />
 
   if (deleting) {
     const removes = deleteRemovesSession(session)
@@ -510,6 +515,9 @@ export function SessionMenu({ session, onClose, onLog, onDetails }: { session: S
           : []),
         ...(manual && !offline
           ? [{ label: deleteRemovesSession(session) ? t`Delete workout` : t`Delete log`, danger: true, keepOpen: true, onClick: () => setDeleting(true) }]
+          : []),
+        ...(from && !offline
+          ? [{ label: t`Delete the recorded workout`, danger: true, keepOpen: true, onClick: () => setDeletingFrom(true) }]
           : []),
       ]}
     />

@@ -18,6 +18,11 @@ coach *reads*:
   baseline built from both would read every switch as a recovery change): one source is
   read, a direct provider if it has HRV in the window, else the store with the most days.
 
+- **Deleted.** An imported workout the athlete deleted in Alpeak leaves a mark in its place
+  (`deleted_mark`): it is never read, and its provider sending it again, or a phone store's
+  copy of it, doesn't bring it back. Providers don't tell us about workouts deleted on
+  their side, so the athlete deletes them here.
+
 Works in either arrival order, so a Garmin pull that lands after the phone's upload is
 covered, and it runs before plan matching too (`unique_activities`), so a duplicate can't
 mark the next planned session done.
@@ -53,6 +58,17 @@ def _key(o: Observation) -> Key:
 
 def is_phone(source: str) -> bool:
     return source in PHONE_SOURCES
+
+
+def deleted_mark(o: Observation) -> Observation:
+    """What stays of an imported workout the athlete deleted: enough to know it, and its
+    copies, when they arrive again."""
+    keep = {k: o.payload[k] for k in ("kind", "duration_seconds") if k in o.payload}
+    return o.model_copy(update={"payload": {**keep, "deleted": True}})
+
+
+def is_deleted(o: Observation) -> bool:
+    return o.payload.get("deleted") is True
 
 
 def _span(start: datetime, duration_seconds: int | None) -> tuple[datetime, datetime]:
@@ -152,8 +168,9 @@ def duplicate_keys(observations: Iterable[Observation]) -> set[Key]:
 
 
 def without_duplicates(observations: list[Observation]) -> list[Observation]:
-    """`observations` with every repeat of a workout / night / reading left out."""
-    dropped = duplicate_keys(observations)
+    """`observations` with every repeat of a workout / night / reading left out, and every
+    workout the athlete deleted."""
+    dropped = duplicate_keys(observations) | {_key(o) for o in observations if is_deleted(o)}
     if not dropped:
         return observations
     parents = {k[1] for k in dropped}

@@ -1155,6 +1155,13 @@ export async function getActivities(q: { start?: string; end?: string; planId?: 
   } catch { return [] }
 }
 
+/** DELETE /activities/{id}: an imported workout deleted for good; the next sync doesn't bring
+ *  it back, and a plan workout it counted as is open again. */
+export async function deleteActivity(id: string): Promise<void> {
+  const res = await apiFetch(`${API_URL}/activities/${encodeURIComponent(id)}`, { method: 'DELETE' })
+  if (!res.ok) await json(res)
+}
+
 const swapPath = (planId: string, sessionId: string, prescriptionId: string) =>
   `${API_URL}/plans/${planId}/sessions/${sessionId}/prescriptions/${prescriptionId}/swap`
 

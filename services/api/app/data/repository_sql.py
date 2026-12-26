@@ -585,6 +585,17 @@ class _DocumentRepository:
             return None
         return Observation.model_validate_json(_text(row[0]))
 
+    def replace_observation(self, observation: Observation) -> None:
+        with self._lock:
+            self._execute(
+                self._sql(
+                    "UPDATE observations SET doc = ? "
+                    "WHERE user_id = ? AND kind = ? AND source = ? AND external_id = ?"
+                ),
+                (_dump(observation), *observation.idempotency_key),
+            )
+            self._commit()
+
     def delete_observations(self, user_id: str, source: str, external_id_prefix: str) -> int:
         # substr, not LIKE: an id's `_` or `%` must not act as a wildcard.
         with self._lock:

@@ -146,6 +146,9 @@ class Repository(Protocol):
         self, user_id: str, kind: str, source: str, external_id: str
     ) -> Observation | None: ...
     def query_observations(self, query: ObservationQuery) -> list[Observation]: ...
+    def replace_observation(self, observation: Observation) -> None:
+        """Store `observation` over the one with its idempotency key (nothing when there is none)."""
+        ...
     def delete_observations(self, user_id: str, source: str, external_id_prefix: str) -> int:
         """Remove a user's observations from `source` whose external id starts with
         `external_id_prefix` (e.g. every set of one manually logged session, when the user
@@ -570,6 +573,10 @@ class InMemoryRepository:
         """Get an observation by its idempotency key."""
         key = (user_id, kind, source, external_id)
         return self._observations.get(key)
+
+    def replace_observation(self, observation: Observation) -> None:
+        if observation.idempotency_key in self._observations:
+            self._observations[observation.idempotency_key] = observation
 
     def delete_observations(self, user_id: str, source: str, external_id_prefix: str) -> int:
         doomed = [

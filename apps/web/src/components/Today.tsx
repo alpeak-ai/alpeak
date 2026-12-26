@@ -286,6 +286,7 @@ export function Today() {
       {menuFor && (
         <SessionMenu
           session={menuFor}
+          from={countedFrom(activities).get(menuFor.id)}
           onClose={() => setMenuFor(null)}
           onLog={() => { const s = menuFor; setMenuFor(null); setLogFor(s) }}
           onDetails={() => { const s = menuFor; setMenuFor(null); setDetailFor(s) }}

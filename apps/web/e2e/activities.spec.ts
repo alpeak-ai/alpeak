@@ -109,3 +109,39 @@ test('a strength workout done the day before counts as the next one, even before
   const counted = stored.blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions)).find((s) => s.id === first.id)
   expect(counted?.date).toBe(day(1))
 })
+
+test('a synced workout deleted in Alpeak is gone, and the next sync leaves it out', async ({ page }) => {
+  await onboard(page)
+  const { plan } = await firstWorkoutOn(page, day(0))
+  const both = [
+    workout('hc-lift', day(0), 6, 50, 'traditionalStrengthTraining'),
+    workout('hc-run', day(0), 4, 60, 'running'),
+  ]
+  await upload(page, plan.id, both)
+  await page.reload()
+  await tab(page, 'Plan').click()
+
+  // One outside the plan: from its own sheet.
+  const run = page.getByRole('button', { name: /Running.*60 min · Health Connect/ })
+  await run.click()
+  await page.getByRole('button', { name: 'Delete workout' }).click()
+  await expect(page.getByRole('dialog')).toContainText("the next sync won't bring it back")
+  await page.getByRole('button', { name: 'Delete', exact: true }).click()
+  await expect(page.getByText('Workout deleted')).toBeVisible()
+  await expect(run).toHaveCount(0)
+
+  // One that ticked a plan workout off: from that workout's menu, and it is open again.
+  const row = page.locator('.srow').filter({ hasText: 'Via Health Connect · 50 min' })
+  await expect(row).toBeVisible()
+  if (!(await page.getByRole('button', { name: 'Edit log' }).isVisible())) await row.locator('.srow-main').click()
+  await page.getByRole('button', { name: 'Workout actions' }).click()
+  await page.getByRole('button', { name: 'Delete the recorded workout' }).click()
+  await expect(page.getByRole('dialog')).toContainText('workout will go back to not done')
+  await page.getByRole('button', { name: 'Delete', exact: true }).click()
+  await expect(page.getByText(/^Workout deleted, .* is back on your plan$/)).toBeVisible()
+  await expect(row).toHaveCount(0)
+
+  await upload(page, plan.id, both)
+  const left = await (await page.request.get(`${API_URL}/activities?plan_id=${plan.id}`)).json()
+  expect(left.activities).toEqual([])
+})

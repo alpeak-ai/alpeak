@@ -408,6 +408,7 @@ export function Plan() {
       {menuFor && (
         <SessionMenu
           session={menuFor}
+          from={counted.get(menuFor.id)}
           onClose={() => setMenuFor(null)}
           onLog={() => { const s = menuFor; setMenuFor(null); setLogFor(s) }}
           onDetails={() => { const s = menuFor; setMenuFor(null); setDetailFor(s) }}

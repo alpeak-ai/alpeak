@@ -1520,6 +1520,7 @@ msgstr "pas d’entraînement possible"
 msgid "Can't train"
 msgstr "Indisponible"
 
+#: src/components/Activities.tsx
 #: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
 #: src/components/You.tsx
@@ -1981,6 +1982,7 @@ msgstr "Jours sans entraînement"
 msgid "Defaults"
 msgstr "Valeurs par défaut"
 
+#: src/components/Activities.tsx
 #: src/components/SessionSheets.tsx
 #: src/components/You.tsx
 msgid "Delete"
@@ -2019,9 +2021,16 @@ msgid "Delete test account and its data"
 msgstr "Supprimer le compte de test et ses données"
 
 #: src/components/SessionSheets.tsx
+#: src/components/Walks.tsx
+msgid "Delete the recorded workout"
+msgstr "Supprimer la séance enregistrée"
+
+#: src/components/Activities.tsx
+#: src/components/SessionSheets.tsx
 msgid "Delete workout"
 msgstr "Supprimer la séance"
 
+#: src/components/Activities.tsx
 #: src/components/SessionSheets.tsx
 msgid "Delete workout?"
 msgstr "Supprimer la séance ?"
@@ -2034,6 +2043,7 @@ msgstr "Compte supprimé"
 msgid "Deleting your account erases your profile, plans, workouts, health data and chat. Your sign-in is deleted too. It can't be undone."
 msgstr "Supprimer ton compte efface ton profil, ton entraînement, tes séances, tes données de santé et ton chat. Ton identifiant de connexion est aussi supprimé. C’est irréversible."
 
+#: src/components/Activities.tsx
 #: src/components/Consent.tsx
 #: src/components/SessionSheets.tsx
 #: src/components/You.tsx
@@ -3351,6 +3361,10 @@ msgstr "Il voit déjà quand tu es occupé. Avec les noms, il peut aussi tenir c
 #: src/lib/skips.ts
 msgid "It hurts"
 msgstr "Ça me fait mal"
+
+#: src/components/Activities.tsx
+msgid "It leaves Alpeak for good: the next sync won't bring it back."
+msgstr "Elle disparaît d’Alpeak pour de bon : la prochaine synchronisation ne la fera pas revenir."
 
 #: src/components/AdminWelcomeNote.tsx
 msgid "Italian"
@@ -6330,6 +6344,10 @@ msgstr "Les séries que tu as saisies pour {0} sont retirées de ton historique 
 msgid "The sets you logged for {0} are removed from your history and profile. The workout goes back to planned."
 msgstr "Les séries que tu as enregistrées pour {0} sont retirées de ton historique et de ton profil. La séance redevient prévue."
 
+#: src/components/Activities.tsx
+msgid "The sets you logged yourself stay."
+msgstr "Les séries que tu as notées toi-même sont conservées."
+
 #: src/components/Peak.tsx
 #: src/components/Ridge.tsx
 #: src/components/SummitSheet.tsx
@@ -7236,9 +7254,14 @@ msgstr "Actions sur la séance"
 msgid "Workout back on {0}"
 msgstr "La séance revient {0}"
 
+#: src/components/Activities.tsx
 #: src/components/SessionSheets.tsx
 msgid "Workout deleted"
 msgstr "Séance supprimée"
+
+#: src/components/Activities.tsx
+msgid "Workout deleted, {name} is back on your plan"
+msgstr "Séance supprimée, « {name} » est de nouveau à faire"
 
 #: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
@@ -7461,6 +7484,10 @@ msgstr "Tu es sur la liste"
 #: src/components/Today.tsx
 msgid "Your {0} moved to {1}."
 msgstr "Ta séance {0} est déplacée au {1}."
+
+#: src/components/Activities.tsx
+msgid "Your {name} workout will go back to not done."
+msgstr "Ta séance « {name} » sera de nouveau à faire."
 
 #: src/components/You.tsx
 msgid "Your account and membership stay. This can't be undone."

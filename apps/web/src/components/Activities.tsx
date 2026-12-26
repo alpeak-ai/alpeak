@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { getActivities, undoChange } from '../api'
-import { errMsg } from '../lib/sessionOps'
+import { deleteActivity, getActivities, undoChange } from '../api'
+import { errMsg, hasManualLog } from '../lib/sessionOps'
 import { useStore } from '../store'
 import type { Activity, Plan, Session } from '../types'
 import { addDays, allSessions, focusLabel, fmtDay, trainedOn, walkSessions, weekStart } from '../lib/plan'
@@ -12,8 +12,8 @@ import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 
 /** The workouts that came in from a watch or phone over the plan's dates. Reloaded when
- *  the plan changes (a sync marks workouts done) and when a sync ends. Empty while
- *  offline, before sign-in or on an older server: it's extra information. */
+ *  the plan is reloaded (a sync marks workouts done, one was deleted) and when a sync
+ *  ends. Empty while offline, before sign-in or on an older server: it's extra information. */
 export function usePlanActivities(plan: Plan | null): Activity[] {
   const { offline, syncJob } = useStore()
   const [list, setList] = useState<Activity[]>([])
@@ -32,7 +32,7 @@ export function usePlanActivities(plan: Plan | null): Activity[] {
     let live = true
     void getActivities({ start, end, planId: plan.id }).then((a) => { if (live) setList(a) })
     return () => { live = false }
-  }, [plan?.id, plan?.version, start, end, offline, synced])
+  }, [plan, start, end, offline, synced])
   return plan ? list : []
 }
 
@@ -115,12 +115,54 @@ export function ActivityRow({ a, sessions, onOpen }: { a: Activity; sessions: Se
   )
 }
 
+/** "Delete it?" for an imported workout. `counted`: the plan workout it ticked off. */
+export function DeleteActivitySheet({ a, counted, onClose }: { a: Activity; counted?: Session; onClose: () => void }) {
+  const { reloadPlan, reloadProfile, toast } = useStore()
+  const [busy, setBusy] = useState(false)
+  const reopens = !!counted && !hasManualLog(counted)
+  const name = focusLabel(counted?.focus ?? '')
+  const del = async () => {
+    setBusy(true)
+    try {
+      await deleteActivity(a.id)
+      await reloadPlan()
+      void reloadProfile()
+      toast(reopens ? t`Workout deleted, ${name} is back on your plan` : t`Workout deleted`)
+      onClose()
+    } catch (e) {
+      toast(errMsg(e), 'error')
+      setBusy(false)
+    }
+  }
+  return (
+    <Sheet
+      title={t`Delete workout?`}
+      onClose={onClose}
+      footer={
+        <div className="row-end" style={{ marginTop: 0 }}>
+          <button className="btn secondary" disabled={busy} onClick={onClose}><Trans>Cancel</Trans></button>
+          <button className="btn danger" disabled={busy} onClick={() => void del()}>{busy ? t`Deleting…` : t`Delete`}</button>
+        </div>
+      }
+    >
+      <p className="sub activity-when">{counted ? name : activityTitle(a)} · {fmtDay(a.day)} · {activityMeta(a)}</p>
+      <p className="activity-effect">
+        <Trans>It leaves Alpeak for good: the next sync won't bring it back.</Trans>
+        {counted && <>{' '}{reopens
+          ? t`Your ${name} workout will go back to not done.`
+          : t`The sets you logged yourself stay.`}</>}
+      </p>
+    </Sheet>
+  )
+}
+
 /** Tapped: what it was, and what it meant for the plan. */
 export function ActivitySheet({ a, sessions, onClose, onAsk }: {
   a: Activity; sessions: Session[]; onClose: () => void; onAsk?: (text: string) => void
 }) {
   const time = new Date(a.start).toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' })
-  const { plan, replacePlan, toast } = useStore()
+  const { plan, offline, replacePlan, toast } = useStore()
+  const [deleting, setDeleting] = useState(false)
   const [undone, setUndone] = useState(false)
   const next = a.overlap ? sessions.find((s) => s.id === a.overlap?.session_id) : undefined
   const canUndo = !undone && !!plan && a.eased?.undo_version != null && plan.version === a.eased.undo_version
@@ -134,6 +176,7 @@ export function ActivitySheet({ a, sessions, onClose, onAsk }: {
   const ask = next && !a.eased && onAsk
     ? () => onAsk((a.minutes ? t`I did “${activityTitle(a)}” (${a.minutes} min) on ${weekday(a.day)}. Should I change ${weekday(next.date)}'s workout?` : t`I did “${activityTitle(a)}” on ${weekday(a.day)}. Should I change ${weekday(next.date)}'s workout?`))
     : null
+  if (deleting) return <DeleteActivitySheet a={a} onClose={onClose} />
   return (
     <Sheet
       title={activityTitle(a)}
@@ -147,6 +190,7 @@ export function ActivitySheet({ a, sessions, onClose, onAsk }: {
       </p>
       <p className="activity-effect">{undone ? t`Outside your plan. Nothing to change.` : activityEffect(a, sessions, !!plan && walkSessions(plan).length > 0)}</p>
       {canUndo && <div className="row-end"><button className="btn ghost small" onClick={() => void undo()}><Trans>Undo</Trans></button></div>}
+      {!offline && <div className="link-row"><button className="why-link" onClick={() => setDeleting(true)}>{t`Delete workout`}</button></div>}
     </Sheet>
   )
 }

@@ -123,9 +123,17 @@ class AppErrorIn(BaseModel):
 
 
 @router.post("/app-errors", status_code=204)
-def app_error(body: AppErrorIn, _: str = Depends(get_user_id)) -> None:
+def app_error(body: AppErrorIn, user_id: str = Depends(get_user_id)) -> None:
     """Logged as an error like the server's own: it reaches the error tracker and the
     alert email (app.error_tracking, app.alerts), cleaned like every log line. The text
-    is the message itself, so the tracker groups each crash on its own."""
+    is the message itself, so the tracker groups each crash on its own. It is also whatever
+    the sender wrote: past a day's share for one account, the rest is dropped."""
+    from app import clock
+    from app.coach.turn_limits import TurnRefusedError
+
+    try:
+        get_container().app_errors.spend(user_id, 1, clock.today().isoformat())
+    except TurnRefusedError:
+        return
     _app_logger.error(f"app crashed on {body.where or '?'}: {body.message}\n{body.stack}".strip(),
                       extra={"platform": body.platform, "app_version": body.version})

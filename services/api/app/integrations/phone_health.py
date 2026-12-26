@@ -30,6 +30,7 @@ from typing import TYPE_CHECKING, Literal
 from pydantic import BaseModel, Field
 
 from app import clock, i18n
+from app.data.dedupe import is_deleted
 from app.data.observation import (
     ObservationQuery,
     activity_to_observations,
@@ -230,9 +231,9 @@ class PhoneHealthProvider:
             return None
 
     def _stored(self, user_id: str, start: date, end: date, kind: ObservationKind) -> list[Observation]:
-        return self._repo().query_observations(ObservationQuery(
+        return [o for o in self._repo().query_observations(ObservationQuery(
             user_id=user_id, start_day=start, end_day=end, kind=kind, source=self.name,
-        ))
+        )) if not is_deleted(o)]
 
     def pull_activities(self, start: date, end: date) -> list[ActivitySummary]:
         """The workouts the phone uploaded in [start, end] (the job runs as the user)."""

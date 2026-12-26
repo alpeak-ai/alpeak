@@ -14,6 +14,7 @@ test and reuse from the router.
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from datetime import UTC, datetime
 
 from app import clock
@@ -318,27 +319,35 @@ def delete_manual_log(plan: Plan, session_id: str) -> Session | None:
 
 def forget_session_evidence(repo, user_id: str, session_id: str) -> int:
     """Take a deleted log out of the profile: drop the session's manual set observations
-    (`manual:<session_id>:…`, see `session_log_to_observations`), then rebuild the profile
-    so traits are recomputed from what is left. A data-inferred trait that only that
-    session produced (its key is extracted before the delete and not after) is removed,
+    (`manual:<session_id>:…`, see `session_log_to_observations`) and `forget_evidence`.
+    Returns observations removed."""
+    return forget_evidence(repo, user_id, lambda: repo.delete_observations(
+        user_id, "manual", f"manual:{session_id}:"))
+
+
+def forget_evidence(repo, user_id: str, remove: Callable[[], int]) -> int:
+    """`remove` takes observations out of what the coach reads and says how many; the
+    profile is then rebuilt so traits are recomputed from what is left. A data-inferred
+    trait that only they produced (its key is extracted before and not after) is removed,
     since the rebuild alone only adds and updates. Declared traits and the user's
     rejected/superseded dispositions are never touched. Returns observations removed."""
     from app.coach.extractors import ExtractionContext, ProfileExtractor
     from app.coach.profile import ProfileService
+    from app.data.dedupe import effective_observations
     from app.data.observation import ObservationQuery
     from app.models import TraitSource, TraitStatus
 
     now = utcnow()
 
     def extracted_keys() -> set[str] | None:
-        obs = repo.query_observations(ObservationQuery(user_id=user_id))
+        obs = effective_observations(repo, ObservationQuery(user_id=user_id))
         ctx = ExtractionContext(user_id=user_id, observations=obs, as_of=now)
         out = ProfileExtractor.extract(ctx, planned_dates=None)
         # An extractor that crashed emits nothing, which would read as "orphaned".
         return None if out.failed else {t.key for t in out.traits}
 
     before = extracted_keys()
-    removed = repo.delete_observations(user_id, "manual", f"manual:{session_id}:")
+    removed = remove()
     if removed == 0:
         return 0
     after = extracted_keys()

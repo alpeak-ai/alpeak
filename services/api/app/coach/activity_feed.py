@@ -37,7 +37,7 @@ if TYPE_CHECKING:
     from app.models import Observation, Plan, Session
 
 MAX_DAYS = 120  # one request covers at most this many days (a plan's weeks fit)
-_IN_APP = ("manual",)  # logged in Alpeak itself: already the plan's own sessions
+IN_APP = ("manual",)  # logged in Alpeak itself: already the plan's own sessions
 
 
 def _kind(payload: dict) -> str:
@@ -70,7 +70,7 @@ def _overlap(day: date, loaded: frozenset[str], plan: Plan | None,
     return None
 
 
-def _eased(plan: Plan | None, external_id: str) -> dict[str, Any] | None:
+def eased(plan: Plan | None, external_id: str) -> dict[str, Any] | None:
     """The plan workout this one made lighter (rule events.ease_after_sport.v1), with the
     plan version that change left (Undo applies while the plan is still at it)."""
     from app.coach.sport_ease import RULE
@@ -92,7 +92,7 @@ def activities(repo: Repository, user_id: str, start: date, end: date, *,
         user_id=user_id, start_day=start, end_day=end, kind=ObservationKind.activity))
     workouts: list[Observation] = [
         o for o in without_duplicates(stored)
-        if o.payload.get("type") != "set" and o.source not in _IN_APP
+        if o.payload.get("type") != "set" and o.source not in IN_APP
     ]
     counted: dict[str, str] = {}
     if plan is not None:
@@ -123,6 +123,6 @@ def activities(repo: Repository, user_id: str, start: date, end: date, *,
             "session_id": session_id,
             "moving": session_id is None and gets_moving(kind, p.get("sport"), p.get("name")),
             "overlap": None if session_id else _overlap(o.day, loaded, plan, catalog),
-            "eased": None if session_id else _eased(plan, o.external_id),
+            "eased": None if session_id else eased(plan, o.external_id),
         })
     return out

@@ -87,6 +87,20 @@ def test_a_run_eases_the_next_legs_workout_once_and_undo_puts_it_back(client):  
         {k: v.intensity_value for k, v in before.items()}
 
 
+def test_deleting_the_run_puts_the_workout_it_eased_back(client):  # noqa: F811
+    cont = get_container()
+    plan = _plan(cont)
+    legs = _legs_ahead(cont, plan)
+    before = [(p.id, p.sets, p.intensity_value) for p in legs.prescriptions]
+    eve = legs.date - timedelta(days=1)
+    cont.repo.add_observations(activity_to_observations(_run(eve, 75), U))
+    assert sport_ease.ease_after(cont, U, [_run(eve, 75)], today=eve)
+    assert client.delete("/activities/garmin:run-1").status_code == 204
+    after = cont.repo.get_plan(plan.id).find_session(legs.id)
+    assert all(w.rule != RULE for w in after.why)
+    assert [(p.id, p.sets, p.intensity_value) for p in after.prescriptions] == before
+
+
 def test_a_long_run_also_takes_a_set_and_short_or_old_ones_change_nothing(client):  # noqa: F811
     cont = get_container()
     plan = _plan(cont)

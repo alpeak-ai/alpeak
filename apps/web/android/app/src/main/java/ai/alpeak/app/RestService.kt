@@ -16,11 +16,11 @@ import android.os.Vibrator
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 
-/** A rest between two sets: when it is over (ms since 1970), its words, and whether its end
- *  makes a sound. */
+/** A rest between two sets: when it is over (ms since 1970), its words, whether the phone says
+ *  "Go" at its end (`alert`: not when a watch does), and whether that makes a sound. */
 data class Rest(
     val until: Long, val channel: String, val rest: String, val go: String,
-    val name: String, val detail: String, val sound: Boolean,
+    val name: String, val detail: String, val alert: Boolean, val sound: Boolean,
 )
 
 /**
@@ -28,7 +28,8 @@ data class Rest(
  * itself, then "Go" with a sound and a buzz if the app is not in front. A short foreground
  * service, so the phone does not put the app to sleep before the rest is over. Android gives
  * one about three minutes after the app was last in front: a longer rest keeps counting on
- * the lock screen, but its "Go" may then come late or not at all.
+ * the lock screen, but its "Go" may then come late or not at all. A rest that starts with the
+ * app out of sight (a set ended on the watch) is the countdown alone: Android starts no service then.
  */
 class RestService : Service() {
     private val alarms by lazy { getSystemService(AlarmManager::class.java) }
@@ -54,13 +55,7 @@ class RestService : Service() {
         rest = next
         val left = next.until - System.currentTimeMillis()
         if (left <= 0) return over()
-        val shown = builder(this, next)
-            .setContentTitle(next.name).setContentText(next.detail).setSubText(next.rest)
-            .setWhen(next.until).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
-            .setOngoing(true).setSilent(true).setRequestPromotedOngoing(true)
-            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-            .setTimeoutAfter(left + 30_000)
-            .build()
+        val shown = countdown(this, next)
         // Only an app in front may start the three minutes again.
         if (appInFront) ServiceCompat.startForeground(this, COUNTING, shown, ServiceInfo.FOREGROUND_SERVICE_TYPE_SHORT_SERVICE)
         else notifications.notify(COUNTING, shown)
@@ -77,7 +72,7 @@ class RestService : Service() {
     private fun over() {
         val done = rest ?: return
         rest = null
-        if (!appInFront) {
+        if (!appInFront && done.alert) {
             notifications.notify(
                 OVER,
                 builder(this, done).setContentTitle(done.go).setContentText("${done.name} · ${done.detail}")
@@ -115,15 +110,18 @@ class RestService : Service() {
         private var running: RestService? = null
         private var pending: Rest? = null
 
-        /** Shows the rest, or changes the one shown. False when the phone does not let it. */
+        /** Shows the rest, or changes the one shown. True when the phone also says it is over. */
         fun show(context: Context, rest: Rest): Boolean {
             clearOver(context)
             pending = rest
             val shown = running
             if (shown != null) shown.count(rest)
             else if (appInFront) context.startService(Intent(context, RestService::class.java))
-            else return false
-            return true
+            else {
+                context.getSystemService(NotificationManager::class.java).notify(COUNTING, countdown(context, rest))
+                return false
+            }
+            return rest.alert
         }
 
         /** The rest is over or skipped. The page can be a moment ahead of the alarm: the "Go"
@@ -134,6 +132,7 @@ class RestService : Service() {
             val until = shown?.rest?.until
             if (!appInFront && until != null && until - System.currentTimeMillis() < 1000) shown.over()
             else context.stopService(Intent(context, RestService::class.java))
+            context.getSystemService(NotificationManager::class.java).cancel(COUNTING)
         }
 
         fun clearOver(context: Context) = context.getSystemService(NotificationManager::class.java).cancel(OVER)
@@ -145,6 +144,15 @@ class RestService : Service() {
             channel.lockscreenVisibility = NotificationCompat.VISIBILITY_PUBLIC
             context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
+
+        /** Marked as only for this phone: a watch that shows its notifications would buzz at each rest. */
+        private fun countdown(context: Context, rest: Rest) = builder(context, rest)
+            .setContentTitle(rest.name).setContentText(rest.detail).setSubText(rest.rest)
+            .setWhen(rest.until).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
+            .setOngoing(true).setSilent(true).setLocalOnly(true).setRequestPromotedOngoing(true)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+            .setTimeoutAfter(maxOf(1L, rest.until - System.currentTimeMillis()))
+            .build()
 
         private fun builder(context: Context, rest: Rest): NotificationCompat.Builder {
             channel(context, rest)

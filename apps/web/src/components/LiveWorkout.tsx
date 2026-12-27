@@ -399,15 +399,15 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
     return () => { live = false }
   }, [nextExercise, offline, tips])
 
-  // The rest counts down on the phone's lock screen too, with the set that comes next. Not with
-  // a watch on the workout: it has the countdown, and buzzes again for the phone's notifications.
+  // The rest counts down on the phone's lock screen too, with the set that comes next. With
+  // a watch on the workout, the watch alone says "Go": it would buzz again for the phone's.
   const onLock = useFeature('lock_screen_rest')
   const nextUp = upNext ? byId.get(upNext.pid) : undefined
   const nextSet = nextUp ? sets[nextUp.id]?.[upNext.set] : undefined
   const nextLighter = lighterSetNow(live, { ...ctx.current, now })
-  const lockRest = onLock && workoutPhone && !watchFollows() && rest && rest.total > 1 && !summary && !hidden && nextUp && nextSet
+  const lockRest = onLock && workoutPhone && rest && rest.total > 1 && !summary && !hidden && nextUp && nextSet
     ? JSON.stringify({
-      until: rest.until, total: rest.total, rest: t`Rest`, go: t`Go`, channel: t`Rest timer`, sound: soundOn(), name: nextUp.display_name,
+      until: rest.until, total: rest.total, rest: t`Rest`, go: t`Go`, channel: t`Rest timer`, alert: !watchFollows(), sound: soundOn(), name: nextUp.display_name,
       detail: nextLighter
         ? `${t`Warm-up set`} · ${t`${formatNumber(nextLighter.kg)} kg × ${nextLighter.reps}`}`
         : `${t`Set ${upNext.set + 1} of ${(sets[nextUp.id] ?? []).length}`} · ${setWords(nextSet, isTimed(nextUp))}`,

@@ -5,8 +5,8 @@ from __future__ import annotations
 from app.coach import card_summary
 
 
-def _op(day: str, *rows: dict) -> dict:
-    return {"op": "set_exercises", "card": {"day": day, "rows": list(rows)}}
+def _op(day: str, *rows: dict, date: str = "") -> dict:
+    return {"op": "set_exercises", "card": {"day": day, "date": date, "rows": list(rows)}}
 
 
 def _more(name: str, n: int = 1) -> dict:
@@ -33,9 +33,10 @@ def test_the_same_change_everywhere_reads_per_workout():
 
 
 def test_one_or_two_exercises_are_named_and_only_some_workouts():
-    ops = [_op("Monday 7 Dec", _more("Pull-Up")), _op("Monday 14 Dec", _more("Pull-Up"))]
+    ops = [_op("Monday 14 Dec", _more("Pull-Up"), date="2026-12-14"),
+           _op("Monday 7 Dec", _more("Pull-Up"), date="2026-12-07")]
     assert card_summary.lines(ops, [], upcoming=8) == [
-        "One more set on Pull-Up", "In 2 of your 8 workouts"]
+        "One more set on Pull-Up", "In 2 workouts, from Monday 7 Dec"]
 
 
 def test_mixed_changes_lead_with_the_most_common():
@@ -46,7 +47,7 @@ def test_mixed_changes_lead_with_the_most_common():
     ]
     out = card_summary.lines(ops, [], upcoming=3)
     assert out[0] == "One more set on Bench Press"
-    assert out[1] == "Adds Face Pull"
+    assert out[1] == "Added: Face Pull"
     assert out[2] == "Across all 3 workouts"
 
 

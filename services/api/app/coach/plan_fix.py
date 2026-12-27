@@ -388,25 +388,33 @@ def _fewer_sets(plan: Plan, diff: PlanDiff, catalog: ExerciseCatalog,
                         why=why(issues), changes=changes) if changes else
                  i18n._("The full version would mean {why}, so I've used fewer sets.",
                         why=why(issues)))
-        if _builds_up(result.plan, issues, catalog):
-            # A step too big for one week, spread over the next ones: how it's built, not a
-            # "full version" nobody asked for.
-            words = i18n._("I'm starting your {muscles} light the first week, then building "
-                           "up.", muscles=i18n.join_and(_muscles(issues, "jump")))
+        # A step too big for one week, spread over the next ones: how it's built, not a
+        # "full version" nobody asked for.
+        words = _builds_up(result.plan, issues, catalog) or words
         note = ("The change as asked failed the plan checks; this card is the same change with "
                 "fewer sets" + (", in fewer of the workouts" if left_out else "") + ".")
         return Fix(diff=candidate, result=result, kind="fewer_sets", words=words, note=note)
     return None
 
 
-def _builds_up(plan: Plan, issues: list, catalog: ExerciseCatalog) -> bool:
-    """The muscles whose sets went up too fast now get more in a week after the first one."""
+def _builds_up(plan: Plan, issues: list, catalog: ExerciseCatalog) -> str | None:
+    """How the sets grow, when the muscles that went up too fast get more in a week after
+    the first one; None when they don't."""
     if any(getattr(i, "kind", None) != "jump" for i in issues):
-        return False
+        return None
     volume = safety.weekly_volume(plan, catalog)
     first = min(i.week for i in issues)
-    return all(any(counts.get(i.muscle, 0) > volume[first].get(i.muscle, 0)
-                   for week, counts in volume.items() if week > first) for i in issues)
+    grows = {m: (volume[first].get(m, 0), max(c.get(m, 0) for w, c in volume.items() if w >= first))
+             for m in {i.muscle for i in issues}}
+    if any(most <= start for start, most in grows.values()):
+        return None
+    names = i18n.join_and(_muscles(issues, "jump"))
+    if len(grows) == 1:
+        (start, most), = grows.values()
+        return i18n._("I'm easing your {muscles} in: {start} sets the first week, then up to {most} a week.",
+                      muscles=names, start=start, most=most)
+    return i18n._("I'm starting your {muscles} light the first week, then building up.",
+                  muscles=names)
 
 
 #: The checks that fewer sets answer.

@@ -73,11 +73,11 @@ def _what(cards: list[dict]) -> tuple[list[str], bool]:
                 continue
             text = f"{key[1]} → {key[2]}"
         elif key[0] == "add":
-            text = (i18n._("Adds {names}", names=i18n.join_and(sorted(names)))
-                    if named else i18n._("Adds {count} exercises", count=count))
+            text = (i18n._("Added: {names}", names=i18n.join_and(sorted(names)))
+                    if named else i18n._("{count} exercises added", count=count))
         elif key[0] == "remove":
-            text = (i18n._("Drops {names}", names=i18n.join_and(sorted(names)))
-                    if named else i18n._("Drops {count} exercises", count=count))
+            text = (i18n._("Removed: {names}", names=i18n.join_and(sorted(names)))
+                    if named else i18n._("{count} exercises removed", count=count))
         else:
             text = (i18n._("New sets and reps for {names}", names=i18n.join_and(sorted(names)))
                     if named else i18n._("New sets and reps for {count} exercises", count=count))
@@ -90,14 +90,15 @@ def _what(cards: list[dict]) -> tuple[list[str], bool]:
 
 
 def _where(cards: list[dict], upcoming: int | None, uniform: bool) -> str:
-    """Which workouts: "in each of your 12" when every row count reads per workout."""
+    """Which workouts: "in each of your 12" when every row count reads per workout; only
+    some of them say from which day."""
     n = len(cards)
     total = max(n, upcoming or 0)
-    if uniform:
-        return (i18n._("In each of your {count} workouts", count=n) if n >= total else
-                i18n._("In {n} of your {total} workouts", n=n, total=total))
-    return (i18n._("Across all {count} workouts", count=n) if n >= total else
-            i18n._("Across {n} of your {total} workouts", n=n, total=total))
+    if n >= total:
+        return (i18n._("In each of your {count} workouts", count=n) if uniform else
+                i18n._("Across all {count} workouts", count=n))
+    return i18n._("In {count} workouts, from {day}", count=n,
+                  day=min(cards, key=lambda c: c["date"])["day"])
 
 
 def _time(ops: list[dict], lengths: list[dict]) -> str | None:

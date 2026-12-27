@@ -55,7 +55,19 @@ def _pin_today() -> None:
     clock.set_today(real + timedelta(days=wanted - real.weekday()))
 
 
+class _Loggers(dict):
+    """The logging module's loggers, safe to walk while a thread adds one. pytest walks them
+    around every test without the lock, so an app thread still at work from an earlier test
+    (alerts, a background sync) that logged for the first time just then failed whatever
+    test was next: "dictionary changed size during iteration"."""
+
+    def values(self):  # type: ignore[override]
+        return list(super().values())
+
+
 def pytest_configure(config: pytest.Config) -> None:
+    manager = logging.root.manager
+    manager.loggerDict = _Loggers(manager.loggerDict)
     _pin_today()
     config.addinivalue_line(
         "markers",

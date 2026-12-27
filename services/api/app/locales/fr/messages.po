@@ -674,20 +674,16 @@ msgid "handstand push-up"
 msgstr "pompes en équilibre sur les mains"
 
 #: app/coach/card_summary.py
-msgid "Across all {count} workouts"
-msgstr "Sur l’ensemble de tes {count} séances"
-
-#: app/coach/card_summary.py
-msgid "Across {n} of your {total} workouts"
-msgstr "Sur {n} de tes {total} séances"
+msgid "In {count} workouts, from {day}"
+msgstr "Dans {count} séances, à partir du {day}"
 
 #: app/coach/card_summary.py
 msgid "In each of your {count} workouts"
 msgstr "Dans chacune de tes {count} séances"
 
 #: app/coach/card_summary.py
-msgid "In {n} of your {total} workouts"
-msgstr "Dans {n} de tes {total} séances"
+msgid "Across all {count} workouts"
+msgstr "Sur l’ensemble de tes {count} séances"
 
 #: app/coach/card_summary.py
 msgid "About {minutes} min longer each"
@@ -742,20 +738,20 @@ msgstr[0] "Une série de moins sur {count} exercices"
 msgstr[1] "{n} séries de moins sur {count} exercices"
 
 #: app/coach/card_summary.py
-msgid "Adds {names}"
-msgstr "Ajoute {names}"
+msgid "Added: {names}"
+msgstr "Ajouté : {names}"
 
 #: app/coach/card_summary.py
-msgid "Adds {count} exercises"
-msgstr "Ajoute {count} exercices"
+msgid "{count} exercises added"
+msgstr "{count} exercices ajoutés"
 
 #: app/coach/card_summary.py
-msgid "Drops {names}"
-msgstr "Retire {names}"
+msgid "Removed: {names}"
+msgstr "Retiré : {names}"
 
 #: app/coach/card_summary.py
-msgid "Drops {count} exercises"
-msgstr "Retire {count} exercices"
+msgid "{count} exercises removed"
+msgstr "{count} exercices retirés"
 
 #: app/coach/card_summary.py
 msgid "New sets and reps for {names}"
@@ -2703,12 +2699,20 @@ msgid "I can't make that change as it is: it would mean {why}."
 msgstr "Je ne peux pas faire ce changement tel quel : cela reviendrait à {why}."
 
 #: app/coach/plan_fix.py
+msgid "I'm starting your {muscles} light the first week, then building up."
+msgstr "Côté {muscles}, on commence doucement la première semaine, puis on augmente."
+
+#: app/coach/plan_fix.py
 msgid "asking more of your body than is safe this week"
 msgstr "en demander plus à ton corps que ce qui est prudent cette semaine"
 
 #: app/coach/plan_fix.py
 msgid "Moving it to {day} alone would mean {why}, so I've also moved {moves}."
 msgstr "La décaler seule au {day} reviendrait à {why} ; j’ai donc aussi décalé {moves}."
+
+#: app/coach/plan_fix.py
+msgid "I'm easing your {muscles} in: {start} sets the first week, then up to {most} a week."
+msgstr "Côté {muscles}, on commence doucement : {start} séries la première semaine, puis jusqu’à {most} par semaine."
 
 #: app/coach/plan_fix.py
 msgid "more work in one week for your {muscles} than they can recover from"
@@ -2749,10 +2753,6 @@ msgstr "La version complète reviendrait à {why} ; j’ai donc mis moins de s�
 #: app/coach/plan_fix.py
 msgid "The full version would mean {why}, so I've used fewer sets."
 msgstr "La version complète reviendrait à {why} ; j’ai donc mis moins de séries."
-
-#: app/coach/plan_fix.py
-msgid "I'm starting your {muscles} light the first week, then building up."
-msgstr "Côté {muscles}, on commence doucement la première semaine, puis on augmente."
 
 #: app/coach/plan_fix.py
 msgid "training the same muscles two days in a row ({muscles})"

@@ -674,20 +674,16 @@ msgid "handstand push-up"
 msgstr "Handstand-Liegestütz"
 
 #: app/coach/card_summary.py
-msgid "Across all {count} workouts"
-msgstr "In allen {count} Workouts"
-
-#: app/coach/card_summary.py
-msgid "Across {n} of your {total} workouts"
-msgstr "In {n} deiner {total} Workouts"
+msgid "In {count} workouts, from {day}"
+msgstr "In {count} Workouts, ab {day}"
 
 #: app/coach/card_summary.py
 msgid "In each of your {count} workouts"
 msgstr "In jedem deiner {count} Workouts"
 
 #: app/coach/card_summary.py
-msgid "In {n} of your {total} workouts"
-msgstr "In {n} deiner {total} Workouts"
+msgid "Across all {count} workouts"
+msgstr "In allen {count} Workouts"
 
 #: app/coach/card_summary.py
 msgid "About {minutes} min longer each"
@@ -742,19 +738,19 @@ msgstr[0] "Ein Satz weniger bei {count} Übungen"
 msgstr[1] "{n} Sätze weniger bei {count} Übungen"
 
 #: app/coach/card_summary.py
-msgid "Adds {names}"
+msgid "Added: {names}"
 msgstr "Neu: {names}"
 
 #: app/coach/card_summary.py
-msgid "Adds {count} exercises"
+msgid "{count} exercises added"
 msgstr "{count} neue Übungen"
 
 #: app/coach/card_summary.py
-msgid "Drops {names}"
+msgid "Removed: {names}"
 msgstr "Fällt weg: {names}"
 
 #: app/coach/card_summary.py
-msgid "Drops {count} exercises"
+msgid "{count} exercises removed"
 msgstr "{count} Übungen fallen weg"
 
 #: app/coach/card_summary.py
@@ -2703,12 +2699,20 @@ msgid "I can't make that change as it is: it would mean {why}."
 msgstr "So kann ich das nicht ändern, denn das würde bedeuten: {why}."
 
 #: app/coach/plan_fix.py
+msgid "I'm starting your {muscles} light the first week, then building up."
+msgstr "Das Training für deine {muscles} beginnt in der ersten Woche leicht, danach steigern wir uns."
+
+#: app/coach/plan_fix.py
 msgid "asking more of your body than is safe this week"
 msgstr "deinem Körper diese Woche mehr abverlangen, als sicher ist"
 
 #: app/coach/plan_fix.py
 msgid "Moving it to {day} alone would mean {why}, so I've also moved {moves}."
 msgstr "Nur die Verschiebung auf {day} würde bedeuten: {why}. Deshalb habe ich auch {moves} verschoben."
+
+#: app/coach/plan_fix.py
+msgid "I'm easing your {muscles} in: {start} sets the first week, then up to {most} a week."
+msgstr "{muscles}: Wir fangen sanft an, mit {start} Sätzen in der ersten Woche, danach bis zu {most} pro Woche."
 
 #: app/coach/plan_fix.py
 msgid "more work in one week for your {muscles} than they can recover from"
@@ -2749,10 +2753,6 @@ msgstr "Die volle Version würde bedeuten: {why}. Deshalb habe ich weniger Sätz
 #: app/coach/plan_fix.py
 msgid "The full version would mean {why}, so I've used fewer sets."
 msgstr "Die volle Version würde bedeuten: {why}. Deshalb habe ich weniger Sätze genommen."
-
-#: app/coach/plan_fix.py
-msgid "I'm starting your {muscles} light the first week, then building up."
-msgstr "Das Training für deine {muscles} beginnt in der ersten Woche leicht, danach steigern wir uns."
 
 #: app/coach/plan_fix.py
 msgid "training the same muscles two days in a row ({muscles})"

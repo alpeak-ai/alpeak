@@ -554,6 +554,7 @@ h1, h2, h3 { text-wrap: balance; }
 .op-scheme { color: var(--muted); white-space: nowrap; margin-left: auto; font-variant-numeric: tabular-nums; }
 /* A reshaped day on a change card: one row per exercise, old → new, dose only if it changes. */
 .op-rows { list-style: none; margin: 4px 0 0; padding: 0; }
+.op-days { list-style: none; margin: 2px 0 0; padding: 0; color: var(--muted); font-size: 0.9375rem; line-height: 1.6; }
 .op-row { display: flex; flex-direction: column; gap: 1px; padding: 7px 0; border-top: 1px solid var(--line); line-height: 1.35; }
 .op-row:first-child { border-top: 0; }
 .op-was { font-size: 0.875rem; color: var(--muted); }

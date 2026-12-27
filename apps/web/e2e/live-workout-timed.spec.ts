@@ -152,3 +152,50 @@ test('easy steady cardio after the lifting is offered when the workout is done, 
   await done.click()
   await expect(done).toHaveAttribute('aria-pressed', 'true')
 })
+
+/** "m:ss" as seconds. */
+const seconds = (text: string | null) => { const [, m, s] = text!.match(/(\d+):(\d\d)/)!; return Number(m) * 60 + Number(s) }
+
+test('a paused workout stands still, also closed and opened again, and goes on where it was', async ({ page }) => {
+  const { live, several, secs } = await openTimed(page)
+  const paused = page.getByTestId('live-paused')
+  const total = async () => seconds(await page.locator('.live-clock').textContent())
+
+  // In the middle of a timed set: five minutes later it has as long left as it had.
+  await live.getByRole('button', { name: 'Start', exact: true }).click()
+  await page.clock.fastForward(8000)
+  await page.getByTestId('live-pause').click()
+  const left = seconds(await paused.getByRole('timer').textContent())
+  const clock = await total()
+  expect(left).toBeLessThan(secs)
+  await page.clock.fastForward(5 * 60_000)
+  expect(seconds(await paused.getByRole('timer').textContent())).toBe(left)
+  // Closed and opened again, it is still paused.
+  await page.reload()
+  await page.getByTestId('live-banner').click()
+  await expect(paused).toBeVisible()
+  expect(seconds(await paused.getByRole('timer').textContent())).toBe(left)
+  expect(await total()).toBe(clock)
+  await paused.getByRole('button', { name: 'Resume' }).click()
+  const timer = live.getByTestId('live-work')
+  expect(left - seconds(await timer.textContent())).toBeLessThanOrEqual(3)
+  expect(await total() - clock).toBeLessThanOrEqual(3)
+
+  // The set ends when its time is really up; a pause in the rest holds the next set back.
+  await page.clock.fastForward(left * 1000)
+  await expect(timer).toHaveCount(0)
+  if (!several) return
+  await page.getByTestId('live-rest').getByTestId('live-pause').click()
+  await page.clock.fastForward(5 * 60_000)
+  await expect(paused).toContainText('Set 2 of')
+  await paused.getByRole('button', { name: 'Resume' }).click()
+  await expect(page.getByTestId('live-rest')).toBeVisible()
+
+  // Finished from a pause: the time paused isn't in the workout's.
+  await page.getByTestId('live-pause').click()
+  await page.clock.fastForward(5 * 60_000)
+  const end = await total()
+  await paused.getByRole('button', { name: 'Finish' }).click()
+  const summary = page.getByTestId('live-summary')
+  expect(seconds(await summary.locator('.live-stats b').first().textContent()) - end).toBeLessThanOrEqual(1)
+})

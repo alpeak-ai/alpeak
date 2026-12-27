@@ -4923,9 +4923,15 @@ msgstr "Pause"
 msgid "Pause account"
 msgstr "Konto pausieren"
 
+#: src/components/LiveWorkout.tsx
+msgid "Pause workout"
+msgstr "Workout pausieren"
+
 #: src/components/Admin.tsx
 #: src/components/Integrations.tsx
+#: src/components/LiveWorkout.tsx
 #: src/components/Membership.tsx
+#: src/lib/watchLink.ts
 msgid "Paused"
 msgstr "Pausiert"
 
@@ -5375,6 +5381,7 @@ msgstr "Pause, dann"
 msgid "Resting HR"
 msgstr "Ruhepuls"
 
+#: src/components/LiveWorkout.tsx
 #: src/lib/watchLink.ts
 msgid "Resume"
 msgstr "Fortsetzen"
@@ -7442,6 +7449,10 @@ msgstr "Workout eingetragen"
 #: src/components/LiveWorkout.tsx
 msgid "Workout logged. Next {0}: {1} kg."
 msgstr "Workout eingetragen. Nächstes Mal {0}: {1} kg."
+
+#: src/components/LiveWorkout.tsx
+msgid "Workout paused"
+msgstr "Workout pausiert"
 
 #: src/components/SyncBar.tsx
 msgid "Workout sent"

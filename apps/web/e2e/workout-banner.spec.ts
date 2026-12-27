@@ -61,6 +61,22 @@ test('the banner shows the exercise, then the rest counting down, and the workou
   await expect(live.getByText(/^Set 2 of \d+/)).toBeVisible()
 })
 
+test('a workout paused and tucked away says so, and its countdown stands still', async ({ page }) => {
+  await startWorkout(page)
+  await setDone(page)
+  await page.getByTestId('live-pause').click()
+  await tuck(page)
+  await expect(banner(page)).toContainText(/Paused.+ · Set 2 of \d+/)
+  const left = await banner(page).getByRole('timer').innerText()
+  await page.clock.fastForward(10 * 60_000)
+  await expect(banner(page).getByRole('timer')).toHaveText(left)
+  await banner(page).click()
+  await page.getByTestId('live-paused').getByRole('button', { name: 'Resume', exact: true }).click()
+  await tuck(page)
+  await expect(banner(page)).toContainText('Rest, then')
+  await expect(banner(page).getByRole('timer')).not.toHaveText(left)
+})
+
 test('a rest that asks something waits for the answer, tucked away too', async ({ page }) => {
   await startWorkout(page)
   await setDone(page)

@@ -4195,6 +4195,14 @@ msgid "In the rest after a set, they can say it was too easy or too hard: the ex
 msgstr "In der Pause nach einem Satz können sie sagen, dass er zu leicht oder zu schwer war: Die nächsten Sätze der Übung passen sich an, und nach einem schweren Satz ist die Pause länger. Wer die Fragen nach den Sätzen ausgeschaltet hat, sieht es nicht."
 
 #: app/features.py
+msgid "Pause a workout"
+msgstr "Workout pausieren"
+
+#: app/features.py
+msgid "A pause button in the live workout stops the clock and any countdown until they go on."
+msgstr "Ein Pausenknopf im laufenden Workout hält die Uhr und jeden Countdown an, bis es weitergeht."
+
+#: app/features.py
 msgid "Add weight to bodyweight exercises"
 msgstr "Gewicht bei Übungen mit dem eigenen Körpergewicht"
 
@@ -5170,6 +5178,14 @@ msgstr "Freunde einladen, beide trainieren einen Monat gratis"
 #: app/news.py
 msgid "Send a friend your link. Once they've trained on 3 different days, you both get a free month."
 msgstr "Verschick deinen Link. Sobald die eingeladene Person an 3 verschiedenen Tagen trainiert hat, bekommt ihr beide einen Gratismonat."
+
+#: app/news.py
+msgid "Pause your workout"
+msgstr "Halte dein Workout an"
+
+#: app/news.py
+msgid "Interrupted mid-workout? Pause it, and your rest picks up right where it stopped."
+msgstr "Mitten im Workout unterbrochen? Halte es an, und deine Pause läuft genau dort weiter, wo sie aufgehört hat."
 
 #: app/news.py
 msgid "I'd like a few stretches at the end of my workouts."

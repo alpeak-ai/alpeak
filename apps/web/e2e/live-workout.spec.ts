@@ -37,7 +37,7 @@ async function nextSet(page: Page) {
   await rest.getByRole('button', { name: 'Start next set' }).click()
 }
 
-const repsBox = (live: Locator) => live.getByRole('textbox', { name: 'reps', exact: true }).or(live.getByRole('textbox', { name: 'seconds', exact: true }))
+const repsBox = (live: Locator) => live.getByRole('textbox', { name: /^(reps|seconds)( each side)?$/ })
 
 test('a workout runs one set at a time: Done, rest with what is next, how it felt, then saved', async ({ page }) => {
   await startWorkout(page)

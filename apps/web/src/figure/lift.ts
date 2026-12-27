@@ -46,6 +46,8 @@ type Limbs = Pick<Body3, 'j' | 'up' | 'front' | 'right'>
 
 /** From the wrist to the middle of what the hand holds. */
 export const HAND = 5
+/** How big a weight plate held in the hands is, from its middle to its edge. */
+export const PLATE = 11
 /** Which way the palm of a closed hand faces. */
 export const inside = (thumb: V3, hand: V3, s: Side) => mul(cross(thumb, hand), sign(s))
 
@@ -121,25 +123,29 @@ export function lift(id: string, movement: Movement, second?: Movement): Lift {
   const bar = props.find((p) => p.kind === 'bar')
   const hanging = !!bar && bar.kind === 'bar' && flat.every((b) => near(b.handN, bar.at, 7))
   const cable = held.find((p) => p.kind === 'cable')
+  // Side-on to the cable, both hands are on its one small handle.
+  const sideOn = cable?.kind === 'cable' && !!cable.aside
   const oneArm = together && /one_arm|single_arm|dumbbell_wrist_curl_over/.test(id)
   const barbell = has('barbell') || (view === 'front' && /barbell|smith_machine/.test(id) && !/one_arm/.test(id)) || /long_bar_row/.test(id)
   const meeting = view === 'front' && held.length === 1 && flat.every((b) => near(b.handN, b.handF, 24))
   // A jar or a rolled towel is held close, one hand next to the other.
-  const close = has('jar') || (has('towel') && together)
+  const close = has('jar') || /russian_twist/.test(id) && !held.length || (has('towel') && together)
   const single = !oneArm && (held.length === 1 || !!cable)
   const oneInTwo = meeting || together && single && (
+    sideOn || /landmine/.test(id) ||
     has('ball') || (has('dumbbell') && /goblet|pullover|plie|vertical_swing|seated_triceps_press|circus_bell/.test(id))
     || (has('kettlebell') && /goblet|kettlebell_swing|two_arm_kettlebell_row|overhead_triceps|figure_8|between_the_legs/.test(id) && !/one_arm/.test(id))
     || (has('handle') && /plate|svend|sledgehammer|(^|_)t_bar_|long_bar|v_bar|pull_through|seated_cable_row|rowing_machine/.test(id))
     || (has('cable') && !has('handle')) || /rope|close_grip|crunch/.test(id) && !!cable)
-  const onBar = barbell || hanging || has('roller') || (!!cable && has('handle') && together && !/one_arm|single_arm|rope/.test(id))
+  const onBar = barbell || hanging || has('roller') || (!!cable && !sideOn && has('handle') && together && !/one_arm|single_arm|rope/.test(id))
   let grip = 19
   if (oneArm) grip = 17
   else if (movement.crossed) grip = -13
-  else if (close) grip = has('jar') ? 6 : 11
+  else if (close) grip = has('jar') ? 6 : has('towel') ? 11 : 3
   else if (oneInTwo) grip = has('ball') ? 10 : /plate/.test(id) ? 12 : 5
   // Forearms resting on the thighs, or close together on a bench.
   else if (/wrist_curl/.test(id) && !/standing/.test(id)) grip = 13
+  else if (/spell_caster/.test(id)) grip = 11
   else if (/chin_up/.test(id)) grip = 16
   else if (/close_grip|narrow(?!_stance)|v_bar|chin_(?!to)|chins/.test(id)) grip = 10
   else if (/wide|snatch|overhead_squat|full_range/.test(id) && !/wide_stance/.test(id)) grip = hanging || cable ? 41 : 36
@@ -165,14 +171,14 @@ export function lift(id: string, movement: Movement, second?: Movement): Lift {
   return {
     movement, second, legsTogether, oneInTwo, onBar, grip, flare, stance, oneArm,
     together: together && !oneArm,
-    bar: !barbell || id === 'ab_roller' ? null : /jefferson|side_deadlift/.test(id) ? 'along' : /long_bar|(^|_)t_bar_/.test(id) ? 'behind' : /jammer/.test(id) ? 'ahead' : 'across',
+    bar: !barbell || id === 'ab_roller' ? null : /jefferson|side_deadlift/.test(id) ? 'along' : /long_bar|(^|_)t_bar_/.test(id) ? 'behind' : /jammer|landmine/.test(id) ? 'ahead' : 'across',
     extra,
-    fists: !!bar || barbell || held.length > 0 || extra === 'bike' || extra === 'dip bars' || /punch|boxing|leg_press|leg_extension|leg_curl|machine/.test(id),
+    fists: !!bar || barbell || held.length > 0 || extra === 'bike' || extra === 'dip bars' || /russian_twist|punch|boxing|leg_press|leg_extension|leg_curl|machine/.test(id),
     pair: held.filter((p) => p.kind === 'dumbbell' || p.kind === 'kettlebell').length === 2,
     palms: id === 'mixed_grip_chin' ? { N: 'under', F: 'over' } : palm && { N: palm, F: palm },
     longBar: !!cable && onBar && /pulldown/.test(id) && !/straight|v_bar/.test(id),
     hangs: hanging && flat.every((b) => Math.max(b.ankleN[1], b.ankleF[1]) < FLOOR - 6),
-    onSide: /^side_(plank|bridge)$/.test(id),
+    onSide: /^side_(plank|bridge|lying_clam)$/.test(id),
   }
 }
 
@@ -205,6 +211,7 @@ export function bodyAt(l: Lift, t: number): Body3 {
   const body = chest ? turned(still, chest) : still
   const out: Body3 = { ...body, thumb: { N: thumb(l, t, body, 'N'), F: thumb(l, t, body, 'F') }, hand: { N: fore(body, 'N'), F: fore(body, 'F') }, face: spin(body.front, body.up, now(m.turns?.head) * Math.PI / 180), grasp: now(m.grasp), share: (i + k) / n, lid: now(m.turns?.lid) * Math.PI / 180 }
   if (m.turns?.lid) openJar(out)
+  if (m.turns?.wheel) steer(out, now(m.turns.wheel) * Math.PI / 180)
   if (bends) for (const s of SIDES) {
     const a = (bends[i] + (bends[(i + 1) % n] - bends[i]) * k) * (m.roll && s === 'F' ? -1 : 1) * Math.PI / 180
     const straight = out.hand[s], bent = add(mul(straight, Math.cos(a)), inside(out.thumb[s], straight, s), Math.sin(a))
@@ -226,6 +233,16 @@ function openJar({ j, hand, thumb, up, lid }: Body3) {
   // Turned open, the lid comes up a little.
   hold('N', add(jar, up, 10 - 2 * lid), over, cross(up, over))
   hold('F', add(jar, [0, -3, -7.5]), unit([1, 0, 0.1]), up)
+}
+/** Both hands go round the middle of the plate they hold, at its edge. */
+function steer({ j, hand, front, right }: Body3, by: number) {
+  const plate = mid(j.handN, j.handF)
+  for (const s of SIDES) {
+    const at = add(plate, spin(mul(right, sign(s)), front, by), PLATE)
+    const arm = bend(j[`shoulder${s}`], add(at, front, -HAND), LEN.upper, LEN.fore - HAND, [0, -1, 0])
+    j[`elbow${s}`] = arm.middle; j[`hand${s}`] = add(arm.end, front, HAND)
+    hand[s] = front
+  }
 }
 const fore = ({ j }: Limbs, s: Side) => unit(sub(j[`hand${s}`], j[`elbow${s}`]))
 
@@ -338,20 +355,27 @@ function fromSide(l: Lift, pose: Pose, b: Body, other: Body | null): Limbs {
 }
 
 /** Propped on one side: one shoulder and hip above the other, chest to the viewer. The arm
- *  that reaches higher is the top one. */
+ *  that reaches higher is the top one. Lying down, the head rests on the lower arm and the top
+ *  hand on the floor. */
 function onSide(j: Record<Joint, V3>, b: Body, up: V3): Limbs {
   const high: V3 = up[0] > 0 ? [-up[1], up[0], 0] : [up[1], -up[0], 0]
   const nIsTop = b.handN[1] < b.handF[1]
-  const right = mul(high, nIsTop ? 1 : -1), front = cross(up, right)
+  const right = mul(high, nIsTop ? 1 : -1), front = cross(up, right), lying = j.neck[1] < 30
   for (const s of SIDES) {
     const top = (s === 'N') === nIsTop ? 1 : -1
     const hip = (j[`hip${s}`] = add(j.hip, high, 7 * top))
     const sh = (j[`shoulder${s}`] = add(add(j.neck, up, -3.5), high, 13 * top))
     const foot: V3 = [b[`ankle${s}`][0] - MIDDLE, FLOOR - b[`ankle${s}`][1] + (top > 0 ? 6 : 1), 0]
-    const leg = bend(hip, foot, LEN.thigh, LEN.shin, front)
+    // Bent knees point ahead, and open upward as far as they are drawn lifted.
+    const lifted = (b[`hip${s}`][1] + b[`ankle${s}`][1]) / 2 - b[`knee${s}`][1]
+    const leg = bend(hip, foot, LEN.thigh, LEN.shin, add(mul(front, 32), high, Math.max(0, lifted)))
     j[`knee${s}`] = leg.middle; j[`ankle${s}`] = leg.end
     j[`toe${s}`] = add(leg.end, unit(add(front, up, -0.2)), LEN.foot)
-    if (top > 0) {
+    if (lying) {
+      const to = top > 0 ? add([sh[0], 3, sh[2]], front, 34) : add(j.head, high, -9)
+      const arm = bend(sh, to, LEN.upper, LEN.fore, top > 0 ? high : front)
+      j[`elbow${s}`] = arm.middle; j[`hand${s}`] = arm.end
+    } else if (top > 0) {
       j[`elbow${s}`] = add(sh, high, LEN.upper); j[`hand${s}`] = add(j[`elbow${s}`], high, LEN.fore)
     } else {
       // The forearm lies on the floor, pointing ahead of the chest.

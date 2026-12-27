@@ -68,6 +68,10 @@ export interface WatchView {
   tot?: number
   /** A timed set's get-ready ends here. */
   go?: number
+  /** Paused since then: its clocks stand still there. */
+  paused?: number
+  /** Milliseconds of the workout that don't count in its time (paused). */
+  off?: number
   name: string
   /** For its stick figure and how-to lines (howToMessage). */
   ex?: string
@@ -105,10 +109,10 @@ type FromWatch = { k: 'hello' | 'more'; id: number; want?: string; v?: string } 
 type WatchPresses = { k: 'a'; id: number; w: string; t0: number; p: WatchPress[] }
 
 const FROM_WATCH = new Set<LiveAction>(['done', 'skip', 'leaveRest', 'nextWarm', 'doneLighter', 'skipLighter', 'startTimed',
-  'finish', 'edit', 'editSet', 'fit', 'feel', 'skipReason'])
-/** Presses that name what they change themselves, or end the workout: they mean the same
+  'finish', 'edit', 'editSet', 'fit', 'feel', 'skipReason', 'pause', 'resume'])
+/** Presses that name what they change themselves, or end or pause the workout: they mean the same
  *  whenever they arrive. The others only count on the screen they were made on. */
-const ANYWHERE = new Set<LiveAction>(['finish', 'editSet', 'fit', 'feel', 'skipReason'])
+const ANYWHERE = new Set<LiveAction>(['finish', 'editSet', 'fit', 'feel', 'skipReason', 'pause', 'resume'])
 
 /** The words the watch shows on its own screens (its menu, the finish question), once per
  *  connection. */
@@ -133,6 +137,9 @@ function subject(s: LiveState, c: Omit<LiveCtx, 'now'>): string {
 export function playPresses(s: LiveState, c: Omit<LiveCtx, 'now'>, presses: WatchPress[], now: number): LiveState {
   for (const x of presses) {
     if (x.a === 'discard' || !FROM_WATCH.has(x.a)) continue
+    // Going on is from a pause: a workout that ended on the phone stays ended.
+    if (x.a === 'resume' && s.pausedAt == null) continue
+    if (x.on === PAUSED && !ANYWHERE.has(x.a)) { s = apply(s, { ...c, now: Math.min(x.t * 1000, now) }, 'resume'); continue }
     const here = subject(s, c)
     // Done names its set: the rest or the lighter sets before it may still be on here.
     if (!ANYWHERE.has(x.a) && x.on !== here && !(x.a === 'done' && here.startsWith(`${x.on}:`))) continue
@@ -149,7 +156,7 @@ export function watchView(s: LiveState, c: Omit<LiveCtx, 'now'>, w: string, weig
   const { cur, p, row } = position(s, { ...c, now: 0 })
   const all = c.list.reduce((n, x) => n + (s.sets[x.id] ?? []).length, 0)
   const doneN = c.list.reduce((n, x) => n + (s.sets[x.id] ?? []).filter(closed).length, 0)
-  const base = { k: 's' as const, w, on: subject(s, c), t0: s.startedAt, prog: all ? Math.round((doneN / all) * 1000) / 1000 : 0 }
+  const base = { k: 's' as const, w, on: subject(s, c), t0: s.startedAt, paused: s.pausedAt ?? undefined, off: s.pausedMs || undefined, prog: all ? Math.round((doneN / all) * 1000) / 1000 : 0 }
   if (s.endedAt != null) return { ...base, scr: 'done', name: '' }
   if (typeof s.warm === 'number' && c.warmSteps[s.warm]) {
     const ws = c.warmSteps[s.warm]
@@ -206,6 +213,18 @@ export function watchView(s: LiveState, c: Omit<LiveCtx, 'now'>, w: string, weig
   }
 }
 
+/** A paused screen as it is sent. A watch app from before the pause counts down whatever it is
+ *  given, so it gets a still screen that says so, any button on it going on; a newer one puts
+ *  the real one back (`un`) and stops its own clocks at `paused`. */
+const PAUSED = 'paused'
+function sentAs(v: WatchView): object {
+  if (v.paused == null) return v
+  const { scr, on, name, line, big, small, ask } = v
+  const left = v.end != null ? Math.max(0, v.end - Math.max(v.paused, v.go ?? 0)) : null
+  return { ...v, scr: 'lighter', on: PAUSED, name: t`Paused`, line: undefined, big: left != null ? fmtWork(Math.ceil(left / 1000)) : big ?? '', small: name, ask: undefined,
+    un: { scr, on, name, line, big, small, ask } }
+}
+
 /** What LAP runs on a screen (garmin/app WorkoutDelegate.onBack does the same), once any
  *  question over it is answered. */
 function lapAction(w: WatchView): LiveAction | null {
@@ -228,6 +247,8 @@ const idOf = (v: { scr: string; on: string }) => `${v.scr} ${v.on}`
  *  (actions are pure, so the phone can run them ahead of time on a copy). */
 export function screensAhead(s: LiveState, c: Omit<LiveCtx, 'now'>, weightStepOf: StepOf): NextScreen[] {
   const out: NextScreen[] = []
+  // The screens to come are the same, paused or not.
+  s = { ...s, pausedAt: null, pausedMs: 0 }
   let now = 0
   for (let i = 0; i < 300; i++) {
     const a = lapAction(watchView(s, c, '', weightStepOf))
@@ -361,14 +382,14 @@ export function useWatchLink(workout: WatchWorkout) {
       const figs = [...new Set([view.ex, ...want.map((x) => x.ex)])].filter((ex): ex is string => !!ex && !sentFigs.has(ex) && !!figures?.[ex] && tips[ex] !== undefined)
       const fig = piece ? undefined : figs[0]
       const more = figs.length > (fig ? 1 : 0) || (!!piece && !!pathPiece(id, want, piece.has))
-      const message = JSON.stringify({ ...view, at: Math.floor(Date.now() / 1000), got, re, over: overOf(view.w), l: withLabels ? labels() : undefined, path: piece?.message,
+      const message = JSON.stringify({ ...sentAs(view), at: Math.floor(Date.now() / 1000), got, re, over: overOf(view.w), l: withLabels ? labels() : undefined, path: piece?.message,
         fig: fig && howToMessage(fig, figures![fig], tips[fig]), more })
       busy = true
       owed = false
       WatchLink.send({ message }).then(() => {
         busy = false
         shown = now
-        due = view.end != null && want[0] ? { end: view.end, to: idOf(want[0]) } : null
+        due = view.end != null && view.paused == null && want[0] ? { end: view.end, to: idOf(want[0]) } : null
         if (withLabels) labelled = true
         if (piece) has = piece.has
         if (fig) sentFigs.add(fig)

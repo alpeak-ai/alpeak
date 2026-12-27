@@ -41,6 +41,11 @@ export interface LiveState {
   startedAt: number
   /** When the workout ended (the summary is on screen): its clock stops there. */
   endedAt: number | null
+  /** Paused since then: nothing counts down or moves on until it goes on. */
+  pausedAt: number | null
+  /** The time paused, and spent on the summary before going back: not part of the workout's
+   *  time. `startedAt` never moves: a watch knows one go at a workout from another by it. */
+  pausedMs: number
   sets: Record<string, SetRow[]>
   /** The step on screen. */
   step: number
@@ -85,6 +90,11 @@ export const num = (v: string) => {
   const n = parseDecimal(v)
   return Number.isNaN(n) ? null : n
 }
+
+/** The time as the workout counts it: it stands still while paused, and once it ended. */
+export const clockNow = (s: Pick<LiveState, 'endedAt' | 'pausedAt'>, now: number) => s.endedAt ?? s.pausedAt ?? now
+/** How long the workout has lasted, the time paused left out. */
+export const elapsedMs = (s: Pick<LiveState, 'startedAt' | 'endedAt' | 'pausedAt' | 'pausedMs'>, now: number) => clockNow(s, now) - s.startedAt - s.pausedMs
 
 /** The sets in the order they are done: each exercise's sets in a row, and exercises done
  *  back to back alternate set by set (A1, B1, A2, B2…). */
@@ -134,7 +144,7 @@ export function ctxFor(plan: Plan | null, session: Session, list: Prescription[]
 export function startOf(plan: Plan | null, session: Session, list: Prescription[], startedAt: number): LiveState {
   const warm = session.warm_up?.steps ?? []
   return {
-    startedAt, endedAt: null, step: 0, rest: null, after: null, work: null, easy: null,
+    startedAt, endedAt: null, pausedAt: null, pausedMs: 0, step: 0, rest: null, after: null, work: null, easy: null,
     sets: Object.fromEntries(list.map((p) => [p.id, firstSets(p, plan ? lastLoadFor(plan, p.display_name, session.date) : null)])),
     warm: warm.length ? 0 : 'done', warmUntil: warm.length ? startedAt + warm[0].seconds * 1000 : null,
     lighter: {}, askWhy: null, feel: {}, weight: {}, skipWhy: {},
@@ -173,10 +183,23 @@ function finish(s: LiveState, c: LiveCtx): LiveState {
   return { ...s, rest: null, work: null, easy: null, endedAt: c.now }
 }
 
-/** Back from the summary: the workout carries on, and the time on the summary doesn't count. */
+/** Everything stops where it is: the workout's clock, and what is counting down. */
+function pause(s: LiveState, c: LiveCtx): LiveState {
+  return s.endedAt != null || s.pausedAt != null ? s : { ...s, pausedAt: c.now }
+}
+
+/** On again, from a pause or back from the summary: the time since doesn't count, and what
+ *  was counting down has as long left as it had. */
 function resume(s: LiveState, c: LiveCtx): LiveState {
-  if (s.endedAt == null) return s
-  return { ...s, startedAt: s.startedAt + c.now - s.endedAt, endedAt: null }
+  const since = s.endedAt ?? s.pausedAt
+  if (since == null) return s
+  const by = Math.max(0, c.now - since)
+  const later = <T extends { until: number }>(x: T | null) => x && { ...x, until: x.until + by }
+  return {
+    ...s, endedAt: null, pausedAt: null, pausedMs: s.pausedMs + by,
+    rest: later(s.rest), easy: later(s.easy), work: s.work && { ...s.work, start: s.work.start + by, until: s.work.until + by },
+    warmUntil: s.warmUntil && s.warmUntil + by,
+  }
 }
 
 /** This set is done (`at`: when it ended, if not now; `seconds`: how long a timed set
@@ -362,7 +385,7 @@ function startTimed(s: LiveState, c: LiveCtx): LiveState {
  *  the easy minutes, the next set after a rest (unless `asking`: its question waits for an
  *  answer), or a timed set done. */
 function tick(s: LiveState, c: LiveCtx, asking: boolean): LiveState {
-  if (s.endedAt != null) return s
+  if (s.endedAt != null || s.pausedAt != null) return s
   if (typeof s.warm === 'number' && c.warmSteps[s.warm]) return s.warmUntil && c.now >= s.warmUntil ? nextWarm(s, c) : s
   if (s.easy) return c.now >= s.easy.until ? finish(s, c) : s
   if (s.rest) return c.now >= s.rest.until && !asking ? leaveRest(s, c, true) : s
@@ -373,12 +396,13 @@ function tick(s: LiveState, c: LiveCtx, asking: boolean): LiveState {
 /** Every action, by name: what the phone's buttons and a watch's taps both call. */
 export const actions = {
   done: tapDone, skip, skipReason, leaveRest, moveRest, finish, resume, edit, editSet, bump,
-  doneLighter, skipLighter, nextWarm, feel, fit, goTo, startTimed, tick,
+  doneLighter, skipLighter, nextWarm, feel, fit, goTo, startTimed, tick, pause,
 }
 export type LiveAction = keyof typeof actions
 export type ArgsOf<K extends LiveAction> = (typeof actions)[K] extends (s: LiveState, c: LiveCtx, ...a: infer A) => LiveState ? A : never
 
-/** Runs one named action on the state. */
+/** Runs one named action on the state. Any of them but the clock's own ends a pause. */
 export function apply<K extends LiveAction>(s: LiveState, c: LiveCtx, k: K, ...a: ArgsOf<K>): LiveState {
+  if (s.pausedAt != null && k !== 'tick' && k !== 'pause') s = resume(s, c)
   return (actions[k] as unknown as (s: LiveState, c: LiveCtx, ...a: ArgsOf<K>) => LiveState)(s, c, ...a)
 }

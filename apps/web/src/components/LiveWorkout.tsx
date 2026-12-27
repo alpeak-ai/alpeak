@@ -39,7 +39,7 @@ import { WorkoutRows } from './WorkoutRows'
 import { hasWatchLink, playPresses, screensAhead, useWatchLink, watchFollows, watchOver, watchView } from '../lib/watchLink'
 import { workoutPhone, type LockRest } from '../lib/workoutPhone'
 import { useFeature } from '../lib/features'
-import { LEFT, apply, closed, ctxFor, firstSets, lighterNow as lighterSetNow, num, repsText, startOf, stepsOf, type Feel, type Fit, type ArgsOf, type LiveAction, type LiveCtx, type LiveState, type SetRow, type Step, type Work } from '../lib/liveWorkout'
+import { LEFT, apply, clockNow, closed, ctxFor, elapsedMs, firstSets, lighterNow as lighterSetNow, num, repsText, startOf, stepsOf, type Feel, type Fit, type ArgsOf, type LiveAction, type LiveCtx, type LiveState, type SetRow, type Step, type Work } from '../lib/liveWorkout'
 
 interface Saved {
   sessionId: string
@@ -74,6 +74,9 @@ interface Saved {
   added?: Prescription[]
   /** Exercises that ended the workout before one was added: the summary still asks how they felt. */
   endedOn?: string[]
+  /** Paused since then, and the time that doesn't count in the workout's. */
+  pausedAt?: number | null
+  pausedMs?: number
   /** The last press from a watch that counted. */
   watchGot?: number
 }
@@ -260,6 +263,8 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
     return {
       ...start,
       sets,
+      pausedAt: resumed.pausedAt ?? null,
+      pausedMs: resumed.pausedMs ?? 0,
       step: resumed.step ?? (open < 0 ? 0 : open),
       rest: resumed.restUntil ? { until: resumed.restUntil, total: resumed.restTotal ?? 60 } : null,
       work: resumed.work ?? null,
@@ -271,7 +276,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
       skipWhy: resumed.skipWhy ?? {},
     }
   })
-  const { startedAt, endedAt, sets, step, rest, after, work, easy, warm, warmUntil, lighter, askWhy, feel, weight, skipWhy } = live
+  const { startedAt, endedAt, pausedAt, pausedMs, sets, step, rest, after, work, easy, warm, warmUntil, lighter, askWhy, feel, weight, skipWhy } = live
   const [afterDone, setAfterDone] = useState<Record<string, boolean>>(() => resumed?.afterDone ?? {})
   const steps = useMemo(() => stepsOf(list, sets), [list, sets])
   const asks = useAsks()
@@ -288,7 +293,11 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
   const [tips, setTips] = useState<Record<string, ExerciseHowTo | null>>({})
   /** The set of each exercise the coach said "more than last time" about (once each). */
   const cheered = useRef<Map<string, number>>(new Map())
-  const [now, setNow] = useState(Date.now())
+  const [time, setNow] = useState(Date.now())
+  /** The time on every clock here: it stands still in a pause. */
+  const now = clockNow(live, time)
+  const paused = pausedAt != null
+  const canPause = useFeature('pause_workout')
   /** When the workout ended (the summary is on screen): its clock stops there. */
   const summary = endedAt != null
   // Back tucks the workout away (it resumes where it was); from the summary, back to it.
@@ -352,7 +361,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
   const inWarmUp = typeof warm === 'number' && !!warmSteps[warm]
 
   // The screen stays on from the first set to the end: it is never touched mid-set.
-  useWakeLock(!summary && !hidden)
+  useWakeLock(!summary && !hidden && !paused)
   // Finished on the watch: the summary is where it's saved.
   const [endedOnWatch, setEndedOnWatch] = useState(false)
   useEffect(() => { if (hidden && summary) { setEndedOnWatch(true); onShow?.() } }, [hidden, summary]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -368,8 +377,8 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
     return () => { live = false }
   }, [])
   useEffect(() => {
-    store({ sessionId: session.id, startedAt, sets, feel, weight, skipWhy, step, restUntil: rest?.until ?? null, restTotal: rest?.total, work, warm, warmUntil, lighter, afterDone, instead, liked, later, swaps, added, endedOn, watchGot: watchGot.current })
-  }, [session.id, startedAt, sets, feel, weight, skipWhy, step, rest, work, warm, warmUntil, lighter, afterDone, instead, liked, later, swaps, added, endedOn])
+    store({ sessionId: session.id, startedAt, pausedAt, pausedMs, sets, feel, weight, skipWhy, step, restUntil: rest?.until ?? null, restTotal: rest?.total, work, warm, warmUntil, lighter, afterDone, instead, liked, later, swaps, added, endedOn, watchGot: watchGot.current })
+  }, [session.id, startedAt, pausedAt, pausedMs, sets, feel, weight, skipWhy, step, rest, work, warm, warmUntil, lighter, afterDone, instead, liked, later, swaps, added, endedOn])
   // "Taken?" must work in a gym with no signal: each exercise's swap choices are fetched
   // while the workout starts, and kept with it.
   useEffect(() => {
@@ -383,11 +392,11 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
     return () => { live = false }
   }, [offline, plan?.id, planned.id]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (summary) return
+    if (summary || paused) return
     setNow(Date.now())
     const id = window.setInterval(() => setNow(Date.now()), 250)
     return () => window.clearInterval(id)
-  }, [summary])
+  }, [summary, paused])
   // The next exercise's how-to, for the coach's line while resting (once per exercise).
   const upNext = steps[Math.min(step, steps.length - 1)]
   const nextExercise = rest && upNext ? byId.get(upNext.pid)?.exercise_id ?? null : null
@@ -405,7 +414,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
   const nextUp = upNext ? byId.get(upNext.pid) : undefined
   const nextSet = nextUp ? sets[nextUp.id]?.[upNext.set] : undefined
   const nextLighter = lighterSetNow(live, { ...ctx.current, now })
-  const lockRest = onLock && workoutPhone && !watchFollows() && rest && rest.total > 1 && !summary && !hidden && nextUp && nextSet
+  const lockRest = onLock && workoutPhone && !watchFollows() && rest && rest.total > 1 && !summary && !paused && !hidden && nextUp && nextSet
     ? JSON.stringify({
       until: rest.until, total: rest.total, rest: t`Rest`, go: t`Go`, channel: t`Rest timer`, sound: soundOn(), name: nextUp.display_name,
       detail: nextLighter
@@ -430,7 +439,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
   // "stop" at the end of a timed set. A moment long past (the app was in the background)
   // stays quiet.
   useEffect(() => {
-    if (summary || hidden) return
+    if (summary || hidden || paused) return
     const moments: [number, () => void][] = inWarmUp && warmUntil ? [[warmUntil, goCue]] : rest ? [[rest.until, () => { if (!(phoneSaysGo.current && document.hidden)) goCue() }]]
       : work ? [...(work.lead ? [[work.start, goCue] as [number, () => void]] : []), [work.until, stopCue]] : []
     for (const [at, zero] of moments) {
@@ -440,7 +449,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
       if (left >= 1 && left <= 3) { cued.current.add(key); tick() }
       else if (left <= 0 && now - at < 2000) { cued.current.add(key); zero() }
     }
-  }, [rest, work, now, summary, hidden, inWarmUp, warmUntil])
+  }, [rest, work, now, summary, hidden, paused, inWarmUp, warmUntil])
   // Time's up: the rest moves on to the next set by itself (once its question is answered),
   // and a timed set counts as done, with the rest after it starting.
   useEffect(() => {
@@ -497,7 +506,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
 
   const doneSets = list.reduce((n, x) => n + (sets[x.id] ?? []).filter((r) => r.done).length, 0)
   const allSets = list.reduce((n, x) => n + (sets[x.id] ?? []).length, 0)
-  const elapsed = fmtClock((endedAt ?? now) - startedAt)
+  const elapsed = fmtClock(elapsedMs(live, now))
   const cur = steps[Math.min(step, steps.length - 1)]
   const p = byId.get(cur.pid)!
   const rows = sets[p.id] ?? []
@@ -630,7 +639,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
       const fresh = lead ? await reloadPlan() : null
       const next = lead && fresh ? nextWeight(fresh, session, lead.exercise_id) : null
       // Saved to the phone's health app too, when they turned that on (part of a membership).
-      const inHealth = r !== 'queued' && await saveLiveWorkout(startedAt, endedAt ?? Date.now())
+      const inHealth = r !== 'queued' && await saveLiveWorkout(startedAt + pausedMs, endedAt ?? Date.now())
       const logged = r === 'queued' ? t`Saved offline, will sync`
         : next != null && lead ? t`Workout logged. Next ${lead.display_name}: ${formatNumber(next)} kg.` : t`Workout logged`
       toast(inHealth ? `${logged} ${phoneStore() === 'health_connect' ? t`Saved to Health Connect too.` : t`Saved to Apple Health too.`}` : logged)
@@ -710,6 +719,8 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
    *  any player tucked away, so it never reads as "end" next to Finish. */
   const leave = <button className="live-round" aria-label={t`Close`} onClick={onClose}><Icon name="down" /></button>
 
+  const pauseIt = canPause && <button className="live-round" aria-label={t`Pause workout`} onClick={() => run('pause')} data-testid="live-pause"><Icon name="pause" /></button>
+
   /** The title opens the whole workout. */
   const title = (
     <button className="live-title" onClick={() => setOverview(true)} aria-label={t`Whole workout`} data-testid="live-overview-open">
@@ -744,6 +755,52 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
     </section>
   )
 
+  if (paused && !summary) {
+    const ws = inWarmUp && typeof warm === 'number' ? warmSteps[warm] : null
+    /** What was counting down, with as long left as it has. */
+    const [until, total] = ws ? [warmUntil, ws.seconds] : easy ? [easy.until, easy.total] : rest && rest.total > 1 ? [rest.until, rest.total]
+      : work ? [work.until, (work.until - work.start) / 1000] : [null, 0]
+    const left = until == null ? null : Math.max(0, Math.min(total * 1000, until - now))
+    const R = 92
+    const C = 2 * Math.PI * R
+    return withOverlay(
+      <div className="live-screen warm" role="dialog" aria-modal="true" aria-label={t`Workout paused`} data-testid="live-paused">
+        <div className="live-top">
+          {leave}
+          {title}
+          {chat}
+        </div>
+        <div className="live-body live-paused">
+          <h1 className="live-paused-title">{t`Workout paused`}</h1>
+          {left != null && (
+            <div className="live-timer" role="timer">
+              <svg viewBox="0 0 200 200" aria-hidden="true">
+                <circle cx="100" cy="100" r={R} className="track" />
+                <circle cx="100" cy="100" r={R} className="bar" style={{ strokeDasharray: C, strokeDashoffset: C * (1 - left / (total * 1000)) }} />
+              </svg>
+              <div className="live-timer-text">
+                {rest && !ws && <span className="live-timer-label">{t`Rest`}</span>}
+                <b>{fmtClock(left)}</b>
+              </div>
+            </div>
+          )}
+          {rest && !ws && <span className="live-next-label">{after && after.pid !== p.id ? t`Next exercise` : t`Next set`}</span>}
+          <h2 className="live-paused-on">{ws ? ws.name : p.display_name}</h2>
+          {!ws && !easy && (
+            <p className="live-cue num">
+              {lighterNow ? warmUpSetNo(lighterDone + 1, lighterSets.length) : t`Set ${cur.set + 1} of ${rows.length}`}
+              {' · '}{lighterNow ? t`${formatNumber(lighterNow.kg)} kg × ${lighterNow.reps}` : setWords(row, timed)}
+            </p>
+          )}
+        </div>
+        <div className="live-foot">
+          <button className="live-cta" onClick={() => run('resume')}>{t`Resume`}</button>
+          <button className="flow-link small center" onClick={() => run('finish')}>{t`Finish`}</button>
+        </div>
+      </div>
+    )
+  }
+
   if (inWarmUp && typeof warm === 'number' && !summary) {
     const ws = warmSteps[warm]
     const upcoming = warmSteps[warm + 1]
@@ -758,7 +815,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
         <div className="live-top">
           {leave}
           <span className="live-title"><span className="live-title-name">{t`Warm-up`}</span><span className="live-sub"><span className="live-clock">{elapsed}</span></span></span>
-          <span className="live-round placeholder" />
+          {pauseIt || <span className="live-round placeholder" />}
         </div>
         <div className="live-body" key={`warm-${warm}`}>
           {fig && <button className="live-fig small" onClick={() => setHowTo(asHowTo)} aria-label={t`How to do ${ws.name}`}><Figure id={ws.exercise_id} movement={fig} bare /></button>}
@@ -965,6 +1022,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
       <div className="live-screen rest" role="dialog" aria-modal="true" aria-label={t`Easy to finish`} data-testid="live-easy">
         <div className="live-top">
           {leave}
+          {pauseIt}
           {title}
           {chat}
           <span />
@@ -1011,6 +1069,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
       <div className={`live-screen rest${left <= 0 ? ' go' : ''}`} role="dialog" aria-modal="true" aria-label={t`Rest`} data-testid="live-rest">
         <div className="live-top">
           {leave}
+          {pauseIt}
           {title}
           {chat}
           <button className="live-pill" onClick={() => run('finish')}>{t`Finish`}</button>
@@ -1082,6 +1141,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
       <div className={`live-screen${newLook ? ' look' : ''}`} role="dialog" aria-modal="true" aria-label={focusLabel(session.focus)} data-testid="live-lighter">
         <div className="live-top">
           {leave}
+          {pauseIt}
           {title}
           <button className="live-pill" onClick={() => run('finish')}>{t`Finish`}</button>
         </div>
@@ -1155,6 +1215,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
     <div className={`live-screen${newLook ? ' look' : ''}`} role="dialog" aria-modal="true" aria-label={focusLabel(session.focus)} data-testid="live-workout">
       <div className="live-top">
         {leave}
+        {pauseIt}
         {title}
         {chat}
         <button className="live-pill" onClick={() => run('finish')}>{t`Finish`}</button>

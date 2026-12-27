@@ -4166,6 +4166,14 @@ msgstr "Wie weit du gekommen bist"
 msgid "About once a month, after a workout and only when something went up, a screen shows what they've done since they started and how much stronger they got, then puts what comes next in their plan, with Undo. It takes the place of “Review my progress” on Plan."
 msgstr "Etwa einmal im Monat, nach einem Workout und nur, wenn es vorangeht, zeigt ein Bildschirm, was seit dem Start geschafft wurde und wie viel stärker man geworden ist. Danach wird das Training angepasst, mit Rückgängig. Er ersetzt „Meinen Fortschritt ansehen“ im Tab „Training“."
 
+#: app/features.py
+msgid "Pause a workout"
+msgstr "Workout pausieren"
+
+#: app/features.py
+msgid "A pause button in the live workout stops the clock and any countdown until they go on."
+msgstr "Ein Pausenknopf im laufenden Workout hält die Uhr und jeden Countdown an, bis es weitergeht."
+
 #: app/i18n.py
 msgctxt "list"
 msgid "{items} and {last}"
@@ -5110,6 +5118,14 @@ msgstr "Freunde einladen, beide trainieren einen Monat gratis"
 #: app/news.py
 msgid "Send a friend your link. Once they've trained on 3 different days, you both get a free month."
 msgstr "Verschick deinen Link. Sobald die eingeladene Person an 3 verschiedenen Tagen trainiert hat, bekommt ihr beide einen Gratismonat."
+
+#: app/news.py
+msgid "Pause your workout"
+msgstr "Halte dein Workout an"
+
+#: app/news.py
+msgid "Interrupted mid-workout? Pause it, and your rest picks up right where it stopped."
+msgstr "Mitten im Workout unterbrochen? Halte es an, und deine Pause läuft genau dort weiter, wo sie aufgehört hat."
 
 #: app/news.py
 msgid "I'd like a few stretches at the end of my workouts."

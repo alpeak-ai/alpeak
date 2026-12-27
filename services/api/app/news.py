@@ -279,6 +279,13 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
         applies=lambda repo, user_id: _payments_on(),
         note=i18n.N_("Only where payments are on."),
     ),
+    Announcement(
+        "pause_workout",
+        i18n.N_("Pause your workout"),
+        i18n.N_("Interrupted mid-workout? Pause it, and your rest picks up right where it stopped."),
+        i18n.N_("Got it"),
+        switch="pause_workout",
+    ),
 )
 
 

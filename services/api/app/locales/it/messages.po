@@ -4166,6 +4166,14 @@ msgstr "La strada fatta"
 msgid "About once a month, after a workout and only when something went up, a screen shows what they've done since they started and how much stronger they got, then puts what comes next in their plan, with Undo. It takes the place of “Review my progress” on Plan."
 msgstr "Circa una volta al mese, dopo un allenamento e solo se ci sono progressi, una schermata mostra quanto è stato fatto dall’inizio e quanta forza in più c’è, poi adatta il programma, con Annulla. Sostituisce “Come sto andando?” in Programma."
 
+#: app/features.py
+msgid "Pause a workout"
+msgstr "Mettere in pausa un allenamento"
+
+#: app/features.py
+msgid "A pause button in the live workout stops the clock and any countdown until they go on."
+msgstr "Un pulsante di pausa durante l’allenamento ferma il cronometro e ogni conto alla rovescia finché non si riprende."
+
 #: app/i18n.py
 msgctxt "list"
 msgid "{items} and {last}"
@@ -5110,6 +5118,14 @@ msgstr "Invita amici, un mese gratis per entrambi"
 #: app/news.py
 msgid "Send a friend your link. Once they've trained on 3 different days, you both get a free month."
 msgstr "Manda il tuo link. Quando la persona che inviti ha fatto 3 giorni di allenamento, avete entrambi un mese gratis."
+
+#: app/news.py
+msgid "Pause your workout"
+msgstr "Metti in pausa l’allenamento"
+
+#: app/news.py
+msgid "Interrupted mid-workout? Pause it, and your rest picks up right where it stopped."
+msgstr "Ti interrompono durante l’allenamento? Mettilo in pausa: il recupero riprende da dove si era fermato."
 
 #: app/news.py
 msgid "I'd like a few stretches at the end of my workouts."

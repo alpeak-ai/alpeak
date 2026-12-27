@@ -171,6 +171,13 @@ FEATURES: tuple[Feature, ...] = (
         default="admins",
         works=Works(web="next", ios="next", android="next"),
     ),
+    Feature(
+        "pause_workout",
+        i18n.N_("Pause a workout"),
+        i18n.N_("A pause button in the live workout stops the clock and any countdown until they go on."),
+        default="admins",
+        works=Works(web="next", ios="next", android="next"),
+    ),
 )
 
 

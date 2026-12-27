@@ -4,7 +4,7 @@
 import { API_URL } from './env'
 import { expect, onboard, test, workoutToday, type Page } from './fixtures'
 
-type Screen = { scr: string; on: string; name?: string; kg?: number; last?: string; end?: number; go?: number }
+type Screen = { scr: string; on: string; paused?: number; off?: number; un?: { scr: string; on: string }; name?: string; kg?: number; last?: string; end?: number; go?: number }
 type View = Screen & { k: string; w: string; t0: number; got?: number; l?: object; fig?: { ex: string }; path?: { after: string; tail: boolean; items: (Partial<Screen> & { scr: string; x?: string[] })[] }; more?: boolean }
 type Press = { a: string; args?: unknown[]; on: string; id?: number; t?: number }
 type Watch = { sent: View[]; starts: boolean[]; failNext: number; press: (p: Press[]) => void; say: (m: object) => void }
@@ -161,6 +161,37 @@ test('the watch goes on with the workout closed on the phone: every press counts
   await pressAll(page, [{ a: 'finish', on: now.on, id: 105 }])
   await expect(page.getByTestId('live-summary')).toBeVisible()
   await expect(page.getByTestId('live-unsaved')).toBeVisible()
+})
+
+test('a pause on the watch or the phone holds both, and going on takes the pause out of every clock', async ({ page }) => {
+  const set = await toFirstSet(page)
+  await press(page, 'done', set.on)
+  await expect.poll(async () => (await lastView(page))!.scr).toBe('rest')
+  const rest = (await lastView(page))!
+
+  // Paused on the watch. A watch app from before the pause is given a still screen to show.
+  await press(page, 'pause', rest.on)
+  await expect(page.getByTestId('live-paused')).toBeVisible()
+  await expect.poll(async () => (await lastView(page))!.paused).toBeTruthy()
+  const held = (await lastView(page))!
+  expect(held).toMatchObject({ scr: 'lighter', on: 'paused', name: 'Paused', end: rest.end, t0: rest.t0, un: { scr: 'rest', on: rest.on } })
+  await page.waitForTimeout(2500)
+  await press(page, 'resume', rest.on)
+  await expect(page.getByTestId('live-rest')).toBeVisible()
+  await expect.poll(async () => (await lastView(page))!.scr).toBe('rest')
+  const on = (await lastView(page))!
+  expect(on.paused).toBeUndefined()
+  // The same workout to the watch, with its rest ending later by the time paused.
+  expect(on.t0).toBe(rest.t0)
+  expect(on.off).toBeGreaterThan(1000)
+  expect(on.end! - rest.end!).toBe(on.off)
+
+  // Paused on the phone; the button of an older watch app goes on, and skips nothing.
+  await page.getByTestId('live-pause').click()
+  await expect.poll(async () => (await lastView(page))!.on).toBe('paused')
+  await press(page, 'doneLighter', 'paused')
+  await expect(page.getByTestId('live-rest')).toBeVisible()
+  await expect.poll(async () => (await lastView(page))!.on).toBe(rest.on)
 })
 
 type Coming = { k: string; re?: number; over?: { w: string; t0: number }; plan?: { w: string; name: string; day: string; p: string[] }[]; figs?: Record<string, string>; part?: View[] }

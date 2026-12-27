@@ -4891,9 +4891,14 @@ msgstr "Pausa"
 msgid "Pause account"
 msgstr "Metti in pausa l’account"
 
+#: src/components/LiveWorkout.tsx
+msgid "Pause workout"
+msgstr "Metti in pausa l’allenamento"
+
 #: src/components/Admin.tsx
 #: src/components/Integrations.tsx
 #: src/components/Membership.tsx
+#: src/lib/watchLink.ts
 msgid "Paused"
 msgstr "In pausa"
 
@@ -5334,6 +5339,7 @@ msgstr "Riposati. I tuoi allenamenti sono in pausa finché non stai meglio. Con 
 msgid "Resting HR"
 msgstr "Battito a riposo"
 
+#: src/components/LiveWorkout.tsx
 #: src/lib/watchLink.ts
 msgid "Resume"
 msgstr "Riprendi"
@@ -7399,6 +7405,10 @@ msgstr "Allenamento segnato"
 #: src/components/LiveWorkout.tsx
 msgid "Workout logged. Next {0}: {1} kg."
 msgstr "Allenamento segnato. La prossima volta {0}: {1} kg."
+
+#: src/components/LiveWorkout.tsx
+msgid "Workout paused"
+msgstr "Allenamento in pausa"
 
 #: src/components/SyncBar.tsx
 msgid "Workout sent"

@@ -2818,6 +2818,14 @@ msgid "Your weeks ahead already fit what you told me, so they stay as they are."
 msgstr "Tes prochaines semaines collent déjà à ce que tu m’as dit, elles restent comme elles sont."
 
 #: app/coach/programme_jobs.py
+msgid "Your injury is off your profile, so I've changed your coming workouts."
+msgstr "Ta blessure n’est plus dans ton profil, alors j’ai changé tes prochaines séances."
+
+#: app/coach/programme_jobs.py
+msgid "From now on, your workouts leave out what strains the injury you added."
+msgstr "À partir de maintenant, tes séances évitent ce qui sollicite la blessure que tu as ajoutée."
+
+#: app/coach/programme_jobs.py
 msgid "I couldn't rework your weeks ahead this time, so they stay as they are."
 msgstr "Je n’ai pas réussi à revoir tes prochaines semaines cette fois, elles restent comme elles sont."
 

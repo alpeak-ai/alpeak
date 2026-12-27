@@ -48,3 +48,50 @@ test('workout done: add an exercise, do it, saved with the workout', async ({ pa
     return done?.prescriptions.find((p) => p.added_in_log)?.display_name ?? null
   }).toBe(picked)
 })
+
+test('the coach adds an exercise once an extra one is under way: it comes after it', async ({ page }) => {
+  await onboard(page)
+  const plans = (await (await page.request.get(`${API_URL}/plans`)).json()) as PlanShape[]
+  const first = sessionsOf(plans[0])[0]
+  await page.clock.install({ time: new Date(`${first.date}T09:00:00+01:00`) })
+  await page.clock.resume()
+  await page.reload()
+  await tab(page, 'Today').click()
+  await startWorkout(page)
+  const live = page.getByTestId('live-workout')
+  const exercises = live.getByRole('group', { name: 'Exercises' }).getByRole('button')
+  // Every planned exercise done or skipped, then one more, its first set done.
+  await setDone(page)
+  await page.getByTestId('live-rest').getByRole('button', { name: 'Start next set' }).click()
+  const summary = page.getByTestId('live-summary')
+  for (let i = 0; i < first.prescriptions.length && !(await summary.isVisible()); i++) {
+    await live.getByRole('button', { name: 'Skip exercise' }).click()
+  }
+  await summary.getByTestId('live-more').click()
+  const option = page.getByRole('dialog', { name: 'Add an exercise' }).getByTestId('more-options').getByRole('button').first()
+  const extra = (await option.locator('b').textContent())!
+  await option.click()
+  await setDone(page)
+
+  // The coach needs a model, so its change is put in the plan the app reads: one more
+  // exercise at the end of today's planned ones, as its edit writes it.
+  await page.route(`${API_URL}/plans`, async (route) => {
+    const res = await route.fetch()
+    const all = (await res.json()) as PlanShape[]
+    const today = sessionsOf(all[0]).find((x) => x.id === first.id)!
+    today.prescriptions.push({ ...today.prescriptions[0], id: 'from-coach', display_name: 'Pallof Press' })
+    await route.fulfill({ response: res, json: all })
+  })
+  await page.reload()
+  await tab(page, 'Today').click()
+  await page.getByRole('button', { name: 'Resume workout' }).click()
+
+  // Still on the extra one, its second set next, and the coach's comes after it.
+  await page.getByTestId('live-rest').getByRole('button', { name: 'Start next set' }).click()
+  await expect(live.getByRole('heading', { level: 1 })).toHaveText(extra)
+  await expect(live.getByText(/^Set 2 of/)).toBeVisible()
+  await expect(exercises.last()).toHaveAccessibleName('Pallof Press')
+  await live.getByRole('button', { name: 'Skip exercise' }).click()
+  await expect(live.getByRole('heading', { level: 1 })).toHaveText('Pallof Press')
+  await page.unrouteAll({ behavior: 'ignoreErrors' })
+})

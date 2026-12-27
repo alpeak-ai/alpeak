@@ -33,12 +33,10 @@ test('short hard efforts at the end: easy minutes, then the summary', async ({ p
   await page.evaluate(({ list, lastId }) => {
     const s = JSON.parse(localStorage.getItem('alpeak.liveWorkout')!)
     const sets: Record<string, unknown[]> = {}
-    let steps = 0
     for (const p of list) {
       sets[p.id] = Array.from({ length: p.sets }, (_, i) => ({ kg: '', reps: String(p.work_seconds ?? 10), done: !(p.id === lastId && i === p.sets - 1) }))
-      steps += p.sets
     }
-    localStorage.setItem('alpeak.liveWorkout', JSON.stringify({ ...s, sets, step: steps - 1, restUntil: null, work: null, warm: 'done' }))
+    localStorage.setItem('alpeak.liveWorkout', JSON.stringify({ ...s, sets, step: { pid: lastId, set: sets[lastId].length - 1 }, restUntil: null, work: null, warm: 'done' }))
   }, { list, lastId: last.id })
   await page.getByRole('button', { name: 'Resume workout' }).first().click()
   const live = page.getByTestId('live-workout')

@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom'
 import { plural, t } from '@lingui/core/macro'
 import { formatNumber, typedNumber } from '../i18n'
 import { useStore } from '../store'
-import type { ActualEntry, Plan, Prescription, Session, SkipReason } from '../types'
+import type { ActualEntry, LiveNow, Plan, Prescription, Session, SkipReason } from '../types'
 import { countUse, doneInsteadOptions, getHowTo, moreAfter, sessionBests } from '../api'
 import { localIso } from '../lib/healthUpload'
 import { phoneStore } from '../health'
@@ -118,6 +118,24 @@ export function savedWorkout(sessionId?: string): Saved | null {
     const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Saved | null
     return s && (!sessionId || s.sessionId === sessionId) ? s : null
   } catch { return null }
+}
+/** Today's workout in progress, as the coach is told of it: what is done, and what was added. */
+export function liveNow(): LiveNow | null {
+  const s = savedWorkout()
+  if (!s || isoDay(new Date(s.startedAt)) !== isoDay()) return null
+  return {
+    session_id: s.sessionId,
+    exercises: Object.entries(s.sets).map(([id, rows]) => {
+      const extra = s.added?.find((x) => x.id === id)
+      return {
+        prescription_id: id, sets: rows.length,
+        done: rows.filter((r) => r.done).length, skipped: rows.filter((r) => r.skipped && !r.done).length,
+        exercise_id: extra?.exercise_id ?? s.instead?.[id]?.exercise_id,
+        ...(extra && { added: true, rep_low: extra.rep_low, rep_high: extra.rep_high, work_seconds: extra.work_seconds,
+          rest_seconds: extra.rest_seconds, per_side: extra.per_side }),
+      }
+    }),
+  }
 }
 /** Started and left part-way. */
 export const begun = (s: Session) => (isRoutine(s) ? s.date === isoDay() && !!savedRun() : !!savedWorkout(s.id))

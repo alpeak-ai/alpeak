@@ -321,9 +321,25 @@ msgstr "{0} % verbraucht"
 msgid "{a} after the last set"
 msgstr "{a} nach dem letzten Satz"
 
+#: src/components/LiveWorkout.tsx
+msgid "{added} s more rest"
+msgstr "{added} s mehr Pause"
+
 #: src/components/Walks.tsx
 msgid "{aim} min"
 msgstr "{aim} Min."
+
+#: src/components/LiveWorkout.tsx
+msgid "{amount} less from your next set"
+msgstr "{amount} weniger ab dem nächsten Satz"
+
+#: src/components/LiveWorkout.tsx
+msgid "{amount} less, {added} s more rest"
+msgstr "{amount} weniger, {added} s mehr Pause"
+
+#: src/components/LiveWorkout.tsx
+msgid "{amount} more from your next set"
+msgstr "{amount} mehr ab dem nächsten Satz"
 
 #: src/components/Today.tsx
 msgid "{answered} of {total} answered"
@@ -534,6 +550,7 @@ msgstr "{n} Tage pro Woche: Oberkörper- und Unterkörpertage, damit jeder Teil 
 msgid "{n} days a week: whole-body workouts, so every muscle gets work each time."
 msgstr "{n} Tage pro Woche: Ganzkörper-Workouts, damit jeder Muskel jedes Mal drankommt."
 
+#: src/components/LiveWorkout.tsx
 #: src/lib/weights.ts
 msgid "{n} kg"
 msgstr "{n} kg"
@@ -550,6 +567,14 @@ msgstr "{n} kg pro Kettlebell"
 #: src/components/Routine.tsx
 msgid "{n} min"
 msgstr "{n} Min."
+
+#: src/components/LiveWorkout.tsx
+msgid "{n} reps"
+msgstr "{n} Wiederholungen"
+
+#: src/components/LiveWorkout.tsx
+msgid "{n} s"
+msgstr "{n} s"
 
 #: src/lib/plan.ts
 msgid "{n}–{m} reps in reserve"
@@ -3164,6 +3189,10 @@ msgid "How to split the week"
 msgstr "Wie die Woche aufgeteilt wird"
 
 #: src/components/LiveWorkout.tsx
+msgid "How was that set?"
+msgstr "Wie war der Satz?"
+
+#: src/components/LiveWorkout.tsx
 #: src/lib/watchLink.ts
 msgid "How was that weight?"
 msgstr "Wie war das Gewicht?"
@@ -4666,6 +4695,7 @@ msgid "On"
 msgstr "An"
 
 #: src/components/Plan.tsx
+#: src/components/You.tsx
 msgid "On it: your plan updates in a moment."
 msgstr "Mach ich: dein Training ist gleich aktualisiert."
 
@@ -6871,10 +6901,6 @@ msgstr "Wert"
 #: src/components/ValueEditor.tsx
 msgid "Value (advanced)"
 msgstr "Wert (fortgeschritten)"
-
-#: src/components/ValueEditor.tsx
-msgid "Values"
-msgstr "Werte"
 
 #: src/components/You.tsx
 msgid "Version {running}"

@@ -58,7 +58,7 @@ def test_more_triceps_from_next_week_builds_up(scenario, sets):
 
     assert out["applicable"], out.get("blocked_why")
     assert out["adjusted"] == (
-        "I'm starting your triceps light the first week, then building up.")
+        f"I'm easing your triceps in: 4 sets the first week, then up to {3 * sets} a week.")
     after = _applied(s, plan, out)
     triceps = [w.get("triceps", 0) for _, w in sorted(safety.weekly_volume(after, catalog).items())]
     assert triceps[0] == 0

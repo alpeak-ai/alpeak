@@ -951,7 +951,6 @@ msgstr "Attività praticate"
 msgid "Acute:chronic load"
 msgstr "Rapporto tra lavoro recente e abituale"
 
-#: src/components/Coach.tsx
 #: src/components/ProfileCards.tsx
 #: src/components/ValueEditor.tsx
 #: src/components/You.tsx
@@ -1011,6 +1010,7 @@ msgstr "Aggiungi il tuo ultimo giorno lì per salvare."
 msgid "Add…"
 msgstr "Aggiungi…"
 
+#: src/components/Coach.tsx
 #: src/components/ProfileCards.tsx
 #: src/components/You.tsx
 msgid "Added"
@@ -2277,10 +2277,6 @@ msgstr "Scarica tutto quello che l’app conserva su di te: profilo, programmi, 
 msgid "Download my data"
 msgstr "Scarica i miei dati"
 
-#: src/components/Coach.tsx
-msgid "Drop"
-msgstr "Togli"
-
 #: src/components/EventCards.tsx
 #: src/components/ProfileCards.tsx
 msgid "Dumbbells"
@@ -2994,13 +2990,13 @@ msgstr "Ecco i tuoi giorni. Scelgo gli esercizi appena accedi."
 msgid "Hide evidence"
 msgstr "Nascondi le fonti"
 
+#: src/components/Coach.tsx
+msgid "Hide the days"
+msgstr "Nascondi i giorni"
+
 #: src/components/Plan.tsx
 msgid "Hide the exercises"
 msgstr "Nascondi gli esercizi"
-
-#: src/components/Coach.tsx
-msgid "Hide the workouts"
-msgstr "Nascondi gli allenamenti"
 
 #: src/components/ProfileCards.tsx
 msgid "High"
@@ -5270,6 +5266,7 @@ msgstr "Rimuovi i {0} mostrati"
 msgid "Remove this week only"
 msgstr "Togli solo da questa settimana"
 
+#: src/components/Coach.tsx
 #: src/components/ProfileCards.tsx
 #: src/components/You.tsx
 msgid "Removed"
@@ -5533,10 +5530,6 @@ msgstr "secondi"
 msgid "See"
 msgstr "Vedi"
 
-#: src/components/Coach.tsx
-msgid "See each workout"
-msgstr "Vedi ogni allenamento"
-
 #: src/components/TravelGyms.tsx
 msgid "See gyms there on Google Maps"
 msgstr "Vedi le palestre su Google Maps"
@@ -5557,6 +5550,10 @@ msgstr "Vedi il mio primo allenamento"
 #: src/components/Today.tsx
 msgid "See options"
 msgstr "Vedi le offerte"
+
+#: src/components/Coach.tsx
+msgid "See the days"
+msgstr "Vedi i giorni"
 
 #: src/components/Plan.tsx
 msgid "See the exercises"

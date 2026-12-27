@@ -2,7 +2,7 @@ import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, ty
 import { BudgetReachedError, chat, CoachOfflineError, getChatProgress, MESSAGE_MAX_CHARS, undoChange } from '../api'
 import { rememberUndone, useStore, withStored } from '../store'
 import type { AdaptPreview, ChatReason, ChatResponse, Citation, OnboardingInput, OnboardingQuestion, OnboardingRecap, QuickReply, Session } from '../types'
-import { addDays, focusLabel, fmtDay, isoDay, nextSession, relDay, scheme } from '../lib/plan'
+import { addDays, focusLabel, fmtDay, isoDay, nextSession, relDay, scheme, weekStart } from '../lib/plan'
 import { errMsg } from '../lib/sessionOps'
 import { webHref } from '../lib/links'
 import { creditLine } from '../lib/integrations'
@@ -1069,14 +1069,24 @@ interface DiffOpView {
   new_session?: Session
   /** A reshaped session as the card shows it (session_edit.card_op): its day and one row
    *  per exercise that changes. */
-  card?: { day: string; rows: CardRow[] }
+  card?: { day: string; date?: string; rows: CardRow[] }
+}
+
+/** The days a change lands on, one line per week. */
+function byWeek(days: { day: string; date?: string }[]): string[] {
+  const weeks = new Map<string, string[]>()
+  for (const d of days) {
+    const week = d.date ? weekStart(d.date) : d.day
+    weeks.set(week, [...(weeks.get(week) ?? []), d.date ? fmtDay(d.date) : d.day])
+  }
+  return [...weeks.values()].map((w) => w.join(' · '))
 }
 
 /** A change to several workouts: a few lines (what, where, time), then each workout's
  *  rows behind one tap. Workouts that change the same way share one heading. */
 function ChangeSummary({ preview }: { preview: AdaptPreview }) {
   const [open, setOpen] = useState(false)
-  const groups: { days: string[]; op: Record<string, unknown> }[] = []
+  const groups: { days: NonNullable<DiffOpView['card']>[]; op: Record<string, unknown> }[] = []
   const others: Record<string, unknown>[] = []
   for (const op of preview.ops) {
     const card = (op as DiffOpView).card
@@ -1084,8 +1094,8 @@ function ChangeSummary({ preview }: { preview: AdaptPreview }) {
     if (!card.rows.length) continue
     const key = JSON.stringify(card.rows)
     const same = groups.find((g) => JSON.stringify((g.op as DiffOpView).card!.rows) === key)
-    if (same) same.days.push(card.day)
-    else groups.push({ days: [card.day], op })
+    if (same) same.days.push(card)
+    else groups.push({ days: [card], op })
   }
   return (
     <>
@@ -1093,17 +1103,17 @@ function ChangeSummary({ preview }: { preview: AdaptPreview }) {
         {(preview.summary ?? []).map((line, k) => <li key={k}>{line}</li>)}
       </ul>
       <button type="button" className="diff-more" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-        {open ? t`Hide the workouts` : t`See each workout`}
+        {open ? t`Hide the days` : t`See the days`}
         <Icon name="down" size={14} className={open ? 'flip' : undefined} />
       </button>
       {open && (
         <ul className="ops" data-testid="change-details">
           {groups.map((g, j) => (
             <li key={j} className="op-session" data-testid="op-day">
-              <div className="op-title">{g.days.join(', ')}</div>
               <ul className="op-rows">
                 {(g.op as DiffOpView).card!.rows.map((r, k) => <CardRowView key={k} r={r} />)}
               </ul>
+              <ul className="op-days">{byWeek(g.days).map((week, k) => <li key={k}>{week}</li>)}</ul>
             </li>
           ))}
           {others.map((op, j) => <DiffOpRow key={`o${j}`} op={op} />)}
@@ -1177,7 +1187,7 @@ function CardRowView({ r }: { r: CardRow }) {
     return (
       <li className="op-row" data-kind="add">
         <span className="op-now">
-          <span className="op-to"><span className="op-tag">{t`Add`}</span> {r.name}</span>
+          <span className="op-to"><span className="op-tag">{t`Added`}</span> {r.name}</span>
           {r.dose && <span className="op-scheme">{r.dose}</span>}
         </span>
       </li>
@@ -1185,7 +1195,7 @@ function CardRowView({ r }: { r: CardRow }) {
   }
   return (
     <li className="op-row" data-kind="remove">
-      <span className="op-now"><span className="op-from"><span className="op-tag muted">{t`Drop`}</span> <s>{r.name}</s></span></span>
+      <span className="op-now"><span className="op-from"><span className="op-tag muted">{t`Removed`}</span> <s>{r.name}</s></span></span>
     </li>
   )
 }

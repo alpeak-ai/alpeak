@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 import random
+from dataclasses import replace
 from datetime import date, timedelta
 from types import SimpleNamespace
 
@@ -374,6 +375,24 @@ def test_a_run_in_many_short_efforts_is_not_too_many_sets():
             update={"exercise_id": ex.id, "sets": 12})
         kinds = {i.kind for i in programme_writer._unsafe(b, plan)}
         assert ("session_sets" in kinds) is refused
+
+
+def test_a_small_exercise_never_opens_a_written_workout():
+    curl, press = _e("Seated Leg Curl"), _e("Leg Press", group="A")
+    row = _e("Seated Cable Row", group="A")
+    out, _ = _settled(PEOPLE["glutes"], _programme(("Monday", [curl, press, row]),
+                                    ("Wednesday", [_e("Plank", seconds=40), _e("Goblet Squat")]),
+                                    ("Friday", [_e("Goblet Squat"), _e("Seated Leg Curl")])))
+    assert _names_by_day(out) == [["Leg Press", "Seated Cable Row", "Seated Leg Curl"],
+                                  ["Goblet Squat", "Plank"], ["Goblet Squat", "Seated Leg Curl"]]
+
+
+def test_a_small_exercise_they_said_matters_most_may_open_the_workout():
+    b = _brief(PEOPLE["glutes"])
+    b = replace(b, constraints=replace(b.constraints, priority_ids=("seated_leg_curl",)))
+    written = _programme(("Monday", [_e("Seated Leg Curl"), _e("Leg Press")]))
+    assert _names_by_day(programme_writer._big_lift_first(b, written)) == [
+        ["Seated Leg Curl", "Leg Press"]]
 
 
 def test_a_paired_deadlift_is_done_on_its_own():

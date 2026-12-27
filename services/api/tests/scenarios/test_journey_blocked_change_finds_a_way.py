@@ -216,7 +216,7 @@ def test_the_checks_reasons_in_plain_words():
     assert en == [
         "training the same muscles two days in a row (chest and lats)",
         "more work in one week for your biceps than they can recover from",
-        "adding work for your abs faster than is safe from one week to the next",
+        "a big jump in work for your abs from one week to the next",
         "too many sets of Bench Press in one workout",
         "leaving a workout with no exercises",
     ]

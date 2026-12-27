@@ -5360,6 +5360,10 @@ msgstr "Timer di recupero"
 msgid "Rest up. Your workouts are on hold until you feel better. With a fever or a deep cough, rest until it's gone."
 msgstr "Riposati. I tuoi allenamenti sono in pausa finché non stai meglio. Con febbre o tosse forte, riposa finché non passa."
 
+#: src/components/LiveWorkout.tsx
+msgid "Rest, then"
+msgstr "Recupero, poi"
+
 #: src/components/ProfileCards.tsx
 #: src/lib/traits.ts
 msgid "Resting HR"

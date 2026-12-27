@@ -5360,6 +5360,10 @@ msgstr "Pausentimer"
 msgid "Rest up. Your workouts are on hold until you feel better. With a fever or a deep cough, rest until it's gone."
 msgstr "Ruh dich aus. Deine Workouts pausieren, bis es dir besser geht. Bei Fieber oder starkem Husten: Ruhe, bis es vorbei ist."
 
+#: src/components/LiveWorkout.tsx
+msgid "Rest, then"
+msgstr "Pause, dann"
+
 #: src/components/ProfileCards.tsx
 #: src/lib/traits.ts
 msgid "Resting HR"

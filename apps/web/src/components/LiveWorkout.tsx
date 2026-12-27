@@ -492,7 +492,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
     if (summary) return { name: t`Workout done`, detail: t`Tap to save it`, left: null }
     if (typeof warm === 'number' && inWarmUp) return { name: warmSteps[warm].name, detail: t`Warm-up`, left: (warmUntil ?? now) - now }
     if (easy) return { name: t`Easy to finish`, detail: nextUp!.display_name, left: easy.until - now }
-    if (rest && rest.total > 1 && rest.until > now) return { name: t`Rest`, detail: nextUp!.display_name, set: setNo, left: rest.until - now }
+    if (rest && rest.total > 1 && rest.until > now) return { name: t`Rest, then`, detail: nextUp!.display_name, set: setNo, left: rest.until - now }
     const ready = !!work && now < work.start
     return {
       name: nextUp!.display_name,

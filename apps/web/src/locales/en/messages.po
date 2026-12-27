@@ -5359,6 +5359,10 @@ msgstr "Rest timer"
 msgid "Rest up. Your workouts are on hold until you feel better. With a fever or a deep cough, rest until it's gone."
 msgstr "Rest up. Your workouts are on hold until you feel better. With a fever or a deep cough, rest until it's gone."
 
+#: src/components/LiveWorkout.tsx
+msgid "Rest, then"
+msgstr "Rest, then"
+
 #: src/components/ProfileCards.tsx
 #: src/lib/traits.ts
 msgid "Resting HR"

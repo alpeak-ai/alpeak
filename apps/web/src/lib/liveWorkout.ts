@@ -9,8 +9,9 @@ import { fitStep } from './weights'
 
 /** One set: what to lift (kg) and how many reps (seconds for timed work). `range`: the reps
  *  asked for ("6–12"), shown until they say how many they did, which the phone's Done asks;
- *  a watch's Done logs `reps`, and shows it to fix during the rest. */
-export type SetRow = { kg: string; reps: string; range?: string; done: boolean; skipped?: boolean }
+ *  a watch's Done logs `reps`, and shows it to fix during the rest. `felt`: too easy or too
+ *  hard, when they said so in the rest after it. */
+export type SetRow = { kg: string; reps: string; range?: string; done: boolean; skipped?: boolean; felt?: Felt }
 /** A set's reps, as shown. */
 export const repsText = (r: Pick<SetRow, 'reps' | 'range'>): string => r.range ?? r.reps
 /** A set is behind them: done, or skipped. */
@@ -21,6 +22,8 @@ export type Feel = 'easy' | 'right' | 'hard'
 export const LEFT: Record<Feel, number> = { easy: 4, right: 2, hard: 0 }
 /** How a first-guess weight felt on the first set: the sets after it move a step. */
 export type Fit = 'light' | 'right' | 'heavy'
+/** How any set felt, said in the rest after it if they want to. */
+export type Felt = Exclude<Feel, 'right'>
 /** One step of the workout: a set of one exercise, in the order they are done (an
  *  exercise's sets in a row; two done back to back alternate, round by round). */
 export type Step = { pid: string; set: number }
@@ -59,6 +62,9 @@ export interface LiveState {
   askWhy: string | null
   feel: Record<string, Feel>
   weight: Record<string, Fit>
+  /** The exercise's sets as they were before its last set was rated: a rating changed or
+   *  taken back starts from them. */
+  unrated: SetRow[] | null
   /** Why an exercise's sets were skipped, when they said. */
   skipWhy: Record<string, SkipReason>
 }
@@ -137,7 +143,7 @@ export function startOf(plan: Plan | null, session: Session, list: Prescription[
     startedAt, endedAt: null, step: 0, rest: null, after: null, work: null, easy: null,
     sets: Object.fromEntries(list.map((p) => [p.id, firstSets(p, plan ? lastLoadFor(plan, p.display_name, session.date) : null)])),
     warm: warm.length ? 0 : 'done', warmUntil: warm.length ? startedAt + warm[0].seconds * 1000 : null,
-    lighter: {}, askWhy: null, feel: {}, weight: {}, skipWhy: {},
+    lighter: {}, askWhy: null, feel: {}, weight: {}, unrated: null, skipWhy: {},
   }
 }
 
@@ -321,28 +327,70 @@ function feel(s: LiveState, c: LiveCtx, pid: string, f: Feel): LiveState {
   return answered({ ...s, feel: { ...s.feel, [pid]: f } }, c)
 }
 
+/** Reps more or fewer after a set that felt too easy or too hard, with no weight to change:
+ *  what brings it back to the effort asked for (LEFT). */
+const FELT_REPS = LEFT.right - LEFT.hard
+
+/** A set still to do, a step harder (`by` 1) or easier (-1) than planned: its weight (a step
+ *  for `kg`, the set it's judged from), else its reps or seconds. Never down to nothing. */
+function moved(x: Prescription, r: SetRow, by: 1 | -1, kg: number): SetRow {
+  if (r.kg !== '') {
+    const to = (num(r.kg) ?? 0) + by * fitStep(x, kg)
+    return to > 0 ? { ...r, kg: String(to) } : r
+  }
+  const reps = num(r.reps)
+  if (reps == null) return r
+  const to = reps + by * (isTimed(x) ? Math.max(1, Math.round(reps / 50)) * 5 : FELT_REPS)
+  return to > 0 ? { ...r, reps: String(to), range: undefined } : r
+}
+
+/** A longer rest after a set that was too much, unless it already is. */
+function restLonger(s: LiveState): LiveState {
+  if (!s.rest || s.rest.added) return s
+  return { ...s, rest: { until: s.rest.until + HARD_SET_REST * 1000, total: s.rest.total + HARD_SET_REST, added: HARD_SET_REST } }
+}
+
+/** The set just done was too easy or too hard: this exercise's sets still to do move a step,
+ *  and a hard one gets a longer rest. The same answer again takes it back. */
+function rate(s: LiveState, c: LiveCtx, pid: string, set: number, f: Felt): LiveState {
+  const rows = s.sets[pid]
+  const row = rows?.[set]
+  const x = c.list.find((q) => q.id === pid)
+  if (!x || !row?.done) return s
+  const from = row.felt && s.unrated ? s.unrated : rows
+  const felt = row.felt === f ? undefined : f
+  const sets = { ...s.sets, [pid]: rows.map((r, k) => {
+    if (k === set) return { ...r, felt }
+    if (closed(r)) return r
+    return felt ? moved(x, from[k], felt === 'easy' ? 1 : -1, num(row.kg) ?? 0) : from[k]
+  }) }
+  let out: LiveState = { ...s, sets, unrated: felt ? from : null }
+  // The rest a hard set added goes with it (not the one for reps that fell short).
+  if (row.felt === 'hard' && out.rest?.added && !out.rest.short) {
+    out = { ...out, rest: { until: out.rest.until - out.rest.added * 1000, total: out.rest.total - out.rest.added } }
+  }
+  return answered(felt === 'hard' ? restLonger(out) : out, c)
+}
+
+/** How the sets logged for an exercise felt (the heaviest ones): what they said of the whole
+ *  exercise if it ended on that weight, else what they said of a set at that weight. */
+export function feltAs(rows: SetRow[], said?: Feel): Feel | undefined {
+  const done = rows.filter((r) => r.done)
+  const kg = (r: SetRow) => num(r.kg) ?? 0
+  const top = Math.max(...done.map(kg))
+  const rated = done.filter((r) => kg(r) === top && r.felt).pop()?.felt
+  return done.length && kg(done[done.length - 1]) === top ? said ?? rated : rated ?? said
+}
+
 /** How a first-guess weight felt: the sets still to do move a step, and a weight that was
  *  too heavy gets a longer rest before the next set (once). */
 function fit(s: LiveState, c: LiveCtx, pid: string, f: Fit): LiveState {
   let out = answered({ ...s, weight: { ...s.weight, [pid]: f } }, c)
-  if (f === 'heavy' && out.rest && !out.rest.added && out.after?.pid === pid) {
-    out = { ...out, rest: { until: out.rest.until + HARD_SET_REST * 1000, total: out.rest.total + HARD_SET_REST, added: HARD_SET_REST } }
-  }
+  if (f === 'heavy' && out.after?.pid === pid) out = restLonger(out)
   const x = c.list.find((q) => q.id === pid)
   if (f === 'right' || !x) return out
   const first = num(s.sets[pid]?.[0]?.kg ?? '') ?? 0
-  const by = fitStep(x, first) * (f === 'light' ? 1 : -1)
-  return {
-    ...out,
-    sets: {
-      ...out.sets,
-      [pid]: out.sets[pid].map((r) => {
-        if (r.done) return r
-        const kg = Math.max(0, (num(r.kg) ?? 0) + by)
-        return { ...r, kg: kg ? String(kg) : '' }
-      }),
-    },
-  }
+  return { ...out, sets: { ...out.sets, [pid]: out.sets[pid].map((r) => (r.done ? r : moved(x, r, f === 'light' ? 1 : -1, first))) } }
 }
 
 /** Jump to an exercise: its first set still to do. */
@@ -373,7 +421,7 @@ function tick(s: LiveState, c: LiveCtx, asking: boolean): LiveState {
 /** Every action, by name: what the phone's buttons and a watch's taps both call. */
 export const actions = {
   done: tapDone, skip, skipReason, leaveRest, moveRest, finish, resume, edit, editSet, bump,
-  doneLighter, skipLighter, nextWarm, feel, fit, goTo, startTimed, tick,
+  doneLighter, skipLighter, nextWarm, feel, fit, rate, goTo, startTimed, tick,
 }
 export type LiveAction = keyof typeof actions
 export type ArgsOf<K extends LiveAction> = (typeof actions)[K] extends (s: LiveState, c: LiveCtx, ...a: infer A) => LiveState ? A : never

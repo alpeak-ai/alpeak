@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { t } from '@lingui/core/macro'
 import { useStore } from '../store'
 import type { ActualEntry, Prescription, Session, SkipReason } from '../types'
-import { fmtDay, focusLabel, isTimed, lastActual, lastLoadFor, loadToLift, repsToDo, scheme } from '../lib/plan'
+import { fmtDay, focusLabel, isTimed, lastActual, lastLoadFor, loadToLift, repsLabel, repsToDo, scheme } from '../lib/plan'
 import { errMsg, patchSession, saveLog } from '../lib/sessionOps'
 import { SKIP_REASONS, skipReasonLabel, useAfterSkips } from '../lib/skips'
 import { weightStep } from '../lib/weights'
@@ -216,7 +216,7 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
           <>
             <div className={`live-steppers log${showKg ? '' : ' two'}`}>
               {stepper('sets', t`sets`, 1)}
-              {stepper('reps', timed ? t`seconds` : t`reps`, timed ? 5 : 1)}
+              {stepper('reps', repsLabel(p), timed ? 5 : 1)}
               {showKg && stepper('kg', p.one_implement ? t`kg` : p.load_per === 'dumbbell' ? t`kg per dumbbell` : p.load_per === 'kettlebell' ? t`kg per kettlebell` : t`kg`, weightStep(p, num(row.kg) ?? 0))}
             </div>
             <section className="live-ask log" aria-label={t`How did ${p.display_name} feel?`} data-testid="log-feel">

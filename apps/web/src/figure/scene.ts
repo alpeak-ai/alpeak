@@ -49,10 +49,14 @@ export function scene(id: string, movement: Movement, second?: Movement, only?: 
     if (l.bar === 'across') for (const g of [1, -1]) for (const y of [-15, 15]) cloud.push(add(mid(j.handN, j.handF), [0, y, 54 * g]))
     else if (holds) for (const s of SIDES) for (const y of [-10, 14]) cloud.push(add(j[`hand${s}`], [0, y, 0]))
   }
+  // Side-on to a cable: seen more from the front, with the cable out to the side.
+  const cable = (movement.props ?? []).find((p) => p.kind === 'cable')
+  const sideOn = cable?.kind === 'cable' && cable.aside
+  if (sideOn) cloud.push([cable.from[0] - 130, FLOOR - cable.from[1], sideOn])
   const centre = (i: 0 | 2) => (Math.min(...cloud.map((p) => p[i])) + Math.max(...cloud.map((p) => p[i]))) / 2
   const front = movement.view === 'front'
   const facesWall = (movement.props ?? []).some((p) => p.kind === 'wall' && p.x > 130)
-  return { lift: l, low, centre: [centre(0), 0, centre(2)], cloud, near: !!near, pitch: near === 'hands' ? 0.5 : 0.1, yaw: front ? -1.12 : footplate || facesWall ? 0.5 : -0.6 }
+  return { lift: l, low, centre: [centre(0), 0, centre(2)], cloud, near: !!near, pitch: near === 'hands' ? 0.5 : 0.1, yaw: front ? -1.12 : sideOn ? -1 : footplate || facesWall ? 0.5 : -0.6 }
 }
 
 /** The camera for a picture `aspect` times as wide as it is high. `turns`: it stands far

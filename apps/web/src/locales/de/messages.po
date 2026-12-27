@@ -5299,14 +5299,18 @@ msgstr "Verlängert sich am {renews}."
 msgid "Renews every month. Cancel any time."
 msgstr "Verlängert sich jeden Monat. Jederzeit kündbar."
 
-#: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
+#: src/lib/plan.ts
 msgid "reps"
 msgstr "Wdh."
 
 #: src/components/KnownWeights.tsx
 msgid "Reps"
 msgstr "Wdh."
+
+#: src/lib/plan.ts
+msgid "reps each side"
+msgstr "Wdh. pro Seite"
 
 #: src/components/You.tsx
 msgid "Reset plan"
@@ -5523,11 +5527,15 @@ msgstr "Termine suchen"
 msgid "Search exercises"
 msgstr "Übungen suchen"
 
-#: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
 #: src/components/RoutinePlayer.tsx
+#: src/lib/plan.ts
 msgid "seconds"
 msgstr "Sekunden"
+
+#: src/lib/plan.ts
+msgid "seconds each side"
+msgstr "Sekunden pro Seite"
 
 #: src/store.tsx
 msgid "See"

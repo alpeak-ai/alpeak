@@ -37,7 +37,7 @@ export function problems(m: Movement): string[] {
       if (view === 'side') {
         // Knees only bend one way: the shin turns back relative to the thigh.
         const flex = norm(angle(knee, ankle) - angle(hip, knee))
-        if (flex < -8 || flex > 165) out.add(`knee ${side} bends the wrong way (${flex.toFixed(0)}°)`)
+        if (!pose[`leg${side}`].out && (flex < -8 || flex > 165)) out.add(`knee ${side} bends the wrong way (${flex.toFixed(0)}°)`)
         // Hips fold forward; backwards, back and hip together only arch so far.
         const arch = norm(angle(knee, hip) - angle(hip, body.neck))
         // Past 160 it is a deep fold forward (a toe touch), measured the long way round.

@@ -1163,9 +1163,13 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
         # the model: the reply says it in a sentence, the checks' own words never.
         out["adjusted"] = fix.words
         out["refused_as_asked"] = refused_issues
-        out["note"] += (f" {fix.note} Tell the athlete in one or two plain sentences what is "
+        out["note"] += (f" {fix.note} "
+                        + ("If they named the sets or the workouts, tell them"
+                           if fix.kind == "fewer_sets" else "Tell the athlete")
+                        + " in one or two plain sentences what is "
                         "different from what they asked and why (`adjusted` says it in their "
-                        "language); never quote the plan checks, their numbers or ISO dates."
+                        "language); if they left how to you, just say what you changed. Never "
+                        "quote the plan checks, their numbers or ISO dates."
                         + (" If they then name the day they want themselves, propose that "
                            "move again with as_asked=true." if fix.kind == "other_day" else ""))
     elif diff.ops and not result.applied and not result.conflict:

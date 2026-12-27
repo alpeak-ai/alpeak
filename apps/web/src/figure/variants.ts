@@ -941,6 +941,41 @@ function shrug(props: Prop[] = both('handle')): Movement {
   }
 }
 
+// ---------- Twists (the chest turns over still hips) ----------
+
+const FLOOR_SEAT: Pt = [104, 170]
+/** Sitting on the floor leaning back, hands (and what they hold) in front of the chest. */
+const LEANING = P({ hip: FLOOR_SEAT, torso: 328, head: 340, legs: R(158, G), arms: RB(FLOOR_SEAT, 328, 32, 32) })
+/** To one side, through the middle and to the other. `middle`: the pose halfway, when the
+ *  hands go over an arc. */
+function twist(side: Pose, by: number, o: Partial<Movement> = {}, middle = side): Movement {
+  return {
+    work: ['torso'], move: [0.8, 0.8, 0.8, 0.8], hold: [0, 0.3, 0, 0.3], smooth: true, ghost: 1,
+    frames: [middle, side, middle, side], turns: { chest: [0, by, 0, -by] }, ...o,
+  }
+}
+/** Side-on to a cable (on the body's left) at the height of the hands, both hands on its handle. */
+const sideCable = (x: number, y: number): Prop[] => [
+  { kind: 'post', x, top: y - 34, aside: -105 }, { kind: 'cable', from: [x, y], hand: 'N', aside: -105 }, { kind: 'handle', hand: 'N' }]
+/** Pressed straight out from the chest while the cable pulls to the side; `turn`: then the chest turns away from it. */
+function pallofPress(turn = 0): Movement {
+  const near = P({ ...STAND, arms: R(135, 50, 1) }), out = P({ ...STAND, arms: R(186, 48, 1) })
+  return {
+    work: ['torso'], planted: ['ankleN', 'toeN'], props: sideCable(X, 48), ghost: 1,
+    ...(turn ? { frames: [near, out, out, out], move: [1, 0.9, 0.9, 1.1], hold: [0.3, 0.2, 0.4, 0.2], turns: { chest: [0, 0, turn, 0] } }
+      : { frames: [near, out], move: [1.1, 1.2], hold: [0.4, 1.2] }),
+  }
+}
+/** Lying on one side, knees bent, heels together: the top knee opens. */
+function clam(): Movement {
+  const leg = (thigh: number, shin: number, s: number): Limb => OUT({ a: [thigh, shin], s: [s, s] })
+  return {
+    box: MID, work: ['thighs'], planted: ['ankleF'], move: [1.1, 1.3], hold: [0.3, 0.5],
+    frames: [leg(270, 270, 0.7), leg(306, 234, 0.865)].map((legN) =>
+      P({ hip: [116, 163], torso: 90, legN, legF: leg(270, 270, 0.7), foot: 270, armN: OUT(A(50, 110)), armF: OUT(A(90, 90)) })),
+  }
+}
+
 // ---------- Chops and swings (front view: the hands travel from side to side) ----------
 
 /** Hands together, travelling between two points: a chop, a lift. `body` sets the
@@ -2097,6 +2132,17 @@ export const VARIANTS: Record<string, Movement> = {
   cable_chest_press: standingChestPress('cable'),
   standing_cable_chest_press: standingChestPress('cable'),
   svend_press: standingChestPress('plate'),
+  pallof_press: pallofPress(),
+  pallof_press_with_rotation: pallofPress(50),
+  russian_twist: twist(LEANING, 50),
+  plate_twist: twist(LEANING, 50, { props: one('handle') }),
+  cable_russian_twists: { work: ['torso'], props: [CHAIR, ...sideCable(SEAT[0], 78)], move: [1.1, 1.3], hold: [0.3, 0.5], ghost: null, frames: [0, 1].map(() => P({ hip: SEAT, torso: 0, ...SEAT_FEET, arms: R(160, 78, 1) })), turns: { chest: [0, 55] } },
+  seated_barbell_twist: twist(P({ hip: SEAT, torso: 0, ...SEAT_FEET, arms: BACK_BAR(0) }), 40, { props: [CHAIR, ...one('barbell')], move: [1.1, 1.1, 1.1, 1.1] }),
+  medicine_ball_full_twist: twist(P({ ...STAND, arms: R(158, 62, 1) }), 75, { props: one('ball') }),
+  landmine_180_s: twist(P({ ...STAND, arms: R(152, 84, 1) }), 55, { props: one('barbell') }, P({ ...STAND, arms: R(168, 24, 1) })),
+  spell_caster: twist(P({ ...STAND, arms: R(142, 92, 1) }), 60, { props: one('dumbbell') }, P({ ...STAND, arms: R(174, 62, 1) })),
+  car_drivers: { work: ['upperArms'], props: one('handle'), move: [0.9, 0.9, 0.9, 0.9], hold: [0, 0.3, 0, 0.3], smooth: true, ghost: null, frames: [0, 1, 2, 3].map(() => P({ ...STAND, arms: R(180, 40, 1) })), turns: { wheel: [0, 70, 0, -70] } },
+  side_lying_clam: clam(),
   dumbbell_floor_press: floorPress('dumbbell'),
   floor_press: floorPress('barbell'),
   floor_press_with_chains: floorPress('barbell'),

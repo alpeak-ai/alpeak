@@ -11,7 +11,7 @@ import { saveLiveWorkout } from '../healthSave'
 import { savedRun } from '../lib/routine'
 import { SKIP_REASONS, skipReasonLabel, useAfterSkips } from '../lib/skips'
 import type { ExerciseHowTo } from '../types'
-import { afterWorkout, allSessions, isOpen, isRoutine, isoDay, fmtWork, focusLabel, isTimed, lastLoadFor, liftCue } from '../lib/plan'
+import { afterWorkout, allSessions, isOpen, isRoutine, isoDay, fmtWork, focusLabel, isTimed, lastLoadFor, liftCue, repsLabel } from '../lib/plan'
 import { errMsg, patchSession, saveLog } from '../lib/sessionOps'
 import { useBack } from '../lib/back'
 import { weightStep } from '../lib/weights'
@@ -245,7 +245,8 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
         const fresh = firstSets(x, plan ? lastLoadFor(plan, x.display_name, session.date) : null)
         if (!have) { out[x.id] = fresh; changed = true; continue }
         const started = have.some(closed)
-        if (!started && (have.length !== fresh.length || have[0]?.reps !== fresh[0]?.reps)) { out[x.id] = fresh; changed = true; continue }
+        const newWeight = have[0]?.kg !== fresh[0]?.kg && !have.some((r) => r.typed === x.exercise_id)
+        if (!started && (have.length !== fresh.length || have[0]?.reps !== fresh[0]?.reps || newWeight)) { out[x.id] = fresh; changed = true; continue }
         if (started && have.length !== Math.max(1, x.sets)) {
           const n = Math.max(1, x.sets, have.filter(closed).length)
           const last = have[have.length - 1]
@@ -1206,7 +1207,8 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
           </button>
         </h1>
         {p.planned_display_name && <p className="live-instead">{t`Instead of ${p.planned_display_name}`}</p>}
-        <p className="live-cue">{liftCue(p)}{!newLook && <> · {howToLink}</>}
+        {/* The weight to start with is for the first set: the ones after may have moved. */}
+        <p className="live-cue">{cur.set > 0 && !timed && p.effort ? p.effort : liftCue(p)}{!newLook && <> · {howToLink}</>}
           {!running && p.needs_station && <> · <button className="live-link" data-testid="live-taken" onClick={() => (isAdded ? setMoreFor(p.id) : setTaken(p.id))}>{t`Equipment taken?`}</button></>}</p>
         <p className="live-setno">
           {t`Set ${cur.set + 1} of ${rows.length}`}
@@ -1255,7 +1257,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
             </div>
           ) : (
             <div className="live-stepper">
-              <label htmlFor="live-reps">{timed ? t`seconds` : t`reps`}</label>
+              <label htmlFor="live-reps">{repsLabel(p)}</label>
               <div>
                 <button onClick={() => bump('reps', timed ? -5 : -1)} aria-label={timed ? t`Fewer seconds` : t`Fewer reps`}>−</button>
                 <input id="live-reps" inputMode="numeric" value={row.range ? '' : row.reps} placeholder={row.range ?? '—'} className={row.range ? 'range' : undefined} onChange={(e) => edit('reps', e.target.value)} />

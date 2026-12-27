@@ -251,7 +251,8 @@ function HeldProp({ prop: p, body }: { prop: Prop; body: Body }) {
       return <g><line className="fig-cable" x1={x} y1={y} x2={x} y2={y + 36} /><circle className="fig-prop" cx={x} cy={y + 42} r={8} /></g>
     case 'cable':
     case 'band':
-      return <line className={p.kind === 'band' ? 'fig-band' : 'fig-cable'} x1={p.from[0]} y1={p.from[1]} x2={x} y2={y} />
+      // From the side it would point straight at the viewer.
+      return p.aside ? null : <line className={p.kind === 'band' ? 'fig-band' : 'fig-cable'} x1={p.from[0]} y1={p.from[1]} x2={x} y2={y} />
     default:
       return null
   }

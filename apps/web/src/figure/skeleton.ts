@@ -32,7 +32,7 @@ const SHOULDER_HALF = 15
  *  reaches (two-joint reach), with the middle joint bending one way (+1 or -1).
  *  `out`: an arm turned out to the side (hands on a bar across the upper back, hands behind
  *  the head). Seen from the side its elbow can look bent backwards, so the elbow-direction
- *  check leaves it alone.
+ *  check leaves it alone. A leg too, when its knee opens towards the viewer.
  *  `s` (angles only): how much of each part's length shows, for a part pointing toward the
  *  viewer (arms reaching forward in a front view, out to the side in a side view). 1 = full
  *  length, 0 = pointing straight at the viewer; a negative value draws it the other way. */
@@ -72,8 +72,9 @@ export type Part = 'neck' | 'thighs' | 'shins' | 'torso' | 'upperArms' | 'forear
 export type Prop =
   /** Held in a hand (a ball: medicine ball, stone, sandbag). A stick, a rolled towel and a jar take both. */
   | { kind: 'dumbbell' | 'kettlebell' | 'barbell' | 'handle' | 'ball' | 'roller' | 'stick' | 'towel' | 'jar'; hand: 'N' | 'F' }
-  /** A cable or band from a fixed point to a hand. */
-  | { kind: 'cable' | 'band'; from: Pt; hand: 'N' | 'F' }
+  /** A cable or band from a fixed point to a hand. `aside`: that point is this far to the
+   *  body's right (its left when negative), for work done side-on to the cable. */
+  | { kind: 'cable' | 'band'; from: Pt; hand: 'N' | 'F'; aside?: number }
   /** A plate under the feet (leg press). `rail`: what it slides on, from beside the seat up;
    *  the handle in the hands is then its safety. */
   | { kind: 'footplate'; rail?: [Pt, Pt] }
@@ -137,10 +138,11 @@ export interface Movement {
   crossed?: true
   /** The hands close: how far on each frame, from open (0) to a fist (1). */
   grasp?: number[]
-  /** The chest or the head turns on the body's own axis, or the near hand turns a jar's lid:
+  /** The chest or the head turns on the body's own axis, the near hand turns a jar's lid, or both
+   *  hands turn a plate held out like a steering wheel:
    *  how far on each frame, in degrees, to the body's right (the near side; to its left when
    *  negative). Shown by the 3D figure only. */
-  turns?: { chest?: number[]; head?: number[]; lid?: number[] }
+  turns?: { chest?: number[]; head?: number[]; lid?: number[]; wheel?: number[] }
 }
 
 const rad = (d: number) => (d * Math.PI) / 180
@@ -266,7 +268,7 @@ export function smaller(m: Movement, part: number): Movement {
   const less = (by?: number[]) => by?.map((a) => by[0] + (a - by[0]) * part)
   return {
     ...m, frames: m.frames.map((f) => mix(m.frames[0], f, part)),
-    ...(m.turns && { turns: { chest: less(m.turns.chest), head: less(m.turns.head), lid: less(m.turns.lid) } }),
+    ...(m.turns && { turns: { chest: less(m.turns.chest), head: less(m.turns.head), lid: less(m.turns.lid), wheel: less(m.turns.wheel) } }),
   }
 }
 

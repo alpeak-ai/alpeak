@@ -1593,7 +1593,7 @@ class Orchestrator:
                 MAX_TOOL_ROUNDS, _failed_tools(failures),
             )
             reply = ((self._way_out(msgs, system, tools, total, spent_usd)
-                      if preview is None or not preview.ops else None)
+                      if preview is None or not preview.ops or not preview.applicable else None)
                      or _out_of_rounds_reply(preview, failures))
         if event_out is not None and preview_out is None:
             # Days handed to the week writer: it posts the week it wrote when it's done.

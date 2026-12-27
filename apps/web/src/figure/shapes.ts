@@ -2,7 +2,7 @@
  *  does the melting), and the equipment around it. Made for this app from the joints alone;
  *  no outside models. */
 import { FLOOR, type Joint, type Prop, type Pt } from './skeleton'
-import { HAND, SIDES, across, add, cross, dot, inside, len, mid, mul, sign, smooth, sub, unit, type Body3, type Lift, type V3 } from './lift'
+import { HAND, PLATE, SIDES, across, add, cross, dot, inside, len, mid, mul, sign, smooth, sub, unit, type Body3, type Lift, type V3 } from './lift'
 
 /** Parts only melt into the ones they grow from (gl.ts JOINED): a hand resting on a thigh
  *  stays a hand on a thigh. */
@@ -279,7 +279,7 @@ export function things(b: Body3, l: Lift, low: number): Thing[] {
       case 'cable':
       case 'band': {
         const facing = l.movement.view === 'front'
-        const from: V3 = facing ? [0, FLOOR - p.from[1], 130 - p.from[0]] : [p.from[0] - 130, FLOOR - p.from[1], 0]
+        const from: V3 = facing ? [0, FLOOR - p.from[1], 130 - p.from[0]] : [p.from[0] - 130, FLOOR - p.from[1], p.aside ?? 0]
         const ends = both && p.kind === 'band' ? [j.handN, j.handF] : both ? [middle] : [j[`hand${p.hand}`]]
         for (const e of ends) out.push(tube(from, e, p.kind === 'band' ? 1.1 : 0.55, p.kind === 'band' ? 'band' : 'metal'))
         if (both && p.kind === 'cable' && !has('handle')) for (const e of [j.handN, j.handF]) out.push(tube(middle, e, 1.2, 'band'))
@@ -288,7 +288,8 @@ export function things(b: Body3, l: Lift, low: number): Thing[] {
       case 'handle': {
         if (l.bar || l.extra === 'trap bar') break
         const plate = l.oneInTwo && !has('cable')
-        if (plate) { out.push(disc(add(middle, spots[0].fore, 2), Z, 11, 2)); break }
+        if (l.movement.turns?.wheel) { out.push(disc(middle, front, PLATE, 2)); break }
+        if (plate) { out.push(disc(add(middle, spots[0].fore, 2), right, PLATE, 2)); break }
         if ((has('cable') && l.together && l.onBar) || l.oneInTwo) {
           const d = unit(sub(j.handN, j.handF)), w = len(sub(j.handN, j.handF)) / 2 + 5
           if (l.longBar) { out.push(...latBar(middle, d)); break }
@@ -391,7 +392,7 @@ function barbell({ j }: Body3, l: Lift, low: number): Thing[] {
   const c = l.oneArm ? j.handN : mid(j.handN, j.handF)
   if (l.bar === 'behind' || l.bar === 'ahead') {
     // One end stays on the floor, the hands are near the other.
-    const g = l.bar === 'ahead' ? 1 : -1, foot: V3 = [g * 105, 2, c[2]], d = unit(sub(c, foot))
+    const g = l.bar === 'ahead' ? 1 : -1, foot: V3 = [g * 105, 2, l.movement.turns?.chest ? 0 : c[2]], d = unit(sub(c, foot))
     return [tube(foot, add(c, d, 22), 1.35), ...plates(c, d, 14, l.bar === 'ahead' ? 13 : low)]
   }
   const dir = l.bar === 'along' ? X : one || (l.movement.view === 'front' && len(sub(j.handN, j.handF)) < 24) ? Z : unit(sub(j.handN, j.handF))

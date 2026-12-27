@@ -35,7 +35,7 @@ test('the banner shows the exercise, then the rest counting down, and the workou
   const fit = page.getByTestId('live-fit')
   if (await fit.isVisible()) await fit.getByRole('button', { name: 'Right', exact: true }).click()
   await tuck(page)
-  await expect(banner(page)).toContainText(`RestNext: ${name}`)
+  await expect(banner(page)).toContainText(new RegExp(`Rest${name} · Set 2 of \\d+`))
   const left = await banner(page).getByRole('timer').innerText()
   await expect(banner(page).getByRole('timer')).not.toHaveText(left)
 

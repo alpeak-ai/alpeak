@@ -320,9 +320,25 @@ msgstr "{0} % utilisé"
 msgid "{a} after the last set"
 msgstr "{a} après la dernière série"
 
+#: src/components/LiveWorkout.tsx
+msgid "{added} s more rest"
+msgstr "{added} s de repos en plus"
+
 #: src/components/Walks.tsx
 msgid "{aim} min"
 msgstr "{aim} min"
+
+#: src/components/LiveWorkout.tsx
+msgid "{amount} less from your next set"
+msgstr "{amount} de moins dès la prochaine série"
+
+#: src/components/LiveWorkout.tsx
+msgid "{amount} less, {added} s more rest"
+msgstr "{amount} de moins, {added} s de repos en plus"
+
+#: src/components/LiveWorkout.tsx
+msgid "{amount} more from your next set"
+msgstr "{amount} de plus dès la prochaine série"
 
 #: src/components/Today.tsx
 msgid "{answered} of {total} answered"
@@ -533,6 +549,7 @@ msgstr "{n} jours par semaine : on alterne haut et bas du corps, pour que chacu
 msgid "{n} days a week: whole-body workouts, so every muscle gets work each time."
 msgstr "{n} jours par semaine : des séances complètes, où chaque muscle travaille à chaque fois."
 
+#: src/components/LiveWorkout.tsx
 #: src/lib/weights.ts
 msgid "{n} kg"
 msgstr "{n} kg"
@@ -549,6 +566,14 @@ msgstr "{n} kg par kettlebell"
 #: src/components/Routine.tsx
 msgid "{n} min"
 msgstr "{n} min"
+
+#: src/components/LiveWorkout.tsx
+msgid "{n} reps"
+msgstr "{n} répétitions"
+
+#: src/components/LiveWorkout.tsx
+msgid "{n} s"
+msgstr "{n} s"
 
 #: src/lib/plan.ts
 msgid "{n}–{m} reps in reserve"
@@ -3164,6 +3189,10 @@ msgid "How to split the week"
 msgstr "Répartition de la semaine"
 
 #: src/components/LiveWorkout.tsx
+msgid "How was that set?"
+msgstr "Et cette série ?"
+
+#: src/components/LiveWorkout.tsx
 #: src/lib/watchLink.ts
 msgid "How was that weight?"
 msgstr "Et ce poids ?"
@@ -4297,11 +4326,6 @@ msgstr "Ensuite, Health Connect te demande quoi partager. Les séances et le som
 msgid "Next, your iPhone asks what to share. Workouts and sleep matter most; heart rate readings help the coach judge your recovery."
 msgstr "Ensuite, ton iPhone te demande quoi partager. Les séances et le sommeil comptent le plus ; la fréquence cardiaque aide le coach à juger ta récupération."
 
-#. placeholder {0}: nextUp!.display_name
-#: src/components/LiveWorkout.tsx
-msgid "Next: {0}"
-msgstr "Ensuite : {0}"
-
 #: src/components/AdminVersions.tsx
 msgid "Next: {version}"
 msgstr "Prochaine : {version}"
@@ -4671,6 +4695,7 @@ msgid "On"
 msgstr "Activées"
 
 #: src/components/Plan.tsx
+#: src/components/You.tsx
 msgid "On it: your plan updates in a moment."
 msgstr "C’est parti : ton entraînement se met à jour dans un instant."
 
@@ -6879,10 +6904,6 @@ msgstr "Valeur"
 #: src/components/ValueEditor.tsx
 msgid "Value (advanced)"
 msgstr "Valeur (avancé)"
-
-#: src/components/ValueEditor.tsx
-msgid "Values"
-msgstr "Valeurs"
 
 #: src/components/You.tsx
 msgid "Version {running}"

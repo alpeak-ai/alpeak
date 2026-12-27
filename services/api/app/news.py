@@ -250,6 +250,13 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
         switch="progress_moment",
     ),
     Announcement(
+        "rate_sets",
+        i18n.N_("Set too easy or too hard? Say so"),
+        i18n.N_("Tap it while you rest: your next sets adjust right away, and so do your next workouts."),
+        i18n.N_("Got it"),
+        switch="rate_sets",
+    ),
+    Announcement(
         "walks",
         i18n.N_("Walks in your week"),
         i18n.N_("Brisk walks now have their place between your workouts. Tick them off, or let your phone's health data do it."),

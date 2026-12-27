@@ -270,3 +270,18 @@ test('a swipe across the page goes to the tab beside it, and only that', async (
   await right()
   await expect(page).toHaveURL(/\/profile\/training$/)
 })
+
+test('after a swipe away from the Coach tab, the chat still opens over the workout', async ({ page }) => {
+  await onboard(page)
+  await workoutToday(page)
+  await tab(page, 'Coach').click()
+  await finger(page, [60, 300], [340, 310])
+  await expect(tab(page, 'Plan')).toHaveAttribute('aria-current', 'page')
+  await expect(page.locator('.beside')).toHaveCount(0)
+  await tab(page, 'Today').click()
+  await startWorkout(page)
+  await page.getByTestId('live-chat').click()
+  // On the screen, not only in the page: it used to open a screen's width to the side.
+  await expect(page.getByRole('button', { name: 'Back to workout' })).toBeInViewport({ ratio: 1 })
+  await expect(page.getByRole('textbox', { name: 'Message' })).toBeInViewport({ ratio: 1 })
+})

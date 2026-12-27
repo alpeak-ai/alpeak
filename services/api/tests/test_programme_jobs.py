@@ -10,10 +10,21 @@ from types import SimpleNamespace
 import pytest
 
 from app import clock
-from app.coach import change_commit, check_ins, plan_service, programme_jobs, week_jobs
+from app.auth import get_user_id
+from app.coach import (
+    change_commit,
+    check_ins,
+    plan_service,
+    planner,
+    programme_jobs,
+    sore_spots,
+    tools,
+    week_jobs,
+)
 from app.coach.feed import MAIN_CONVERSATION_ID
 from app.coach.programme_writer import BigDay, Learned, Question, Questions
 from app.models import CheckIn, PlannedEvent, SessionStatus
+from app.models.profile import ProfileTrait, TraitSource, TraitStatus
 from app.tenancy import conversation_key
 from tests.test_planned_events import client  # noqa: F401  (fixture)
 from tests.test_programme_writer import PEOPLE, _glutes, _programme
@@ -39,7 +50,7 @@ def c(client, monkeypatch):  # noqa: F811
 
     box = get_container()
     box.repo.save_user_model(PEOPLE["glutes"].model_copy(deep=True))
-    monkeypatch.setattr(programme_jobs, "available", lambda _c: True)
+    monkeypatch.setattr(programme_jobs, "available", lambda *_: True)
     return box
 
 
@@ -212,3 +223,108 @@ def test_nothing_is_rewritten_while_they_are_sick(c):
     plan.sick_since = date.today()
     assert programme_jobs.next_week(plan, clock.today()) is None
     assert check_ins.lasting(plan, clock.today()) is not None
+
+
+def _with_a_sore_back(client, c, monkeypatch):  # noqa: F811
+    user = _user(c)
+    monkeypatch.setitem(client.app.dependency_overrides, get_user_id, lambda: user.user_id)
+    user.injuries = ["stiff lower back", "neck"]
+    c.repo.save_user_model(user)
+    c.repo.save_trait(ProfileTrait(user_id=user.user_id, key="injuries", value=user.injuries,
+                                   source=TraitSource.declared, confidence=1.0,
+                                   status=TraitStatus.active))
+    plan = _started(c)
+    week, written = _later(c, plan)
+    # The answer brings in a Romanian deadlift: refused while the back is protected.
+    del written["Learned"]
+    return plan, week, _use(c, monkeypatch, **written)
+
+
+def _profile_edit(client, c):  # noqa: F811
+    assert client.post("/profile/traits/injuries/correct", json={"value": ["neck"]}).status_code == 200
+
+
+def _profile_removal(client, c):  # noqa: F811
+    assert client.post("/profile/traits/injuries/reject", json={}).status_code == 200
+
+
+def _emptied_on_the_profile_page(client, c):  # noqa: F811
+    """From setup, the injuries are on their profile with no entry of their own yet."""
+    c.repo.delete_trait(_user(c).user_id, "injuries")
+    assert client.post("/profile/traits", json={"key": "injuries", "value": []}).status_code == 200
+
+
+def _in_chat(client, c):  # noqa: F811
+    ctx = tools.ToolContext(repo=c.repo, catalog=c.catalog, memory=None,
+                            user_id=_user(c).user_id, conversation_id="x",
+                            plan_provider=lambda: None, message="My lower back is fine now",
+                            flags=())
+    out = tools._tool_clear_limitation(
+        {"region": "lower back", "said": "My lower back is fine now"}, ctx)
+    assert out["ok"] and "written again" in out["weeks_ahead"]
+
+
+@pytest.mark.parametrize("remove", [_profile_edit, _profile_removal,
+                                    _emptied_on_the_profile_page, _in_chat])
+def test_an_injury_that_is_gone_rewrites_the_weeks_ahead(client, c, monkeypatch, remove):  # noqa: F811
+    plan, week, m = _with_a_sore_back(client, c, monkeypatch)
+    assert "Romanian Deadlift" not in _names(plan)
+    remove(client, c)
+    post = _posts(c)[-1]
+    now = c.repo.get_plan(plan.id)
+    assert "off your profile" in post.content and post.card["applied"]
+    assert {w.index for w in now.blocks[0].weeks for s in w.sessions
+            for p in s.prescriptions if p.display_name == "Romanian Deadlift"} >= {week}
+    assert [x[0] for x in m.asked] == ["WrittenProgramme"]
+    assert "lower back injury is gone" in m.asked[0][1]
+    assert _names(change_commit.undo(c.repo, plan.user_id, plan.id, now.version)) == _names(plan)
+
+
+def test_a_profile_change_that_frees_nothing_leaves_the_weeks_alone(client, c, monkeypatch):  # noqa: F811
+    plan, _, m = _with_a_sore_back(client, c, monkeypatch)
+    client.post("/profile/traits/injuries/correct", json={"value": ["lower back", "neck"]})
+    week_jobs.wait()
+    assert m.asked == [] and c.repo.get_plan(plan.id).version == plan.version
+
+
+@pytest.mark.parametrize("injury", ["lower back", "knee", "shoulder", "elbow", "my hip clicks"])
+def test_an_injury_they_add_leaves_every_workout_still_to_do(client, c, monkeypatch, injury):  # noqa: F811
+    m = _use(c, monkeypatch)
+    plan = _started(c)
+    monkeypatch.setitem(client.app.dependency_overrides, get_user_id, lambda: plan.user_id)
+    client.post("/profile/traits", json={"key": "injuries", "value": [injury]})
+    post = _posts(c)[-1]
+    now = c.repo.get_plan(plan.id)
+    out = planner._constraints_for(_user(c), None)
+
+    def hurts(p) -> bool:
+        ex = c.catalog.get(p.exercise_id)
+        return ex.category in sore_spots.WORK and out.region_reason(ex) is not None
+
+    was = {s.id: s for s in plan.all_sessions()}
+    assert any(hurts(p) for s in was.values() for p in s.prescriptions)
+    for s in now.all_sessions():
+        if s.status == SessionStatus.done:
+            assert s.prescriptions == was[s.id].prescriptions
+            continue
+        assert s.prescriptions and not any(hurts(p) for p in s.prescriptions)
+        lifts = [ex for p in s.prescriptions if not planner._is_finisher(
+            ex := c.catalog.get(p.exercise_id))]
+        assert not planner.small_lift(lifts[0]) or all(planner.small_lift(x) for x in lifts)
+    assert "the injury you added" in post.content and m.asked == []
+    assert post.card["applied"] and post.card["changes"]
+    assert _names(change_commit.undo(c.repo, plan.user_id, plan.id, now.version)) == _names(plan)
+
+
+def test_an_injury_no_workout_loads_says_nothing(client, c, monkeypatch):  # noqa: F811
+    plan, _, _ = _with_a_sore_back(client, c, monkeypatch)
+    client.post("/profile/traits/injuries/correct",
+                json={"value": ["stiff lower back", "neck", "jaw"]})
+    assert _posts(c) == [] and c.repo.get_plan(plan.id).version == plan.version
+
+
+def test_one_injury_for_another_does_both(client, c, monkeypatch):  # noqa: F811
+    _with_a_sore_back(client, c, monkeypatch)
+    client.post("/profile/traits/injuries/correct", json={"value": ["neck", "ankle"]})
+    said = [p.content for p in _posts(c)]
+    assert "the injury you added" in said[0] and "off your profile" in said[1]

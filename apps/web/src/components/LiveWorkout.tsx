@@ -39,7 +39,7 @@ import { WorkoutRows } from './WorkoutRows'
 import { hasWatchLink, playPresses, screensAhead, useWatchLink, watchFollows, watchOver, watchView } from '../lib/watchLink'
 import { workoutPhone, type LockRest } from '../lib/workoutPhone'
 import { useFeature } from '../lib/features'
-import { LEFT, apply, closed, ctxFor, firstSets, lighterNow as lighterSetNow, num, repsText, startOf, stepsOf, type Feel, type Fit, type ArgsOf, type LiveAction, type LiveCtx, type LiveState, type SetRow, type Step, type Work } from '../lib/liveWorkout'
+import { LEFT, apply, closed, ctxFor, feltAs, firstSets, lighterNow as lighterSetNow, num, repsText, startOf, stepsOf, type Feel, type Felt, type Fit, type ArgsOf, type LiveAction, type LiveCtx, type LiveState, type SetRow, type Step, type Work } from '../lib/liveWorkout'
 
 interface Saved {
   sessionId: string
@@ -277,7 +277,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
       skipWhy: resumed.skipWhy ?? {},
     }
   })
-  const { startedAt, endedAt, sets, step, rest, after, work, easy, warm, warmUntil, lighter, askWhy, feel, weight, skipWhy } = live
+  const { startedAt, endedAt, sets, step, rest, after, work, easy, warm, warmUntil, lighter, askWhy, feel, weight, unrated, skipWhy } = live
   const [afterDone, setAfterDone] = useState<Record<string, boolean>>(() => resumed?.afterDone ?? {})
   const steps = useMemo(() => stepsOf(list, sets), [list, sets])
   const asks = useAsks()
@@ -310,6 +310,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
   if (plan && !summary) before.current = plan
   const moment = before.current ? climbMoment(before.current, session.id) : null
   const newLook = useFeature('new_look')
+  const rateSets = useFeature('rate_sets')
   const [busy, setBusy] = useState(false)
   const [howTo, setHowTo] = useState<Prescription | null>(null)
   /** The whole workout, open over the live screen: what's done, where they are, what's left. */
@@ -486,15 +487,16 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
   if (!plan) return null
   if (hidden) return banner && nextUp ? <LiveBanner {...glance()} onOpen={() => { countUse('feature:workout_banner'); onShow?.() }} /> : null
   /** The workout in one line, for its banner: what they're at now, and what is counting down. */
-  function glance(): { name: string; detail: string; left: number | null } {
+  function glance(): { name: string; detail?: string; set?: string; left: number | null } {
+    const setNo = nextLighter ? t`Warm-up set` : t`Set ${upNext.set + 1} of ${(sets[nextUp!.id] ?? []).length}`
     if (summary) return { name: t`Workout done`, detail: t`Tap to save it`, left: null }
     if (typeof warm === 'number' && inWarmUp) return { name: warmSteps[warm].name, detail: t`Warm-up`, left: (warmUntil ?? now) - now }
     if (easy) return { name: t`Easy to finish`, detail: nextUp!.display_name, left: easy.until - now }
-    if (rest && rest.total > 1 && rest.until > now) return { name: t`Rest`, detail: t`Next: ${nextUp!.display_name}`, left: rest.until - now }
+    if (rest && rest.total > 1 && rest.until > now) return { name: t`Rest`, detail: nextUp!.display_name, set: setNo, left: rest.until - now }
     const ready = !!work && now < work.start
     return {
       name: nextUp!.display_name,
-      detail: ready ? t`Get ready` : nextLighter ? t`Warm-up set` : t`Set ${upNext.set + 1} of ${(sets[nextUp!.id] ?? []).length}`,
+      set: ready ? t`Get ready` : setNo,
       left: work ? (ready ? work.start : work.until) - now : null,
     }
   }
@@ -616,7 +618,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
       if (!doneRows.length) return skipped ? [{ prescription_id: x.id, sets: 0, ...skips }] : []
       const top = doneRows.reduce((a, b) => ((num(b.kg) ?? 0) > (num(a.kg) ?? 0) ? b : a))
       const reps = num(top.reps)
-      const f = feel[x.id]
+      const f = feltAs(sets[x.id], feel[x.id])
       return [{
         prescription_id: x.id,
         sets: doneRows.length,
@@ -828,8 +830,8 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
       return [{ x, line: kg ? t`${formatNumber(kg)} kg × ${reps}` : t`${reps} reps` }]
     })
     const allFirst = starting.length > 0 && starting.length === list.filter((x) => (sets[x.id] ?? []).some((r) => r.done) && !isTimed(x)).length
-    const easy = list.filter((x) => feel[x.id] === 'easy').map((x) => x.display_name)
-    const hard = list.filter((x) => feel[x.id] === 'hard').map((x) => x.display_name)
+    const easy = list.filter((x) => feltAs(sets[x.id] ?? [], feel[x.id]) === 'easy').map((x) => x.display_name)
+    const hard = list.filter((x) => feltAs(sets[x.id] ?? [], feel[x.id]) === 'hard').map((x) => x.display_name)
     const last = lastDone()
     // How it felt: the exercise that ended the workout, and any that ended it before more
     // was added (asked here, never in a rest).
@@ -955,11 +957,27 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
     )
   }
 
+  /** What saying a set was too easy or too hard changed, in words. */
+  function ratedLine(x: Prescription, set: number): string | null {
+    const k = sets[x.id].findIndex((r) => !closed(r))
+    const now_ = sets[x.id][k]
+    const was = unrated?.[k]
+    if (!sets[x.id][set]?.felt || !now_ || !was) return null
+    const byKg = Math.round(((num(now_.kg) ?? 0) - (num(was.kg) ?? 0)) * 10) / 10
+    const by = byKg || (num(now_.reps) ?? 0) - (num(was.reps) ?? 0)
+    const n = formatNumber(Math.abs(by))
+    const amount = byKg ? t`${n} kg` : isTimed(x) ? t`${n} s` : t`${n} reps`
+    const added = rest?.added
+    if (by > 0) return t`${amount} more from your next set`
+    if (by < 0) return added ? t`${amount} less, ${added} s more rest` : t`${amount} less from your next set`
+    return added ? t`${added} s more rest` : null
+  }
+
   /** One line from the coach while resting, only when there is something true to say: the
    *  set just done beat last time (once per exercise), else, before an exercise's first set,
    *  its key cue, and before its second, where it should be felt. */
   function coachLine(justDone: Prescription | undefined, last: Step | null): string | null {
-    if (rest?.added) {
+    if (rest?.added && !(justDone && last && !rest.short && sets[justDone.id]?.[last.set]?.felt)) {
       const added = rest.added
       const short = rest.short ?? 0
       return short ? plural(short, { one: `# rep short of the plan, so ${added} s more rest.`, other: `# reps short of the plan, so ${added} s more rest.` })
@@ -1017,6 +1035,9 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
   if (rest) {
     const left = rest.until - now
     const frac = Math.max(0, Math.min(1, left / (rest.total * 1000)))
+    // Any other set: they can say it was too easy or too hard, and the rest never waits for it.
+    const canRate = rateSets && asks && !!justDone && !!after && !askFit && !askFeel && !!sets[justDone.id]?.[after.set]?.done
+      && !(after.set === 0 && weight[justDone.id])
     const nRow = rows[cur.set]
     const nextWords = lighterNow
       ? t`${formatNumber(lighterNow.kg)} kg × ${lighterNow.reps}`
@@ -1048,6 +1069,22 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
             </section>
           )}
           {askFeel && justDone && feelAsk(justDone)}
+          {canRate && justDone && after && (
+            <section className="live-ask" aria-label={t`How was that set?`} data-testid="live-rate">
+              {/* What the answer changed takes the question's place, so nothing moves under the thumb. */}
+              <h2 aria-live="polite">{ratedLine(justDone, after.set) ?? t`How was that set?`}</h2>
+              <div className="live-ask-row">
+                {(['easy', 'hard'] as Felt[]).map((f) => {
+                  const on = sets[justDone.id][after.set].felt === f
+                  return (
+                    <button key={f} aria-pressed={on} className={on ? 'on' : ''} onClick={() => run('rate', justDone.id, after.set, f)}>
+                      {f === 'easy' ? t`Too easy` : t`Too hard`}
+                    </button>
+                  )
+                })}
+              </div>
+            </section>
+          )}
           {rest.total > 1 && (
             <div className="live-timer" role="timer" aria-live="polite">
               <svg viewBox="0 0 200 200" aria-hidden="true">
@@ -1310,11 +1347,11 @@ function coachNote(easy: string[], hard: string[], firstTime = false): string {
 
 /** The workout tucked away, at the top of every tab: what is on now and its countdown. A tap
  *  goes back to it. */
-function LiveBanner({ name, detail, left, onOpen }: { name: string; detail: string; left: number | null; onOpen: () => void }) {
+function LiveBanner({ name, detail, set, left, onOpen }: { name: string; detail?: string; set?: string; left: number | null; onOpen: () => void }) {
   return (
     <button className="live-banner" onClick={onOpen} data-testid="live-banner">
       <span className="sr-only">{t`Back to workout`}</span>
-      <span className="live-banner-text"><b>{name}</b><small>{detail}</small></span>
+      <span className="live-banner-text"><b>{name}</b><small>{detail && <span>{detail}</span>}{set && <span className="set">{detail && ' · '}{set}</span>}</small></span>
       {left != null && <span className="live-banner-left num" role="timer">{fmtClock(left)}</span>}
       <Icon name="down" size={20} />
     </button>

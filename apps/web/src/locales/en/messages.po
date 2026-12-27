@@ -320,9 +320,25 @@ msgstr "{0}% used"
 msgid "{a} after the last set"
 msgstr "{a} after the last set"
 
+#: src/components/LiveWorkout.tsx
+msgid "{added} s more rest"
+msgstr "{added} s more rest"
+
 #: src/components/Walks.tsx
 msgid "{aim} min"
 msgstr "{aim} min"
+
+#: src/components/LiveWorkout.tsx
+msgid "{amount} less from your next set"
+msgstr "{amount} less from your next set"
+
+#: src/components/LiveWorkout.tsx
+msgid "{amount} less, {added} s more rest"
+msgstr "{amount} less, {added} s more rest"
+
+#: src/components/LiveWorkout.tsx
+msgid "{amount} more from your next set"
+msgstr "{amount} more from your next set"
 
 #: src/components/Today.tsx
 msgid "{answered} of {total} answered"
@@ -533,6 +549,7 @@ msgstr "{n} days a week: upper-body and lower-body days, so each gets a rest in 
 msgid "{n} days a week: whole-body workouts, so every muscle gets work each time."
 msgstr "{n} days a week: whole-body workouts, so every muscle gets work each time."
 
+#: src/components/LiveWorkout.tsx
 #: src/lib/weights.ts
 msgid "{n} kg"
 msgstr "{n} kg"
@@ -549,6 +566,14 @@ msgstr "{n} kg per kettlebell"
 #: src/components/Routine.tsx
 msgid "{n} min"
 msgstr "{n} min"
+
+#: src/components/LiveWorkout.tsx
+msgid "{n} reps"
+msgstr "{n} reps"
+
+#: src/components/LiveWorkout.tsx
+msgid "{n} s"
+msgstr "{n} s"
 
 #: src/lib/plan.ts
 msgid "{n}–{m} reps in reserve"
@@ -3164,6 +3189,10 @@ msgid "How to split the week"
 msgstr "How to split the week"
 
 #: src/components/LiveWorkout.tsx
+msgid "How was that set?"
+msgstr "How was that set?"
+
+#: src/components/LiveWorkout.tsx
 #: src/lib/watchLink.ts
 msgid "How was that weight?"
 msgstr "How was that weight?"
@@ -4297,11 +4326,6 @@ msgstr "Next, Health Connect asks what to share. Workouts and sleep matter most;
 msgid "Next, your iPhone asks what to share. Workouts and sleep matter most; heart rate readings help the coach judge your recovery."
 msgstr "Next, your iPhone asks what to share. Workouts and sleep matter most; heart rate readings help the coach judge your recovery."
 
-#. placeholder {0}: nextUp!.display_name
-#: src/components/LiveWorkout.tsx
-msgid "Next: {0}"
-msgstr "Next: {0}"
-
 #: src/components/AdminVersions.tsx
 msgid "Next: {version}"
 msgstr "Next: {version}"
@@ -4671,6 +4695,7 @@ msgid "On"
 msgstr "On"
 
 #: src/components/Plan.tsx
+#: src/components/You.tsx
 msgid "On it: your plan updates in a moment."
 msgstr "On it: your plan updates in a moment."
 
@@ -6879,10 +6904,6 @@ msgstr "Value"
 #: src/components/ValueEditor.tsx
 msgid "Value (advanced)"
 msgstr "Value (advanced)"
-
-#: src/components/ValueEditor.tsx
-msgid "Values"
-msgstr "Values"
 
 #: src/components/You.tsx
 msgid "Version {running}"

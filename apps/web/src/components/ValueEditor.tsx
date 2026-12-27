@@ -63,7 +63,6 @@ function ListEditor({ initial, onChange }: { initial: string[]; onChange: (v: un
   }
   return (
     <div className="field">
-      <span><Trans>Values</Trans></span>
       <div className="tag-list">
         {items.map((it) => (
           <span className="tag-chip" key={it}>

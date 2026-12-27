@@ -70,10 +70,14 @@ export function useSwipe<T extends string>({ on, tab, next, open, place }: {
 
   const letGo = useRef(false)
   useLayoutEffect(() => {
-    if (beside) document.querySelector(`[data-page="${beside.tab}"]`)?.scrollTo({ top: place(beside.tab) })
+    const page = beside && document.querySelector<HTMLElement>(`[data-page="${beside.tab}"]`)
+    page?.scrollTo({ top: place(beside!.tab) })
     if (letGo.current) settle()
     else lay()
     letGo.current = false
+    // No longer beside: back in its place. The coach's page stays mounted, and opens over the
+    // live workout too.
+    return () => { if (page) page.style.translate = '' }
   }, [beside]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -109,7 +113,7 @@ export function useSwipe<T extends string>({ on, tab, next, open, place }: {
     /** Not a swipe after all: the page goes back to its place. */
     const drop = () => {
       from = null
-      if (x.current) settle()
+      if (x.current || now.current.beside) settle()
     }
     const end = (e: TouchEvent) => {
       if (!from?.across) { from = null; return }

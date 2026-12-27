@@ -388,10 +388,25 @@ def _fewer_sets(plan: Plan, diff: PlanDiff, catalog: ExerciseCatalog,
                         why=why(issues), changes=changes) if changes else
                  i18n._("The full version would mean {why}, so I've used fewer sets.",
                         why=why(issues)))
+        if _builds_up(result.plan, issues, catalog):
+            # A step too big for one week, spread over the next ones: how it's built, not a
+            # "full version" nobody asked for.
+            words = i18n._("I'm starting your {muscles} light the first week, then building "
+                           "up.", muscles=i18n.join_and(_muscles(issues, "jump")))
         note = ("The change as asked failed the plan checks; this card is the same change with "
                 "fewer sets" + (", in fewer of the workouts" if left_out else "") + ".")
         return Fix(diff=candidate, result=result, kind="fewer_sets", words=words, note=note)
     return None
+
+
+def _builds_up(plan: Plan, issues: list, catalog: ExerciseCatalog) -> bool:
+    """The muscles whose sets went up too fast now get more in a week after the first one."""
+    if any(getattr(i, "kind", None) != "jump" for i in issues):
+        return False
+    volume = safety.weekly_volume(plan, catalog)
+    first = min(i.week for i in issues)
+    return all(any(counts.get(i.muscle, 0) > volume[first].get(i.muscle, 0)
+                   for week, counts in volume.items() if week > first) for i in issues)
 
 
 #: The checks that fewer sets answer.

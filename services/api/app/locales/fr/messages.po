@@ -2751,6 +2751,10 @@ msgid "The full version would mean {why}, so I've used fewer sets."
 msgstr "La version complète reviendrait à {why} ; j’ai donc mis moins de séries."
 
 #: app/coach/plan_fix.py
+msgid "I'm starting your {muscles} light the first week, then building up."
+msgstr "Côté {muscles}, on commence doucement la première semaine, puis on augmente."
+
+#: app/coach/plan_fix.py
 msgid "training the same muscles two days in a row ({muscles})"
 msgstr "travailler les mêmes muscles deux jours de suite ({muscles})"
 

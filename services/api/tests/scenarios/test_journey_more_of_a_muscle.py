@@ -57,6 +57,8 @@ def test_more_triceps_from_next_week_builds_up(scenario, sets):
                        message=ASKED)
 
     assert out["applicable"], out.get("blocked_why")
+    assert out["adjusted"] == (
+        "I'm starting your triceps light the first week, then building up.")
     after = _applied(s, plan, out)
     triceps = [w.get("triceps", 0) for _, w in sorted(safety.weekly_volume(after, catalog).items())]
     assert triceps[0] == 0
@@ -68,6 +70,19 @@ def test_more_triceps_from_next_week_builds_up(scenario, sets):
     for op in out["ops"]:
         new = next(p for p in op["new_prescriptions"] if p["id"] not in before)
         assert f"({new['sets']}×" in op["rationale"], op["rationale"]
+
+
+def test_the_card_says_the_extra_time_in_every_language(scenario):
+    """The card's days are in the reader's language: the time line went missing outside
+    English, where the days didn't match."""
+    from app import i18n
+
+    s: Scenario = scenario("steady_intermediate")
+    plan = _plan(s)
+    with i18n.use("fr"):
+        out = s.coach_tool("propose_plan_change", _add(plan, "Cable Triceps Pushdown", 2),
+                           message=ASKED)
+    assert len(out["summary"]) == 3 and "min" in out["summary"][-1], out["summary"]
 
 
 def test_swaps_to_the_same_muscle_all_week_keep_the_ones_that_fit(scenario):

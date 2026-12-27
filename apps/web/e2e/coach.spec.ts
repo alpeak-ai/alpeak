@@ -137,6 +137,27 @@ for (const fr of [false, true]) {
   })
 }
 
+test('a change to many workouts lists its days week by week', async ({ page }) => {
+  await onboard(page)
+  await coachShowsUp(page)
+  const rows = [{ kind: 'add', name: 'Triceps Pushdown', dose: '2×10-15' }]
+  const day = (day: string, date: string) => ({ op: 'set_exercises', card: { day, date, rows } })
+  const m = { conversation_id: 'main', created_at: appNow().toISOString(), tokens_in: null, tokens_out: null }
+  await page.route(/\/chat\/messages/, (route) => route.fulfill({ json: [
+    { ...m, id: 'u1', role: 'user', content: 'A bit more triceps from next week' },
+    { ...m, id: 'a1', role: 'assistant', content: 'Done.', card: { plan_id: 'p', loop: 'short', scope: 'block', rationale: '',
+      applicable: true, rejected_reason: null, new_issues: [], expected_version: 1, applied: true,
+      summary: ['Added: Triceps Pushdown'],
+      ops: [day('Monday 4 Jan', '2027-01-04'), day('Wednesday 6 Jan', '2027-01-06'), day('Monday 11 Jan', '2027-01-11')] } },
+  ] }))
+  await page.goto('/coach')
+  await page.getByRole('button', { name: 'See the days' }).click()
+  const change = page.getByTestId('op-day')
+  await expect(change).toHaveCount(1)
+  await expect(change).toContainText('Added')
+  await expect(change.locator('.op-days li')).toHaveText(['Mon, Jan 4 · Wed, Jan 6', 'Mon, Jan 11'])
+})
+
 test('the coach comes back by itself once the server answers again', async ({ page }) => {
   await onboard(page)
   await coachShowsUp(page)

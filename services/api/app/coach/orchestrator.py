@@ -44,6 +44,7 @@ from app.coach import (
     coach_notes,
     explain,
     heard,
+    live_workout,
     next_plan,
     onboarding,
     output_guard,
@@ -69,7 +70,14 @@ from app.coach.conversation_analyzer import HEARD_RULES, ConversationAnalyzer, M
 from app.coach.feed import MAIN_CONVERSATION_ID
 from app.coach.memory.store import TURN_MAX_CHARS, MemoryStore
 from app.coach.profile_refiner import ProfileRefiner
-from app.coach.schemas import AdaptPreviewOut, ChatReason, ChatResponse, ToolCallOut, UsageOut
+from app.coach.schemas import (
+    AdaptPreviewOut,
+    ChatReason,
+    ChatResponse,
+    LiveWorkoutIn,
+    ToolCallOut,
+    UsageOut,
+)
 from app.config import Settings
 from app.data.exercise_db import ExerciseCatalog
 from app.data.repository import Repository
@@ -468,6 +476,7 @@ class Orchestrator:
         message: str,
         conversation_id: str | None,
         tap: onboarding.Answer | None = None,
+        live: LiveWorkoutIn | None = None,
     ) -> ChatResponse:
         # No conversation id → the main conversation, the same one the coach feed posts
         # to (post-pull review, Garmin analysis-done), so chat and feed are one thread.
@@ -546,7 +555,7 @@ class Orchestrator:
         try:
             return self._handle_plan_edit(
                 user, user_id, conversation_id, message, existing_plan, flags,
-                spent_usd=reading.cost,
+                spent_usd=reading.cost, live=live,
                 gate=_Gate(settle, ready=lambda: reading.quiet(keyword_flags),
                            asks_change=lambda: reading.asks_change()),
             )
@@ -562,7 +571,7 @@ class Orchestrator:
             first = decided.spent  # the answer just dropped: one cap for the whole turn
             return self._handle_plan_edit(
                 user, user_id, conversation_id, message, existing_plan, decided.flags,
-                spent_usd=lambda: reading.cost() + first,
+                spent_usd=lambda: reading.cost() + first, live=live,
                 gate=_Gate(lambda: None, ready=lambda: not reading.asks_change()),
             )
 
@@ -1158,6 +1167,7 @@ class Orchestrator:
     def _handle_plan_edit(
         self, user, user_id, conversation_id, message, plan, flags,
         spent_usd: Callable[[], float] | float = 0.0, gate: _Gate | None = None,
+        live: LiveWorkoutIn | None = None,
     ):
         """Chat message once a plan exists → the short loop on the chat spine (DESIGN §8).
 
@@ -1187,7 +1197,7 @@ class Orchestrator:
         with timing.step("tools"):
             final, preview, usage, trace, reasons = self._tool_loop(
                 user, user_id, conversation_id, message, plan, flags, body_parts,
-                spent_usd=spent_usd, gate=gate,
+                spent_usd=spent_usd, gate=gate, live=live,
             )
         if gate is not None:
             # The model's reading of the message has the last word (raises _Decided).
@@ -1380,6 +1390,7 @@ class Orchestrator:
         self, user, user_id, conversation_id, message, plan, flags, body_parts,
         spent_usd: Callable[[], float] | float = 0.0,
         gate: _Gate | None = None,
+        live: LiveWorkoutIn | None = None,
     ):
         """Tool-driven chat turn (DESIGN.md §8): the model calls tools; we execute them
         server-side, feed back (truncated) results, and repeat until it replies in prose.
@@ -1401,6 +1412,7 @@ class Orchestrator:
         health_note = red_flags.prompt_note(user)
         ctx.message = message
         ctx.flags = tuple(flags)  # the turn's reading (or its keyword backup)
+        ctx.live = live_workout.read(live, plan, self.catalog)
         system = self._stable_prefix(user, bundle)
         tools = chat_tools.tool_dicts(plan, routine=routine_service.on(self.repo, user_id))
         state = athlete_state.build(self.repo, self.catalog, user, plan)
@@ -1409,6 +1421,7 @@ class Orchestrator:
             pending_note=pending_proposal.context_note(
                 user, plan, earlier_message_at=_earlier_message_at(bundle.recent_turns, message)),
             state_note="\n\n".join(x for x in (health_note, state.prompt_block(),
+                                                ctx.live and ctx.live.note,
                                                 check_ins.context_note(plan, clock.today(),
                                                                        self.catalog))
                                      if x),
@@ -1580,7 +1593,7 @@ class Orchestrator:
                 MAX_TOOL_ROUNDS, _failed_tools(failures),
             )
             reply = ((self._way_out(msgs, system, tools, total, spent_usd)
-                      if preview is None or not preview.ops else None)
+                      if preview is None or not preview.ops or not preview.applicable else None)
                      or _out_of_rounds_reply(preview, failures))
         if event_out is not None and preview_out is None:
             # Days handed to the week writer: it posts the week it wrote when it's done.

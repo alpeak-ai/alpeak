@@ -42,6 +42,7 @@ import type {
   ExerciseHowTo,
   ExerciseSuggestion,
   KnownWeightsOut,
+  LiveNow,
   ProfileOut,
   ProfileTrait,
   Session,
@@ -208,12 +209,13 @@ export class PlanConflictError extends Error {
 
 /** POST /chat. `onboarding`: a tap on an onboarding question or the recap card, applied
  *  without a model (works with no key); `message` is then the chip's label. `photo`: a
- *  photo of their workout (lib/photo.ts), read once on the server and joined to the message. */
-export async function chat(message: string, conversationId: string | null, onboarding?: OnboardingInput, photo?: string): Promise<ChatResponse> {
+ *  photo of their workout (lib/photo.ts), read once on the server and joined to the message.
+ *  `live`: the workout they're in the middle of, so the coach knows what's done and added. */
+export async function chat(message: string, conversationId: string | null, onboarding?: OnboardingInput, photo?: string, live?: LiveNow | null): Promise<ChatResponse> {
   const res = await apiFetch(`${API_URL}/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message, conversation_id: conversationId, onboarding: onboarding ?? null, photo: photo ?? null }),
+    body: JSON.stringify({ message, conversation_id: conversationId, onboarding: onboarding ?? null, photo: photo ?? null, live: live ?? null }),
   })
   if (res.status === 409 || res.status === 429) {
     const body = await res.json().catch(() => null)
@@ -1186,7 +1188,7 @@ export async function swapChoices(planId: string, sessionId: string, prescriptio
 
 /** An exercise that can be done in a slot: how a weight on it is logged (per dumbbell or
  *  the whole load) and whether it takes one. */
-export interface DoneOption { exercise_id: string; display_name: string; load_per?: 'dumbbell' | 'kettlebell' | null; one_implement?: boolean; weighted?: boolean; guess_kg?: number | null; needs_station?: boolean }
+export interface DoneOption { exercise_id: string; display_name: string; load_per?: 'dumbbell' | 'kettlebell' | null; one_implement?: boolean; weighted?: boolean; can_add_weight?: boolean; guess_kg?: number | null; cue?: string | null; needs_station?: boolean }
 
 /** GET …/prescriptions/{id}/swap?done=true — what may have been done in its place, best
  *  first; with `q`, any exercise found by name. Empty when it can't ask. */
@@ -1282,7 +1284,7 @@ export function dismissFeedback(): void {
 }
 
 /** Parts of the app only the app sees, counted as daily totals that say nobody's name. */
-export type AppUse = 'tab_today' | 'tab_plan' | 'tab_coach' | 'tab_profile' | 'tab_settings' | 'live_workout_started' | 'feature:lock_screen_rest'
+export type AppUse = 'tab_today' | 'tab_plan' | 'tab_coach' | 'tab_profile' | 'tab_settings' | 'live_workout_started' | 'feature:lock_screen_rest' | 'feature:workout_banner'
 
 /** POST /app-use: one use, fire and forget. */
 export function countUse(name: AppUse): void {

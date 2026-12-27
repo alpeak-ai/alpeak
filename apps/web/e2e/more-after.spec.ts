@@ -2,7 +2,7 @@
  *  few that fit (or any found by name); the workout carries on with it, and it is saved
  *  with the workout. */
 import { API_URL } from './env'
-import { expect, onboard, startWorkout, tab, test, setDone } from './fixtures'
+import { coachShowsUp, expect, onboard, startWorkout, tab, test, setDone } from './fixtures'
 
 type Rx = { id: string; exercise_id: string; display_name: string; added_in_log?: boolean; actuals: unknown[] }
 type PlanShape = { blocks: { weeks: { sessions: { id: string; date: string; status: string; prescriptions: Rx[] }[] }[] }[] }
@@ -49,6 +49,32 @@ test('workout done: add an exercise, do it, saved with the workout', async ({ pa
   }).toBe(picked)
 })
 
+test('a message to the coach mid-workout says what is done and what was added', async ({ page }) => {
+  await coachShowsUp(page)
+  await onboard(page)
+  const plans = (await (await page.request.get(`${API_URL}/plans`)).json()) as PlanShape[]
+  const first = sessionsOf(plans[0])[0]
+  await page.clock.install({ time: new Date(`${first.date}T09:00:00+01:00`) })
+  await page.clock.resume()
+  await page.reload()
+  await tab(page, 'Today').click()
+  await startWorkout(page)
+  await setDone(page)
+  await page.getByRole('button', { name: 'Finish' }).click()
+  await page.getByTestId('live-summary').getByTestId('live-more').click()
+  await page.getByRole('dialog', { name: 'Add an exercise' }).getByTestId('more-options').getByRole('button').first().click()
+  await setDone(page)
+
+  await page.getByTestId('live-rest').getByRole('button', { name: 'Talk to your coach' }).click()
+  const sent = page.waitForRequest((r) => r.url().endsWith('/chat') && r.method() === 'POST')
+  await page.getByRole('textbox', { name: 'Message' }).fill('Add some core work')
+  await page.getByRole('button', { name: 'Send' }).click()
+  const { live } = (await sent).postDataJSON() as { live: { session_id: string; exercises: { prescription_id: string; added?: boolean; done: number }[] } }
+  expect(live.session_id).toBe(first.id)
+  expect(live.exercises.find((x) => x.prescription_id === first.prescriptions[0].id)).toMatchObject({ done: 1 })
+  expect(live.exercises.filter((x) => x.added)).toMatchObject([{ done: 1 }])
+})
+
 test('the coach adds an exercise once an extra one is under way: it comes after it', async ({ page }) => {
   await onboard(page)
   const plans = (await (await page.request.get(`${API_URL}/plans`)).json()) as PlanShape[]
@@ -84,7 +110,7 @@ test('the coach adds an exercise once an extra one is under way: it comes after 
   })
   await page.reload()
   await tab(page, 'Today').click()
-  await page.getByRole('button', { name: 'Resume workout' }).click()
+  await page.getByRole('button', { name: 'Back to workout', exact: true }).click()
 
   // Still on the extra one, its second set next, and the coach's comes after it.
   await page.getByTestId('live-rest').getByRole('button', { name: 'Start next set' }).click()

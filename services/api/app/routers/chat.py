@@ -348,7 +348,7 @@ def _model_turn(c, req: ChatRequest, user_id: str) -> ChatResponse:
                 "photo": None,
             })
         key = _conversation(user_id, req.conversation_id)
-        resp = c.orchestrator.handle_message(user_id, req.message, key)
+        resp = c.orchestrator.handle_message(user_id, req.message, key, live=req.live)
         resp.conversation_id = public_conversation_id(user_id, resp.conversation_id)
         return for_client(resp, roles.is_admin(user_id, c.repo))
     except AllowanceReachedError as exc:

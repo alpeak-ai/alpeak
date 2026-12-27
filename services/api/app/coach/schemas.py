@@ -23,6 +23,29 @@ PHOTO_MAX_CHARS = 3_000_000
 CONVERSATION_ID_MAX_CHARS = 64
 
 
+class LiveExerciseIn(BaseModel):
+    """One exercise of the workout in progress: a planned one by its prescription id, or one
+    the athlete `added` on top (the app's own key, with what it takes to do it)."""
+
+    prescription_id: str = Field(max_length=200)
+    #: The exercise really done, when it's an added one or done in place of the planned one.
+    exercise_id: str | None = Field(default=None, max_length=200)
+    added: bool = False
+    sets: int = Field(ge=0, le=100)
+    done: int = Field(default=0, ge=0, le=100)
+    skipped: int = Field(default=0, ge=0, le=100)
+    rep_low: int | None = Field(default=None, ge=0, le=1000)
+    rep_high: int | None = Field(default=None, ge=0, le=1000)
+    work_seconds: int | None = Field(default=None, ge=0, le=6 * 3600)
+    rest_seconds: int | None = Field(default=None, ge=0, le=3600)
+    per_side: bool = False
+
+
+class LiveWorkoutIn(BaseModel):
+    session_id: str = Field(max_length=200)
+    exercises: list[LiveExerciseIn] = Field(default_factory=list, max_length=100)
+
+
 class ChatRequest(BaseModel):
     # What the athlete typed, or the label of the chip they tapped (shown in the thread).
     message: str = Field(default="", max_length=MESSAGE_MAX_CHARS)
@@ -34,6 +57,8 @@ class ChatRequest(BaseModel):
     # shrinks it to 1540 px first; it is read once and never kept.
     photo: str | None = Field(default=None, max_length=PHOTO_MAX_CHARS,
                               pattern=r"^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$")
+    # The workout they're in the middle of, if any (app/coach/live_workout.py).
+    live: LiveWorkoutIn | None = None
 
 
 class UsageOut(BaseModel):

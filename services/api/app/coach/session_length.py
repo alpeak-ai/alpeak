@@ -17,6 +17,7 @@ from __future__ import annotations
 from datetime import date
 
 from app import i18n
+from app.coach.live_workout import Live
 from app.data.exercise_db import ExerciseCatalog
 from app.models import DiffOpType, MovementPattern, Plan, PlanDiff, Session
 from app.models.plan import session_seconds
@@ -120,11 +121,12 @@ def _drop_options(session: Session, window: int, keep: set[str],
 
 
 def check(before: Plan, after: Plan, diff: PlanDiff, window: int | None,
-          catalog: ExerciseCatalog) -> tuple[list[dict], list[dict]]:
+          catalog: ExerciseCatalog, live: Live | None = None) -> tuple[list[dict], list[dict]]:
     """(lengths, over_time) for the sessions the change touches, read from the applied
     copy `after`: every touched session's estimate, and the ones past the window with what
     to drop to bring them back in. Sessions over before the change and not made longer
-    aren't flagged again."""
+    aren't flagged again. The workout in progress (`live`) counts the exercises they added
+    on top, and what they already started isn't offered as the one to drop."""
     if not window:
         return [], []
     sessions = {s.id: s for s in after.all_sessions()}
@@ -136,8 +138,10 @@ def check(before: Plan, after: Plan, diff: PlanDiff, window: int | None,
         session = sessions.get(sid)
         if session is None:
             continue
-        minutes = session.estimated_minutes
-        was = previous.get(sid)
+        now = live if live and live.session_id == sid else None
+        extra = now.extra_minutes if now else 0
+        minutes = session.estimated_minutes + extra
+        was = previous[sid] + extra if sid in previous else None
         entry = {
             "session_id": sid, "day": _label(session.date), "date": session.date.isoformat(),
             "minutes": minutes, "window_minutes": window,
@@ -147,7 +151,9 @@ def check(before: Plan, after: Plan, diff: PlanDiff, window: int | None,
         if is_over(minutes, window) and (was is None or minutes > was):
             over.append({
                 **entry, "over_by": minutes - window,
-                "drop_options": _drop_options(session, window, keep, catalog, goals.get(sid)),
+                "drop_options": _drop_options(
+                    session, window - extra, keep | (now.started if now else set()), catalog,
+                    goals.get(sid)),
                 **({"cardio_stays": True} if _cardio_is_the_goal(goals.get(sid)) else {}),
             })
     lengths.sort(key=lambda e: e["date"])

@@ -123,6 +123,13 @@ FEATURES: tuple[Feature, ...] = (
         works=Works(web=None, ios="2.8.0", android="2.8.0"),
     ),
     Feature(
+        "workout_banner",
+        i18n.N_("Workout banner"),
+        i18n.N_("Leaving the live workout with its down arrow keeps it going: a banner at the top of the app shows the exercise or the rest with its countdown, and a tap goes back to it."),
+        default="admins",
+        works=Works(web="next", ios="next", android="next"),
+    ),
+    Feature(
         "garmin_watch",
         i18n.N_("Garmin watch app"),
         i18n.N_("With the Alpeak app on their Garmin watch, they do the whole workout from the watch, with or without the phone nearby."),
@@ -175,6 +182,13 @@ FEATURES: tuple[Feature, ...] = (
         "rate_sets",
         i18n.N_("Too easy or too hard, after any set"),
         i18n.N_("In the rest after a set, they can say it was too easy or too hard: the exercise's next sets get heavier or lighter, and a hard set gets a longer rest. Members who turned off “Questions after sets” don't see it."),
+        default="admins",
+        works=Works(web="next", ios="next", android="next"),
+    ),
+    Feature(
+        "add_weight",
+        i18n.N_("Add weight to bodyweight exercises"),
+        i18n.N_("On bodyweight exercises often done with a weight (Russian twist, pull-up, push-up), “Add weight” opens a weight box. The weight is kept for next time."),
         default="admins",
         works=Works(web="next", ios="next", android="next"),
     ),

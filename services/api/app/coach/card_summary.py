@@ -73,11 +73,11 @@ def _what(cards: list[dict]) -> tuple[list[str], bool]:
                 continue
             text = f"{key[1]} → {key[2]}"
         elif key[0] == "add":
-            text = (i18n._("Adds {names}", names=i18n.join_and(sorted(names)))
-                    if named else i18n._("Adds {count} exercises", count=count))
+            text = (i18n._("Added: {names}", names=i18n.join_and(sorted(names)))
+                    if named else i18n._("{count} exercises added", count=count))
         elif key[0] == "remove":
-            text = (i18n._("Drops {names}", names=i18n.join_and(sorted(names)))
-                    if named else i18n._("Drops {count} exercises", count=count))
+            text = (i18n._("Removed: {names}", names=i18n.join_and(sorted(names)))
+                    if named else i18n._("{count} exercises removed", count=count))
         else:
             text = (i18n._("New sets and reps for {names}", names=i18n.join_and(sorted(names)))
                     if named else i18n._("New sets and reps for {count} exercises", count=count))
@@ -90,21 +90,22 @@ def _what(cards: list[dict]) -> tuple[list[str], bool]:
 
 
 def _where(cards: list[dict], upcoming: int | None, uniform: bool) -> str:
-    """Which workouts: "in each of your 12" when every row count reads per workout."""
+    """Which workouts: "in each of your 12" when every row count reads per workout; only
+    some of them say from which day."""
     n = len(cards)
     total = max(n, upcoming or 0)
-    if uniform:
-        return (i18n._("In each of your {count} workouts", count=n) if n >= total else
-                i18n._("In {n} of your {total} workouts", n=n, total=total))
-    return (i18n._("Across all {count} workouts", count=n) if n >= total else
-            i18n._("Across {n} of your {total} workouts", n=n, total=total))
+    if n >= total:
+        return (i18n._("In each of your {count} workouts", count=n) if uniform else
+                i18n._("Across all {count} workouts", count=n))
+    return i18n._("In {count} workouts, from {day}", count=n,
+                  day=min(cards, key=lambda c: c["date"])["day"])
 
 
-def _time(cards: list[dict], lengths: list[dict]) -> str | None:
+def _time(ops: list[dict], lengths: list[dict]) -> str | None:
     """How much longer (or shorter) the workouts get, and the longest one when it runs past
     the athlete's usual length."""
-    days = {c["day"] for c in cards}
-    touched = [e for e in lengths if e.get("day") in days and "minutes_before" in e]
+    ids = {op.get("session_id") for op in ops if (op.get("card") or {}).get("rows")}
+    touched = [e for e in lengths if e.get("session_id") in ids and "minutes_before" in e]
     deltas = [e["minutes"] - e["minutes_before"] for e in touched]
     moved = [d for d in deltas if d]
     if not moved:
@@ -134,7 +135,7 @@ def lines(ops: list[dict], lengths: list[dict], upcoming: int | None = None) -> 
         return []
     out, uniform = _what(cards)
     out.append(_where(cards, upcoming, uniform))
-    if (t := _time(cards, lengths)) is not None:
+    if (t := _time(ops, lengths)) is not None:
         out.append(t)
     return out[:3] if len(out) <= 3 else [*out[:1], *out[-2:]]
 

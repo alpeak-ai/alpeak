@@ -386,12 +386,36 @@ def first_guess(presc: Prescription, user=None) -> float | None:
                 cap=float(cap) if cap else None)
 
 
-def stamp_guesses(plan: Plan, user) -> Plan:
-    """Work out every prescription's first guess for this athlete (their body weight, sex,
-    level, age; `user` None = the rule's defaults) and keep it on the prescription, where
-    `Prescription.guess_kg` reads it. Called whenever a plan is built, read or saved, so
-    the guess follows the profile. Returns the plan."""
+def last_lifted(plan: Plan) -> dict[str, list[tuple[date, float]]]:
+    """display name -> the weights logged for it in this plan, as (workout's day, kg)."""
+    out: dict[str, list[tuple[date, float]]] = {}
     for s in plan.all_sessions():
         for p in s.prescriptions:
-            p.first_guess_kg = first_guess(p, user)
+            if p.actuals and p.actuals[-1].weight_kg is not None:
+                out.setdefault(p.display_name, []).append((s.date, p.actuals[-1].weight_kg))
+    return out
+
+
+def weight_to_try(presc: Prescription, user, lifted: dict[str, list[tuple[date, float]]],
+                  day: date) -> float | None:
+    """The weight to try for a lift with no starting weight, on `day`: what they lifted last
+    time in this plan (`last_lifted`), else a first guess. The app fills in the same weight
+    (loadToLift in apps/web/src/lib/plan.ts), so what it says and what it fills in agree."""
+    guess = first_guess(presc, user)
+    if presc.start_kg is not None or not loadable(presc):
+        return guess
+    before = [x for x in lifted.get(presc.display_name, ()) if x[0] < day]
+    return max(before, key=lambda x: x[0])[1] if before else guess
+
+
+def stamp_guesses(plan: Plan, user) -> Plan:
+    """Work out the weight to try for every prescription with no starting weight, for this
+    athlete (what they lifted last, else a first guess from their body weight, sex, level,
+    age; `user` None = the rule's defaults) and keep it on the prescription, where
+    `Prescription.guess_kg` reads it. Called whenever a plan is built, read or saved, so
+    it follows the log and the profile. Returns the plan."""
+    lifted = last_lifted(plan)
+    for s in plan.all_sessions():
+        for p in s.prescriptions:
+            p.first_guess_kg = weight_to_try(p, user, lifted, s.date)
     return plan

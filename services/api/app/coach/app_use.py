@@ -74,7 +74,7 @@ def of_feature(feature_id: str) -> str:
 # What only the app sees: a tab opened, a live workout started.
 CLIENT_NAMES = frozenset({
     "tab_today", "tab_plan", "tab_coach", "tab_profile", "tab_settings",
-    "live_workout_started", "feature:lock_screen_rest",
+    "live_workout_started", "feature:lock_screen_rest", "feature:workout_banner",
 })
 
 

@@ -14,9 +14,9 @@ import { useStore } from '../store'
 import { forgetWorkout, LiveWorkout, savedWorkout } from './LiveWorkout'
 import { RoutineStart } from './Routine'
 
-/** The live workout, over any tab. Tucked away (its chevron) it stays running underneath when
- *  a watch follows it, so the watch and the phone never part; else it ends here, kept on this
- *  device for Resume. */
+/** The live workout, over any tab. Tucked away (its chevron) it stays running underneath, as a
+ *  banner at the top (switch workout_banner) and for a watch that follows it; else it ends
+ *  here, kept on this device for Resume. */
 export function LiveHost() {
   const { plan, planLoaded, live, setLive, offline, backOnScreen, replacePlan } = useStore()
   const { routine, save, did } = useRoutine(isRoutinePlan(plan), plan?.version, offline, backOnScreen, replacePlan)
@@ -41,6 +41,14 @@ export function LiveHost() {
       return true
     },
   })
+  const banner = useFeature('workout_banner')
+  // The app was closed on a workout: its banner is back as it opens. With a watch, useWatchIdle does it.
+  const picksUp = banner && !live && !(idle && hasWatchLink())
+  useEffect(() => { if (picksUp) pickUp() }, [picksUp, plan]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Logged or skipped from its card while tucked away: nothing is left to go back to.
+  const planned = live && plan ? findSession(plan, live.session.id) : undefined
+  const over = !!live && !live.shown && !!planned && !isOpen(planned)
+  useEffect(() => { if (over) setLive(null) }, [over]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!live) return null
   const { session, shown } = live
   if (isRoutine(session)) {
@@ -51,9 +59,9 @@ export function LiveHost() {
     }} />
   }
   // The plan's own copy: a change the coach makes mid-workout reaches the live screen.
-  return <LiveWorkout key={session.id} session={(plan && findSession(plan, session.id)) || session} hidden={!shown}
+  return <LiveWorkout key={session.id} session={planned || session} hidden={!shown} banner={banner}
     onShow={() => setLive({ session, shown: true })}
-    onClose={() => setLive(watchFollows() && savedWorkout(session.id) ? { session, shown: false } : null)} />
+    onClose={() => setLive((banner || watchFollows()) && savedWorkout(session.id) ? { session, shown: false } : null)} />
 }
 
 /** How many workouts a watch holds: the ones missed this past week and the coming ones. */

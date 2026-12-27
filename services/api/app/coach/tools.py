@@ -47,6 +47,7 @@ from app.coach import (
     card_words,
     events,
     explain,
+    live_workout,
     output_guard,
     pending_proposal,
     plan_service,
@@ -601,6 +602,8 @@ class ToolContext:
     dislikes_checked: bool = False
     # The weeks being written from this message (app/coach/week_jobs.py): one job a turn.
     week_job: week_jobs.Job | None = None
+    # The workout they're in the middle of (app/coach/live_workout.py).
+    live: live_workout.Live | None = None
     # The model gateway, for tools that ask a model themselves (the week writer).
     gateway: object | None = None
 
@@ -1104,7 +1107,7 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
     # Read from the plan with the change applied: the same estimate the workout shows.
     lengths, over_time = session_length.check(
         plan, result.plan if result.applied else adaptation.apply_diff(plan, diff, ctx.catalog),
-        diff, session_length.window_minutes(user, inputs), ctx.catalog,
+        diff, session_length.window_minutes(user, inputs), ctx.catalog, ctx.live,
     ) if diff.ops else ([], [])
     advisories = _state_advisories(diff, base, ctx.catalog, state)
     out = {
@@ -1160,9 +1163,13 @@ def _tool_propose_plan_change(args: dict, ctx: ToolContext) -> dict:
         # the model: the reply says it in a sentence, the checks' own words never.
         out["adjusted"] = fix.words
         out["refused_as_asked"] = refused_issues
-        out["note"] += (f" {fix.note} Tell the athlete in one or two plain sentences what is "
+        out["note"] += (f" {fix.note} "
+                        + ("If they named the sets or the workouts, tell them"
+                           if fix.kind == "fewer_sets" else "Tell the athlete")
+                        + " in one or two plain sentences what is "
                         "different from what they asked and why (`adjusted` says it in their "
-                        "language); never quote the plan checks, their numbers or ISO dates."
+                        "language); if they left how to you, just say what you changed. Never "
+                        "quote the plan checks, their numbers or ISO dates."
                         + (" If they then name the day they want themselves, propose that "
                            "move again with as_asked=true." if fix.kind == "other_day" else ""))
     elif diff.ops and not result.applied and not result.conflict:

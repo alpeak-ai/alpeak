@@ -219,6 +219,13 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
         switch="lock_screen_rest",
     ),
     Announcement(
+        "workout_banner",
+        i18n.N_("Look around during your workout"),
+        i18n.N_("Tap the down arrow in your workout to check your plan or ask your coach something. Your workout keeps going at the top of the screen."),
+        i18n.N_("Got it"),
+        switch="workout_banner",
+    ),
+    Announcement(
         "garmin_watch",
         i18n.N_("Alpeak on your Garmin watch"),
         i18n.N_("Do your workouts from your watch, even without your phone. Get the Alpeak app for your watch in the Connect IQ Store."),
@@ -248,6 +255,13 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
         i18n.N_("Tap it while you rest: your next sets adjust right away, and so do your next workouts."),
         i18n.N_("Got it"),
         switch="rate_sets",
+    ),
+    Announcement(
+        "add_weight",
+        i18n.N_("Weighted pull-ups, push-ups, twists"),
+        i18n.N_("You can now add a weight to bodyweight exercises, and your next workout remembers it."),
+        i18n.N_("Got it"),
+        switch="add_weight",
     ),
     Announcement(
         "walks",

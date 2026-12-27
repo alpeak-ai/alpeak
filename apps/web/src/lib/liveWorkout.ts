@@ -9,9 +9,10 @@ import { fitStep } from './weights'
 
 /** One set: what to lift (kg) and how many reps (seconds for timed work). `range`: the reps
  *  asked for ("6–12"), shown until they say how many they did, which the phone's Done asks;
- *  a watch's Done logs `reps`, and shows it to fix during the rest. `felt`: too easy or too
- *  hard, when they said so in the rest after it. */
-export type SetRow = { kg: string; reps: string; range?: string; done: boolean; skipped?: boolean; felt?: Felt }
+ *  a watch's Done logs `reps`, and shows it to fix during the rest. `felt`: what they said of
+ *  it during the rest, if anything. `typed`: the exercise they set the weight themselves for,
+ *  so a change to the plan leaves it. */
+export type SetRow = { kg: string; reps: string; range?: string; done: boolean; skipped?: boolean; felt?: Felt; typed?: string }
 /** A set's reps, as shown. */
 export const repsText = (r: Pick<SetRow, 'reps' | 'range'>): string => r.range ?? r.reps
 /** A set is behind them: done, or skipped. */
@@ -300,7 +301,7 @@ function moveRest(s: LiveState, c: LiveCtx, by: number): LiveState {
 function edit(s: LiveState, c: LiveCtx, f: 'kg' | 'reps', v: string): LiveState {
   const { cur, p } = position(s, c)
   if (!cur || !p) return s
-  return { ...s, sets: { ...s.sets, [p.id]: s.sets[p.id].map((r, k) => (k === cur.set ? { ...r, [f]: v.replace(/[^\d.,]/g, ''), ...(f === 'reps' ? { range: undefined } : {}) } : r)) } }
+  return { ...s, sets: { ...s.sets, [p.id]: s.sets[p.id].map((r, k) => (k === cur.set ? { ...r, [f]: v.replace(/[^\d.,]/g, ''), ...(f === 'reps' ? { range: undefined } : { typed: p.exercise_id }) } : r)) } }
 }
 
 /** The weight or reps of any set, as typed (the reps of the set just done, fixed during its rest). */

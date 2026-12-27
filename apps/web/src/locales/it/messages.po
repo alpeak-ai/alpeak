@@ -951,7 +951,6 @@ msgstr "Attività praticate"
 msgid "Acute:chronic load"
 msgstr "Rapporto tra lavoro recente e abituale"
 
-#: src/components/Coach.tsx
 #: src/components/ProfileCards.tsx
 #: src/components/ValueEditor.tsx
 #: src/components/You.tsx
@@ -1003,6 +1002,11 @@ msgstr "Aggiungi a “Mi piace”"
 msgid "Add to never"
 msgstr "Aggiungi a “Mai”"
 
+#: src/components/LiveWorkout.tsx
+#: src/components/LogReview.tsx
+msgid "Add weight"
+msgstr "Aggiungi un peso"
+
 #: src/components/EventCards.tsx
 msgid "Add your last day there to save."
 msgstr "Aggiungi il tuo ultimo giorno lì per salvare."
@@ -1011,6 +1015,7 @@ msgstr "Aggiungi il tuo ultimo giorno lì per salvare."
 msgid "Add…"
 msgstr "Aggiungi…"
 
+#: src/components/Coach.tsx
 #: src/components/ProfileCards.tsx
 #: src/components/You.tsx
 msgid "Added"
@@ -1354,6 +1359,7 @@ msgid "Back to the start"
 msgstr "Torna all’inizio"
 
 #: src/components/Coach.tsx
+#: src/components/LiveWorkout.tsx
 msgid "Back to workout"
 msgstr "Torna all’allenamento"
 
@@ -2277,10 +2283,6 @@ msgstr "Scarica tutto quello che l’app conserva su di te: profilo, programmi, 
 msgid "Download my data"
 msgstr "Scarica i miei dati"
 
-#: src/components/Coach.tsx
-msgid "Drop"
-msgstr "Togli"
-
 #: src/components/EventCards.tsx
 #: src/components/ProfileCards.tsx
 msgid "Dumbbells"
@@ -2994,13 +2996,13 @@ msgstr "Ecco i tuoi giorni. Scelgo gli esercizi appena accedi."
 msgid "Hide evidence"
 msgstr "Nascondi le fonti"
 
+#: src/components/Coach.tsx
+msgid "Hide the days"
+msgstr "Nascondi i giorni"
+
 #: src/components/Plan.tsx
 msgid "Hide the exercises"
 msgstr "Nascondi gli esercizi"
-
-#: src/components/Coach.tsx
-msgid "Hide the workouts"
-msgstr "Nascondi gli allenamenti"
 
 #: src/components/ProfileCards.tsx
 msgid "High"
@@ -5270,6 +5272,7 @@ msgstr "Rimuovi i {0} mostrati"
 msgid "Remove this week only"
 msgstr "Togli solo da questa settimana"
 
+#: src/components/Coach.tsx
 #: src/components/ProfileCards.tsx
 #: src/components/You.tsx
 msgid "Removed"
@@ -5299,14 +5302,18 @@ msgstr "Si rinnova il {renews}."
 msgid "Renews every month. Cancel any time."
 msgstr "Si rinnova ogni mese. Disdici quando vuoi."
 
-#: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
+#: src/lib/plan.ts
 msgid "reps"
 msgstr "rip."
 
 #: src/components/KnownWeights.tsx
 msgid "Reps"
 msgstr "Ripetizioni"
+
+#: src/lib/plan.ts
+msgid "reps each side"
+msgstr "rip. per lato"
 
 #: src/components/You.tsx
 msgid "Reset plan"
@@ -5359,6 +5366,10 @@ msgstr "Timer di recupero"
 msgid "Rest up. Your workouts are on hold until you feel better. With a fever or a deep cough, rest until it's gone."
 msgstr "Riposati. I tuoi allenamenti sono in pausa finché non stai meglio. Con febbre o tosse forte, riposa finché non passa."
 
+#: src/components/LiveWorkout.tsx
+msgid "Rest, then"
+msgstr "Recupero, poi"
+
 #: src/components/ProfileCards.tsx
 #: src/lib/traits.ts
 msgid "Resting HR"
@@ -5374,8 +5385,7 @@ msgctxt "workout card button"
 msgid "Resume"
 msgstr "Riprendi"
 
-#: src/components/Plan.tsx
-#: src/components/Today.tsx
+#: src/components/LiveWorkout.tsx
 msgctxt "workout card button"
 msgid "Resume workout"
 msgstr "Riprendi l’allenamento"
@@ -5523,19 +5533,19 @@ msgstr "Cerca un evento"
 msgid "Search exercises"
 msgstr "Cerca esercizi"
 
-#: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
 #: src/components/RoutinePlayer.tsx
+#: src/lib/plan.ts
 msgid "seconds"
 msgstr "secondi"
+
+#: src/lib/plan.ts
+msgid "seconds each side"
+msgstr "secondi per lato"
 
 #: src/store.tsx
 msgid "See"
 msgstr "Vedi"
-
-#: src/components/Coach.tsx
-msgid "See each workout"
-msgstr "Vedi ogni allenamento"
 
 #: src/components/TravelGyms.tsx
 msgid "See gyms there on Google Maps"
@@ -5557,6 +5567,10 @@ msgstr "Vedi il mio primo allenamento"
 #: src/components/Today.tsx
 msgid "See options"
 msgstr "Vedi le offerte"
+
+#: src/components/Coach.tsx
+msgid "See the days"
+msgstr "Vedi i giorni"
 
 #: src/components/Plan.tsx
 msgid "See the exercises"
@@ -5661,6 +5675,7 @@ msgid "Server"
 msgstr "Server"
 
 #. placeholder {0}: cur.set + 1
+#. placeholder {1}: (sets[nextUp!.id] ?? []).length
 #. placeholder {1}: (sets[nextUp.id] ?? []).length
 #. placeholder {1}: rows.length
 #: src/components/LiveWorkout.tsx
@@ -6057,9 +6072,8 @@ msgstr "Inizia con il coach"
 msgid "Start workout"
 msgstr "Inizia l’allenamento"
 
-#: src/components/Plan.tsx
+#: src/components/LiveWorkout.tsx
 #: src/components/SessionSheets.tsx
-#: src/components/Today.tsx
 msgctxt "workout card button"
 msgid "Start workout"
 msgstr "Inizia l’allenamento"
@@ -6286,6 +6300,10 @@ msgstr "Tocca di nuovo per rimuovere {0}"
 #: src/components/You.tsx
 msgid "Tap again to stop"
 msgstr "Tocca di nuovo per fermare"
+
+#: src/components/LiveWorkout.tsx
+msgid "Tap to save it"
+msgstr "Tocca per salvarlo"
 
 #: src/components/LiveWorkout.tsx
 msgid "Tap to see how"

@@ -15,8 +15,8 @@ export function plannedOf(p: Prescription): { exercise_id: string; display_name:
 }
 
 /** The slot as done: the picked exercise in place of the planned one. Its name, how its
- *  weight is logged and its how-to follow the pick; a weight the coach set for the planned
- *  exercise doesn't carry over (the pick's own first guess shows, when the server sent one). */
+ *  weight is logged, what it says to lift and its how-to follow the pick; a weight the coach
+ *  set for the planned exercise doesn't carry over (the pick's own first guess shows, when the server sent one). */
 export function asDone(p: Prescription, instead: Instead | undefined): Prescription {
   if (!instead || instead.exercise_id === p.exercise_id) return p
   const planned = plannedOf(p)
@@ -26,7 +26,10 @@ export function asDone(p: Prescription, instead: Instead | undefined): Prescript
     exercise_id: instead.exercise_id,
     display_name: instead.display_name,
     load_per: instead.load_per ?? null,
+    one_implement: instead.one_implement ?? false,
+    cue: instead.cue ?? null,
     needs_weight: instead.weighted !== false,
+    can_add_weight: instead.can_add_weight ?? false,
     start_kg: null,
     guess_kg: instead.guess_kg ?? null,
     needs_station: instead.needs_station ?? false,

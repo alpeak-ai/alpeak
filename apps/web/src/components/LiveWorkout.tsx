@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom'
 import { plural, t } from '@lingui/core/macro'
 import { formatNumber, typedNumber } from '../i18n'
 import { useStore } from '../store'
-import type { ActualEntry, Plan, Prescription, Session, SkipReason } from '../types'
+import type { ActualEntry, LiveNow, Plan, Prescription, Session, SkipReason } from '../types'
 import { countUse, doneInsteadOptions, getHowTo, moreAfter, sessionBests } from '../api'
 import { localIso } from '../lib/healthUpload'
 import { phoneStore } from '../health'
@@ -11,10 +11,10 @@ import { saveLiveWorkout } from '../healthSave'
 import { savedRun } from '../lib/routine'
 import { SKIP_REASONS, skipReasonLabel, useAfterSkips } from '../lib/skips'
 import type { ExerciseHowTo } from '../types'
-import { afterWorkout, allSessions, isOpen, isRoutine, isoDay, fmtWork, focusLabel, isTimed, lastLoadFor, liftCue } from '../lib/plan'
+import { afterWorkout, allSessions, isOpen, isRoutine, isoDay, fmtWork, focusLabel, isTimed, lastLoadFor, liftCue, repsLabel } from '../lib/plan'
 import { errMsg, patchSession, saveLog } from '../lib/sessionOps'
 import { useBack } from '../lib/back'
-import { weightStep } from '../lib/weights'
+import { useWeightBox, weightStep } from '../lib/weights'
 import { oddEntry } from '../lib/oddEntry'
 import { Figure, FigureThumb } from '../figure/Figure'
 import { CHEER } from '../figure/cheer'
@@ -119,8 +119,31 @@ export function savedWorkout(sessionId?: string): Saved | null {
     return s && (!sessionId || s.sessionId === sessionId) ? s : null
   } catch { return null }
 }
+/** Today's workout in progress, as the coach is told of it: what is done, and what was added. */
+export function liveNow(): LiveNow | null {
+  const s = savedWorkout()
+  if (!s || isoDay(new Date(s.startedAt)) !== isoDay()) return null
+  return {
+    session_id: s.sessionId,
+    exercises: Object.entries(s.sets).map(([id, rows]) => {
+      const extra = s.added?.find((x) => x.id === id)
+      return {
+        prescription_id: id, sets: rows.length,
+        done: rows.filter((r) => r.done).length, skipped: rows.filter((r) => r.skipped && !r.done).length,
+        exercise_id: extra?.exercise_id ?? s.instead?.[id]?.exercise_id,
+        ...(extra && { added: true, rep_low: extra.rep_low, rep_high: extra.rep_high, work_seconds: extra.work_seconds,
+          rest_seconds: extra.rest_seconds, per_side: extra.per_side }),
+      }
+    }),
+  }
+}
 /** Started and left part-way. */
 export const begun = (s: Session) => (isRoutine(s) ? s.date === isoDay() && !!savedRun() : !!savedWorkout(s.id))
+/** The workout card's button: a workout tucked away is still going, one left behind is picked up. */
+export function startWords(s: Session, live: { session: Session; shown: boolean } | null): string {
+  if (live && !live.shown && live.session.id === s.id) return t`Back to workout`
+  return begun(s) ? t({ context: 'workout card button', message: 'Resume workout' }) : t({ context: 'workout card button', message: 'Start workout' })
+}
 function store(s: Saved | null) {
   try { if (s) localStorage.setItem(KEY, JSON.stringify(s)); else localStorage.removeItem(KEY) } catch { /* private mode */ }
 }
@@ -151,10 +174,11 @@ export function nextWeight(plan: Plan, done: Session, exerciseId: string): numbe
  *  reps filled in and one Done; then the whole screen is the rest, with what comes next.
  *  How it felt is one tap after an exercise's last set, and the summary saves it as the
  *  workout's log. Kept on this device while it runs, so leaving loses nothing. */
-export function LiveWorkout({ session: planned, onClose, hidden = false, onShow }: {
+export function LiveWorkout({ session: planned, onClose, hidden = false, banner = false, onShow }: {
   session: Session; onClose: () => void
-  /** Out of sight, with a watch running the workout; `onShow` when it needs the person again. */
-  hidden?: boolean; onShow?: () => void
+  /** Tucked away: it goes on, as a `banner` at the top of the app and on a watch that follows
+   *  it. `onShow` brings it back. */
+  hidden?: boolean; banner?: boolean; onShow?: () => void
 }) {
   const { plan, offline, replacePlan, reloadPlan, refreshPending, toast, coachOverWorkout, setCoachOverWorkout } = useStore()
   const afterSkips = useAfterSkips()
@@ -227,7 +251,8 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
         const fresh = firstSets(x, plan ? lastLoadFor(plan, x.display_name, session.date) : null)
         if (!have) { out[x.id] = fresh; changed = true; continue }
         const started = have.some(closed)
-        if (!started && (have.length !== fresh.length || have[0]?.reps !== fresh[0]?.reps)) { out[x.id] = fresh; changed = true; continue }
+        const newWeight = have[0]?.kg !== fresh[0]?.kg && !have.some((r) => r.typed === x.exercise_id)
+        if (!started && (have.length !== fresh.length || have[0]?.reps !== fresh[0]?.reps || newWeight)) { out[x.id] = fresh; changed = true; continue }
         if (started && have.length !== Math.max(1, x.sets)) {
           const n = Math.max(1, x.sets, have.filter(closed).length)
           const last = have[have.length - 1]
@@ -293,6 +318,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
   const moment = before.current ? climbMoment(before.current, session.id) : null
   const newLook = useFeature('new_look')
   const rateSets = useFeature('rate_sets')
+  const weightBox = useWeightBox()
   const [busy, setBusy] = useState(false)
   const [howTo, setHowTo] = useState<Prescription | null>(null)
   /** The whole workout, open over the live screen: what's done, where they are, what's left. */
@@ -336,15 +362,21 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
   /** A timed set's countdown, while it runs. */
   /** The ticks and tones already played (`<moment>:<seconds left>`), so each plays once. */
   const cued = useRef<Set<string>>(new Set())
-  /** The rest is still asking something unanswered: it waits for the answer before moving on. */
-  const asking = useRef(false)
+  /** What the rest asks about the set just done: how its weight was, how the exercise felt.
+   *  Unanswered, the rest waits for the answer before moving on. */
+  const justDone = rest && after ? byId.get(after.pid) : undefined
+  const askFit = asks && !!justDone && after?.set === 0 && isGuess(justDone) && !weight[justDone.id] && (sets[justDone.id] ?? []).some((r) => !closed(r))
+  const askFeel = asks && !!justDone && (sets[justDone.id] ?? []).every(closed) && (sets[justDone.id] ?? []).some((r) => r.done)
+  const asking = askFit || (askFeel && !!justDone && !feel[justDone.id])
   const inWarmUp = typeof warm === 'number' && !!warmSteps[warm]
 
   // The screen stays on from the first set to the end: it is never touched mid-set.
   useWakeLock(!summary && !hidden)
+  /** Tucked away with a watch on the workout: the watch keeps the time, and makes the sounds. */
+  const onWatchAlone = hidden && watchFollows()
   // Finished on the watch: the summary is where it's saved.
   const [endedOnWatch, setEndedOnWatch] = useState(false)
-  useEffect(() => { if (hidden && summary) { setEndedOnWatch(true); onShow?.() } }, [hidden, summary]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (onWatchAlone && summary) { setEndedOnWatch(true); onShow?.() } }, [onWatchAlone, summary]) // eslint-disable-line react-hooks/exhaustive-deps
   // Sound only plays after a tap: the first tap anywhere on the workout allows it.
   useEffect(() => {
     document.addEventListener('pointerdown', unlockSound)
@@ -393,7 +425,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
   const nextUp = cur ? byId.get(cur.pid) : undefined
   const nextSet = nextUp ? sets[nextUp.id]?.[cur.set] : undefined
   const nextLighter = lighterSetNow(live, { ...ctx.current, now })
-  const lockRest = onLock && workoutPhone && rest && rest.total > 1 && !summary && !hidden && nextUp && nextSet
+  const lockRest = onLock && workoutPhone && rest && rest.total > 1 && !summary && nextUp && nextSet
     ? JSON.stringify({
       until: rest.until, total: rest.total, rest: t`Rest`, go: t`Go`, channel: t`Rest timer`, alert: !watchFollows(), sound: soundOn(), name: nextUp.display_name,
       detail: nextLighter
@@ -418,7 +450,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
   // "stop" at the end of a timed set. A moment long past (the app was in the background)
   // stays quiet.
   useEffect(() => {
-    if (summary || hidden) return
+    if (summary || onWatchAlone) return
     const moments: [number, () => void][] = inWarmUp && warmUntil ? [[warmUntil, goCue]] : rest ? [[rest.until, () => { if (!(phoneSaysGo.current && document.hidden)) goCue() }]]
       : work ? [...(work.lead ? [[work.start, goCue] as [number, () => void]] : []), [work.until, stopCue]] : []
     for (const [at, zero] of moments) {
@@ -428,16 +460,15 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
       if (left >= 1 && left <= 3) { cued.current.add(key); tick() }
       else if (left <= 0 && now - at < 2000) { cued.current.add(key); zero() }
     }
-  }, [rest, work, now, summary, hidden, inWarmUp, warmUntil])
+  }, [rest, work, now, summary, onWatchAlone, inWarmUp, warmUntil])
   // Time's up: the rest moves on to the next set by itself (once its question is answered),
   // and a timed set counts as done, with the rest after it starting.
   useEffect(() => {
     // Reading the next exercise's how-to holds the rest too: closing it moves on if time is up.
-    // Out of sight, the watch keeps the time.
-    if (summary || hidden || howTo || overview || coachOverWorkout) return
+    if (summary || onWatchAlone || howTo || overview || coachOverWorkout) return
     // On the screen's clock, so the zero shows (and sounds) before the next screen.
-    setLive((st) => apply(st, { ...ctx.current, now }, 'tick', asking.current))
-  }, [rest, work, now, summary, hidden, howTo, overview, coachOverWorkout, inWarmUp, warmUntil, easy]) // eslint-disable-line react-hooks/exhaustive-deps
+    setLive((st) => apply(st, { ...ctx.current, now }, 'tick', asking))
+  }, [rest, work, now, summary, onWatchAlone, howTo, overview, coachOverWorkout, inWarmUp, warmUntil, easy]) // eslint-disable-line react-hooks/exhaustive-deps
   // The workout ended: any buzz stops with it.
   useEffect(() => {
     if (summary) try { navigator.vibrate?.(0) } catch { /* not supported */ }
@@ -460,7 +491,22 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [summary])
 
-  if (!plan || hidden) return null
+  if (!plan) return null
+  if (hidden) return banner && nextUp ? <LiveBanner {...glance()} onOpen={() => { countUse('feature:workout_banner'); onShow?.() }} /> : null
+  /** The workout in one line, for its banner: what they're at now, and what is counting down. */
+  function glance(): { name: string; detail?: string; set?: string; left: number | null } {
+    const setNo = nextLighter ? t`Warm-up set` : t`Set ${cur.set + 1} of ${(sets[nextUp!.id] ?? []).length}`
+    if (summary) return { name: t`Workout done`, detail: t`Tap to save it`, left: null }
+    if (typeof warm === 'number' && inWarmUp) return { name: warmSteps[warm].name, detail: t`Warm-up`, left: (warmUntil ?? now) - now }
+    if (easy) return { name: t`Easy to finish`, detail: nextUp!.display_name, left: easy.until - now }
+    if (rest && rest.total > 1 && rest.until > now) return { name: t`Rest, then`, detail: nextUp!.display_name, set: setNo, left: rest.until - now }
+    const ready = !!work && now < work.start
+    return {
+      name: nextUp!.display_name,
+      set: ready ? t`Get ready` : setNo,
+      left: work ? (ready ? work.start : work.until) - now : null,
+    }
+  }
   /** A sheet over the live screen (how-to, the whole workout): the workout stays under it. */
   let overlay: ReactNode = howTo ? <HowToSheet exerciseId={howTo.exercise_id} name={howTo.display_name} onClose={() => setHowTo(null)} /> : null
   const pickingWas = picking ? planned.prescriptions.find((q) => q.id === picking) : undefined
@@ -496,7 +542,11 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
   const isAdded = added.some((x) => x.id === p.id)
   /** A long timed set (a few minutes on the bike) is counted in minutes, not seconds. */
   const inMinutes = timed && (p.work_seconds ?? 0) >= LONG_SECONDS
-  const showKg = !timed && (row.kg !== '' || p.needs_weight === true)
+  const box = weightBox(p, row.kg)
+  const showKg = box.shown
+  /** The weight to start with is for the first set (the ones after may have moved), and
+   *  "Bodyweight" is for a set with no weight added. */
+  const cue = !timed && ((cur.set > 0 && p.effort) || (p.can_add_weight && showKg)) ? p.effort : liftCue(p)
   const exIndex = list.indexOf(p)
   /** The exercise done back to back with this one, set by set (they alternate). */
   const partner = p.superset_group ? list.find((x) => x.id !== p.id && x.superset_group === p.superset_group) : undefined
@@ -506,8 +556,8 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
   const lighterNow = cur.set === 0 && !closed(row) && lighterDone >= 0 && lighterDone < lighterSets.length
     ? lighterSets[lighterDone] : null
 
-  const edit = (f: 'kg' | 'reps', v: string) => run('edit', f, v)
-  const bump = (f: 'kg' | 'reps', by: number) => run('bump', f, by)
+  const edit = (f: 'kg' | 'reps', v: string) => { if (f === 'kg') box.open(); run('edit', f, v) }
+  const bump = (f: 'kg' | 'reps', by: number) => { if (f === 'kg') box.open(); run('bump', f, by) }
   /** The minutes box of a long timed set: shown in minutes, kept in seconds. */
   const minutesShown = (secs: string) => { const n = num(secs); return n == null ? '' : formatNumber(Math.round(n / 6) / 10) }
   const editMinutes = (v: string) => { const n = num(v.replace(/[^\d.,]/g, '')); edit('reps', n == null ? '' : String(Math.round(n * 60))) }
@@ -993,10 +1043,6 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
   if (rest) {
     const left = rest.until - now
     const frac = Math.max(0, Math.min(1, left / (rest.total * 1000)))
-    const justDone = after ? byId.get(after.pid) : undefined
-    const askFit = asks && !!justDone && after?.set === 0 && isGuess(justDone) && !weight[justDone.id] && (sets[justDone.id] ?? []).some((r) => !closed(r))
-    const askFeel = asks && !!justDone && (sets[justDone.id] ?? []).every(closed) && (sets[justDone.id] ?? []).some((r) => r.done)
-    asking.current = askFit || (askFeel && !!justDone && !feel[justDone.id])
     // Any other set: they can say it was too easy or too hard, and the rest never waits for it.
     const canRate = rateSets && asks && !!justDone && !!after && !askFit && !askFeel && !!sets[justDone.id]?.[after.set]?.done
       && !(after.set === 0 && weight[justDone.id])
@@ -1188,7 +1234,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
           </button>
         </h1>
         {p.planned_display_name && <p className="live-instead">{t`Instead of ${p.planned_display_name}`}</p>}
-        <p className="live-cue">{liftCue(p)}{!newLook && <> · {howToLink}</>}
+        <p className="live-cue">{cue}{!newLook && <>{cue ? ' · ' : ''}{howToLink}</>}
           {!running && p.needs_station && <> · <button className="live-link" data-testid="live-taken" onClick={() => (isAdded ? setMoreFor(p.id) : setTaken(p.id))}>{t`Equipment taken?`}</button></>}</p>
         <p className="live-setno">
           {t`Set ${cur.set + 1} of ${rows.length}`}
@@ -1237,7 +1283,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
             </div>
           ) : (
             <div className="live-stepper">
-              <label htmlFor="live-reps">{timed ? t`seconds` : t`reps`}</label>
+              <label htmlFor="live-reps">{repsLabel(p)}</label>
               <div>
                 <button onClick={() => bump('reps', timed ? -5 : -1)} aria-label={timed ? t`Fewer seconds` : t`Fewer reps`}>−</button>
                 <input id="live-reps" inputMode="numeric" value={row.range ? '' : row.reps} placeholder={row.range ?? '—'} className={row.range ? 'range' : undefined} onChange={(e) => edit('reps', e.target.value)} />
@@ -1247,13 +1293,15 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
           )}
         </div>
         )}
+        {box.canAdd && <button className="live-link center" onClick={box.open}>{t`Add weight`}</button>}
         {rows.length > 1 && (
           <ol className="live-done-sets" data-testid="live-done-sets" aria-label={t`Sets`}>
             {rows.map((r, k) => {
               if (k === cur.set) return null
               const n = k + 1
               if (closed(r) && !r.done) return <li key={k} className="skipped">{t`Set ${n} skipped`}</li>
-              const what = setWords(r, timed)
+              // A set after this one takes its weight (as Done carries it), so it says so already.
+              const what = setWords(k > cur.set && !closed(r) ? { ...r, kg: row.kg } : r, timed)
               return r.done
                 ? <li key={k} className="done"><Icon name="check" size={13} /> {t`Set ${n}: ${what}`}</li>
                 : <li key={k} className="todo">{t`Set ${n}: ${what}`}</li>
@@ -1305,4 +1353,17 @@ function coachNote(easy: string[], hard: string[], firstTime = false): string {
   }
   if (firstTime) return t`Good start. Next time, we build on these numbers.`
   return t`Good work. Your next workouts build on today.`
+}
+
+/** The workout tucked away, at the top of every tab: what is on now and its countdown. A tap
+ *  goes back to it. */
+function LiveBanner({ name, detail, set, left, onOpen }: { name: string; detail?: string; set?: string; left: number | null; onOpen: () => void }) {
+  return (
+    <button className="live-banner" onClick={onOpen} data-testid="live-banner">
+      <span className="sr-only">{t`Back to workout`}</span>
+      <span className="live-banner-text"><b>{name}</b><small>{detail && <span>{detail}</span>}{set && <span className="set">{detail && ' · '}{set}</span>}</small></span>
+      {left != null && <span className="live-banner-left num" role="timer">{fmtClock(left)}</span>}
+      <Icon name="down" size={20} />
+    </button>
+  )
 }

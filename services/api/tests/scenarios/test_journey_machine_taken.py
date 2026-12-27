@@ -40,6 +40,7 @@ def test_swap_choices_open_with_a_weight(scenario):
     for o in options:
         if not o["weighted"]:
             assert o["guess_kg"] is None, o
+            assert " kg" not in o["cue"], o
 
 
 def test_taken_is_offered_only_at_shared_stations(scenario):

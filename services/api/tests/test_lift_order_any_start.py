@@ -77,3 +77,24 @@ def test_lifts_in_order_on_any_start_date(goal, kit):
         for ses in (s for b in plan.blocks for w in b.weeks for s in w.sessions):
             problems += [f"{days}d {minutes}min: {p}" for p in _problems(ses)]
     assert not problems, f"{len(problems)} workouts out of order, e.g. {problems[:5]}"
+
+
+@pytest.mark.parametrize("injury", [None, "lower back", "knee", "hip", "shoulder"])
+@pytest.mark.parametrize("kit", list(KITS))
+def test_a_small_exercise_never_opens_a_workout_that_has_a_bigger_one(kit, injury):
+    """With squats and hinges out for a sore lower back, a leg curl or leg extension was all
+    that was left of them, and opened the workout ahead of the presses and rows."""
+    problems = []
+    for goal, level, days, minutes in itertools.product(
+            ("build muscle", "lose fat"), LEVELS, DAYS, (30, 60)):
+        user = UserModel(user_id=SINGLE_USER_ID, goals=[goal], experience_level=level,
+                         days_per_week=days, session_minutes=minutes, equipment=KITS[kit],
+                         injuries=[injury] if injury else [], constraints_asked=True)
+        plan = planner.generate_plan(user, CATALOG, weeks=2, start=FIRST)
+        for ses in (s for b in plan.blocks for w in b.weeks for s in w.sessions):
+            lifts = [ex for p in ses.prescriptions if (ex := CATALOG.get(p.exercise_id))
+                     and not planner._is_finisher(ex)]
+            if _tier(lifts[0]) > 1 and any(_tier(ex) < 2 for ex in lifts):
+                problems.append(f"{goal} {level.value} {days}d {minutes}min: "
+                                f"{[ex.name for ex in lifts]}")
+    assert not problems, f"{len(problems)} workouts, e.g. {problems[:3]}"

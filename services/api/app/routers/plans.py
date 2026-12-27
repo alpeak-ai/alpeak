@@ -155,9 +155,11 @@ class SwapOption(BaseModel):
     # Done with one dumbbell or kettlebell: its weight reads "a 14 kg dumbbell".
     one_implement: bool = False
     weighted: bool = True
-    # A first guess at its weight for this athlete at the slot's reps (load.first_guess.v2),
-    # so a swap made mid-workout opens with a number; None when it takes no chosen load.
+    # The weight to try for this athlete at the slot's reps (start_loads.weight_to_try), so
+    # a swap made mid-workout opens with a number; None when it takes no chosen load.
     guess_kg: float | None = None
+    # What to lift, in words ("Try 10 kg per dumbbell · 2–3 reps in reserve").
+    cue: str | None = None
     # Done at a shared station (machine, cable, barbell): "Taken?" stays on offer for it.
     needs_station: bool = False
 
@@ -191,8 +193,8 @@ def _owned(plan_id: str, user_id: str) -> Plan:
     return plan
 
 
-def _option(e, slot=None, user=None) -> SwapOption:
-    """One choice; with the `slot` it would fill (and the athlete), its first-guess weight at
+def _option(e, plan: Plan, session_id: str, slot=None, user=None) -> SwapOption:
+    """One choice; with the `slot` it would fill (and the athlete), the weight to try at
     that slot's reps and effort."""
     from app import i18n_content
     from app.coach import start_loads
@@ -200,16 +202,20 @@ def _option(e, slot=None, user=None) -> SwapOption:
     from app.models.effort import is_bodyweight
 
     as_slot = Prescription(exercise_id=e.id, display_name=e.name)
-    guess = None
-    if slot is not None:
+    guess = cue = None
+    session = plan.find_session(session_id)
+    if slot is not None and session is not None:
         sized = Prescription(exercise_id=e.id, display_name=e.name, sets=slot.sets,
                              rep_low=slot.rep_low, rep_high=slot.rep_high,
+                             work_seconds=slot.work_seconds, per_side=slot.per_side,
                              intensity_type=slot.intensity_type,
                              intensity_value=slot.intensity_value)
-        guess = start_loads.first_guess(sized, user)
+        guess = sized.first_guess_kg = start_loads.weight_to_try(
+            sized, user, start_loads.last_lifted(plan), session.date)
+        cue = sized.cue
     return SwapOption(exercise_id=e.id, display_name=i18n_content.exercise_name(e.id, e.name),
                       load_per=as_slot.load_per, one_implement=as_slot.one_implement, weighted=not is_bodyweight(as_slot),
-                      guess_kg=guess, needs_station=as_slot.needs_station)
+                      guess_kg=guess, cue=cue, needs_station=as_slot.needs_station)
 
 
 @router.get(_SWAP_PATH, response_model=SwapOptionsOut)
@@ -246,7 +252,7 @@ def swap_options(plan_id: str, session_id: str, prescription_id: str,
         if not found and not done else None
     # For a sore spot, often another kind of exercise: at its own reps.
     return SwapOptionsOut(options=[
-        _option(e, slot if sore is None or slot is None else sore_spots.fill(slot, e), user)
+        _option(e, plan, session_id, slot if sore is None or slot is None else sore_spots.fill(slot, e), user)
         for e in found], none_reason=reason)
 
 

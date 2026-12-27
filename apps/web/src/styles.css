@@ -1662,6 +1662,12 @@ h1, h2, h3 { text-wrap: balance; }
 :root[data-theme='dark'] .live-screen.rest.go .live-cta.light { background: var(--ok); color: var(--bg); }
 .live-rest-body { align-items: center; justify-content: safe center; gap: 16px; text-align: center; }
 .live-timer { position: relative; width: 210px; height: 210px; }
+/* A short phone: a smaller clock, so the next set stays in view. */
+@media (max-height: 700px) {
+  .live-rest-body { gap: 12px; }
+  .live-rest-body .live-timer { width: 176px; height: 176px; }
+  .live-rest-body .live-timer-text b { font-size: 2.5rem; }
+}
 .live-timer svg { width: 100%; height: 100%; transform: rotate(-90deg); }
 .live-timer circle { fill: none; stroke-width: 10; }
 .live-timer .track { stroke: color-mix(in srgb, var(--accent-fg) 18%, transparent); }
@@ -1707,6 +1713,7 @@ h1, h2, h3 { text-wrap: balance; }
 .live-ask-row { display: flex; gap: 6px; }
 .live-ask-row button { flex: 1; height: 46px; border-radius: 12px; font-weight: 600; font-size: 1rem; background: color-mix(in srgb, var(--accent-fg) 16%, transparent); color: inherit; }
 .live-ask-row button.on { background: var(--accent-fg); color: var(--accent); }
+:root[data-theme='dark'] .live-screen.rest :is(.live-ask-row, .live-like) button.on { background: var(--accent); color: var(--bg); }
 .live-summary-ask, [data-testid="live-summary"] .live-ask { margin: 4px 0 16px; }
 [data-testid="live-summary"] .live-ask-row button { background: var(--surface-2); color: var(--fg); }
 [data-testid="live-summary"] .live-ask-row button.on { background: var(--accent); color: var(--accent-fg); }

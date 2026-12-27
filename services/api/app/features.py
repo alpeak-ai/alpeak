@@ -172,6 +172,13 @@ FEATURES: tuple[Feature, ...] = (
         works=Works(web="next", ios="next", android="next"),
     ),
     Feature(
+        "rate_sets",
+        i18n.N_("Too easy or too hard, after any set"),
+        i18n.N_("In the rest after a set, they can say it was too easy or too hard: the exercise's next sets get heavier or lighter, and a hard set gets a longer rest. Members who turned off “Questions after sets” don't see it."),
+        default="admins",
+        works=Works(web="next", ios="next", android="next"),
+    ),
+    Feature(
         "pause_workout",
         i18n.N_("Pause a workout"),
         i18n.N_("A pause button in the live workout stops the clock and any countdown until they go on."),

@@ -66,7 +66,7 @@ KIND: dict[Spot, tuple[str, ...]] = {
 _CHAIR = frozenset({"supported_squat", "sit_to_stand", "supported_calf_raise", "wall_push_up"})
 
 #: Work a sore spot can change; stretches and balance moves are gentle already.
-_WORK = frozenset({"strength", "powerlifting", "olympic weightlifting", "plyometrics",
+WORK = frozenset({"strength", "powerlifting", "olympic weightlifting", "plyometrics",
                    "strongman", "cardio"})
 
 #: Cardio that is hard on a spot (jumps, fast steps, punches, pulls), and what to do
@@ -95,7 +95,7 @@ _BENT_OVER = ("bent_over", "barbell_row", "pendlay", "t_bar_row")
 def loads(ex: Exercise, spot: Spot) -> bool:
     """`ex` works or strains `spot`: it leaves the workout on a sore day. What an injury
     there keeps out of a plan, and what a sore day is no time for."""
-    if ex.id in KIND[spot] or ex.category not in _WORK:
+    if ex.id in KIND[spot] or ex.category not in WORK:
         return False
     if ex.category == "cardio":
         return ex.id in _CARDIO[spot]

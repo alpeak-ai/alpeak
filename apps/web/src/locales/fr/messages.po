@@ -950,7 +950,6 @@ msgstr "Répartition des activités"
 msgid "Acute:chronic load"
 msgstr "Charge aiguë/chronique"
 
-#: src/components/Coach.tsx
 #: src/components/ProfileCards.tsx
 #: src/components/ValueEditor.tsx
 #: src/components/You.tsx
@@ -1002,6 +1001,11 @@ msgstr "Ajouter aux exercices que j’aime"
 msgid "Add to never"
 msgstr "Ajouter aux exercices à éviter"
 
+#: src/components/LiveWorkout.tsx
+#: src/components/LogReview.tsx
+msgid "Add weight"
+msgstr "Ajouter un poids"
+
 #: src/components/EventCards.tsx
 msgid "Add your last day there to save."
 msgstr "Ajoute ton dernier jour sur place pour enregistrer."
@@ -1010,6 +1014,7 @@ msgstr "Ajoute ton dernier jour sur place pour enregistrer."
 msgid "Add…"
 msgstr "Ajouter…"
 
+#: src/components/Coach.tsx
 #: src/components/ProfileCards.tsx
 #: src/components/You.tsx
 msgid "Added"
@@ -2276,10 +2281,6 @@ msgstr "Télécharge tout ce que l’application conserve sur toi : ton profil,
 msgid "Download my data"
 msgstr "Télécharger mes données"
 
-#: src/components/Coach.tsx
-msgid "Drop"
-msgstr "Retirer"
-
 #: src/components/EventCards.tsx
 #: src/components/ProfileCards.tsx
 msgid "Dumbbells"
@@ -2993,13 +2994,13 @@ msgstr "Voici tes jours. Je choisis les exercices dès que tu te connectes."
 msgid "Hide evidence"
 msgstr "Masquer les sources"
 
+#: src/components/Coach.tsx
+msgid "Hide the days"
+msgstr "Masquer les jours"
+
 #: src/components/Plan.tsx
 msgid "Hide the exercises"
 msgstr "Masquer les exercices"
-
-#: src/components/Coach.tsx
-msgid "Hide the workouts"
-msgstr "Masquer les séances"
 
 #: src/components/ProfileCards.tsx
 msgid "High"
@@ -5274,6 +5275,7 @@ msgstr "Retirer les {0} affichées"
 msgid "Remove this week only"
 msgstr "Retirer cette semaine seulement"
 
+#: src/components/Coach.tsx
 #: src/components/ProfileCards.tsx
 #: src/components/You.tsx
 msgid "Removed"
@@ -5303,14 +5305,18 @@ msgstr "Renouvellement le {renews}."
 msgid "Renews every month. Cancel any time."
 msgstr "Se renouvelle chaque mois. Résiliable à tout moment."
 
-#: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
+#: src/lib/plan.ts
 msgid "reps"
 msgstr "rép."
 
 #: src/components/KnownWeights.tsx
 msgid "Reps"
 msgstr "Répétitions"
+
+#: src/lib/plan.ts
+msgid "reps each side"
+msgstr "rép. de chaque côté"
 
 #: src/components/You.tsx
 msgid "Reset plan"
@@ -5528,19 +5534,19 @@ msgstr "Rechercher un événement"
 msgid "Search exercises"
 msgstr "Chercher un exercice"
 
-#: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
 #: src/components/RoutinePlayer.tsx
+#: src/lib/plan.ts
 msgid "seconds"
 msgstr "secondes"
+
+#: src/lib/plan.ts
+msgid "seconds each side"
+msgstr "secondes de chaque côté"
 
 #: src/store.tsx
 msgid "See"
 msgstr "Voir"
-
-#: src/components/Coach.tsx
-msgid "See each workout"
-msgstr "Voir chaque séance"
 
 #: src/components/TravelGyms.tsx
 msgid "See gyms there on Google Maps"
@@ -5562,6 +5568,10 @@ msgstr "Voir ma première séance"
 #: src/components/Today.tsx
 msgid "See options"
 msgstr "Voir les offres"
+
+#: src/components/Coach.tsx
+msgid "See the days"
+msgstr "Voir les jours"
 
 #: src/components/Plan.tsx
 msgid "See the exercises"

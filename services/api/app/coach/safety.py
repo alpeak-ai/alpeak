@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from collections.abc import Collection
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Self
@@ -390,19 +391,23 @@ class Issue(str):
     exercise: str  # exercise id (its name in the reader's language comes from it)
     name: str  # the exercise's saved name
     days: tuple
+    week: int | None  # "weekly" and "jump": the week with too many sets
 
     def __new__(cls, text: str, kind: str, *, muscle: str = "", exercise: str = "",
-                name: str = "", days: tuple = ()) -> Self:
+                name: str = "", days: tuple = (), week: int | None = None) -> Self:
         out = super().__new__(cls, text)
         out.kind, out.muscle, out.exercise, out.name, out.days = kind, muscle, exercise, name, days
+        out.week = week
         return out
 
     def __reduce__(self):  # copies and pickles keep what the issue is about
-        return (_issue, (str(self), self.kind, self.muscle, self.exercise, self.name, self.days))
+        return (_issue, (str(self), self.kind, self.muscle, self.exercise, self.name, self.days,
+                         self.week))
 
 
-def _issue(text: str, kind: str, muscle: str, exercise: str, name: str, days: tuple) -> Issue:
-    return Issue(text, kind, muscle=muscle, exercise=exercise, name=name, days=days)
+def _issue(text: str, kind: str, muscle: str, exercise: str, name: str, days: tuple,
+           week: int | None = None) -> Issue:
+    return Issue(text, kind, muscle=muscle, exercise=exercise, name=name, days=days, week=week)
 
 
 def _muscles_for(presc: Prescription, catalog: ExerciseCatalog) -> list[str]:
@@ -536,25 +541,29 @@ def _recovery_issues(plan: Plan, catalog: ExerciseCatalog, today: date | None = 
 
 
 def _progression_issues(by_week: dict[int, dict[str, int]],
-                        trained: dict[int, dict[str, int]] | None = None) -> list[Issue]:
+                        trained: dict[int, dict[str, int]] | None = None,
+                        lighter: Collection[int] = ()) -> list[Issue]:
     """Flag a week-over-week volume jump above the progression cap (overload too fast).
     Lead-in weeks (index <= 0: ad hoc sessions before the block) aren't programmed
     progression, so neither they nor the step into week 1 are checked. A week's own
     volume leaves out its skipped workouts (`trained`): they add no load, so a workout
     moved into a week with a skipped one isn't a jump. The week before stays as planned,
-    so skipping a workout never makes the next week a jump."""
+    so skipping a workout never makes the next week a jump. After a `lighter` week the
+    sets come back to what they were before it: that isn't a jump either."""
     issues: list[Issue] = []
     trained = by_week if trained is None else trained
     weeks = sorted(w for w in by_week if w > 0)
     for i in range(1, len(weeks)):
         prev, cur = by_week[weeks[i - 1]], trained.get(weeks[i], {})
+        usual = by_week[weeks[i - 2]] if weeks[i - 1] in lighter and i > 1 else {}
         for muscle, sets in cur.items():
-            jump = sets - prev.get(muscle, 0)
+            jump = sets - max(prev.get(muscle, 0), usual.get(muscle, 0))
             if jump > MAX_WEEKLY_SET_INCREASE_PER_MUSCLE:
                 issues.append(Issue(
                     f"{muscle} jumps {prev.get(muscle, 0)}→{sets} sets from week "
                     f"{weeks[i - 1]} to {weeks[i]} (> {MAX_WEEKLY_SET_INCREASE_PER_MUSCLE} "
                     "set increase); progress more gradually.", "jump", muscle=muscle,
+                    week=weeks[i],
                 ))
     return issues
 
@@ -589,7 +598,7 @@ def validate_plan(plan: Plan, catalog: ExerciseCatalog | None = None, *,
                     issues.append(Issue(
                         f"{label}: {muscle} has {sets} hard sets "
                         f"(> {MAX_WEEKLY_SETS_PER_MUSCLE}/wk ceiling).", "weekly",
-                        muscle=muscle,
+                        muscle=muscle, week=week_index,
                     ))
         issues.extend(_recovery_issues(plan, catalog, today))
         # Timed work (a plank, a core finisher the athlete asked for) isn't the loaded
@@ -598,7 +607,8 @@ def validate_plan(plan: Plan, catalog: ExerciseCatalog | None = None, *,
         issues.extend(_progression_issues(
             weekly_volume(plan, catalog, loaded_only=True, as_programmed=True),
             weekly_volume(plan, catalog, loaded_only=True, skip_skipped=True,
-                          as_programmed=True)))
+                          as_programmed=True),
+            lighter={w.index for b in plan.blocks for w in b.weeks if w.is_deload}))
 
     return issues
 

@@ -249,6 +249,12 @@ export function oneSet(p: Prescription): string {
   return `${range === '1' ? t`1 rep` : t`${range} reps`}${side}`
 }
 
+/** What the number of a set counts: "reps", "seconds each side". */
+export function repsLabel(p: Prescription): string {
+  if (isTimed(p)) return p.per_side ? t`seconds each side` : t`seconds`
+  return p.per_side ? t`reps each side` : t`reps`
+}
+
 /** What was done in one logged record: "3 × 10 @ 40 kg", "3 × 1 min". */
 export function actualScheme(a: Actual): string {
   const per = a.duration_seconds != null && a.reps == null ? fmtWork(a.duration_seconds) : `${a.reps ?? '?'}`

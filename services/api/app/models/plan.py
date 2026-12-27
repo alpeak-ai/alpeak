@@ -119,6 +119,15 @@ def one_implement(exercise_id: str) -> bool:
     return ex is not None and ex.one_implement and ex.equipment in PER_IMPLEMENT
 
 
+def can_add_weight(exercise_id: str) -> bool:
+    """Whether `exercise_id` is bodyweight work people also do with a weight (Russian twist,
+    pull-up). Unknown ids: no."""
+    from app.data.exercise_db import get_catalog  # lazy: the catalog imports these models
+
+    ex = get_catalog().get(exercise_id)
+    return ex is not None and ex.can_add_weight
+
+
 def load_per(exercise_id: str) -> str | None:
     """The implement a weight on `exercise_id` is per ("dumbbell" / "kettlebell"), or None
     when it is the whole load. Unknown ids (free-text ad hoc names) count as whole loads."""
@@ -311,6 +320,13 @@ class Prescription(Base):
         """Done with ONE dumbbell or kettlebell (goblet squat, one-arm row): the weight is
         said as "a 14 kg dumbbell", since "per dumbbell" reads as holding two."""
         return one_implement(self.exercise_id)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def can_add_weight(self) -> bool:
+        """Bodyweight work also done with a weight: the screens offer "Add weight", and the
+        weight stays optional (never asked for, never guessed)."""
+        return can_add_weight(self.exercise_id)
 
     @computed_field  # type: ignore[prop-decorator]
     @property

@@ -674,20 +674,16 @@ msgid "handstand push-up"
 msgstr "Handstand-Liegestütz"
 
 #: app/coach/card_summary.py
-msgid "Across all {count} workouts"
-msgstr "In allen {count} Workouts"
-
-#: app/coach/card_summary.py
-msgid "Across {n} of your {total} workouts"
-msgstr "In {n} deiner {total} Workouts"
+msgid "In {count} workouts, from {day}"
+msgstr "In {count} Workouts, ab {day}"
 
 #: app/coach/card_summary.py
 msgid "In each of your {count} workouts"
 msgstr "In jedem deiner {count} Workouts"
 
 #: app/coach/card_summary.py
-msgid "In {n} of your {total} workouts"
-msgstr "In {n} deiner {total} Workouts"
+msgid "Across all {count} workouts"
+msgstr "In allen {count} Workouts"
 
 #: app/coach/card_summary.py
 msgid "About {minutes} min longer each"
@@ -742,19 +738,19 @@ msgstr[0] "Ein Satz weniger bei {count} Übungen"
 msgstr[1] "{n} Sätze weniger bei {count} Übungen"
 
 #: app/coach/card_summary.py
-msgid "Adds {names}"
+msgid "Added: {names}"
 msgstr "Neu: {names}"
 
 #: app/coach/card_summary.py
-msgid "Adds {count} exercises"
+msgid "{count} exercises added"
 msgstr "{count} neue Übungen"
 
 #: app/coach/card_summary.py
-msgid "Drops {names}"
+msgid "Removed: {names}"
 msgstr "Fällt weg: {names}"
 
 #: app/coach/card_summary.py
-msgid "Drops {count} exercises"
+msgid "{count} exercises removed"
 msgstr "{count} Übungen fallen weg"
 
 #: app/coach/card_summary.py
@@ -2703,6 +2699,10 @@ msgid "I can't make that change as it is: it would mean {why}."
 msgstr "So kann ich das nicht ändern, denn das würde bedeuten: {why}."
 
 #: app/coach/plan_fix.py
+msgid "I'm starting your {muscles} light the first week, then building up."
+msgstr "Das Training für deine {muscles} beginnt in der ersten Woche leicht, danach steigern wir uns."
+
+#: app/coach/plan_fix.py
 msgid "asking more of your body than is safe this week"
 msgstr "deinem Körper diese Woche mehr abverlangen, als sicher ist"
 
@@ -2711,12 +2711,16 @@ msgid "Moving it to {day} alone would mean {why}, so I've also moved {moves}."
 msgstr "Nur die Verschiebung auf {day} würde bedeuten: {why}. Deshalb habe ich auch {moves} verschoben."
 
 #: app/coach/plan_fix.py
+msgid "I'm easing your {muscles} in: {start} sets the first week, then up to {most} a week."
+msgstr "{muscles}: Wir fangen sanft an, mit {start} Sätzen in der ersten Woche, danach bis zu {most} pro Woche."
+
+#: app/coach/plan_fix.py
 msgid "more work in one week for your {muscles} than they can recover from"
 msgstr "mehr Training in einer Woche für deine {muscles}, als sie verkraften können"
 
 #: app/coach/plan_fix.py
-msgid "adding work for your {muscles} faster than is safe from one week to the next"
-msgstr "das Training für deine {muscles} schneller steigern, als es von einer Woche zur nächsten sicher ist"
+msgid "a big jump in work for your {muscles} from one week to the next"
+msgstr "das Training für deine {muscles} von einer Woche zur nächsten sprunghaft steigern"
 
 #: app/coach/plan_fix.py
 msgid "too many sets of {exercise} in one workout"
@@ -4190,6 +4194,14 @@ msgstr "Workout pausieren"
 msgid "A pause button in the live workout stops the clock and any countdown until they go on."
 msgstr "Ein Pausenknopf im laufenden Workout hält die Uhr und jeden Countdown an, bis es weitergeht."
 
+#: app/features.py
+msgid "Add weight to bodyweight exercises"
+msgstr "Gewicht bei Übungen mit dem eigenen Körpergewicht"
+
+#: app/features.py
+msgid "On bodyweight exercises often done with a weight (Russian twist, pull-up, push-up), “Add weight” opens a weight box. The weight is kept for next time."
+msgstr "Bei Körpergewichtsübungen, die oft mit Gewicht gemacht werden (Russian Twist, Klimmzug, Liegestütz), öffnet „Gewicht hinzufügen“ ein Feld dafür. Beim nächsten Mal steht das Gewicht schon da."
+
 #: app/i18n.py
 msgctxt "list"
 msgid "{items} and {last}"
@@ -5106,6 +5118,14 @@ msgstr "Satz zu leicht oder zu schwer? Sag es"
 #: app/news.py
 msgid "Tap it while you rest: your next sets adjust right away, and so do your next workouts."
 msgstr "Ein Tipp in der Pause genügt: Deine nächsten Sätze passen sich sofort an, deine nächsten Workouts auch."
+
+#: app/news.py
+msgid "Weighted pull-ups, push-ups, twists"
+msgstr "Klimmzüge, Liegestütze, Twists: mit Gewicht"
+
+#: app/news.py
+msgid "You can now add a weight to bodyweight exercises, and your next workout remembers it."
+msgstr "Du kannst jetzt bei Körpergewichtsübungen ein Gewicht hinzufügen. Beim nächsten Training steht es schon da."
 
 #: app/news.py
 msgid "Walks in your week"

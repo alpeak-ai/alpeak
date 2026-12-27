@@ -76,6 +76,9 @@ def calibrate(
                 or p.intensity_type != IntensityType.bodyweight:
             continue
         way = _direction(p, a, easy_rpe)
+        if way == "down" and a.weight_kg:
+            # Fewer reps because they added weight, not because the exercise is too hard.
+            way = None
         if way == "up" and not any(w.rule == GUESSED for w in p.why):
             # A known level steps up through the block's stretch (DESIGN.md §5), not here.
             way = None

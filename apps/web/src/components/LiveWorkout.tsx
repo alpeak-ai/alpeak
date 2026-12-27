@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom'
 import { plural, t } from '@lingui/core/macro'
 import { formatNumber, typedNumber } from '../i18n'
 import { useStore } from '../store'
-import type { ActualEntry, Plan, Prescription, Session, SkipReason } from '../types'
+import type { ActualEntry, LiveNow, Plan, Prescription, Session, SkipReason } from '../types'
 import { countUse, doneInsteadOptions, getHowTo, moreAfter, sessionBests } from '../api'
 import { localIso } from '../lib/healthUpload'
 import { phoneStore } from '../health'
@@ -11,10 +11,10 @@ import { saveLiveWorkout } from '../healthSave'
 import { savedRun } from '../lib/routine'
 import { SKIP_REASONS, skipReasonLabel, useAfterSkips } from '../lib/skips'
 import type { ExerciseHowTo } from '../types'
-import { afterWorkout, allSessions, isOpen, isRoutine, isoDay, fmtWork, focusLabel, isTimed, lastLoadFor, liftCue } from '../lib/plan'
+import { afterWorkout, allSessions, isOpen, isRoutine, isoDay, fmtWork, focusLabel, isTimed, lastLoadFor, liftCue, repsLabel } from '../lib/plan'
 import { errMsg, patchSession, saveLog } from '../lib/sessionOps'
 import { useBack } from '../lib/back'
-import { weightStep } from '../lib/weights'
+import { useWeightBox, weightStep } from '../lib/weights'
 import { oddEntry } from '../lib/oddEntry'
 import { Figure, FigureThumb } from '../figure/Figure'
 import { CHEER } from '../figure/cheer'
@@ -121,6 +121,24 @@ export function savedWorkout(sessionId?: string): Saved | null {
     const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Saved | null
     return s && (!sessionId || s.sessionId === sessionId) ? s : null
   } catch { return null }
+}
+/** Today's workout in progress, as the coach is told of it: what is done, and what was added. */
+export function liveNow(): LiveNow | null {
+  const s = savedWorkout()
+  if (!s || isoDay(new Date(s.startedAt)) !== isoDay()) return null
+  return {
+    session_id: s.sessionId,
+    exercises: Object.entries(s.sets).map(([id, rows]) => {
+      const extra = s.added?.find((x) => x.id === id)
+      return {
+        prescription_id: id, sets: rows.length,
+        done: rows.filter((r) => r.done).length, skipped: rows.filter((r) => r.skipped && !r.done).length,
+        exercise_id: extra?.exercise_id ?? s.instead?.[id]?.exercise_id,
+        ...(extra && { added: true, rep_low: extra.rep_low, rep_high: extra.rep_high, work_seconds: extra.work_seconds,
+          rest_seconds: extra.rest_seconds, per_side: extra.per_side }),
+      }
+    }),
+  }
 }
 /** Started and left part-way. */
 export const begun = (s: Session) => (isRoutine(s) ? s.date === isoDay() && !!savedRun() : !!savedWorkout(s.id))
@@ -303,6 +321,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
   const moment = before.current ? climbMoment(before.current, session.id) : null
   const newLook = useFeature('new_look')
   const rateSets = useFeature('rate_sets')
+  const weightBox = useWeightBox()
   const [busy, setBusy] = useState(false)
   const [howTo, setHowTo] = useState<Prescription | null>(null)
   /** The whole workout, open over the live screen: what's done, where they are, what's left. */
@@ -506,7 +525,11 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
   const isAdded = added.some((x) => x.id === p.id)
   /** A long timed set (a few minutes on the bike) is counted in minutes, not seconds. */
   const inMinutes = timed && (p.work_seconds ?? 0) >= LONG_SECONDS
-  const showKg = !timed && (row.kg !== '' || p.needs_weight === true)
+  const box = weightBox(p, row.kg)
+  const showKg = box.shown
+  /** The weight to start with is for the first set (the ones after may have moved), and
+   *  "Bodyweight" is for a set with no weight added. */
+  const cue = !timed && ((cur.set > 0 && p.effort) || (p.can_add_weight && showKg)) ? p.effort : liftCue(p)
   const exIndex = list.indexOf(p)
   /** The exercise done back to back with this one, set by set (they alternate). */
   const partner = p.superset_group ? list.find((x) => x.id !== p.id && x.superset_group === p.superset_group) : undefined
@@ -516,8 +539,8 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
   const lighterNow = cur.set === 0 && !closed(row) && lighterDone >= 0 && lighterDone < lighterSets.length
     ? lighterSets[lighterDone] : null
 
-  const edit = (f: 'kg' | 'reps', v: string) => run('edit', f, v)
-  const bump = (f: 'kg' | 'reps', by: number) => run('bump', f, by)
+  const edit = (f: 'kg' | 'reps', v: string) => { if (f === 'kg') box.open(); run('edit', f, v) }
+  const bump = (f: 'kg' | 'reps', by: number) => { if (f === 'kg') box.open(); run('bump', f, by) }
   /** The minutes box of a long timed set: shown in minutes, kept in seconds. */
   const minutesShown = (secs: string) => { const n = num(secs); return n == null ? '' : formatNumber(Math.round(n / 6) / 10) }
   const editMinutes = (v: string) => { const n = num(v.replace(/[^\d.,]/g, '')); edit('reps', n == null ? '' : String(Math.round(n * 60))) }
@@ -1250,8 +1273,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
           </button>
         </h1>
         {p.planned_display_name && <p className="live-instead">{t`Instead of ${p.planned_display_name}`}</p>}
-        {/* The weight to start with is for the first set: the ones after may have moved. */}
-        <p className="live-cue">{cur.set > 0 && !timed && p.effort ? p.effort : liftCue(p)}{!newLook && <> · {howToLink}</>}
+        <p className="live-cue">{cue}{!newLook && <>{cue ? ' · ' : ''}{howToLink}</>}
           {!running && p.needs_station && <> · <button className="live-link" data-testid="live-taken" onClick={() => (isAdded ? setMoreFor(p.id) : setTaken(p.id))}>{t`Equipment taken?`}</button></>}</p>
         <p className="live-setno">
           {t`Set ${cur.set + 1} of ${rows.length}`}
@@ -1300,7 +1322,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
             </div>
           ) : (
             <div className="live-stepper">
-              <label htmlFor="live-reps">{timed ? t`seconds` : t`reps`}</label>
+              <label htmlFor="live-reps">{repsLabel(p)}</label>
               <div>
                 <button onClick={() => bump('reps', timed ? -5 : -1)} aria-label={timed ? t`Fewer seconds` : t`Fewer reps`}>−</button>
                 <input id="live-reps" inputMode="numeric" value={row.range ? '' : row.reps} placeholder={row.range ?? '—'} className={row.range ? 'range' : undefined} onChange={(e) => edit('reps', e.target.value)} />
@@ -1310,13 +1332,15 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
           )}
         </div>
         )}
+        {box.canAdd && <button className="live-link center" onClick={box.open}>{t`Add weight`}</button>}
         {rows.length > 1 && (
           <ol className="live-done-sets" data-testid="live-done-sets" aria-label={t`Sets`}>
             {rows.map((r, k) => {
               if (k === cur.set) return null
               const n = k + 1
               if (closed(r) && !r.done) return <li key={k} className="skipped">{t`Set ${n} skipped`}</li>
-              const what = setWords(r, timed)
+              // A set after this one takes its weight (as Done carries it), so it says so already.
+              const what = setWords(k > cur.set && !closed(r) ? { ...r, kg: row.kg } : r, timed)
               return r.done
                 ? <li key={k} className="done"><Icon name="check" size={13} /> {t`Set ${n}: ${what}`}</li>
                 : <li key={k} className="todo">{t`Set ${n}: ${what}`}</li>

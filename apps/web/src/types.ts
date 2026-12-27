@@ -67,6 +67,8 @@ export interface Prescription {
   load_per?: 'dumbbell' | 'kettlebell' | null
   /** Done with ONE dumbbell or kettlebell (goblet squat, one-arm row): "a 14 kg dumbbell". */
   one_implement?: boolean
+  /** Bodyweight work also done with a weight (Russian twist, pull-up): "Add weight" is offered. */
+  can_add_weight?: boolean
   /** Done at a spot others may be using (machine, cable, barbell rack or bench). */
   needs_station?: boolean
   superset_group: string | null
@@ -1296,4 +1298,24 @@ export interface RoutineDone {
   changed: Record<string, number>
   liked: Record<string, boolean>
   hidden: string[]
+}
+
+/** The workout in progress on this phone, as the coach is told of it with a message
+ *  (POST /chat `live`): nothing of it is on the server until it's saved. */
+export interface LiveNow {
+  session_id: string
+  exercises: {
+    prescription_id: string
+    /** Done in place of the planned one, or `added` on top. */
+    exercise_id?: string
+    added?: boolean
+    sets: number
+    done: number
+    skipped: number
+    rep_low?: number | null
+    rep_high?: number | null
+    work_seconds?: number | null
+    rest_seconds?: number | null
+    per_side?: boolean
+  }[]
 }

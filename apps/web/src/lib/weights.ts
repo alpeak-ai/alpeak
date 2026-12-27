@@ -1,6 +1,9 @@
+import { useState } from 'react'
 import { t } from '@lingui/core/macro'
 import { formatNumber } from '../i18n'
 import type { Prescription } from '../types'
+import { useFeature } from './features'
+import { isTimed } from './plan'
 
 /** Where a swap option would start ("14 kg per dumbbell", "a 14 kg dumbbell", "67.5 kg"):
  *  its first guess, said the way the weight is picked up (`one`: a single implement). */
@@ -29,3 +32,19 @@ export function fitStep(p: Prescription, kg: number): number {
   return Math.max(step, Math.round((kg * 0.1) / step) * step)
 }
 
+
+/** Whether an exercise shows its weight box, on the live workout and the log screen: always
+ *  on weighted work, and on bodyweight work once it has a weight or "Add weight" was tapped
+ *  (it stays while the number is cleared to type another). */
+export function useWeightBox() {
+  const offered = useFeature('add_weight')
+  const [opened, setOpened] = useState<string[]>([])
+  return (p: Prescription, kg: string) => {
+    const shown = !isTimed(p) && (kg !== '' || p.needs_weight === true || opened.includes(p.exercise_id))
+    return {
+      shown,
+      canAdd: offered && !shown && !isTimed(p) && p.can_add_weight === true,
+      open: () => setOpened((xs) => (xs.includes(p.exercise_id) ? xs : [...xs, p.exercise_id])),
+    }
+  }
+}

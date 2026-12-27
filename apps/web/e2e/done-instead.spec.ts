@@ -81,3 +81,50 @@ test('in the live workout: tap the name, pick another one, logged as it', async 
   await expect.poll(async () => (await doneSlots(page)).find((p) => p.display_name === picked)?.planned_exercise_id ?? null)
     .toBeTruthy()
 })
+
+test('a Russian twist with a weight: added in one tap, saved, and filled in next time', async ({ page }) => {
+  await onboard(page)
+  const plans = (await (await page.request.get(`${API_URL}/plans`)).json()) as PlanShape[]
+  const first = sessionsOf(plans[0])[0]
+  await page.clock.install({ time: new Date(`${first.date}T09:00:00+01:00`) })
+  await page.clock.resume()
+  await page.reload()
+  await tab(page, 'Today').click()
+  await startWorkout(page)
+  const live = page.getByTestId('live-workout')
+  const kg = live.getByRole('textbox', { name: 'kg', exact: true })
+  const twist = async (name: string) => {
+    await page.getByTestId(name).click()
+    const sheet = page.getByRole('dialog', { name: 'Which exercise did you do?' })
+    await sheet.getByTestId('done-instead-search').fill('russian twist')
+    await sheet.getByRole('button', { name: 'Russian Twist', exact: true }).click()
+    await expect(sheet).toHaveCount(0)
+  }
+  await twist('live-exercise-name')
+  await expect(live.getByRole('heading', { level: 1 })).toHaveText('Russian Twist')
+  await expect(kg).toHaveCount(0)
+  await expect(live.getByText(/^Bodyweight/)).toBeVisible()
+  await live.getByRole('button', { name: 'Add weight' }).click()
+  await kg.fill('10')
+  // Cleared to type another number, the box stays.
+  await kg.fill('')
+  await expect(kg).toBeVisible()
+  await kg.fill('8')
+  await expect(live.getByRole('button', { name: 'Add weight' })).toHaveCount(0)
+  await expect(live.getByText(/Bodyweight/)).toHaveCount(0)
+  await expect(live.getByTestId('live-done-sets')).toContainText('Set 2: 8 kg')
+  await setDone(page)
+  await expect(page.getByTestId('live-next')).toContainText('8 kg')
+  await page.getByRole('button', { name: 'Finish' }).click()
+  await page.getByTestId('live-summary').getByRole('button', { name: 'Save workout' }).click()
+  await expect.poll(async () => (await doneSlots(page)).find((p) => p.exercise_id === 'russian_twist')?.actuals)
+    .toEqual([expect.objectContaining({ weight_kg: 8 })])
+
+  // The next workout's log starts from it.
+  await tab(page, 'Plan').click()
+  await page.getByRole('button', { name: /^Next week .*workouts/ }).click()
+  await page.getByRole('button', { name: /\d+ exercises · \d+ sets(?!.*Done)/ }).first().click()
+  await page.getByRole('button', { name: /^(Log|Already did it\? Log it)$/ }).first().click()
+  await twist('log-exercise-name')
+  await expect(page.getByRole('textbox', { name: 'Russian Twist kg' })).toHaveValue('8')
+})

@@ -512,6 +512,11 @@ def change_rows(before: list[Prescription], after: list[Prescription]) -> list[d
     An exercise removed at the place a new one now stands is a swap (the coach writes the
     session's whole list, so "Romanian deadlift out, stiff-legged in" is one row); so are
     the leftovers when exactly as many came in as went out."""
+    from app.i18n_content import exercise_name
+
+    def name(p: Prescription) -> str:
+        return exercise_name(p.exercise_id, p.display_name)
+
     old_by_id = {p.id: p for p in before}
     new_ids = {p.id for p in after}
     removed = {i: p for i, p in enumerate(before) if p.id not in new_ids}
@@ -528,13 +533,13 @@ def change_rows(before: list[Prescription], after: list[Prescription]) -> list[d
     for i, p in enumerate(after):
         o = old_by_id.get(p.id) or pair.get(i)
         if o is None:
-            rows.append({"kind": "add", "name": p.display_name, "dose": short_dose(p)})
+            rows.append({"kind": "add", "name": name(p), "dose": short_dose(p)})
         elif o.exercise_id != p.exercise_id or o.id != p.id:
             # A new exercise's effort target is its own: only sets × reps count here.
-            rows.append({"kind": "swap", "from": o.display_name, "to": p.display_name,
+            rows.append({"kind": "swap", "from": name(o), "to": name(p),
                          "dose": short_dose(p) if short_dose(p) != short_dose(o) else None})
         elif (d := _dose_change(o, p)) is not None:
-            row = {"kind": "dose", "name": p.display_name, "from_dose": d[0], "to_dose": d[1]}
+            row = {"kind": "dose", "name": name(p), "from_dose": d[0], "to_dose": d[1]}
             if (p.sets != o.sets and (p.rep_low, p.rep_high, p.work_seconds)
                     == (o.rep_low, o.rep_high, o.work_seconds)
                     and (p.intensity_type, p.intensity_value)
@@ -542,7 +547,7 @@ def change_rows(before: list[Prescription], after: list[Prescription]) -> list[d
                 # Only the number of sets moved: the card's summary says "one more set".
                 row["sets_more"] = p.sets - o.sets
             rows.append(row)
-    rows += [{"kind": "remove", "name": p.display_name} for p in removed.values()]
+    rows += [{"kind": "remove", "name": name(p)} for p in removed.values()]
     return rows
 
 
@@ -556,7 +561,7 @@ def card_op(op: DiffOp, plan: Plan, base: Plan | None = None) -> dict:
         session = next((s for p in (plan, base) if p is not None
                         for s in p.all_sessions() if s.id == op.session_id), None)
         if session is not None:
-            out["card"] = {"day": day_label(session.date),
+            out["card"] = {"day": day_label(session.date), "date": session.date.isoformat(),
                            "rows": [warm_up_row(session, op.warm_up_style)]}
         return out
     if op.op != DiffOpType.set_exercises or op.new_prescriptions is None:
@@ -567,6 +572,7 @@ def card_op(op: DiffOp, plan: Plan, base: Plan | None = None) -> dict:
         return out
     out["card"] = {
         "day": day_label(session.date),
+        "date": session.date.isoformat(),
         "rows": change_rows(session.prescriptions, op.new_prescriptions),
     }
     return out

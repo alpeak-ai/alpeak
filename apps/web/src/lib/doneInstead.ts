@@ -29,6 +29,7 @@ export function asDone(p: Prescription, instead: Instead | undefined): Prescript
     one_implement: instead.one_implement ?? false,
     cue: instead.cue ?? null,
     needs_weight: instead.weighted !== false,
+    can_add_weight: instead.can_add_weight ?? false,
     start_kg: null,
     guess_kg: instead.guess_kg ?? null,
     needs_station: instead.needs_station ?? false,

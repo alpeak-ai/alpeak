@@ -250,6 +250,13 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
         switch="rate_sets",
     ),
     Announcement(
+        "add_weight",
+        i18n.N_("Weighted pull-ups, push-ups, twists"),
+        i18n.N_("You can now add a weight to bodyweight exercises, and your next workout remembers it."),
+        i18n.N_("Got it"),
+        switch="add_weight",
+    ),
+    Announcement(
         "walks",
         i18n.N_("Walks in your week"),
         i18n.N_("Brisk walks now have their place between your workouts. Tick them off, or let your phone's health data do it."),

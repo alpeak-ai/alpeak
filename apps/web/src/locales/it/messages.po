@@ -5300,14 +5300,18 @@ msgstr "Si rinnova il {renews}."
 msgid "Renews every month. Cancel any time."
 msgstr "Si rinnova ogni mese. Disdici quando vuoi."
 
-#: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
+#: src/lib/plan.ts
 msgid "reps"
 msgstr "rip."
 
 #: src/components/KnownWeights.tsx
 msgid "Reps"
 msgstr "Ripetizioni"
+
+#: src/lib/plan.ts
+msgid "reps each side"
+msgstr "rip. per lato"
 
 #: src/components/You.tsx
 msgid "Reset plan"
@@ -5527,11 +5531,15 @@ msgstr "Cerca un evento"
 msgid "Search exercises"
 msgstr "Cerca esercizi"
 
-#: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
 #: src/components/RoutinePlayer.tsx
+#: src/lib/plan.ts
 msgid "seconds"
 msgstr "secondi"
+
+#: src/lib/plan.ts
+msgid "seconds each side"
+msgstr "secondi per lato"
 
 #: src/store.tsx
 msgid "See"
@@ -5665,7 +5673,6 @@ msgid "Server"
 msgstr "Server"
 
 #. placeholder {0}: cur.set + 1
-#. placeholder {0}: upNext.set + 1
 #. placeholder {1}: (sets[nextUp!.id] ?? []).length
 #. placeholder {1}: (sets[nextUp.id] ?? []).length
 #. placeholder {1}: rows.length

@@ -2715,8 +2715,8 @@ msgid "more work in one week for your {muscles} than they can recover from"
 msgstr "mehr Training in einer Woche für deine {muscles}, als sie verkraften können"
 
 #: app/coach/plan_fix.py
-msgid "adding work for your {muscles} faster than is safe from one week to the next"
-msgstr "das Training für deine {muscles} schneller steigern, als es von einer Woche zur nächsten sicher ist"
+msgid "a big jump in work for your {muscles} from one week to the next"
+msgstr "das Training für deine {muscles} von einer Woche zur nächsten sprunghaft steigern"
 
 #: app/coach/plan_fix.py
 msgid "too many sets of {exercise} in one workout"
@@ -2749,6 +2749,10 @@ msgstr "Die volle Version würde bedeuten: {why}. Deshalb habe ich weniger Sätz
 #: app/coach/plan_fix.py
 msgid "The full version would mean {why}, so I've used fewer sets."
 msgstr "Die volle Version würde bedeuten: {why}. Deshalb habe ich weniger Sätze genommen."
+
+#: app/coach/plan_fix.py
+msgid "I'm starting your {muscles} light the first week, then building up."
+msgstr "Das Training für deine {muscles} beginnt in der ersten Woche leicht, danach steigern wir uns."
 
 #: app/coach/plan_fix.py
 msgid "training the same muscles two days in a row ({muscles})"

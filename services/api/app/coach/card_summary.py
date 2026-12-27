@@ -100,11 +100,11 @@ def _where(cards: list[dict], upcoming: int | None, uniform: bool) -> str:
             i18n._("Across {n} of your {total} workouts", n=n, total=total))
 
 
-def _time(cards: list[dict], lengths: list[dict]) -> str | None:
+def _time(ops: list[dict], lengths: list[dict]) -> str | None:
     """How much longer (or shorter) the workouts get, and the longest one when it runs past
     the athlete's usual length."""
-    days = {c["day"] for c in cards}
-    touched = [e for e in lengths if e.get("day") in days and "minutes_before" in e]
+    ids = {op.get("session_id") for op in ops if (op.get("card") or {}).get("rows")}
+    touched = [e for e in lengths if e.get("session_id") in ids and "minutes_before" in e]
     deltas = [e["minutes"] - e["minutes_before"] for e in touched]
     moved = [d for d in deltas if d]
     if not moved:
@@ -134,7 +134,7 @@ def lines(ops: list[dict], lengths: list[dict], upcoming: int | None = None) -> 
         return []
     out, uniform = _what(cards)
     out.append(_where(cards, upcoming, uniform))
-    if (t := _time(cards, lengths)) is not None:
+    if (t := _time(ops, lengths)) is not None:
         out.append(t)
     return out[:3] if len(out) <= 3 else [*out[:1], *out[-2:]]
 

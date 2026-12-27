@@ -12,7 +12,7 @@ from datetime import timedelta
 from app import features, i18n, push
 from app.coach import morning, recovery_ease
 from app.container import get_container
-from app.models import UserModel
+from app.models import Actual, SessionStatus, UserModel
 
 from .sources import client  # noqa: F401 (fixture)
 from .test_phone_health import U, _plan
@@ -90,5 +90,54 @@ def test_the_notification_names_the_workout_not_the_night(google):  # noqa: F811
         waiting = next(p for p in c.repo.get_user_model(BOB).push_outbox if p.kind == push.MORNING)
         assert waiting.route == "/today"
         with i18n.use("fr"):
-            assert waiting.text == morning.notification(s)
-            assert waiting.text.endswith("minutes.")  # the workout and its length, no night
+            assert waiting.text == morning.notification(s, c.repo.list_plans(BOB))
+            assert waiting.text.startswith("C’est parti, première séance aujourd’hui\u00a0!")
+
+
+def _log(session, kg: float | None = None) -> None:
+    session.status = SessionStatus.done
+    if kg:
+        session.prescriptions[0].actuals = [Actual(sets=3, reps=8, weight_kg=kg)]
+
+
+def test_the_notification_says_what_makes_today_worth_it(client):  # noqa: F811
+    plan = _plan(get_container())
+    week = next(w for b in plan.blocks for w in b.weeks if len(w.sessions) >= 3)
+    first, second, *rest = sorted(week.sessions, key=lambda s: s.date)
+    for s in plan.all_sessions():
+        for p in s.prescriptions:
+            p.start_kg = None
+    lead = second.prescriptions[0]
+    minutes = second.estimated_minutes
+
+    assert morning.notification(first, [plan]).startswith("Your plan starts today! ")
+
+    # Other days name the exercise it opens with, in two wordings by turns.
+    _log(first)
+    assert morning.notification(second, [plan]).endswith(
+        f"today, starting with {lead.display_name}. {minutes} minutes and you're done!")
+    extra = second.model_copy(deep=True, update={"id": "extra", "ad_hoc": True})
+    _log(extra)
+    week.sessions.append(extra)
+    assert morning.notification(second, [plan]).startswith(
+        f"It's workout day! First up: {lead.display_name}. ")
+
+    # A weight above every one they logged on it; not the same weight, nor a first try.
+    lead.start_kg = 42.5
+    assert "Moving up" not in morning.notification(second, [plan])
+    first.prescriptions[0].exercise_id = lead.exercise_id
+    _log(first, 42.5)
+    assert "Moving up" not in morning.notification(second, [plan])
+    _log(first, 40)
+    assert morning.notification(second, [plan]).startswith(
+        f"Moving up to 42.5 kg today: {lead.display_name}. ")
+    with i18n.use("fr"):
+        assert morning.notification(second, [plan]).startswith("Tu passes à 42,5 kg aujourd’hui\u00a0: ")
+
+    # The only one left of the week; an extra workout doesn't count in the total.
+    for s in rest:
+        _log(s)
+    n = len(rest) + 2
+    assert morning.notification(second, [plan]).endswith(f"That will make it {n} out of {n}!")
+    rest[0].status = SessionStatus.skipped
+    assert "Last workout" not in morning.notification(second, [plan])

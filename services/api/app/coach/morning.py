@@ -17,10 +17,11 @@ from typing import TYPE_CHECKING
 from app import features, i18n, i18n_content, push
 from app.coach import app_use, athlete_state, life_stretch, recovery_ease
 from app.coach.readiness_ease import todays_workout
+from app.models import SessionStatus
 
 if TYPE_CHECKING:
     from app.container import Container
-    from app.models import Session
+    from app.models import Plan, Prescription, Session
 
 FEATURE = "morning_nudge"
 
@@ -70,13 +71,59 @@ def line(c: Container, user_id: str, today: date) -> str | None:
     return None
 
 
-def notification(session: Session) -> str:
-    """The lock-screen words: the workout and its length, nothing about the night."""
+def notification(session: Session, plans: list[Plan]) -> str:
+    """The lock-screen words: the workout, with the one true thing that makes today worth
+    showing up for, best first: the very first workout, the last one of a full week, a
+    weight they've never used on an exercise. On other days, the exercise it opens with, in
+    one of two wordings by turns. Nothing about the night."""
     focus = _focus(session)
-    text = i18n._("{focus} today, about {minutes} minutes.", focus=focus,
-                  minutes=session.estimated_minutes) if session.estimated_minutes else (
-        i18n._("{focus} today.", focus=focus))
-    return text[:1].upper() + text[1:]
+    opening = focus[:1].upper() + focus[1:]
+    minutes = session.estimated_minutes
+    done = [s for p in plans for s in p.all_sessions() if s.status == SessionStatus.done]
+    if not done:
+        return i18n._("Your plan starts today! {focus}, about {minutes} minutes.",
+                      focus=opening, minutes=minutes)
+    week = _full_week(session, plans[-1])
+    if week:
+        return i18n._("Last workout of the week: {focus}, about {minutes} minutes. "
+                      "That will make it {n} out of {n}!", focus=focus, minutes=minutes, n=week)
+    heavier = _heavier(session, done)
+    if heavier:
+        return i18n._("Moving up to {kg} kg today: {exercise}. {focus}, about {minutes} minutes.",
+                      kg=heavier.start_kg, exercise=_name(heavier), focus=opening,
+                      minutes=minutes)
+    first = _name(session.prescriptions[0])
+    if len(done) % 2:
+        return i18n._("{focus} today, starting with {exercise}. {minutes} minutes and "
+                      "you're done!", focus=opening, exercise=first, minutes=minutes)
+    return i18n._("It's workout day! First up: {exercise}. {focus}, about {minutes} minutes.",
+                  exercise=first, focus=opening, minutes=minutes)
+
+
+def _name(p: Prescription) -> str:
+    return i18n_content.exercise_name(p.exercise_id, p.display_name)
+
+
+def _full_week(session: Session, plan: Plan) -> int | None:
+    """How many workouts this week has, when today's is the only one left to do."""
+    week = next(w.sessions for b in plan.blocks for w in b.weeks
+                if any(s.id == session.id for s in w.sessions))
+    planned = [s for s in week if not s.ad_hoc]
+    others = [s for s in planned if s.id != session.id]
+    if not session.ad_hoc and others and all(s.status == SessionStatus.done for s in others):
+        return len(planned)
+    return None
+
+
+def _heavier(session: Session, done: list[Session]) -> Prescription | None:
+    """The first exercise today that starts heavier than they ever logged it."""
+    best: dict[str, float] = {}
+    for p in (p for s in done for p in s.prescriptions):
+        for a in p.actuals:
+            if a.weight_kg:
+                best[p.exercise_id] = max(a.weight_kg, best.get(p.exercise_id, 0))
+    return next((p for p in session.prescriptions
+                 if p.start_kg and p.start_kg > best.get(p.exercise_id, float("inf"))), None)
 
 
 def queue_push(c: Container, user_id: str, today: date) -> bool:
@@ -85,7 +132,7 @@ def queue_push(c: Container, user_id: str, today: date) -> bool:
     if session is None:
         return False
     with i18n.use(c.repo.get_user_model(user_id).locale):
-        text = notification(session)
+        text = notification(session, c.repo.list_plans(user_id))
     if not push.queue(c.settings, c.repo, user_id, push.MORNING, text, route="/today"):
         return False
     app_use.count(c.repo, user_id, app_use.of_feature(FEATURE))

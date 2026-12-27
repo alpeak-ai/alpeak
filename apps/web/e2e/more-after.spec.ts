@@ -84,7 +84,7 @@ test('the coach adds an exercise once an extra one is under way: it comes after 
   })
   await page.reload()
   await tab(page, 'Today').click()
-  await page.getByRole('button', { name: 'Resume workout' }).click()
+  await page.getByRole('button', { name: 'Back to workout', exact: true }).click()
 
   // Still on the extra one, its second set next, and the coach's comes after it.
   await page.getByTestId('live-rest').getByRole('button', { name: 'Start next set' }).click()

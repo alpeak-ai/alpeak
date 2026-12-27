@@ -2715,8 +2715,8 @@ msgid "more work in one week for your {muscles} than they can recover from"
 msgstr "mehr Training in einer Woche für deine {muscles}, als sie verkraften können"
 
 #: app/coach/plan_fix.py
-msgid "adding work for your {muscles} faster than is safe from one week to the next"
-msgstr "das Training für deine {muscles} schneller steigern, als es von einer Woche zur nächsten sicher ist"
+msgid "a big jump in work for your {muscles} from one week to the next"
+msgstr "das Training für deine {muscles} von einer Woche zur nächsten sprunghaft steigern"
 
 #: app/coach/plan_fix.py
 msgid "too many sets of {exercise} in one workout"

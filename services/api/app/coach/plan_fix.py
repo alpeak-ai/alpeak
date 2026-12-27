@@ -16,7 +16,9 @@ version that passes, in this order:
 2. **another day**: the moved workout goes to the nearest day that works, the day asked
    for excepted (the athlete asked to leave the old day, so it is not offered back);
 3. **fewer sets**: an added exercise or extra sets over a weekly or per-workout limit keep
-   the change with fewer sets, never below `adaptation.MIN_SETS`.
+   the change with fewer sets in the weeks over it: down to `adaptation.MIN_SETS` each, then
+   in fewer of the week's workouts. Later weeks build on that, so "more triceps from next
+   week" grows from week to week instead of being refused.
 
 Every candidate goes through `adaptation.validate_and_apply`, the single verdict, so a fix
 is exactly as safe as any other change. `why` says what the checks found in plain words
@@ -30,9 +32,9 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 
 from app import i18n, i18n_content
-from app.coach import ad_hoc, adaptation
+from app.coach import ad_hoc, adaptation, safety
 from app.data.exercise_db import ExerciseCatalog
-from app.models import Plan, Session, SessionStatus
+from app.models import Plan, Prescription, Session, SessionStatus
 from app.models.diff import DiffOp, DiffOpType, PlanDiff
 
 #: Open workouts per week that may move to make room (the ones closest to the asked day).
@@ -88,8 +90,8 @@ def reasons(issues: list) -> list[str]:
         out.append(i18n._("more work in one week for your {muscles} than they can recover from",
                           muscles=i18n.join_and(names)))
     if names := _muscles(issues, "jump"):
-        out.append(i18n._("adding work for your {muscles} faster than is safe from one week "
-                          "to the next", muscles=i18n.join_and(names)))
+        out.append(i18n._("a big jump in work for your {muscles} from one week to the next",
+                          muscles=i18n.join_and(names)))
     exercises = {i.exercise: i.name for i in issues if getattr(i, "kind", None) == "session_sets"}
     if exercises:
         out.append(i18n._("too many sets of {exercise} in one workout",
@@ -336,42 +338,48 @@ MAX_NAMED_TRIMS = 3
 
 def _fewer_sets(plan: Plan, diff: PlanDiff, catalog: ExerciseCatalog,
                 issues: list, today: date) -> Fix | None:
-    """The same change with fewer sets on what it adds, one set at a time, the biggest
-    first, never below `adaptation.MIN_SETS` (nor below what the workout had)."""
-    if not any(getattr(i, "kind", None) in ("weekly", "jump", "session_sets") for i in issues):
+    """The same change with fewer sets of what is over a limit, one set at a time, the
+    biggest first, never below `adaptation.MIN_SETS` (nor below what the workout had); then
+    in fewer workouts, the week's last first."""
+    if not any(getattr(i, "kind", None) in _TOO_MANY for i in issues):
         return None
+    over = issues
     ops = [op.model_copy(deep=True) for op in diff.ops]
-    before = {p.id: p.sets for s in plan.all_sessions() for p in s.prescriptions}
     trimmed: dict[str, tuple[str, int]] = {}  # prescription id -> (exercise, sets now)
+    left_out = False
     for _ in range(MAX_TRIES):
-        # What may lose a set: set_exercises rows above what they had (or MIN_SETS for new
-        # rows), and positive adjust_sets deltas above one.
-        best = None
-        for op in ops:
-            if op.op == DiffOpType.set_exercises and op.new_prescriptions:
-                for p in op.new_prescriptions:
-                    floor = max(adaptation.MIN_SETS, before.get(p.id, 0))
-                    if p.sets > floor and (best is None or p.sets > best[0]):
-                        best = (p.sets, op, p)
-            elif (op.op == DiffOpType.adjust_sets and (delta := op.sets_delta or 0) > 1
-                  and (best is None or delta > best[0])):
-                best = (delta, op, None)
-        if best is None:
-            return None
-        _, op, p = best
-        if p is not None:
-            p.sets -= 1
-            trimmed[p.id] = (i18n_content.exercise_name(p.exercise_id, p.display_name), p.sets)
+        issue = next((i for i in over if getattr(i, "kind", None) in _TOO_MANY), None)
+        if issue is None:
+            return None  # only something fewer sets don't help is left
+        extras = _extras(plan, ops, issue, catalog)
+        big = max((e for e in extras if e.sets > e.floor), key=lambda e: e.sets - e.floor,
+                  default=None)
+        if big is not None:
+            if big.row is not None:
+                big.row.sets -= 1
+                trimmed[big.row.id] = (i18n_content.exercise_name(
+                    big.row.exercise_id, big.row.display_name), big.row.sets)
+                _reword(big.op, big.session)
+            else:
+                big.op.sets_delta = (big.op.sets_delta or 0) - 1
         else:
-            op.sets_delta -= 1
+            new = max((e for e in extras if e.new), key=lambda e: e.session.date, default=None)
+            if new is None:
+                return None
+            _leave_out(plan, ops, new, catalog)
+            left_out = True
+            if not ops:
+                return None
         candidate = _with(diff, ops)
-        result = _valid(plan, candidate, catalog, today)
-        if result is None:
+        result = adaptation.validate_and_apply(plan, candidate, catalog, today=today)
+        if not result.applied:
+            over = list(result.new_issues or [])
             continue
         # One line per exercise, and none when the card lists many (live 2026-11-30: a
-        # change to 12 workouts listed "Barbell Bench Press: 3 sets" over and over).
+        # change to 12 workouts listed "Barbell Bench Press: 3 sets" over and over) or when
+        # an exercise's sets differ between workouts.
         named = list(dict.fromkeys(trimmed.values()))
-        if len(named) > MAX_NAMED_TRIMS:
+        if left_out or len(named) > MAX_NAMED_TRIMS or len({n for n, _ in named}) < len(named):
             named = []
         changes = i18n.join_and([i18n.ngettext("{exercise}: {count} set", "{exercise}: {count} sets",
                                                n, exercise=name, count=n)
@@ -380,6 +388,82 @@ def _fewer_sets(plan: Plan, diff: PlanDiff, catalog: ExerciseCatalog,
                         why=why(issues), changes=changes) if changes else
                  i18n._("The full version would mean {why}, so I've used fewer sets.",
                         why=why(issues)))
-        note = "The change as asked failed the plan checks; this card is the same change with fewer sets."
+        note = ("The change as asked failed the plan checks; this card is the same change with "
+                "fewer sets" + (", in fewer of the workouts" if left_out else "") + ".")
         return Fix(diff=candidate, result=result, kind="fewer_sets", words=words, note=note)
     return None
+
+
+#: The checks that fewer sets answer.
+_TOO_MANY = ("weekly", "jump", "session_sets")
+
+
+@dataclass
+class _Extra:
+    """Sets a change adds to what one check found too many of."""
+
+    op: DiffOp
+    session: Session  # as it is in the plan
+    sets: int  # now, and the fewest it can go to while the exercise stays
+    floor: int
+    new: bool  # the exercise wasn't there before: it can be left out
+    row: Prescription | None = None  # its row in a rewritten workout
+
+
+def _extras(plan: Plan, ops: list[DiffOp], issue: safety.Issue, catalog: ExerciseCatalog
+            ) -> list[_Extra]:
+    """What the change adds to the muscle and week, or the exercise and day, of `issue`."""
+    def counts(p: Prescription) -> bool:
+        if issue.exercise:
+            return p.exercise_id == issue.exercise
+        return issue.muscle in safety._muscles_for(p, catalog)
+
+    home = {s.id: (w.index if s.counts_in_week is None else s.counts_in_week, s)
+            for b in plan.blocks for w in b.weeks for s in w.sessions}
+    out: list[_Extra] = []
+    for op in ops:
+        week, session = home.get(op.session_id or "", (None, None))
+        if session is None or (issue.week is not None and week != issue.week) or (
+                issue.exercise and session.date not in issue.days):
+            continue
+        before = {p.id: p for p in session.prescriptions}
+        if op.op == DiffOpType.set_exercises:
+            for p in op.new_prescriptions or []:
+                was = before.get(p.id)
+                had = was.sets if was is not None and counts(was) else 0
+                if counts(p) and p.sets > had:
+                    out.append(_Extra(op, session, p.sets, max(adaptation.MIN_SETS, had),
+                                      new=not had, row=p))
+        elif (was := before.get(op.prescription_id or "")) is None:
+            continue
+        elif op.op == DiffOpType.adjust_sets and (op.sets_delta or 0) > 0 and counts(was):
+            out.append(_Extra(op, session, op.sets_delta or 0, 1, new=True))
+        elif op.op == DiffOpType.swap_exercise and not counts(was) and counts(
+                was.model_copy(update={"exercise_id": op.new_exercise_id or was.exercise_id})):
+            out.append(_Extra(op, session, was.sets, was.sets, new=True))
+    return out
+
+
+def _leave_out(plan: Plan, ops: list[DiffOp], extra: _Extra, catalog: ExerciseCatalog) -> None:
+    """Take one added exercise out of the change; a workout with nothing else changed, or
+    where it took another exercise's place, stays as it is in the plan."""
+    from app.coach import session_edit
+
+    op, session = extra.op, extra.session
+    rows = [p for p in op.new_prescriptions or [] if p is not extra.row]
+    if extra.row is not None and len(rows) >= len(session.prescriptions):
+        session_edit.fix_supersets(rows)
+        goal = next(b.goal for b in plan.blocks for w in b.weeks if session in w.sessions)
+        op.new_prescriptions = session_edit.with_rests(session, rows, catalog, goal).prescriptions
+        if _reword(op, session):
+            return
+    ops[:] = [o for o in ops if o is not op]
+
+
+def _reword(op: DiffOp, session: Session) -> bool:
+    """A rewritten workout's line says what it holds now; False when nothing changes."""
+    from app.coach import session_edit
+
+    change = session_edit.summarize_change(session.prescriptions, op.new_prescriptions or [])
+    op.rationale = f"{_day(session.date)}: {change}"
+    return change != session_edit.NO_CHANGE

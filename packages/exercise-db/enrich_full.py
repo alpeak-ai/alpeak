@@ -23,13 +23,15 @@ in `curated_how_to.py` or `how_to_more.py`) and a plain name. No pictures: free-
 images are not free to use (copied from elsewhere, see packages/exercise-db/README.md).
 
 `python3 enrich_full.py --kit` re-applies the curated entries and the kit fields (`needs`, equipment fixes)
-to the committed seed, without the download.
+to the committed seed, without the download. `--one-implement`, `--can-add-weight` and `--grips`
+refresh that one field the same way.
 """
 
 from __future__ import annotations
 
 import json
 import re
+from collections.abc import Callable
 from pathlib import Path
 
 from curated_how_to import HOW_TO
@@ -408,6 +410,38 @@ def one_implement(rec: dict) -> bool:
     return bool(_ONE.search(" ".join(steps)))
 
 
+#: Bodyweight exercises people also do holding or wearing a weight (a plate, a dumbbell, a
+#: belt), and those done with a plate that the source lists as bodyweight: the workout
+#: screen offers "Add weight" on them. Easier versions, balance, bands and holds are left out.
+CAN_ADD_WEIGHT = {
+    # core
+    "russian_twist", "plate_twist", "crunches", "weighted_crunches", "decline_crunch",
+    "decline_oblique_crunch", "crunch_legs_on_exercise_ball", "exercise_ball_crunch",
+    "sit_up", "3_4_sit_up", "otis_up", "weighted_sit_ups_with_bands", "hanging_leg_raise",
+    "back_extension", "hyperextensions_back_extensions", "weighted_ball_hyperextension",
+    "weighted_ball_side_bend",
+    # pull
+    "pull_up", "pullups", "chin_up", "v_bar_pullup", "mixed_grip_chin", "weighted_pull_ups",
+    "inverted_row", "bodyweight_mid_row",
+    # push
+    "push_up", "pushups", "push_up_wide", "push_ups_close_triceps_position",
+    "push_ups_with_feet_elevated", "decline_push_up", "bench_dips", "weighted_bench_dip",
+    "parallel_bar_dip", "dips_chest_version", "dips_triceps_version", "ring_dips",
+    "svend_press", "front_plate_raise",
+    # legs
+    "bodyweight_squat", "weighted_squat", "bodyweight_walking_lunge",
+    "bodyweight_bulgarian_split_squat", "single_leg_high_box_squat", "step_up_with_knee_raise",
+    "butt_lift_bridge", "single_leg_glute_bridge",
+    # arms, neck
+    "reverse_plate_curls", "wrist_roller", "lying_face_down_plate_neck_resistance",
+    "lying_face_up_plate_neck_resistance", "seated_head_harness_neck_resistance",
+}
+
+
+def can_add_weight(rec: dict) -> bool:
+    return rec["id"] in CAN_ADD_WEIGHT
+
+
 def finish(rec: dict) -> dict:
     """`rec` with its plain name and how-to (curated_how_to.py, then how_to_more.py) and its
     most common mistake (how_to_mistakes.py)."""
@@ -420,6 +454,7 @@ def finish(rec: dict) -> dict:
     rec["grip"] = GRIPS.get(rec["id"])
     rec["seated"] = is_seated(rec)
     rec["one_implement"] = one_implement(rec)
+    rec["can_add_weight"] = can_add_weight(rec)
     rec["name"] = RENAMES.get(rec["id"]) or plain_name(rec["name"])
     return rec
 
@@ -470,18 +505,11 @@ def kit_only() -> None:
     print(f"Wrote {OUT.name}: kit on {sum(1 for r in out if r['needs'])} of {len(out)}")
 
 
-def one_implement_only() -> None:
-    seed = json.loads(OUT.read_text())
-    out = [{**r, "one_implement": one_implement(r)} for r in seed]
+def one_field_only(field: str, value: Callable[[dict], object]) -> None:
+    """Refresh one field of our own on the built catalog, leaving the rest as it is."""
+    out = [{**r, field: value(r)} for r in json.loads(OUT.read_text())]
     OUT.write_text(json.dumps(out, indent=0, ensure_ascii=False))
-    print(f"Wrote {OUT.name}: one implement on {sum(1 for r in out if r['one_implement'])} of {len(out)}")
-
-
-def grips_only() -> None:
-    seed = json.loads(OUT.read_text())
-    out = [{**r, "grip": GRIPS.get(r["id"])} for r in seed]
-    OUT.write_text(json.dumps(out, indent=0, ensure_ascii=False))
-    print(f"Wrote {OUT.name}: grip on {sum(1 for r in out if r['grip'])} of {len(out)}")
+    print(f"Wrote {OUT.name}: {field} on {sum(1 for r in out if r[field])} of {len(out)}")
 
 
 if __name__ == "__main__":
@@ -490,8 +518,10 @@ if __name__ == "__main__":
     if "--kit" in sys.argv:
         kit_only()
     elif "--one-implement" in sys.argv:
-        one_implement_only()
+        one_field_only("one_implement", one_implement)
+    elif "--can-add-weight" in sys.argv:
+        one_field_only("can_add_weight", can_add_weight)
     elif "--grips" in sys.argv:
-        grips_only()
+        one_field_only("grip", lambda r: GRIPS.get(r["id"]))
     else:
         main()

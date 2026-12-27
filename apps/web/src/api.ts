@@ -1188,7 +1188,7 @@ export async function swapChoices(planId: string, sessionId: string, prescriptio
 
 /** An exercise that can be done in a slot: how a weight on it is logged (per dumbbell or
  *  the whole load) and whether it takes one. */
-export interface DoneOption { exercise_id: string; display_name: string; load_per?: 'dumbbell' | 'kettlebell' | null; one_implement?: boolean; weighted?: boolean; guess_kg?: number | null; cue?: string | null; needs_station?: boolean }
+export interface DoneOption { exercise_id: string; display_name: string; load_per?: 'dumbbell' | 'kettlebell' | null; one_implement?: boolean; weighted?: boolean; can_add_weight?: boolean; guess_kg?: number | null; cue?: string | null; needs_station?: boolean }
 
 /** GET …/prescriptions/{id}/swap?done=true — what may have been done in its place, best
  *  first; with `q`, any exercise found by name. Empty when it can't ask. */

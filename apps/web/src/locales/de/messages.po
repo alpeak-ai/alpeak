@@ -1003,6 +1003,11 @@ msgstr "Als „Mag ich“ markieren"
 msgid "Add to never"
 msgstr "Als „Nie“ markieren"
 
+#: src/components/LiveWorkout.tsx
+#: src/components/LogReview.tsx
+msgid "Add weight"
+msgstr "Gewicht hinzufügen"
+
 #: src/components/EventCards.tsx
 msgid "Add your last day there to save."
 msgstr "Trag deinen letzten Tag dort ein, um zu speichern."

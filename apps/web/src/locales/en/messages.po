@@ -1002,6 +1002,11 @@ msgstr "Add to liked"
 msgid "Add to never"
 msgstr "Add to never"
 
+#: src/components/LiveWorkout.tsx
+#: src/components/LogReview.tsx
+msgid "Add weight"
+msgstr "Add weight"
+
 #: src/components/EventCards.tsx
 msgid "Add your last day there to save."
 msgstr "Add your last day there to save."

@@ -5,7 +5,7 @@ import type { ActualEntry, Prescription, Session, SkipReason } from '../types'
 import { fmtDay, focusLabel, isTimed, lastActual, lastLoadFor, loadToLift, repsLabel, repsToDo, scheme } from '../lib/plan'
 import { errMsg, patchSession, saveLog } from '../lib/sessionOps'
 import { SKIP_REASONS, skipReasonLabel, useAfterSkips } from '../lib/skips'
-import { weightStep } from '../lib/weights'
+import { useWeightBox, weightStep } from '../lib/weights'
 import { oddEntry } from '../lib/oddEntry'
 import { formatNumber, parseDecimal, typedNumber } from '../i18n'
 import { Figure } from '../figure/Figure'
@@ -40,6 +40,7 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
   const afterInstead = useAfterInstead()
   const afterTaste = useAfterTaste()
   const [picking, setPicking] = useState(false)
+  const weightBox = useWeightBox()
   const list = session.prescriptions
   const [busy, setBusy] = useState(false)
   const [howTo, setHowTo] = useState<Prescription | null>(null)
@@ -92,9 +93,11 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
   const num = (v: string) => (v.trim() === '' ? null : parseDecimal(v))
   const bump = (f: 'sets' | 'reps' | 'kg', by: number) => {
     const n = Math.max(0, Math.round(((num(row[f]) ?? 0) + by) * 10) / 10)
+    if (f === 'kg') box.open()
     set({ [f]: n ? String(n) : '' })
   }
-  const showKg = !timed && (row.kg !== '' || p.needs_weight === true)
+  const box = weightBox(p, row.kg)
+  const showKg = box.shown
   const sureKey = (x: Prescription) => `${x.id} ${rows[x.id].kg} ${rows[x.id].reps}`
   /** Which number of this exercise looks mistyped, against what it started from (a first
    *  guess at the weight isn't something they did, so only its reps count). */
@@ -172,7 +175,7 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
         <button onClick={() => bump(f, -by)} aria-label={t`Less`}>−</button>
         <input id={`log-${f}`} inputMode="decimal" value={typedNumber(row[f])} placeholder="—"
           aria-label={`${p.display_name} ${f === 'sets' ? t`sets` : f === 'kg' ? 'kg' : timed ? t`seconds` : t`reps`}`}
-          onChange={(e) => set({ [f]: e.target.value.replace(/[^\d.,]/g, '') })} />
+          onChange={(e) => { if (f === 'kg') box.open(); set({ [f]: e.target.value.replace(/[^\d.,]/g, '') }) }} />
         <button onClick={() => bump(f, by)} aria-label={t`More`}>+</button>
       </div>
     </div>
@@ -219,6 +222,7 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
               {stepper('reps', repsLabel(p), timed ? 5 : 1)}
               {showKg && stepper('kg', p.one_implement ? t`kg` : p.load_per === 'dumbbell' ? t`kg per dumbbell` : p.load_per === 'kettlebell' ? t`kg per kettlebell` : t`kg`, weightStep(p, num(row.kg) ?? 0))}
             </div>
+            {box.canAdd && <button className="live-link center" onClick={box.open}>{t`Add weight`}</button>}
             <section className="live-ask log" aria-label={t`How did ${p.display_name} feel?`} data-testid="log-feel">
               <h2 aria-hidden="true">{t`How did it feel?`}</h2>
               <div className="live-ask-row" role="radiogroup">

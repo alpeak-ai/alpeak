@@ -1002,6 +1002,11 @@ msgstr "Ajouter aux exercices que j’aime"
 msgid "Add to never"
 msgstr "Ajouter aux exercices à éviter"
 
+#: src/components/LiveWorkout.tsx
+#: src/components/LogReview.tsx
+msgid "Add weight"
+msgstr "Ajouter un poids"
+
 #: src/components/EventCards.tsx
 msgid "Add your last day there to save."
 msgstr "Ajoute ton dernier jour sur place pour enregistrer."

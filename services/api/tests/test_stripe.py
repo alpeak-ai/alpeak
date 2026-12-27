@@ -193,6 +193,9 @@ def _charge(pi: str, customer: str | None, refunded: bool, amount_refunded: int 
 
 @pytest.fixture
 def stripe() -> Iterator[StripeApi]:
+    # Prices are kept for an hour by Stripe's address, and a port freed by one test can be the
+    # next one's.
+    billing._price_cache.clear()
     api = StripeApi()
     yield api
     api.close()

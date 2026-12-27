@@ -764,7 +764,7 @@ def settled(b: _Brief, out: WrittenProgramme) -> WrittenProgramme:
     """The programme with its sums done. The model says what matters, in order, and with which
     exercises; the time is shared out here: sets are added where a need is short and taken
     where they matter least, one at a time, as long as it gets better."""
-    out = _apart(b, out)
+    out = _big_lift_first(b, _apart(b, out))
     if walks_line(b.draft):  # cardio no workout holds is what the walks are for
         served = _served(out)
         for n in out.needs:
@@ -794,6 +794,25 @@ def _apart(b: _Brief, out: WrittenProgramme) -> WrittenProgramme:
             if ex and (e.rep_low or HEAVY_REPS) < HEAVY_REPS and planner.heavy_barbell(ex):
                 e.group = None
         _no_lone_groups(w)
+    return out
+
+
+def _big_lift_first(b: _Brief, out: WrittenProgramme) -> WrittenProgramme:
+    """A workout never opens with a small exercise while it has a bigger one
+    (selection.big_lifts_first.v1): the first big one, with its group, goes ahead of it. An
+    exercise they said matters most stays where it was written."""
+    out = out.model_copy(deep=True)
+    for w in (w for p in out.phases for w in p.workouts):
+        lifts = [(e, ex) for e in w.exercises
+                 if (ex := _named(b, e.exercise)) and not planner._is_finisher(ex)]
+        big = next((e for e, ex in lifts if not planner.small_lift(ex)), None)
+        if big is None or big is lifts[0][0] or lifts[0][1].id in b.constraints.priority_ids:
+            continue
+        ahead = [big, *(e for e in w.exercises
+                        if big.group and e.group == big.group and e is not big)]
+        at = w.exercises.index(lifts[0][0])
+        w.exercises = [*w.exercises[:at], *ahead,
+                       *(e for e in w.exercises[at:] if not any(e is a for a in ahead))]
     return out
 
 

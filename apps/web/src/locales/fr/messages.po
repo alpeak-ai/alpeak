@@ -4694,6 +4694,7 @@ msgid "On"
 msgstr "Activées"
 
 #: src/components/Plan.tsx
+#: src/components/You.tsx
 msgid "On it: your plan updates in a moment."
 msgstr "C’est parti : ton entraînement se met à jour dans un instant."
 
@@ -6899,10 +6900,6 @@ msgstr "Valeur"
 #: src/components/ValueEditor.tsx
 msgid "Value (advanced)"
 msgstr "Valeur (avancé)"
-
-#: src/components/ValueEditor.tsx
-msgid "Values"
-msgstr "Valeurs"
 
 #: src/components/You.tsx
 msgid "Version {running}"

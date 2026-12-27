@@ -11,6 +11,7 @@ import {
   deleteCoachNote,
   getAccountSettings,
   getMe,
+  getChatProgress,
   rejectProfileTrait,
   restartOnboarding,
   saveAccountSettings,
@@ -84,7 +85,7 @@ function rungMap(tr: ProfileTrait | undefined, declaredOnly = false): Record<str
  * start over, admin tools.
  */
 export function Profile() {
-  const { profile, offline, reloadProfile, toast, section, openSection, plan, replacePlan } = useStore()
+  const { profile, offline, reloadProfile, toast, section, openSection, plan, replacePlan, watchWeek } = useStore()
   const [editing, setEditing] = useState<ProfileTrait | null>(null)
   const [adding, setAdding] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -113,7 +114,12 @@ export function Profile() {
     setBusy(true)
     try {
       await fn()
-      if (ok) toast(ok)
+      // An injury added or gone changes their workouts in the background: say so when it
+      // takes a while, and follow it so "Plan updated" shows when it's done.
+      const rewriting = !!plan && !offline && !!(await getChatProgress().catch(() => null))?.writing_week
+      if (rewriting) toast(t`On it: your plan updates in a moment.`)
+      else if (ok) toast(ok)
+      if (plan && !offline) watchWeek()
       setEditing(null)
       setAdding(false)
       await reloadProfile()

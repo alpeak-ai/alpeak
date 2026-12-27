@@ -10,7 +10,7 @@ from __future__ import annotations
 import logging
 import re
 from collections import Counter, defaultdict
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from functools import cache, lru_cache
@@ -896,9 +896,16 @@ def _build_session(
     def workable(p: MovementPattern) -> bool:
         return bool(candidates_for(p, set()))
 
+    def big_first(order: list[MovementPattern]) -> list[MovementPattern]:
+        """The first movement with a multi-joint lift to pick leads: with squats and hinges
+        out for a sore back, a leg curl or leg extension is all that is left of them."""
+        lead = next((p for p in order if any(
+            not small_lift(c) for c in candidates_for(p, set()))), None)
+        return order if lead is None else [lead, *(p for p in order if p != lead)]
+
     lower_main = trunk = None
     if muscles is None:
-        order = _full_day_order(slot, constraints, workable)
+        order = big_first(_full_day_order(slot, constraints, workable))
         # How often each movement came up earlier in the week: its exercises take turns over
         # the days that train it, not over every day.
         turns = Counter(p for day in range(slot)
@@ -906,7 +913,7 @@ def _build_session(
         lower_main = next((p for p in order[1:3] if p in _LOWER_REGION), None)
         trunk = next((p for p in order if p in _TRUNK_REGION), None)
     else:
-        order = _lead_first(order, constraints)
+        order = big_first(_lead_first(order, constraints))
         turns = Counter(dict.fromkeys(order, variety))
 
     priority_lead = None
@@ -1353,6 +1360,28 @@ def _lift_tier(ex: Exercise | None) -> int:
     if ex.category in _CORE_LAST["explosive_categories"]:
         return int(_CORE_LAST["explosive_tier"])
     return int(_BIG_FIRST["multi_joint" if ex.mechanic == "compound" else "single_joint"])
+
+
+def small_lift(ex: Exercise | None) -> bool:
+    """A single-joint or core exercise: never opens a workout that has a bigger lift
+    (selection.big_lifts_first.v1). Cardio and mobility work aren't lifts at all."""
+    return not _is_finisher(ex) and _lift_tier(ex) >= int(_BIG_FIRST["single_joint"])
+
+
+def big_lift_first[T](items: list[T], ex_of: Callable[[T], Exercise | None],
+                      group_of: Callable[[T], str | None],
+                      priority_ids: Collection[str]) -> list[T]:
+    """A workout never opens with a small exercise while it has a bigger one
+    (selection.big_lifts_first.v1): the first big one, with its group, goes ahead of it. An
+    exercise they said matters most stays where it is."""
+    lifts = [(i, ex) for i in items if (ex := ex_of(i)) and not _is_finisher(ex)]
+    big = next((i for i, ex in lifts if not small_lift(ex)), None)
+    if big is None or big is lifts[0][0] or lifts[0][1].id in priority_ids:
+        return items
+    ahead = [big, *(i for i in items if group_of(big) and group_of(i) == group_of(big)
+                    and i is not big)]
+    at = items.index(lifts[0][0])
+    return [*items[:at], *ahead, *(i for i in items[at:] if not any(i is a for a in ahead))]
 
 
 def _in_lift_order(prescriptions: list[Prescription],

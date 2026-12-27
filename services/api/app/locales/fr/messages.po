@@ -2818,6 +2818,14 @@ msgid "Your weeks ahead already fit what you told me, so they stay as they are."
 msgstr "Tes prochaines semaines collent déjà à ce que tu m’as dit, elles restent comme elles sont."
 
 #: app/coach/programme_jobs.py
+msgid "Your injury is off your profile, so I've changed your coming workouts."
+msgstr "Ta blessure n’est plus dans ton profil, alors j’ai changé tes prochaines séances."
+
+#: app/coach/programme_jobs.py
+msgid "From now on, your workouts leave out what strains the injury you added."
+msgstr "À partir de maintenant, tes séances évitent ce qui sollicite la blessure que tu as ajoutée."
+
+#: app/coach/programme_jobs.py
 msgid "I couldn't rework your weeks ahead this time, so they stay as they are."
 msgstr "Je n’ai pas réussi à revoir tes prochaines semaines cette fois, elles restent comme elles sont."
 
@@ -4166,6 +4174,14 @@ msgstr "Le chemin parcouru"
 msgid "About once a month, after a workout and only when something went up, a screen shows what they've done since they started and how much stronger they got, then puts what comes next in their plan, with Undo. It takes the place of “Review my progress” on Plan."
 msgstr "Environ une fois par mois, après une séance et seulement s’il y a du mieux, un écran montre tout ce qui a été fait depuis le début et combien de force a été prise, puis ajuste la suite de l’entraînement, avec Annuler. Il remplace « Faire le bilan de mes progrès » dans Entraînement."
 
+#: app/features.py
+msgid "Too easy or too hard, after any set"
+msgstr "Trop facile ou trop dur, après chaque série"
+
+#: app/features.py
+msgid "In the rest after a set, they can say it was too easy or too hard: the exercise's next sets get heavier or lighter, and a hard set gets a longer rest. Members who turned off “Questions after sets” don't see it."
+msgstr "Pendant le repos après une série, ils peuvent dire qu’elle était trop facile ou trop dure : les séries suivantes de l’exercice s’adaptent, et le repos est plus long après une série trop dure. Ceux qui ont coupé « Questions après les séries » ne le voient pas."
+
 #: app/i18n.py
 msgctxt "list"
 msgid "{items} and {last}"
@@ -5074,6 +5090,14 @@ msgstr "Regarde le chemin parcouru"
 #: app/news.py
 msgid "About once a month, after a workout, Alpeak now shows how much stronger you got and what comes next in your plan."
 msgstr "À peu près une fois par mois, après une séance, Alpeak te montre maintenant combien de force tu as pris et la suite de ton entraînement."
+
+#: app/news.py
+msgid "Set too easy or too hard? Say so"
+msgstr "Série trop facile ou trop dure ? Dis-le"
+
+#: app/news.py
+msgid "Tap it while you rest: your next sets adjust right away, and so do your next workouts."
+msgstr "Un appui pendant le repos, et tes prochaines séries s’adaptent tout de suite. Tes prochaines séances aussi."
 
 #: app/news.py
 msgid "Walks in your week"

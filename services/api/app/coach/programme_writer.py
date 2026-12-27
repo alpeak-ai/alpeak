@@ -764,7 +764,7 @@ def settled(b: _Brief, out: WrittenProgramme) -> WrittenProgramme:
     """The programme with its sums done. The model says what matters, in order, and with which
     exercises; the time is shared out here: sets are added where a need is short and taken
     where they matter least, one at a time, as long as it gets better."""
-    out = _apart(b, out)
+    out = _big_lift_first(b, _apart(b, out))
     if walks_line(b.draft):  # cardio no workout holds is what the walks are for
         served = _served(out)
         for n in out.needs:
@@ -794,6 +794,14 @@ def _apart(b: _Brief, out: WrittenProgramme) -> WrittenProgramme:
             if ex and (e.rep_low or HEAVY_REPS) < HEAVY_REPS and planner.heavy_barbell(ex):
                 e.group = None
         _no_lone_groups(w)
+    return out
+
+
+def _big_lift_first(b: _Brief, out: WrittenProgramme) -> WrittenProgramme:
+    out = out.model_copy(deep=True)
+    for w in (w for p in out.phases for w in p.workouts):
+        w.exercises = planner.big_lift_first(w.exercises, lambda e: _named(b, e.exercise),
+                                             lambda e: e.group, b.constraints.priority_ids)
     return out
 
 

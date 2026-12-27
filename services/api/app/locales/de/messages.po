@@ -2818,6 +2818,14 @@ msgid "Your weeks ahead already fit what you told me, so they stay as they are."
 msgstr "Deine nächsten Wochen passen schon zu dem, was du mir erzählt hast, sie bleiben also, wie sie sind."
 
 #: app/coach/programme_jobs.py
+msgid "Your injury is off your profile, so I've changed your coming workouts."
+msgstr "Deine Verletzung steht nicht mehr in deinem Profil, also habe ich deine nächsten Workouts angepasst."
+
+#: app/coach/programme_jobs.py
+msgid "From now on, your workouts leave out what strains the injury you added."
+msgstr "Ab jetzt lassen deine Workouts weg, was die eingetragene Verletzung belastet."
+
+#: app/coach/programme_jobs.py
 msgid "I couldn't rework your weeks ahead this time, so they stay as they are."
 msgstr "Diesmal konnte ich deine nächsten Wochen nicht umbauen, sie bleiben also, wie sie sind."
 
@@ -4166,6 +4174,14 @@ msgstr "Wie weit du gekommen bist"
 msgid "About once a month, after a workout and only when something went up, a screen shows what they've done since they started and how much stronger they got, then puts what comes next in their plan, with Undo. It takes the place of “Review my progress” on Plan."
 msgstr "Etwa einmal im Monat, nach einem Workout und nur, wenn es vorangeht, zeigt ein Bildschirm, was seit dem Start geschafft wurde und wie viel stärker man geworden ist. Danach wird das Training angepasst, mit Rückgängig. Er ersetzt „Meinen Fortschritt ansehen“ im Tab „Training“."
 
+#: app/features.py
+msgid "Too easy or too hard, after any set"
+msgstr "Zu leicht oder zu schwer, nach jedem Satz"
+
+#: app/features.py
+msgid "In the rest after a set, they can say it was too easy or too hard: the exercise's next sets get heavier or lighter, and a hard set gets a longer rest. Members who turned off “Questions after sets” don't see it."
+msgstr "In der Pause nach einem Satz können sie sagen, dass er zu leicht oder zu schwer war: Die nächsten Sätze der Übung passen sich an, und nach einem schweren Satz ist die Pause länger. Wer die Fragen nach den Sätzen ausgeschaltet hat, sieht es nicht."
+
 #: app/i18n.py
 msgctxt "list"
 msgid "{items} and {last}"
@@ -5074,6 +5090,14 @@ msgstr "Sieh, wie weit du gekommen bist"
 #: app/news.py
 msgid "About once a month, after a workout, Alpeak now shows how much stronger you got and what comes next in your plan."
 msgstr "Etwa einmal im Monat zeigt dir Alpeak jetzt nach einem Workout, wie viel stärker du geworden bist und wie dein Training weitergeht."
+
+#: app/news.py
+msgid "Set too easy or too hard? Say so"
+msgstr "Satz zu leicht oder zu schwer? Sag es"
+
+#: app/news.py
+msgid "Tap it while you rest: your next sets adjust right away, and so do your next workouts."
+msgstr "Ein Tipp in der Pause genügt: Deine nächsten Sätze passen sich sofort an, deine nächsten Workouts auch."
 
 #: app/news.py
 msgid "Walks in your week"

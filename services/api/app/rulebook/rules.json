@@ -1123,7 +1123,7 @@
       "used_by": [
         "planner._in_lift_order"
       ],
-      "note": "After the day's lead lift, multi-joint lifts come before single-joint ones whatever movement slot picked them (a fly or a leg curl never before a row or a split squat): the lift done first gains the most strength and growth is the same either way (Nunes 2021; ACSM 2009 orders large-muscle, multi-joint work first)."
+      "note": "A multi-joint lift opens the workout whenever the day has one, unless the athlete named another exercise as their priority: with squats and hinges out for a sore back, a leg curl is all that is left of them and used to lead. After the lead lift, multi-joint lifts come before single-joint ones whatever movement slot picked them (a fly or a leg curl never before a row or a split squat): the lift done first gains the most strength and growth is the same either way (Nunes 2021; ACSM 2009 orders large-muscle, multi-joint work first)."
     },
     {
       "id": "selection.core_last.v1",

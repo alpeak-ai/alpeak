@@ -9,6 +9,9 @@ writes it around the person, which takes half a minute or more:
 * `ahead`: after a check-in answer that asks for something lasting (too hard, too long,
   bored, fewer days: `check_ins.lasting`). What they did and said is read first; the weeks
   not started are written again when it asks for a change, with Undo on the card.
+* `injuries_changed`: an injury came off their profile, there or in the chat. The weeks not
+  started were built around it, so they are written again without it. One they added keeps
+  its exercises out of every workout still to do (app/coach/new_injury.py), with no model.
 
 An answer that never passes the checks changes nothing: the programme they have stays.
 Jobs share the queue of the week writer (app/coach/week_jobs.py): one at a time per person.
@@ -23,14 +26,18 @@ from datetime import date, timedelta
 
 from app import clock, i18n
 from app.coach import (
+    adaptation,
     change_log,
     first_week,
     forecast,
+    new_injury,
     output_guard,
     pending_proposal,
     plan_service,
     programme_writer,
     routine_programme,
+    safety,
+    start_loads,
     walks,
     week_jobs,
     week_writer,
@@ -40,7 +47,16 @@ from app.coach.profile import ProfileService
 from app.coach.schemas import AdaptPreviewOut
 from app.data.repository import PlanNotFoundError, PlanVersionConflict
 from app.llm.gateway import LLMNotConfiguredError, LLMUnusableError
-from app.models import CheckIn, DiffOp, DiffOpType, Plan, SessionStatus, UserModel
+from app.models import (
+    CheckIn,
+    DiffOp,
+    DiffOpType,
+    LoopType,
+    Plan,
+    PlanDiff,
+    SessionStatus,
+    UserModel,
+)
 from app.models.plan import SetupQuestion, ShownWorkout
 
 logger = logging.getLogger("alpeak.programme_jobs")
@@ -53,6 +69,8 @@ ANSWERED = i18n.N_("Thanks, I'm working that into your plan. Give me a minute or
                    "train, I'll tell you here when it's done.")
 AHEAD = i18n.N_("I'm looking at your weeks ahead with that in mind. I'll post here when it's done.")
 FITS = i18n.N_("Your weeks ahead already fit what you told me, so they stay as they are.")
+RECOVERED = i18n.N_("Your injury is off your profile, so I've changed your coming workouts.")
+INJURED = i18n.N_("From now on, your workouts leave out what strains the injury you added.")
 GAVE_UP = i18n.N_("I couldn't rework your weeks ahead this time, so they stay as they are.")
 MAX_LINE = 400
 
@@ -69,6 +87,10 @@ class Job:
     ask: bool = False
     #: The first week they saw before signing in: kept (app/coach/first_week.py).
     shown: list[ShownWorkout] = field(default_factory=list)
+    #: The parts of the body an injury no longer protects, or protects from now on
+    #: (`injuries_changed`).
+    healed: list[str] = field(default_factory=list)
+    injured: list[str] = field(default_factory=list)
 
 
 def available(container, plan: Plan) -> bool:
@@ -85,6 +107,25 @@ def first(container, plan: Plan, *, from_day: date | None = None, ask: bool = Fa
 def ahead(container, plan: Plan) -> None:
     """Write the weeks not started again, if what they did and said asks for it."""
     _start(container, plan, _write_ahead)
+
+
+def injuries_changed(container, user_id: str, before: list[str]) -> bool:
+    """Their injuries were `before`: the workouts still to do follow what they are now. True
+    when the weeks not started are being written again without one that is gone (not when
+    another injury still protects the same part, with no weeks left, or with no model)."""
+    was = safety.injury_regions(before)
+    now = safety.injury_regions(container.repo.get_user_model(user_id).injuries)
+    healed, injured = [r for r in was if r not in now], [r for r in now if r not in was]
+    plans = container.repo.list_plans(user_id)
+    if not plans or routine_programme.is_one(plans[-1]):
+        return False
+    if injured:
+        _start(container, plans[-1], _spare, injured=injured)
+    if not healed or not available(container, plans[-1]) \
+            or next_week(plans[-1], clock.today()) is None:
+        return False
+    _start(container, plans[-1], _write_ahead, healed=healed)
+    return True
 
 
 def answered(container, plan: Plan) -> None:
@@ -274,9 +315,11 @@ def _write_ahead(c, job: Job) -> None:
     if w is None:
         week_jobs.post(c, job.user_id, i18n._(FITS))
         return
-    text = "\n\n".join(x for x in (_line(w.programme.idea), _line(w.programme.other_days)) if x)
+    text = "\n\n".join(x for x in (i18n._(RECOVERED) if job.healed else "",
+                                   _line(w.programme.idea), _line(w.programme.other_days)) if x)
+    assert w.before is not None
     week_jobs.post(c, job.user_id, text or i18n._("Your weeks ahead are updated."),
-                   card=_card(c, user, w))
+                   card=_card(c, user.user_id, w.before, w.plan, w.programme.idea))
 
 
 def next_week(plan: Plan, today: date) -> int | None:
@@ -294,8 +337,14 @@ def _ahead_version(c, job: Job, plan: Plan, user: UserModel):
     week = next_week(plan, clock.today())
     if week is None:
         return None
-    said = programme_writer.learned(c.gateway, c.catalog, user, plan, from_week=week,
-                                    inputs=_inputs(c, user), words=plan.blocks[0].asked)
+    if job.healed:  # what changed is known: nothing to read first
+        said = programme_writer.Learned(different=[
+            f"their {part} injury is gone: nothing is kept out for it any more, so bring back, "
+            "at a weight easy enough to start again, the main exercises the goal needs that "
+            "it kept out" for part in job.healed])
+    else:
+        said = programme_writer.learned(c.gateway, c.catalog, user, plan, from_week=week,
+                                        inputs=_inputs(c, user), words=plan.blocks[0].asked)
     if not said.change:
         return None
     before = plan.model_copy(deep=True)
@@ -305,22 +354,51 @@ def _ahead_version(c, job: Job, plan: Plan, user: UserModel):
     return w
 
 
-def _card(c, user: UserModel, w: programme_writer.Written) -> dict:
-    """The first of the rewritten weeks as the change card, with Undo for all of them."""
-    assert w.before is not None
-    was = {s.id: s for s in w.before.all_sessions()}
-    changed = [s for s in w.plan.all_sessions() if s.id in was
+# ------------------------------------------------------------------- an injury they added
+def _spare(c, job: Job) -> None:
+    """Every workout still to do without what the injury keeps out, saved with Undo. Says
+    nothing when no workout has any."""
+    for _ in range(2):  # the plan moved under it (they logged meanwhile): once more
+        plan = c.repo.get_plan(job.plan_id)
+        if plan is None:
+            return
+        ops = new_injury.ops(c.repo, c.catalog, plan, job.injured, clock.today())
+        if not ops:
+            return
+        diff = PlanDiff(ops=ops, scope="block", rationale=i18n._(INJURED),
+                        loop_type=LoopType.manual)
+        # What the injury takes out weighs more than the balance it leaves.
+        off = adaptation.validate_and_apply(plan, diff, c.catalog, today=clock.today()).new_issues
+        done = plan_service.apply_diff_versioned(
+            c.repo, c.catalog, plan.id, diff, expected_version=plan.version,
+            today=clock.today(), accepted=[str(i) for i in off or []])
+        if done.applied:
+            break
+    else:
+        week_jobs.post(c, job.user_id, i18n._(GAVE_UP))
+        return
+    # A lift new to their workouts starts at the weight they gave for it.
+    after = done.plan
+    if start_loads.refresh_latest(c.repo, job.user_id):
+        after = c.repo.get_plan(plan.id) or after
+    week_jobs.post(c, job.user_id, i18n._(INJURED),
+                   card=_card(c, job.user_id, plan, after, i18n._(INJURED)))
+
+
+def _card(c, user_id: str, before: Plan, after: Plan, idea: str) -> dict:
+    """The first of the changed weeks as the change card, with Undo for all of them."""
+    was = {s.id: s for s in before.all_sessions()}
+    changed = [s for s in after.all_sessions() if s.id in was
                and s.model_dump(exclude={"change"}) != was[s.id].model_dump(exclude={"change"})]
     monday = min((s.date - timedelta(days=s.date.weekday()) for s in changed), default=None)
     ops = [DiffOp(op=DiffOpType.set_exercises, session_id=s.id, new_prescriptions=s.prescriptions)
            for s in changed if monday and s.date < monday + timedelta(days=7)]
-    fresh = c.repo.get_user_model(user.user_id)
-    pending_proposal.applied(fresh, w.plan.id, [w.programme.idea], before=w.before,
-                             after_version=w.plan.version)
-    c.repo.save_user_model(fresh)
+    user = c.repo.get_user_model(user_id)
+    pending_proposal.applied(user, after.id, [idea], before=before, after_version=after.version)
+    c.repo.save_user_model(user)
     return AdaptPreviewOut(
-        plan_id=w.plan.id, loop="medium", scope="block", rationale=_line(w.programme.idea),
+        plan_id=after.id, loop="medium", scope="block", rationale=_line(idea),
         ops=[op.model_dump(mode="json") for op in ops], applied=True,
-        expected_version=w.plan.version,
-        changes=[x.model_dump(mode="json") for x in week_writer.changed_workouts(w.plan, ops)],
+        expected_version=after.version,
+        changes=[x.model_dump(mode="json") for x in week_writer.changed_workouts(after, ops)],
     ).model_dump(mode="json")

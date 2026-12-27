@@ -1588,12 +1588,22 @@ def _tool_clear_limitation(args: dict, ctx: ToolContext) -> dict:
             f"not cleared: the athlete didn't say their {parsed.region} is fine in this "
             f"message. Ask them in one line whether their {parsed.region} is fine now; clear "
             "it only once they say so, with their words as `said`.")}
+    from app.coach import programme_jobs
+    from app.container import get_container
+
+    before = list(ctx.repo.get_user_model(ctx.user_id).injuries)
     cleared = athlete_state.clear_limitations(ctx.repo, ctx.user_id, [parsed.region])
     user = ctx.repo.get_user_model(ctx.user_id)
     if not cleared:
         return {"ok": False, "detail": f"nothing stored for {parsed.region!r}",
                 "known_injuries": user.injuries, "sore_regions": list(user.sore_regions)}
-    return {"ok": True, "cleared": cleared, "known_injuries": user.injuries}
+    out = {"ok": True, "cleared": cleared, "known_injuries": user.injuries}
+    if programme_jobs.injuries_changed(get_container(), ctx.user_id, before):
+        out["weeks_ahead"] = (
+            "being written again without this injury, in the background; the result comes here "
+            "when it's done. Say so in one line, and don't change those weeks yourself. This "
+            "week's workouts stay as they are unless they ask.")
+    return out
 
 
 def _tool_plan_event(args: dict, ctx: ToolContext) -> dict:

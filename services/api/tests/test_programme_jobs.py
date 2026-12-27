@@ -104,7 +104,9 @@ def test_the_first_programme_is_written_then_asks_one_thing_at_a_time(c, monkeyp
     again = orch.handle_message(plan.user_id, "Hips", key)
     assert again.reply == "Any favourite?" and [q.label for q in again.quick_replies] == ["Squats", "Hinges"]
     assert len(m.asked) == n
-    done = orch.handle_message(plan.user_id, "Squats", key)
+    # In a chat turn, as the app's: what the job says comes after the reply.
+    with c.turns.turn(plan.user_id):
+        done = orch.handle_message(plan.user_id, "Squats", key)
     assert "working that into your plan" in done.reply
     last = _posts(c)[-1]
     assert "Built around you" in last.content and "with your answers" in last.content

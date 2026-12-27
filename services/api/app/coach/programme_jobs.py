@@ -9,6 +9,8 @@ writes it around the person, which takes half a minute or more:
 * `ahead`: after a check-in answer that asks for something lasting (too hard, too long,
   bored, fewer days: `check_ins.lasting`). What they did and said is read first; the weeks
   not started are written again when it asks for a change, with Undo on the card.
+* `injury_gone`: an injury came off their profile, there or in the chat. The weeks not
+  started were built around it, so they are written again without it.
 
 An answer that never passes the checks changes nothing: the programme they have stays.
 Jobs share the queue of the week writer (app/coach/week_jobs.py): one at a time per person.
@@ -31,6 +33,7 @@ from app.coach import (
     plan_service,
     programme_writer,
     routine_programme,
+    safety,
     walks,
     week_jobs,
     week_writer,
@@ -53,6 +56,7 @@ ANSWERED = i18n.N_("Thanks, I'm working that into your plan. Give me a minute or
                    "train, I'll tell you here when it's done.")
 AHEAD = i18n.N_("I'm looking at your weeks ahead with that in mind. I'll post here when it's done.")
 FITS = i18n.N_("Your weeks ahead already fit what you told me, so they stay as they are.")
+RECOVERED = i18n.N_("Your injury is off your profile, so I've changed your coming workouts.")
 GAVE_UP = i18n.N_("I couldn't rework your weeks ahead this time, so they stay as they are.")
 MAX_LINE = 400
 
@@ -69,6 +73,8 @@ class Job:
     ask: bool = False
     #: The first week they saw before signing in: kept (app/coach/first_week.py).
     shown: list[ShownWorkout] = field(default_factory=list)
+    #: The parts of the body an injury no longer protects (`injury_gone`).
+    healed: list[str] = field(default_factory=list)
 
 
 def available(container, plan: Plan) -> bool:
@@ -85,6 +91,20 @@ def first(container, plan: Plan, *, from_day: date | None = None, ask: bool = Fa
 def ahead(container, plan: Plan) -> None:
     """Write the weeks not started again, if what they did and said asks for it."""
     _start(container, plan, _write_ahead)
+
+
+def injury_gone(container, user_id: str, before: list[str]) -> bool:
+    """Their injuries were `before` and some are off their profile now: write the weeks not
+    started again without what those kept out. False when there is nothing to write (another
+    injury still protects the same part, no weeks left, no model)."""
+    now = safety.injury_regions(container.repo.get_user_model(user_id).injuries)
+    healed = [r for r in safety.injury_regions(before) if r not in now]
+    plans = container.repo.list_plans(user_id)
+    if not healed or not plans or not available(container, plans[-1]) \
+            or next_week(plans[-1], clock.today()) is None:
+        return False
+    _start(container, plans[-1], _write_ahead, healed=healed)
+    return True
 
 
 def answered(container, plan: Plan) -> None:
@@ -274,7 +294,8 @@ def _write_ahead(c, job: Job) -> None:
     if w is None:
         week_jobs.post(c, job.user_id, i18n._(FITS))
         return
-    text = "\n\n".join(x for x in (_line(w.programme.idea), _line(w.programme.other_days)) if x)
+    text = "\n\n".join(x for x in (i18n._(RECOVERED) if job.healed else "",
+                                   _line(w.programme.idea), _line(w.programme.other_days)) if x)
     week_jobs.post(c, job.user_id, text or i18n._("Your weeks ahead are updated."),
                    card=_card(c, user, w))
 
@@ -294,8 +315,14 @@ def _ahead_version(c, job: Job, plan: Plan, user: UserModel):
     week = next_week(plan, clock.today())
     if week is None:
         return None
-    said = programme_writer.learned(c.gateway, c.catalog, user, plan, from_week=week,
-                                    inputs=_inputs(c, user), words=plan.blocks[0].asked)
+    if job.healed:  # what changed is known: nothing to read first
+        said = programme_writer.Learned(different=[
+            f"their {part} injury is gone: nothing is kept out for it any more, so bring back, "
+            "at a weight easy enough to start again, the main exercises the goal needs that "
+            "it kept out" for part in job.healed])
+    else:
+        said = programme_writer.learned(c.gateway, c.catalog, user, plan, from_week=week,
+                                        inputs=_inputs(c, user), words=plan.blocks[0].asked)
     if not said.change:
         return None
     before = plan.model_copy(deep=True)

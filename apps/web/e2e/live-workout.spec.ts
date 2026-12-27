@@ -73,7 +73,7 @@ test('a workout runs one set at a time: Done, rest with what is next, how it fel
   // Leaving keeps the workout: it comes back where it was.
   await rest.getByRole('button', { name: 'Close' }).click()
   await expect(rest).toHaveCount(0)
-  await page.getByRole('button', { name: 'Resume workout' }).click()
+  await page.getByRole('button', { name: 'Back to workout', exact: true }).click()
   await expect(rest).toBeVisible()
   await nextSet(page)
   await expect(live.getByText(`Set 2 of ${total}`)).toBeVisible()
@@ -557,7 +557,7 @@ test('a change to today\'s workout mid-way reaches the live screen', async ({ pa
   expect((await page.request.post(base, { data: { exercise_id: option.exercise_id, reason: 'this_workout' } })).ok()).toBe(true)
   await page.reload()
   await tab(page, 'Today').click()
-  await page.getByRole('button', { name: 'Resume workout' }).click()
+  await page.getByRole('button', { name: 'Back to workout', exact: true }).click()
   // Where it was, with the new exercise in the workout.
   await expect(page.getByTestId('live-rest').or(live).first()).toBeVisible()
   const rest = page.getByTestId('live-rest')

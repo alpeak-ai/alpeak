@@ -1329,6 +1329,7 @@ msgid "Back to the start"
 msgstr "Torna all’inizio"
 
 #: src/components/Coach.tsx
+#: src/components/LiveWorkout.tsx
 msgid "Back to workout"
 msgstr "Torna all’allenamento"
 
@@ -4297,6 +4298,11 @@ msgstr "Poi Connessione Salute ti chiede cosa condividere. Allenamenti e sonno c
 msgid "Next, your iPhone asks what to share. Workouts and sleep matter most; heart rate readings help the coach judge your recovery."
 msgstr "Poi l’iPhone ti chiede cosa condividere. Allenamenti e sonno contano di più; i dati sul battito aiutano il coach a valutare il tuo recupero."
 
+#. placeholder {0}: nextUp!.display_name
+#: src/components/LiveWorkout.tsx
+msgid "Next: {0}"
+msgstr "Poi: {0}"
+
 #: src/components/AdminVersions.tsx
 msgid "Next: {version}"
 msgstr ""
@@ -5344,8 +5350,7 @@ msgctxt "workout card button"
 msgid "Resume"
 msgstr "Riprendi"
 
-#: src/components/Plan.tsx
-#: src/components/Today.tsx
+#: src/components/LiveWorkout.tsx
 msgctxt "workout card button"
 msgid "Resume workout"
 msgstr "Riprendi l’allenamento"
@@ -5632,6 +5637,7 @@ msgstr "Server"
 
 #. placeholder {0}: cur.set + 1
 #. placeholder {0}: upNext.set + 1
+#. placeholder {1}: (sets[nextUp!.id] ?? []).length
 #. placeholder {1}: (sets[nextUp.id] ?? []).length
 #. placeholder {1}: rows.length
 #: src/components/LiveWorkout.tsx
@@ -6028,9 +6034,8 @@ msgstr "Inizia con il coach"
 msgid "Start workout"
 msgstr "Inizia l’allenamento"
 
-#: src/components/Plan.tsx
+#: src/components/LiveWorkout.tsx
 #: src/components/SessionSheets.tsx
-#: src/components/Today.tsx
 msgctxt "workout card button"
 msgid "Start workout"
 msgstr "Inizia l’allenamento"
@@ -6257,6 +6262,10 @@ msgstr "Tocca di nuovo per rimuovere {0}"
 #: src/components/You.tsx
 msgid "Tap again to stop"
 msgstr "Tocca di nuovo per fermare"
+
+#: src/components/LiveWorkout.tsx
+msgid "Tap to save it"
+msgstr "Tocca per salvarlo"
 
 #: src/components/LiveWorkout.tsx
 msgid "Tap to see how"

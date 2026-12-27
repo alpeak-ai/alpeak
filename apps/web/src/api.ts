@@ -1282,7 +1282,7 @@ export function dismissFeedback(): void {
 }
 
 /** Parts of the app only the app sees, counted as daily totals that say nobody's name. */
-export type AppUse = 'tab_today' | 'tab_plan' | 'tab_coach' | 'tab_profile' | 'tab_settings' | 'live_workout_started' | 'feature:lock_screen_rest'
+export type AppUse = 'tab_today' | 'tab_plan' | 'tab_coach' | 'tab_profile' | 'tab_settings' | 'live_workout_started' | 'feature:lock_screen_rest' | 'feature:workout_banner'
 
 /** POST /app-use: one use, fire and forget. */
 export function countUse(name: AppUse): void {

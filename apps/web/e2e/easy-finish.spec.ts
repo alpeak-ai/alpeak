@@ -40,7 +40,8 @@ test('short hard efforts at the end: easy minutes, then the summary', async ({ p
     }
     localStorage.setItem('alpeak.liveWorkout', JSON.stringify({ ...s, sets, step: steps - 1, restUntil: null, work: null, warm: 'done' }))
   }, { list, lastId: last.id })
-  await page.getByRole('button', { name: 'Resume workout' }).first().click()
+  await page.reload()
+  await page.getByRole('button', { name: 'Back to workout', exact: true }).first().click()
   const live = page.getByTestId('live-workout')
   await expect(live.getByRole('heading', { level: 1 })).toHaveText(last.display_name)
   await live.getByRole('button', { name: 'Start', exact: true }).click()

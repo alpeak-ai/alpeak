@@ -176,10 +176,12 @@ export function watchView(s: LiveState, c: Omit<LiveCtx, 'now'>, w: string, weig
     const just = s.after ? c.list.find((x) => x.id === s.after?.pid) : undefined
     const justRows = just ? s.sets[just.id] ?? [] : []
     const askFit = c.asks && !!just && s.after?.set === 0 && c.isGuess(just) && !s.weight[just.id] && justRows.some((r) => !closed(r))
+    // The weight its next set has (the set up next may be another exercise's, back to back).
+    const justKg = num(justRows.find((r) => !closed(r))?.kg ?? '')
     const askFeel = c.asks && !!just && justRows.every(closed) && justRows.some((r) => r.done) && !s.feel[just.id]
     const ask = askFit && just
       ? { q: t`How was that weight?`, opts: [t`Too light`, t`Right`, t`Too heavy`], act: 'fit' as const, args: ['light', 'right', 'heavy'].map((f) => [just.id, f]),
-          kg: num(row.kg) != null ? [1, 0, -1].map((by) => Math.max(0, num(row.kg)! + by * fitStep(just, num(justRows[0].kg) ?? 0))) : undefined,
+          kg: justKg != null ? [1, 0, -1].map((by) => Math.max(0, justKg + by * fitStep(just, num(justRows[0].kg) ?? 0))) : undefined,
           rest: [0, 0, s.rest.added ? 0 : HARD_SET_REST] }
       : askFeel && just
         ? { q: t`How did ${just.display_name} feel?`, opts: [t`Too easy`, t`About right`, t`Too hard`], act: 'feel' as const, args: ['easy', 'right', 'hard'].map((f) => [just.id, f]) }

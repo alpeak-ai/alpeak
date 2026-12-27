@@ -113,7 +113,7 @@ test('the Android back button closes what is on top, then goes back a screen, th
   await expect(page.getByTestId('live-workout')).toBeVisible()
   await back()
   await expect(page.getByTestId('live-workout')).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Resume workout' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Back to workout', exact: true })).toBeVisible()
   expect(await left()).toBe(0)
 
   // Nothing open: the tab before, then out.
@@ -154,7 +154,7 @@ test('on iPhone a swipe from the left edge closes what is on top, and nothing el
   // The workout is tucked away, not lost; then nothing is open and a swipe does nothing.
   await swipe(5, 180)
   await expect(live).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Resume workout' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Back to workout', exact: true })).toBeVisible()
   await swipe(5, 180)
   await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible()
 })

@@ -172,7 +172,7 @@ test('a paused workout stands still, also closed and opened again, and goes on w
   expect(seconds(await paused.getByRole('timer').textContent())).toBe(left)
   // Closed and opened again, it is still paused.
   await page.reload()
-  await page.getByRole('button', { name: /^Resume/ }).first().click()
+  await page.getByTestId('live-banner').click()
   await expect(paused).toBeVisible()
   expect(seconds(await paused.getByRole('timer').textContent())).toBe(left)
   expect(await total()).toBe(clock)

@@ -1358,6 +1358,7 @@ msgid "Back to the start"
 msgstr "Back to the start"
 
 #: src/components/Coach.tsx
+#: src/components/LiveWorkout.tsx
 msgid "Back to workout"
 msgstr "Back to workout"
 
@@ -4927,6 +4928,7 @@ msgstr "Pause workout"
 
 #: src/components/Admin.tsx
 #: src/components/Integrations.tsx
+#: src/components/LiveWorkout.tsx
 #: src/components/Membership.tsx
 #: src/lib/watchLink.ts
 msgid "Paused"
@@ -5369,6 +5371,10 @@ msgstr "Rest timer"
 msgid "Rest up. Your workouts are on hold until you feel better. With a fever or a deep cough, rest until it's gone."
 msgstr "Rest up. Your workouts are on hold until you feel better. With a fever or a deep cough, rest until it's gone."
 
+#: src/components/LiveWorkout.tsx
+msgid "Rest, then"
+msgstr "Rest, then"
+
 #: src/components/ProfileCards.tsx
 #: src/lib/traits.ts
 msgid "Resting HR"
@@ -5385,8 +5391,7 @@ msgctxt "workout card button"
 msgid "Resume"
 msgstr "Resume"
 
-#: src/components/Plan.tsx
-#: src/components/Today.tsx
+#: src/components/LiveWorkout.tsx
 msgctxt "workout card button"
 msgid "Resume workout"
 msgstr "Resume workout"
@@ -5676,6 +5681,7 @@ msgid "Server"
 msgstr "Server"
 
 #. placeholder {0}: cur.set + 1
+#. placeholder {1}: (sets[nextUp!.id] ?? []).length
 #. placeholder {1}: (sets[nextUp.id] ?? []).length
 #. placeholder {1}: rows.length
 #: src/components/LiveWorkout.tsx
@@ -6072,9 +6078,8 @@ msgstr "Start with the coach"
 msgid "Start workout"
 msgstr "Start workout"
 
-#: src/components/Plan.tsx
+#: src/components/LiveWorkout.tsx
 #: src/components/SessionSheets.tsx
-#: src/components/Today.tsx
 msgctxt "workout card button"
 msgid "Start workout"
 msgstr "Start workout"
@@ -6301,6 +6306,10 @@ msgstr "Tap again to remove {0}"
 #: src/components/You.tsx
 msgid "Tap again to stop"
 msgstr "Tap again to stop"
+
+#: src/components/LiveWorkout.tsx
+msgid "Tap to save it"
+msgstr "Tap to save it"
 
 #: src/components/LiveWorkout.tsx
 msgid "Tap to see how"

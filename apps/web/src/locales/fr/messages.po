@@ -1358,6 +1358,7 @@ msgid "Back to the start"
 msgstr "Retour au début"
 
 #: src/components/Coach.tsx
+#: src/components/LiveWorkout.tsx
 msgid "Back to workout"
 msgstr "Retour à l’entraînement"
 
@@ -4927,6 +4928,7 @@ msgstr "Mettre la séance en pause"
 
 #: src/components/Admin.tsx
 #: src/components/Integrations.tsx
+#: src/components/LiveWorkout.tsx
 #: src/components/Membership.tsx
 #: src/lib/watchLink.ts
 msgid "Paused"
@@ -5369,6 +5371,10 @@ msgstr "Minuteur de repos"
 msgid "Rest up. Your workouts are on hold until you feel better. With a fever or a deep cough, rest until it's gone."
 msgstr "Repose-toi. Tes séances sont en pause jusqu’à ce que tu ailles mieux. Avec de la fièvre ou une toux grasse, attends qu’elles soient passées."
 
+#: src/components/LiveWorkout.tsx
+msgid "Rest, then"
+msgstr "Repos, puis"
+
 #: src/components/ProfileCards.tsx
 #: src/lib/traits.ts
 msgid "Resting HR"
@@ -5385,8 +5391,7 @@ msgctxt "workout card button"
 msgid "Resume"
 msgstr "Reprendre"
 
-#: src/components/Plan.tsx
-#: src/components/Today.tsx
+#: src/components/LiveWorkout.tsx
 msgctxt "workout card button"
 msgid "Resume workout"
 msgstr "Reprendre"
@@ -5676,6 +5681,7 @@ msgid "Server"
 msgstr "Serveur"
 
 #. placeholder {0}: cur.set + 1
+#. placeholder {1}: (sets[nextUp!.id] ?? []).length
 #. placeholder {1}: (sets[nextUp.id] ?? []).length
 #. placeholder {1}: rows.length
 #: src/components/LiveWorkout.tsx
@@ -6072,9 +6078,8 @@ msgstr "Commencer avec le coach"
 msgid "Start workout"
 msgstr "Commencer la séance"
 
-#: src/components/Plan.tsx
+#: src/components/LiveWorkout.tsx
 #: src/components/SessionSheets.tsx
-#: src/components/Today.tsx
 msgctxt "workout card button"
 msgid "Start workout"
 msgstr "Commencer"
@@ -6301,6 +6306,10 @@ msgstr "Appuie à nouveau pour retirer {0}"
 #: src/components/You.tsx
 msgid "Tap again to stop"
 msgstr "Appuie à nouveau pour arrêter"
+
+#: src/components/LiveWorkout.tsx
+msgid "Tap to save it"
+msgstr "Appuie pour l’enregistrer"
 
 #: src/components/LiveWorkout.tsx
 msgid "Tap to see how"

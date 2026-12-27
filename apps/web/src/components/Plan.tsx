@@ -16,7 +16,7 @@ import { errMsg } from '../lib/sessionOps'
 import { ForecastCard } from './Forecast'
 import { ExerciseList } from './Today'
 import { alreadyDone, LogSheet, SessionMenu, WorkoutSheet } from './SessionSheets'
-import { begun } from './LiveWorkout'
+import { begun, startWords } from './LiveWorkout'
 import { ActionSheet } from './ui/Sheet'
 import { Icon } from './ui/Icon'
 import { WhySheet } from './WhySheet'
@@ -444,6 +444,7 @@ function lifeReason(s: Session, events: PlannedEvent[]): string | null {
 function SessionRow({ s, from, events = [], today, expanded, onToggle, onLog, onStart, onMenu, onOpen }: {
   s: Session; from?: Activity; events?: PlannedEvent[]; today: string; expanded: boolean; onToggle: () => void; onLog: () => void; onStart: () => void; onMenu: () => void; onOpen: () => void
 }) {
+  const { live } = useStore()
   const walk = isWalk(s)
   const stretch = isMobility(s) || walk
   // A stretching workout or a walk left undone is no miss: it just passes.
@@ -496,9 +497,7 @@ function SessionRow({ s, from, events = [], today, expanded, onToggle, onLog, on
           <div className={startable ? 'row-end upnext-actions' : 'row-end'}>
             <button className="icon-btn bordered" onClick={onMenu} aria-label={t`Workout actions`}><Icon name="more" /></button>
             {startable && (
-              <button className="btn primary" onClick={onStart}>{begun(s)
-                ? t({ context: 'workout card button', message: 'Resume workout' })
-                : t({ context: 'workout card button', message: 'Start workout' })}</button>
+              <button className="btn primary" onClick={onStart}>{startWords(s, live)}</button>
             )}
             {!startable && s.status !== 'skipped' && !isRoutine(s) && (
               <button className={`btn ${s.status === 'done' ? 'secondary' : 'primary'}`} onClick={onLog}>

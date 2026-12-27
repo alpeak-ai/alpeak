@@ -219,6 +219,13 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
         switch="lock_screen_rest",
     ),
     Announcement(
+        "workout_banner",
+        i18n.N_("Look around during your workout"),
+        i18n.N_("Tap the down arrow in your workout to check your plan or ask your coach something. Your workout keeps going at the top of the screen."),
+        i18n.N_("Got it"),
+        switch="workout_banner",
+    ),
+    Announcement(
         "garmin_watch",
         i18n.N_("Alpeak on your Garmin watch"),
         i18n.N_("Do your workouts from your watch, even without your phone. Get the Alpeak app for your watch in the Connect IQ Store."),

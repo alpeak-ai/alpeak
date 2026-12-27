@@ -28,7 +28,7 @@ import { errMsg } from '../lib/sessionOps'
 import { syncFailureReason } from '../lib/integrations'
 import { LogSheet, SessionMenu, alreadyDone, WorkoutSheet, canDoToday, needsWeight, useMoveWorkout } from './SessionSheets'
 import { useAsks } from '../lib/asks'
-import { begun } from './LiveWorkout'
+import { begun, startWords } from './LiveWorkout'
 import { KnownWeightsSheet } from './KnownWeights'
 import { Icon } from './ui/Icon'
 import { Sheet } from './ui/Sheet'
@@ -338,7 +338,7 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, onPea
   onRestored?: (e: Eased) => void
   onLog: (s: Session) => void; onStart: (s: Session) => void; onMenu: (s: Session) => void; onOpen: (s: Session) => void
 }) {
-  const { offline, replacePlan, toast, plan } = useStore()
+  const { offline, replacePlan, toast, plan, live } = useStore()
   const planId = plan?.id
   const [weights, setWeights] = useState(false)
   const [moving, setMoving] = useState(false)
@@ -420,9 +420,7 @@ function UpNext({ today, next, pickUp = null, first = false, eased = null, onPea
       <div className="row-end upnext-actions">
         {isToday && !done ? (
           <>
-            <button className="btn primary" onClick={() => onStart(s)}>{begun(s)
-              ? t({ context: 'workout card button', message: 'Resume workout' })
-              : t({ context: 'workout card button', message: 'Start workout' })}</button>
+            <button className="btn primary" onClick={() => onStart(s)}>{startWords(s, live)}</button>
           </>
         ) : (
           <>

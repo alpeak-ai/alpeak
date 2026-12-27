@@ -183,7 +183,7 @@ for (const platform of ['ios', 'android']) test(`the ${platform} app keeps the s
   const live = page.getByTestId('live-workout')
   const name = await live.locator('.live-name').innerText()
   await setDone(page)
-  await expect.poll(async () => (await asked('showRest')).at(-1)).toMatchObject({ rest: 'Rest', go: 'Go', name: name.trim(), detail: expect.stringMatching(/^Set 2 of \d+ · /), channel: 'Rest timer', sound: true })
+  await expect.poll(async () => (await asked('showRest')).at(-1)).toMatchObject({ rest: 'Rest', go: 'Go', name: name.trim(), detail: expect.stringMatching(/^Set 2 of \d+ · /), channel: 'Rest timer', alert: true, sound: true })
   await page.getByTestId('live-rest').getByRole('button', { name: 'Start next set' }).click()
   await expect.poll(async () => (await asked('endRest')).length).toBe(1)
   await page.getByTestId('live-workout').getByRole('button', { name: 'Close' }).first().click()

@@ -387,6 +387,25 @@ test('with the questions turned off, the watch asks nothing either', async ({ pa
   expect(path.filter((v) => 'ask' in v)).toEqual([])
 })
 
+test('the rest is on the lock screen with a watch too, which alone says it is over', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as Record<string, unknown>
+    const rests: unknown[] = []
+    w.rests = rests
+    w.CapacitorCustomPlatform = { name: 'android' }
+    w.Capacitor = {
+      PluginHeaders: [{ name: 'WorkoutPhone', methods: ['keepAwake', 'play', 'showRest', 'endRest'].map((name) => ({ name, rtype: 'promise' })) }],
+      nativePromise: async (_: string, method: string, options: unknown) => { if (method === 'showRest') rests.push(options) },
+    }
+  })
+  await page.reload()
+  const set = await toFirstSet(page)
+  // The set is ended on the watch: the phone may be locked in a pocket.
+  await press(page, 'done', set.on)
+  await expect.poll(() => page.evaluate(() => (window as unknown as { rests: unknown[] }).rests.at(-1)))
+    .toMatchObject({ rest: 'Rest', detail: expect.stringMatching(/^Set 2 of /), alert: false })
+})
+
 test('with the feature off for them, the watch hears nothing', async ({ page }) => {
   const set = (mode: 'off' | null) => page.request.put(`${API_URL}/debug/features/garmin_watch`, { data: { mode } })
   expect((await set('off')).ok()).toBeTruthy()

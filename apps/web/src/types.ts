@@ -1297,3 +1297,23 @@ export interface RoutineDone {
   liked: Record<string, boolean>
   hidden: string[]
 }
+
+/** The workout in progress on this phone, as the coach is told of it with a message
+ *  (POST /chat `live`): nothing of it is on the server until it's saved. */
+export interface LiveNow {
+  session_id: string
+  exercises: {
+    prescription_id: string
+    /** Done in place of the planned one, or `added` on top. */
+    exercise_id?: string
+    added?: boolean
+    sets: number
+    done: number
+    skipped: number
+    rep_low?: number | null
+    rep_high?: number | null
+    work_seconds?: number | null
+    rest_seconds?: number | null
+    per_side?: boolean
+  }[]
+}

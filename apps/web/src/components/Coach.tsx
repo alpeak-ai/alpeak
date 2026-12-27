@@ -13,6 +13,7 @@ import { useBack } from '../lib/back'
 import { Icon } from './ui/Icon'
 import { ChangeList, eventName, eventWhen, openAwaySheet, openDaySheet, weekChanges } from './EventCards'
 import { RuleSheet } from './WhySheet'
+import { liveNow } from './LiveWorkout'
 import { PastRecap } from './PastRecap'
 import { Figure } from '../figure/Figure'
 import { MOVEMENTS } from '../figure/movements'
@@ -293,7 +294,7 @@ export function Coach({ active = true }: { active?: boolean }) {
     const shown = text
     setMessages((m) => [...m, { role: 'user', text, photo: sending ?? undefined, at: new Date().toISOString() }])
     try {
-      const res = await chat(text, convo, undefined, sending ?? undefined)
+      const res = await chat(text, convo, undefined, sending ?? undefined, liveNow())
       // Their message comes back as stored, with what was read on the photo: it takes the
       // place of the one sent, and keeps the photo.
       if (sending && res.messages?.length) setMessages((m) => m.filter((x) => x.photo !== sending))

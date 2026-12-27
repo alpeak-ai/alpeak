@@ -270,7 +270,7 @@ class Scenario:
         self.container.repo.save_user_model(user)
         return said.reply
 
-    def coach_tool(self, name: str, args: dict, *, message: str = "") -> dict:
+    def coach_tool(self, name: str, args: dict, *, message: str = "", live=None) -> dict:
         """Run one chat tool exactly as the coach's tool loop does when the model calls it
         (`tools.execute_tool` over the real container). The model's *choice* of tool and
         arguments is LLM behaviour (live eval layer); what the tool then does is not."""
@@ -282,7 +282,7 @@ class Scenario:
             repo=c.repo, catalog=c.catalog, memory=c.memory, user_id=SINGLE_USER_ID,
             conversation_id="main",
             plan_provider=lambda: _latest_plan(c.repo, SINGLE_USER_ID),
-            message=message,
+            message=message, live=live,
         )
         return tools.execute_tool(name, args, ctx)
 

@@ -127,7 +127,7 @@ FEATURES: tuple[Feature, ...] = (
         i18n.N_("Workout banner"),
         i18n.N_("Leaving the live workout with its down arrow keeps it going: a banner at the top of the app shows the exercise or the rest with its countdown, and a tap goes back to it."),
         default="admins",
-        works=Works(web="next", ios="next", android="next"),
+        works=Works(web="2.17.0", ios="2.17.0", android="2.17.0"),
     ),
     Feature(
         "garmin_watch",
@@ -176,28 +176,28 @@ FEATURES: tuple[Feature, ...] = (
         i18n.N_("How far you've come"),
         i18n.N_("About once a month, after a workout and only when something went up, a screen shows what they've done since they started and how much stronger they got, then puts what comes next in their plan, with Undo. It takes the place of “Review my progress” on Plan."),
         default="admins",
-        works=Works(web="next", ios="next", android="next"),
+        works=Works(web="2.17.0", ios="2.17.0", android="2.17.0"),
     ),
     Feature(
         "rate_sets",
         i18n.N_("Too easy or too hard, after any set"),
         i18n.N_("In the rest after a set, they can say it was too easy or too hard: the exercise's next sets get heavier or lighter, and a hard set gets a longer rest. Members who turned off “Questions after sets” don't see it."),
         default="admins",
-        works=Works(web="next", ios="next", android="next"),
+        works=Works(web="2.17.0", ios="2.17.0", android="2.17.0"),
     ),
     Feature(
         "pause_workout",
         i18n.N_("Pause a workout"),
         i18n.N_("A pause button in the live workout stops the clock and any countdown until they go on."),
         default="admins",
-        works=Works(web="next", ios="next", android="next"),
+        works=Works(web="2.17.0", ios="2.17.0", android="2.17.0"),
     ),
     Feature(
         "add_weight",
         i18n.N_("Add weight to bodyweight exercises"),
         i18n.N_("On bodyweight exercises often done with a weight (Russian twist, pull-up, push-up), “Add weight” opens a weight box. The weight is kept for next time."),
         default="admins",
-        works=Works(web="next", ios="next", android="next"),
+        works=Works(web="2.17.0", ios="2.17.0", android="2.17.0"),
     ),
 )
 

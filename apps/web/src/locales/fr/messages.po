@@ -320,9 +320,25 @@ msgstr "{0} % utilisé"
 msgid "{a} after the last set"
 msgstr "{a} après la dernière série"
 
+#: src/components/LiveWorkout.tsx
+msgid "{added} s more rest"
+msgstr "{added} s de repos en plus"
+
 #: src/components/Walks.tsx
 msgid "{aim} min"
 msgstr "{aim} min"
+
+#: src/components/LiveWorkout.tsx
+msgid "{amount} less from your next set"
+msgstr "{amount} de moins dès la prochaine série"
+
+#: src/components/LiveWorkout.tsx
+msgid "{amount} less, {added} s more rest"
+msgstr "{amount} de moins, {added} s de repos en plus"
+
+#: src/components/LiveWorkout.tsx
+msgid "{amount} more from your next set"
+msgstr "{amount} de plus dès la prochaine série"
 
 #: src/components/Today.tsx
 msgid "{answered} of {total} answered"
@@ -533,6 +549,7 @@ msgstr "{n} jours par semaine : on alterne haut et bas du corps, pour que chacu
 msgid "{n} days a week: whole-body workouts, so every muscle gets work each time."
 msgstr "{n} jours par semaine : des séances complètes, où chaque muscle travaille à chaque fois."
 
+#: src/components/LiveWorkout.tsx
 #: src/lib/weights.ts
 msgid "{n} kg"
 msgstr "{n} kg"
@@ -549,6 +566,14 @@ msgstr "{n} kg par kettlebell"
 #: src/components/Routine.tsx
 msgid "{n} min"
 msgstr "{n} min"
+
+#: src/components/LiveWorkout.tsx
+msgid "{n} reps"
+msgstr "{n} répétitions"
+
+#: src/components/LiveWorkout.tsx
+msgid "{n} s"
+msgstr "{n} s"
 
 #: src/lib/plan.ts
 msgid "{n}–{m} reps in reserve"
@@ -3161,6 +3186,10 @@ msgstr "Comment faire"
 #: src/components/SetupFlow.tsx
 msgid "How to split the week"
 msgstr "Répartition de la semaine"
+
+#: src/components/LiveWorkout.tsx
+msgid "How was that set?"
+msgstr "Et cette série ?"
 
 #: src/components/LiveWorkout.tsx
 #: src/lib/watchLink.ts

@@ -1598,7 +1598,7 @@ def _tool_clear_limitation(args: dict, ctx: ToolContext) -> dict:
         return {"ok": False, "detail": f"nothing stored for {parsed.region!r}",
                 "known_injuries": user.injuries, "sore_regions": list(user.sore_regions)}
     out = {"ok": True, "cleared": cleared, "known_injuries": user.injuries}
-    if programme_jobs.injury_gone(get_container(), ctx.user_id, before):
+    if programme_jobs.injuries_changed(get_container(), ctx.user_id, before):
         out["weeks_ahead"] = (
             "being written again without this injury, in the background; the result comes here "
             "when it's done. Say so in one line, and don't change those weeks yourself. This "

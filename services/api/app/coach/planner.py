@@ -10,7 +10,7 @@ from __future__ import annotations
 import logging
 import re
 from collections import Counter, defaultdict
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from functools import cache, lru_cache
@@ -1366,6 +1366,22 @@ def small_lift(ex: Exercise | None) -> bool:
     """A single-joint or core exercise: never opens a workout that has a bigger lift
     (selection.big_lifts_first.v1). Cardio and mobility work aren't lifts at all."""
     return not _is_finisher(ex) and _lift_tier(ex) >= int(_BIG_FIRST["single_joint"])
+
+
+def big_lift_first[T](items: list[T], ex_of: Callable[[T], Exercise | None],
+                      group_of: Callable[[T], str | None],
+                      priority_ids: Collection[str]) -> list[T]:
+    """A workout never opens with a small exercise while it has a bigger one
+    (selection.big_lifts_first.v1): the first big one, with its group, goes ahead of it. An
+    exercise they said matters most stays where it is."""
+    lifts = [(i, ex) for i in items if (ex := ex_of(i)) and not _is_finisher(ex)]
+    big = next((i for i, ex in lifts if not small_lift(ex)), None)
+    if big is None or big is lifts[0][0] or lifts[0][1].id in priority_ids:
+        return items
+    ahead = [big, *(i for i in items if group_of(big) and group_of(i) == group_of(big)
+                    and i is not big)]
+    at = items.index(lifts[0][0])
+    return [*items[:at], *ahead, *(i for i in items[at:] if not any(i is a for a in ahead))]
 
 
 def _in_lift_order(prescriptions: list[Prescription],

@@ -114,13 +114,12 @@ export function Profile() {
     setBusy(true)
     try {
       await fn()
-      // An injury that is gone makes the coach write the weeks ahead again: say so now, and
-      // follow it so "Plan updated" shows when it's done.
+      // An injury added or gone changes their workouts in the background: say so when it
+      // takes a while, and follow it so "Plan updated" shows when it's done.
       const rewriting = !!plan && !offline && !!(await getChatProgress().catch(() => null))?.writing_week
-      if (rewriting) {
-        toast(t`On it: your plan updates in a moment.`)
-        watchWeek()
-      } else if (ok) toast(ok)
+      if (rewriting) toast(t`On it: your plan updates in a moment.`)
+      else if (ok) toast(ok)
+      if (plan && !offline) watchWeek()
       setEditing(null)
       setAdding(false)
       await reloadProfile()

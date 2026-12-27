@@ -32,7 +32,7 @@ from app.models import DiffOp, DiffOpType, Exercise, LoopType, Plan, PlanDiff, S
 
 logger = logging.getLogger(__name__)
 
-_TO_DO = (SessionStatus.planned, SessionStatus.synced)
+TO_DO = (SessionStatus.planned, SessionStatus.synced)
 _BODY = "body only"
 
 
@@ -91,7 +91,7 @@ def swaps(repo: Repository, catalog: ExerciseCatalog, plan: Plan, today: date, *
     out: list[Swap] = []
     picked: dict[str, str] = {}  # old exercise id -> its replacement, the same everywhere
     for session in sorted(plan.all_sessions(), key=lambda s: s.date):
-        if session.status not in _TO_DO or session.date < today:
+        if session.status not in TO_DO or session.date < today:
             continue
         taken = {p.exercise_id for p in session.prescriptions}
         for presc in session.prescriptions:

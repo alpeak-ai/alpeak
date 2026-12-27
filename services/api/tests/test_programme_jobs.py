@@ -11,7 +11,16 @@ import pytest
 
 from app import clock
 from app.auth import get_user_id
-from app.coach import change_commit, check_ins, plan_service, programme_jobs, tools, week_jobs
+from app.coach import (
+    change_commit,
+    check_ins,
+    plan_service,
+    planner,
+    programme_jobs,
+    sore_spots,
+    tools,
+    week_jobs,
+)
 from app.coach.feed import MAIN_CONVERSATION_ID
 from app.coach.programme_writer import BigDay, Learned, Question, Questions
 from app.models import CheckIn, PlannedEvent, SessionStatus
@@ -273,7 +282,49 @@ def test_an_injury_that_is_gone_rewrites_the_weeks_ahead(client, c, monkeypatch,
 
 def test_a_profile_change_that_frees_nothing_leaves_the_weeks_alone(client, c, monkeypatch):  # noqa: F811
     plan, _, m = _with_a_sore_back(client, c, monkeypatch)
-    for value in (["lower back", "neck"], ["lower back", "neck", "shoulder"]):
-        client.post("/profile/traits/injuries/correct", json={"value": value})
+    client.post("/profile/traits/injuries/correct", json={"value": ["lower back", "neck"]})
     week_jobs.wait()
     assert m.asked == [] and c.repo.get_plan(plan.id).version == plan.version
+
+
+@pytest.mark.parametrize("injury", ["lower back", "knee", "shoulder", "elbow", "my hip clicks"])
+def test_an_injury_they_add_leaves_every_workout_still_to_do(client, c, monkeypatch, injury):  # noqa: F811
+    m = _use(c, monkeypatch)
+    plan = _started(c)
+    monkeypatch.setitem(client.app.dependency_overrides, get_user_id, lambda: plan.user_id)
+    client.post("/profile/traits", json={"key": "injuries", "value": [injury]})
+    post = _posts(c)[-1]
+    now = c.repo.get_plan(plan.id)
+    out = planner._constraints_for(_user(c), None)
+
+    def hurts(p) -> bool:
+        ex = c.catalog.get(p.exercise_id)
+        return ex.category in sore_spots.WORK and out.region_reason(ex) is not None
+
+    was = {s.id: s for s in plan.all_sessions()}
+    assert any(hurts(p) for s in was.values() for p in s.prescriptions)
+    for s in now.all_sessions():
+        if s.status == SessionStatus.done:
+            assert s.prescriptions == was[s.id].prescriptions
+            continue
+        assert s.prescriptions and not any(hurts(p) for p in s.prescriptions)
+        lifts = [ex for p in s.prescriptions if not planner._is_finisher(
+            ex := c.catalog.get(p.exercise_id))]
+        assert not planner.small_lift(lifts[0]) or all(planner.small_lift(x) for x in lifts)
+    assert "the injury you added" in post.content and m.asked == []
+    assert post.card["applied"] and post.card["changes"]
+    assert _names(change_commit.undo(c.repo, plan.user_id, plan.id, now.version)) == _names(plan)
+
+
+def test_an_injury_no_workout_loads_says_nothing(client, c, monkeypatch):  # noqa: F811
+    plan, _, _ = _with_a_sore_back(client, c, monkeypatch)
+    client.post("/profile/traits/injuries/correct",
+                json={"value": ["stiff lower back", "neck", "jaw"]})
+    assert _posts(c) == [] and c.repo.get_plan(plan.id).version == plan.version
+
+
+def test_one_injury_for_another_does_both(client, c, monkeypatch):  # noqa: F811
+    _with_a_sore_back(client, c, monkeypatch)
+    client.post("/profile/traits/injuries/correct", json={"value": ["neck", "ankle"]})
+    said = [p.content for p in _posts(c)]
+    assert "the injury you added" in said[0] and "off your profile" in said[1]

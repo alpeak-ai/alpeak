@@ -319,8 +319,8 @@ def _declared(user_id: str, key: str, value: Any) -> ProfileTrait:
 
 def _sync_user_injuries(c, user_id: str, old: Any, new: Any) -> None:
     """The planner and the coach's screens read the user model's injuries: keep them in
-    step, or a corrected-away injury stays protected forever. The weeks ahead follow when
-    one is gone."""
+    step, or a corrected-away injury stays protected forever. The workouts still to
+    do follow."""
     before = list(c.repo.get_user_model(user_id).injuries)
     keep = {v.strip().lower() for v in athlete_state.injury_values(new)}
     athlete_state.clear_limitations(
@@ -333,7 +333,7 @@ def _sync_user_injuries(c, user_id: str, old: Any, new: Any) -> None:
         if v not in user.injuries:
             user.injuries.append(v)
     c.repo.save_user_model(user)
-    programme_jobs.injury_gone(c, user_id, before)
+    programme_jobs.injuries_changed(c, user_id, before)
 
 
 def _sync_user_sex(c, user_id: str, key: str, value) -> None:

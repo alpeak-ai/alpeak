@@ -7,8 +7,8 @@ import { isNative } from '../native'
 export interface Tone { freq: number; ms: number; delay: number }
 
 /** The rest on the lock screen: when it is over (ms), its length (s), its words (`channel` names it in
- *  Android's settings), and whether its end makes a sound. */
-export interface LockRest { until: number; total: number; rest: string; go: string; name: string; detail: string; channel: string; sound: boolean }
+ *  Android's settings), whether the phone says "Go" at its end (`alert`), and with a sound. */
+export interface LockRest { until: number; total: number; rest: string; go: string; name: string; detail: string; channel: string; alert: boolean; sound: boolean }
 
 interface WorkoutPhonePlugin {
   keepAwake(o: { on: boolean }): Promise<void>

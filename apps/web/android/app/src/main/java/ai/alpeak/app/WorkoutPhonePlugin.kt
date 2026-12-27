@@ -107,7 +107,7 @@ class WorkoutPhonePlugin : Plugin() {
         val rest = Rest(
             until = call.data.optLong("until"), channel = call.getString("channel") ?: "", rest = call.getString("rest") ?: "",
             go = call.getString("go") ?: "", name = call.getString("name") ?: "", detail = call.getString("detail") ?: "",
-            sound = call.getBoolean("sound", true) == true,
+            alert = call.getBoolean("alert", true) == true, sound = call.getBoolean("sound", true) == true,
         )
         main.post {
             val shown = try {

@@ -155,6 +155,8 @@ class SwapOption(BaseModel):
     # Done with one dumbbell or kettlebell: its weight reads "a 14 kg dumbbell".
     one_implement: bool = False
     weighted: bool = True
+    # Bodyweight work also done with a weight (Russian twist): "Add weight" on the screens.
+    can_add_weight: bool = False
     # The weight to try for this athlete at the slot's reps (start_loads.weight_to_try), so
     # a swap made mid-workout opens with a number; None when it takes no chosen load.
     guess_kg: float | None = None
@@ -215,7 +217,7 @@ def _option(e, plan: Plan, session_id: str, slot=None, user=None) -> SwapOption:
         cue = sized.cue
     return SwapOption(exercise_id=e.id, display_name=i18n_content.exercise_name(e.id, e.name),
                       load_per=as_slot.load_per, one_implement=as_slot.one_implement, weighted=not is_bodyweight(as_slot),
-                      guess_kg=guess, cue=cue, needs_station=as_slot.needs_station)
+                      can_add_weight=as_slot.can_add_weight, guess_kg=guess, cue=cue, needs_station=as_slot.needs_station)
 
 
 @router.get(_SWAP_PATH, response_model=SwapOptionsOut)

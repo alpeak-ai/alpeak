@@ -4186,6 +4186,14 @@ msgstr "Zu leicht oder zu schwer, nach jedem Satz"
 msgid "In the rest after a set, they can say it was too easy or too hard: the exercise's next sets get heavier or lighter, and a hard set gets a longer rest. Members who turned off “Questions after sets” don't see it."
 msgstr "In der Pause nach einem Satz können sie sagen, dass er zu leicht oder zu schwer war: Die nächsten Sätze der Übung passen sich an, und nach einem schweren Satz ist die Pause länger. Wer die Fragen nach den Sätzen ausgeschaltet hat, sieht es nicht."
 
+#: app/features.py
+msgid "Add weight to bodyweight exercises"
+msgstr "Gewicht bei Übungen mit dem eigenen Körpergewicht"
+
+#: app/features.py
+msgid "On bodyweight exercises often done with a weight (Russian twist, pull-up, push-up), “Add weight” opens a weight box. The weight is kept for next time."
+msgstr "Bei Körpergewichtsübungen, die oft mit Gewicht gemacht werden (Russian Twist, Klimmzug, Liegestütz), öffnet „Gewicht hinzufügen“ ein Feld dafür. Beim nächsten Mal steht das Gewicht schon da."
+
 #: app/i18n.py
 msgctxt "list"
 msgid "{items} and {last}"
@@ -5102,6 +5110,14 @@ msgstr "Satz zu leicht oder zu schwer? Sag es"
 #: app/news.py
 msgid "Tap it while you rest: your next sets adjust right away, and so do your next workouts."
 msgstr "Ein Tipp in der Pause genügt: Deine nächsten Sätze passen sich sofort an, deine nächsten Workouts auch."
+
+#: app/news.py
+msgid "Weighted pull-ups, push-ups, twists"
+msgstr "Klimmzüge, Liegestütze, Twists: mit Gewicht"
+
+#: app/news.py
+msgid "You can now add a weight to bodyweight exercises, and your next workout remembers it."
+msgstr "Du kannst jetzt bei Körpergewichtsübungen ein Gewicht hinzufügen. Beim nächsten Training steht es schon da."
 
 #: app/news.py
 msgid "Walks in your week"

@@ -275,7 +275,7 @@ def test_missing_the_target_makes_the_next_one_reachable(scenario):
     s: Scenario = scenario("home_no_kit")
     plan = _build(s, "monday")
     ses, p, _ = _first_bodyweight(s, plan)
-    s.log_session(plan["id"], ses, reps=3, rpe=10.0)
+    s.log_session(plan["id"], ses, reps=3, rpe=10.0, load=0)  # no weight added
     nxt = _next_time(s, s.plan(plan["id"]), ses, p)
     assert nxt is not None
     assert _harder(p, nxt), (p["display_name"], p["rep_low"], nxt["display_name"], nxt["rep_low"])

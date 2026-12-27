@@ -36,9 +36,11 @@ def test_swap_choices_open_with_a_weight(scenario):
     for o in weighted:
         if s.exercise(o["exercise_id"]).equipment in ("dumbbell", "barbell", "cable", "machine"):
             assert o["guess_kg"] and o["guess_kg"] > 0, o
+            assert f"{o['guess_kg']:g} kg" in o["cue"], o
     for o in options:
         if not o["weighted"]:
             assert o["guess_kg"] is None, o
+            assert " kg" not in o["cue"], o
 
 
 def test_taken_is_offered_only_at_shared_stations(scenario):

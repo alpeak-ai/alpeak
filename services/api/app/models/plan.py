@@ -216,8 +216,8 @@ class Prescription(Base):
     # this plan). See app/coach/start_loads.py.
     start_kg: float | None = None
     start_from: str | None = None
-    # The first guess at the weight worked out for this athlete (their body weight, sex,
-    # level, age) when nothing is known yet; kept fresh by `start_loads.stamp_guesses`
+    # The weight to try when there is no starting weight: what they lifted last time in this
+    # plan, else a first guess for this athlete (their body weight, sex, level, age); kept fresh by `start_loads.stamp_guesses`
     # whenever the plan is built, read or saved. Read it through `guess_kg`.
     first_guess_kg: float | None = None
     # A bodyweight exercise on a capability ladder (DESIGN.md §5): the step easier and the

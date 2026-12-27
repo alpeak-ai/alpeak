@@ -240,7 +240,7 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
                 const meta = [
                   !superset && !isRoutine(session) ? restLine(block, after) : null,
                   p.tempo ? t`tempo ${p.tempo}` : null,
-                  prev != null && prevKg !== p.start_kg ? t`last ${prev} kg` : null,
+                  prev != null && prevKg !== (p.start_kg ?? p.guess_kg) ? t`last ${prev} kg` : null,
                   p.planned_display_name ? t`done instead of ${p.planned_display_name}` : null,
                   p.added_in_log ? t`added when logged` : null,
                 ].filter(Boolean)

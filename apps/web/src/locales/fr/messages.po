@@ -5666,7 +5666,6 @@ msgid "Server"
 msgstr "Serveur"
 
 #. placeholder {0}: cur.set + 1
-#. placeholder {0}: upNext.set + 1
 #. placeholder {1}: (sets[nextUp.id] ?? []).length
 #. placeholder {1}: rows.length
 #: src/components/LiveWorkout.tsx

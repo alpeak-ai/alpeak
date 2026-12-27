@@ -55,7 +55,8 @@ class RestService : Service() {
         rest = next
         val left = next.until - System.currentTimeMillis()
         if (left <= 0) return over()
-        val shown = countdown(this, next)
+        // The service takes the countdown away itself at the end; the timeout is only a net.
+        val shown = countdown(this, next, left + 30_000)
         // Only an app in front may start the three minutes again.
         if (appInFront) ServiceCompat.startForeground(this, COUNTING, shown, ServiceInfo.FOREGROUND_SERVICE_TYPE_SHORT_SERVICE)
         else notifications.notify(COUNTING, shown)
@@ -118,7 +119,7 @@ class RestService : Service() {
             if (shown != null) shown.count(rest)
             else if (appInFront) context.startService(Intent(context, RestService::class.java))
             else {
-                context.getSystemService(NotificationManager::class.java).notify(COUNTING, countdown(context, rest))
+                context.getSystemService(NotificationManager::class.java).notify(COUNTING, countdown(context, rest, maxOf(1L, rest.until - System.currentTimeMillis())))
                 return false
             }
             return rest.alert
@@ -146,12 +147,12 @@ class RestService : Service() {
         }
 
         /** Marked as only for this phone: a watch that shows its notifications would buzz at each rest. */
-        private fun countdown(context: Context, rest: Rest) = builder(context, rest)
+        private fun countdown(context: Context, rest: Rest, timeout: Long) = builder(context, rest)
             .setContentTitle(rest.name).setContentText(rest.detail).setSubText(rest.rest)
             .setWhen(rest.until).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
             .setOngoing(true).setSilent(true).setLocalOnly(true).setRequestPromotedOngoing(true)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-            .setTimeoutAfter(maxOf(1L, rest.until - System.currentTimeMillis()))
+            .setTimeoutAfter(timeout)
             .build()
 
         private fun builder(context: Context, rest: Rest): NotificationCompat.Builder {

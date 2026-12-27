@@ -12,7 +12,7 @@ import type { Palm } from '../src/figure/skeleton'
 import { FIGURES, NO_FIGURE, SECOND_ANGLE, VARIANTS } from '../src/figure/variants'
 
 const curated = JSON.parse(readFileSync(new URL('../../../packages/exercise-db/curated_exercises.json', import.meta.url), 'utf8')) as { id: string }[]
-const catalog = JSON.parse(readFileSync(new URL('../../../packages/exercise-db/seed_exercises.json', import.meta.url), 'utf8')) as { id: string; instructions: string[]; grip: string | null }[]
+const catalog = JSON.parse(readFileSync(new URL('../../../packages/exercise-db/seed_exercises.json', import.meta.url), 'utf8')) as { id: string; category: string; instructions: string[]; grip: string | null }[]
 const known = new Set(catalog.map((e) => e.id))
 
 test('every figure moves like a body can', () => {
@@ -25,6 +25,30 @@ test('every usual exercise has a figure or a reason it has none', () => {
   expect(missing).toEqual([])
   const both = Object.keys(NO_FIGURE).filter((id) => id in FIGURES)
   expect(both).toEqual([])
+})
+
+test('an exercise with a set to do has a figure to follow', () => {
+  // Mobility, warm-ups and easy cardio are chosen by their figures or need none.
+  const without = catalog.filter((e) => !(e.id in FIGURES) && ['strength', 'plyometrics'].includes(e.category)).map((e) => e.id)
+  expect(without).toEqual(['finger_curls'])
+})
+
+test('side-on to a cable, both hands press the one handle straight out', () => {
+  const m = FIGURES.pallof_press, l = lift('pallof_press', m)
+  const near = bodyAt(l, 0).j, out = bodyAt(l, m.hold![0] + m.move![0]).j
+  expect(out.handN[0] - near.handN[0]).toBeGreaterThan(40)
+  // Together, in front of the middle of the chest, all the way.
+  for (const j of [near, out]) {
+    expect(j.handN[2] - j.handF[2]).toBeLessThan(12)
+    expect(Math.abs(j.handN[2] + j.handF[2])).toBeLessThan(1)
+  }
+})
+
+test('a twist turns the chest to both sides', () => {
+  const m = FIGURES.russian_twist, l = lift('russian_twist', m)
+  const sides = samples(m, 24).map((t) => bodyAt(l, t).j.handN[2])
+  expect(Math.max(...sides)).toBeGreaterThan(20)
+  expect(Math.min(...sides)).toBeLessThan(-15)
 })
 
 test('an exercise that goes somewhere has a figure that does too', () => {

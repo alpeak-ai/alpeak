@@ -11,7 +11,7 @@ import { saveLiveWorkout } from '../healthSave'
 import { savedRun } from '../lib/routine'
 import { SKIP_REASONS, skipReasonLabel, useAfterSkips } from '../lib/skips'
 import type { ExerciseHowTo } from '../types'
-import { afterWorkout, allSessions, isOpen, isRoutine, isoDay, fmtWork, focusLabel, isTimed, lastLoadFor, liftCue } from '../lib/plan'
+import { afterWorkout, allSessions, isOpen, isRoutine, isoDay, fmtWork, focusLabel, isTimed, lastLoadFor, liftCue, repsLabel } from '../lib/plan'
 import { errMsg, patchSession, saveLog } from '../lib/sessionOps'
 import { useBack } from '../lib/back'
 import { weightStep } from '../lib/weights'
@@ -1239,7 +1239,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
             </div>
           ) : (
             <div className="live-stepper">
-              <label htmlFor="live-reps">{timed ? t`seconds` : t`reps`}</label>
+              <label htmlFor="live-reps">{repsLabel(p)}</label>
               <div>
                 <button onClick={() => bump('reps', timed ? -5 : -1)} aria-label={timed ? t`Fewer seconds` : t`Fewer reps`}>−</button>
                 <input id="live-reps" inputMode="numeric" value={row.range ? '' : row.reps} placeholder={row.range ?? '—'} className={row.range ? 'range' : undefined} onChange={(e) => edit('reps', e.target.value)} />

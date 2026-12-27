@@ -724,3 +724,40 @@ test('the questions about how sets felt can be turned off, from the workout or S
   await tab(page, 'Settings').click()
   await expect(page.getByRole('switch', { name: 'Questions after sets' })).toHaveAttribute('aria-checked', 'false')
 })
+
+test('an exercise swapped in the plan mid-workout comes with its own weight, a typed one stays', async ({ page }) => {
+  type P = Rx & { id: string; exercise_id: string; cue: string; rep_high: number }
+  const plan = (await (await page.request.get(`${API_URL}/plans`)).json()).at(-1)
+  const one = sessionsOf(plan)[0] as unknown as { id: string; prescriptions: P[] }
+  const swapOf = (p: P) => `${API_URL}/plans/${plan.id}/sessions/${one.id}/prescriptions/${p.id}/swap`
+  // Swaps whose first guess differs from the planned exercise's, at the same reps.
+  let found: { i: number; to: string; kg: number } | null = null
+  for (const [i, p] of one.prescriptions.entries()) {
+    if (p.guess_kg == null || p.work_seconds) continue
+    const { options } = (await (await page.request.get(swapOf(p))).json()) as { options: { exercise_id: string; guess_kg: number | null }[] }
+    const o = options.find((x) => x.guess_kg != null && x.guess_kg !== p.guess_kg)
+    if (o) { found = { i, to: o.exercise_id, kg: o.guess_kg! }; break }
+  }
+  expect(found, 'a swap that starts at another weight').toBeTruthy()
+  const { i, to, kg } = found!
+  await startWorkout(page)
+  const live = page.getByTestId('live-workout')
+  const box = live.getByRole('textbox', { name: /^kg/ })
+  const open = async () => {
+    await live.getByRole('group', { name: 'Exercises' }).getByRole('button').nth(i).click()
+    await skipLighter(page)
+  }
+  await open()
+  await expect(box).toHaveValue(String(one.prescriptions[i].guess_kg))
+  expect((await page.request.post(swapOf(one.prescriptions[i]), { data: { exercise_id: to, reason: 'this_workout' } })).ok()).toBeTruthy()
+  await page.reload()
+  await page.getByRole('button', { name: /^Resume/ }).click()
+  await open()
+  await expect(live.locator('.live-cue')).toContainText(`${kg} kg`)
+  await expect(box).toHaveValue(String(kg))
+  await box.fill('31')
+  await page.reload()
+  await page.getByRole('button', { name: /^Resume/ }).click()
+  await open()
+  await expect(box).toHaveValue('31')
+})

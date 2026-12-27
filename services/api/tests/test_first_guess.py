@@ -18,7 +18,7 @@ from app.coach.planner import generate_plan
 from app.coach.start_loads import first_guess, loadable, stamp_guesses
 from app.data.exercise_db import get_catalog
 from app.data.repository import InMemoryRepository
-from app.models import ExperienceLevel, IntensityType, Prescription, UserModel
+from app.models import Actual, ExperienceLevel, IntensityType, Prescription, UserModel
 
 from .scenarios.personas import PERSONAS
 
@@ -122,6 +122,31 @@ def test_the_guess_follows_the_profile_through_the_store():
     repo.save_user_model(user.model_copy(update={"sex": "male", "body_mass_kg": 90,
                                                  "experience_level": ExperienceLevel.advanced}))
     assert guess() > before
+
+
+def test_the_weight_to_try_is_what_they_lifted_last():
+    """The live screen fills in the last weight lifted, so the line above it says that one,
+    not a guess that ignores it ("Try 8 kg" over a box with 10)."""
+    plan = _plan()
+    by_lift: dict[str, list] = {}
+    for s in sorted(plan.all_sessions(), key=lambda s: s.date):
+        for p in s.prescriptions:
+            if p.guess_kg:
+                by_lift.setdefault(p.display_name, []).append((s.date, p))
+    lift = next(v for v in by_lift.values() if v[0][0] < v[1][0] < v[-1][0])
+    first, later = lift[0][1], [p for day, p in lift if day > lift[0][0]]
+    guess = first.guess_kg
+    # No reps noted: no starting weight can be worked out from it.
+    first.actuals.append(Actual(weight_kg=guess + 2))
+    stamp_guesses(plan, _user())
+    assert first.guess_kg == guess  # the day itself: nothing before it
+    for p in later:
+        assert p.guess_kg == guess + 2
+        assert f"{guess + 2:g} kg" in p.cue
+    # A starting weight worked out by the coach still wins.
+    later[0].start_kg = guess + 4
+    stamp_guesses(plan, _user())
+    assert later[0].guess_kg is None and f"{guess + 4:g} kg" in later[0].cue
 
 
 def test_the_heaviest_dumbbell_they_have_caps_the_guess():

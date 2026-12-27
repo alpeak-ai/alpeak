@@ -238,7 +238,8 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, onShow 
         const fresh = firstSets(x, plan ? lastLoadFor(plan, x.display_name, session.date) : null)
         if (!have) { out[x.id] = fresh; changed = true; continue }
         const started = have.some(closed)
-        if (!started && (have.length !== fresh.length || have[0]?.reps !== fresh[0]?.reps)) { out[x.id] = fresh; changed = true; continue }
+        const newWeight = have[0]?.kg !== fresh[0]?.kg && !have.some((r) => r.typed === x.exercise_id)
+        if (!started && (have.length !== fresh.length || have[0]?.reps !== fresh[0]?.reps || newWeight)) { out[x.id] = fresh; changed = true; continue }
         if (started && have.length !== Math.max(1, x.sets)) {
           const n = Math.max(1, x.sets, have.filter(closed).length)
           const last = have[have.length - 1]

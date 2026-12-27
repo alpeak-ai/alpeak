@@ -59,6 +59,8 @@ test('taken: swap it for now, with a weight to start from', async ({ page }) => 
   if (label.includes(' · ')) {
     const kg = label.split(' · ')[1].replace(/\s*kg( per (dumbbell|kettlebell))?$/, '')
     await expect(live.getByRole('textbox', { name: /kg/ }).first()).toHaveValue(kg)
+    // The line under the name says the same weight, not the planned exercise's.
+    await expect(live.locator('.live-cue')).toContainText(`${kg} kg`)
   }
 })
 

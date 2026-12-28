@@ -1176,6 +1176,7 @@ msgid "Another day"
 msgstr "Anderer Tag"
 
 #: src/components/ProfileCards.tsx
+#: src/store.tsx
 msgid "Answer"
 msgstr "Antworten"
 

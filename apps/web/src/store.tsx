@@ -358,9 +358,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const had = planVersion.current
     const now = await reloadPlan()
     if (tabNow.current === 'coach') return
-    const see = { label: t`See`, run: () => setTab('coach') }
-    if (newest.planDiff || (now && had !== null && now.version !== had)) toast(t`Plan updated`, 'ok', see, true)
-    else toast(newest.text, 'info', see, true)
+    const open = () => setTab('coach')
+    if (newest.planDiff || (now && had !== null && now.version !== had)) toast(t`Plan updated`, 'ok', { label: t`See`, run: open }, true)
+    else toast(newest.text, 'info', { label: newest.text.trimEnd().endsWith('?') ? t`Answer` : t`See`, run: open }, true)
   }, [reloadPlan, toast, setTab])
   useEffect(() => {
     tabNow.current = tab

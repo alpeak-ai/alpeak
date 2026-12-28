@@ -1175,6 +1175,7 @@ msgid "Another day"
 msgstr "Another day"
 
 #: src/components/ProfileCards.tsx
+#: src/store.tsx
 msgid "Answer"
 msgstr "Answer"
 

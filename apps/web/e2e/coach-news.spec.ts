@@ -55,3 +55,26 @@ test("the coach's news can be swiped away, and opening the chat clears it", asyn
   await tab(page, 'Coach').click()
   await expect(next).toHaveCount(0)
 })
+
+test('a question the coach asks is there to answer, whichever tab is open', async ({ page, context }) => {
+  await onboard(page)
+  const question = "This is the last week of your plan, and it's a lighter one. How did the plan go?"
+  // Asked by the server's daily run while the app is open: one more message in the chat.
+  let asked = false
+  await page.route('**/chat/messages*', async (route) => {
+    const res = await route.fetch()
+    const list = await res.json()
+    if (asked) list.push({ ...list[list.length - 1], id: 'asked', role: 'assistant', content: question, plan_diff: null })
+    await route.fulfill({ response: res, json: list })
+  })
+  await Promise.all([page.waitForResponse('**/chat/progress'), page.waitForResponse('**/plans'), page.goto('/today')])
+  await page.waitForLoadState('networkidle')
+  asked = true
+  await context.setOffline(true)
+  await context.setOffline(false)
+  const card = page.locator('.toast.stays')
+  await expect(card).toContainText(question)
+  await card.getByRole('button', { name: 'Answer' }).click()
+  await expect(page).toHaveURL(/\/coach$/)
+  await expect(card).toHaveCount(0)
+})

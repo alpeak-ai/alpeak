@@ -1091,6 +1091,51 @@
       "sources": [
         "sherrington2020_falls"
       ]
+    },
+    {
+      "id": "exercise_variation_some",
+      "title": "Varying exercises",
+      "topic": "periodization",
+      "tags": [
+        "variety",
+        "variation",
+        "different exercises",
+        "same exercises",
+        "boring"
+      ],
+      "search": "(TITLE_ABS:\"resistance training\" OR TITLE_ABS:\"strength training\") AND (TITLE_ABS:\"exercise variation\" OR TITLE_ABS:\"exercise selection\" OR TITLE_ABS:\"varying exercises\") AND (TITLE_ABS:hypertrophy OR TITLE_ABS:strength)",
+      "variable": "how much exercises differ for the same muscle",
+      "effect": "some planned variation helps growth across a muscle and strength; redundant or too frequent changes may not",
+      "population": "young men (8 studies, 241 people)",
+      "evidence_level": "systematic-review",
+      "certainty": "low",
+      "statement": "Some planned variety, exercises that work a muscle from different angles, may help it grow more evenly and add strength. Exercises that all do the same thing add little, and changing them too often may slow gains.",
+      "sources": [
+        "kassiano2022_variation"
+      ]
+    },
+    {
+      "id": "free_weights_machines_equal",
+      "title": "Free weights or machines",
+      "topic": "periodization",
+      "tags": [
+        "machines",
+        "free weights",
+        "barbell",
+        "dumbbell",
+        "cable",
+        "equipment"
+      ],
+      "search": "(TITLE_ABS:\"free weight\" OR TITLE_ABS:\"free weights\" OR TITLE_ABS:\"free-weight\") AND TITLE_ABS:machine AND (TITLE_ABS:hypertrophy OR TITLE_ABS:strength)",
+      "variable": "free weights compared with machines",
+      "effect": "no clear difference in muscle growth; strength grows most in the kind trained",
+      "population": "adults (13 studies, 1,016 people); few measured muscle growth",
+      "evidence_level": "meta-analysis",
+      "certainty": "low",
+      "statement": "Free weights and machines build about the same muscle. Strength grows most on the kind of equipment trained, so the choice follows the goal and what the person likes.",
+      "sources": [
+        "haugen2023_free_weights"
+      ]
     }
   ]
 }

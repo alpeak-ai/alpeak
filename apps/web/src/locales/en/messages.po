@@ -1642,6 +1642,10 @@ msgstr "Change the reps"
 msgid "Change the weight"
 msgstr "Change the weight"
 
+#: src/components/You.tsx
+msgid "Change them"
+msgstr "Change them"
+
 #: src/components/SessionSheets.tsx
 msgid "Changed"
 msgstr "Changed"
@@ -1649,10 +1653,6 @@ msgstr "Changed"
 #: src/components/WhySheet.tsx
 msgid "Changed since"
 msgstr "Changed since"
-
-#: src/components/ProfileCards.tsx
-msgid "Changes the extra exercises often, up to three new ones every few weeks."
-msgstr "Changes the extra exercises often, up to three new ones every few weeks."
 
 #: src/components/You.tsx
 msgid "Changes to your week"
@@ -5404,10 +5404,6 @@ msgstr "Returning"
 msgid "Review my progress"
 msgstr "Review my progress"
 
-#: src/components/You.tsx
-msgid "Rework"
-msgstr "Rework"
-
 #: src/components/LiveWorkout.tsx
 #: src/lib/watchLink.ts
 msgid "Right"
@@ -5509,8 +5505,8 @@ msgid "Saved to Health Connect too."
 msgstr "Saved to Health Connect too."
 
 #: src/components/You.tsx
-msgid "Saved. Rework your programme around it?"
-msgstr "Saved. Rework your programme around it?"
+msgid "Saved. Change the workouts already planned too?"
+msgstr "Saved. Change the workouts already planned too?"
 
 #: src/components/SetupFlow.tsx
 msgid "Saved. Type to change."
@@ -7712,6 +7708,10 @@ msgstr "Your estimated bests"
 #: src/components/Progress.tsx
 msgid "Your exercises"
 msgstr "Your exercises"
+
+#: src/components/ProfileCards.tsx
+msgid "Your exercises change from one workout to the next. Every few weeks, you also get up to three brand new ones."
+msgstr "Your exercises change from one workout to the next. Every few weeks, you also get up to three brand new ones."
 
 #: src/components/GuestSetup.tsx
 msgid "Your first week"

@@ -2,7 +2,7 @@
   "id": "evidence-periodization-v1",
   "name": "Progression, deloads, breaks and concurrent training",
   "description": "How to progress, deload, come back from a break and combine lifting with endurance work, from the rule book's checked sources.",
-  "version": "1.12.0",
+  "version": "1.13.0",
   "domain": "periodization",
   "status": "approved",
   "curator": "rulebook",
@@ -573,6 +573,48 @@
           "note": null
         }
       }
+    },
+    {
+      "id": "kassiano2022_variation",
+      "title": "Does Varying Resistance Exercises Promote Superior Muscle Hypertrophy and Strength Gains? A Systematic Review",
+      "author": "Kassiano W, Nunes JP, Costa B, Ribeiro AS, Schoenfeld BJ, Cyrino ES",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35438660/",
+      "publication_date": "2022-01-01",
+      "source_type": "paper",
+      "confidence": 0.8,
+      "doi": "10.1519/JSC.0000000000004258",
+      "metadata": {
+        "kind": "systematic-review",
+        "journal": "J Strength Cond Res 36(6):1753-1762",
+        "pmid": "35438660",
+        "finding": "Some systematic variation may improve regional growth and dynamic strength; redundant exercises or changing them too often may hinder gains.",
+        "checked": {
+          "on": "2026-12-28",
+          "read": "abstract",
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "haugen2023_free_weights",
+      "title": "Effect of free-weight vs. machine-based strength training on maximal strength, hypertrophy and jump performance – a systematic review and meta-analysis",
+      "author": "Haugen ME, Vårvik FT, Larsen S, Haugen AS, van den Tillaar R, Bjørnsen T",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37582807/",
+      "publication_date": "2023-01-01",
+      "source_type": "paper",
+      "confidence": 0.8,
+      "doi": "10.1186/s13102-023-00713-4",
+      "metadata": {
+        "kind": "meta-analysis",
+        "journal": "BMC Sports Sci Med Rehabil 15:103",
+        "pmid": "37582807",
+        "finding": "No difference in muscle growth (SMD -0.055, 95% CI -0.397 to 0.287); strength gains were largest in the kind of equipment trained.",
+        "checked": {
+          "on": "2026-12-28",
+          "read": "abstract",
+          "note": null
+        }
+      }
     }
   ],
   "entries": [
@@ -1048,12 +1090,64 @@
         "effect": "about a quarter fewer falls",
         "rules": []
       }
+    },
+    {
+      "id": "exercise-variation-some",
+      "title": "Varying exercises",
+      "content": "Some planned variety, exercises that work a muscle from different angles, may help it grow more evenly and add strength. Exercises that all do the same thing add little, and changing them too often may slow gains. Evidence (systematic-review, low certainty, young men (8 studies, 241 people)): Some systematic variation may improve regional growth and dynamic strength; redundant exercises or changing them too often may hinder gains.",
+      "tags": [
+        "variety",
+        "variation",
+        "different exercises",
+        "same exercises",
+        "boring"
+      ],
+      "citations": [
+        "kassiano2022_variation"
+      ],
+      "confidence": 0.6,
+      "scope": "general",
+      "metadata": {
+        "claim": "exercise_variation_some",
+        "variable": "how much exercises differ for the same muscle",
+        "effect": "some planned variation helps growth across a muscle and strength; redundant or too frequent changes may not",
+        "rules": [
+          "selection.liked_first.v1",
+          "novelty.week_mix.v1"
+        ]
+      }
+    },
+    {
+      "id": "free-weights-machines-equal",
+      "title": "Free weights or machines",
+      "content": "Free weights and machines build about the same muscle. Strength grows most on the kind of equipment trained, so the choice follows the goal and what the person likes. Evidence (meta-analysis, low certainty, adults (13 studies, 1,016 people); few measured muscle growth): No difference in muscle growth (SMD -0.055, 95% CI -0.397 to 0.287); strength gains were largest in the kind of equipment trained.",
+      "tags": [
+        "machines",
+        "free weights",
+        "barbell",
+        "dumbbell",
+        "cable",
+        "equipment"
+      ],
+      "citations": [
+        "haugen2023_free_weights"
+      ],
+      "confidence": 0.6,
+      "scope": "general",
+      "metadata": {
+        "claim": "free_weights_machines_equal",
+        "variable": "free weights compared with machines",
+        "effect": "no clear difference in muscle growth; strength grows most in the kind trained",
+        "rules": [
+          "selection.liked_first.v1"
+        ]
+      }
     }
   ],
   "created_at": "2026-11-26T00:00:00Z",
   "updated_at": "2026-11-26T00:00:00Z",
   "metadata": {
-    "generated_from": "rulebook 1.12.0",
+    "generated_from": "rulebook 1.13.0",
     "regenerate": "uv run python -m app.rulebook.pack"
   }
 }

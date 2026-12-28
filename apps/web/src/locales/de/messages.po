@@ -1643,6 +1643,10 @@ msgstr "Wiederholungen ändern"
 msgid "Change the weight"
 msgstr "Gewicht ändern"
 
+#: src/components/You.tsx
+msgid "Change them"
+msgstr "Ändern"
+
 #: src/components/SessionSheets.tsx
 msgid "Changed"
 msgstr "Geändert"
@@ -1650,10 +1654,6 @@ msgstr "Geändert"
 #: src/components/WhySheet.tsx
 msgid "Changed since"
 msgstr "Geändert seit"
-
-#: src/components/ProfileCards.tsx
-msgid "Changes the extra exercises often, up to three new ones every few weeks."
-msgstr "Wechselt die Zusatzübungen oft, bis zu drei neue alle paar Wochen."
 
 #: src/components/You.tsx
 msgid "Changes to your week"
@@ -5405,10 +5405,6 @@ msgstr "Wiedereinstieg"
 msgid "Review my progress"
 msgstr "Meinen Fortschritt ansehen"
 
-#: src/components/You.tsx
-msgid "Rework"
-msgstr "Umbauen"
-
 #: src/components/LiveWorkout.tsx
 #: src/lib/watchLink.ts
 msgid "Right"
@@ -5510,8 +5506,8 @@ msgid "Saved to Health Connect too."
 msgstr "Auch in Health Connect gespeichert."
 
 #: src/components/You.tsx
-msgid "Saved. Rework your programme around it?"
-msgstr "Gespeichert. Dein Training daran anpassen?"
+msgid "Saved. Change the workouts already planned too?"
+msgstr "Gespeichert. Auch die schon geplanten Workouts ändern?"
 
 #: src/components/SetupFlow.tsx
 msgid "Saved. Type to change."
@@ -7713,6 +7709,10 @@ msgstr "Deine geschätzten Bestleistungen"
 #: src/components/Progress.tsx
 msgid "Your exercises"
 msgstr "Deine Übungen"
+
+#: src/components/ProfileCards.tsx
+msgid "Your exercises change from one workout to the next. Every few weeks, you also get up to three brand new ones."
+msgstr "Deine Übungen wechseln von Workout zu Workout. Alle paar Wochen kommen bis zu drei ganz neue dazu."
 
 #: src/components/GuestSetup.tsx
 msgid "Your first week"

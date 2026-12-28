@@ -1,6 +1,6 @@
 {
   "_comment": "Programming rule book (DESIGN.md §10). Each rule: an id with a version, a condition (`when`), an output (`then`, inside `range` when the evidence gives one), plain coaching text (`why`) for the decision trace, and the mechanism claims behind it. basis: evidence | consensus | convention (coaching practice, no study behind it) | preference (the athlete's call) | safety (code invariants, locked). status reference = seeded for the coach and later roadmap PRs, not read by the planner yet.",
-  "version": "1.12.0",
+  "version": "1.13.0",
   "rules": [
     {
       "id": "goal.bands.v1",
@@ -1270,6 +1270,23 @@
       "used_by": [
         "planner._build_session"
       ]
+    },
+    {
+      "id": "selection.liked_first.v1",
+      "domain": "selection",
+      "title": "What you like comes first, not alone",
+      "basis": "preference",
+      "status": "active",
+      "then": {},
+      "claims": [
+        "exercise_variation_some",
+        "free_weights_machines_equal"
+      ],
+      "used_by": [
+        "planner._build_session",
+        "taste_rework.swaps"
+      ],
+      "note": "Liking an exercise or a type of equipment gives it the first place each time its movement is trained in a week, not every place: the next workouts use the other equipment the athlete has. Until 2026-12-28 a liked type of equipment took every exercise it could do, so someone who liked dumbbells got no barbells and few machines or cables. Getting stronger keeps the same main lifts all week."
     },
     {
       "id": "selection.staples_first.v1",
@@ -3323,6 +3340,29 @@
       "used_by": [
         "novelty.veto"
       ]
+    },
+    {
+      "id": "novelty.week_mix.v1",
+      "domain": "novelty",
+      "title": "Different exercises within a week",
+      "basis": "evidence",
+      "status": "active",
+      "then": {
+        "most": {
+          "low": 7,
+          "moderate": 2,
+          "high": 1
+        }
+      },
+      "claims": [
+        "exercise_variation_some"
+      ],
+      "used_by": [
+        "planner.most_a_week",
+        "programme_writer._alike",
+        "taste_rework.swaps"
+      ],
+      "note": "How often a week may hold the same exercise, or one that looks like it (the same movement or muscle with the same equipment), by the athlete's taste for new exercises. The review supports some planned variation and warns against redundant exercises; the numbers are coaching practice. One 8-week trial in trained men (Baz-Valle 2019, 19 finished) found that changing exercises every workout raised motivation with about the same gains. Main lifts of someone getting stronger, and exercises that matter most to the athlete, may repeat."
     },
     {
       "id": "forecast.lifts.v1",

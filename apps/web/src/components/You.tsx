@@ -41,6 +41,7 @@ import { errMsg } from '../lib/sessionOps'
 const TASTE_KEYS = new Set([
   'liked_exercises', 'avoided_exercises', 'never_exercises',
   'preferred_equipment', 'never_equipment', 'equipment_access', 'equipment_preset',
+  'novelty_appetite',
 ])
 import { Sheet } from './ui/Sheet'
 import { Icon } from './ui/Icon'
@@ -151,8 +152,8 @@ export function Profile() {
       toast(ok)
       return
     }
-    toast(t`Saved. Rework your programme around it?`, 'info', {
-      label: t`Rework`,
+    toast(t`Saved. Change the workouts already planned too?`, 'info', {
+      label: t`Change them`,
       run: () => {
         tasteRework(planId)
           .then((r) => {

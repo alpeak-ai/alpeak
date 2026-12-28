@@ -128,11 +128,11 @@ def test_dumbbells_or_machines_over_barbells_is_a_lasting_preference(scenario):
     assert "preferred_equipment" not in {t["key"] for t in s.profile().get("to_confirm", [])}
     assert s.planning_inputs()["preferred_equipment"] == ["dumbbell", "machine"]
 
-    # The planner picks them first wherever a pattern has them…
+    # The planner picks them first wherever a pattern has them (first, not only: the rest of
+    # the week mixes in the other equipment, tests/test_week_variety.py)…
     plan = s.build_plan()
     picked = [
-        s.exercise(p["exercise_id"]).equipment
-        for x in s.sessions(plan)[:3] for p in x["prescriptions"]
+        s.exercise(p["exercise_id"]).equipment for p in s.sessions(plan)[0]["prescriptions"]
     ]
     assert "barbell" not in picked, picked
 

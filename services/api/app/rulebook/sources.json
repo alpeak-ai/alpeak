@@ -1084,6 +1084,40 @@
         "on": "2026-12-23",
         "read": "abstract"
       }
+    },
+    {
+      "id": "kassiano2022_variation",
+      "kind": "systematic-review",
+      "authors": "Kassiano W, Nunes JP, Costa B, Ribeiro AS, Schoenfeld BJ, Cyrino ES",
+      "year": 2022,
+      "title": "Does Varying Resistance Exercises Promote Superior Muscle Hypertrophy and Strength Gains? A Systematic Review",
+      "journal": "J Strength Cond Res 36(6):1753-1762",
+      "doi": "10.1519/JSC.0000000000004258",
+      "pmid": "35438660",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35438660/",
+      "population": "8 studies, 241 young men",
+      "finding": "Some systematic variation may improve regional growth and dynamic strength; redundant exercises or changing them too often may hinder gains.",
+      "checked": {
+        "on": "2026-12-28",
+        "read": "abstract"
+      }
+    },
+    {
+      "id": "haugen2023_free_weights",
+      "kind": "meta-analysis",
+      "authors": "Haugen ME, Vårvik FT, Larsen S, Haugen AS, van den Tillaar R, Bjørnsen T",
+      "year": 2023,
+      "title": "Effect of free-weight vs. machine-based strength training on maximal strength, hypertrophy and jump performance – a systematic review and meta-analysis",
+      "journal": "BMC Sports Sci Med Rehabil 15:103",
+      "doi": "10.1186/s13102-023-00713-4",
+      "pmid": "37582807",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37582807/",
+      "population": "13 studies, 1,016 participants",
+      "finding": "No difference in muscle growth (SMD -0.055, 95% CI -0.397 to 0.287); strength gains were largest in the kind of equipment trained.",
+      "checked": {
+        "on": "2026-12-28",
+        "read": "abstract"
+      }
     }
   ]
 }

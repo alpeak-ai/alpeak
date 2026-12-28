@@ -86,7 +86,7 @@ const STYLE_HINT = (): Record<string, Record<string, string>> => ({
   novelty: {
     low: t`Sticks to exercises you know, and changes them only when needed.`,
     moderate: t`One or two new exercises every few weeks, each with a reason.`,
-    high: t`Changes the extra exercises often, up to three new ones every few weeks.`,
+    high: t`Your exercises change from one workout to the next. Every few weeks, you also get up to three brand new ones.`,
   },
   explanation: {
     low: t`One plain line of why, only when it matters.`,

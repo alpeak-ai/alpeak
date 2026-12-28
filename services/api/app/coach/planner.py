@@ -40,7 +40,7 @@ from app.models.body import ActivityLevel, LifeStage, bmi
 from app.models.goal import GoalKind
 from app.models.plan import HOLD_SECONDS, WarmUpStyle, drop_why, estimate_session_seconds
 from app.models.profile import WEEKDAYS
-from app.models.structured_profile import never_match
+from app.models.structured_profile import exercise_phrase, never_match
 
 logger = logging.getLogger("alpeak.planner")
 
@@ -209,6 +209,7 @@ def _lead_first(order: list[MovementPattern], constraints: _Constraints) -> list
 _STAPLES = BOOK.rule("selection.staples_first.v1")
 _CATEGORY_RANK: dict[str, int] = dict(_STAPLES["rank"])
 _NEVER_STAPLES = frozenset({"plyometrics", "strongman"})
+_WEEK_MIX = BOOK.rule("novelty.week_mix.v1")
 
 
 def _staples(pattern: MovementPattern, band: str) -> list[list[str]]:
@@ -221,6 +222,65 @@ def _staples(pattern: MovementPattern, band: str) -> list[list[str]]:
 def _with_weights(candidates: list[Exercise]) -> list[Exercise]:
     """With weights at hand, not the version without any (selection.staples_first.v1)."""
     return [c for c in candidates if c.equipment != "body only"] or candidates
+
+
+def _same_every_day(pattern: MovementPattern, band: str, constraints: _Constraints) -> bool:
+    """Is the same exercise for this movement what they need each time it comes round? For
+    getting stronger the main lifts are the practice; and some want few changes."""
+    return (constraints.appetite == "low"
+            or (band == rest.STRENGTH and pattern.value in _STAPLES["strength_picks"]))
+
+
+def _liked_first(liked: list[Exercise], others: list[Exercise], *, mix: bool) -> list[Exercise]:
+    """The exercises for one movement, one after the other over the week: the ones they like,
+    then the others (selection.liked_first.v1). `mix`: these are the well-known ones, so each
+    time the equipment used least so far; else the catalog's order, best known first."""
+    out = list(liked)
+    left = [c for c in dict.fromkeys(c.id for c in others) if c not in {x.id for x in out}]
+    by_id = {c.id: c for c in others}
+    used = Counter(c.equipment for c in out)
+    while left:
+        ex = by_id[min(left, key=lambda i: used[by_id[i].equipment]) if mix else left[0]]
+        left.remove(ex.id)
+        used[ex.equipment] += 1
+        out.append(ex)
+    return out
+
+
+def for_strength(goal: str | None) -> bool:
+    return params_for(goal).band == rest.STRENGTH
+
+
+def _repeats_too_often(ex: Exercise, slot: int, pattern: MovementPattern,
+                       constraints: _Constraints) -> bool:
+    """Did last programme give `ex` for this movement on more days than their taste for new
+    exercises allows (novelty.week_mix.v1)? It keeps the first of them."""
+    history, most = constraints.history, most_a_week(constraints.appetite)
+    if history is None:
+        return False
+    days = [d for d in range(slot)
+            if history.slots.get(novelty.slot_key(d, pattern.value)) == ex.id]
+    return len(days) >= most
+
+
+def most_a_week(appetite: str | None) -> int:
+    """How often exercises that look alike (`looks_like`) may come up in a week."""
+    most = _WEEK_MIX["most"]
+    return int(most.get(appetite or "moderate", most["moderate"]))
+
+
+def looks_like(ex: Exercise) -> tuple[str, str]:
+    """What makes two exercises feel the same to the person doing them: the same movement (or
+    muscle, for a small exercise) with the same equipment. Two dumbbell rows look alike, a
+    dumbbell row and a cable row don't, nor a deadlift and a hip thrust, which work other
+    leg muscles. Without equipment, each is its own."""
+    muscle = ex.primary_muscles[0] if ex.primary_muscles else ""
+    does = ex.movement_pattern.value if ex.movement_pattern else ex.id
+    if ex.movement_pattern not in _TRUNK_REGION and _named_by_muscle(ex):
+        does = muscle
+    elif ex.movement_pattern in _LOWER_REGION:
+        does = f"{does} {muscle}"
+    return does, ex.id if ex.equipment in (None, "body only") else str(ex.equipment)
 
 
 def _selection_rank(ex: Exercise) -> int:
@@ -682,7 +742,8 @@ class _Constraints:
         """Why the athlete's never-list rules `ex` out, or None."""
         if ex.equipment and ex.equipment in self.never_equipment:
             return f"uses {ex.equipment}, which the athlete never wants to use"
-        hit = never_match(ex.name, self.never_names) if self.never_names else None
+        hit = next((m for n in (ex.name, *ex.same_as) if (m := never_match(n, self.never_names))),
+                   None) if self.never_names else None
         return f"the athlete never wants to do {hit}" if hit else None
 
     def allows(self, ex: Exercise) -> bool:
@@ -727,8 +788,20 @@ class _Constraints:
             return False
         if self.region_reason(ex) is not None:
             return False
-        name = ex.name.lower()
-        return not any(a and a in name for a in self.avoid_names)
+        return self.avoided(ex) is None
+
+    def avoided(self, ex: Exercise) -> str | None:
+        """The dislike that covers `ex`, or None: its name, another name of the same exercise
+        ("Dumbbell Incline Row" is the chest-supported row), or a version of it ("Cable
+        Crunch" covers the seated one), unless they like that version."""
+        names = [n.lower() for n in (ex.name, *ex.same_as)]
+        likes = _norm(ex.name) in self.preferred
+        for a in self.avoid_names:
+            if a and (any(a in n for n in names) or (not likes and any(
+                    set(exercise_phrase(a).split()) <= set(exercise_phrase(n).split())
+                    for n in names))):
+                return a
+        return None
 
 
 def _lifts_whole_body(ex: Exercise) -> bool:
@@ -986,6 +1059,8 @@ def _build_session(
             staples.insert(0, list(_EASY_PAIR["picks"].get(pattern.value, [])))
         # Their preferred equipment first ("dumbbells or machines over barbells"), when
         # the pattern has any: a ranking, so a pattern without it still gets filled.
+        # First, not only (selection.liked_first.v1): the next times this movement comes
+        # round in the week, other exercises and equipment take their turn.
         gear = [c for c in candidates if c.equipment in constraints.preferred_equipment]
         # A lift the athlete does or named ("the row machine over the chest-supported row")
         # is more specific than an equipment preference: it is still picked when its
@@ -996,17 +1071,16 @@ def _build_session(
         # The lift itself, by its own name, before longer names that contain it ("Lat
         # Pulldown" they do, not "Close-Grip Front Lat Pulldown").
         liked = [c for c in liked if _norm(c.name) in constraints.preferred] or liked
-        candidates = gear or candidates
-        in_pool = {c.id for c in candidates}
-        candidates = [*(c for c in liked if c.id not in in_pool), *candidates]
         # The block's stretch (one rung up, in a family they own) takes its pattern's slot
         # every time the pattern comes round, so it gets practiced; then a lift the athlete
         # already does (or asked for) beats a catalog pick; the slot rotation still varies
         # it when they do several for one pattern.
         stretch = [c for c in candidates if c.id in constraints.stretch_ids]
+        repeats = _same_every_day(pattern, params.band, constraints)
         # Last block's lift for this slot stays (novelty budget continuity).
         history = constraints.history
-        kept = [c for c in candidates if history and c.id in history.previous]
+        kept = [c for c in candidates if history and c.id in history.previous
+                and not _repeats_too_often(c, slot, pattern, constraints)]
         if pattern == priority_lead and top and top[0] in candidates:
             ex = top[0]
         elif stretch:
@@ -1014,18 +1088,33 @@ def _build_session(
         elif kept:
             mine = history.slots.get(novelty.slot_key(slot, pattern.value)) if history else None
             ex = next((c for c in kept if c.id == mine), None) or kept[turns[pattern] % len(kept)]
-        elif liked:
+        elif liked and repeats:
             ex = liked[turns[pattern] % len(liked)]
         else:
             if history is not None and history.known:
                 # Nothing they know fits: a fresh pick, but never one they turned down.
                 h = history
                 candidates = [c for c in candidates if h.offerable(c)] or candidates
-            by_id = {c.id: c for c in candidates}
-            known = next((k for ids in staples if (k := [by_id[i] for i in ids if i in by_id])),
-                         candidates)
-            if pattern not in _BODYWEIGHT_COUNTS:
-                known = _with_weights(known)
+                # Nor one another of the week's workouts keeps for this movement.
+                theirs = {x for key, x in h.slots.items() if key.endswith(f":{pattern.value}")}
+                candidates = [c for c in candidates if c.id not in theirs] or candidates
+
+            def best_known(pool: list[Exercise], staples: list[list[str]] = staples,
+                           pattern: MovementPattern = pattern,
+                           repeats: bool = repeats) -> list[Exercise]:
+                by_id = {c.id: c for c in pool}
+                lists = [k for ids in staples if (k := [by_id[i] for i in ids if i in by_id])]
+                # The main lifts of someone getting stronger repeat; else the lists follow on.
+                known = (lists[0] if repeats else [
+                    by_id[i] for i in dict.fromkeys(c.id for k in lists for c in k)]
+                         ) if lists else pool
+                return known if pattern in _BODYWEIGHT_COUNTS else _with_weights(known)
+
+            known = best_known(candidates)
+            if liked or gear:
+                well_known = {i for ids in staples for i in ids} & {c.id for c in known}
+                known = _liked_first(liked or best_known(
+                    [c for c in candidates if c in gear])[:1], known, mix=bool(well_known))
             ex = known[turns[pattern] % len(known)]
         swap = None if stretch else constraints.swaps.get(ex.id)
         if swap is not None:
@@ -1909,7 +1998,7 @@ def same_muscle_pool(ex: Exercise, catalog: ExerciseCatalog,
 
 
 #: Lifting categories: a lift of any kind can be swapped for one of these.
-_LIFTING = frozenset({"strength", "powerlifting"})
+LIFTING = frozenset({"strength", "powerlifting"})
 #: Not lifts: a stretch swaps for a stretch, a warm-up for a warm-up, cardio for cardio.
 _NOT_LIFTS = frozenset({"mobility", "warm_up", "cardio"})
 
@@ -1921,13 +2010,13 @@ def same_kind(c: Exercise, ex: Exercise) -> bool:
     kind, c_kind = _kind(ex), _kind(c)
     if c_kind == kind:
         return True
-    return c_kind in _LIFTING and kind not in _NOT_LIFTS
+    return c_kind in LIFTING and kind not in _NOT_LIFTS
 
 
 def _kind(ex: Exercise) -> str:
     """`ex`'s category, with a swing, clean or snatch the catalog files as a plain lift
     counted as the Olympic lift it is."""
-    if ex.category in _LIFTING:
+    if ex.category in LIFTING:
         placed = capability.place(ex)
         if (placed is not None and placed.family.key == "olympic") \
                 or _OLYMPIC_WORDS & _words(ex.name):

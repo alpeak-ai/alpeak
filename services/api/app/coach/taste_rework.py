@@ -11,11 +11,13 @@ level, injuries and never-lists):
 
 * an exercise they now rule out (disliked, never, equipment they never want or no longer
   have) is replaced;
-* where a liked exercise fits the same slot, it comes in;
-* where they prefer some equipment and an option uses it, that option comes in
-  (body-weight exercises stay: preferring dumbbells doesn't mean no more push-ups).
+* where a liked exercise fits the same slot, it comes in, once a week;
+* where they prefer some equipment, it comes in once a week for each movement that doesn't
+  have it yet: liking dumbbells doesn't mean only dumbbells (selection.liked_first.v1);
+* for someone who asked for a lot of new exercises, one that looks like another of the same
+  week makes room for something else (novelty.week_mix.v1).
 
-The same exercise is swapped for the same pick in every workout, the change goes through
+A ruled-out exercise gets the same pick in every workout, the change goes through
 the plan checks like any other, and it is saved with Undo (`change_commit.undo`).
 """
 
@@ -72,27 +74,49 @@ def swaps(repo: Repository, catalog: ExerciseCatalog, plan: Plan, today: date, *
             return False
         return ex.id not in {c.id for c in catalog.by_pattern(ex.movement_pattern, user.equipment)}
 
-    def better(ex: Exercise, options: list[Exercise]) -> Exercise | None:
+    def liked_in(options: list[Exercise]) -> Exercise | None:
+        return next((c for c in options if planner._is_preferred(c, rules.preferred)), None)
+
+    def better(ex: Exercise, options: list[Exercise], week: list[Exercise],
+               before: list[Exercise]) -> Exercise | None:
+        """`week`: the other exercises of that week; `before`: the ones that come first."""
         if drop is not None:
-            liked = next((c for c in options if planner._is_preferred(c, rules.preferred)), None)
-            return liked or (options[0] if options else None)
+            return liked_in(options) or (options[0] if options else None)
         if ruled_out(ex):
             return options[0] if options else None
+        looks = {planner.looks_like(c) for c in week}
+        look = planner.looks_like(ex)
+        if rules.appetite == "high" and not (strength and ex.mechanic == "compound") \
+                and sum(planner.looks_like(c) == look for c in before) \
+                >= planner.most_a_week(rules.appetite):
+            other = [c for c in options if planner.looks_like(c) not in looks]
+            if other:
+                return liked_in(other) or other[0]
         if planner._is_preferred(ex, rules.preferred):
             return None
-        liked = next((c for c in options if planner._is_preferred(c, rules.preferred)), None)
+        there = {c.id for c in week}
+        liked = liked_in([c for c in options if c.id not in there])
         if liked is not None:
             return liked
         gear = rules.preferred_equipment
-        if gear and ex.equipment not in gear and ex.equipment != _BODY:
+        if gear and ex.equipment not in gear and ex.equipment != _BODY and not any(
+                c.equipment in gear and planner.looks_like(c)[0] == look[0] for c in week):
             return next((c for c in options if c.equipment in gear), None)
         return None
 
     out: list[Swap] = []
-    picked: dict[str, str] = {}  # old exercise id -> its replacement, the same everywhere
-    for session in sorted(plan.all_sessions(), key=lambda s: s.date):
+    strength = planner.for_strength(user.training_goal())
+    sessions = sorted(plan.all_sessions(), key=lambda s: s.date)
+    # What each workout holds, as the swaps go.
+    now = {p.id: ex for s in sessions for p in s.prescriptions
+           if (ex := catalog.get(p.exercise_id)) is not None and ex.movement_pattern is not None}
+    # What was swapped (everywhere when ruled out, else on that weekday) -> its replacement.
+    picked: dict[tuple[str, int | None], str] = {}
+    for session in sessions:
         if session.status not in TO_DO or session.date < today:
             continue
+        week = [p.id for s in sessions for p in s.prescriptions
+                if s.date.isocalendar()[:2] == session.date.isocalendar()[:2] and p.id in now]
         taken = {p.exercise_id for p in session.prescriptions}
         for presc in session.prescriptions:
             ex = catalog.get(presc.exercise_id)
@@ -103,14 +127,14 @@ def swaps(repo: Repository, catalog: ExerciseCatalog, plan: Plan, today: date, *
             options = planner.alternatives_for(ex, catalog, user, inputs, history,
                                                taken=taken, focuses={session.focus}, limit=6,
                                                same_lift=True)
-            new = None
-            if ex.id in picked:
-                new = next((c for c in options if c.id == picked[ex.id]), None)
-            if new is None:
-                new = better(ex, options)
+            key = (ex.id, None if drop is not None or ruled_out(ex) else session.date.weekday())
+            new = next((c for c in options if c.id == picked.get(key)), None) or better(
+                ex, options, [now[i] for i in week if i != presc.id],
+                [now[i] for i in week[:week.index(presc.id)]])
             if new is None:
                 continue
-            picked.setdefault(ex.id, new.id)
+            picked.setdefault(key, new.id)
+            now[presc.id] = new
             taken = (taken - {ex.id}) | {new.id}
             out.append(Swap(session.id, presc.id, ex, new))
     return out
@@ -134,12 +158,21 @@ def rework(repo: Repository, catalog: ExerciseCatalog, plan: Plan, today: date) 
                       rationale=i18n._("In place of {old}.", old=olds[s.old.id]))
                for s in found]
         brought = list(dict.fromkeys(names[s.new.id] for s in found))
+        changes = list(dict.fromkeys(
+            i18n._("{new} instead of {old}", new=names[s.new.id], old=olds[s.old.id])
+            for s in found))
         more = len(brought) - 3
-        note = (i18n.ngettext("{names} and {n} more in your workouts from now on.",
-                              "{names} and {n} more in your workouts from now on.",
-                              more, names=", ".join(brought[:3]))
-                if more > 0 else
-                i18n._("{names} in your workouts from now on.", names=i18n.join_and(brought)))
+        if len(changes) <= 2:
+            note = i18n.ngettext("{n} change in your coming workouts: {changes}.",
+                                 "{n} changes in your coming workouts: {changes}.",
+                                 len(changes), changes=i18n.join_and(changes))
+        elif more > 0:
+            note = i18n.ngettext("Your coming workouts have changed, with {names} and {n} more.",
+                                 "Your coming workouts have changed, with {names} and {n} more.",
+                                 more, names=", ".join(brought[:3]))
+        else:
+            note = i18n._("Your coming workouts have changed, with {names}.",
+                          names=i18n.join_and(brought))
     result = plan_service.apply_diff_versioned(
         repo, catalog, plan.id,
         PlanDiff(ops=ops, scope="block", rationale=note, loop_type=LoopType.manual),

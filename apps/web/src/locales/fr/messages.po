@@ -1642,6 +1642,10 @@ msgstr "Corriger les répétitions"
 msgid "Change the weight"
 msgstr "Corriger le poids"
 
+#: src/components/You.tsx
+msgid "Change them"
+msgstr "Changer"
+
 #: src/components/SessionSheets.tsx
 msgid "Changed"
 msgstr "Modifiée"
@@ -1649,10 +1653,6 @@ msgstr "Modifiée"
 #: src/components/WhySheet.tsx
 msgid "Changed since"
 msgstr "Modifié depuis"
-
-#: src/components/ProfileCards.tsx
-msgid "Changes the extra exercises often, up to three new ones every few weeks."
-msgstr "Change souvent les exercices complémentaires : jusqu’à trois nouveaux toutes les deux ou trois semaines."
 
 #: src/components/You.tsx
 msgid "Changes to your week"
@@ -4225,7 +4225,7 @@ msgstr "Nouvelle date"
 
 #: src/components/ProfileCards.tsx
 msgid "New exercises"
-msgstr "Nouveaux exercices"
+msgstr "Niveau de variété"
 
 #: src/components/You.tsx
 msgid "New features"
@@ -5404,10 +5404,6 @@ msgstr "Reprise"
 msgid "Review my progress"
 msgstr "Faire le bilan de mes progrès"
 
-#: src/components/You.tsx
-msgid "Rework"
-msgstr "Retravailler"
-
 #: src/components/LiveWorkout.tsx
 #: src/lib/watchLink.ts
 msgid "Right"
@@ -5509,8 +5505,8 @@ msgid "Saved to Health Connect too."
 msgstr "Aussi enregistrée dans Health Connect."
 
 #: src/components/You.tsx
-msgid "Saved. Rework your programme around it?"
-msgstr "Enregistré. On revoit ton entraînement avec ça ?"
+msgid "Saved. Change the workouts already planned too?"
+msgstr "C’est noté. On change aussi les séances déjà prévues ?"
 
 #: src/components/SetupFlow.tsx
 msgid "Saved. Type to change."
@@ -7712,6 +7708,10 @@ msgstr "Tes records estimés"
 #: src/components/Progress.tsx
 msgid "Your exercises"
 msgstr "Tes exercices"
+
+#: src/components/ProfileCards.tsx
+msgid "Your exercises change from one workout to the next. Every few weeks, you also get up to three brand new ones."
+msgstr "Tes exercices changent d’une séance à l’autre. Et toutes les deux ou trois semaines, tu en découvres jusqu’à trois nouveaux."
 
 #: src/components/GuestSetup.tsx
 msgid "Your first week"

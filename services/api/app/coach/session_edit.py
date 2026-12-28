@@ -170,10 +170,8 @@ class Screen:
             return f"loads the {', '.join(self.regions)} the athlete needs to protect"
         if (why := self.constraints.region_reason(ex)) is not None:
             return why
-        name = ex.name.lower()
-        for avoid in self.constraints.avoid_names:
-            if avoid and avoid in name:
-                return f"the athlete said they'd rather avoid {avoid}"
+        if (avoid := self.constraints.avoided(ex)) is not None:
+            return f"the athlete said they'd rather avoid {avoid}"
         return None
 
 

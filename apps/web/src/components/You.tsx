@@ -152,7 +152,7 @@ export function Profile() {
       toast(ok)
       return
     }
-    toast(t`Saved. Change your coming workouts too?`, 'info', {
+    toast(t`Saved. Change the workouts already planned too?`, 'info', {
       label: t`Change them`,
       run: () => {
         tasteRework(planId)

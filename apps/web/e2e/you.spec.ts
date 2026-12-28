@@ -91,7 +91,7 @@ test('preferring some equipment offers to rework the programme, only on a tap', 
   if ((await fineTune.getAttribute('aria-expanded')) !== 'true') await fineTune.click()
   await page.getByRole('radiogroup', { name: 'Dumbbells' }).getByRole('radio', { name: 'Prefer' }).click()
   // Saved; the workouts change only if they choose to.
-  await expect(page.getByText('Saved. Change your coming workouts too?')).toBeVisible()
+  await expect(page.getByText('Saved. Change the workouts already planned too?')).toBeVisible()
   await page.getByRole('button', { name: 'Change them', exact: true }).click()
   await expect(page.getByText(/coming workouts( have changed|: )/)).toBeVisible()
   await page.getByRole('button', { name: 'Undo' }).click()
@@ -118,7 +118,7 @@ test('asking for many new exercises offers to change a week that repeats itself'
 
   await open(page, 'Coaching style')
   await page.getByRole('radiogroup', { name: 'New exercises' }).getByRole('radio', { name: 'High' }).click()
-  await expect(page.getByText('Saved. Change your coming workouts too?')).toBeVisible()
+  await expect(page.getByText('Saved. Change the workouts already planned too?')).toBeVisible()
   await page.getByRole('button', { name: 'Change them', exact: true }).click()
   await expect(page.getByText(/coming workouts( have changed|: )/)).toBeVisible()
 })

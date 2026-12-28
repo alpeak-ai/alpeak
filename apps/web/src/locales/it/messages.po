@@ -5506,8 +5506,8 @@ msgid "Saved to Health Connect too."
 msgstr "Salvato anche in Connessione Salute."
 
 #: src/components/You.tsx
-msgid "Saved. Change your coming workouts too?"
-msgstr "Salvato. Cambio anche i tuoi prossimi allenamenti?"
+msgid "Saved. Change the workouts already planned too?"
+msgstr "Salvato. Cambio anche gli allenamenti già previsti?"
 
 #: src/components/SetupFlow.tsx
 msgid "Saved. Type to change."

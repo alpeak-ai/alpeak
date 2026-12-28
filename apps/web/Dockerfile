@@ -3,7 +3,7 @@
 # mirror the repo so ../../VERSION resolves the same in the image as in a checkout.
 # Base images pinned by digest (Dependabot bumps them); dependencies strictly from the
 # lockfile.
-FROM node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS build
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS build
 WORKDIR /repo/apps/web
 COPY apps/web/package.json apps/web/package-lock.json ./
 RUN npm ci
@@ -15,7 +15,7 @@ ARG VITE_API_URL=
 ENV VITE_API_URL=$VITE_API_URL
 RUN npm run build
 
-FROM nginx:alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
+FROM nginx:alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
 # Copy built assets
 COPY --from=build /repo/apps/web/dist /usr/share/nginx/html
 # Copy nginx config, plus the security headers and real-client-address rules that

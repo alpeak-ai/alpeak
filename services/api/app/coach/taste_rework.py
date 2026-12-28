@@ -158,12 +158,21 @@ def rework(repo: Repository, catalog: ExerciseCatalog, plan: Plan, today: date) 
                       rationale=i18n._("In place of {old}.", old=olds[s.old.id]))
                for s in found]
         brought = list(dict.fromkeys(names[s.new.id] for s in found))
+        changes = list(dict.fromkeys(
+            i18n._("{new} instead of {old}", new=names[s.new.id], old=olds[s.old.id])
+            for s in found))
         more = len(brought) - 3
-        note = (i18n.ngettext("{names} and {n} more in your workouts from now on.",
-                              "{names} and {n} more in your workouts from now on.",
-                              more, names=", ".join(brought[:3]))
-                if more > 0 else
-                i18n._("{names} in your workouts from now on.", names=i18n.join_and(brought)))
+        if len(changes) <= 2:
+            note = i18n.ngettext("{n} change in your coming workouts: {changes}.",
+                                 "{n} changes in your coming workouts: {changes}.",
+                                 len(changes), changes=i18n.join_and(changes))
+        elif more > 0:
+            note = i18n.ngettext("Your coming workouts have changed, with {names} and {n} more.",
+                                 "Your coming workouts have changed, with {names} and {n} more.",
+                                 more, names=", ".join(brought[:3]))
+        else:
+            note = i18n._("Your coming workouts have changed, with {names}.",
+                          names=i18n.join_and(brought))
     result = plan_service.apply_diff_versioned(
         repo, catalog, plan.id,
         PlanDiff(ops=ops, scope="block", rationale=note, loop_type=LoopType.manual),

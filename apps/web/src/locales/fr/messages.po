@@ -840,10 +840,6 @@ msgstr "Une grosse semaine au boulot, des invités…"
 msgid "A coach that builds your workouts around your goal, your days and your equipment, and changes them when your week does."
 msgstr "Un coach qui construit tes séances selon ton objectif, tes jours dispo et ton matériel, et qui les adapte quand ta semaine change."
 
-#: src/components/ProfileCards.tsx
-msgid "A different mix in every workout, and up to three new exercises every few weeks."
-msgstr "Des exercices différents à chaque séance, et jusqu’à trois nouveaux toutes les deux ou trois semaines."
-
 #: src/components/Coach.tsx
 msgid "A few quick questions first."
 msgstr "Quelques questions rapides d’abord."
@@ -1645,6 +1641,10 @@ msgstr "Corriger les répétitions"
 #: src/components/LogReview.tsx
 msgid "Change the weight"
 msgstr "Corriger le poids"
+
+#: src/components/You.tsx
+msgid "Change them"
+msgstr "Changer"
 
 #: src/components/SessionSheets.tsx
 msgid "Changed"
@@ -4225,7 +4225,7 @@ msgstr "Nouvelle date"
 
 #: src/components/ProfileCards.tsx
 msgid "New exercises"
-msgstr "Nouveaux exercices"
+msgstr "Niveau de variété"
 
 #: src/components/You.tsx
 msgid "New features"
@@ -5404,10 +5404,6 @@ msgstr "Reprise"
 msgid "Review my progress"
 msgstr "Faire le bilan de mes progrès"
 
-#: src/components/You.tsx
-msgid "Rework"
-msgstr "Retravailler"
-
 #: src/components/LiveWorkout.tsx
 #: src/lib/watchLink.ts
 msgid "Right"
@@ -5509,8 +5505,8 @@ msgid "Saved to Health Connect too."
 msgstr "Aussi enregistrée dans Health Connect."
 
 #: src/components/You.tsx
-msgid "Saved. Rework your programme around it?"
-msgstr "Enregistré. On revoit ton entraînement avec ça ?"
+msgid "Saved. Change your coming workouts too?"
+msgstr "C’est noté. On change aussi tes prochaines séances ?"
 
 #: src/components/SetupFlow.tsx
 msgid "Saved. Type to change."
@@ -7712,6 +7708,10 @@ msgstr "Tes records estimés"
 #: src/components/Progress.tsx
 msgid "Your exercises"
 msgstr "Tes exercices"
+
+#: src/components/ProfileCards.tsx
+msgid "Your exercises change from one workout to the next. Every few weeks, you also get up to three brand new ones."
+msgstr "Tes exercices changent d’une séance à l’autre. Et toutes les deux ou trois semaines, tu en découvres jusqu’à trois nouveaux."
 
 #: src/components/GuestSetup.tsx
 msgid "Your first week"

@@ -841,10 +841,6 @@ msgstr "Settimana impegnativa al lavoro, ospiti…"
 msgid "A coach that builds your workouts around your goal, your days and your equipment, and changes them when your week does."
 msgstr "Un coach che prepara gli allenamenti in base al tuo obiettivo, ai tuoi giorni e alla tua attrezzatura, e li cambia quando cambia la tua settimana."
 
-#: src/components/ProfileCards.tsx
-msgid "A different mix in every workout, and up to three new exercises every few weeks."
-msgstr "Esercizi diversi in ogni allenamento, e fino a tre nuovi a distanza di qualche settimana."
-
 #: src/components/Coach.tsx
 msgid "A few quick questions first."
 msgstr "Prima qualche domanda veloce."
@@ -1646,6 +1642,10 @@ msgstr "Correggi le ripetizioni"
 #: src/components/LogReview.tsx
 msgid "Change the weight"
 msgstr "Correggi il peso"
+
+#: src/components/You.tsx
+msgid "Change them"
+msgstr "Cambia"
 
 #: src/components/SessionSheets.tsx
 msgid "Changed"
@@ -5405,10 +5405,6 @@ msgstr "In ripresa"
 msgid "Review my progress"
 msgstr "Come sto andando?"
 
-#: src/components/You.tsx
-msgid "Rework"
-msgstr "Adatta"
-
 #: src/components/LiveWorkout.tsx
 #: src/lib/watchLink.ts
 msgid "Right"
@@ -5510,8 +5506,8 @@ msgid "Saved to Health Connect too."
 msgstr "Salvato anche in Connessione Salute."
 
 #: src/components/You.tsx
-msgid "Saved. Rework your programme around it?"
-msgstr "Salvato. Rifaccio il programma tenendone conto?"
+msgid "Saved. Change your coming workouts too?"
+msgstr "Salvato. Cambio anche i tuoi prossimi allenamenti?"
 
 #: src/components/SetupFlow.tsx
 msgid "Saved. Type to change."
@@ -7713,6 +7709,10 @@ msgstr "I tuoi massimali stimati"
 #: src/components/Progress.tsx
 msgid "Your exercises"
 msgstr "I tuoi esercizi"
+
+#: src/components/ProfileCards.tsx
+msgid "Your exercises change from one workout to the next. Every few weeks, you also get up to three brand new ones."
+msgstr "I tuoi esercizi cambiano da un allenamento all’altro. Ogni due o tre settimane ne scopri fino a tre nuovi."
 
 #: src/components/GuestSetup.tsx
 msgid "Your first week"

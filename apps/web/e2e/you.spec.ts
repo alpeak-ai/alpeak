@@ -2,7 +2,9 @@
  *  section opens on its own screen to answer or change it. */
 import type { Page } from '@playwright/test'
 
+import { API_URL } from './env'
 import { expect, onboard, test } from './fixtures'
+import type { Plan } from '../src/types'
 
 const SECTIONS = ['Goals and schedule', 'Equipment', 'Exercises', 'Body and health', 'Level', 'Coaching style', 'What the coach has learned']
 
@@ -89,11 +91,36 @@ test('preferring some equipment offers to rework the programme, only on a tap', 
   if ((await fineTune.getAttribute('aria-expanded')) !== 'true') await fineTune.click()
   await page.getByRole('radiogroup', { name: 'Dumbbells' }).getByRole('radio', { name: 'Prefer' }).click()
   // Saved; the workouts change only if they choose to.
-  await expect(page.getByText('Saved. Rework your programme around it?')).toBeVisible()
-  await page.getByRole('button', { name: 'Rework', exact: true }).click()
-  await expect(page.getByText(/in your workouts from now on\.$/)).toBeVisible()
+  await expect(page.getByText('Saved. Change your coming workouts too?')).toBeVisible()
+  await page.getByRole('button', { name: 'Change them', exact: true }).click()
+  await expect(page.getByText(/coming workouts( have changed|: )/)).toBeVisible()
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(page.getByText('Undone')).toBeVisible()
+})
+
+test('asking for many new exercises offers to change a week that repeats itself', async ({ page, request }) => {
+  // Next week's second workout gets an exercise its first one has already.
+  const [plan] = (await (await request.get(`${API_URL}/plans`)).json()) as Plan[]
+  const [first, second] = plan.blocks[0].weeks.find((w) => w.index === 1)!.sessions
+  const has = new Set(first.prescriptions.map((p) => p.exercise_id))
+  let twice = ''
+  for (const p of second.prescriptions) {
+    const url = `${API_URL}/plans/${plan.id}/sessions/${second.id}/prescriptions/${p.id}/swap`
+    const { options } = (await (await request.get(url)).json()) as { options: { exercise_id: string; display_name: string }[] }
+    const same = options.find((o) => has.has(o.exercise_id))
+    if (!same) continue
+    expect((await request.post(url, { data: { exercise_id: same.exercise_id, reason: 'this_workout' } })).ok()).toBeTruthy()
+    twice = same.display_name
+    break
+  }
+  expect(twice, 'a workout can be given an exercise of another').not.toBe('')
+  await page.reload()
+
+  await open(page, 'Coaching style')
+  await page.getByRole('radiogroup', { name: 'New exercises' }).getByRole('radio', { name: 'High' }).click()
+  await expect(page.getByText('Saved. Change your coming workouts too?')).toBeVisible()
+  await page.getByRole('button', { name: 'Change them', exact: true }).click()
+  await expect(page.getByText(/coming workouts( have changed|: )/)).toBeVisible()
 })
 
 test('a coaching style dial is saved', async ({ page }) => {

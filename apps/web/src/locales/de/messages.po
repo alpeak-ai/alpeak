@@ -841,10 +841,6 @@ msgstr "Viel los bei der Arbeit, Besuch …"
 msgid "A coach that builds your workouts around your goal, your days and your equipment, and changes them when your week does."
 msgstr "Ein Coach, der deine Workouts um dein Ziel, deine Tage und deine Ausrüstung herum baut und sie anpasst, wenn sich deine Woche ändert."
 
-#: src/components/ProfileCards.tsx
-msgid "A different mix in every workout, and up to three new exercises every few weeks."
-msgstr "Jedes Workout mit anderen Übungen, dazu alle paar Wochen bis zu drei neue."
-
 #: src/components/Coach.tsx
 msgid "A few quick questions first."
 msgstr "Erst ein paar kurze Fragen."
@@ -1646,6 +1642,10 @@ msgstr "Wiederholungen ändern"
 #: src/components/LogReview.tsx
 msgid "Change the weight"
 msgstr "Gewicht ändern"
+
+#: src/components/You.tsx
+msgid "Change them"
+msgstr "Ändern"
 
 #: src/components/SessionSheets.tsx
 msgid "Changed"
@@ -5405,10 +5405,6 @@ msgstr "Wiedereinstieg"
 msgid "Review my progress"
 msgstr "Meinen Fortschritt ansehen"
 
-#: src/components/You.tsx
-msgid "Rework"
-msgstr "Umbauen"
-
 #: src/components/LiveWorkout.tsx
 #: src/lib/watchLink.ts
 msgid "Right"
@@ -5510,8 +5506,8 @@ msgid "Saved to Health Connect too."
 msgstr "Auch in Health Connect gespeichert."
 
 #: src/components/You.tsx
-msgid "Saved. Rework your programme around it?"
-msgstr "Gespeichert. Dein Training daran anpassen?"
+msgid "Saved. Change your coming workouts too?"
+msgstr "Gespeichert. Auch deine nächsten Workouts ändern?"
 
 #: src/components/SetupFlow.tsx
 msgid "Saved. Type to change."
@@ -7713,6 +7709,10 @@ msgstr "Deine geschätzten Bestleistungen"
 #: src/components/Progress.tsx
 msgid "Your exercises"
 msgstr "Deine Übungen"
+
+#: src/components/ProfileCards.tsx
+msgid "Your exercises change from one workout to the next. Every few weeks, you also get up to three brand new ones."
+msgstr "Deine Übungen wechseln von Workout zu Workout. Alle paar Wochen kommen bis zu drei ganz neue dazu."
 
 #: src/components/GuestSetup.tsx
 msgid "Your first week"

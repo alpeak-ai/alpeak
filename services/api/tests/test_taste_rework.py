@@ -88,7 +88,7 @@ def test_saving_a_like_changes_nothing_until_the_athlete_chooses(client):
     r = client.post(f"/plans/{plan.id}/taste-rework")
     assert r.status_code == 200, r.text
     body = r.json()
-    assert body["note"].endswith("in your workouts from now on.")
+    assert body["note"].startswith("Your coming workouts have changed")
     after = _container().repo.get_plan(plan.id)
     assert "barbell" not in _upcoming_gear(after)
     assert "dumbbell" in _upcoming_gear(after)

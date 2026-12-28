@@ -787,6 +787,7 @@ msgstr "Entfernt: {exercise}"
 
 #: app/coach/change_log.py
 #: app/coach/sore_spots.py
+#: app/coach/taste_rework.py
 msgid "{new} instead of {old}"
 msgstr "{new} statt {old}"
 
@@ -3901,14 +3902,20 @@ msgstr[0] "{n} Vorschlag zum Bestätigen"
 msgstr[1] "{n} Vorschläge zum Bestätigen"
 
 #: app/coach/taste_rework.py
-msgid "{names} and {n} more in your workouts from now on."
-msgid_plural "{names} and {n} more in your workouts from now on."
-msgstr[0] "Ab jetzt {names} und {n} weitere in deinen Workouts."
-msgstr[1] "Ab jetzt {names} und {n} weitere in deinen Workouts."
+msgid "{n} change in your coming workouts: {changes}."
+msgid_plural "{n} changes in your coming workouts: {changes}."
+msgstr[0] "{n} Änderung in deinen nächsten Workouts: {changes}."
+msgstr[1] "{n} Änderungen in deinen nächsten Workouts: {changes}."
 
 #: app/coach/taste_rework.py
-msgid "{names} in your workouts from now on."
-msgstr "Ab jetzt {names} in deinen Workouts."
+msgid "Your coming workouts have changed, with {names} and {n} more."
+msgid_plural "Your coming workouts have changed, with {names} and {n} more."
+msgstr[0] "Deine nächsten Workouts sind geändert, jetzt mit {names} und {n} weiteren."
+msgstr[1] "Deine nächsten Workouts sind geändert, jetzt mit {names} und {n} weiteren."
+
+#: app/coach/taste_rework.py
+msgid "Your coming workouts have changed, with {names}."
+msgstr "Deine nächsten Workouts sind geändert, jetzt mit {names}."
 
 #: app/coach/trace.py
 msgid "Changed since the plan was built."

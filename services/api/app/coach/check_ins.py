@@ -213,8 +213,8 @@ def question_for(kind: str, facts: dict[str, str | int]) -> str:
     if kind == "moving":
         return i18n._("Two weeks in. Outside your workouts, how are the walking and eating "
                       "going? That's where most of the weight loss happens.")
-    return i18n._("This is the last week of your plan, and it's a lighter one. How did the "
-                  "plan go? Anything you liked, didn't like, or want different next time?")
+    return i18n._("This is the last week of your plan, and it's a lighter one. How has the "
+                  "plan been so far? Anything you liked, didn't like, or want different next time?")
 
 
 def taps(kind: str, facts: dict[str, str | int] | None = None) -> list[dict[str, str]]:

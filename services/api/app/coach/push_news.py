@@ -35,7 +35,7 @@ def check_in(kind: str) -> str | None:
     if kind == "missed":
         return i18n._("Are your training days still working for you?")
     if kind == "end_of_plan":
-        return i18n._("Last week of this plan, a lighter one. How did it go?")
+        return i18n._("Last week of this plan, a lighter one. How has it been so far?")
     return None
 
 

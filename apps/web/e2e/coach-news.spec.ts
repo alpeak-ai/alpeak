@@ -58,7 +58,7 @@ test("the coach's news can be swiped away, and opening the chat clears it", asyn
 
 test('a question the coach asks is there to answer, whichever tab is open', async ({ page, context }) => {
   await onboard(page)
-  const question = "This is the last week of your plan, and it's a lighter one. How did the plan go?"
+  const question = "This is the last week of your plan, and it's a lighter one. How has the plan been so far?"
   // Asked by the server's daily run while the app is open: one more message in the chat.
   let asked = false
   await page.route('**/chat/messages*', async (route) => {

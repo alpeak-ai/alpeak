@@ -818,8 +818,8 @@ msgid ", "
 msgstr ", "
 
 #: app/coach/check_ins.py
-msgid "This is the last week of your plan, and it's a lighter one. How did the plan go? Anything you liked, didn't like, or want different next time?"
-msgstr "Questa è l’ultima settimana della fase, ed è più leggera. Com’è andata? Qualcosa che ti è piaciuto, che non ti è piaciuto o che vorresti diverso la prossima volta?"
+msgid "This is the last week of your plan, and it's a lighter one. How has the plan been so far? Anything you liked, didn't like, or want different next time?"
+msgstr "Questa è l’ultima settimana della fase, ed è più leggera. Come sta andando finora? Qualcosa che ti è piaciuto, che non ti è piaciuto o che vorresti diverso la prossima volta?"
 
 #: app/coach/check_ins.py
 #: app/coach/push_news.py
@@ -2877,8 +2877,8 @@ msgid "Are your training days still working for you?"
 msgstr "I giorni di allenamento ti vanno ancora bene?"
 
 #: app/coach/push_news.py
-msgid "Last week of this plan, a lighter one. How did it go?"
-msgstr "Ultima settimana di questo programma, più leggera. Com’è andata?"
+msgid "Last week of this plan, a lighter one. How has it been so far?"
+msgstr "Ultima settimana di questo programma, più leggera. Come sta andando finora?"
 
 #: app/coach/push_news.py
 msgid "Your next plan is ready: {n} week, built from your feedback."

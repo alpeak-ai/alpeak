@@ -1742,6 +1742,7 @@ msgstr "Si toglie da solo dopo 4 giorni, o appena mi dici che è passato."
 #: src/components/SyncBar.tsx
 #: src/components/Today.tsx
 #: src/components/ui/Sheet.tsx
+#: src/components/ui/Toasts.tsx
 msgid "Close"
 msgstr "Chiudi"
 

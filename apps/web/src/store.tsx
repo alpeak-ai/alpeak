@@ -91,9 +91,12 @@ export function rememberUndone(id: string | undefined) {
   const ids = [...undoneCards(), id].slice(-50)
   try { localStorage.setItem(UNDONE_KEY, JSON.stringify(ids)) } catch { /* private mode */ }
 }
-/** `action`: one button on the toast (Undo after a change that moved other workouts). */
+/** `action`: one button on the toast (Undo after a change that moved other workouts).
+ *  `stays`: news the person didn't just ask for (the coach wrote, the plan changed by itself),
+ *  so they may not be looking: it's there until they close it. The rest answers a tap, and goes
+ *  by itself. */
 export interface ToastAction { label: string; run: () => void }
-export interface Toast { id: number; text: string; kind: 'ok' | 'error' | 'info'; action?: ToastAction }
+export interface Toast { id: number; text: string; kind: 'ok' | 'error' | 'info'; action?: ToastAction; stays?: boolean }
 
 interface Store {
   tab: Tab
@@ -171,9 +174,9 @@ interface Store {
   backOnScreen: number
   refreshPending: () => Promise<void>
   replacePlan: (p: Plan) => void
-  toast: (text: string, kind?: Toast['kind'], action?: ToastAction) => void
+  toast: (text: string, kind?: Toast['kind'], action?: ToastAction, stays?: boolean) => void
   toasts: Toast[]
-  /** Take a toast away now (its button was tapped). */
+  /** Take a toast away now (its button was tapped, or it was closed). */
   dismissToast: (id: number) => void
   /** The sync the UI is following (running, or just finished), else null. */
   syncJob: SyncJob | null
@@ -278,9 +281,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [planKey])
 
-  const toast = useCallback((text: string, kind: Toast['kind'] = 'ok', action?: ToastAction) => {
+  const toast = useCallback((text: string, kind: Toast['kind'] = 'ok', action?: ToastAction, stays = false) => {
     const id = ++toastId.current
-    setToasts((t) => [...t.slice(-2), { id, text, kind, action }])
+    // Newer news takes the place of the last; passing messages never push it out.
+    setToasts((t) => [...t.filter((x) => x.stays && !stays), ...t.filter((x) => !x.stays).slice(-2), { id, text, kind, action, stays }])
+    if (stays) return
     // Long enough to read a second sentence and reach the button.
     const ms = action ? 8000 : kind === 'error' ? 5000 : 2600
     setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), ms)
@@ -354,10 +359,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const now = await reloadPlan()
     if (tabNow.current === 'coach') return
     const see = { label: t`See`, run: () => setTab('coach') }
-    if (newest.planDiff || (now && had !== null && now.version !== had)) toast(t`Plan updated`, 'ok', see)
-    else toast(newest.text, 'info', see)
+    if (newest.planDiff || (now && had !== null && now.version !== had)) toast(t`Plan updated`, 'ok', see, true)
+    else toast(newest.text, 'info', see, true)
   }, [reloadPlan, toast, setTab])
-  useEffect(() => { tabNow.current = tab }, [tab])
+  useEffect(() => {
+    tabNow.current = tab
+    // The chat shows the coach's news itself.
+    if (tab === 'coach') setToasts((t) => (t.some((x) => x.stays) ? t.filter((x) => !x.stays) : t))
+  }, [tab])
   useEffect(() => {
     if (!weekWatch) return
     let stop = false

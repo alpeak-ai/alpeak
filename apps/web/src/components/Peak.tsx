@@ -121,6 +121,8 @@ export function PeakPicture({ climbed, label, onLabel, camps = [], onFlag, start
 
 /** How far the sheet under the picture lies over its foot (styles.css, .peak-sheet). */
 const SHEET_OVER = 40
+/** The room between the phone's clock and the head (styles.css, .peak-head). */
+const HEAD_GAP = 8
 
 /** Is the picture what lies under the phone's clock and battery? Their colour follows.
  *  `covered`: something else fills the screen over it (the live workout). */
@@ -156,8 +158,19 @@ export function Peak({ head, covered, draw = false, children, ...picture }: {
   const [first] = useState(() => draw || !shown)
   useEffect(() => { shown = true }, [])
   const box = useUnderClock<HTMLElement>(covered)
+  // Scrolled as far as the head's own gap: from here its words would run through the clock.
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const look = () => setScrolled((box.current?.getBoundingClientRect().top ?? 0) < -HEAD_GAP)
+    look()
+    // Capture: the page scrolls on Today and Plan, a box inside the screen after a workout.
+    const how = { capture: true, passive: true }
+    window.addEventListener('scroll', look, how)
+    return () => window.removeEventListener('scroll', look, how)
+  }, [box])
   return (
-    <section ref={box} className={`peak${first ? ' first' : ''}`} data-testid="peak">
+    <section ref={box} className={`peak${first ? ' first' : ''}${scrolled ? ' scrolled' : ''}`} data-testid="peak">
+      <div className="peak-strip" aria-hidden="true" />
       <PeakPicture {...picture} />
       <header className="peak-head">{head}</header>
       <div className="peak-words">{children}</div>

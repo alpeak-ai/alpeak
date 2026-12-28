@@ -73,6 +73,52 @@ test('a finished workout stands on the mountain, with the dot where it takes the
   await expect(page.getByTestId('peak')).toContainText(`3 of ${all.length} done`)
 })
 
+test('the words on the mountain never run through the phone\'s clock', async ({ page, request }) => {
+  await everyone(request, 'on')
+  await page.setViewportSize({ width: 412, height: 460 }) // short, so every screen scrolls
+  await onboard(page)
+  const { all } = await workouts(request)
+  await page.clock.setFixedTime(new Date(`${all[0].date}T12:00:00+01:00`))
+  const phone = await page.context().newCDPSession(page)
+  await phone.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 40 } })
+  await page.goto('/')
+  const shots = process.env.CLOCK_SHOTS
+  /** What covers the clock's strip on the screen in front: the picture's own, or the page's. */
+  const strips = (screen: string) => page.evaluate((sel) => {
+    const own = document.querySelector(`${sel} .peak-strip`)!
+    const box = own.getBoundingClientRect()
+    return {
+      own: getComputedStyle(own).opacity === '1' && box.top === 0 && box.height >= 40,
+      page: getComputedStyle(document.querySelector(sel)!, '::before').display !== 'none',
+    }
+  }, screen)
+  const check = async (screen: string, scroller: string, name: string) => {
+    const to = (top: number) => page.evaluate(([s, y]) => document.querySelector(s as string)!.scrollTo(0, y as number), [scroller, top] as const)
+    await expect(page.locator(`${screen} .peak`)).toBeVisible()
+    await to(0)
+    await expect.poll(() => strips(screen)).toEqual({ own: false, page: false })
+    if (shots) await page.screenshot({ path: `${shots}/${name}-0.png` })
+    await to(36)
+    await expect.poll(() => strips(screen)).toEqual({ own: true, page: false })
+    if (shots) await page.screenshot({ path: `${shots}/${name}-1.png` })
+    // The words under the picture go under the page's own strip.
+    const sheet = await page.locator(`${screen} .peak-sheet`).evaluate((el) => el.getBoundingClientRect().top)
+    await to(36 + sheet - 20)
+    await expect.poll(() => strips(screen)).toEqual({ own: false, page: true })
+    if (shots) await page.screenshot({ path: `${shots}/${name}-2.png` })
+    await to(0)
+    await expect.poll(() => strips(screen)).toEqual({ own: false, page: false })
+  }
+  await check('.app', 'html', 'today')
+  await tab(page, 'Plan').click()
+  await check('.app', 'html', 'plan')
+  await tab(page, 'Today').click()
+  await startWorkout(page)
+  await setDone(page)
+  await page.getByRole('button', { name: 'Finish' }).click()
+  await check('.live-screen', '.live-screen .live-body', 'summary')
+})
+
 test('the first screen is on the mountain once the new look is out for everyone', async ({ page, request }) => {
   const newcomer = (new_look: boolean) => page.route('**/auth/config', (route) =>
     route.fulfill({ json: { mode: 'token', issuer: '', client_id: '', new_member: true, new_look } }))

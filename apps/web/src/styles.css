@@ -122,14 +122,15 @@ h1, h2, h3 { text-wrap: balance; }
 }
 .tabbar button.active { color: var(--fg); }
 /* The strip under the phone's clock and battery: what scrolls up blurs away, like under the
-   tab bar, instead of running through them. No height where the phone has no such strip. */
-.app::before {
+   tab bar, instead of running through them. No height where the phone has no such strip.
+   While a picture is under it, the picture brings its own (.peak-strip). */
+.app::before, .live-screen.on-peak::before {
   content: ''; position: fixed; top: 0; left: 0; right: 0; z-index: 20;
   height: var(--safe-top); pointer-events: none;
   background: color-mix(in srgb, var(--bg) 86%, transparent);
   backdrop-filter: saturate(160%) blur(16px);
 }
-:root[data-picture] .app::before { display: none; }
+:root[data-picture] .app::before, :root[data-picture] .live-screen.on-peak::before { display: none; }
 .tabbar button.active .tab-icon { color: var(--accent-text); }
 .tab-icon { position: relative; display: inline-flex; }
 /* In rem, like the text: the icons grow with it (and with the phone's text size). */
@@ -269,6 +270,16 @@ h1, h2, h3 { text-wrap: balance; }
   position: relative; color: #fff; background: var(--foot);
   margin: calc(-8px - var(--safe-top)) -16px 0; padding: 0 24px 52px;
 }
+/* The strip under the clock while the picture is there: clear until the page scrolls,
+   and fading into the picture just below the clock, so it doesn't cut the sky in two. */
+.peak-strip {
+  position: sticky; top: 0; z-index: 3; height: calc(var(--safe-top) * 1.5); margin: 0 -24px calc(var(--safe-top) * -1.5); pointer-events: none;
+  background: color-mix(in srgb, var(--foot) 40%, transparent);
+  backdrop-filter: blur(16px);
+  mask-image: linear-gradient(#000 66%, transparent);
+  opacity: 0; transition: opacity 0.15s;
+}
+:root[data-picture] .peak.scrolled .peak-strip { opacity: 1; }
 .peak-picture { position: absolute; inset: 0 0 auto; aspect-ratio: 390 / 560; overflow: hidden; background: #2f6d86; }
 .peak-picture[data-light='dawn'] { background: #7d8a96; }
 .peak-picture[data-light='dusk'] { background: #4b4a78; }
@@ -1557,7 +1568,7 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* ---------- Live workout: one set at a time, then the rest full screen ---------- */
 /* The sides too: a phone lying on its side has its notch there. */
-.live-screen { position: fixed; inset: 0; z-index: 60; background: var(--bg); display: flex; flex-direction: column; padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+.live-screen { --safe-top: env(safe-area-inset-top); position: fixed; inset: 0; z-index: 60; background: var(--bg); display: flex; flex-direction: column; padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); }
 /* Tucked away: the workout under the phone's clock on every tab. The pages start below it. */
 .app:has(.live-banner) { --safe-top: calc(env(safe-area-inset-top) + 68px); }
 .live-banner {

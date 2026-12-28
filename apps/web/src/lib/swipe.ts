@@ -15,10 +15,11 @@ const FAR = 0.3
 const FLICK = 0.4 // px per ms
 const SLIDE = { duration: 220, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }
 
-/** Something under the finger that uses a sideways drag itself: a row that scrolls, a text box. */
+/** Something under the finger that uses a sideways drag itself: a row that scrolls, a text
+ *  box, a message swiped away. */
 function dragsItself(target: EventTarget | null): boolean {
   for (let el = target instanceof Element ? target : null; el; el = el.parentElement) {
-    if (el.matches('input, textarea, select')) return true
+    if (el.matches('input, textarea, select, .toast')) return true
     if (el.scrollWidth > el.clientWidth && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true
   }
   return false

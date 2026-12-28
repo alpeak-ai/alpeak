@@ -1175,6 +1175,7 @@ msgid "Another day"
 msgstr "Another day"
 
 #: src/components/ProfileCards.tsx
+#: src/store.tsx
 msgid "Answer"
 msgstr "Answer"
 
@@ -1741,6 +1742,7 @@ msgstr "Clears after 4 days, or as soon as you say it's fine."
 #: src/components/SyncBar.tsx
 #: src/components/Today.tsx
 #: src/components/ui/Sheet.tsx
+#: src/components/ui/Toasts.tsx
 msgid "Close"
 msgstr "Close"
 

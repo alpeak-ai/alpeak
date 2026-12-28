@@ -858,7 +858,9 @@ h1, h2, h3 { text-wrap: balance; }
   animation: up 0.2s ease-out;
 }
 .toast.error { background: var(--danger); color: #fff; }
-.toast.has-action { display: flex; align-items: center; gap: 12px; pointer-events: auto; }
+.toast.has-action { display: flex; align-items: center; gap: 12px; pointer-events: auto; touch-action: none; transition: translate 0.18s ease-out; }
+.toast.dragging { transition: none; }
+.toast .icon-btn { margin: -6px -10px -6px -6px; color: inherit; }
 .toast-action {
   flex: none; padding: 6px 4px; border: 0; background: none;
   color: inherit; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer;
@@ -867,6 +869,8 @@ h1, h2, h3 { text-wrap: balance; }
 /* In the workout the big button is at the bottom: messages come in under the header. */
 .app:has(.live-screen) .toasts { top: calc(env(safe-area-inset-top) + 64px); bottom: auto; }
 .app:has(.live-screen) .toast { animation-name: fadein; }
+/* The coach's news waits until the workout is over. */
+.app:has(.live-screen) .toast.stays { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

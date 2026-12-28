@@ -30,7 +30,11 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": [
+"Barbell Squat",
+"Barbell Full Squat"
+]
 },
 {
 "id": "goblet_squat",
@@ -61,7 +65,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "leg_press",
@@ -93,7 +98,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "bulgarian_split_squat",
@@ -125,7 +131,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "bodyweight_bulgarian_split_squat",
@@ -157,7 +164,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "romanian_deadlift",
@@ -189,7 +197,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "conventional_deadlift",
@@ -223,7 +232,10 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": [
+"Barbell Deadlift"
+]
 },
 {
 "id": "hip_thrust",
@@ -254,7 +266,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "back_extension",
@@ -288,7 +301,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "kettlebell_swing",
@@ -321,7 +335,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "barbell_bench_press",
@@ -355,7 +370,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "dumbbell_bench_press",
@@ -389,7 +405,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "push_up",
@@ -422,7 +439,10 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": [
+"Pushups"
+]
 },
 {
 "id": "machine_chest_press",
@@ -454,7 +474,10 @@
 "seated": true,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": [
+"Leverage Chest Press"
+]
 },
 {
 "id": "cable_fly",
@@ -483,7 +506,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "overhead_press",
@@ -514,7 +538,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_away",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "dumbbell_shoulder_press",
@@ -545,7 +570,10 @@
 "seated": true,
 "one_implement": false,
 "grip": "palms_forward",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": [
+"Seated Dumbbell Press"
+]
 },
 {
 "id": "lateral_raise",
@@ -574,7 +602,8 @@
 "seated": true,
 "one_implement": false,
 "grip": "palms_side",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "barbell_row",
@@ -607,7 +636,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_cable_row",
@@ -639,7 +669,8 @@
 "seated": true,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "chest_supported_db_row",
@@ -673,7 +704,10 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_in",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": [
+"Dumbbell Incline Row"
+]
 },
 {
 "id": "seated_machine_row",
@@ -705,7 +739,8 @@
 "seated": true,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "inverted_row",
@@ -739,7 +774,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_away",
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "pull_up",
@@ -773,7 +809,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_away",
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "lat_pulldown",
@@ -805,7 +842,8 @@
 "seated": true,
 "one_implement": false,
 "grip": "over_away",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "walking_lunge",
@@ -837,7 +875,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "reverse_lunge",
@@ -869,7 +908,10 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": [
+"Dumbbell Rear Lunge"
+]
 },
 {
 "id": "step_up",
@@ -901,7 +943,10 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": [
+"Dumbbell Step Ups"
+]
 },
 {
 "id": "farmers_carry",
@@ -934,7 +979,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "plank",
@@ -965,7 +1011,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "hanging_leg_raise",
@@ -998,7 +1045,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_away",
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "cable_crunch",
@@ -1027,7 +1075,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "pallof_press",
@@ -1058,7 +1107,8 @@
 "seated": true,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "dumbbell_curl",
@@ -1089,7 +1139,8 @@
 "seated": true,
 "one_implement": false,
 "grip": "palms_curl",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "triceps_pushdown",
@@ -1118,7 +1169,8 @@
 "seated": true,
 "one_implement": false,
 "grip": "over_down",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "face_pull",
@@ -1150,7 +1202,8 @@
 "seated": true,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_calf_raise",
@@ -1179,7 +1232,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "russian_twist",
@@ -1210,7 +1264,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "dead_bug",
@@ -1239,7 +1294,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "reverse_crunch",
@@ -1268,7 +1324,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "mountain_climbers",
@@ -1300,7 +1357,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "flutter_kicks",
@@ -1331,7 +1389,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "lying_leg_raise",
@@ -1362,7 +1421,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "side_plank",
@@ -1393,7 +1453,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "hollow_body_hold",
@@ -1422,7 +1483,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "bicycle_crunch",
@@ -1451,7 +1513,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "v_up",
@@ -1480,7 +1543,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "single_leg_balance",
@@ -1512,7 +1576,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "wall_push_up",
@@ -1544,7 +1609,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "kneeling_push_up",
@@ -1575,7 +1641,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "sit_to_stand",
@@ -1607,7 +1674,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "supported_squat",
@@ -1638,7 +1706,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "wall_sit",
@@ -1669,7 +1738,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "low_step_up",
@@ -1701,7 +1771,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "doorway_row",
@@ -1733,7 +1804,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "band_row",
@@ -1767,7 +1839,8 @@
 "seated": true,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "supported_calf_raise",
@@ -1795,7 +1868,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_hip_abduction",
@@ -1826,7 +1900,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "side_lying_clam",
@@ -1857,7 +1932,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "bird_dog",
@@ -1889,7 +1965,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "tandem_stance",
@@ -1920,7 +1997,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "heel_to_toe_walk",
@@ -1950,7 +2028,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "single_leg_balance_reach",
@@ -1982,7 +2061,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "breathing_pelvic_floor",
@@ -2011,7 +2091,8 @@
 "seated": true,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "pelvic_floor_squeezes",
@@ -2040,7 +2121,8 @@
 "seated": true,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "pelvic_tilt",
@@ -2071,7 +2153,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "heel_slide",
@@ -2100,7 +2183,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "cat_cow",
@@ -2131,7 +2215,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "brisk_walk",
@@ -2157,7 +2242,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "marching_in_place",
@@ -2183,7 +2269,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "stationary_bike",
@@ -2209,7 +2296,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "rowing_machine",
@@ -2235,7 +2323,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "elliptical",
@@ -2260,7 +2349,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "incline_treadmill_walk",
@@ -2286,7 +2376,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "easy_swim",
@@ -2313,7 +2404,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "bodyweight_good_morning",
@@ -2345,7 +2437,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "arm_ergometer",
@@ -2372,7 +2465,8 @@
 "seated": true,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_punches",
@@ -2399,7 +2493,8 @@
 "seated": true,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_band_chest_press",
@@ -2433,7 +2528,8 @@
 "seated": true,
 "one_implement": false,
 "grip": "palms_down",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "arm_circles",
@@ -2462,7 +2558,8 @@
 "seated": true,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "shoulder_rolls",
@@ -2493,7 +2590,8 @@
 "seated": true,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "leg_swings",
@@ -2525,7 +2623,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "hip_circles",
@@ -2557,7 +2656,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "walkout",
@@ -2589,7 +2689,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "open_book",
@@ -2621,7 +2722,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "lunge_and_reach",
@@ -2654,7 +2756,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "ankle_rocks",
@@ -2683,7 +2786,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "rock_backs",
@@ -2714,7 +2818,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_trunk_turns",
@@ -2745,7 +2850,8 @@
 "seated": true,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "kneeling_hip_flexor_stretch",
@@ -2776,7 +2882,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_hip_flexor_stretch",
@@ -2807,7 +2914,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "lying_figure_four_stretch",
@@ -2838,7 +2946,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_figure_four_stretch",
@@ -2869,7 +2978,8 @@
 "seated": true,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "lying_hamstring_stretch",
@@ -2900,7 +3010,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_hamstring_stretch",
@@ -2931,7 +3042,8 @@
 "seated": true,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "downward_dog",
@@ -2963,7 +3075,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "wall_calf_stretch",
@@ -2992,7 +3105,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_quad_stretch",
@@ -3023,7 +3137,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "doorway_chest_stretch",
@@ -3054,7 +3169,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_chest_opener",
@@ -3085,7 +3201,8 @@
 "seated": true,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "childs_pose",
@@ -3117,7 +3234,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "thread_the_needle",
@@ -3148,7 +3266,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "cobra",
@@ -3180,7 +3299,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "knee_hug",
@@ -3211,7 +3331,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "lying_spinal_twist",
@@ -3243,7 +3364,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_side_bend",
@@ -3274,7 +3396,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_side_bend",
@@ -3305,7 +3428,8 @@
 "seated": true,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "butterfly_stretch",
@@ -3336,7 +3460,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "neck_side_stretch",
@@ -3367,7 +3492,8 @@
 "seated": true,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "deep_squat_hold",
@@ -3399,7 +3525,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "belly_breathing",
@@ -3428,7 +3555,8 @@
 "seated": true,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_forward_fold",
@@ -3460,7 +3588,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "step_jacks",
@@ -3487,7 +3616,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "shadow_boxing",
@@ -3514,7 +3644,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "skater_steps",
@@ -3541,7 +3672,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "step_back_burpee",
@@ -3568,7 +3700,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "jumping_jacks",
@@ -3595,7 +3728,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "burpee",
@@ -3622,7 +3756,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "feet_elevated_pike_hold",
@@ -3653,7 +3788,8 @@
 "mistake": "Letting your shoulders sink towards your ears.",
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "pike_push_up",
@@ -3684,7 +3820,8 @@
 "mistake": "Dropping your hips, so it turns into a normal push-up.",
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "wall_walk",
@@ -3716,7 +3853,8 @@
 "mistake": "Going too close to the wall and having no strength left for the way down.",
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "wall_handstand_hold",
@@ -3748,7 +3886,8 @@
 "mistake": "Bending your elbows or arching your lower back.",
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "handstand_kick_up",
@@ -3780,7 +3919,8 @@
 "mistake": "Kicking so hard that your feet slam into the wall.",
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "handstand_hold",
@@ -3812,7 +3952,8 @@
 "mistake": "Looking forward, which arches your back.",
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "run_walk",
@@ -3838,7 +3979,8 @@
 "mistake": "Starting too fast to finish the last jog.",
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "outdoor_run",
@@ -3864,7 +4006,8 @@
 "mistake": "Taking long steps that land far in front of you.",
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "treadmill_run",
@@ -3890,7 +4033,8 @@
 "mistake": "Running too close to the front or holding the rails.",
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "slow_step_down",
@@ -3921,7 +4065,8 @@
 "mistake": "Dropping onto the bottom foot instead of lowering it.",
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_march",
@@ -3953,7 +4098,8 @@
 "grip": null,
 "seated": true,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "hand_open_close",
@@ -3983,7 +4129,8 @@
 "grip": null,
 "seated": true,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "wall_slide",
@@ -4016,7 +4163,8 @@
 "grip": null,
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "pendulum_swing",
@@ -4046,7 +4194,8 @@
 "grip": null,
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "towel_behind_back",
@@ -4078,7 +4227,8 @@
 "grip": null,
 "seated": true,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "neck_turns",
@@ -4108,7 +4258,8 @@
 "grip": null,
 "seated": true,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "wrist_circles",
@@ -4138,7 +4289,8 @@
 "grip": null,
 "seated": true,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_curl_and_arch",
@@ -4171,7 +4323,8 @@
 "grip": null,
 "seated": true,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "wall_push_hold",
@@ -4203,7 +4356,8 @@
 "grip": null,
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_push_hold",
@@ -4235,7 +4389,8 @@
 "grip": null,
 "seated": true,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "towel_squeeze",
@@ -4264,7 +4419,8 @@
 "grip": null,
 "seated": true,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "shoulder_blade_squeeze",
@@ -4296,7 +4452,8 @@
 "grip": null,
 "seated": true,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_band_diagonal",
@@ -4330,7 +4487,8 @@
 "grip": null,
 "seated": true,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_hinge_lift",
@@ -4362,7 +4520,8 @@
 "grip": null,
 "seated": true,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "reach_table",
@@ -4394,7 +4553,8 @@
 "grip": null,
 "seated": true,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "reach_wall",
@@ -4426,7 +4586,8 @@
 "grip": null,
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "reach_shelf",
@@ -4458,7 +4619,8 @@
 "grip": null,
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "reach_shelf_light",
@@ -4490,7 +4652,8 @@
 "grip": null,
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "reach_shelf_half",
@@ -4523,7 +4686,8 @@
 "grip": null,
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "coat_arm_back",
@@ -4555,7 +4719,8 @@
 "grip": null,
 "seated": true,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "coat_slow",
@@ -4587,7 +4752,8 @@
 "grip": null,
 "seated": true,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "floor_half",
@@ -4619,7 +4785,8 @@
 "grip": null,
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "floor_knee",
@@ -4651,7 +4818,8 @@
 "grip": null,
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "floor_full",
@@ -4684,7 +4852,8 @@
 "grip": null,
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "chair_hands",
@@ -4716,7 +4885,8 @@
 "grip": null,
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "chair_nohands",
@@ -4748,7 +4918,8 @@
 "grip": null,
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "chair_low",
@@ -4780,7 +4951,8 @@
 "grip": null,
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "look_turn",
@@ -4812,7 +4984,8 @@
 "grip": null,
 "seated": true,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "look_turn_far",
@@ -4845,7 +5018,8 @@
 "grip": null,
 "seated": true,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "sock_stool",
@@ -4877,7 +5051,8 @@
 "grip": null,
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "sock_reach",
@@ -4909,7 +5084,8 @@
 "grip": null,
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "sock_on",
@@ -4941,7 +5117,8 @@
 "grip": null,
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "stairs_down_low",
@@ -4974,7 +5151,8 @@
 "grip": null,
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "stairs_down_few",
@@ -5007,7 +5185,8 @@
 "grip": null,
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "stairs_down",
@@ -5040,7 +5219,8 @@
 "grip": null,
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "pick_seat",
@@ -5073,7 +5253,8 @@
 "grip": null,
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "pick_low",
@@ -5107,7 +5288,8 @@
 "grip": null,
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "pick_floor",
@@ -5141,7 +5323,8 @@
 "grip": null,
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "squat_half",
@@ -5173,7 +5356,8 @@
 "grip": null,
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "squat_deep",
@@ -5206,7 +5390,8 @@
 "grip": null,
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "bed_edge",
@@ -5238,7 +5423,8 @@
 "grip": null,
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "bed_roll",
@@ -5270,7 +5456,8 @@
 "grip": null,
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "sit_tall",
@@ -5302,7 +5489,8 @@
 "grip": null,
 "seated": true,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "sit_reset",
@@ -5335,7 +5523,8 @@
 "grip": null,
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "jar_turn",
@@ -5365,7 +5554,8 @@
 "grip": null,
 "seated": true,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "jar_loose",
@@ -5395,7 +5585,8 @@
 "grip": null,
 "seated": true,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "jar_firm",
@@ -5425,7 +5616,8 @@
 "grip": null,
 "seated": true,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "overhead_stick",
@@ -5458,7 +5650,8 @@
 "grip": null,
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "overhead_squat_stick",
@@ -5492,7 +5685,8 @@
 "grip": null,
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "chair_reach",
@@ -5525,7 +5719,8 @@
 "grip": null,
 "seated": true,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "chair_reach_light",
@@ -5558,7 +5753,8 @@
 "grip": null,
 "seated": true,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "hold_steady",
@@ -5590,7 +5786,8 @@
 "grip": null,
 "seated": true,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "lift_overhead_slow",
@@ -5623,7 +5820,8 @@
 "grip": null,
 "seated": true,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_ankle_rocks",
@@ -5653,7 +5851,8 @@
 "grip": null,
 "seated": false,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "chair_band_row",
@@ -5688,7 +5887,8 @@
 "grip": null,
 "seated": true,
 "one_implement": false,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "3_4_sit_up",
@@ -5717,7 +5917,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "ab_crunch_machine",
@@ -5746,7 +5947,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "ab_roller",
@@ -5779,7 +5981,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_down",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "advanced_kettlebell_windmill",
@@ -5812,7 +6015,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "air_bike",
@@ -5841,7 +6045,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "alternate_hammer_curl",
@@ -5872,7 +6077,8 @@
 "seated": true,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "alternate_heel_touchers",
@@ -5901,7 +6107,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "alternate_incline_dumbbell_curl",
@@ -5934,7 +6141,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_curl",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "alternate_leg_diagonal_bound",
@@ -5969,7 +6177,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "alternating_cable_shoulder_press",
@@ -6000,7 +6209,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_forward",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "alternating_deltoid_raise",
@@ -6029,7 +6239,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "alternating_floor_press",
@@ -6062,7 +6273,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "alternating_hang_clean",
@@ -6098,7 +6310,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "alternating_kettlebell_press",
@@ -6129,7 +6342,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "alternating_kettlebell_row",
@@ -6161,7 +6375,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "alternating_renegade_row",
@@ -6196,7 +6411,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "anti_gravity_press",
@@ -6229,7 +6445,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_away",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "arnold_dumbbell_press",
@@ -6260,7 +6477,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "turn_forward",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "around_the_worlds",
@@ -6291,7 +6509,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_up",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "atlas_stone_trainer",
@@ -6328,7 +6547,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "atlas_stones",
@@ -6370,7 +6590,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "axle_deadlift",
@@ -6406,7 +6627,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "back_flyes_with_bands",
@@ -6440,7 +6662,8 @@
 "seated": true,
 "one_implement": false,
 "grip": "palms_down",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "backward_drag",
@@ -6477,7 +6700,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "backward_medicine_ball_throw",
@@ -6508,7 +6732,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "balance_board",
@@ -6542,7 +6767,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "ball_leg_curl",
@@ -6576,7 +6802,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "band_assisted_pull_up",
@@ -6612,7 +6839,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_away",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "band_good_morning",
@@ -6646,7 +6874,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "band_good_morning_pull_through",
@@ -6680,7 +6909,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "band_hip_adductions",
@@ -6711,7 +6941,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "band_pull_apart",
@@ -6745,7 +6976,8 @@
 "seated": true,
 "one_implement": false,
 "grip": "palms_down",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "band_skull_crusher",
@@ -6776,7 +7008,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "barbell_ab_rollout",
@@ -6808,7 +7041,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_down",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "barbell_ab_rollout_on_knees",
@@ -6840,7 +7074,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_down",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "barbell_bench_press_medium_grip",
@@ -6874,7 +7109,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "barbell_curl",
@@ -6905,7 +7141,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "under_forward",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "barbell_curls_lying_against_an_incline",
@@ -6936,7 +7173,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "under_forward",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "barbell_deadlift",
@@ -6974,7 +7212,10 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": [
+"Conventional Deadlift"
+]
 },
 {
 "id": "barbell_full_squat",
@@ -7008,7 +7249,11 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": [
+"Barbell Back Squat",
+"Barbell Squat"
+]
 },
 {
 "id": "barbell_glute_bridge",
@@ -7040,7 +7285,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "barbell_guillotine_bench_press",
@@ -7074,7 +7320,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "barbell_hack_squat",
@@ -7107,7 +7354,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_back",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "barbell_incline_bench_press_medium_grip",
@@ -7141,7 +7389,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "barbell_incline_shoulder_raise",
@@ -7174,7 +7423,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "barbell_lunge",
@@ -7207,7 +7457,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "barbell_rear_delt_row",
@@ -7240,7 +7491,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "barbell_rollout_from_bench",
@@ -7276,7 +7528,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_down",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "barbell_seated_calf_raise",
@@ -7305,7 +7558,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "barbell_shoulder_press",
@@ -7337,7 +7591,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_away",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "barbell_shrug",
@@ -7366,7 +7621,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "barbell_shrug_behind_the_back",
@@ -7398,7 +7654,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_back",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "barbell_side_bend",
@@ -7429,7 +7686,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "barbell_side_split_squat",
@@ -7462,7 +7720,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "barbell_squat",
@@ -7496,7 +7755,11 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": [
+"Barbell Back Squat",
+"Barbell Full Squat"
+]
 },
 {
 "id": "barbell_squat_to_a_bench",
@@ -7530,7 +7793,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "barbell_step_ups",
@@ -7564,7 +7828,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "barbell_walking_lunge",
@@ -7597,7 +7862,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "battling_ropes",
@@ -7631,7 +7897,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "bear_crawl_sled_drags",
@@ -7666,7 +7933,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "bench_dips",
@@ -7698,7 +7966,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "bench_jump",
@@ -7733,7 +8002,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "bench_press_powerlifting",
@@ -7769,7 +8039,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "bench_press_with_bands",
@@ -7803,7 +8074,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "bench_press_with_chains",
@@ -7838,7 +8110,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "bench_sprint",
@@ -7873,7 +8146,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "bent_arm_barbell_pullover",
@@ -7907,7 +8181,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "bent_arm_dumbbell_pullover",
@@ -7940,7 +8215,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "bent_knee_hip_raise",
@@ -7969,7 +8245,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "bent_over_barbell_row",
@@ -8002,7 +8279,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "bent_over_dumbbell_rear_delt_raise_with_head_on_bench",
@@ -8033,7 +8311,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "bent_over_low_pulley_side_lateral",
@@ -8066,7 +8345,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palm_side",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "bent_over_one_arm_long_bar_row",
@@ -8100,7 +8380,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "bent_over_two_arm_long_bar_row",
@@ -8132,7 +8413,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "bent_over_two_dumbbell_row",
@@ -8165,7 +8447,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_in",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "bent_over_two_dumbbell_row_with_palms_in",
@@ -8197,7 +8480,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "bent_press",
@@ -8233,7 +8517,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "board_press",
@@ -8267,7 +8552,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "body_up",
@@ -8299,7 +8585,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "body_tricep_press",
@@ -8328,7 +8615,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "bodyweight_flyes",
@@ -8361,7 +8649,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "bodyweight_mid_row",
@@ -8395,7 +8684,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_away",
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "bodyweight_squat",
@@ -8427,7 +8717,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "bodyweight_walking_lunge",
@@ -8460,7 +8751,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "bosu_ball_cable_crunch_with_side_bends",
@@ -8489,7 +8781,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "bottoms_up_clean_from_the_hang_position",
@@ -8521,7 +8814,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "bottoms_up",
@@ -8550,7 +8844,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "box_jump_multiple_response",
@@ -8587,7 +8882,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "box_skip",
@@ -8624,7 +8920,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "box_squat",
@@ -8661,7 +8958,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "box_squat_with_bands",
@@ -8699,7 +8997,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "box_squat_with_chains",
@@ -8737,7 +9036,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "bradford_rocky_presses",
@@ -8768,7 +9068,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_away",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "butt_ups",
@@ -8797,7 +9098,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "butt_lift_bridge",
@@ -8828,7 +9130,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "butterfly",
@@ -8857,7 +9160,8 @@
 "seated": true,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "cable_chest_press",
@@ -8889,7 +9193,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_down",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "cable_crossover",
@@ -8920,7 +9225,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "cable_deadlifts",
@@ -8954,7 +9260,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "cable_hammer_curls_rope_attachment",
@@ -8983,7 +9290,8 @@
 "seated": true,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "cable_hip_adduction",
@@ -9012,7 +9320,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "cable_incline_pushdown",
@@ -9041,7 +9350,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_down",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "cable_incline_triceps_extension",
@@ -9072,7 +9382,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "cable_internal_rotation",
@@ -9101,7 +9412,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "cable_iron_cross",
@@ -9130,7 +9442,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "cable_judo_flip",
@@ -9159,7 +9472,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "cable_lying_triceps_extension",
@@ -9188,7 +9502,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "cable_one_arm_tricep_extension",
@@ -9217,7 +9532,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "cable_preacher_curl",
@@ -9250,7 +9566,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "under_up",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "cable_rear_delt_fly",
@@ -9279,7 +9596,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "cable_reverse_crunch",
@@ -9308,7 +9626,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "cable_rope_overhead_triceps_extension",
@@ -9337,7 +9656,10 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": [
+"Triceps Overhead Extension with Rope"
+]
 },
 {
 "id": "cable_rope_rear_delt_rows",
@@ -9369,7 +9691,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "cable_russian_twists",
@@ -9398,7 +9721,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "cable_seated_crunch",
@@ -9427,7 +9751,8 @@
 "seated": true,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "cable_seated_lateral_raise",
@@ -9459,7 +9784,8 @@
 "seated": true,
 "one_implement": false,
 "grip": "palm_side",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "cable_shoulder_press",
@@ -9490,7 +9816,10 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_forward",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": [
+"Seated Cable Shoulder Press"
+]
 },
 {
 "id": "cable_shrugs",
@@ -9519,7 +9848,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "cable_wrist_curl",
@@ -9548,7 +9878,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "under_up",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "calf_machine_shoulder_shrug",
@@ -9577,7 +9908,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "calf_press",
@@ -9606,7 +9938,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "calf_press_on_the_leg_press_machine",
@@ -9635,7 +9968,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "calf_raise_on_a_dumbbell",
@@ -9664,7 +9998,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "calf_raises_with_bands",
@@ -9695,7 +10030,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "car_deadlift",
@@ -9732,7 +10068,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "car_drivers",
@@ -9763,7 +10100,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "carioca_quick_step",
@@ -9799,7 +10137,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "catch_and_overhead_throw",
@@ -9834,7 +10173,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "chain_handle_extension",
@@ -9865,7 +10205,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "chain_press",
@@ -9899,7 +10240,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "chair_squat",
@@ -9932,7 +10274,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "chest_push_from_3_point_stance",
@@ -9967,7 +10310,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "chest_push_multiple_response",
@@ -10002,7 +10346,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "chest_push_single_response",
@@ -10037,7 +10382,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "chest_push_with_run_release",
@@ -10072,7 +10418,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "chin_up",
@@ -10107,7 +10454,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "under_you",
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "circus_bell",
@@ -10145,7 +10493,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "clean",
@@ -10182,7 +10531,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "clean_deadlift",
@@ -10218,7 +10568,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "clean_pull",
@@ -10253,7 +10604,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "clean_shrug",
@@ -10285,7 +10637,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "clean_and_jerk",
@@ -10322,7 +10675,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "clean_and_press",
@@ -10362,7 +10716,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "clean_from_blocks",
@@ -10397,7 +10752,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "clock_push_up",
@@ -10429,7 +10785,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "close_grip_barbell_bench_press",
@@ -10463,7 +10820,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "close_grip_dumbbell_press",
@@ -10495,7 +10853,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "close_grip_ez_bar_curl_with_band",
@@ -10526,7 +10885,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "under_forward",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "close_grip_ez_bar_press",
@@ -10558,7 +10918,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "close_grip_ez_bar_curl",
@@ -10589,7 +10950,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "under_forward",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "close_grip_front_lat_pulldown",
@@ -10622,7 +10984,8 @@
 "seated": true,
 "one_implement": false,
 "grip": "over_away",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "close_grip_push_up_off_of_a_dumbbell",
@@ -10655,7 +11018,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "close_grip_standing_barbell_curl",
@@ -10686,7 +11050,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "under_forward",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "cocoons",
@@ -10715,7 +11080,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "conan_s_wheel",
@@ -10754,7 +11120,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "concentration_curls",
@@ -10785,7 +11152,8 @@
 "seated": false,
 "one_implement": true,
 "grip": "palm_up",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "cross_body_crunch",
@@ -10814,7 +11182,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "cross_body_hammer_curl",
@@ -10845,7 +11214,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "cross_over_with_bands",
@@ -10879,7 +11249,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "crucifix",
@@ -10910,7 +11281,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "crunch_hands_overhead",
@@ -10939,7 +11311,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "crunch_legs_on_exercise_ball",
@@ -10970,7 +11343,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "crunches",
@@ -10999,7 +11373,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "cuban_press",
@@ -11030,7 +11405,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "deadlift_with_bands",
@@ -11066,7 +11442,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "deadlift_with_chains",
@@ -11102,7 +11479,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "decline_barbell_bench_press",
@@ -11136,7 +11514,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "decline_close_grip_bench_to_skull_crusher",
@@ -11170,7 +11549,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "decline_crunch",
@@ -11201,7 +11581,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "decline_dumbbell_bench_press",
@@ -11235,7 +11616,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "decline_dumbbell_flyes",
@@ -11266,7 +11648,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "decline_dumbbell_triceps_extension",
@@ -11297,7 +11680,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "decline_ez_bar_triceps_extension",
@@ -11328,7 +11712,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "decline_oblique_crunch",
@@ -11359,7 +11744,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "decline_push_up",
@@ -11391,7 +11777,10 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": [
+"Push-Ups With Feet Elevated"
+]
 },
 {
 "id": "decline_reverse_crunch",
@@ -11422,7 +11811,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "decline_smith_press",
@@ -11456,7 +11846,10 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": [
+"Smith Machine Decline Press"
+]
 },
 {
 "id": "deficit_deadlift",
@@ -11492,7 +11885,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "depth_jump_leap",
@@ -11529,7 +11923,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "dip_machine",
@@ -11561,7 +11956,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "dips_chest_version",
@@ -11595,7 +11991,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "dips_triceps_version",
@@ -11629,7 +12026,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "donkey_calf_raises",
@@ -11660,7 +12058,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "double_kettlebell_alternating_hang_clean",
@@ -11697,7 +12096,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "double_kettlebell_jerk",
@@ -11730,7 +12130,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "double_kettlebell_push_press",
@@ -11763,7 +12164,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "double_kettlebell_snatch",
@@ -11796,7 +12198,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "double_kettlebell_windmill",
@@ -11830,7 +12233,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "double_leg_butt_kick",
@@ -11865,7 +12269,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "downward_facing_balance",
@@ -11897,7 +12302,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "drag_curl",
@@ -11928,7 +12334,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "under_forward",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "drop_push",
@@ -11962,7 +12369,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "dumbbell_alternate_bicep_curl",
@@ -11993,7 +12401,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_curl",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "dumbbell_bench_press_with_neutral_grip",
@@ -12027,7 +12436,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "dumbbell_bicep_curl",
@@ -12058,7 +12468,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_curl",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "dumbbell_clean",
@@ -12095,7 +12506,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "dumbbell_floor_press",
@@ -12127,7 +12539,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "dumbbell_flyes",
@@ -12156,7 +12569,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "dumbbell_incline_row",
@@ -12192,7 +12606,10 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_in",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": [
+"Chest-Supported Dumbbell Row"
+]
 },
 {
 "id": "dumbbell_incline_shoulder_raise",
@@ -12225,7 +12642,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "dumbbell_lunges",
@@ -12258,7 +12676,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "dumbbell_lying_one_arm_rear_lateral_raise",
@@ -12289,7 +12708,8 @@
 "seated": false,
 "one_implement": true,
 "grip": "palm_side",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "dumbbell_lying_pronation",
@@ -12318,7 +12738,8 @@
 "seated": false,
 "one_implement": true,
 "grip": "turn_over",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "dumbbell_lying_rear_lateral_raise",
@@ -12347,7 +12768,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "dumbbell_lying_supination",
@@ -12376,7 +12798,8 @@
 "seated": false,
 "one_implement": true,
 "grip": "turn_up",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "dumbbell_one_arm_shoulder_press",
@@ -12407,7 +12830,8 @@
 "seated": false,
 "one_implement": true,
 "grip": "palm_forward",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "dumbbell_one_arm_triceps_extension",
@@ -12436,7 +12860,8 @@
 "seated": true,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "dumbbell_one_arm_upright_row",
@@ -12468,7 +12893,8 @@
 "seated": false,
 "one_implement": true,
 "grip": "palm_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "dumbbell_prone_incline_curl",
@@ -12499,7 +12925,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_curl",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "dumbbell_raise",
@@ -12530,7 +12957,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "dumbbell_rear_lunge",
@@ -12563,7 +12991,10 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": [
+"Reverse Lunge"
+]
 },
 {
 "id": "dumbbell_scaption",
@@ -12594,7 +13025,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "dumbbell_seated_box_jump",
@@ -12629,7 +13061,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "dumbbell_seated_one_leg_calf_raise",
@@ -12658,7 +13091,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "dumbbell_shrug",
@@ -12687,7 +13121,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_in",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "dumbbell_side_bend",
@@ -12716,7 +13151,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "dumbbell_squat",
@@ -12750,7 +13186,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "dumbbell_squat_to_a_bench",
@@ -12784,7 +13221,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "dumbbell_step_ups",
@@ -12817,7 +13255,10 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": [
+"Dumbbell Step-Up"
+]
 },
 {
 "id": "dumbbell_tricep_extension_pronated_grip",
@@ -12846,7 +13287,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "ez_bar_curl",
@@ -12875,7 +13317,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "under_forward",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "ez_bar_skullcrusher",
@@ -12906,7 +13349,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "elbow_to_knee",
@@ -12935,7 +13379,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "elevated_back_lunge",
@@ -12967,7 +13412,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "elevated_cable_rows",
@@ -12999,7 +13445,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "exercise_ball_crunch",
@@ -13030,7 +13477,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "exercise_ball_pull_in",
@@ -13061,7 +13509,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "extended_range_one_arm_kettlebell_floor_press",
@@ -13093,7 +13542,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "external_rotation",
@@ -13122,7 +13572,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "external_rotation_with_band",
@@ -13153,7 +13604,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "external_rotation_with_cable",
@@ -13182,7 +13634,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "farmer_s_walk",
@@ -13218,7 +13671,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "fast_skipping",
@@ -13253,7 +13707,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "finger_curls",
@@ -13282,7 +13737,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "under_up",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "flat_bench_cable_flyes",
@@ -13313,7 +13769,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "flat_bench_leg_pull_in",
@@ -13344,7 +13801,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "flat_bench_lying_leg_raise",
@@ -13375,7 +13833,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "flexor_incline_dumbbell_curls",
@@ -13406,7 +13865,8 @@
 "seated": false,
 "one_implement": true,
 "grip": "palm_up",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "floor_glute_ham_raise",
@@ -13438,7 +13898,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "floor_press",
@@ -13470,7 +13931,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "floor_press_with_chains",
@@ -13502,7 +13964,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "forward_drag_with_press",
@@ -13540,7 +14003,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "frankenstein_squat",
@@ -13574,7 +14038,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "freehand_jump_squat",
@@ -13607,7 +14072,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "frog_sit_ups",
@@ -13636,7 +14102,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "front_barbell_squat",
@@ -13669,7 +14136,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "front_barbell_squat_to_a_bench",
@@ -13702,7 +14170,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "front_box_jump",
@@ -13739,7 +14208,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "front_cable_raise",
@@ -13768,7 +14238,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_down",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "front_cone_hops_or_hurdle_hops",
@@ -13805,7 +14276,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "front_dumbbell_raise",
@@ -13834,7 +14306,8 @@
 "seated": true,
 "one_implement": false,
 "grip": "palms_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "front_incline_dumbbell_raise",
@@ -13865,7 +14338,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "front_plate_raise",
@@ -13896,7 +14370,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "front_raise_and_pullover",
@@ -13929,7 +14404,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "front_squat_clean_grip",
@@ -13962,7 +14438,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "front_squats_with_two_kettlebells",
@@ -13994,7 +14471,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "front_two_dumbbell_raise",
@@ -14023,7 +14501,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "full_range_of_motion_lat_pulldown",
@@ -14056,7 +14535,10 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_away",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": [
+"Wide-Grip Lat Pulldown"
+]
 },
 {
 "id": "gironda_sternum_chins",
@@ -14090,7 +14572,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "under_you",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "glute_ham_raise",
@@ -14122,7 +14605,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "glute_kickback",
@@ -14153,7 +14637,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "good_morning",
@@ -14186,7 +14671,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "good_morning_off_pins",
@@ -14219,7 +14705,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "gorilla_chin_crunch",
@@ -14253,7 +14740,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "under_you",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "hack_squat",
@@ -14286,7 +14774,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "hammer_curls",
@@ -14315,7 +14804,8 @@
 "seated": true,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "hammer_grip_incline_db_bench_press",
@@ -14349,7 +14839,10 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": [
+"Incline Dumbbell Bench With Palms Facing In"
+]
 },
 {
 "id": "handstand_push_ups",
@@ -14380,7 +14873,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "hang_clean",
@@ -14417,7 +14911,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "hang_clean_below_the_knees",
@@ -14454,7 +14949,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "hang_snatch",
@@ -14492,7 +14988,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "hang_snatch_below_knees",
@@ -14530,7 +15027,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "hanging_bar_good_morning",
@@ -14563,7 +15061,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "hanging_pike",
@@ -14594,7 +15093,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_away",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "heaving_snatch_balance",
@@ -14630,7 +15130,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_away",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "heavy_bag_thrust",
@@ -14665,7 +15166,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "high_cable_curls",
@@ -14694,7 +15196,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_up",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "hip_extension_with_bands",
@@ -14727,7 +15230,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "hip_flexion_with_band",
@@ -14758,7 +15262,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "hip_lift_with_band",
@@ -14792,7 +15297,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "hurdle_hops",
@@ -14829,7 +15335,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "hyperextensions_back_extensions",
@@ -14863,7 +15370,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "hyperextensions_with_no_hyperextension_bench",
@@ -14897,7 +15405,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "incline_barbell_triceps_extension",
@@ -14930,7 +15439,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "incline_bench_pull",
@@ -14964,7 +15474,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "incline_cable_chest_press",
@@ -14998,7 +15509,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "incline_cable_flye",
@@ -15031,7 +15543,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "incline_dumbbell_bench_with_palms_facing_in",
@@ -15065,7 +15578,10 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": [
+"Hammer Grip Incline DB Bench Press"
+]
 },
 {
 "id": "incline_dumbbell_curl",
@@ -15096,7 +15612,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_curl",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "incline_dumbbell_flyes",
@@ -15129,7 +15646,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "incline_dumbbell_flyes_with_a_twist",
@@ -15162,7 +15680,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "turn_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "incline_dumbbell_press",
@@ -15196,7 +15715,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "incline_hammer_curls",
@@ -15227,7 +15747,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "incline_inner_biceps_curl",
@@ -15258,7 +15779,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_curl",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "incline_push_up",
@@ -15290,7 +15812,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "incline_push_up_close_grip",
@@ -15322,7 +15845,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "incline_push_up_depth_jump",
@@ -15356,7 +15880,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "incline_push_up_medium",
@@ -15389,7 +15914,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "incline_push_up_reverse_grip",
@@ -15422,7 +15948,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "incline_push_up_wide",
@@ -15455,7 +15982,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "internal_rotation_with_band",
@@ -15486,7 +16014,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "inverted_row_with_straps",
@@ -15520,7 +16049,10 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": [
+"Suspended Row"
+]
 },
 {
 "id": "iron_cross",
@@ -15556,7 +16088,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "isometric_chest_squeezes",
@@ -15588,7 +16121,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "isometric_neck_exercise_front_and_back",
@@ -15617,7 +16151,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "isometric_neck_exercise_sides",
@@ -15646,7 +16181,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "isometric_wipers",
@@ -15679,7 +16215,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "jm_press",
@@ -15711,7 +16248,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "jackknife_sit_up",
@@ -15740,7 +16278,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "janda_sit_up",
@@ -15769,7 +16308,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "jefferson_squats",
@@ -15804,7 +16344,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "jerk_balance",
@@ -15838,7 +16379,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "jerk_dip_squat",
@@ -15870,7 +16412,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "keg_load",
@@ -15912,7 +16455,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "kettlebell_arnold_press",
@@ -15943,7 +16487,8 @@
 "seated": false,
 "one_implement": true,
 "grip": "turn_forward_one",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "kettlebell_dead_clean",
@@ -15978,7 +16523,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "kettlebell_figure_8",
@@ -16010,7 +16556,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "kettlebell_halo",
@@ -16044,7 +16591,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "kettlebell_halo_with_overhead_extension",
@@ -16078,7 +16626,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "kettlebell_hang_clean",
@@ -16113,7 +16662,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "kettlebell_one_legged_deadlift",
@@ -16145,7 +16695,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "kettlebell_overhead_triceps_extension",
@@ -16177,7 +16728,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "kettlebell_pass_between_the_legs",
@@ -16210,7 +16762,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "kettlebell_pirate_ships",
@@ -16241,7 +16794,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "kettlebell_pistol_squat",
@@ -16275,7 +16829,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "kettlebell_seated_press",
@@ -16306,7 +16861,8 @@
 "seated": true,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "kettlebell_seesaw_press",
@@ -16337,7 +16893,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "kettlebell_sumo_high_pull",
@@ -16372,7 +16929,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "kettlebell_thruster",
@@ -16404,7 +16962,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "kettlebell_turkish_get_up_lunge_style",
@@ -16438,7 +16997,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "kettlebell_turkish_get_up_squat_style",
@@ -16473,7 +17033,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "kettlebell_windmill",
@@ -16507,7 +17068,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "kipping_muscle_up",
@@ -16546,7 +17108,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_away",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "knee_hip_raise_on_parallel_bars",
@@ -16577,7 +17140,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "knee_tuck_jump",
@@ -16612,7 +17176,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "kneeling_arm_drill",
@@ -16643,7 +17208,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "kneeling_cable_crunch_with_alternating_oblique_twists",
@@ -16672,7 +17238,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "kneeling_cable_triceps_extension",
@@ -16701,7 +17268,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "kneeling_high_pulley_row",
@@ -16733,7 +17301,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_down",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "kneeling_jump_squat",
@@ -16766,7 +17335,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "kneeling_single_arm_high_pulley_row",
@@ -16798,7 +17368,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palm_down",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "kneeling_squat",
@@ -16831,7 +17402,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "landmine_180_s",
@@ -16864,7 +17436,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "landmine_linear_jammer",
@@ -16900,7 +17473,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "lateral_bound",
@@ -16935,7 +17509,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "lateral_box_jump",
@@ -16972,7 +17547,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "lateral_cone_hops",
@@ -17009,7 +17585,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "lateral_raise_with_bands",
@@ -17040,7 +17617,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_side",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "leg_over_floor_press",
@@ -17072,7 +17650,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "leg_extensions",
@@ -17101,7 +17680,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "leg_lift",
@@ -17132,7 +17712,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "leg_pull_in",
@@ -17161,7 +17742,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "leverage_chest_press",
@@ -17193,7 +17775,10 @@
 "seated": true,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": [
+"Machine Chest Press"
+]
 },
 {
 "id": "leverage_deadlift",
@@ -17225,7 +17810,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "leverage_decline_chest_press",
@@ -17259,7 +17845,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "leverage_high_row",
@@ -17290,7 +17877,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "leverage_incline_chest_press",
@@ -17324,7 +17912,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "leverage_iso_row",
@@ -17356,7 +17945,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "leverage_shoulder_press",
@@ -17387,7 +17977,10 @@
 "seated": true,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": [
+"Machine Shoulder, Military Press"
+]
 },
 {
 "id": "leverage_shrug",
@@ -17418,7 +18011,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "linear_3_part_start_technique",
@@ -17450,7 +18044,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "linear_acceleration_wall_drill",
@@ -17483,7 +18078,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "linear_depth_jump",
@@ -17518,7 +18114,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "log_lift",
@@ -17559,7 +18156,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "london_bridges",
@@ -17594,7 +18192,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "low_cable_crossover",
@@ -17625,7 +18224,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "low_cable_triceps_extension",
@@ -17654,7 +18254,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "low_pulley_row_to_neck",
@@ -17687,7 +18288,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_down",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "lunge_pass_through",
@@ -17720,7 +18322,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "lunge_sprint",
@@ -17753,7 +18356,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "lying_cable_curl",
@@ -17782,7 +18386,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "under_up",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "lying_cambered_barbell_row",
@@ -17815,7 +18420,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "lying_close_grip_bar_curl_on_high_pulley",
@@ -17844,7 +18450,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "under_up",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "lying_close_grip_barbell_triceps_extension_behind_the_head",
@@ -17873,7 +18480,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "lying_close_grip_barbell_triceps_press_to_chin",
@@ -17902,7 +18510,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "lying_dumbbell_tricep_extension",
@@ -17934,7 +18543,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "lying_face_down_plate_neck_resistance",
@@ -17965,7 +18575,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "lying_face_up_plate_neck_resistance",
@@ -17996,7 +18607,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "lying_high_bench_barbell_curl",
@@ -18027,7 +18639,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "under_forward",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "lying_leg_curls",
@@ -18056,7 +18669,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "lying_machine_squat",
@@ -18089,7 +18703,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "lying_one_arm_lateral_raise",
@@ -18118,7 +18733,8 @@
 "seated": false,
 "one_implement": true,
 "grip": "palm_side",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "lying_rear_delt_raise",
@@ -18147,7 +18763,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "lying_supine_dumbbell_curl",
@@ -18176,7 +18793,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_curl",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "lying_t_bar_row",
@@ -18208,7 +18826,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "lying_triceps_press",
@@ -18237,7 +18856,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "machine_bench_press",
@@ -18271,7 +18891,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "machine_bicep_curl",
@@ -18300,7 +18921,10 @@
 "seated": true,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": [
+"Machine Preacher Curls"
+]
 },
 {
 "id": "machine_preacher_curls",
@@ -18331,7 +18955,10 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": [
+"Machine Bicep Curl"
+]
 },
 {
 "id": "machine_shoulder_military_press",
@@ -18362,7 +18989,10 @@
 "seated": true,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": [
+"Leverage Shoulder Press"
+]
 },
 {
 "id": "machine_triceps_extension",
@@ -18391,7 +19021,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "medicine_ball_chest_pass",
@@ -18425,7 +19056,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "medicine_ball_full_twist",
@@ -18458,7 +19090,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "medicine_ball_scoop_throw",
@@ -18493,7 +19126,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "middle_back_shrug",
@@ -18522,7 +19156,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_in",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "mixed_grip_chin",
@@ -18556,7 +19191,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "mixed",
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "monster_walk",
@@ -18587,7 +19223,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "moving_claw_series",
@@ -18619,7 +19256,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "muscle_snatch",
@@ -18654,7 +19292,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "muscle_up",
@@ -18693,7 +19332,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_away",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "narrow_stance_hack_squats",
@@ -18726,7 +19366,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "narrow_stance_leg_press",
@@ -18759,7 +19400,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "narrow_stance_squats",
@@ -18793,7 +19435,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "natural_glute_ham_raise",
@@ -18826,7 +19469,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "neck_press",
@@ -18858,7 +19502,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "oblique_crunches",
@@ -18887,7 +19532,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "oblique_crunches_on_the_floor",
@@ -18916,7 +19562,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "olympic_squat",
@@ -18949,7 +19596,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "one_arm_dumbbell_row",
@@ -18982,7 +19630,8 @@
 "seated": false,
 "one_implement": true,
 "grip": "palm_in",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "one_arm_flat_bench_dumbbell_flye",
@@ -19013,7 +19662,8 @@
 "seated": false,
 "one_implement": true,
 "grip": "palm_in",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "one_arm_high_pulley_cable_side_bends",
@@ -19042,7 +19692,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "one_arm_incline_lateral_raise",
@@ -19073,7 +19724,8 @@
 "seated": false,
 "one_implement": true,
 "grip": "palm_side",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "one_arm_kettlebell_clean",
@@ -19107,7 +19759,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "one_arm_kettlebell_clean_and_jerk",
@@ -19136,7 +19789,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "one_arm_kettlebell_floor_press",
@@ -19167,7 +19821,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "one_arm_kettlebell_jerk",
@@ -19200,7 +19855,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "one_arm_kettlebell_military_press_to_the_side",
@@ -19231,7 +19887,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "one_arm_kettlebell_para_press",
@@ -19262,7 +19919,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "one_arm_kettlebell_push_press",
@@ -19295,7 +19953,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "one_arm_kettlebell_row",
@@ -19327,7 +19986,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "one_arm_kettlebell_snatch",
@@ -19363,7 +20023,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "one_arm_kettlebell_split_jerk",
@@ -19397,7 +20058,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "one_arm_kettlebell_split_snatch",
@@ -19429,7 +20091,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "one_arm_kettlebell_swings",
@@ -19463,7 +20126,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "one_arm_long_bar_row",
@@ -19495,7 +20159,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "one_arm_medicine_ball_slam",
@@ -19529,7 +20194,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "one_arm_open_palm_kettlebell_clean",
@@ -19564,7 +20230,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "one_arm_overhead_kettlebell_squats",
@@ -19598,7 +20265,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "one_arm_side_deadlift",
@@ -19634,7 +20302,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palm_in",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "one_arm_side_laterals",
@@ -19663,7 +20332,8 @@
 "seated": false,
 "one_implement": true,
 "grip": "palm_side",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "one_legged_cable_kickback",
@@ -19694,7 +20364,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "one_arm_chin_up",
@@ -19729,7 +20400,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palm_you",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "one_arm_dumbbell_bench_press",
@@ -19763,7 +20435,8 @@
 "seated": false,
 "one_implement": true,
 "grip": "palm_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "one_arm_dumbbell_preacher_curl",
@@ -19794,7 +20467,8 @@
 "seated": false,
 "one_implement": true,
 "grip": "palm_up",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "one_arm_floor_press",
@@ -19826,7 +20500,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palm_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "one_arm_lat_pulldown",
@@ -19858,7 +20533,8 @@
 "seated": true,
 "one_implement": false,
 "grip": "palm_forward",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "one_arm_pronated_dumbbell_triceps_extension",
@@ -19887,7 +20563,8 @@
 "seated": false,
 "one_implement": true,
 "grip": "palm_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "one_arm_supinated_dumbbell_triceps_extension",
@@ -19916,7 +20593,8 @@
 "seated": false,
 "one_implement": true,
 "grip": "palm_head",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "one_leg_barbell_squat",
@@ -19949,7 +20627,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "open_palm_kettlebell_clean",
@@ -19983,7 +20662,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "otis_up",
@@ -20018,7 +20698,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "overhead_cable_curl",
@@ -20047,7 +20728,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_up",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "overhead_slam",
@@ -20078,7 +20760,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "overhead_squat",
@@ -20115,7 +20798,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_away",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "pallof_press_with_rotation",
@@ -20148,7 +20832,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "palms_down_dumbbell_wrist_curl_over_a_bench",
@@ -20179,7 +20864,8 @@
 "seated": false,
 "one_implement": true,
 "grip": "palm_down",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "palms_down_wrist_curl_over_a_bench",
@@ -20210,7 +20896,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_down",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "palms_up_barbell_wrist_curl_over_a_bench",
@@ -20241,7 +20928,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "under_up",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "palms_up_dumbbell_wrist_curl_over_a_bench",
@@ -20272,7 +20960,8 @@
 "seated": false,
 "one_implement": true,
 "grip": "palm_up",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "parallel_bar_dip",
@@ -20306,7 +20995,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "physioball_hip_bridge",
@@ -20339,7 +21029,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "pin_presses",
@@ -20374,7 +21065,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "plate_pinch",
@@ -20405,7 +21097,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "plate_twist",
@@ -20436,7 +21129,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "platform_hamstring_slides",
@@ -20469,7 +21163,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "plie_dumbbell_squat",
@@ -20503,7 +21198,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "plyo_kettlebell_pushups",
@@ -20535,7 +21231,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "plyo_push_up",
@@ -20567,7 +21264,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "power_clean",
@@ -20606,7 +21304,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "power_clean_from_blocks",
@@ -20637,7 +21336,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "power_jerk",
@@ -20673,7 +21373,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_away",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "power_partials",
@@ -20702,7 +21403,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "power_snatch",
@@ -20739,7 +21441,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "power_snatch_from_blocks",
@@ -20777,7 +21480,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "power_stairs",
@@ -20816,7 +21520,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "preacher_curl",
@@ -20847,7 +21552,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "under_up",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "preacher_hammer_dumbbell_curl",
@@ -20880,7 +21586,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "press_sit_up",
@@ -20913,7 +21620,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "prone_manual_hamstring",
@@ -20944,7 +21652,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "pull_through",
@@ -20976,7 +21685,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "pullups",
@@ -21010,7 +21720,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_away",
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "push_up_wide",
@@ -21043,7 +21754,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "push_ups_close_triceps_position",
@@ -21075,7 +21787,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "push_ups_with_feet_elevated",
@@ -21107,7 +21820,10 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": [
+"Decline Push-Up"
+]
 },
 {
 "id": "push_ups_with_feet_on_an_exercise_ball",
@@ -21141,7 +21857,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "push_press",
@@ -21173,7 +21890,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_away",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "push_press_behind_the_neck",
@@ -21206,7 +21924,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_away",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "push_up_to_side_plank",
@@ -21239,7 +21958,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "pushups",
@@ -21271,7 +21991,10 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": [
+"Push-Up"
+]
 },
 {
 "id": "pushups_close_and_wide_hand_positions",
@@ -21303,7 +22026,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "quick_leap",
@@ -21335,7 +22059,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "rack_delivery",
@@ -21367,7 +22092,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "rack_pull_with_bands",
@@ -21402,7 +22128,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "rack_pulls",
@@ -21436,7 +22163,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "return_push_from_stance",
@@ -21468,7 +22196,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "reverse_band_bench_press",
@@ -21505,7 +22234,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "reverse_band_box_squat",
@@ -21544,7 +22274,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "reverse_band_deadlift",
@@ -21580,7 +22311,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "reverse_band_power_squat",
@@ -21615,7 +22347,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "reverse_band_sumo_deadlift",
@@ -21653,7 +22386,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "reverse_barbell_curl",
@@ -21684,7 +22418,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_down",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "reverse_barbell_preacher_curls",
@@ -21717,7 +22452,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_down",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "reverse_cable_curl",
@@ -21748,7 +22484,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_down",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "reverse_flyes",
@@ -21777,7 +22514,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "reverse_flyes_with_external_rotation",
@@ -21806,7 +22544,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "reverse_grip_bent_over_rows",
@@ -21839,7 +22578,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "under_forward",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "reverse_grip_triceps_pushdown",
@@ -21868,7 +22608,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "under_up",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "reverse_hyperextension",
@@ -21900,7 +22641,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "reverse_machine_flyes",
@@ -21929,7 +22671,8 @@
 "seated": true,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "reverse_plate_curls",
@@ -21962,7 +22705,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "reverse_triceps_bench_press",
@@ -21996,7 +22740,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "under_head",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "rickshaw_carry",
@@ -22035,7 +22780,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "rickshaw_deadlift",
@@ -22072,7 +22818,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "ring_dips",
@@ -22106,7 +22853,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "rocket_jump",
@@ -22138,7 +22886,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "rocking_standing_calf_raise",
@@ -22167,7 +22916,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "rocky_pull_ups_pulldowns",
@@ -22202,7 +22952,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_away",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "romanian_deadlift_from_deficit",
@@ -22236,7 +22987,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "rope_climb",
@@ -22272,7 +23024,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "rope_crunch",
@@ -22301,7 +23054,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "rope_straight_arm_pulldown",
@@ -22330,7 +23084,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "sandbag_load",
@@ -22372,7 +23127,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "scapular_pull_up",
@@ -22406,7 +23162,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_away",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "scissors_jump",
@@ -22438,7 +23195,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_band_hamstring_curl",
@@ -22469,7 +23227,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_barbell_military_press",
@@ -22500,7 +23259,8 @@
 "seated": true,
 "one_implement": false,
 "grip": "over_away",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_barbell_twist",
@@ -22529,7 +23289,8 @@
 "seated": true,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_bent_over_one_arm_dumbbell_triceps_extension",
@@ -22558,7 +23319,8 @@
 "seated": true,
 "one_implement": true,
 "grip": "palm_in",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_bent_over_rear_delt_raise",
@@ -22587,7 +23349,8 @@
 "seated": true,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_bent_over_two_arm_dumbbell_triceps_extension",
@@ -22616,7 +23379,8 @@
 "seated": true,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_cable_rows",
@@ -22649,7 +23413,8 @@
 "seated": true,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_cable_shoulder_press",
@@ -22680,7 +23445,10 @@
 "seated": true,
 "one_implement": false,
 "grip": "palms_forward",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": [
+"Cable Shoulder Press"
+]
 },
 {
 "id": "seated_calf_raise",
@@ -22709,7 +23477,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_close_grip_concentration_barbell_curl",
@@ -22738,7 +23507,8 @@
 "seated": true,
 "one_implement": false,
 "grip": "under_up",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_dumbbell_curl",
@@ -22767,7 +23537,8 @@
 "seated": true,
 "one_implement": false,
 "grip": "palms_curl",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_dumbbell_inner_biceps_curl",
@@ -22796,7 +23567,8 @@
 "seated": true,
 "one_implement": false,
 "grip": "palms_curl",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_dumbbell_palms_down_wrist_curl",
@@ -22825,7 +23597,8 @@
 "seated": true,
 "one_implement": false,
 "grip": "palms_down",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_dumbbell_palms_up_wrist_curl",
@@ -22854,7 +23627,8 @@
 "seated": true,
 "one_implement": false,
 "grip": "palms_up",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_dumbbell_press",
@@ -22885,7 +23659,10 @@
 "seated": true,
 "one_implement": false,
 "grip": "palms_forward",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": [
+"Seated Dumbbell Shoulder Press"
+]
 },
 {
 "id": "seated_flat_bench_leg_pull_in",
@@ -22916,7 +23693,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_good_mornings",
@@ -22947,7 +23725,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_head_harness_neck_resistance",
@@ -22978,7 +23757,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "seated_leg_curl",
@@ -23007,7 +23787,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_leg_tucks",
@@ -23036,7 +23817,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_one_arm_dumbbell_palms_down_wrist_curl",
@@ -23065,7 +23847,8 @@
 "seated": true,
 "one_implement": true,
 "grip": "palm_down",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_one_arm_dumbbell_palms_up_wrist_curl",
@@ -23094,7 +23877,8 @@
 "seated": true,
 "one_implement": true,
 "grip": "palm_up",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_one_arm_cable_pulley_rows",
@@ -23127,7 +23911,8 @@
 "seated": true,
 "one_implement": false,
 "grip": "palm_in",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_palm_up_barbell_wrist_curl",
@@ -23156,7 +23941,8 @@
 "seated": true,
 "one_implement": false,
 "grip": "under_up",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_palms_down_barbell_wrist_curl",
@@ -23185,7 +23971,8 @@
 "seated": true,
 "one_implement": false,
 "grip": "over_down",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_side_lateral_raise",
@@ -23214,7 +24001,8 @@
 "seated": true,
 "one_implement": false,
 "grip": "palms_side",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_triceps_press",
@@ -23243,7 +24031,8 @@
 "seated": true,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "seated_two_arm_palms_up_low_pulley_wrist_curl",
@@ -23272,7 +24061,8 @@
 "seated": true,
 "one_implement": false,
 "grip": "under_up",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "see_saw_press_alternating_side_press",
@@ -23304,7 +24094,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_forward",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "shotgun_row",
@@ -23336,7 +24127,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "turn_up",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "shoulder_press_with_bands",
@@ -23369,7 +24161,8 @@
 "seated": true,
 "one_implement": false,
 "grip": "palms_forward",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "side_bridge",
@@ -23400,7 +24193,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "side_hop_sprint",
@@ -23434,7 +24228,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "side_jackknife",
@@ -23463,7 +24258,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "side_lateral_raise",
@@ -23492,7 +24288,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_side",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "side_laterals_to_front_raise",
@@ -23523,7 +24320,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "side_standing_long_jump",
@@ -23556,7 +24354,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "side_to_side_chins",
@@ -23592,7 +24391,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_away",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "side_to_side_box_shuffle",
@@ -23628,7 +24428,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "single_arm_cable_crossover",
@@ -23657,7 +24458,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palm_in",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "single_arm_linear_jammer",
@@ -23689,7 +24491,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "single_arm_push_up",
@@ -23721,7 +24524,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "single_cone_sprint_drill",
@@ -23756,7 +24560,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "single_leg_high_box_squat",
@@ -23790,7 +24595,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "single_leg_hop_progression",
@@ -23824,7 +24630,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "single_leg_lateral_hop",
@@ -23858,7 +24665,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "single_leg_leg_extension",
@@ -23887,7 +24695,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "single_leg_stride_jump",
@@ -23921,7 +24730,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "single_dumbbell_raise",
@@ -23953,7 +24763,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "single_leg_butt_kick",
@@ -23985,7 +24796,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "single_leg_glute_bridge",
@@ -24016,7 +24828,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "single_leg_push_off",
@@ -24048,7 +24861,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "sit_up",
@@ -24077,7 +24891,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "sled_drag_harness",
@@ -24113,7 +24928,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "sled_overhead_backward_walk",
@@ -24148,7 +24964,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "sled_overhead_triceps_extension",
@@ -24179,7 +24996,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "sled_push",
@@ -24216,7 +25034,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "sled_reverse_flye",
@@ -24247,7 +25066,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "sled_row",
@@ -24281,7 +25101,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "sledgehammer_swings",
@@ -24318,7 +25139,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "smith_incline_shoulder_raise",
@@ -24351,7 +25173,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "smith_machine_behind_the_back_shrug",
@@ -24382,7 +25205,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_back",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "smith_machine_bench_press",
@@ -24416,7 +25240,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "smith_machine_bent_over_row",
@@ -24449,7 +25274,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "smith_machine_calf_raise",
@@ -24478,7 +25304,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "smith_machine_close_grip_bench_press",
@@ -24512,7 +25339,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "smith_machine_decline_press",
@@ -24546,7 +25374,10 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": [
+"Decline Smith Press"
+]
 },
 {
 "id": "smith_machine_hang_power_clean",
@@ -24581,7 +25412,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "smith_machine_hip_raise",
@@ -24610,7 +25442,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "smith_machine_incline_bench_press",
@@ -24644,7 +25477,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "smith_machine_leg_press",
@@ -24677,7 +25511,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "smith_machine_one_arm_upright_row",
@@ -24709,7 +25544,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palm_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "smith_machine_overhead_shoulder_press",
@@ -24740,7 +25576,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_away",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "smith_machine_pistol_squat",
@@ -24773,7 +25610,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "smith_machine_reverse_calf_raises",
@@ -24802,7 +25640,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "smith_machine_squat",
@@ -24836,7 +25675,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "smith_machine_stiff_legged_deadlift",
@@ -24868,7 +25708,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "smith_machine_upright_row",
@@ -24901,7 +25742,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "smith_single_leg_split_squat",
@@ -24934,7 +25776,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "snatch",
@@ -24971,7 +25814,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "snatch_balance",
@@ -25006,7 +25850,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_away",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "snatch_deadlift",
@@ -25042,7 +25887,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "snatch_pull",
@@ -25077,7 +25923,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "snatch_shrug",
@@ -25109,7 +25956,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "snatch_from_blocks",
@@ -25147,7 +25995,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "speed_band_overhead_triceps",
@@ -25178,7 +26027,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "speed_box_squat",
@@ -25213,7 +26063,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "speed_squats",
@@ -25247,7 +26098,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "spell_caster",
@@ -25279,7 +26131,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "spider_crawl",
@@ -25312,7 +26165,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "spider_curl",
@@ -25341,7 +26195,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "under_forward",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "split_clean",
@@ -25378,7 +26233,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "split_jerk",
@@ -25412,7 +26268,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_away",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "split_jump",
@@ -25445,7 +26302,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "split_snatch",
@@ -25484,7 +26342,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "split_squat_with_dumbbells",
@@ -25516,7 +26375,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "squat_jerk",
@@ -25551,7 +26411,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "squat_with_bands",
@@ -25586,7 +26447,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "squat_with_chains",
@@ -25621,7 +26483,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "squat_with_plate_movers",
@@ -25656,7 +26519,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "squats_with_bands",
@@ -25692,7 +26556,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_alternating_dumbbell_press",
@@ -25723,7 +26588,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_forward",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_barbell_calf_raise",
@@ -25752,7 +26618,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_barbell_press_behind_neck",
@@ -25783,7 +26650,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_away",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_bent_over_one_arm_dumbbell_triceps_extension",
@@ -25814,7 +26682,8 @@
 "seated": false,
 "one_implement": true,
 "grip": "palm_in",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_bent_over_two_arm_dumbbell_triceps_extension",
@@ -25843,7 +26712,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_biceps_cable_curl",
@@ -25872,7 +26742,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "under_up",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_bradford_press",
@@ -25903,7 +26774,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_away",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_cable_chest_press",
@@ -25935,7 +26807,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_down",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_cable_lift",
@@ -25966,7 +26839,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_cable_wood_chop",
@@ -25997,7 +26871,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_calf_raises",
@@ -26026,7 +26901,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_concentration_curl",
@@ -26057,7 +26933,8 @@
 "seated": false,
 "one_implement": true,
 "grip": "palm_up",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_dumbbell_calf_raise",
@@ -26086,7 +26963,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_dumbbell_press",
@@ -26117,7 +26995,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_forward",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_dumbbell_reverse_curl",
@@ -26148,7 +27027,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_down",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_dumbbell_straight_arm_front_delt_raise_above_head",
@@ -26177,7 +27057,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_dumbbell_triceps_extension",
@@ -26206,7 +27087,8 @@
 "seated": true,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_dumbbell_upright_row",
@@ -26238,7 +27120,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_front_barbell_raise_over_head",
@@ -26267,7 +27150,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_inner_biceps_curl",
@@ -26296,7 +27180,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_curl",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_leg_curl",
@@ -26325,7 +27210,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_long_jump",
@@ -26358,7 +27244,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_low_pulley_deltoid_raise",
@@ -26389,7 +27276,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palm_side",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_low_pulley_one_arm_triceps_extension",
@@ -26421,7 +27309,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_military_press",
@@ -26452,7 +27341,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_away",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_olympic_plate_hand_squeeze",
@@ -26485,7 +27375,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_one_arm_cable_curl",
@@ -26514,7 +27405,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palm_up",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_one_arm_dumbbell_curl_over_incline_bench",
@@ -26545,7 +27437,8 @@
 "seated": false,
 "one_implement": true,
 "grip": "palm_up",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_one_arm_dumbbell_triceps_extension",
@@ -26577,7 +27470,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_overhead_barbell_triceps_extension",
@@ -26608,7 +27502,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_away",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_palm_in_one_arm_dumbbell_press",
@@ -26639,7 +27534,8 @@
 "seated": false,
 "one_implement": true,
 "grip": "palm_in",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_palms_in_dumbbell_press",
@@ -26670,7 +27566,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_palms_up_barbell_behind_the_back_wrist_curl",
@@ -26699,7 +27596,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_back",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_rope_crunch",
@@ -26728,7 +27626,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_towel_triceps_extension",
@@ -26757,7 +27656,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "standing_two_arm_overhead_throw",
@@ -26791,7 +27691,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "star_jump",
@@ -26825,7 +27726,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "step_up_with_knee_raise",
@@ -26857,7 +27759,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "stiff_legged_barbell_deadlift",
@@ -26889,7 +27792,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "stiff_legged_dumbbell_deadlift",
@@ -26921,7 +27825,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "stiff_leg_barbell_good_morning",
@@ -26953,7 +27858,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "straight_arm_dumbbell_pullover",
@@ -26986,7 +27892,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "straight_arm_pulldown",
@@ -27015,7 +27922,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_down",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "straight_bar_bench_mid_rows",
@@ -27049,7 +27957,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "straight_raises_on_incline_bench",
@@ -27082,7 +27991,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "stride_jump_crossover",
@@ -27116,7 +28026,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "sumo_deadlift",
@@ -27153,7 +28064,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "sumo_deadlift_with_bands",
@@ -27190,7 +28102,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "sumo_deadlift_with_chains",
@@ -27228,7 +28141,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "supine_chest_throw",
@@ -27262,7 +28176,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "supine_one_arm_overhead_throw",
@@ -27297,7 +28212,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "supine_two_arm_overhead_throw",
@@ -27332,7 +28248,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "suspended_fallout",
@@ -27367,7 +28284,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "suspended_push_up",
@@ -27401,7 +28319,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "suspended_reverse_crunch",
@@ -27432,7 +28351,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "suspended_row",
@@ -27466,7 +28386,10 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": [
+"Inverted Row with Straps"
+]
 },
 {
 "id": "suspended_split_squat",
@@ -27503,7 +28426,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "svend_press",
@@ -27538,7 +28462,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "t_bar_row_with_handle",
@@ -27570,7 +28495,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "tate_press",
@@ -27602,7 +28528,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "thigh_abductor",
@@ -27633,7 +28560,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "thigh_adductor",
@@ -27665,7 +28593,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "tire_flip",
@@ -27706,7 +28635,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "trap_bar_deadlift",
@@ -27738,7 +28668,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_in",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "tricep_dumbbell_kickback",
@@ -27767,7 +28698,8 @@
 "seated": false,
 "one_implement": true,
 "grip": "palms_in",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "triceps_overhead_extension_with_rope",
@@ -27796,7 +28728,10 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": [
+"Cable Rope Overhead Triceps Extension"
+]
 },
 {
 "id": "triceps_pushdown_rope_attachment",
@@ -27825,7 +28760,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "triceps_pushdown_v_bar_attachment",
@@ -27854,7 +28790,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_down",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "tuck_crunch",
@@ -27883,7 +28820,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "two_arm_dumbbell_preacher_curl",
@@ -27914,7 +28852,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_up",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "two_arm_kettlebell_clean",
@@ -27949,7 +28888,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "two_arm_kettlebell_jerk",
@@ -27982,7 +28922,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "two_arm_kettlebell_military_press",
@@ -28013,7 +28954,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "two_arm_kettlebell_row",
@@ -28045,7 +28987,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "underhand_cable_pulldowns",
@@ -28078,7 +29021,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "under_you",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "upright_barbell_row",
@@ -28109,7 +29053,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "upright_cable_row",
@@ -28140,7 +29085,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "upright_row_with_bands",
@@ -28173,7 +29119,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "v_bar_pulldown",
@@ -28206,7 +29153,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "v_bar_pullup",
@@ -28241,7 +29189,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "palms_together",
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "vertical_swing",
@@ -28274,7 +29223,8 @@
 "seated": false,
 "one_implement": true,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "weighted_ball_hyperextension",
@@ -28310,7 +29260,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "weighted_ball_side_bend",
@@ -28341,7 +29292,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "weighted_bench_dip",
@@ -28375,7 +29327,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "weighted_crunches",
@@ -28406,7 +29359,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "weighted_jump_squat",
@@ -28440,7 +29394,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "weighted_pull_ups",
@@ -28474,7 +29429,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_away",
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "weighted_sissy_squat",
@@ -28507,7 +29463,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "weighted_sit_ups_with_bands",
@@ -28539,7 +29496,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "weighted_squat",
@@ -28574,7 +29532,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "wide_grip_barbell_bench_press",
@@ -28608,7 +29567,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "wide_grip_decline_barbell_bench_press",
@@ -28642,7 +29602,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "wide_grip_decline_barbell_pullover",
@@ -28676,7 +29637,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_feet",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "wide_grip_lat_pulldown",
@@ -28709,7 +29671,10 @@
 "seated": true,
 "one_implement": false,
 "grip": "over_away",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": [
+"Full Range-Of-Motion Lat Pulldown"
+]
 },
 {
 "id": "wide_grip_pulldown_behind_the_neck",
@@ -28742,7 +29707,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_away",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "wide_grip_rear_pull_up",
@@ -28777,7 +29743,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_away",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "wide_grip_standing_barbell_curl",
@@ -28806,7 +29773,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "under_forward",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "wide_stance_barbell_squat",
@@ -28840,7 +29808,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "wide_stance_stiff_legs",
@@ -28873,7 +29842,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_legs",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "wind_sprints",
@@ -28902,7 +29872,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "wrist_roller",
@@ -28935,7 +29906,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_down",
-"can_add_weight": true
+"can_add_weight": true,
+"same_as": []
 },
 {
 "id": "wrist_rotations_with_straight_bar",
@@ -28964,7 +29936,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "over_down",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "yoke_walk",
@@ -29003,7 +29976,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "zercher_squats",
@@ -29036,7 +30010,8 @@
 "seated": false,
 "one_implement": false,
 "grip": null,
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "zottman_curl",
@@ -29067,7 +30042,8 @@
 "seated": false,
 "one_implement": false,
 "grip": "turn_down",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 },
 {
 "id": "zottman_preacher_curl",
@@ -29100,6 +30076,7 @@
 "seated": false,
 "one_implement": true,
 "grip": "turn_down_one",
-"can_add_weight": false
+"can_add_weight": false,
+"same_as": []
 }
 ]

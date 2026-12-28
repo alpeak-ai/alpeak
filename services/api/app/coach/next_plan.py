@@ -65,6 +65,13 @@ def worn_out(fb: dict[str, str]) -> bool:
     return fb.get("feeling") in ("worn_out", "run_down")
 
 
+def variety(fb: dict[str, str]) -> str | None:
+    """How many new exercises their answers ask for (feedback.variety.v1), None: as set."""
+    if fb.get("variety") == "new_exercises" or fb.get("enjoyment") == "not_enjoying":
+        return str(_VARIETY["more"])
+    return str(_VARIETY["fewer"]) if fb.get("variety") == "same_exercises" else None
+
+
 def adjust_inputs(user: UserModel, inputs: PlanningInputs, fb: dict[str, str],
                   previous: Plan | None) -> tuple[UserModel, PlanningInputs, list[Why]]:
     """The athlete's answers that change what the planner is given: their workout length
@@ -77,12 +84,10 @@ def adjust_inputs(user: UserModel, inputs: PlanningInputs, fb: dict[str, str],
             if minutes < before:
                 user = user.model_copy(update={"session_minutes": minutes})
                 whys.append(_SHORTER.trace(kind="feedback", minutes=minutes))
-    if fb.get("variety") == "new_exercises" or fb.get("enjoyment") == "not_enjoying":
-        inputs = inputs.model_copy(update={"novelty_appetite": str(_VARIETY["more"])})
-        whys.append(_VARIETY.trace("more", kind="feedback"))
-    elif fb.get("variety") == "same_exercises":
-        inputs = inputs.model_copy(update={"novelty_appetite": str(_VARIETY["fewer"])})
-        whys.append(_VARIETY.trace("fewer", kind="feedback"))
+    if (asked := variety(fb)) is not None:
+        inputs = inputs.model_copy(update={"novelty_appetite": asked})
+        whys.append(_VARIETY.trace("more" if asked == _VARIETY["more"] else "fewer",
+                                   kind="feedback"))
     return user, inputs, whys
 
 

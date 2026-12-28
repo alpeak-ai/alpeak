@@ -442,6 +442,37 @@ def can_add_weight(rec: dict) -> bool:
     return rec["id"] in CAN_ADD_WEIGHT
 
 
+#: The same exercise filed more than once under another name (checked against the how-tos):
+#: disliking one is disliking them all, and a programme never holds two of them.
+SAME_EXERCISE: tuple[tuple[str, ...], ...] = (
+    ("chest_supported_db_row", "dumbbell_incline_row"),
+    ("conventional_deadlift", "barbell_deadlift"),
+    ("barbell_back_squat", "barbell_squat", "barbell_full_squat"),
+    ("push_up", "pushups"),
+    ("decline_push_up", "push_ups_with_feet_elevated"),
+    ("hammer_grip_incline_db_bench_press", "incline_dumbbell_bench_with_palms_facing_in"),
+    ("decline_smith_press", "smith_machine_decline_press"),
+    ("leverage_shoulder_press", "machine_shoulder_military_press"),
+    ("machine_chest_press", "leverage_chest_press"),
+    ("inverted_row_with_straps", "suspended_row"),
+    ("cable_shoulder_press", "seated_cable_shoulder_press"),
+    ("cable_rope_overhead_triceps_extension", "triceps_overhead_extension_with_rope"),
+    ("machine_bicep_curl", "machine_preacher_curls"),
+    ("dumbbell_shoulder_press", "seated_dumbbell_press"),
+    ("wide_grip_lat_pulldown", "full_range_of_motion_lat_pulldown"),
+    ("reverse_lunge", "dumbbell_rear_lunge"),
+    ("step_up", "dumbbell_step_ups"),
+)
+
+
+def with_other_names(recs: list[dict]) -> list[dict]:
+    """The finished catalog with, on each exercise of a `SAME_EXERCISE` group, the names of
+    the others in it."""
+    names = {r["id"]: r["name"] for r in recs}
+    same = {i: [names[o] for o in group if o != i] for group in SAME_EXERCISE for i in group}
+    return [{**r, "same_as": same.get(r["id"], [])} for r in recs]
+
+
 def finish(rec: dict) -> dict:
     """`rec` with its plain name and how-to (curated_how_to.py, then how_to_more.py) and its
     most common mistake (how_to_mistakes.py)."""
@@ -487,7 +518,7 @@ def main() -> None:
         out.append(rec)
         kept += 1
 
-    out = [finish(with_kit(r)) for r in out]
+    out = with_other_names([finish(with_kit(r)) for r in out])
     OUT.write_text(json.dumps(out, indent=0, ensure_ascii=False))
     print(
         f"Wrote {OUT.name}: {len(out)} exercises "
@@ -500,7 +531,7 @@ def kit_only() -> None:
     ids = {r["id"] for r in curated}
     rest = [r for r in json.loads(OUT.read_text()) if r["id"] not in ids]
     out = [with_kit(r) for r in rest]
-    out = [finish(with_kit(r)) for r in curated] + out
+    out = with_other_names([finish(with_kit(r)) for r in curated] + out)
     OUT.write_text(json.dumps(out, indent=0, ensure_ascii=False))
     print(f"Wrote {OUT.name}: kit on {sum(1 for r in out if r['needs'])} of {len(out)}")
 
@@ -521,6 +552,9 @@ if __name__ == "__main__":
         one_field_only("one_implement", one_implement)
     elif "--can-add-weight" in sys.argv:
         one_field_only("can_add_weight", can_add_weight)
+    elif "--same-as" in sys.argv:
+        built = {r["id"]: r["same_as"] for r in with_other_names(json.loads(OUT.read_text()))}
+        one_field_only("same_as", lambda r: built[r["id"]])
     elif "--grips" in sys.argv:
         one_field_only("grip", lambda r: GRIPS.get(r["id"]))
     else:

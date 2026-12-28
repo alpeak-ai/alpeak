@@ -840,6 +840,10 @@ msgstr "A busy week at work, guests…"
 msgid "A coach that builds your workouts around your goal, your days and your equipment, and changes them when your week does."
 msgstr "A coach that builds your workouts around your goal, your days and your equipment, and changes them when your week does."
 
+#: src/components/ProfileCards.tsx
+msgid "A different mix in every workout, and up to three new exercises every few weeks."
+msgstr "A different mix in every workout, and up to three new exercises every few weeks."
+
 #: src/components/Coach.tsx
 msgid "A few quick questions first."
 msgstr "A few quick questions first."
@@ -1649,10 +1653,6 @@ msgstr "Changed"
 #: src/components/WhySheet.tsx
 msgid "Changed since"
 msgstr "Changed since"
-
-#: src/components/ProfileCards.tsx
-msgid "Changes the extra exercises often, up to three new ones every few weeks."
-msgstr "Changes the extra exercises often, up to three new ones every few weeks."
 
 #: src/components/You.tsx
 msgid "Changes to your week"

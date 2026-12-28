@@ -98,6 +98,13 @@ LEAST_MINUTES = 5
 COACHS_CALL = {"recovery", "jump"}
 #: Exercises shown per muscle, the best known first; any other they can do is still accepted.
 SHOWN_PER_MUSCLE = 30
+#: How much variety they asked for (Coaching style: New exercises), as the model reads it.
+_VARIETY = {
+    "low": "- They want few changes: the same well-known exercises week after week are fine.\n",
+    "moderate": "- An exercise, or one that looks like it, comes up at most twice a week.\n",
+    "high": ("- They asked for a lot of variety: every workout of the week has its own "
+             "exercises, and a new phase brings new small ones.\n"),
+}
 
 
 class Dose(BaseModel):
@@ -372,8 +379,10 @@ class _Log:
 
     def answer(self, b: _Brief, ask: list[dict]
                ) -> tuple[Plan, WrittenProgramme] | tuple[None, None]:
-        """The first answer that passes the checks, out of `ATTEMPTS`."""
+        """The first answer that passes the checks, out of `ATTEMPTS`. One that is only too
+        much alike goes back too, but stands when nothing better comes."""
         messages, system = ask, _system(b)
+        sound = None
         for _ in range(ATTEMPTS):
             self.tries += 1
             out = self.complete(WrittenProgramme, system, messages)
@@ -383,14 +392,16 @@ class _Log:
             out = settled(b, out)
             plan, problems = build(b, out)
             if plan is not None and not problems:
-                return plan, out
+                sound = plan, out
+                if not (problems := _alike(b, out)):
+                    return sound
             self.problems.append(problems)
             logger.info("programme answer %d sent back: %d problems", self.tries, len(problems))
             messages = [*ask, _said(out), {"role": "user", "content": (
                 "The app checked it and can't use it yet:\n"
                 + "\n".join(f"- {p}" for p in problems)
                 + "\nFix these, keep the rest, and answer with the whole programme again.")}]
-        return None, None
+        return sound or (None, None)
 
 
 # ---------------------------------------------------------------- what the model is given
@@ -401,7 +412,8 @@ def _brief(catalog: ExerciseCatalog, user: UserModel, draft: Plan,
     user, constraints = planner.for_build(
         user, catalog, inputs=inputs, history=novelty.history_for(earlier, user, catalog),
         brief=plan_brief.from_notes(user.coach_notes))
-    constraints = replace(constraints, window=window)
+    said = next_plan.variety(next_plan.feedback(draft)) if first > 1 else None  # their last check-in's answer
+    constraints = replace(constraints, window=window, appetite=said or constraints.appetite)
     full = max((w for w in draft.blocks[0].weeks if w.index >= max(first, 1)), key=lambda w: len(w.sessions))
     schedule = sorted(s.date.weekday() for s in full.sessions)
     said = {planner.WEEKDAYS.index(d) for d in (inputs.training_days if inputs else [])
@@ -599,7 +611,8 @@ def _frame(b: _Brief) -> str:
         "- Every major muscle group gets some work, about 4 sets on 2 days a week. One the "
         "goal doesn't need stays near that, or below it when their time is short or they won't "
         "do it: a programme they keep doing beats a complete one.\n"
-        "- A muscle worked hard rests a day before it is worked hard again.\n"
+        + _VARIETY[b.constraints.appetite if b.constraints.appetite in _VARIETY else "moderate"]
+        + "- A muscle worked hard rests a day before it is worked hard again.\n"
         f"- A muscle's weekly sets grow by about {safety.MAX_WEEKLY_SET_INCREASE_PER_MUSCLE} at "
         "most from one week to the next.\n"
         + ("- Balance work belongs in every workout at their age.\n" if _balance_matters(b) else "")
@@ -635,7 +648,14 @@ def _system(b: _Brief) -> str:
         "person comes before the average when they differ.\n"
         "- Prefer exercises that are well known, stable and easy to add to over time, at "
         "their level. A special one earns its place by doing something for this goal a "
-        "common one doesn't. Repeating the important work across the week beats variety.\n"
+        "common one doesn't.\n"
+        "- Train what matters several times a week, each time with another exercise: the same "
+        "movement or muscle with other equipment or from another angle. Two that look alike "
+        "(the same movement with the same equipment, like two dumbbell rows) don't belong in "
+        "one workout. Repeating the very same exercise is for getting strong or skilled at "
+        "it, or for someone who wants few changes.\n"
+        "- Exercises and equipment they like come first, not alone: mix in the other kinds "
+        "they have, barbells, dumbbells, machines, cables and their own body weight.\n"
         "- A set counts for every muscle that does a good share of the work, not only the "
         "main one. Add those up over the week before giving an area more: past what they can "
         "recover from, more work brings less.\n"
@@ -1046,6 +1066,45 @@ def _shape_problems(b: _Brief, out: WrittenProgramme) -> list[str]:
                     f"them {', '.join(names)}" for d, (names, n) in b.shown.items()
                     if not set(names) <= has.get(d, set()) or len(has[d]) > n]
     return list(dict.fromkeys(bad))[:12]
+
+
+def _alike(b: _Brief, out: WrittenProgramme) -> list[str]:
+    """Exercises that look alike (planner.looks_like) twice in a workout, or more often in a
+    week than their taste for new exercises allows (novelty.week_mix.v1), where they can do
+    something else for the same work. Not the main lifts of someone getting stronger, what
+    matters most to them, the first week they saw, or what they already do."""
+    most = planner.most_a_week(b.constraints.appetite)
+    keeps = b.first > 1 and b.constraints.appetite != "high"
+    has = {p.exercise_id for w in _ahead(b, b.draft) for s in w.sessions
+           for p in s.prescriptions} if keeps else set()
+    others: dict[str, set[tuple[str, str]]] = defaultdict(set)
+    for ex in b.names.values():
+        others[planner.looks_like(ex)[0]].add(planner.looks_like(ex))
+    bad: list[str] = []
+    for phase in out.phases:
+        if b.shown and phase.from_week == b.first:
+            continue
+        week: dict[tuple[str, str], list[tuple[str, str]]] = defaultdict(list)
+        for w in phase.workouts:
+            for e in w.exercises:
+                ex = _named(b, e.exercise)
+                if ex and ex.category in planner.LIFTING and ex.id not in b.constraints.priority_ids \
+                        and not (planner.for_strength(b.goal) and ex.mechanic == "compound"):
+                    week[planner.looks_like(ex)].append((w.day, ex.name))
+        used = set(week)
+        for look, there in week.items():
+            days = [d for d, _ in there]
+            names = list(dict.fromkeys(n for _, n in there))
+            if all((ex := _named(b, n)) and ex.id in has for n in names) \
+                    or not others[look[0]] - used:
+                continue
+            if len(set(days)) < len(days) or len(days) > most:
+                bad.append(
+                    f"phase from week {phase.from_week}: {', '.join(names)} "
+                    f"({', '.join(dict.fromkeys(days))}) feel the same to do; keep "
+                    f"{'one' if most == 1 or len(set(days)) < len(days) else 'two'} and train "
+                    "the same thing with other equipment or another movement")
+    return bad[:6]
 
 
 def _workout_problems(b: _Brief, w: WrittenWorkout, needs: list[str]) -> list[str]:

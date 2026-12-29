@@ -1751,10 +1751,6 @@ msgid "Undo"
 msgstr "Rückgängig"
 
 #: app/coach/morning.py
-msgid "It's workout day! First up: {exercise}. {focus}, about {minutes} minutes."
-msgstr "Heute ist Trainingstag! Als Erstes: {exercise}. {focus}, etwa {minutes} Minuten."
-
-#: app/coach/morning.py
 msgid "You slept {slept} and recovered well. How do you feel?"
 msgstr "Du hast {slept} geschlafen und dich gut erholt. Wie fühlst du dich?"
 
@@ -1767,20 +1763,24 @@ msgid "You slept {slept}. How do you feel?"
 msgstr "Du hast {slept} geschlafen. Wie fühlst du dich?"
 
 #: app/coach/morning.py
-msgid "Your plan starts today! {focus}, about {minutes} minutes."
-msgstr "Heute geht’s los! {focus}, etwa {minutes} Minuten."
+msgid "Day one, here we go! {focus} today, about {minutes} min."
+msgstr "Tag 1, los geht’s! {focus}, etwa {minutes} min."
 
 #: app/coach/morning.py
-msgid "Last workout of the week: {focus}, about {minutes} minutes. That will make it {n} out of {n}!"
-msgstr "Letztes Workout der Woche: {focus}, etwa {minutes} Minuten. Dann hast du {n} von {n} geschafft!"
+msgid "One more workout and your week is complete, {n} out of {n}! {focus} today, about {minutes} min."
+msgstr "Noch ein Workout und deine Woche ist komplett, {n} von {n}! {focus}, etwa {minutes} min."
 
 #: app/coach/morning.py
-msgid "Moving up to {kg} kg today: {exercise}. {focus}, about {minutes} minutes."
-msgstr "Heute gehst du auf {kg} kg hoch: {exercise}. {focus}, etwa {minutes} Minuten."
+msgid "You've earned it: {kg} kg on the {exercise} today, your heaviest yet! {focus}, about {minutes} min."
+msgstr "Das hast du dir verdient: {exercise} heute mit {kg} kg, dein Rekord! {focus}, etwa {minutes} min."
 
 #: app/coach/morning.py
-msgid "{focus} today, starting with {exercise}. {minutes} minutes and you're done!"
-msgstr "{focus} heute. Zum Start: {exercise}. {minutes} Minuten und du hast es geschafft!"
+msgid "{focus} today! You kick off with the {exercise}, and in about {minutes} min it's done."
+msgstr "Heute: {focus}! Los geht’s mit: {exercise}. In etwa {minutes} min hast du es geschafft."
+
+#: app/coach/morning.py
+msgid "Ready for today? {focus}, about {minutes} min, and you're straight into the {exercise}."
+msgstr "Bereit für heute? {focus}, etwa {minutes} min. Als Erstes: {exercise}."
 
 #: app/coach/move_up.py
 msgid "Your next workouts move up so every week stays full."

@@ -134,6 +134,37 @@ def exercise_name(exercise_id: str | None, saved: str) -> str:
     return exercise(exercise_id).get("name") or saved
 
 
+#: The equipment a name spells out, which nobody says aloud, per language.
+_EQUIPMENT = {
+    "en": r"(?:^|(?<=\s))(?:barbell|dumbbell|db|cable|kettlebell|bodyweight)\s",
+    "fr": r" (?:à la barre|aux haltères|à l’haltère|à la poulie|au kettlebell|à la machine"
+          r"|au poids du corps)$",
+    "de": r" (?:mit (?:der )?(?:Langhantel|Kurzhanteln?|Kettlebell)|am Kabelzug"
+          r"|an der Maschine|mit Körpergewicht)$",
+    "it": r" (?:con (?:bilanciere|manubrio?|kettlebell)|a[il] cav[oi]|alla macchina"
+          r"|a corpo libero)$",
+}
+#: Words of the English names that keep their capital in a sentence.
+_CAPITALS = {"Arnold", "Bradford", "Bulgarian", "Cuban", "Frankenstein", "Jefferson", "Pallof", "Romanian",
+             "Russian", "Smith", "Svend", "Tate", "Turkish", "Zercher", "Zottman"}
+
+
+def everyday_name(exercise_id: str | None, saved: str) -> str:
+    """An exercise as someone says it mid-sentence: "rear lunge" for "Dumbbell Rear Lunge",
+    « squat arrière » for « Squat arrière à la barre ». The equipment stays when only one word
+    would be left ("dumbbell row")."""
+    full = re.split(r",| - | \(", exercise_name(exercise_id, saved))[0].strip()
+    lang = i18n.current()
+    short = re.sub(_EQUIPMENT[lang], "", full, flags=re.IGNORECASE).strip()
+    name = short if " " in short else full
+    if lang == "de":  # nouns keep their capital
+        return name
+    words = name.split(" ")
+    lowered = words if lang == "en" else words[:1]
+    return " ".join([w if w in _CAPITALS or re.match(r"\w-?[A-Z]", w) else w.lower()
+                     for w in lowered] + words[len(lowered):])
+
+
 # ------------------------------------------------------------------------------ vocabulary
 
 #: A session's focus key ("upper_body") as the reader reads it.

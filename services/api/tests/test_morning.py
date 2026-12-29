@@ -7,12 +7,21 @@ No mocks: the real container, plan, repository and notification queue.
 from __future__ import annotations
 
 import json
-from datetime import timedelta
+import re
+from datetime import UTC, datetime, time, timedelta
 
-from app import features, i18n, push
-from app.coach import morning, recovery_ease
+from app import clock, features, i18n, push
+from app.coach import morning, recovery_ease, start_loads
 from app.container import get_container
-from app.models import Actual, SessionStatus, UserModel
+from app.models import (
+    Actual,
+    Observation,
+    ObservationKind,
+    ProfileTrait,
+    SessionStatus,
+    TraitSource,
+    UserModel,
+)
 
 from .sources import client  # noqa: F401 (fixture)
 from .test_phone_health import U, _plan
@@ -90,8 +99,8 @@ def test_the_notification_names_the_workout_not_the_night(google):  # noqa: F811
         waiting = next(p for p in c.repo.get_user_model(BOB).push_outbox if p.kind == push.MORNING)
         assert waiting.route == "/today"
         with i18n.use("fr"):
-            assert waiting.text == morning.notification(s, c.repo.list_plans(BOB))
-            assert waiting.text.startswith("C’est parti, première séance aujourd’hui\u00a0!")
+            assert waiting.text == morning.notification(s, c.repo.list_plans(BOB), {})
+            assert waiting.text.startswith("C’est parti pour ta première séance\u00a0! Tout le corps aujourd’hui, ")
 
 
 def _log(session, kg: float | None = None) -> None:
@@ -108,36 +117,78 @@ def test_the_notification_says_what_makes_today_worth_it(client):  # noqa: F811
         for p in s.prescriptions:
             p.start_kg = None
     lead = second.prescriptions[0]
-    minutes = second.estimated_minutes
+    lead.exercise_id, lead.display_name = "dumbbell_rear_lunge", "Dumbbell Rear Lunge"
+    key = start_loads.norm(lead.display_name)
 
-    assert morning.notification(first, [plan]).startswith("Your plan starts today! ")
+    def says(used: float | None = None) -> str:
+        text = morning.notification(second, [plan], {key: used} if used else {})
+        minutes = int(re.search(r"about (\d+) min", text)[1])  # type: ignore[index]
+        assert minutes % 5 == 0 and abs(minutes - second.estimated_minutes) <= 2
+        return text
+
+    assert says().startswith("Day one, here we go! ")
 
     # Other days name the exercise it opens with, in two wordings by turns.
     _log(first)
-    assert morning.notification(second, [plan]).endswith(
-        f"today, starting with {lead.display_name}. {minutes} minutes and you're done!")
+    assert "today! You kick off with the rear lunge, and in about " in says()
     extra = second.model_copy(deep=True, update={"id": "extra", "ad_hoc": True})
     _log(extra)
     week.sessions.append(extra)
-    assert morning.notification(second, [plan]).startswith(
-        f"It's workout day! First up: {lead.display_name}. ")
+    assert says().startswith("Ready for today? ")
+    assert says().endswith("and you're straight into the rear lunge.")
 
-    # A weight above every one they logged on it; not the same weight, nor a first try.
-    lead.start_kg = 42.5
-    assert "Moving up" not in morning.notification(second, [plan])
-    first.prescriptions[0].exercise_id = lead.exercise_id
-    _log(first, 42.5)
-    assert "Moving up" not in morning.notification(second, [plan])
-    _log(first, 40)
-    assert morning.notification(second, [plan]).startswith(
-        f"Moving up to 42.5 kg today: {lead.display_name}. ")
+    # A weight above every one they used on it; not the same weight, nor a first try.
+    lead.start_kg = 15
+    assert "heaviest" not in says()
+    assert "heaviest" not in says(15)
+    assert says(12.5).startswith(
+        "You've earned it: 15 kg on the rear lunge today, your heaviest yet! ")
     with i18n.use("fr"):
-        assert morning.notification(second, [plan]).startswith("Tu passes à 42,5 kg aujourd’hui\u00a0: ")
+        assert morning.notification(second, [plan], {key: 12.5}).startswith(
+            "C’est mérité\u00a0: 15 kg en fente ")
 
     # The only one left of the week; an extra workout doesn't count in the total.
     for s in rest:
         _log(s)
     n = len(rest) + 2
-    assert morning.notification(second, [plan]).endswith(f"That will make it {n} out of {n}!")
+    assert says().startswith(f"One more workout and your week is complete, {n} out of {n}! ")
     rest[0].status = SessionStatus.skipped
-    assert "Last workout" not in morning.notification(second, [plan])
+    assert "week is complete" not in says()
+
+
+def test_the_heaviest_weight_counts_logs_the_watch_and_what_they_said(client):  # noqa: F811
+    cont = get_container()
+    plan = _plan(cont)
+    session = min(plan.all_sessions(), key=lambda s: s.date)
+    session.prescriptions[0].display_name = "Goblet Squat"
+    _log(session, 20)
+    after = session.date + timedelta(days=1)
+
+    def heaviest() -> float:
+        return morning.heaviest_used(cont, U, [plan], after)["goblet_squat"]
+
+    assert heaviest() == 20
+    day = session.date - timedelta(days=400)
+    at = datetime.combine(day, time(9), UTC)
+    cont.repo.add_observation(Observation(
+        user_id=U, source="garmin", external_id="set-1", kind=ObservationKind.activity, day=day,
+        timestamp=at, payload={"type": "set", "exercise_name": "Goblet Squat", "reps": 8,
+                               "weight_kg": 24}))
+    assert heaviest() == 24
+    now = clock.now()
+    cont.repo.save_trait(ProfileTrait(
+        user_id=U, key=start_loads.known_key("Goblet Squat"), value={"weight_kg": 28, "reps": 8},
+        source=TraitSource.declared, first_seen=now, last_seen=now))
+    assert heaviest() == 28
+
+
+def test_exercises_go_by_their_everyday_name(client):  # noqa: F811
+    from app.i18n_content import everyday_name
+
+    for saved, said in {"Dumbbell Rear Lunge": "rear lunge", "Dumbbell Row": "dumbbell row",
+                        "Barbell Bench Press - Medium Grip": "bench press",
+                        "Romanian Deadlift": "Romanian deadlift", "T-Bar Row": "T-Bar row"}.items():
+        assert everyday_name(None, saved) == said
+    with i18n.use("fr"):
+        assert everyday_name(None, "Squat arrière à la barre") == "squat arrière"
+        assert everyday_name(None, "Curl à la barre") == "curl à la barre"

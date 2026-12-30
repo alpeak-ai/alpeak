@@ -21,7 +21,7 @@ import type {
   OnboardingInput,
   OnboardingQuestion,
   OnboardingState,
-  ForecastReport,
+  ForecastReport, NextPlanPreview,
   Health,
   HealthDetails,
   GarminSetup,
@@ -911,6 +911,11 @@ export async function saveKnownWeights(lifts: { exercise_id: string; weight_kg: 
  * the block-end review. */
 export async function getForecast(planId: string): Promise<ForecastReport> {
   return json<ForecastReport>(await apiFetch(`${API_URL}/plans/${planId}/forecast`))
+}
+
+/** GET /plans/{id}/next — what comes after this plan; null before its last week. */
+export async function getNextPlan(planId: string): Promise<NextPlanPreview | null> {
+  return json<NextPlanPreview | null>(await apiFetch(`${API_URL}/plans/${planId}/next`))
 }
 
 /** Owner-only admin API: coaching caps and members (403 for anyone else). */

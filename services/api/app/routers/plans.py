@@ -4,14 +4,15 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 
-from app import clock
+from app import clock, features
 from app.auth import get_user_id, plan_not_on_hold
-from app.coach import safety
+from app.coach import next_plan, safety
+from app.coach.next_plan import NextPlanPreview
 from app.coach.schemas import PlanReportOut
 from app.coach.sore_spots import Spot
 from app.container import get_container
 from app.entitlements import Entitlement as E
-from app.entitlements import free
+from app.entitlements import free, has
 from app.models import Plan, Prescription
 
 # Free unless a route says otherwise (app.entitlements).
@@ -81,6 +82,21 @@ def slide_plan(
             409, {"reason": "version_conflict", "current_version": exc.current_version}
         ) from exc
     return plan
+
+
+@router.get("/plans/{plan_id}/next", response_model=NextPlanPreview | None)
+def next_plan_preview(plan_id: str, user_id: str = Depends(get_user_id)) -> NextPlanPreview | None:
+    """In a plan's last week, what the next one looks like as things stand
+    (app/coach/next_plan.py). Null before that, and on Free, where no next plan comes."""
+    c = get_container()
+    plan = c.repo.get_plan(plan_id)
+    if plan is None or plan.user_id != user_id:
+        raise HTTPException(404, "plan not found")
+    if not features.is_on(next_plan.FEATURE, user_id, c.repo) \
+            or not has(c.repo, user_id, c.settings, E.new_programme):
+        return None
+    return next_plan.preview(c.repo, c.catalog, c.repo.get_user_model(user_id), plan,
+                             clock.today())
 
 
 @router.get("/plans/{plan_id}/report", response_model=PlanReportOut)

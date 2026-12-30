@@ -124,6 +124,7 @@ def draft_plan(
     ahead: tuple[PlannedEvent, ...] = (),
     asked: str = "",
     instead_of: Plan | None = None,
+    look_ahead: bool = False,
 ) -> Plan:
     """Build a new block for `user`, calibrated by their current profile
     (DESIGN.md §9 bridge: layoff ramp, starting loads from active e1RMs, avoided exercises,
@@ -133,7 +134,8 @@ def draft_plan(
     `weeks` None: the plan-length rules pick it from the last plan, the readiness check-ins
     and the big days ahead (app/coach/plan_length.py), those in `ahead` included. `asked`:
     what they typed when they set up, kept from the last plan when empty. `instead_of`: the
-    plan just built that this one replaces."""
+    plan just built that this one replaces. `look_ahead`: the plan they are on isn't over yet
+    (next_plan.preview): as if its workouts left were done, and nothing is stored."""
     from app.coach import events, forecast, next_plan, novelty, plan_length, planner
     from app.coach.profile import ProfileService
 
@@ -141,6 +143,10 @@ def draft_plan(
     plans = [p for p in repo.list_plans(user.user_id)
              if instead_of is None or p.id != instead_of.id]
     previous = max(plans, key=lambda p: p.created_at, default=None)
+    if look_ahead and previous is not None:
+        finished = next_plan.as_if_finished(previous)
+        plans = [finished if p.id == previous.id else p for p in plans]
+        previous = finished
     # Earlier blocks: last block's lifts stay, new exercises come in on the novelty budget
     # (DESIGN.md §10).
     history = novelty.history_for(plans, user, catalog)
@@ -152,7 +158,7 @@ def draft_plan(
     # shorter workouts and the novelty budget go in, the dose comes out adjusted.
     said = next_plan.feedback(previous)
     user, inputs, said_why = next_plan.adjust_inputs(user, inputs, said, previous)
-    if user.session_minutes and user.session_minutes != repo.get_user_model(
+    if not look_ahead and user.session_minutes and user.session_minutes != repo.get_user_model(
             user.user_id).session_minutes:
         stored = repo.get_user_model(user.user_id)
         stored.session_minutes = user.session_minutes  # their answer, kept as their setting

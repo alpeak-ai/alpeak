@@ -9,6 +9,7 @@ import { trialNudge } from '../lib/membership'
 import { planOver, planProgress } from '../lib/climb'
 import { useFeatureState } from '../lib/features'
 import { NextPlan } from './NextPlan'
+import { ComingNext } from './ComingNext'
 import { Peak } from './Peak'
 import { BodySpots } from './BodySpots'
 import { useMembership } from './Membership'
@@ -194,6 +195,7 @@ export function Today() {
       {/* Sick: getting better comes first, in place of the workout (app/coach/life_stretch.py). */}
       {sickNow ? <LifeCard /> : away ? <WelcomeBack away={away} onKeepDates={back.keepDates} /> : !mountain && upNext}
       {over && !sickNow && <NextPlan plan={plan} />}
+      {!paused && <ComingNext plan={plan} />}
       {!sickNow && <LifeCard />}
 
       {ts && isOpen(ts) && !paused && <GymsNearMe trip={(plan.events ?? []).find((e) => atAGym(e) && eventCovers(e, today))} onOpen={() => setDayFor(today)} />}

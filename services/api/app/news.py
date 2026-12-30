@@ -301,6 +301,13 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
         note=i18n.N_("Only where payments are on."),
     ),
     Announcement(
+        "next_plan_preview",
+        i18n.N_("See what's in your next plan"),
+        i18n.N_("In the last week of your plan, Alpeak now shows you what comes next: new exercises, and the weights you're heading for."),
+        i18n.N_("Got it"),
+        switch="next_plan_preview",
+    ),
+    Announcement(
         "pause_workout",
         i18n.N_("Pause your workout"),
         i18n.N_("Interrupted mid-workout? Pause it, and your rest picks up right where it stopped."),

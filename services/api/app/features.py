@@ -193,6 +193,13 @@ FEATURES: tuple[Feature, ...] = (
         works=Works(web="2.17.0", ios="2.17.0", android="2.17.0"),
     ),
     Feature(
+        "next_plan_preview",
+        i18n.N_("What's in the next plan"),
+        i18n.N_("In the last week of a plan, Today and Plan show what comes next: when it starts, the new exercises and where their weights are heading. It follows what they do and say until the plan is built."),
+        default="admins",
+        works=Works(web="next", ios="next", android="next"),
+    ),
+    Feature(
         "add_weight",
         i18n.N_("Add weight to bodyweight exercises"),
         i18n.N_("On bodyweight exercises often done with a weight (Russian twist, pull-up, push-up), “Add weight” opens a weight box. The weight is kept for next time."),

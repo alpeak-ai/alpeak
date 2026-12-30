@@ -249,6 +249,8 @@ class _Brief:
     #: The first week they saw before signing in, by weekday: the exercises to keep, and how
     #: many the workout had.
     shown: dict[int, tuple[list[str], int]] = field(default_factory=dict)
+    #: The exercises they were told are coming (next_plan.preview): somewhere in the programme.
+    promised: list[str] = field(default_factory=list)
 
     @property
     def goal(self) -> str | None:
@@ -258,16 +260,17 @@ class _Brief:
 def write(gateway, catalog: ExerciseCatalog, user: UserModel, draft: Plan, *,
           inputs: PlanningInputs | None = None, plans: list[Plan] | None = None,
           words: str = "", from_week: int = 1, learned: Learned | None = None,
-          shown: list[ShownWorkout] | None = None) -> Written:
+          shown: list[ShownWorkout] | None = None, promised: list[str] | None = None) -> Written:
     """Write `draft` again for `user`. `words`: what they typed in setup, with their answers
     to `questions`; `plans`: their earlier programmes. `from_week` past 1: `draft` is the
     programme they are on, and only the weeks from there are written, from what they did and
     said so far and what that taught us (`learned`). `shown`: the first week they saw before
-    signing in, which the first phase keeps."""
+    signing in, which the first phase keeps. `promised`: the exercises (ids) they saw coming."""
     earlier = [p for p in plans or [] if p.id != draft.id]
     b = _brief(catalog, user, draft, inputs, earlier, from_week, learned)
     if shown:
         keep_shown(b, shown)
+    b.promised = [ex.name for ex in b.names.values() if ex.id in (promised or [])]
     if not _ahead(b, b.draft):
         raise WriterGaveUp("every week ahead is fitted around their life already")
     person = _person(b, earlier, words)
@@ -677,7 +680,9 @@ def _system(b: _Brief) -> str:
                f"{planner.WEEKDAYS[d].capitalize()}: {', '.join(names)}"
                + (f", and {n - len(names)} you choose" if n > len(names) else "")
                for d, (names, n) in sorted(b.shown.items()))
-           + ". The order, sets, reps, effort and later phases are yours.\n" if b.shown else "") +
+           + ". The order, sets, reps, effort and later phases are yours.\n" if b.shown else "")
+        + (f"- They were told these are coming, so the first phase has them: "
+           f"{', '.join(b.promised)}.\n" if b.promised else "") +
         "- You decide what matters, the app does the sums: it adds and takes sets until each "
         "workout fits their time, giving the needs their amounts in the order you list them. So "
         "put the needs in their true order, ask for the amounts this person should get, and "
@@ -937,8 +942,8 @@ def _less(b: _Brief, out: WrittenProgramme, where: set[tuple[int, int]] | None
 
 def _dropped(b: _Brief, out: WrittenProgramme, where: set[tuple[int, int]] | None
              ) -> list[WrittenProgramme]:
-    """The programme without one of its small exercises: never a workout's first, nor the
-    balance work of someone it protects from falls."""
+    """The programme without one of its small exercises: never a workout's first, one they were
+    told is coming, nor the balance work of someone it protects from falls."""
     options = []
     for pi, wi, w in _workouts_in(out, where):
         if b.shown and out.phases[pi].from_week == b.first:
@@ -947,7 +952,7 @@ def _dropped(b: _Brief, out: WrittenProgramme, where: set[tuple[int, int]] | Non
             e = w.exercises[ei]
             ex = _named(b, e.exercise)
             if (not e.minutes and _most_sets(e) > 2) or (
-                    ex and safety.is_balance(ex) and _balance_matters(b)):
+                    ex and (ex.name in b.promised or safety.is_balance(ex) and _balance_matters(b))):
                 continue
             new = out.model_copy(deep=True)
             there = new.phases[pi].workouts[wi]
@@ -1065,6 +1070,11 @@ def _shape_problems(b: _Brief, out: WrittenProgramme) -> list[str]:
             bad += [f"{where}: they were shown {planner.WEEKDAYS[d]} with {n} exercises, among "
                     f"them {', '.join(names)}" for d, (names, n) in b.shown.items()
                     if not set(names) <= has.get(d, set()) or len(has[d]) > n]
+        if phase.from_week == b.first:
+            given = {ex.name for w in phase.workouts for e in w.exercises
+                     if (ex := _named(b, e.exercise))}
+            bad += [f"{where}: they were told {name} is coming, and it's missing"
+                    for name in b.promised if name not in given]
     return list(dict.fromkeys(bad))[:12]
 
 

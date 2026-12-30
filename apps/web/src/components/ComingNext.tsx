@@ -37,10 +37,8 @@ export function ComingNext({ plan }: { plan: Plan }) {
   const start = fmtDay(next.first_workout, { weekday: 'long', day: 'numeric', month: 'long' })
   const perWeek = plural(next.workouts_a_week, { one: '# workout a week', other: '# workouts a week' })
   const names = new Intl.ListFormat(intlLocale(), { type: 'conjunction' }).format(next.new.map((e) => e.name))
-  // What's new, else the exercise that climbs the most.
-  const gain = next.lifts.filter((l) => l.to_kg !== null).sort((a, b) => (b.to_kg! - b.from_kg!) - (a.to_kg! - a.from_kg!))[0]
-  const teaser = next.new.length ? { list: next.new, text: t`New: ${names}` }
-    : gain ? { list: [gain], text: `${gain.name} · ${formatNumber(gain.from_kg!)} → ${formatNumber(gain.to_kg!)} kg` } : null
+  // What's new, else what their answers change.
+  const teaser = next.new.length ? t`New: ${names}` : next.because[0]
   return (
     <>
       <button className="card coming" data-testid="coming-next" onClick={() => setOpen(true)}>
@@ -52,8 +50,8 @@ export function ComingNext({ plan }: { plan: Plan }) {
         <Icon name="chevron" size={18} />
         {teaser && (
           <span className="coming-new">
-            {teaser.list.map((e) => <span key={e.exercise_id} className="wo-thumb" aria-hidden="true"><Thumb id={e.exercise_id} figures={figures} /></span>)}
-            <span className="coming-names">{teaser.text}</span>
+            {next.new.map((e) => <span key={e.exercise_id} className="wo-thumb" aria-hidden="true"><Thumb id={e.exercise_id} figures={figures} /></span>)}
+            <span className="coming-names">{teaser}</span>
           </span>
         )}
       </button>

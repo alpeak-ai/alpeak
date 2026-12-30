@@ -15,6 +15,10 @@ the end of coaching:
 The daily job (`maybe_build`) builds it the day after the last plan's last workout when
 the athlete was still training (a workout in its last weeks, or an answer at its end) and
 posts it with what changed; otherwise it asks once whether they want the next one.
+
+In the last week they can already see what's coming (`preview`): the same build, not saved,
+so it follows what they do and say until then. `promised` is what the model that writes the
+plan afterwards has to keep of it.
 """
 
 from __future__ import annotations
@@ -23,9 +27,11 @@ import logging
 from datetime import date, timedelta
 from typing import TYPE_CHECKING
 
-from app import i18n, rulebook
+from pydantic import BaseModel
+
+from app import i18n, i18n_content, rulebook
 from app.models import IntensityType, Plan, PlanningInputs, SessionStatus, UserModel
-from app.models.plan import Why
+from app.models.plan import Why, load_per, one_implement
 
 if TYPE_CHECKING:
     from app.data.exercise_db import ExerciseCatalog
@@ -137,14 +143,121 @@ def ready_lines(plan: Plan) -> list[str]:
     ready message (from its own trace, in the reader's language)."""
     if not plan.blocks:
         return []
-    from app import i18n_content
-
     out = []
     for w in plan.blocks[0].why:
         if w.kind == "feedback" or w.rule == "block.length.response.v1" \
                 and w.variant in ("longer", "sooner_lifts", "sooner_tired"):
             out.append(i18n_content.why_text(w))
     return out
+
+
+# ------------------------------------------------------------------ a look ahead
+
+FEATURE = "next_plan_preview"
+#: New exercises and main exercises shown: what someone reads at a glance.
+MAX_SHOWN = 3
+#: A gain in weight worth showing: about one more pair of small plates, or the next dumbbell.
+WORTH_SHOWING_KG = 2.0
+
+
+class ComingExercise(BaseModel):
+    exercise_id: str
+    name: str
+    #: The weight it starts with; None without one (their own body, a timed hold).
+    from_kg: float | None = None
+    #: The weight is for each of two dumbbells or kettlebells.
+    each: bool = False
+
+
+class ComingLift(ComingExercise):
+    """A main exercise that goes on, with its weight by its last hard week when that is a real
+    step up."""
+
+    to_kg: float | None = None
+
+
+class NextPlanPreview(BaseModel):
+    title: str
+    first_workout: date
+    weeks: int
+    workouts_a_week: int
+    minutes: int | None = None
+    new: list[ComingExercise] = []
+    lifts: list[ComingLift] = []
+    #: Its last hard week, when the weights of `lifts` are reached; a lighter one may follow.
+    hard_until: int
+    #: What their answers about this plan change in the next one.
+    because: list[str] = []
+
+
+def as_if_finished(plan: Plan) -> Plan:
+    """`plan` with the workouts still to do done: a week under way isn't a week missed."""
+    plan = plan.model_copy(deep=True)
+    for s in plan.all_sessions():
+        if s.status in (SessionStatus.planned, SessionStatus.synced):
+            s.status = SessionStatus.done
+    return plan
+
+
+def preview(repo: Repository, catalog: ExerciseCatalog, user: UserModel, plan: Plan,
+            today: date) -> NextPlanPreview | None:
+    """What the plan after `plan` looks like as things stand, from its last week on. None
+    when it's too early, or when no next plan would be built by itself."""
+    from app.coach import check_ins, plan_service, red_flags, routine_programme
+
+    span = check_ins.last_week(plan)
+    if span is None or today < span[0] or finished(plan, today) or not still_training(plan) \
+            or plan.sick_since or routine_programme.is_one(plan) \
+            or red_flags.plan_pause(user) is not None:
+        return None
+    last = max(s.date for s in plan.all_sessions() if not s.ad_hoc)
+    nxt = plan_service.draft_plan(repo, catalog, user, from_day=last + timedelta(days=1),
+                                  look_ahead=True)
+    weeks = [w for w in nxt.blocks[0].weeks if w.index > 0]  # not the days before week 1
+    return NextPlanPreview(
+        title=nxt.title,
+        first_workout=min(s.date for s in nxt.all_sessions()),
+        weeks=len(weeks), workouts_a_week=len(weeks[0].sessions), minutes=_typical_minutes(nxt),
+        new=[ComingExercise(**_starting(nxt, catalog, ex_id)) for ex_id in _new(nxt)],
+        lifts=_lifts(nxt, catalog),
+        hard_until=max((w.index for w in weeks if not w.is_deload), default=len(weeks)),
+        because=ready_lines(nxt))
+
+
+def promised(plan: Plan, catalog: ExerciseCatalog) -> list[str]:
+    """The exercises `preview` names in `plan`, just built."""
+    return [*_new(plan), *(x.exercise_id for x in _lifts(plan, catalog))]
+
+
+def _name(catalog: ExerciseCatalog, exercise_id: str) -> str:
+    ex = catalog.get(exercise_id)
+    return i18n_content.exercise_name(exercise_id, ex.name if ex else exercise_id)
+
+
+def _starting(plan: Plan, catalog: ExerciseCatalog, exercise_id: str) -> dict:
+    """How an exercise opens the plan: its name and the weight of its first workout."""
+    first = next((p for s in sorted(plan.all_sessions(), key=lambda s: s.date)
+                  for p in s.prescriptions if p.exercise_id == exercise_id), None)
+    return {"exercise_id": exercise_id, "name": _name(catalog, exercise_id),
+            "from_kg": (first.start_kg or first.guess_kg) if first else None,
+            "each": bool(load_per(exercise_id)) and not one_implement(exercise_id)}
+
+
+def _new(plan: Plan) -> list[str]:
+    return [e.exercise_id for e in plan.blocks[0].novelty][:MAX_SHOWN]
+
+
+def _lifts(plan: Plan, catalog: ExerciseCatalog) -> list[ComingLift]:
+    fresh, out = {e.exercise_id for e in plan.blocks[0].novelty}, []
+    for f in plan.blocks[0].forecasts:
+        if f.exercise_id in fresh:
+            continue
+        lift = ComingLift(**_starting(plan, catalog, f.exercise_id))
+        hard = [w for w in f.weeks if not w.deload and w.index > 0]
+        if hard and hard[-1].weight_mid - hard[0].weight_mid >= WORTH_SHOWING_KG:
+            lift.from_kg, lift.to_kg = hard[0].weight_mid, hard[-1].weight_mid
+        out.append(lift)
+    return out[:MAX_SHOWN]
 
 
 # ------------------------------------------------------------------ the daily job

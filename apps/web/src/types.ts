@@ -955,6 +955,26 @@ export interface ForecastReview {
   text: string
 }
 
+/** What the plan after this one looks like as things stand, from this one's last week on
+ *  (GET /plans/{id}/next). */
+export interface ComingExercise { exercise_id: string; name: string; from_kg: number | null; each: boolean }
+
+export interface NextPlanPreview {
+  title: string
+  first_workout: string
+  weeks: number
+  workouts_a_week: number
+  minutes: number | null
+  /** Exercises new to them, with the weight they start at (null without one). */
+  new: ComingExercise[]
+  /** Main exercises that go on: also the weight by its last hard week, when that's a real step up. */
+  lifts: (ComingExercise & { to_kg: number | null })[]
+  /** Its last hard week, when those weights are reached; a lighter one may follow. */
+  hard_until: number
+  /** What their answers about this plan change in it, in sentences. */
+  because: string[]
+}
+
 export interface ForecastReport {
   plan_id: string
   forecasts: LiftForecast[]

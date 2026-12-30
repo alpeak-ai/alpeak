@@ -24,13 +24,14 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
-from app import clock, i18n
+from app import clock, features, i18n
 from app.coach import (
     adaptation,
     change_log,
     first_week,
     forecast,
     new_injury,
+    next_plan,
     output_guard,
     pending_proposal,
     plan_service,
@@ -188,7 +189,17 @@ def first_version(c, job: Job, plan: Plan, user: UserModel) -> programme_writer.
                                         ahead=(day,), instead_of=plan)
         if job.shown:
             draft = first_week.kept(c.catalog, user, draft, job.shown, inputs=_inputs(c, user))
-    return _written(c, user, draft, shown=job.shown)
+    return _written(c, user, draft, shown=job.shown, promised=_promised(c, user, draft))
+
+
+def _promised(c, user: UserModel, draft: Plan) -> list[str]:
+    """What they saw coming in the last week of the plan before (next_plan.preview)."""
+    before = [p for p in c.repo.list_plans(user.user_id) if p.id != draft.id
+              and p.created_at < draft.created_at]
+    if not before or not features.is_on(next_plan.FEATURE, user.user_id, c.repo) \
+            or not next_plan.finished(before[-1], clock.today()):
+        return []
+    return next_plan.promised(draft, c.catalog)
 
 
 def _written(c, user: UserModel, draft: Plan, **kw) -> programme_writer.Written:

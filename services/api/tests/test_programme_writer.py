@@ -619,3 +619,16 @@ def test_a_sore_shoulder_is_offered_no_dips_or_presses():
                 and "chest" in ex.secondary_muscles
                 and ex.movement_pattern not in safety.REGION_PATTERNS["shoulder"]
                 and ex.id not in kept_out]
+
+
+def test_what_they_were_told_is_coming_is_in_the_programme():
+    b = _brief(PEOPLE["glutes"])
+    b.promised = ["Leg Press", "Hack Squat"]
+    plan, problems = programme_writer.build(b, _programme(*_glutes()))
+    assert plan is None
+    assert problems == ["phase from week 1: they were told Hack Squat is coming, and it's missing"]
+    assert "they were told these are coming" in programme_writer._system(b).lower()
+    # Nor is one taken out to save time.
+    small = _programme(("Monday", [_e("Barbell Hip Thrust"), _e("Leg Press", 2), _e("Dead Bug", 2)]))
+    left = [_names_by_day(o)[0] for o in programme_writer._dropped(b, small, None)]
+    assert left == [["Barbell Hip Thrust", "Leg Press"]]

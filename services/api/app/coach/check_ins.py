@@ -390,12 +390,17 @@ def _asked(plan: Plan, kind: str, *, within: int | None = None, today: date,
     return False
 
 
-def _end_of_plan(plan: Plan, today: date) -> dict | None:
+def last_week(plan: Plan) -> tuple[date, date] | None:
+    """Monday to Sunday of the plan's lighter last week."""
     weeks = _training_weeks(plan)
-    if not weeks or _asked(plan, "end_of_plan", today=today):
+    return _week_span(next((w for w in reversed(weeks) if w.is_deload), weeks[-1])) \
+        if weeks else None
+
+
+def _end_of_plan(plan: Plan, today: date) -> dict | None:
+    if _asked(plan, "end_of_plan", today=today):
         return None
-    last = next((w for w in reversed(weeks) if w.is_deload), weeks[-1])
-    span = _week_span(last)
+    span = last_week(plan)
     if span is None or not span[0] <= today <= span[1]:
         return None
     return {}

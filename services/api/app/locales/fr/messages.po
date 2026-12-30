@@ -4210,6 +4210,14 @@ msgid "A pause button in the live workout stops the clock and any countdown unti
 msgstr "Un bouton pause pendant la séance arrête le chrono et les comptes à rebours jusqu’à la reprise."
 
 #: app/features.py
+msgid "What's in the next plan"
+msgstr "Aperçu du prochain cycle"
+
+#: app/features.py
+msgid "In the last week of a plan, Today and Plan show what comes next: when it starts, the new exercises and where their weights are heading. It follows what they do and say until the plan is built."
+msgstr "La dernière semaine d’un cycle, Aujourd’hui et Entraînement montrent la suite : la date de début, les nouveaux exercices et les poids visés. L’aperçu suit ce que la personne fait et dit jusqu’à ce que le cycle soit prêt."
+
+#: app/features.py
 msgid "Add weight to bodyweight exercises"
 msgstr "Ajouter un poids aux exercices au poids du corps"
 
@@ -5185,6 +5193,14 @@ msgstr "Invite un ami, un mois gratuit pour chacun"
 #: app/news.py
 msgid "Send a friend your link. Once they've trained on 3 different days, you both get a free month."
 msgstr "Envoie ton lien à un ami. Après ses 3 premiers jours d’entraînement, c’est un mois gratuit pour chacun."
+
+#: app/news.py
+msgid "See what's in your next plan"
+msgstr "Découvre ton prochain cycle"
+
+#: app/news.py
+msgid "In the last week of your plan, Alpeak now shows you what comes next: new exercises, and the weights you're heading for."
+msgstr "La dernière semaine de ton cycle, Alpeak te montre maintenant la suite : les nouveaux exercices et les poids que tu vises."
 
 #: app/news.py
 msgid "Pause your workout"

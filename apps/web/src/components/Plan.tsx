@@ -5,6 +5,7 @@ import { Peak, type Camp } from './Peak'
 import { Ridge } from './Ridge'
 import { SummitSheet, WeekMarkSheet } from './SummitSheet'
 import { NextPlan } from './NextPlan'
+import { ComingNext } from './ComingNext'
 import { planOver, planProgress, toTheTop } from '../lib/climb'
 import { useFeature, useFeatureState } from '../lib/features'
 import { useStore } from '../store'
@@ -318,6 +319,8 @@ export function Plan() {
           </section>
         )
       })}
+
+      <ComingNext plan={plan} />
     </>
   )
 

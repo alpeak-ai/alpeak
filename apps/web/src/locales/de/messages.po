@@ -79,6 +79,16 @@ msgstr "{0, plural, one {# Satz} other {# Sätze}}"
 msgid "{0, plural, one {# stretch} other {# stretches}}"
 msgstr "{0, plural, one {# Dehnübung} other {# Dehnübungen}}"
 
+#. placeholder {0}: next.weeks
+#: src/components/ComingNext.tsx
+msgid "{0, plural, one {# week} other {# weeks}}"
+msgstr "{0, plural, one {# Woche} other {# Wochen}}"
+
+#. placeholder {0}: next.workouts_a_week
+#: src/components/ComingNext.tsx
+msgid "{0, plural, one {# workout a week} other {# workouts a week}}"
+msgstr "{0, plural, one {# Workout pro Woche} other {# Workouts pro Woche}}"
+
 #. placeholder {0}: open.length
 #: src/components/SummitSheet.tsx
 msgid "{0, plural, one {# workout to go this week} other {# workouts to go this week}}"
@@ -123,6 +133,11 @@ msgstr "{0, plural, one {Letztes Workout vor # Tag} other {Letztes Workout vor #
 #: src/components/LiveWorkout.tsx
 msgid "{0, plural, one {new best} other {new bests}}"
 msgstr "{0, plural, one {neue Bestleistung} other {neue Bestleistungen}}"
+
+#. placeholder {0}: next.new.length
+#: src/components/ComingNext.tsx
+msgid "{0, plural, one {New exercise} other {New exercises}}"
+msgstr "{0, plural, one {Neue Übung} other {Neue Übungen}}"
 
 #. placeholder {0}: r.synced
 #: src/store.tsx
@@ -784,6 +799,7 @@ msgstr "<0>Die KI bekommt nie deinen Namen oder deine E-Mail, und mit deinen Dat
 msgid "~{0} min"
 msgstr "~{0} Min."
 
+#: src/components/ComingNext.tsx
 #: src/components/GuestSetup.tsx
 #: src/components/Today.tsx
 msgid "~{minutes} min"
@@ -1263,6 +1279,10 @@ msgstr "Frag alles oder sag, wie es dir geht: Muskelkater, wenig Zeit, ein paar 
 #: src/components/SwapSheet.tsx
 msgid "Ask the coach"
 msgstr "Coach fragen"
+
+#: src/components/ComingNext.tsx
+msgid "Ask the coach to change it"
+msgstr "Den Coach um eine Änderung bitten"
 
 #: src/components/SyncBar.tsx
 msgid "automatic"
@@ -2654,6 +2674,10 @@ msgstr "Frisch"
 msgid "From"
 msgstr "Von"
 
+#: src/components/ComingNext.tsx
+msgid "from {from} to {to} kg"
+msgstr "von {from} auf {to} kg"
+
 #: src/figure/Figure.tsx
 msgid "From above"
 msgstr "Von oben"
@@ -3369,6 +3393,10 @@ msgstr "Beweglicher werden: ein paar Minuten leichte Bewegungen, für die Stelle
 msgid "In Garmin's developer portal, use this as the app's redirect address:"
 msgstr "Nutze das im Developer-Portal von Garmin als Weiterleitungsadresse der App:"
 
+#: src/components/ComingNext.tsx
+msgid "In my next plan, I'd like "
+msgstr "In meiner nächsten Phase möchte ich "
+
 #. placeholder {0}: e.replaces_name
 #: src/components/NoveltyCard.tsx
 msgid "in place of {0}"
@@ -3475,6 +3503,10 @@ msgstr "Probleme"
 msgid "It already sees when you're busy. With the names, it can plan around your trips and other sports. AI reads each name once, and we don't keep it."
 msgstr "Er sieht schon, wann du keine Zeit hast. Mit den Namen kann er auch Reisen und deinen anderen Sport berücksichtigen. Eine KI liest jeden Namen einmal, und wir speichern ihn nicht."
 
+#: src/components/ComingNext.tsx
+msgid "It can still change a little with this week's workouts."
+msgstr "Je nach deinen Workouts dieser Woche kann sich noch etwas ändern."
+
 #: src/components/SwapSheet.tsx
 #: src/lib/skips.ts
 msgid "It hurts"
@@ -3545,12 +3577,14 @@ msgstr "Kettlebells"
 msgid "Key point:"
 msgstr "Worauf es ankommt:"
 
+#: src/components/ComingNext.tsx
 #: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
 #: src/components/SessionSheets.tsx
 msgid "kg"
 msgstr "kg"
 
+#: src/components/ComingNext.tsx
 #: src/components/LiveWorkout.tsx
 #: src/components/SessionSheets.tsx
 msgid "kg each"
@@ -3929,6 +3963,10 @@ msgstr "Mittags"
 msgid "Machines"
 msgstr "Geräte"
 
+#: src/components/ComingNext.tsx
+msgid "Main exercises you keep"
+msgstr "Hauptübungen, die bleiben"
+
 #: src/components/ProfileCards.tsx
 msgid "Main goal"
 msgstr "Hauptziel"
@@ -4266,6 +4304,10 @@ msgstr "Neu im Training: zuerst einfache Übungen, jeweils mit Anleitung."
 #: src/components/Membership.tsx
 msgid "New Year price. Then {monthly} a month, cancel any time."
 msgstr "Neujahrspreis. Danach {monthly} pro Monat, jederzeit kündbar."
+
+#: src/components/ComingNext.tsx
+msgid "New: {names}"
+msgstr "Neu: {names}"
 
 #: src/components/AdminVersions.tsx
 msgid "Newest build: {build}"
@@ -6107,6 +6149,10 @@ msgstr "Startgewichte für deine nächsten Workouts festgelegt"
 msgid "Starting…"
 msgstr "Startet …"
 
+#: src/components/ComingNext.tsx
+msgid "Starts {start}"
+msgstr "Start: {start}"
+
 #: src/components/Forecast.tsx
 msgid "Starts soon"
 msgstr "Startet bald"
@@ -6592,6 +6638,10 @@ msgstr "Müde"
 #: src/components/LiveWorkout.tsx
 msgid "To finish"
 msgstr "Zum Abschluss"
+
+#: src/components/ComingNext.tsx
+msgid "to start"
+msgstr "zum Start"
 
 #: src/components/Admin.tsx
 msgid "today"
@@ -7208,6 +7258,10 @@ msgstr "Was du mit dem Training erreichen willst"
 msgid "What your coach plans around"
 msgstr "Was dein Coach berücksichtigt"
 
+#: src/components/ComingNext.tsx
+msgid "What's different"
+msgstr "Was sich ändert"
+
 #: src/components/WhatsNew.tsx
 #: src/components/You.tsx
 msgid "What's new"
@@ -7813,6 +7867,10 @@ msgstr "Deine Mitgliedschaft ist pausiert. Solange sie pausiert ist, wird nichts
 msgid "Your membership runs until {until}. It won't renew."
 msgstr "Deine Mitgliedschaft läuft bis {until}. Sie verlängert sich nicht."
 
+#: src/components/ComingNext.tsx
+msgid "Your next plan"
+msgstr "Deine nächste Phase"
+
 #: src/components/Tour.tsx
 msgid "Your next workout and your week at a glance. When you finish a workout, log it here and the next ones adjust."
 msgstr "Dein nächstes Workout und deine Woche auf einen Blick. Wenn du ein Workout beendest, trag es hier ein, und die nächsten passen sich an."
@@ -7901,6 +7959,14 @@ msgstr "Deine Testphase läuft bis {trialEnds}."
 #: src/components/SetupFlow.tsx
 msgid "Your week"
 msgstr "Deine Woche"
+
+#: src/components/ComingNext.tsx
+msgid "Your weights go up from the first workout to week {top}, then comes a lighter week."
+msgstr "Deine Gewichte steigen vom ersten Workout bis Woche {top}, danach kommt eine leichtere Woche."
+
+#: src/components/ComingNext.tsx
+msgid "Your weights go up from the first workout to week {top}."
+msgstr "Deine Gewichte steigen vom ersten Workout bis Woche {top}."
 
 #: src/components/ProfileCards.tsx
 msgid "Your workouts"

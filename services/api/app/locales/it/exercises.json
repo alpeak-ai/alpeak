@@ -7159,9 +7159,9 @@
   "split_jerk": {
     "name": "Slancio in affondo",
     "steps": [
-      "Tieni un bilanciere davanti alle spalle.",
+      "Prendi un bilanciere dal rack e appoggialo davanti, sulle spalle.",
       "Piega leggermente le gambe e spingilo sopra la testa, aprendo i piedi avanti e indietro.",
-      "Riporta indietro il piede davanti, poi avvicina l’altro. Abbassa il bilanciere sulle spalle."
+      "Tieni il bilanciere in alto e riporta indietro il piede davanti, poi avvicina l’altro. Abbassa il bilanciere sulle spalle."
     ],
     "cue": "Usa le gambe.",
     "mistake": "Piegarsi in avanti sulle punte invece di scendere in verticale."

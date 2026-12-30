@@ -3016,9 +3016,9 @@ HOW_TO_MORE: dict[str, tuple[list[str], str | None]] = {
         "Bring your feet together.",
     ], "Advanced."),
     "split_jerk": ([
-        "Hold a bar on the front of your shoulders.",
+        "Take a bar from a rack, resting on the front of your shoulders.",
         "Bend your knees a little, then drive the bar overhead as one foot jumps forward and the other back.",
-        "Bring the front foot back, then the back foot up to it. Lower the bar to your shoulders.",
+        "Keep the bar up as you bring the front foot back, then the back foot in. Lower the bar to your shoulders.",
     ], "Use your legs."),
     "split_jump": ([
         "Stand in a lunge.",

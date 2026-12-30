@@ -178,7 +178,9 @@ def test_the_daily_job_moves_them_on_to_the_next_plan_and_tells_their_phone(clie
 # ------------------------------------------------------------------ a look ahead
 
 def _last_week(catalog, *, answer: dict | None = None, repo=None, **user_kw):
-    """A plan in its lighter last week, everything before it done with weights going up."""
+    """A plan in its lighter last week, everything before it done with weights going up, its
+    last workout still to do (moved to today when its day has passed: a finished plan has no
+    preview, the next one is built)."""
     repo = repo or InMemoryRepository()
     user = UserModel(days_per_week=3, goals=["hypertrophy"], equipment=GEAR, **user_kw)
     repo.save_user_model(user)
@@ -191,6 +193,8 @@ def _last_week(catalog, *, answer: dict | None = None, repo=None, **user_kw):
                 for p in s.prescriptions:
                     p.actuals = [Actual(set_index=1, reps=p.rep_low or 8,
                                         weight_kg=40 + 2.5 * w.index)]
+    final = max(plan.all_sessions(), key=lambda s: s.date)
+    final.date = max(final.date, TODAY)
     if answer is not None:
         plan.blocks[0].check_ins.append(CheckIn(kind="end_of_plan", asked_on=monday,
                                                 question="?", answer=answer, answered_on=monday))

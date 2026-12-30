@@ -4011,6 +4011,7 @@ msgid "middle back"
 msgstr "parte centrale della schiena"
 
 #: src/components/ProfileCards.tsx
+#: src/components/SetupFlow.tsx
 #: src/lib/traits.ts
 msgid "min"
 msgstr "min"

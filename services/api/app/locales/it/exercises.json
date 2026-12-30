@@ -7159,9 +7159,9 @@
   "split_jerk": {
     "name": "Slancio in affondo",
     "steps": [
-      "Tieni un bilanciere sulle spalle.",
+      "Prendi un bilanciere dal rack e appoggialo davanti, sulle spalle.",
       "Piega leggermente le gambe e spingilo sopra la testa, aprendo i piedi avanti e indietro.",
-      "Riunisci i piedi, poi abbassa il bilanciere."
+      "Tieni il bilanciere in alto e riporta indietro il piede davanti, poi avvicina l’altro. Abbassa il bilanciere sulle spalle."
     ],
     "cue": "Usa le gambe.",
     "mistake": "Piegarsi in avanti sulle punte invece di scendere in verticale."
@@ -7199,7 +7199,7 @@
   "squat_jerk": {
     "name": "Slancio in squat",
     "steps": [
-      "Tieni un bilanciere sulle spalle.",
+      "Tieni un bilanciere davanti alle spalle.",
       "Piega leggermente le gambe e spingilo sopra la testa, ricevendolo in squat.",
       "Rialzati."
     ],

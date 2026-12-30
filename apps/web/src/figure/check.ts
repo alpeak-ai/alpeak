@@ -44,7 +44,7 @@ export function problems(m: Movement): string[] {
         if (arch > 50 && arch < 160) out.add(`the back bends backwards (${arch.toFixed(0)}°)`)
       }
       const elbowFlex = Math.abs(norm(angle(sh, elbow) - angle(elbow, hand)))
-      if (elbowFlex > 165) out.add(`elbow ${side} folds too far`)
+      if (!pose[`arm${side}`].out && elbowFlex > 165) out.add(`elbow ${side} folds too far`)
       if (view === 'side' && !pose[`arm${side}`].out) {
         // Elbows only bend one way too: the forearm turns toward the front of the upper arm
         // (arm hanging, the hand comes forward). Bent the other way, the elbow juts out

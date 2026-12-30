@@ -6,9 +6,9 @@ import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 
 import { problems } from '../src/figure/check'
-import { bodyAt, lift, samples } from '../src/figure/lift'
+import { bodyAt, len, lift, samples, sub } from '../src/figure/lift'
 import { MOVEMENTS } from '../src/figure/movements'
-import type { Palm } from '../src/figure/skeleton'
+import { loopLength, type Palm } from '../src/figure/skeleton'
 import { FIGURES, NO_FIGURE, SECOND_ANGLE, VARIANTS } from '../src/figure/variants'
 
 const curated = JSON.parse(readFileSync(new URL('../../../packages/exercise-db/curated_exercises.json', import.meta.url), 'utf8')) as { id: string }[]
@@ -133,4 +133,25 @@ test('a wrist curl lifts the weight with the wrists alone', () => {
     expect(high.j.handN[1], id).toBeGreaterThan(low.j.handN[1] + 1)
     expect(high.j.elbowN, id).toEqual(low.j.elbowN)
   }
+})
+
+test('a bar taken to the shoulders or overhead goes up close to the body, slowly enough to follow', () => {
+  const found: Record<string, string[]> = {}
+  const ids = Object.entries(FIGURES).filter(([id, m]) => /jerk|clean(?!_deadlift)|snatch(?!_deadlift)|log_lift|push_press|bradford|press_behind_neck|front_squat/.test(id) && m.props?.some((p) => p.kind === 'barbell')).map(([id]) => id)
+  expect(ids).toContain('split_jerk')
+  expect(ids.length).toBeGreaterThan(25)
+  for (const id of ids) {
+    const m = FIGURES[id], l = lift(id, m), n = 200, step = loopLength(m) / n
+    let was = bodyAt(l, 0).j, away = 0, fastest = 0, inward = 99
+    for (let i = 1; i <= n; i++) {
+      const { j } = bodyAt(l, i * step)
+      away = Math.max(away, Math.abs(j.handN[0] - j.neck[0]))
+      inward = Math.min(inward, j.elbowN[2])
+      for (const k of ['handN', 'elbowN'] as const) fastest = Math.max(fastest, len(sub(j[k], was[k])) / step)
+      was = j
+    }
+    const wrong = [away > 25 && `the bar swings ${away.toFixed(0)} away`, inward < 2 && 'the arms cross', fastest > 800 && `an arm moves at ${fastest.toFixed(0)} a second`].filter((w) => w !== false)
+    if (wrong.length) found[id] = wrong
+  }
+  expect(found).toEqual({})
 })

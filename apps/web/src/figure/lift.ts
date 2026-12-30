@@ -68,6 +68,8 @@ export interface Lift {
   oneInTwo: boolean
   /** Hands on one straight bar (barbell, cable bar, pull-up bar). */
   onBar: boolean
+  /** On some frame the bar lies on the upper back. */
+  backBar: boolean
   grip: number
   flare: number
   stance: number
@@ -167,9 +169,14 @@ export function lift(id: string, movement: Movement, second?: Movement): Lift {
   const deep = flat.some((b) => b.hip[1] > 128) && flat.some((b) => b.hip[1] < 95)
   const stance = /sumo|plie|wide_stance/.test(id) ? 27 : legsTogether ? (deep ? 15 : /wrist_curl/.test(id) ? 13 : 10) : 8
   const palm = oneInTwo && !cable && !/one_arm/.test(id) ? null : palmOf(id, onBar)
+  const backBar = onBar && view === 'side' && movement.frames.some((f) => {
+    if (!f.armN.out) return false
+    const { hip, neck, handN } = solve(f).body, up = unit([neck[0] - hip[0], neck[1] - hip[1], 0]), at: V3 = [handN[0] - hip[0], handN[1] - hip[1], 0]
+    return dot(at, up) > 40 && dot(at, [-up[1], up[0], 0]) < 2
+  })
   const extra: Lift['extra'] = id === 'stationary_bike' ? 'bike' : id === 'trap_bar_deadlift' ? 'trap bar' : id === 'ab_roller' ? 'ab wheel' : /ball|downward_facing_balance/.test(id) ? 'big ball' : /dip|parallel_bars/.test(id) && !/bench|machine/.test(id) ? 'dip bars' : null
   return {
-    movement, second, legsTogether, oneInTwo, onBar, grip, flare, stance, oneArm,
+    movement, second, legsTogether, oneInTwo, onBar, backBar, grip, flare, stance, oneArm,
     together: together && !oneArm,
     bar: !barbell || id === 'ab_roller' ? null : /jefferson|side_deadlift/.test(id) ? 'along' : /long_bar|(^|_)t_bar_/.test(id) ? 'behind' : /jammer|landmine/.test(id) ? 'ahead' : 'across',
     extra,
@@ -302,7 +309,7 @@ function fromSide(l: Lift, pose: Pose, b: Body, other: Body | null): Limbs {
   for (const s of SIDES) {
     const g = sign(s)
     j[`hip${s}`] = add(j.hip, f.right, HIP * g)
-    const sh = (j[`shoulder${s}`] = add(add(add(j.neck, f.up, lifted - 3.5), f.front, ahead), f.right, SHOULDER * g))
+    let sh = (j[`shoulder${s}`] = add(add(add(j.neck, f.up, lifted - 3.5), f.front, ahead), f.right, SHOULDER * g))
     const footZ = wide(`ankle${s}`) ?? l.stance * g
     const ankle = at(b[`ankle${s}`], footZ)
     // Knees go where they are drawn, over the feet rather than straight ahead.
@@ -329,12 +336,16 @@ function fromSide(l: Lift, pose: Pose, b: Body, other: Body | null): Limbs {
     }
     let hand: V3 = [flatHand[0], flatHand[1], z]
     // A bar on the back or the front of the shoulders lies on them (flat drawings leave it
-    // hovering nearby, because the arms can't be drawn turned out).
-    if (arm.out && l.onBar) {
-      const rest = add(add(j.neck, f.up, v < 2 ? -3 : -1), f.front, v < 2 ? -8.5 : 9)
+    // hovering nearby, because the arms can't be drawn turned out). Drawn at a point, it's
+    // only passing by.
+    if (arm.out && l.onBar && 'a' in arm) {
+      const behind = l.backBar && v < 2
+      const rest = add(add(j.neck, f.up, behind ? -3 : -1), f.front, behind ? -8.5 : 9)
       const gap = Math.hypot(rest[0] - hand[0], rest[1] - hand[1])
-      const s = Math.min(1, Math.max(0, (34 - gap) / 14))
-      hand = [hand[0] + (rest[0] - hand[0]) * s, hand[1] + (rest[1] - hand[1]) * s, z]
+      const by = Math.min(1, Math.max(0, (34 - gap) / 14))
+      hand = [hand[0] + (rest[0] - hand[0]) * by, hand[1] + (rest[1] - hand[1]) * by, z]
+      // The shoulders come forward under a bar in front, or the elbows would have to cross.
+      if (!behind) sh = j[`shoulder${s}`] = add(sh, f.front, 11 * by)
     }
     const elbowDrawn = at(b[`elbow${s}`], 0)
     if (l.oneArm && s === 'F') {

@@ -2,7 +2,7 @@
  *  (an incline press, a sumo deadlift, a hammer curl), built from adjustable templates.
  *  Written for this app, like movements.ts. e2e/figure.spec.ts checks every figure. */
 import { EVERYDAY } from './everyday'
-import { angleOf, solve, type Limb, type Movement, type Palm, type Pose, type Prop, type Pt } from './skeleton'
+import { LEN, angleOf, mix, reach, solve, type Limb, type Movement, type Palm, type Pose, type Prop, type Pt } from './skeleton'
 import {
   MOVEMENTS, NO_FIGURE as CORE_NO_FIGURE,
   G, X, A, R, OUT, rel, P, straight, FEET, HANG, STAND, LIE, SEAT, SEAT_FEET, CHAIR, LOW, MID, TALL,
@@ -46,8 +46,22 @@ const one = (kind: Held): Prop[] => [{ kind, hand: 'N' } as Prop]
 
 /** Hands on a bar resting across the upper back. */
 const BACK_BAR = (t: number) => OUT(rel(t, 200, 345))
-/** Hands holding a bar across the front of the shoulders, elbows up (hands outside the shoulders, so the arm counts as turned out). */
-const FRONT_RACK = (t: number) => OUT(rel(t, 75, 235))
+/** Hands holding a bar across the front of the shoulders, elbows straight ahead (hands
+ *  outside the shoulders, so the arm counts as turned out and the forearm looks shorter). */
+const FRONT_RACK = (t: number) => OUT({ ...rel(t, 88, 243), s: [1, 0.85] })
+
+/** Hands this far from the shoulders, elbows ahead of the bar (`back`: behind it). */
+function handsAt(dx: number, dy: number, back = false): Limb {
+  const { mid, end } = reach([0, 0], [dx, dy], LEN.upper, LEN.fore, back ? -1 : 1)
+  return A(angleOf([0, 0], mid) + (back ? 360 : 0), angleOf(mid, end))
+}
+/** The arms of a press from the shoulders, or from the upper back: the weight starts there,
+ *  passes the head and ends overhead, in a line rather than swinging out in front. */
+type Press = Record<'low' | 'half' | 'up', Limb>
+const PRESS: Press = { low: handsAt(12, -4), half: handsAt(12, -38), up: handsAt(2, -70) }
+const outward = (p: Press): Press => ({ low: OUT(p.low), half: OUT(p.half), up: OUT(p.up) })
+const BAR_PRESS = outward(PRESS)
+const BACK_PRESS = outward({ low: handsAt(-9, -4, true), half: handsAt(-7, -38, true), up: handsAt(2, -70, true) })
 
 // ---------- Squats ----------
 
@@ -142,7 +156,7 @@ function pushPress(kind: Held): Movement {
     work: ['upperArms', 'thighs'],
     planted: ['ankleN'],
     props: prop,
-    move: [0.5, 0.45, 1.0], hold: [0.3, 0.05, 0.4],
+    move: [0.7, 0.7, 1.1], hold: [0.5, 0.15, 0.5],
     ghost: 2,
     frames: [
       P({ ...STAND, arms: R(131, 30, 1) }),
@@ -1200,19 +1214,18 @@ function raiseToPullover(kind: Held): Movement {
 }
 /** Press from the front of the shoulders to overhead and down behind the neck, and back. */
 function bradford(): Movement {
+  // Elbows out to the sides, under the bar, which goes just high enough to clear the head.
+  const low = (v: 1 | -1) => P({ ...STAND, arms: OUT({ a: [180 - 20 * v, 20 * v], s: [0.45, 0.53] }) })
+  const high = (v: 1 | -1) => P({ ...STAND, arms: OUT({ a: [180, 20 * v], s: [0.03, 1] }) })
   return {
     box: TALL,
     work: ['upperArms'],
     planted: ['ankleN'],
     props: one('barbell'),
-    move: [0.8, 0.8, 0.8, 0.8], hold: [0.2, 0, 0.2, 0],
+    move: [0.6, 0.4, 0.6, 0.6, 0.4, 0.6], hold: [0.4, 0, 0, 0.4, 0, 0],
+    smooth: true,
     ghost: null,
-    frames: [
-      P({ ...STAND, arms: FRONT_RACK(0) }),
-      P({ ...STAND, arms: OUT(A(-2, -2)) }),
-      P({ ...STAND, arms: BACK_BAR(0) }),
-      P({ ...STAND, arms: OUT(A(-2, -2)) }),
-    ],
+    frames: [low(1), high(1), high(-1), low(-1), high(-1), high(1)],
   }
 }
 /** Front-view press combo: upright row, turn the forearms up, then press overhead. */
@@ -1535,7 +1548,6 @@ function standingRow(): Movement {
 
 /** Bar on the front of the shoulders after a clean, `t` = torso lean. */
 const RACK = FRONT_RACK
-const UP = (t: number) => A(-4 - t * 0.4, -4 - t * 0.4)
 /** Where a pull starts: the floor, the hang (bar at the thighs), below the knees, or blocks
  *  at knee height. */
 type From = 'floor' | 'hang' | 'knee' | 'blocks'
@@ -1547,61 +1559,97 @@ const PULL_FROM: Record<From, Pose> = {
 }
 /** Tall on the toes at the top of the pull, shoulders shrugged. */
 const ON_TOES = P({ hip: [X, 80], torso: -3, torsoS: 1.12, legs: R(X + 2, G - 8), foot: 140, arms: OUT(A(178, 178)) })
+/** Feet split under the weight: front shin upright, back knee a little bent. */
+const split = (arms: Limb, hipY = 108, front = 150, back = 74) =>
+  P({ hip: [114, hipY], torso: 2, legN: R(front, G), legF: R(back, 166), footF: 128, arms })
 /** How the weight is caught: in a full squat, a quarter squat (power), feet split, or
  *  standing straight (muscle). */
 type Catch = 'squat' | 'power' | 'split' | 'muscle'
 function caught(at: Catch, arms: (t: number) => Limb): Pose {
   if (at === 'squat') return P({ hip: [95, 146], torso: 22, ...FEET, arms: arms(22) })
   if (at === 'power') return P({ hip: [110, 100], torso: 8, ...FEET, arms: arms(8) })
-  if (at === 'split') return lunge(112, 154, 70, 'N', arms(2))
+  if (at === 'split') return split(arms(2))
   return P({ ...STAND, arms: arms(0) })
 }
 const STAND_WITH = (arms: (t: number) => Limb) => P({ ...STAND, arms: arms(0) })
 /** Clean (to the shoulders) or snatch (overhead): pull, rise on the toes, catch, stand up.
  *  `pullOnly` stops at the top of the pull (pulls and shrugs). */
-function olympic(o: { from: From; to: 'rack' | 'overhead'; at?: Catch; pullOnly?: boolean; props?: Prop[] }): Movement {
+function olympic(o: { from: From; to: 'rack' | 'overhead'; at?: Catch; pullOnly?: boolean; props?: Prop[]; rack?: (t: number) => Limb }): Movement {
   const start = PULL_FROM[o.from]
   const props = [...(o.from === 'blocks' ? [{ kind: 'box' as const, x: 126, y: 146, w: 30 }] : []), ...(o.props ?? one('barbell'))]
-  if (o.pullOnly) return { work: ['thighs', 'torso'], props, move: [0.5, 0.9], hold: [0.3, 0.3], frames: [start, ON_TOES] }
-  const arms = o.to === 'rack' ? RACK : UP
+  if (o.pullOnly) return { work: ['thighs', 'torso'], props, move: [0.8, 1.0], hold: [0.4, 0.4], frames: [start, ON_TOES] }
   const at = o.at ?? 'squat'
-  return {
-    box: o.to === 'overhead' ? TALL : [-20, -40, 300, 226],
+  const rack = o.rack ?? RACK
+  if (o.to === 'rack') return {
+    box: [-20, -40, 300, 226],
     work: ['thighs', 'torso', 'upperArms'],
     props,
-    move: [0.45, 0.3, 0.9, 1.0], hold: [0.3, 0.05, 0.3, 0.5],
+    move: [0.8, 0.9, 1.0, 1.3], hold: [0.5, 0.05, 0.5, 0.6],
     ghost: null,
-    frames: [start, ON_TOES, caught(at, arms), STAND_WITH(arms)],
+    frames: [start, ON_TOES, caught(at, rack), STAND_WITH(rack)],
+  }
+  // The bar goes up close to the body, elbows above it, then the body drops under it.
+  const bar = (p: Pose, to: Pt = solve(p).body.handN): Pose => ({ ...p, armN: OUT(R(...to)), armF: OUT(R(...to)) })
+  const up = () => PRESS.up
+  return {
+    box: TALL,
+    work: ['thighs', 'torso', 'upperArms'],
+    props,
+    move: [0.2, 0.2, 0.2, 0.2, 0.4, 0.6, 1.0, 0.7, 0.8], hold: [0.5, 0, 0, 0, 0, 0, 0.6, 0.6, 0],
+    smooth: true,
+    ghost: null,
+    frames: [...[0, 0.25, 0.5, 0.75, 1].map((k) => bar(mix(start, ON_TOES, k))), bar(ON_TOES, [136, 40]), bar(caught(at, up)), bar(STAND_WITH(up)), bar(STAND_WITH(up), [136, 48])],
   }
 }
-/** From the shoulders overhead: a dip and drive, then a catch (or a strict press), stand. */
-function jerk(at: Catch | 'press', o: { props?: Prop[]; back?: boolean; dipOnly?: boolean; rack?: (t: number) => Limb } = {}): Movement {
-  const rack = o.rack ?? (o.back ? BACK_BAR : RACK)
-  const up = o.rack ? UP : (t: number) => OUT(UP(t))
-  const dip = P({ hip: [106, 104], torso: 8, ...FEET, arms: rack(8) })
-  const frames = o.dipOnly ? [STAND_WITH(rack), dip]
-    : at === 'press' ? [STAND_WITH(rack), STAND_WITH(up)]
-    : [STAND_WITH(rack), dip, caught(at, up), STAND_WITH(up)]
+/** From the shoulders overhead: a dip and drive, then a catch (or a strict press), stand,
+ *  and back down to the shoulders. */
+function jerk(at: Catch | 'press', o: { props?: Prop[]; arms?: Press; dipOnly?: boolean } = {}): Movement {
+  const { low, half, up } = o.arms ?? BAR_PRESS
+  const rest = STAND_WITH(() => low)
+  const dip = P({ hip: [106, 104], torso: 8, ...FEET, arms: low })
+  const lower = STAND_WITH(() => half)
+  // [frame, seconds to the next one, seconds held]
+  const steps: [Pose, number, number][] = o.dipOnly ? [[rest, 1.0, 0.4], [dip, 1.2, 0.4]]
+    : at === 'press' ? [[rest, 0.6, 0.5], [lower, 0.6, 0], [STAND_WITH(() => up), 0.6, 0.5], [lower, 0.6, 0]]
+    : [
+      [rest, 0.7, 0.6],
+      [dip, 0.45, 0.15],
+      [P({ hip: [X, 80], torso: 0, legs: R(X + 2, G - 8), foot: 140, arms: half }), 0.45, 0],
+      [caught(at, () => up), 0.7, 0.8],
+      // Out of the split, the front foot comes back first.
+      ...(at === 'split' ? [[split(up, 98, 132, 82), 0.6, 0.1] as [Pose, number, number]] : []),
+      [STAND_WITH(() => up), 0.6, 0.6],
+      [lower, 0.6, 0],
+    ]
   return {
     box: TALL,
     work: ['upperArms', 'thighs'],
     props: o.props ?? one('barbell'),
-    move: frames.length === 2 ? [1.0, 1.2] : [0.5, 0.35, 0.8, 1.0], hold: frames.length === 2 ? [0.3, 0.4] : [0.3, 0.05, 0.3, 0.4],
+    frames: steps.map((s) => s[0]), move: steps.map((s) => s[1]), hold: steps.map((s) => s[2]),
+    smooth: true,
     ghost: null,
-    frames,
   }
 }
-/** A clean to the shoulders, then a jerk or a press overhead. */
+/** A clean, then a jerk or a press overhead; from there the weight goes back down to where
+ *  the clean starts. */
+function then(c: Movement, j: Movement): Movement {
+  const join = <T,>(a: T[], b: T[]) => [...a, ...b.slice(1, -1)]
+  const move = join(c.move!, j.move!)
+  move[move.length - 1] = 1.5
+  return { ...j, work: ['thighs', 'torso', 'upperArms'], move, hold: join(c.hold!, j.hold!), frames: join(c.frames, j.frames) }
+}
 function cleanThen(next: Catch | 'press', props: Prop[] = one('barbell')): Movement {
   const c = olympic({ from: 'floor', to: 'rack', props })
-  const j = jerk(next, { props })
-  return { ...j, work: ['thighs', 'torso', 'upperArms'], move: [...c.move!, ...j.move!.slice(1)], hold: [...c.hold!, ...j.hold!.slice(1)], frames: [...c.frames, ...j.frames.slice(1)] }
+  // The same forearm angles counted from the other side: from the clean's high elbows the
+  // hands stay on the shoulders while the elbows come down for the drive.
+  const back = (l: Limb): Limb => ('a' in l ? { ...l, a: [l.a[0], l.a[1] - 360] } : l)
+  return then({ ...c, frames: c.frames.map((p) => ({ ...p, armN: back(p.armN), armF: back(p.armF) })) }, jerk(next, { props }))
 }
 /** Snatch balance: bar on the back, drop into a squat as the arms push it overhead. */
 function snatchBalance(heave = false): Movement {
-  const dip = P({ hip: [106, 104], torso: 8, ...FEET, arms: BACK_BAR(8) })
-  const frames = [STAND_WITH(BACK_BAR), ...(heave ? [dip] : []), caught('squat', (t) => OUT(UP(t))), STAND_WITH((t) => OUT(UP(t)))]
-  return { box: TALL, work: ['thighs', 'upperArms'], props: one('barbell'), move: frames.map(() => 0.7), hold: frames.map((_, i) => (i ? 0.2 : 0.4)), ghost: null, frames }
+  const j = jerk('squat', { arms: BACK_PRESS })
+  const keep = <T,>(xs: T[]) => (heave ? xs : xs.filter((_, i) => i !== 1))
+  return { ...j, work: ['thighs', 'upperArms'], frames: keep(j.frames), move: keep(j.move!), hold: keep(j.hold!) }
 }
 /** Kettlebell (or dumbbell) swung back between the legs, then driven up by the hips to the
  *  shoulder (clean) or overhead (snatch); `floor` starts from the floor (dead clean). */
@@ -1612,18 +1660,16 @@ function bellUp(to: 'rack' | 'overhead', props: Prop[] = one('kettlebell'), o: {
     box: to === 'overhead' ? TALL : undefined,
     work: ['thighs', 'upperArms'],
     props,
-    move: [0.6, 0.6], hold: [0.15, 0.8],
+    move: [0.9, 1.0], hold: [0.3, 0.8],
     frames: [start, o.split ? lunge(112, 154, 70, 'N', arms) : P({ ...STAND, torso: -2, arms })],
   }
 }
 /** Kettlebell from the shoulder overhead: a press, a jerk (dip, drive) or a split jerk. */
 const bellOverhead = (how: 'press' | 'jerk' | 'split', props: Prop[] = one('kettlebell')) =>
-  jerk(how === 'press' ? 'press' : how === 'split' ? 'split' : 'power', { props, rack: () => A(160, 20) })
+  jerk(how === 'jerk' ? 'power' : how, { props, arms: PRESS })
 /** Kettlebell clean then a jerk, from the swing. */
 function bellCleanJerk(split: boolean): Movement {
-  const c = bellUp('rack')
-  const j = bellOverhead(split ? 'split' : 'jerk')
-  return { ...j, move: [...c.move!, ...j.move!.slice(1)], hold: [...c.hold!, ...j.hold!.slice(1)], frames: [...c.frames, ...j.frames.slice(1)] }
+  return then(bellUp('rack'), bellOverhead(split ? 'split' : 'jerk'))
 }
 /** Halo (front view): the kettlebell circles round the head, elbows bent; optionally
  *  pressed overhead at the end. */
@@ -2490,7 +2536,7 @@ export const VARIANTS: Record<string, Movement> = {
   front_raise_and_pullover: raiseToPullover('barbell'),
   bradford_rocky_presses: bradford(),
   standing_bradford_press: bradford(),
-  standing_barbell_press_behind_neck: { ...like('overhead_press'), frames: [P({ ...STAND, arms: BACK_BAR(0) }), P({ ...STAND, arms: OUT(A(-2, -2)) })] },
+  standing_barbell_press_behind_neck: { ...jerk('press', { arms: BACK_PRESS }), work: ['upperArms'] },
   cuban_press: cubanPress(),
   barbell_incline_shoulder_raise: { ...benchPress(35, 'barbell'), work: ['torso'], frames: [0.9, 1].map((k) => P({ hip: onBench(35).hip, torso: 305, legs: R(184, G), arms: RB(onBench(35).hip, 305, 49, 70 * k) })) },
   dumbbell_incline_shoulder_raise: { ...benchPress(35, 'dumbbell'), work: ['torso'], frames: [0.9, 1].map((k) => P({ hip: onBench(35).hip, torso: 305, legs: R(184, G), arms: RB(onBench(35).hip, 305, 49, 70 * k) })) },
@@ -2604,13 +2650,13 @@ export const VARIANTS: Record<string, Movement> = {
   power_jerk: jerk('power'),
   split_jerk: jerk('split'),
   squat_jerk: jerk('squat'),
-  jerk_balance: jerk('split'),
+  jerk_balance: { ...jerk('split'), work: ['thighs', 'upperArms'], frames: [split(BAR_PRESS.up, 96, 134, 84), split(BAR_PRESS.up, 116)], move: [0.8, 1.2], hold: [0.6, 0.6] },
   jerk_dip_squat: jerk('power', { dipOnly: true }),
-  push_press_behind_the_neck: jerk('power', { back: true }),
+  push_press_behind_the_neck: jerk('power', { arms: BACK_PRESS }),
   clean_and_jerk: cleanThen('split'),
   clean_and_press: cleanThen('press'),
   log_lift: cleanThen('press'),
-  dumbbell_clean: olympic({ from: 'knee', to: 'rack', at: 'power', props: both('dumbbell') }),
+  dumbbell_clean: olympic({ from: 'knee', to: 'rack', at: 'power', props: both('dumbbell'), rack: () => PRESS.low }),
   circus_bell: cleanThen('press', one('dumbbell')),
   // Kettlebell cleans, snatches, jerks
   one_arm_kettlebell_clean: bellUp('rack'),
@@ -2705,7 +2751,7 @@ export const VARIANTS: Record<string, Movement> = {
   sled_overhead_backward_walk: { ...carry(A(-4, -4), { backward: true }), box: TALL },
   sled_overhead_triceps_extension: overheadExtension(one('handle')),
   yoke_walk: carry(BACK_BAR(2)),
-  conan_s_wheel: carry(FRONT_RACK(2)),
+  conan_s_wheel: carry(A(165, 70)),
   rickshaw_carry: carry(HANG, { props: both('handle') }),
   atlas_stones: stoneLoad(),
   atlas_stone_trainer: stoneLoad(),

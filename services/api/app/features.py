@@ -197,7 +197,7 @@ FEATURES: tuple[Feature, ...] = (
         i18n.N_("What's in the next plan"),
         i18n.N_("In the last week of a plan, Today and Plan show what comes next: when it starts, the new exercises and where their weights are heading. It follows what they do and say until the plan is built."),
         default="admins",
-        works=Works(web="next", ios="next", android="next"),
+        works=Works(web="2.19.0", ios="2.19.0", android="2.19.0"),
     ),
     Feature(
         "add_weight",

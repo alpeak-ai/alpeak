@@ -50,7 +50,7 @@ def test_fat_loss_lifts_are_paired_and_end_on_cardio():
     no_cardio: list[str] = []
     total = 0
     for level, days, minutes, kit in itertools.product(
-            list(ExperienceLevel), [2, 3, 4, 5], [30, 45, 60], KITS):
+            list(ExperienceLevel), [2, 3, 4, 5], [20, 30, 45, 60], KITS):
         for s in _regular_sessions(_user("lose fat", level, days, minutes, KITS[kit])):
             total += 1
             exs = [(p, CATALOG.get(p.exercise_id)) for p in s.prescriptions]

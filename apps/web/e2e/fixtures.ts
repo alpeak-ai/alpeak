@@ -108,7 +108,7 @@ export function formSent(page: Page): Promise<{ answers: Record<string, string[]
 }
 
 /** Walk the setup flow to its end: on each screen, every question with nothing picked
- *  gets its first answer ("Any days work" for the days, "All good" for the body), then
+ *  gets its first answer ("Any days work" for the days, 30 minutes, "All good" for the body), then
  *  Continue (goal and experience move on by a tap, with no Continue), and Finish on the
  *  last screen. `on` runs on a screen before that, by its id
  *  (goal, experience, about, week, equipment, care). */
@@ -144,6 +144,8 @@ export async function fillSetupFlow(
         continue
       }
       if (screen === 'care') await group.getByRole('radio', { name: /All good/ }).click()
+      // Not the shortest: tests need workouts with a few exercises to change.
+      else if (await group.getByRole('radio', { name: '30 min', exact: true }).count()) await group.getByRole('radio', { name: '30 min', exact: true }).click()
       else await group.getByRole(screen === 'equipment' ? 'button' : 'radio').first().click()
       if (screen === 'goal' || screen === 'experience') {
         await expect(flow).not.toHaveAttribute('data-screen', screen)

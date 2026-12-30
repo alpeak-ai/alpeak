@@ -28,7 +28,7 @@ START = date(2026, 12, 7)  # a Monday
 GOALS = ["build muscle", "get stronger", "lose fat", "general fitness", "health"]
 LEVELS = list(ExperienceLevel)
 DAYS = [2, 3, 4, 5]
-MINUTES = [30, 45, 60, 75]
+MINUTES = [20, 30, 45, 60, 75]
 FULL_GYM = ["barbell", "dumbbell", "cable", "machine", "body only"]
 HOME_KITS = [["dumbbell", "body only"], ["body only"], ["bands", "body only"],
              ["barbell", "dumbbell", "bench", "body only"]]

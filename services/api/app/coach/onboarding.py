@@ -234,7 +234,7 @@ EXPERIENCE_RECAP: dict[str, str] = {
     "some": i18n.N_("Under a year"),
 }
 
-MINUTES: dict[str, int] = {"30": 30, "45": 45, "60": 60, "75": 75}
+MINUTES: dict[str, int] = {"20": 20, "30": 30, "45": 45, "60": 60, "75": 75}
 
 SEX: dict[str, tuple[str | None, str]] = {
     # choice value -> (stored sex, label)

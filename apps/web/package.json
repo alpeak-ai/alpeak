@@ -59,7 +59,7 @@
     "vite-plugin-pwa": "^2.0.0"
   },
   "overrides": {
-    "tar": "^8.0.5",
+    "tar": "^8.2.3",
     "plist": "^5.0.1"
   }
 }

@@ -26,7 +26,7 @@ STARTS = [FIRST + timedelta(days=d) for d in range(28)]
 GOALS = ["build muscle", "get stronger", "lose fat", "general fitness", "health"]
 LEVELS = list(ExperienceLevel)
 DAYS = [2, 3, 4, 5]
-MINUTES = [30, 45, 60, 75]
+MINUTES = [20, 30, 45, 60, 75]
 KITS = {"gym": ["barbell", "dumbbell", "cable", "machine", "body only"],
         "home": ["dumbbell", "bands", "body only"]}
 CORE = {"core", "rotation", "carry"}

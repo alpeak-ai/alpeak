@@ -6808,9 +6808,9 @@
   "split_jerk": {
     "name": "Jeté fendu",
     "steps": [
-      "Tiens une barre sur les épaules.",
-      "Fléchis et projette-la au-dessus de la tête en fendant les jambes.",
-      "Ramène les pieds, puis redescends."
+      "Tiens une barre sur l’avant des épaules.",
+      "Fléchis un peu les genoux, puis pousse la barre au-dessus de la tête en sautant un pied devant, l’autre derrière.",
+      "Ramène le pied avant, puis le pied arrière. Redescends la barre sur les épaules."
     ],
     "cue": "Utilise les jambes.",
     "mistake": "Faire la flexion en avançant sur les pointes au lieu de descendre droit."
@@ -6848,7 +6848,7 @@
   "squat_jerk": {
     "name": "Jeté en squat",
     "steps": [
-      "Tiens une barre sur les épaules.",
+      "Tiens une barre sur l’avant des épaules.",
       "Fléchis et projette-la au-dessus de la tête, en la recevant en squat.",
       "Redresse-toi."
     ],

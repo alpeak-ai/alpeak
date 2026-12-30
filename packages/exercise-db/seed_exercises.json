@@ -26258,9 +26258,9 @@
 "garmin_category": "olympic_lift",
 "garmin_exercise_name": null,
 "instructions": [
-"Hold a bar on your shoulders.",
-"Dip and drive it overhead, splitting your feet.",
-"Bring your feet together, then lower."
+"Hold a bar on the front of your shoulders.",
+"Bend your knees a little, then drive the bar overhead as one foot jumps forward and the other back.",
+"Bring the front foot back, then the back foot up to it. Lower the bar to your shoulders."
 ],
 "cue": "Use your legs.",
 "mistake": "Dipping forward onto the toes instead of straight down.",
@@ -26401,7 +26401,7 @@
 "garmin_category": "olympic_lift",
 "garmin_exercise_name": null,
 "instructions": [
-"Hold a bar on your shoulders.",
+"Hold a bar on the front of your shoulders.",
 "Dip and drive it overhead, catching it in a squat.",
 "Stand back up."
 ],

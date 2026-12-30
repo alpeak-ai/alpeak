@@ -60,7 +60,8 @@ function handsAt(dx: number, dy: number, back = false): Limb {
 type Press = Record<'low' | 'half' | 'up', Limb>
 const PRESS: Press = { low: handsAt(12, -4), half: handsAt(12, -38), up: handsAt(2, -70) }
 const outward = (p: Press): Press => ({ low: OUT(p.low), half: OUT(p.half), up: OUT(p.up) })
-const BAR_PRESS = outward(PRESS)
+/** A bar rests on the shoulders with the elbows a little ahead of it. */
+const BAR_PRESS = outward({ ...PRESS, low: A(130, -30) })
 const BACK_PRESS = outward({ low: handsAt(-9, -4, true), half: handsAt(-7, -38, true), up: handsAt(2, -70, true) })
 
 // ---------- Squats ----------
@@ -1606,7 +1607,8 @@ function olympic(o: { from: From; to: 'rack' | 'overhead'; at?: Catch; pullOnly?
 function jerk(at: Catch | 'press', o: { props?: Prop[]; arms?: Press; dipOnly?: boolean } = {}): Movement {
   const { low, half, up } = o.arms ?? BAR_PRESS
   const rest = STAND_WITH(() => low)
-  const dip = P({ hip: [106, 104], torso: 8, ...FEET, arms: low })
+  // Straight down, back upright, knees forward.
+  const dip = P({ hip: [116, 99], torso: 1, ...FEET, arms: low })
   const lower = STAND_WITH(() => half)
   // [frame, seconds to the next one, seconds held]
   const steps: [Pose, number, number][] = o.dipOnly ? [[rest, 1.0, 0.4], [dip, 1.2, 0.4]]

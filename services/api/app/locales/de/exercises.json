@@ -7159,9 +7159,9 @@
   "split_jerk": {
     "name": "Ausstoßen im Ausfallschritt",
     "steps": [
-      "Halt eine Stange auf den Schultern.",
+      "Halt eine Stange vorn auf den Schultern.",
       "Beug kurz die Knie, stoß sie über den Kopf und spring in den Ausfallschritt.",
-      "Füße zusammen, dann absenken."
+      "Hol erst den vorderen Fuß zurück, dann den hinteren nach. Senk die Stange auf die Schultern ab."
     ],
     "cue": "Nutz die Beine.",
     "mistake": "Beim Einknicken nach vorn auf die Zehen kippen, statt gerade runterzugehen."
@@ -7199,7 +7199,7 @@
   "squat_jerk": {
     "name": "Squat Jerk",
     "steps": [
-      "Halt eine Stange auf den Schultern.",
+      "Halt eine Stange vorn auf den Schultern.",
       "Beug kurz die Knie, stoß sie über den Kopf und fang sie in der Hocke.",
       "Richte dich wieder auf."
     ],

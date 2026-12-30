@@ -455,12 +455,12 @@ export function SetupFlow({ questions, active = true, busy, start = 0, reopen = 
             )}
             {q(minutesStep) && (
               <section className="flow-field">
-                <h2 className="flow-label">{mobility ? t`Each time` : t`Each workout`}</h2>
+                <h2 className="flow-label">{mobility ? t`Each time` : t`Each workout`} ({t`min`})</h2>
                 <div className="flow-seg" role="radiogroup" aria-label={q(minutesStep)!.text}>
                   {q(minutesStep)!.choices.map((c) => (
-                    <button key={c.value} role="radio" aria-checked={get(minutesStep)[0] === c.value}
+                    <button key={c.value} role="radio" aria-label={c.label} aria-checked={get(minutesStep)[0] === c.value}
                       className={get(minutesStep)[0] === c.value ? 'on' : ''}
-                      onClick={() => pickOne(minutesStep, c.value)}>{c.label}</button>
+                      onClick={() => pickOne(minutesStep, c.value)}>{c.label.replace(' min', '')}</button>
                   ))}
                 </div>
               </section>

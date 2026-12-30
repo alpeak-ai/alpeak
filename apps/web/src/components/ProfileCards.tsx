@@ -135,7 +135,7 @@ const FIELDS = (): Record<string, FieldDef> => ({
     unit: t`min`,
     editor: {
       kind: 'choice', free: 'number', unit: t`min`,
-      choices: [30, 45, 60, 75, 90].map((n) => ({ value: n, label: t`${n} min` })),
+      choices: [20, 30, 45, 60, 75, 90].map((n) => ({ value: n, label: t`${n} min` })),
     },
   },
   'schedule.training_time': {

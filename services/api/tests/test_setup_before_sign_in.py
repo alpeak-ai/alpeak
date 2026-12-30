@@ -181,3 +181,21 @@ def test_past_the_cap_the_preview_still_answers_without_the_week():
             setup.reset_week_limit()
 
     _with_client(check)
+
+
+def test_twenty_minutes_is_offered_and_fits():
+    """The shortest choice gives workouts of about that length, whatever the goal."""
+    def check(client, _issuer):
+        form = {q["step"]: [c["value"] for c in q["choices"]]
+                for q in client.get("/setup/questions").json()["form"]}
+        assert form["session_minutes"][0] == "20"
+        for goal in ("build_muscle", "get_stronger", "lose_fat", "get_fitter"):
+            for kit in ("full_gym", "none"):
+                answers = {**ANSWERS, "goal": [goal], "kit": [kit], "session_minutes": ["20"]}
+                week = client.post("/setup/preview", json={"answers": answers}).json()["week"]
+                assert week
+                for s in week:
+                    assert len(s["prescriptions"]) >= 3, (goal, kit)
+                    assert s["estimated_minutes"] <= 25, (goal, kit, s["estimated_minutes"])
+
+    _with_client(check)

@@ -227,7 +227,7 @@ def _option(e, plan: Plan, session_id: str, slot=None, user=None) -> SwapOption:
     if slot is not None and session is not None:
         as_slot = Prescription(exercise_id=e.id, display_name=e.name, sets=slot.sets,
                                rep_low=slot.rep_low, rep_high=slot.rep_high,
-                               work_seconds=slot.work_seconds, per_side=slot.per_side,
+                               work_seconds=slot.work_seconds,
                                intensity_type=slot.intensity_type,
                                intensity_value=slot.intensity_value)
         guess = as_slot.first_guess_kg = start_loads.weight_to_try(

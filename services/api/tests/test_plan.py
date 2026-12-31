@@ -574,3 +574,43 @@ def test_load_per_is_serialised_and_round_trips():
     dumped = p.model_dump(mode="json")
     assert dumped["load_per"] == "dumbbell"
     assert Prescription.model_validate(dumped).load_per == "dumbbell"
+
+
+class TestSides:
+    """What a set's number counts on a one-sided exercise: each side, one after the other."""
+
+    @staticmethod
+    def _timed(exercise_id: str, **kw):
+        from app.models.plan import Prescription
+
+        return Prescription(exercise_id=exercise_id, display_name=exercise_id, work_seconds=40, **kw)
+
+    def test_the_catalog_knows_every_exercise_its_how_to_does_side_by_side(self):
+        """Read from our own how-tos: "Do all reps, then switch sides"."""
+        import re
+
+        from app.data.exercise_db import get_catalog
+
+        switch = re.compile(r"\b(do all reps|hold|hold for the time set), then switch\b", re.IGNORECASE)
+        found = [e for e in get_catalog().all() if switch.search(" ".join(e.instructions))]
+        assert "dumbbell_side_bend" in {e.id for e in found}
+        assert [e.id for e in found if not e.unilateral or e.alternates] == []
+        assert [e.id for e in get_catalog().all() if e.alternates and not e.unilateral] == []
+
+    def test_a_plan_stored_without_it_gets_it_and_it_follows_a_swap(self):
+        from app.models.plan import Prescription, set_seconds
+
+        p = Prescription.model_validate({"exercise_id": "dumbbell_side_bend", "per_side": False,
+                                         "display_name": "Dumbbell Side Bend", "work_seconds": 40})
+        assert p.per_side and p.switch_sides and p.cue.endswith("40 s each side")
+        assert set_seconds(p) == 80
+        p.exercise_id = "russian_twist"
+        assert not p.per_side and not p.switch_sides and set_seconds(p) == 40
+
+    def test_sides_that_take_turns_share_a_timed_set_but_not_the_reps(self):
+        from app.models.plan import set_seconds
+
+        p = self._timed("walking_lunge")
+        assert not p.switch_sides and set_seconds(p) == 40 and "each side" not in p.cue
+        p.work_seconds, p.rep_low, p.rep_high = None, 10, 10
+        assert p.per_side and set_seconds(p) == 80

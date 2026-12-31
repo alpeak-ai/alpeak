@@ -4,11 +4,11 @@ import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor
 import { formatNumber } from '../i18n'
 import type { ExerciseHowTo, Prescription, SkipReason } from '../types'
 import { featureOn } from './features'
-import { fmtWork, isTimed } from './plan'
+import { fmtWork, isTimed, switchesSides } from './plan'
 import { SKIP_REASONS, skipReasonLabel } from './skips'
 import { loopLength, poseAt, solve, type Joint, type Movement, type Part } from '../figure/skeleton'
 import { fitStep, setWords, weightOptional } from './weights'
-import { apply, closed, HARD_SET_REST, lighterNow, num, pairToFetch, position, repsText, type LiveAction, type LiveCtx, type LiveState } from './liveWorkout'
+import { apply, closed, HARD_SET_REST, lighterNow, num, pairToFetch, position, repsText, sideWords, type LiveAction, type LiveCtx, type LiveState } from './liveWorkout'
 
 /** A watch that shows the live workout and sends its button presses back, so the workout can
  *  be followed and moved on from the wrist with the phone in a bag. Brand-neutral: the store
@@ -68,6 +68,8 @@ export interface WatchView {
   tot?: number
   /** A timed set's get-ready ends here. */
   go?: number
+  /** A timed set on one side, then the other: "each side" before it starts, then which one it is on. */
+  side?: string
   /** Paused since then: its clocks stand still there. */
   paused?: number
   /** Milliseconds of the workout that don't count in its time (paused). */
@@ -128,12 +130,14 @@ function labels() {
   }
 }
 
-/** The set (or warm-up step) a screen is about. */
+/** The set (or warm-up step) a screen is about; the other side of a timed set is a screen of
+ *  its own. */
 function subject(s: LiveState, c: Omit<LiveCtx, 'now'>): string {
   if (s.endedAt != null) return 'end'
   if (typeof s.warm === 'number' && c.warmSteps[s.warm]) return `warm:${s.warm}`
   const { cur, p } = position(s, { ...c, now: 0 })
   if (!cur || !p) return 'end'
+  if (s.work?.first != null) return `${cur.pid}:${cur.set}:side2`
   return `${cur.pid}:${cur.set}${!s.rest && lighterNow(s, { ...c, now: 0 }) ? `:${s.lighter[p.id] ?? 0}` : ''}`
 }
 
@@ -146,8 +150,9 @@ export function playPresses(s: LiveState, c: Omit<LiveCtx, 'now'>, presses: Watc
     if (x.a === 'resume' && s.pausedAt == null) continue
     if (x.on === PAUSED && !ANYWHERE.has(x.a)) { s = apply(s, { ...c, now: Math.min(x.t * 1000, now) }, 'resume'); continue }
     const here = subject(s, c)
-    // Done names its set: the rest or the lighter sets before it may still be on here.
-    if (!ANYWHERE.has(x.a) && x.on !== here && !(x.a === 'done' && here.startsWith(`${x.on}:`))) continue
+    // Done names its set: the rest or the lighter sets before it may still be on here (but
+    // the first side's isn't for the other one).
+    if (!ANYWHERE.has(x.a) && x.on !== here && !(x.a === 'done' && !s.work && here.startsWith(`${x.on}:`))) continue
     if (x.a === 'leaveRest' && !s.rest) continue
     if (x.a === 'startTimed' && (s.work || s.rest)) continue
     // A weight that is optional, counted down to 0 on the watch: none.
@@ -196,13 +201,13 @@ export function watchView(s: LiveState, c: Omit<LiveCtx, 'now'>, w: string, weig
     const lastRow = just && s.after ? justRows[s.after.set] : undefined
     return {
       ...base, scr: 'rest', name: p.display_name, ex: p.exercise_id, end: s.rest.until, tot: s.rest.total,
-      last: lastRow?.done && just ? setWords(lastRow, isTimed(just)) : undefined,
+      last: lastRow?.done && just ? setWords(lastRow, just) : undefined,
       fix: lastRow?.done && just && s.after && !isTimed(just) ? { pid: just.id, set: s.after.set, reps: num(lastRow.reps) ?? 0 } : undefined,
       nextLabel: just && just.id !== p.id ? t`Next exercise` : t`Next set`,
       newEx: !!just && just.id !== p.id,
       next: just && just.id !== p.id ? p.display_name : t`Set ${cur.set + 1} of ${rows.length}`,
       reps: light || timed ? undefined : row.reps,
-      nextWhat: light ? t`${formatNumber(light.kg)} kg × ${light.reps}` : setWords(row, timed),
+      nextWhat: light ? t`${formatNumber(light.kg)} kg × ${light.reps}` : setWords(row, p),
       pair, ask,
     }
   }
@@ -211,12 +216,15 @@ export function watchView(s: LiveState, c: Omit<LiveCtx, 'now'>, w: string, weig
     ? { q: t`Why skip ${whyOf.display_name}?`, opts: SKIP_REASONS.map(skipReasonLabel), act: 'skipReason' as const, args: SKIP_REASONS.map((w: SkipReason) => [whyOf.id, w]) }
     : undefined
   if (light) return { ...base, scr: 'lighter', name: p.display_name, ex: p.exercise_id, big: t`${formatNumber(light.kg)} kg × ${light.reps}` }
+  const side = switchesSides(p) ? t`each side` : undefined
   const opt = timed ? kg ?? (weightOptional(p) ? 0 : undefined) : row.kg === '' && weightOptional(p) ? 0 : undefined
   return {
     ...base, scr: timed && s.work ? 'work' : 'set', name: p.display_name, ex: p.exercise_id,
     line: t`Set ${cur.set + 1} of ${rows.length}`,
-    big: timed ? fmtWork(num(row.reps) ?? 0) : kg != null && row.kg !== '' ? `${formatNumber(kg)} kg` : t`${repsText(row)} reps`,
+    // While it runs, a timed set's `big` is only read in the watch's list of exercises.
+    big: timed ? `${fmtWork(num(row.reps) ?? 0)}${side && s.work ? ` ${side}` : ''}` : kg != null && row.kg !== '' ? `${formatNumber(kg)} kg` : t`${repsText(row)} reps`,
     small: timed ? (kg ? `${formatNumber(kg)} kg` : undefined) : row.kg !== '' ? t`${repsText(row)} reps` : undefined,
+    side: s.work ? sideWords(s, p, false) : side,
     kg: !timed && kg != null ? kg : undefined, opt, step: kg != null || opt != null ? weightStepOf(p, kg ?? 0) : undefined, reps: timed ? undefined : row.reps,
     end: s.work?.until, go: s.work?.start, tot: timed ? num(row.reps) ?? undefined : undefined,
     ask: why,
@@ -229,10 +237,10 @@ export function watchView(s: LiveState, c: Omit<LiveCtx, 'now'>, w: string, weig
 const PAUSED = 'paused'
 function sentAs(v: WatchView): object {
   if (v.paused == null) return v
-  const { scr, on, name, line, big, small, ask } = v
+  const { scr, on, name, line, big, small, side, ask } = v
   const left = v.end != null ? Math.max(0, v.end - Math.max(v.paused, v.go ?? 0)) : null
-  return { ...v, scr: 'lighter', on: PAUSED, name: t`Paused`, line: undefined, big: left != null ? fmtWork(Math.ceil(left / 1000)) : big ?? '', small: name, ask: undefined,
-    un: { scr, on, name, line, big, small, ask } }
+  return { ...v, scr: 'lighter', on: PAUSED, name: t`Paused`, line: undefined, big: left != null ? fmtWork(Math.ceil(left / 1000)) : big ?? '', small: name, side: undefined, ask: undefined,
+    un: { scr, on, name, line, big, small, side, ask } }
 }
 
 /** What LAP runs on a screen (garmin/app WorkoutDelegate.onBack does the same), once any

@@ -1736,9 +1736,9 @@ h1, h2, h3 { text-wrap: balance; }
 .live-timer .bar { stroke: var(--accent-fg); stroke-linecap: round; transition: stroke-dashoffset 0.25s linear; }
 .live-timer-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .live-timer-label { font-size: 1.0625rem; font-weight: 600; opacity: 0.85; }
-.live-timer-saved { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 0.9375rem; font-weight: 600; opacity: 0.85; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.live-timer-saved { max-width: 74%; margin-top: 4px; font-size: 0.9375rem; font-weight: 600; text-align: center; text-wrap: balance; opacity: 0.85; font-variant-numeric: tabular-nums; }
 /* Not the ring's own svg rule (full size, turned a quarter). */
-.live-timer .live-timer-saved svg { width: 13px; height: 13px; transform: none; }
+.live-timer .live-timer-saved svg { width: 13px; height: 13px; transform: none; vertical-align: -1px; }
 .live-timer-text b { font-family: var(--font-display); font-size: 3.5rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.05; }
 /* A timed set counting down on its own screen */
 .live-timer.work { align-self: center; margin: 4px 0; }
@@ -1748,6 +1748,8 @@ h1, h2, h3 { text-wrap: balance; }
 /* The warm-up: one move at a time, a smaller ring on the usual background */
 .live-screen.warm .live-body { align-items: center; text-align: center; gap: 4px; }
 .live-fig.small .fig svg { max-height: 20vh; }
+/* The other side of a one-sided exercise: the figure does it on that one too. */
+.live-fig.other-side .fig svg { transform: scaleX(-1); }
 .live-body.live-paused { justify-content: center; }
 .live-paused-title { font-size: 1.75rem; margin-bottom: 20px; }
 .live-paused .live-next-label { margin-top: 20px; }

@@ -231,6 +231,10 @@ export function fmtWork(seconds: number): string {
   return fmtRest(s)
 }
 
+/** A timed set done on one side, then as long on the other (a server from before it said so:
+ *  any one-sided one). */
+export const switchesSides = (p: Prescription): boolean => p.switch_sides ?? (p.per_side && isTimed(p))
+
 /** The reps asked for: "6–12", or "10" when there is only one number. */
 export const repRange = (p: Prescription): string =>
   p.rep_high && p.rep_high !== p.rep_low ? `${p.rep_low}–${p.rep_high}` : `${p.rep_low}`
@@ -242,7 +246,7 @@ export function scheme(p: Prescription): string {
 
 /** What one set is: "6–12 reps", "30 s each side". */
 export function oneSet(p: Prescription): string {
-  const side = p.per_side ? ' ' + t`each side` : ''
+  const side = (isTimed(p) ? switchesSides(p) : p.per_side) ? ' ' + t`each side` : ''
   if (p.work_seconds != null) return `${fmtWork(p.work_seconds)}${side}`
   if (!p.rep_low) return `${t`hold`}${side}`
   const range = repRange(p)
@@ -251,7 +255,7 @@ export function oneSet(p: Prescription): string {
 
 /** What the number of a set counts: "reps", "seconds each side". */
 export function repsLabel(p: Prescription): string {
-  if (isTimed(p)) return p.per_side ? t`seconds each side` : t`seconds`
+  if (isTimed(p)) return switchesSides(p) ? t`seconds each side` : t`seconds`
   return p.per_side ? t`reps each side` : t`reps`
 }
 

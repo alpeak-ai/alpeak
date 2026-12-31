@@ -427,7 +427,7 @@ def _secs(n: int) -> str:
 def numbers(p: Prescription) -> str:
     """'3×8-12 @RIR2', '4×5', '3× hold', '3×60s', '3×45s/side, rest 30s'."""
     if p.work_seconds is not None:
-        reps = f"{p.work_seconds}s" + ("/side" if p.per_side else "")
+        reps = f"{p.work_seconds}s" + ("/side" if p.switch_sides else "")
     elif p.rep_low is None and p.rep_high is None:
         reps = " hold"
     elif p.rep_low is not None and p.rep_high is not None and p.rep_low != p.rep_high:
@@ -733,7 +733,6 @@ def build_prescriptions(
                 fresh = planner._prescribe(ex, planner.DEFAULT_PARAMS, is_deload=deload,
                                            power=False)
                 p.exercise_id, p.display_name = ex.id, ex.name
-                p.per_side = fresh.per_side
                 p.notes, p.actuals = None, []
                 if (spec.rep_low is None and spec.rep_high is None) and (
                     fresh.rep_low is None or p.rep_low is None
@@ -907,9 +906,7 @@ def carry_over(
         if t0 is not None and mine is not None:
             q = mine.model_copy(deep=True)
             if p.exercise_id != t0.exercise_id:
-                q.exercise_id, q.display_name, q.per_side = (
-                    p.exercise_id, p.display_name, p.per_side
-                )
+                q.exercise_id, q.display_name = p.exercise_id, p.display_name
                 q.actuals, q.notes = [], p.notes
                 q.rep_low, q.rep_high = p.rep_low, p.rep_high
                 q.work_seconds = p.work_seconds

@@ -1,6 +1,7 @@
+import { t } from '@lingui/core/macro'
 import { parseDecimal } from '../i18n'
 import type { ActualEntry, LighterSet, Plan, Prescription, Session, SkipReason, WarmUpStep } from '../types'
-import { isTimed, lastActual, lastLoadFor, loadToLift, repRange, repsToDo } from './plan'
+import { isTimed, lastActual, lastLoadFor, loadToLift, repRange, repsToDo, switchesSides } from './plan'
 import { fitStep } from './weights'
 import { toHaveReady } from './equipment'
 
@@ -29,8 +30,9 @@ export type Felt = Exclude<Feel, 'right'>
 /** One step of the workout: a set of one exercise, in the order they are done (an
  *  exercise's sets in a row; two done back to back alternate, round by round). */
 export type Step = { pid: string; set: number }
-/** A timed set running: counting from `start` (after a short get-ready) to `until`. */
-export type Work = { start: number; until: number; lead: boolean }
+/** A timed set running: counting from `start` (after a short get-ready) to `until`. `first`:
+ *  the seconds done on the first side of a one-sided exercise, once on the other. */
+export type Work = { start: number; until: number; lead: boolean; first?: number }
 /** A countdown (ms since epoch), with its full length in seconds for the ring; `added`:
  *  seconds added to a rest because the set was hard (the rest screen says so). */
 export type Timer = { until: number; total: number; added?: number; short?: number }
@@ -96,6 +98,8 @@ export interface LiveCtx {
 /** Seconds to get in place before a timed set started by a tap (or straight after another
  *  exercise); a rest's last three ticks already count down when it ends by itself. */
 const LEAD_MS = 3000
+/** Seconds to switch sides (the weight to the other hand, the other foot forward) in a timed set. */
+const SWITCH_MS = 5000
 
 /** A typed number, or null when the box is empty or not a number. */
 export const num = (v: string) => {
@@ -253,6 +257,26 @@ function startWork(s: LiveState, c: LiveCtx, at: Step | undefined, lead: boolean
   return { ...s, work: { start, until: start + secs * 1000, lead } }
 }
 
+/** The first side of a timed set on screen, with the other still to do. */
+export const onFirstSide = (s: LiveState, p: Prescription): boolean => !!s.work && s.work.first == null && switchesSides(p)
+
+/** Which side a one-sided timed set is on, in words: before it starts, any side will do. */
+export const sideWords = (s: LiveState, p: Prescription, ready: boolean): string =>
+  !onFirstSide(s, p) ? t`Other side` : ready ? t`Either side first` : t`First side`
+
+/** A timed set's time is up, or it was stopped (`at`), after `seconds`: on to the other side
+ *  of a one-sided exercise, or the set is done, with the seconds done on each side. */
+function endWork(s: LiveState, c: LiveCtx, at: number, seconds: number): LiveState {
+  const { p, row } = position(s, c)
+  if (!s.work || !p || !row) return s
+  if (onFirstSide(s, p)) {
+    const start = at + SWITCH_MS
+    return { ...s, work: { start, until: start + (num(row.reps) ?? 0) * 1000, lead: true, first: seconds } }
+  }
+  return done(s, c, at, Math.max(1, Math.round(s.work.first == null ? seconds : (s.work.first + seconds) / 2)))
+}
+const secondsOf = (w: Work) => Math.round((w.until - w.start) / 1000)
+
 /** The workout ends here: the clock stops, and so do the rest, any timed set and the easy minutes. */
 function finish(s: LiveState, c: LiveCtx): LiveState {
   return { ...s, rest: null, work: null, easy: null, endedAt: c.now }
@@ -304,7 +328,7 @@ function hardSetRest(s: LiveState, c: LiveCtx): LiveState {
 }
 
 /** This set is done (`at`: when it ended, if not now; `seconds`: how long a timed set
- *  stopped early really lasted). */
+ *  really lasted). */
 function done(s: LiveState, c: LiveCtx, at?: number, seconds?: number): LiveState {
   const { cur, p, row } = position(s, c)
   if (!cur || !p || !row) return s
@@ -347,14 +371,14 @@ function cancelFix(s: LiveState, c: LiveCtx): LiveState {
   return was ? fixed({ ...s, sets: { ...s.sets, [pid]: s.sets[pid].map((r, k) => (k === set ? was : r)) } }, c, s.step) : s
 }
 
-/** The Done button: a set done; a timed set stopped early counts the seconds really done,
- *  and one still getting ready is simply not started. */
+/** The Done button: a set done; a timed set stopped early counts the seconds really done
+ *  (on one side: the other is next), and one still getting ready starts now. */
 function tapDone(s: LiveState, c: LiveCtx): LiveState {
   if (!s.work) return done(s, c)
-  if (c.now < s.work.start) return { ...s, work: null }
+  if (c.now < s.work.start) return { ...s, work: { ...s.work, start: c.now, until: s.work.until - (s.work.start - c.now) } }
   // Time already up (the phone's clock stopped while locked, the watch says so late): it's the whole set.
-  if (c.now >= s.work.until) return done(s, c, s.work.until)
-  return done(s, c, undefined, Math.max(1, Math.round((c.now - s.work.start) / 1000)))
+  if (c.now >= s.work.until) return endWork(s, c, s.work.until, secondsOf(s.work))
+  return endWork(s, c, c.now, Math.round((c.now - s.work.start) / 1000))
 }
 
 /** Skip this set, or (`whole`) every set of this exercise still to do: nothing was done, so
@@ -547,7 +571,7 @@ function tick(s: LiveState, c: LiveCtx, asking: boolean): LiveState {
   if (typeof s.warm === 'number' && c.warmSteps[s.warm]) return s.warmUntil && c.now >= s.warmUntil ? nextWarm(s, c) : s
   if (s.easy) return c.now >= s.easy.until ? finish(s, c) : s
   if (s.rest) return c.now >= s.rest.until && !asking ? leaveRest(s, c, true) : s
-  if (s.work && c.now >= s.work.until) return done(s, c, s.work.until)
+  if (s.work && c.now >= s.work.until) return endWork(s, c, s.work.until, secondsOf(s.work))
   return s
 }
 

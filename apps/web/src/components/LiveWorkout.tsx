@@ -11,7 +11,7 @@ import { saveLiveWorkout } from '../healthSave'
 import { savedRun } from '../lib/routine'
 import { SKIP_REASONS, skipReasonLabel, useAfterSkips } from '../lib/skips'
 import type { ExerciseHowTo } from '../types'
-import { afterWorkout, allSessions, isOpen, isRoutine, isoDay, focusLabel, isTimed, lastLoadFor, liftCue, repsLabel } from '../lib/plan'
+import { afterWorkout, allSessions, isOpen, isRoutine, isoDay, focusLabel, isTimed, lastLoadFor, liftCue, repsLabel, switchesSides } from '../lib/plan'
 import { errMsg, patchSession, saveLog } from '../lib/sessionOps'
 import { useBack } from '../lib/back'
 import { guessLabel, setWords, useWeightBox, weightStep } from '../lib/weights'
@@ -33,13 +33,13 @@ import { climbMoment, planProgress } from '../lib/climb'
 import { Peak } from './Peak'
 import { ClimbMomentCard, momentWords } from './ClimbMoment'
 import { useWakeLock } from '../lib/wakeLock'
-import { go as goCue, setDone, soundOn, stop as stopCue, tick, unlockSound, workoutSaved } from '../lib/cue'
+import { go as goCue, otherSide, setDone, soundOn, stop as stopCue, tick, unlockSound, workoutSaved } from '../lib/cue'
 import { useAsks } from '../lib/asks'
 import { WorkoutRows } from './WorkoutRows'
 import { hasWatchLink, playPresses, screensAhead, useWatchLink, watchFollows, watchOver, watchView } from '../lib/watchLink'
 import { workoutPhone, type LockRest } from '../lib/workoutPhone'
 import { useFeature } from '../lib/features'
-import { LEFT, apply, clockNow, closed, ctxFor, elapsedMs, feltAs, firstSets, lighterNow as lighterSetNow, loggedSets, nextOpen, num, pairToFetch, partnerOf, position, repsText, startOf, withLater, withNew, type Feel, type Felt, type ArgsOf, type LiveAction, type LiveCtx, type LiveState, type SetRow, type Step } from '../lib/liveWorkout'
+import { LEFT, apply, clockNow, closed, ctxFor, elapsedMs, feltAs, firstSets, lighterNow as lighterSetNow, loggedSets, nextOpen, num, onFirstSide, pairToFetch, partnerOf, position, repsText, sideWords, startOf, withLater, withNew, type Feel, type Felt, type ArgsOf, type LiveAction, type LiveCtx, type LiveState, type SetRow, type Step } from '../lib/liveWorkout'
 
 /** The workout as kept on this device: all of its state but the summary (reopened, it goes on
  *  from the last set), and what this screen keeps around it. */
@@ -419,7 +419,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
       until: rest.until, total: rest.total, rest: t`Rest`, go: t`Go`, channel: t`Rest timer`, alert: !watchFollows(), sound: soundOn(), name: nextUp.display_name,
       detail: nextLighter
         ? `${t`Warm-up set`} · ${t`${formatNumber(nextLighter.kg)} kg × ${nextLighter.reps}`}`
-        : `${t`Set ${cur.set + 1} of ${(sets[nextUp.id] ?? []).length}`} · ${setWords(nextSet, isTimed(nextUp))}`,
+        : `${t`Set ${cur.set + 1} of ${(sets[nextUp.id] ?? []).length}`} · ${setWords(nextSet, nextUp)}`,
     }) : null
   const lockShown = useRef(false)
   const phoneSaysGo = useRef(false)
@@ -441,7 +441,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
   useEffect(() => {
     if (summary || onWatchAlone || paused) return
     const moments: [number, () => void][] = inWarmUp && warmUntil ? [[warmUntil, goCue]] : rest ? [[rest.until, () => { if (!(phoneSaysGo.current && document.hidden)) goCue() }]]
-      : work ? [...(work.lead ? [[work.start, goCue] as [number, () => void]] : []), [work.until, stopCue]] : []
+      : work ? [...(work.lead ? [[work.start, goCue] as [number, () => void]] : []), [work.until, nextUp && onFirstSide(live, nextUp) ? otherSide : stopCue]] : []
     for (const [at, zero] of moments) {
       const left = Math.ceil((at - now) / 1000)
       const key = `${at}:${Math.max(0, left)}`
@@ -558,7 +558,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
       <span className="live-next-text">
         <span className="live-next-label">{t`Then straight into`}</span>
         <b>{then.p.display_name}</b>
-        <span className="num">{t`Set ${1} of ${sets[then.p.id].length}`} · {setWords(sets[then.p.id][0], isTimed(then.p))}</span>
+        <span className="num">{t`Set ${1} of ${sets[then.p.id].length}`} · {setWords(sets[then.p.id][0], then.p)}</span>
         {then.takes.length > 0 && <span className="num">{then.takes.join(' · ')}</span>}
       </span>
       {nextFig(then.p)}
@@ -708,7 +708,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
             const now_ = x.id === p.id
             const state = rs.every(closed) ? (nDone ? 'done' : 'skipped') : now_ ? 'now' : nDone || nSkipped ? 'part' : 'todo'
             const first = rs[0]
-            const plan_ = isTimed(x) ? `${t`${rs.length} × ${first?.reps ?? '—'} s`}${first?.kg ? ` · ${guessLabel(num(first.kg) ?? 0)}` : ''}`
+            const plan_ = isTimed(x) ? `${t`${rs.length} × ${first?.reps ?? '—'} s`}${switchesSides(x) ? ` ${t`each side`}` : ''}${first?.kg ? ` · ${guessLabel(num(first.kg) ?? 0)}` : ''}`
               : first?.kg ? t`${rs.length} × ${repsText(first)} · ${formatNumber(num(first.kg) ?? 0)} kg` : t`${rs.length} × ${first ? repsText(first) : '—'}`
             const total = rs.length
             return (
@@ -820,7 +820,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
           {!ws && !easy && (
             <p className="live-cue num">
               {lighterNow ? warmUpSetNo(lighterDone + 1, lighterSets.length) : t`Set ${cur.set + 1} of ${rows.length}`}
-              {' · '}{lighterNow ? t`${formatNumber(lighterNow.kg)} kg × ${lighterNow.reps}` : setWords(row, timed)}
+              {' · '}{lighterNow ? t`${formatNumber(lighterNow.kg)} kg × ${lighterNow.reps}` : setWords(row, p)}
             </p>
           )}
         </div>
@@ -1104,14 +1104,14 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
     const nRow = rows[cur.set]
     const nextWords = lighterNow
       ? t`${formatNumber(lighterNow.kg)} kg × ${lighterNow.reps}`
-      : setWords(nRow, isTimed(p))
+      : setWords(nRow, p)
     const lighterN = lighterDone + 1
     const R = 92
     const C = 2 * Math.PI * R
     const line = coachLine(justDone, after)
     // The set just ticked off, said back under the clock: it took.
     const savedRow = justDone && after ? sets[justDone.id]?.[after.set] : undefined
-    const saved = justDone && savedRow?.done ? setWords(savedRow, isTimed(justDone)) : null
+    const saved = justDone && savedRow?.done ? setWords(savedRow, justDone) : null
     const fixable = !!justDone && !!savedRow?.done && !isTimed(justDone)
     return withOverlay(
       <div className={`live-screen rest${left <= 0 ? ' go' : ''}`} role="dialog" aria-modal="true" aria-label={t`Rest`} data-testid="live-rest">
@@ -1298,7 +1298,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
       </div>
       {dots}
       <div className={`live-body${timed && work && (showKg || box.canAdd) ? ' weighing' : ''}`} key={`${p.id}-${cur.set}`}>
-        {movement && <button className="live-fig" onClick={() => setHowTo(p)} aria-label={t`How to do ${p.display_name}`}><Figure id={p.exercise_id} movement={movement} bare /></button>}
+        {movement && <button className={`live-fig${work?.first != null ? ' other-side' : ''}`} onClick={() => setHowTo(p)} aria-label={t`How to do ${p.display_name}`}><Figure id={p.exercise_id} movement={movement} bare /></button>}
         <h1 className="live-name">
           <button className="live-name-pick" onClick={() => (isAdded ? setMoreFor(p.id) : setPicking(p.id))} aria-label={t`${p.display_name}, change exercise`} data-testid="live-exercise-name">
             {p.display_name}<span className="live-name-icon" aria-hidden="true"><Icon name="down" size={20} /></span>
@@ -1329,6 +1329,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
               <div className="live-timer-text">
                 {lead && <span className="live-timer-label">{t`Get ready`}</span>}
                 <b>{lead ? Math.ceil(left / 1000) : fmtClock(left)}</b>
+                {switchesSides(p) && <span className="live-timer-label" data-testid="live-side">{sideWords(live, p, lead)}</span>}
               </div>
             </div>
           )
@@ -1368,7 +1369,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
               const back = (words: ReactNode) => <button onClick={() => run('goToSet', p.id, k)}>{words}<Icon name="pencil" size={13} /></button>
               if (closed(r) && !r.done) return <li key={k} className="skipped">{back(t`Set ${n} skipped`)}</li>
               // A set after this one takes its weight (as Done carries it), so it says so already.
-              const what = setWords(k > cur.set && !closed(r) && !row.done ? { ...r, kg: row.kg } : r, timed)
+              const what = setWords(k > cur.set && !closed(r) && !row.done ? { ...r, kg: row.kg } : r, p)
               return r.done
                 ? <li key={k} className="done">{back(<><Icon name="check" size={13} /> {t`Set ${n}: ${what}`}</>)}</li>
                 : <li key={k} className="todo">{t`Set ${n}: ${what}`}</li>
@@ -1396,7 +1397,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
           {row.done && asItWas && <button className="live-skip" onClick={() => run('cancelFix')}>{t`Cancel`}</button>}
           {timed && !work && !row.done
             ? <button className="live-cta" onClick={() => run('startTimed')} disabled={!(num(row.reps) ?? 0)}>{t`Start`}</button>
-            : <button className="live-cta" onClick={tapDone}>{row.done ? t`Save` : t({ context: 'live set button', message: 'Done' })}</button>}
+            : <button className="live-cta" onClick={tapDone}>{row.done ? t`Save` : running && now < work.start ? t`Start now` : onFirstSide(live, p) ? t`Skip to the other side` : t({ context: 'live set button', message: 'Done' })}</button>}
         </div>}
       </div>
     </div>

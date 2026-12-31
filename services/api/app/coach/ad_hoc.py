@@ -579,7 +579,6 @@ def logged_session(
             work_seconds=int(seconds) if seconds else None,
             intensity_type=IntensityType.none,
             progression=ProgressionRule.none,
-            per_side=ex.unilateral,
             notes=None if sets else i18n._("Logged without a set count (counted as {sets})", sets=ASSUMED_SETS),
         )
         prescriptions.append(presc)

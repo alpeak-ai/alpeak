@@ -71,7 +71,10 @@ export interface Prescription {
   rest_after_seconds?: number | null
   intensity_type?: string
   intensity_value?: number | null
+  /** Its reps (or seconds) are for each side. */
   per_side: boolean
+  /** A timed set done on one side, then as long on the other. */
+  switch_sides?: boolean
   /** "dumbbell" / "kettlebell": weights on it are for ONE implement, not the pair; null = whole load. */
   load_per?: 'dumbbell' | 'kettlebell' | null
   /** Done with ONE dumbbell or kettlebell (goblet squat, one-arm row): "a 14 kg dumbbell". */

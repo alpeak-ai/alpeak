@@ -4225,6 +4225,14 @@ msgstr "Ajouter un poids aux exercices au poids du corps"
 msgid "On bodyweight exercises often done with a weight (Russian twist, pull-up, push-up), “Add weight” opens a weight box. The weight is kept for next time."
 msgstr "Sur les exercices au poids du corps souvent faits avec un poids (rotations russes, tractions, pompes), « Ajouter un poids » permet de le noter. Il est repris la fois suivante."
 
+#: app/features.py
+msgid "Equipment for back-to-back exercises"
+msgstr "Matériel des exercices enchaînés"
+
+#: app/features.py
+msgid "Before two exercises done back to back, the live workout shows the equipment both of them take, with the weights, while there is still time to fetch it."
+msgstr "Avant deux exercices enchaînés, la séance en direct montre le matériel et les poids des deux, tant qu’il reste du temps pour aller les chercher."
+
 #: app/i18n.py
 msgctxt "list"
 msgid "{items} and {last}"
@@ -5209,6 +5217,14 @@ msgstr "Mets ta séance en pause"
 #: app/news.py
 msgid "Interrupted mid-workout? Pause it, and your rest picks up right where it stopped."
 msgstr "On t’interrompt en pleine séance ? Mets-la en pause : ton repos reprend là où il s’est arrêté."
+
+#: app/news.py
+msgid "Two exercises back to back? Get set first"
+msgstr "Deux exercices à enchaîner ? Prépare tout avant"
+
+#: app/news.py
+msgid "Your workout now shows the equipment and weights for both while you rest, so you can go straight from one to the other."
+msgstr "Pendant le repos, ta séance affiche le matériel et les poids des deux exercices. Tu passes de l’un à l’autre sans rien avoir à chercher."
 
 #: app/news.py
 msgid "I'd like a few stretches at the end of my workouts."

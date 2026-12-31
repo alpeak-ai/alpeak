@@ -96,7 +96,7 @@ UNAGREEABLE = re.compile(r"\{(exercise|lift|old|kept|names)\} (\w+ )?(rendu|éca
 SAME_IN_FRENCH = {
     w.lower() for w in (
         "Admin", "Cardio", "Sport", "Chat", "Notifications", "Code", "Coach", "Message", "Minutes", "Motivation", "Stress", "Muscles",
-        "Sources", "Machines", "machine", "Kettlebells", "kettlebell", "Burpees", "Dips",
+        "Sources", "Machines", "machine", "Kettlebells", "kettlebell", "1 kettlebell", "2 kettlebells", "Box", "Burpees", "Dips",
         "yoga", "Pilates", "stretching", "qi gong",
         "Squats", "push press", "pistol squat", "goblet squat", "glute-ham raise (machine)",
         "Nordic curl", "biceps", "triceps", "obliques", "bpm", "min", "Effort", "Endurance",

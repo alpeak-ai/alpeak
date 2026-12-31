@@ -73,6 +73,7 @@ from .plan import (
     Session,
     SessionChange,
     SessionStatus,
+    SetDone,
     Week,
     Why,
 )
@@ -220,6 +221,7 @@ __all__ = [
     "Session",
     "SessionChange",
     "SessionStatus",
+    "SetDone",
     "SourceType",
     "Subscription",
     "SubscriptionState",

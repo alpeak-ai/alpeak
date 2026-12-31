@@ -1484,11 +1484,7 @@ def _record_profile_evidence(ctx: ToolContext, session, entries: dict[str, Actua
     rebuild the persisted profile (DESIGN.md §5 — every input updates it). Best-effort:
     the log itself has already landed."""
     try:
-        from app.data.observation import session_log_to_observations
-
-        obs = session_log_to_observations(ctx.user_id, session, entries)
-        if obs:
-            ctx.repo.add_observations(obs)
+        session_log.record_evidence(ctx.repo, ctx.user_id, session, entries)
         from app.coach.profile import ProfileService
 
         ProfileService(ctx.repo).build_profile(ctx.user_id)

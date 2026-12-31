@@ -371,13 +371,13 @@ def slot_observations(user_id: str, session: Session, presc: Prescription,
     )]
     n = 0
     for actual in presc.actuals:
-        for _ in range(max(1, actual.sets or 1)):
+        for done in actual.every_set():
             out.append(Observation(
                 user_id=user_id, kind=ObservationKind.activity, source="manual",
                 external_id=f"{base}:set{n}", timestamp=actual.performed_at or when, day=day,
                 payload={"type": "set", "exercise_name": presc.display_name,
-                         "reps": actual.reps, "weight_kg": actual.weight_kg,
-                         "rpe": actual.rpe, "duration_seconds": actual.duration_seconds,
+                         "reps": done.reps, "weight_kg": done.weight_kg,
+                         "rpe": actual.rpe, "duration_seconds": done.duration_seconds,
                          "parent_external_id": f"manual:{session.id}"},
             ))
             n += 1
@@ -411,7 +411,7 @@ def session_log_to_observations(
         name = presc.display_name if presc is not None else presc_id
         performed_at = actual.performed_at or utcnow()
         day = performed_at.date()
-        for i in range(max(1, actual.sets or 1)):
+        for i, done in enumerate(actual.every_set()):
             observations.append(
                 Observation(
                     user_id=user_id,
@@ -425,8 +425,8 @@ def session_log_to_observations(
                     payload={
                         "type": "set",
                         "exercise_name": name,
-                        "reps": actual.reps,
-                        "weight_kg": actual.weight_kg,
+                        "reps": done.reps,
+                        "weight_kg": done.weight_kg,
                         "rpe": actual.rpe,
                         # No effort logged: the set was done at the prescribed reps in
                         # reserve (the forecast reads it the same way), so the set still

@@ -35,8 +35,17 @@ class ProgressionRule(str, Enum):
     none = "none"
 
 
+class SetDone(Base):
+    """One set of a logged exercise: its own reps (seconds for timed work) and weight."""
+
+    reps: int | None = None
+    weight_kg: float | None = None
+    duration_seconds: int | None = None
+
+
 class Actual(Base):
-    """What was actually performed (from a logged session or pulled from Garmin)."""
+    """What was actually performed (from a logged session or pulled from Garmin): `sets`
+    sets, the heaviest one's reps and weight, and each set's own when they differed."""
 
     sets: int | None = None
     reps: int | None = None
@@ -53,6 +62,14 @@ class Actual(Base):
     liked: bool | None = None
     performed_at: datetime | None = None
     source: str = "manual"  # "manual" | "garmin"
+    # Every set in order, when they weren't all the same (None: they were).
+    each_set: list[SetDone] | None = None
+
+    def every_set(self) -> list[SetDone]:
+        """The sets one by one, whether or not they were all the same."""
+        same = SetDone(reps=self.reps, weight_kg=self.weight_kg,
+                       duration_seconds=self.duration_seconds)
+        return self.each_set or [same] * max(1, self.sets or 1)
 
 
 class Why(Base):

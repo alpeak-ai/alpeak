@@ -197,12 +197,13 @@ def merged_numbers(existing: list[Actual], given: Actual | None) -> list[Actual]
     if not existing:
         return [given]
     if given.sets is None:
+        new = {k: v for k, v in (("reps", given.reps), ("weight_kg", given.weight_kg),
+                                 ("duration_seconds", given.duration_seconds)) if v is not None}
         return [
-            a.model_copy(update={
-                k: v for k, v in (("reps", given.reps), ("weight_kg", given.weight_kg),
-                                  ("rpe", given.rpe), ("duration_seconds", given.duration_seconds))
-                if v is not None
-            } | {"source": "manual"})
+            a.model_copy(update=new | ({"rpe": given.rpe} if given.rpe is not None else {}) | {
+                "source": "manual",
+                "each_set": [x.model_copy(update=new) for x in a.each_set] if a.each_set else None,
+            })
             for a in existing
         ]
     last = existing[-1]

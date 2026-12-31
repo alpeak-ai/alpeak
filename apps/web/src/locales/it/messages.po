@@ -234,6 +234,7 @@ msgstr "{0} kg × {1}"
 msgid "{0} kg × {reps}"
 msgstr "{0} kg × {reps}"
 
+#. placeholder {0}: formatNumber(num(oddSet.now.kg) ?? 0)
 #. placeholder {0}: formatNumber(num(row.kg) ?? 0)
 #. placeholder {1}: formatNumber(num(s0.kg) ?? 0)
 #. placeholder {1}: formatNumber(was.kg ?? 0)
@@ -291,6 +292,7 @@ msgstr "{0} su 5"
 msgid "{0} reps"
 msgstr "{0} rip."
 
+#. placeholder {0}: oddSet.now.reps
 #. placeholder {0}: row.reps
 #. placeholder {1}: s0.reps
 #. placeholder {1}: was.reps ?? 0
@@ -1014,6 +1016,10 @@ msgstr "Aggiungi “{typed}”"
 msgid "Add a photo of your workout"
 msgstr "Aggiungi una foto del tuo allenamento"
 
+#: src/components/LogReview.tsx
+msgid "Add a set"
+msgstr "Aggiungi una serie"
+
 #: src/components/EventCards.tsx
 msgid "Add an event"
 msgstr "Aggiungi un impegno"
@@ -1673,6 +1679,7 @@ msgid "Can't train"
 msgstr "Non posso allenarmi"
 
 #: src/components/Activities.tsx
+#: src/components/LiveWorkout.tsx
 #: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
 #: src/components/You.tsx
@@ -1708,6 +1715,10 @@ msgstr "Cambia o annulla su Google Play"
 #: src/components/Membership.tsx
 msgid "Change or cancel in the App Store"
 msgstr "Cambia o annulla nell’App Store"
+
+#: src/components/LiveWorkout.tsx
+msgid "Change set {setNo}"
+msgstr "Modifica la serie {setNo}"
 
 #: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
@@ -2427,6 +2438,10 @@ msgstr "Ritmo tranquillo"
 #: src/lib/watchLink.ts
 msgid "Easy to finish"
 msgstr "Defaticamento"
+
+#: src/components/LogReview.tsx
+msgid "Edit each set"
+msgstr "Modifica ogni serie"
 
 #: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx
@@ -5419,6 +5434,10 @@ msgstr "Togli da ogni settimana"
 msgid "Remove photo"
 msgstr "Togli la foto"
 
+#: src/components/LogReview.tsx
+msgid "Remove set {n}"
+msgstr "Rimuovi la serie {n}"
+
 #. placeholder {0}: shownSites.length
 #: src/components/Admin.tsx
 msgid "Remove the {0} shown"
@@ -5608,6 +5627,7 @@ msgid "Said they are under 18: no coaching"
 msgstr "Ha detto di avere meno di 18 anni: niente coaching"
 
 #: src/components/Coach.tsx
+#: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
 #: src/components/ProfileCards.tsx
 #: src/components/Today.tsx
@@ -5852,6 +5872,10 @@ msgstr "Server"
 #: src/lib/watchLink.ts
 msgid "Set {0} of {1}"
 msgstr "Serie {0} di {1}"
+
+#: src/components/LogReview.tsx
+msgid "Set {n}"
+msgstr "Serie {n}"
 
 #: src/components/LiveWorkout.tsx
 msgid "Set {n} skipped"

@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom'
 import { plural, t } from '@lingui/core/macro'
 import { formatNumber, typedNumber } from '../i18n'
 import { useStore } from '../store'
-import type { ActualEntry, LiveNow, Plan, Prescription, Session, SkipReason } from '../types'
+import type { ActualEntry, LiveNow, Plan, Prescription, Session } from '../types'
 import { countUse, doneInsteadOptions, getHowTo, moreAfter, sessionBests } from '../api'
 import { localIso } from '../lib/healthUpload'
 import { phoneStore } from '../health'
@@ -39,27 +39,12 @@ import { WorkoutRows } from './WorkoutRows'
 import { hasWatchLink, playPresses, screensAhead, useWatchLink, watchFollows, watchOver, watchView } from '../lib/watchLink'
 import { workoutPhone, type LockRest } from '../lib/workoutPhone'
 import { useFeature } from '../lib/features'
-import { LEFT, apply, clockNow, closed, ctxFor, elapsedMs, feltAs, firstSets, lighterNow as lighterSetNow, nextOpen, num, position, repsText, startOf, withLater, withNew, type Feel, type Felt, type Fit, type ArgsOf, type LiveAction, type LiveCtx, type LiveState, type SetRow, type Step, type Work } from '../lib/liveWorkout'
+import { LEFT, apply, clockNow, closed, ctxFor, elapsedMs, feltAs, firstSets, lighterNow as lighterSetNow, nextOpen, num, position, repsText, startOf, withLater, withNew, type Feel, type Felt, type ArgsOf, type LiveAction, type LiveCtx, type LiveState, type SetRow, type Step } from '../lib/liveWorkout'
 
-interface Saved {
+/** The workout as kept on this device: all of its state but the summary (reopened, it goes on
+ *  from the last set), and what this screen keeps around it. */
+interface Saved extends Partial<Omit<LiveState, 'endedAt' | 'startedAt' | 'sets'>>, Pick<LiveState, 'startedAt' | 'sets'> {
   sessionId: string
-  startedAt: number
-  sets: Record<string, SetRow[]>
-  feel: Record<string, Feel>
-  weight?: Record<string, Fit>
-  /** Why an exercise's sets were skipped, when they said. */
-  skipWhy?: Record<string, SkipReason>
-  /** The step on screen, and the rest running after it (ms since epoch), if any. */
-  step?: Step
-  restUntil?: number | null
-  restTotal?: number
-  /** A timed set running on screen: counting from `start` (after a short get-ready) to `until`. */
-  work?: Work | null
-  /** The warm-up step on screen, or how it ended; its timer's end (ms since epoch). */
-  warm?: number | 'done' | 'skipped'
-  warmUntil?: number | null
-  /** Lighter sets done per exercise (-1: skipped). Never logged. */
-  lighter?: Record<string, number>
   /** The easy cardio offered after the workout that they said they did. */
   afterDone?: Record<string, boolean>
   /** Another exercise done in place of a planned one (tap on its name). */
@@ -74,9 +59,6 @@ interface Saved {
   added?: Prescription[]
   /** Exercises that ended the workout before one was added: the summary still asks how they felt. */
   endedOn?: string[]
-  /** Paused since then, and the time that doesn't count in the workout's. */
-  pausedAt?: number | null
-  pausedMs?: number
   /** The last press from a watch that counted. */
   watchGot?: number
 }
@@ -171,6 +153,22 @@ export function nextWeight(plan: Plan, done: Session, exerciseId: string): numbe
     if (p) return p.start_kg ?? null
   }
   return null
+}
+
+/** The reps of the set just done, to put right in the rest. An empty box, while they type,
+ *  leaves the set as it was. */
+function FixReps({ reps, onFix }: { reps: string; onFix: (v: string) => void }) {
+  const [typing, setTyping] = useState<string | null>(null)
+  const by = (d: number) => { setTyping(null); onFix(String(Math.max(1, (num(reps) ?? 0) + d))) }
+  return (
+    <div className="live-fix" data-testid="live-fix">
+      <label htmlFor="live-fix-reps">{t`Reps done`}</label>
+      <button onClick={() => by(-1)} aria-label={t`Fewer reps`}>−</button>
+      <input id="live-fix-reps" inputMode="numeric" value={typing ?? reps} onFocus={(e) => e.target.select()} onBlur={() => setTyping(null)}
+        onChange={(e) => { const v = e.target.value.replace(/\D/g, ''); setTyping(v); if (Number(v) > 0) onFix(v) }} />
+      <button onClick={() => by(1)} aria-label={t`More reps`}>+</button>
+    </div>
+  )
 }
 
 /** The workout, live, in the gym, one set at a time: the set to do now with its weight and
@@ -272,24 +270,10 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
   const [live, setLive] = useState<LiveState>(() => {
     const start = startOf(plan, session, list, resumed?.startedAt ?? Date.now())
     if (!resumed) return start
-    const { sets } = resumed
-    return {
-      ...start,
-      sets,
-      pausedAt: resumed.pausedAt ?? null,
-      pausedMs: resumed.pausedMs ?? 0,
-      step: resumed.step?.pid ? resumed.step : nextOpen(list, sets) ?? start.step,
-      rest: resumed.restUntil ? { until: resumed.restUntil, total: resumed.restTotal ?? 60 } : null,
-      work: resumed.work ?? null,
-      warm: resumed.warm ?? start.warm,
-      warmUntil: resumed.warmUntil ?? null,
-      lighter: resumed.lighter ?? {},
-      feel: resumed.feel ?? {},
-      weight: resumed.weight ?? {},
-      skipWhy: resumed.skipWhy ?? {},
-    }
+    const kept = Object.fromEntries(Object.keys(start).filter((k) => k in resumed).map((k) => [k, resumed[k as keyof Saved]]))
+    return { ...start, ...kept, step: resumed.step?.pid ? resumed.step : nextOpen(list, resumed.sets) ?? start.step }
   })
-  const { startedAt, endedAt, pausedAt, pausedMs, sets, step, rest, after, work, easy, warm, warmUntil, lighter, askWhy, feel, weight, unrated, skipWhy } = live
+  const { startedAt, endedAt, pausedAt, pausedMs, sets, rest, after, work, easy, warm, warmUntil, lighter, askWhy, feel, weight, unrated, skipWhy } = live
   const [afterDone, setAfterDone] = useState<Record<string, boolean>>(() => resumed?.afterDone ?? {})
   const asks = useAsks()
   const ctx = useRef<Omit<LiveCtx, 'now'>>(null!)
@@ -398,8 +382,9 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
     return () => { live = false }
   }, [])
   useEffect(() => {
-    store({ sessionId: session.id, startedAt, pausedAt, pausedMs, sets, feel, weight, skipWhy, step, restUntil: rest?.until ?? null, restTotal: rest?.total, work, warm, warmUntil, lighter, afterDone, instead, liked, later, swaps, added, endedOn, watchGot: watchGot.current })
-  }, [session.id, startedAt, pausedAt, pausedMs, sets, feel, weight, skipWhy, step, rest, work, warm, warmUntil, lighter, afterDone, instead, liked, later, swaps, added, endedOn])
+    const { endedAt: _summary, ...kept } = live
+    store({ sessionId: session.id, ...kept, afterDone, instead, liked, later, swaps, added, endedOn, watchGot: watchGot.current })
+  }, [session.id, live, afterDone, instead, liked, later, swaps, added, endedOn])
   // "Taken?" must work in a gym with no signal: each exercise's swap choices are fetched
   // while the workout starts, and kept with it.
   useEffect(() => {
@@ -1048,8 +1033,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
   function coachLine(justDone: Prescription | undefined, last: Step | null): string | null {
     if (rest?.added && !(justDone && last && !rest.short && sets[justDone.id]?.[last.set]?.felt)) {
       const added = rest.added
-      const short = rest.short ?? 0
-      return short ? plural(short, { one: `# rep short of the plan, so ${added} s more rest.`, other: `# reps short of the plan, so ${added} s more rest.` })
+      return rest.short && justDone?.rep_low ? t`The plan was at least ${justDone.rep_low} reps, so ${added} s more rest.`
         : t`A heavy weight, so ${added} s more rest.`
     }
     if (justDone && last) {
@@ -1119,6 +1103,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
     // The set just ticked off, said back under the clock: it took.
     const savedRow = justDone && after ? sets[justDone.id]?.[after.set] : undefined
     const saved = justDone && savedRow?.done ? setWords(savedRow, isTimed(justDone)) : null
+    const fixable = !!justDone && !!savedRow?.done && !isTimed(justDone)
     return withOverlay(
       <div className={`live-screen rest${left <= 0 ? ' go' : ''}`} role="dialog" aria-modal="true" aria-label={t`Rest`} data-testid="live-rest">
         <div className="live-top">
@@ -1128,7 +1113,8 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
           {chat}
           <button className="live-pill" onClick={() => run('finish')}>{t`Finish`}</button>
         </div>
-        <div className="live-body live-rest-body">
+        <div className={`live-body live-rest-body${fixable ? ' fixing' : ''}`}>
+          {fixable && savedRow && <FixReps key={`${after?.pid}:${after?.set}`} reps={savedRow.reps} onFix={(v) => run('fixReps', v)} />}
           {askFit && justDone && (
             <section className="live-ask" aria-label={t`How was that weight?`} data-testid="live-fit">
               <h2>{t`How was that weight?`}</h2>

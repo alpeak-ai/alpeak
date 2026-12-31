@@ -35,6 +35,7 @@ tier, role and spend. Admins only (`require_admin`, app.roles).
 
 from __future__ import annotations
 
+from dataclasses import asdict
 from datetime import date, datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -480,6 +481,10 @@ class CameFromOut(BaseModel):
     joined: int
     with_plan: int
     paying: int
+    # Visits before joining (came_from.STEPS).
+    opened: int = 0
+    answered: int = 0
+    saw_week: int = 0
 
 
 class JoinedWeekOut(BaseModel):
@@ -526,9 +531,7 @@ def use(_: str = Depends(require_admin)) -> UseOut:
                          for w in n.by_joining_week],
         totals=[UseTotalOut(name=name, last_7_days=w, last_30_days=m)
                 for name, w, m in app_use.totals(repo)],
-        came_from=[CameFromOut(ref=t.ref, platform=t.platform, joined=t.joined,
-                               with_plan=t.with_plan, paying=t.paying)
-                   for t in came_from.totals(repo)],
+        came_from=[CameFromOut(**asdict(t)) for t in came_from.totals(repo)],
     )
 
 

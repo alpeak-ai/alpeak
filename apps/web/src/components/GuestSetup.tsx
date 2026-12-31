@@ -3,6 +3,7 @@ import { t } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
 import { Trans } from '@lingui/react/macro'
 import { firstWeek, getSetupQuestions, previewSetup } from '../api'
+import { countStep } from '../cameFrom'
 import { readPendingAgreement, readPendingSetup, savePendingAgreement, savePendingSetup, clearPendingAgreement } from '../pendingSetup'
 import { newLookForAll } from '../auth'
 import { PRIVACY, PrivacyNotice } from './Consent'
@@ -74,6 +75,11 @@ export function GuestSetup({ onSignIn }: { onSignIn: () => void }) {
       .catch(() => { if (live) setFailed(true) })
     return () => { live = false }
   }, [stage, answers, agreed, preview, locale, attempt])
+
+  // How far visitors from an ad get, as totals per link (cameFrom.ts).
+  useEffect(() => countStep('opened'), [])
+  useEffect(() => { if (stage === 'reveal') countStep('answered') }, [stage])
+  useEffect(() => { if (stage === 'reveal' && agreed && preview) countStep('saw_week') }, [stage, agreed, preview])
 
   // Opened again after a reload: the flow starts from what was answered.
   const flowQuestions = useMemo(() => (questions ?? []).map((q) => {

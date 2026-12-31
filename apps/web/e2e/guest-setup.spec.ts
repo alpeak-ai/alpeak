@@ -124,6 +124,30 @@ test('answers survive a reload before signing in, and can be changed', async ({ 
   await expect(flow.locator('[aria-checked="true"], [aria-pressed="true"]').first()).toBeVisible()
 })
 
+test('how far a visitor from an ad gets is counted once a visit, and nobody else is', async ({ page }) => {
+  await asNewcomer(page)
+  const steps: unknown[] = []
+  page.on('request', (r) => { if (r.url().endsWith('/setup/step')) steps.push(r.postDataJSON()) })
+  await page.goto('/?ref=ig-fr-a')
+  await page.getByRole('button', { name: 'Get started' }).click()
+  expect(steps).toEqual([{ ref: 'ig-fr-a', step: 'opened' }])
+  await fillSetupFlow(page)
+  await agree(page)
+  const all = ['opened', 'answered', 'saw_week'].map((step) => ({ ref: 'ig-fr-a', step }))
+  await expect.poll(() => steps).toEqual(all)
+  await page.reload()
+  await expect(page.getByTestId('guest-plan')).toBeVisible()
+  expect(steps).toEqual(all)
+
+  // No code in the link, or a friend's invite: nothing is sent.
+  for (const url of ['/', '/?ref=i-abc123']) {
+    await page.evaluate(() => { sessionStorage.clear(); localStorage.clear() })
+    await page.goto(url)
+    await expect(page.getByTestId('welcome')).toBeVisible()
+  }
+  expect(steps).toEqual(all)
+})
+
 test('someone who signed in here before gets the sign-in screen, with setup one tap away', async ({ page }) => {
   await asNewcomer(page)
   await page.addInitScript(() => localStorage.setItem('coach.signed-in-before', '1'))

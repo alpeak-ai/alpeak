@@ -2606,6 +2606,10 @@ msgstr "Finish setting up"
 msgid "Finished after {elapsed}"
 msgstr "Finished after {elapsed}"
 
+#: src/components/AdminInsights.tsx
+msgid "Finished the questions"
+msgstr "Finished the questions"
+
 #: src/components/Admin.tsx
 msgid "First week check-in"
 msgstr "First week check-in"
@@ -3124,6 +3128,10 @@ msgstr "How do you like Alpeak so far?"
 msgid "How do you like it?"
 msgstr "How do you like it?"
 
+#: src/components/AdminInsights.tsx
+msgid "How far visitors from each ad get (all time)"
+msgstr "How far visitors from each ad get (all time)"
+
 #: src/components/EventCards.tsx
 msgid "How hard"
 msgstr "How hard"
@@ -3520,7 +3528,11 @@ msgid "Italian"
 msgstr "Italian"
 
 #: src/components/Admin.tsx
+msgid "Joined"
+msgstr "Joined"
+
 #: src/components/AdminInsights.tsx
+msgctxt "how many people"
 msgid "Joined"
 msgstr "Joined"
 
@@ -4829,6 +4841,10 @@ msgstr "open on your workout days"
 msgid "Open Play Console"
 msgstr "Open Play Console"
 
+#: src/components/AdminInsights.tsx
+msgid "Opened the app"
+msgstr "Opened the app"
+
 #: src/components/Integrations.tsx
 msgid "Opening {target}…"
 msgstr "Opening {target}…"
@@ -5566,6 +5582,10 @@ msgstr "Saved. Type to change."
 #: src/components/Today.tsx
 msgid "Saving…"
 msgstr "Saving…"
+
+#: src/components/AdminInsights.tsx
+msgid "Saw their week"
+msgstr "Saw their week"
 
 #: src/components/ProfileCards.tsx
 msgid "Say what you can do"
@@ -7325,8 +7345,8 @@ msgid "Where does it hurt?"
 msgstr "Where does it hurt?"
 
 #: src/components/AdminInsights.tsx
-msgid "Where members come from"
-msgstr "Where members come from"
+msgid "Where members come from (all time)"
+msgstr "Where members come from (all time)"
 
 #: src/components/BodySpots.tsx
 msgid "Where you feel it"

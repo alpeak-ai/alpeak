@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { t } from '@lingui/core/macro'
-import { formatNumber } from '../i18n'
+import { formatNumber, parseDecimal } from '../i18n'
 import type { Prescription } from '../types'
-import { useFeature } from './features'
-import { isTimed } from './plan'
+import { featureOn, useFeature } from './features'
+import type { SetRow } from './liveWorkout'
+import { fmtWork } from './plan'
 
 /** Where a swap option would start ("14 kg per dumbbell", "a 14 kg dumbbell", "67.5 kg"):
  *  its first guess, said the way the weight is picked up (`one`: a single implement). */
@@ -32,18 +33,28 @@ export function fitStep(p: Prescription, kg: number): number {
   return Math.max(step, Math.round((kg * 0.1) / step) * step)
 }
 
+/** A set in words: "14 kg × 12", "12 reps"; a timed one "30 s", or "30 s · 10 kg". */
+export function setWords(r: Pick<SetRow, 'kg' | 'reps' | 'range'>, timed: boolean): string {
+  const kg = parseDecimal(r.kg) || 0
+  if (timed) return `${fmtWork(parseDecimal(r.reps) || 0)}${kg ? ` · ${guessLabel(kg)}` : ''}`
+  return r.kg ? t`${formatNumber(kg)} kg × ${r.range ?? r.reps}` : t`${r.range ?? r.reps} reps`
+}
+
+const ADD_WEIGHT = 'add_weight'
+/** Is a weight optional on this exercise (a Russian twist, also for time)? */
+export const weightOptional = (p: Prescription): boolean => featureOn(ADD_WEIGHT) && p.can_add_weight === true
 
 /** Whether an exercise shows its weight box, on the live workout and the log screen: always
- *  on weighted work, and on bodyweight work once it has a weight or "Add weight" was tapped
+ *  on weighted work, and where it is optional once the set has a weight or "Add weight" was tapped
  *  (it stays while the number is cleared to type another). */
 export function useWeightBox() {
-  const offered = useFeature('add_weight')
+  const offered = useFeature(ADD_WEIGHT)
   const [opened, setOpened] = useState<string[]>([])
   return (p: Prescription, kg: string) => {
-    const shown = !isTimed(p) && (kg !== '' || p.needs_weight === true || opened.includes(p.exercise_id))
+    const shown = kg !== '' || p.needs_weight === true || opened.includes(p.exercise_id)
     return {
       shown,
-      canAdd: offered && !shown && !isTimed(p) && p.can_add_weight === true,
+      canAdd: offered && !shown && p.can_add_weight === true,
       open: () => setOpened((xs) => (xs.includes(p.exercise_id) ? xs : [...xs, p.exercise_id])),
     }
   }

@@ -27,6 +27,19 @@ def test_the_weight_is_offered_and_stays_optional():
         assert not _p(exercise_id).can_add_weight, exercise_id
 
 
+def test_timed_sets_take_a_weight_too():
+    def timed(exercise_id: str) -> Prescription:
+        return _p(exercise_id).model_copy(update={"rep_low": None, "rep_high": None, "work_seconds": 40})
+
+    for exercise_id in ("russian_twist", "kettlebell_swing"):
+        p = timed(exercise_id)
+        assert p.can_add_weight and not p.needs_weight, exercise_id
+    assert timed("russian_twist").cue == "Keep moving for 40 s"
+    assert timed("plank").cue == "Hold steady for 40 s"
+    for exercise_id in ("plank", "rowing_machine"):
+        assert not timed(exercise_id).can_add_weight, exercise_id
+
+
 def test_only_bodyweight_exercises_offer_it():
     offered = [e for e in get_catalog().everything() if e.can_add_weight]
     assert offered and all(is_bodyweight(_p(e.id)) for e in offered)

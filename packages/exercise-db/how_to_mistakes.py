@@ -589,6 +589,7 @@ MISTAKES: dict[str, str] = {
     "seated_bent_over_one_arm_dumbbell_triceps_extension": "Swinging the dumbbell back instead of straightening your arm slowly.",
     "seated_bent_over_rear_delt_raise": "Sitting up as you lift instead of staying bent forward.",
     "seated_bent_over_two_arm_dumbbell_triceps_extension": "Swinging the dumbbells back instead of straightening your arms slowly.",
+    "dual_pulley_row": "Turning towards your stronger side to finish the pull.",
     "seated_cable_row": "Shrugging your shoulders up toward your ears as you pull.",
     "seated_cable_rows": "Rocking your torso back and forth to move the weight.",
     "seated_cable_shoulder_press": "Letting the handles drift forward instead of pressing straight up.",

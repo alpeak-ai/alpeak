@@ -99,6 +99,16 @@
     "cue": "Garde le corps bien aligné.",
     "mistake": "Laisser les hanches s’affaisser vers le banc."
   },
+  "dual_pulley_row": {
+    "name": "Tirage horizontal à double poulie",
+    "steps": [
+      "Assieds-toi face aux deux poulies, pieds calés, une poignée dans chaque main, bras tendus.",
+      "Tire les deux poignées en même temps le long du corps en serrant les omoplates.",
+      "Laisse les bras se tendre lentement."
+    ],
+    "cue": "Tire aussi fort d’un bras que de l’autre.",
+    "mistake": "Tourner le buste vers ton côté fort pour finir le tirage."
+  },
   "seated_cable_row": {
     "name": "Tirage horizontal à la poulie",
     "steps": [

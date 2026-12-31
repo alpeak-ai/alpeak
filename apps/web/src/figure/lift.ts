@@ -101,7 +101,7 @@ export function palmOf(id: string, onBar: boolean): Palm | null {
   if (/pull_apart|back_flyes_with_bands/.test(id)) return 'down'
   if (/fly(?!wheel)|iron_cross|crossover|rear_delt_raise|rear_lateral/.test(id)) return 'fly'
   if (/lateral(?!s_to)|scaption|pulley_deltoid_raise/.test(id)) return 'raise'
-  if (/hammer|palms?_in(_|$)|facing_in|neutral|v_bar_pull|rope|straps|suspended|side_deadlift|sled_row|face_pull|(seated|elevated)_cable_rows?$|pulley_rows|dumbbell_row|db_row|dumbbell_incline_row|kickback|trap_bar|close_grip_dumbbell_press|(kneeling|low)_cable_triceps/.test(id)) return 'neutral'
+  if (/hammer|palms?_in(_|$)|facing_in|neutral|v_bar_pull|rope|straps|suspended|side_deadlift|sled_row|face_pull|(seated|elevated)_cable_rows?$|pulley_rows|dual_pulley_row|dumbbell_row|db_row|dumbbell_incline_row|kickback|trap_bar|close_grip_dumbbell_press|(kneeling|low)_cable_triceps/.test(id)) return 'neutral'
   if (/dumbbell/.test(id) && /shrug|tricep/.test(id) && !/pronated|supinated/.test(id) || id === 'middle_back_shrug') return 'neutral'
   if (/chin_up|chins|gorilla_chin|underhand|reverse_grip|reverse_triceps|supinated|palms_up_(?!barbell_behind)|palm_up|finger_curl/.test(id)) return id === 'side_to_side_chins' ? 'over' : 'under'
   if (/curl/.test(id) && !/reverse|palms_down|leg_curl|hamstring/.test(id)) return /behind_the_back/.test(id) ? 'over' : 'under'
@@ -125,6 +125,8 @@ export function lift(id: string, movement: Movement, second?: Movement): Lift {
   const bar = props.find((p) => p.kind === 'bar')
   const hanging = !!bar && bar.kind === 'bar' && flat.every((b) => near(b.handN, bar.at, 7))
   const cable = held.find((p) => p.kind === 'cable')
+  // A cable for each hand: two handles, no bar between them.
+  const twoCables = held.filter((p) => p.kind === 'cable').length > 1
   // Side-on to the cable, both hands are on its one small handle.
   const sideOn = cable?.kind === 'cable' && !!cable.aside
   const oneArm = together && /one_arm|single_arm|dumbbell_wrist_curl_over/.test(id)
@@ -139,7 +141,7 @@ export function lift(id: string, movement: Movement, second?: Movement): Lift {
     || (has('kettlebell') && /goblet|kettlebell_swing|two_arm_kettlebell_row|overhead_triceps|figure_8|between_the_legs/.test(id) && !/one_arm/.test(id))
     || (has('handle') && /plate|svend|sledgehammer|(^|_)t_bar_|long_bar|v_bar|pull_through|seated_cable_row|rowing_machine/.test(id))
     || (has('cable') && !has('handle')) || /rope|close_grip|crunch/.test(id) && !!cable)
-  const onBar = barbell || hanging || has('roller') || (!!cable && !sideOn && has('handle') && together && !/one_arm|single_arm|rope/.test(id))
+  const onBar = barbell || hanging || has('roller') || (!!cable && !sideOn && !twoCables && has('handle') && together && !/one_arm|single_arm|rope/.test(id))
   let grip = 19
   if (oneArm) grip = 17
   else if (movement.crossed) grip = -13

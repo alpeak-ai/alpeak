@@ -23,16 +23,16 @@ const NAMES = (): Record<string, string> => ({
   sliders: t`Sliders`,
 })
 
-/** What an exercise takes, to have at hand before starting it: "2 × 12 kg dumbbells · Bench";
- *  '' when it takes nothing. `kg`: the weight of the set to come, said where a set's own words
- *  ("12 kg × 10") leave a doubt: each of two weights, or the bar with its plates. */
-export function toHaveReady(p: Prescription, kg: number | null): string {
+/** What an exercise takes, to have at hand before starting it: "2 × 12 kg dumbbells", "Bench".
+ *  `kg`: the weight of the set to come, for what has to be fetched
+ *  or loaded (a machine's is set once there). */
+export function toHaveReady(p: Prescription, kg: number | null): string[] {
   const names = NAMES()
   const n = kg ? formatNumber(kg) : null
   return (p.equipment ?? []).flatMap((kind) => {
-    if (kind === 'dumbbell') return p.one_implement ? t`1 dumbbell` : n ? t`2 × ${n} kg dumbbells` : t`2 dumbbells`
-    if (kind === 'kettlebell') return p.one_implement ? t`1 kettlebell` : n ? t`2 × ${n} kg kettlebells` : t`2 kettlebells`
+    if (kind === 'dumbbell') return p.one_implement ? (n ? t`1 × ${n} kg dumbbell` : t`1 dumbbell`) : n ? t`2 × ${n} kg dumbbells` : t`2 dumbbells`
+    if (kind === 'kettlebell') return p.one_implement ? (n ? t`1 × ${n} kg kettlebell` : t`1 kettlebell`) : n ? t`2 × ${n} kg kettlebells` : t`2 kettlebells`
     if (kind === 'barbell' && n) return t`Barbell, ${n} kg in total`
     return names[kind] ?? []
-  }).join(' · ')
+  })
 }

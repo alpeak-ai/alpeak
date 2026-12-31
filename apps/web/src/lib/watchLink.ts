@@ -8,7 +8,7 @@ import { fmtWork, isTimed } from './plan'
 import { SKIP_REASONS, skipReasonLabel } from './skips'
 import { loopLength, poseAt, solve, type Joint, type Movement, type Part } from '../figure/skeleton'
 import { fitStep, setWords, weightOptional } from './weights'
-import { apply, closed, HARD_SET_REST, lighterNow, num, position, repsText, type LiveAction, type LiveCtx, type LiveState } from './liveWorkout'
+import { apply, closed, HARD_SET_REST, lighterNow, num, pairToFetch, position, repsText, type LiveAction, type LiveCtx, type LiveState } from './liveWorkout'
 
 /** A watch that shows the live workout and sends its button presses back, so the workout can
  *  be followed and moved on from the wrist with the phone in a bag. Brand-neutral: the store
@@ -94,6 +94,8 @@ export interface WatchView {
   newEx?: boolean
   next?: string
   nextWhat?: string
+  /** Before two exercises done back to back: each one's heading, name and what it takes, to fetch now. */
+  pair?: string[][]
   /** A question over the screen, its choices, the action each one runs, the weight each gives
    *  the next sets, and the seconds each adds to the rest. */
   ask?: { q: string; opts: string[]; act: LiveAction; args: unknown[][]; kg?: number[]; rest?: number[] }
@@ -164,11 +166,12 @@ export function watchView(s: LiveState, c: Omit<LiveCtx, 'now'>, w: string, weig
   const doneN = c.list.reduce((n, x) => n + (s.sets[x.id] ?? []).filter(closed).length, 0)
   const base = { k: 's' as const, w, on: subject(s, c), t0: s.startedAt, paused: s.pausedAt ?? undefined, off: s.pausedMs || undefined, prog: all ? Math.round((doneN / all) * 1000) / 1000 : 0 }
   if (s.endedAt != null) return { ...base, scr: 'done', name: '' }
+  const pair = pairToFetch(s, { ...c, now: 0 })?.map((x, i) => [i === 0 ? t`Next exercise` : t`Then straight into`, x.p.display_name, ...x.takes])
   if (typeof s.warm === 'number' && c.warmSteps[s.warm]) {
     const ws = c.warmSteps[s.warm]
     const up = c.warmSteps[s.warm + 1]
     return { ...base, scr: 'warm', name: ws.name, ex: ws.exercise_id, end: s.warmUntil ?? undefined, tot: ws.seconds,
-      nextLabel: t`Next`, next: up ? up.name : c.list[0]?.display_name }
+      nextLabel: t`Next`, next: up ? up.name : c.list[0]?.display_name, pair: up ? undefined : pair }
   }
   if (!cur || !p || !row) return { ...base, scr: 'done', name: '' }
   const rows = s.sets[p.id] ?? []
@@ -200,7 +203,7 @@ export function watchView(s: LiveState, c: Omit<LiveCtx, 'now'>, w: string, weig
       next: just && just.id !== p.id ? p.display_name : t`Set ${cur.set + 1} of ${rows.length}`,
       reps: light || timed ? undefined : row.reps,
       nextWhat: light ? t`${formatNumber(light.kg)} kg × ${light.reps}` : setWords(row, timed),
-      ask,
+      pair, ask,
     }
   }
   const whyOf = s.askWhy && !s.skipWhy[s.askWhy] ? c.list.find((x) => x.id === s.askWhy) : undefined

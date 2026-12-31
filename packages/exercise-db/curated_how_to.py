@@ -103,6 +103,11 @@ HOW_TO: dict[str, tuple[list[str], str]] = {
         "Pull the handle to your belly, squeezing your shoulder blades together.",
         "Let your arms straighten slowly.",
     ], "Sit tall; don't rock back to pull."),
+    "dual_pulley_row": ([
+        "Sit facing the two pulleys with your feet braced, a handle in each hand and your arms straight.",
+        "Pull both handles to your sides together, squeezing your shoulder blades.",
+        "Let your arms straighten slowly.",
+    ], "Pull as hard with one arm as with the other."),
     "chest_supported_db_row": ([
         "Lie face down on an incline bench with a dumbbell in each hand hanging down.",
         "Pull the dumbbells up towards your hips, elbows close to your body.",

@@ -286,8 +286,10 @@ export function things(b: Body3, l: Lift, low: number): Thing[] {
       case 'cable':
       case 'band': {
         const facing = l.movement.view === 'front'
-        const from: V3 = facing ? [0, FLOOR - p.from[1], 130 - p.from[0]] : [p.from[0] - 130, FLOOR - p.from[1], p.aside ?? 0]
-        const ends = both && p.kind === 'band' ? [j.handN, j.handF] : both ? [middle] : [j[`hand${p.hand}`]]
+        // One cable for both hands, or each hand its own.
+        const own = hands.length === 1
+        const from: V3 = facing ? [0, FLOOR - p.from[1], 130 - p.from[0]] : [p.from[0] - 130, FLOOR - p.from[1], p.aside ?? (own ? sign(p.hand) * 14 : 0)]
+        const ends = both && p.kind === 'band' ? [j.handN, j.handF] : both && !own ? [middle] : [j[`hand${p.hand}`]]
         for (const e of ends) out.push(tube(from, e, p.kind === 'band' ? 1.1 : 0.55, p.kind === 'band' ? 'band' : 'metal'))
         if (both && p.kind === 'cable' && !has('handle')) for (const e of [j.handN, j.handF]) out.push(tube(middle, e, 1.2, 'band'))
         break

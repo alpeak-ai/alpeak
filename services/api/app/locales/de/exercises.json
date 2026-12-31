@@ -188,6 +188,16 @@
     "cue": "Rücken gerade und ruhig; nur die Arme bewegen sich.",
     "mistake": "Zu aufrecht stehen, sodass daraus ein Schulterzucken wird."
   },
+  "dual_pulley_row": {
+    "name": "Rudern am doppelten Kabelzug",
+    "steps": [
+      "Setz dich mit abgestützten Füßen vor die beiden Kabel, in jeder Hand einen Griff, die Arme gestreckt.",
+      "Zieh beide Griffe gleichzeitig seitlich an den Körper und zieh die Schulterblätter zusammen.",
+      "Lass die Arme langsam wieder lang werden."
+    ],
+    "cue": "Mit beiden Armen gleich stark ziehen.",
+    "mistake": "Sich zum Ende zur stärkeren Seite drehen."
+  },
   "seated_cable_row": {
     "name": "Rudern am Kabelzug im Sitzen",
     "steps": [

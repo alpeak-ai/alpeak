@@ -240,17 +240,41 @@ function resume(s: LiveState, c: LiveCtx): LiveState {
   }
 }
 
+/** The reps of a set just done, for the exercise's sets still to do. Reps short of the plan's
+ *  lowest don't carry: one hard set isn't the new target for the sets after it. */
+function carriedReps(p: Prescription, row: Pick<SetRow, 'reps' | 'range'>): Partial<SetRow> {
+  const fellShort = !isTimed(p) && p.rep_low != null && (num(row.reps) ?? p.rep_low) < p.rep_low
+  return fellShort ? {} : { reps: row.reps, range: row.range }
+}
+
+/** `to` is a set of the exercise done back to back with `p`. */
+const inPair = (c: LiveCtx, p: Prescription, to: Step) =>
+  !!p.superset_group && to.pid !== p.id && c.list.find((q) => q.id === to.pid)?.superset_group === p.superset_group
+
+/** The rest running, as long as the set just done asks for: reps short of the plan's lowest
+ *  make it longer (not between two exercises done back to back: their rest comes after the
+ *  pair), and so does a set, or a first weight, they said was too much. */
+function hardSetRest(s: LiveState, c: LiveCtx): LiveState {
+  const p = s.after && c.list.find((q) => q.id === s.after?.pid)
+  if (!s.rest || !s.after || !p) return s
+  const row = s.sets[p.id]?.[s.after.set]
+  if (!row) return s
+  const total = s.rest.total - (s.rest.added ?? 0)
+  const short = !isTimed(p) && !inPair(c, p, s.step) && total > 1 ? Math.max(0, (p.rep_low ?? 0) - (num(row.reps) ?? p.rep_low ?? 0)) : 0
+  const tooMuch = row.felt === 'hard' || (s.after.set === 0 && s.weight[p.id] === 'heavy')
+  const added = hardSetExtra(short) || (tooMuch ? HARD_SET_REST : 0)
+  return { ...s, rest: { until: s.rest.until + (added - (s.rest.added ?? 0)) * 1000, total: total + added, ...(added ? { added } : {}), ...(short ? { short } : {}) } }
+}
+
 /** This set is done (`at`: when it ended, if not now; `seconds`: how long a timed set
  *  stopped early really lasted). */
 function done(s: LiveState, c: LiveCtx, at?: number, seconds?: number): LiveState {
   const { cur, p, row } = position(s, c)
   if (!cur || !p || !row) return s
   const rows = s.sets[p.id]
-  // This set is done; its numbers carry to the sets of this exercise still to do. Reps short
-  // of the plan's lowest don't: one hard set isn't the new target for the sets after it.
+  // This set is done; its numbers carry to the sets of this exercise still to do.
   const thisRow = seconds != null ? { ...row, reps: String(seconds) } : row
-  const fellShort = !isTimed(p) && p.rep_low != null && (num(row.reps) ?? p.rep_low) < p.rep_low
-  const sets = { ...s.sets, [p.id]: rows.map((r, k) => (k === cur.set ? { ...thisRow, range: undefined, done: true, skipped: false } : k > cur.set && !closed(r) ? { ...r, kg: row.kg, ...(fellShort ? {} : { reps: row.reps, range: row.range }) } : r)) }
+  const sets = { ...s.sets, [p.id]: rows.map((r, k) => (k === cur.set ? { ...thisRow, range: undefined, done: true, skipped: false } : k > cur.set && !closed(r) ? { ...r, kg: row.kg, ...carriedReps(p, row) } : r)) }
   let out: LiveState = { ...s, sets, work: null, askWhy: null }
   const to = nextOpen(c.list, sets, cur)
   if (!to) {
@@ -262,18 +286,11 @@ function done(s: LiveState, c: LiveCtx, at?: number, seconds?: number): LiveStat
     if (isTimed(p) && p.sets > 1 && easySecs > 0) return { ...out, easy: { until: c.now + easySecs * 1000, total: easySecs } }
     return finish(out, c)
   }
-  const partnerNext = !!p.superset_group && c.list.find((q) => q.id === to.pid)?.superset_group === p.superset_group && to.pid !== p.id
-  const planned = partnerNext ? (p.rest_after_seconds ?? 0) : (p.rest_seconds ?? 0)
-  // Reps short of the plan's lowest: the set was hard, and the rest after it is longer
-  // (not between two exercises done back to back: their rest comes after the pair).
-  const repsDone = num(thisRow.reps)
-  const short = !isTimed(p) && !partnerNext && planned > 0 && repsDone != null && p.rep_low != null ? p.rep_low - repsDone : 0
-  const extra = hardSetExtra(short)
-  const secs = planned + extra
+  const secs = (inPair(c, p, to) ? p.rest_after_seconds : p.rest_seconds) ?? 0
   out = { ...out, step: to }
   const lastOfExercise = sets[p.id].every(closed)
   const asks = c.asks && (lastOfExercise || (cur.set === 0 && c.isGuess(p) && !s.weight[p.id] && sets[p.id].some((r) => !closed(r))))
-  if (secs > 0 || asks) return { ...out, after: cur, rest: { until: (at ?? c.now) + secs * 1000, total: Math.max(1, secs), ...(extra ? { added: extra, short } : {}) } }
+  if (secs > 0 || asks) return hardSetRest({ ...out, after: cur, rest: { until: (at ?? c.now) + secs * 1000, total: Math.max(1, secs) } }, c)
   // No rest (the next exercise of a circuit): a timed one starts after a get-ready.
   return startWork(out, c, to, true)
 }
@@ -397,10 +414,13 @@ function moved(x: Prescription, r: SetRow, by: 1 | -1, kg: number): SetRow {
   return to > 0 ? { ...r, reps: String(to), range: undefined } : r
 }
 
-/** A longer rest after a set that was too much, unless it already is. */
-function restLonger(s: LiveState): LiveState {
-  if (!s.rest || s.rest.added) return s
-  return { ...s, rest: { until: s.rest.until + HARD_SET_REST * 1000, total: s.rest.total + HARD_SET_REST, added: HARD_SET_REST } }
+/** The sets once `set` felt so: the ones still to do are those of `from`, a step harder or easier. */
+function withFelt(x: Prescription, rows: SetRow[], from: SetRow[], set: number, felt?: Felt): SetRow[] {
+  return rows.map((r, k) => {
+    if (k === set) return { ...r, felt }
+    if (closed(r)) return r
+    return felt ? moved(x, from[k], felt === 'easy' ? 1 : -1, num(rows[set].kg) ?? 0) : from[k]
+  })
 }
 
 /** The set just done was too easy or too hard: this exercise's sets still to do move a step,
@@ -412,17 +432,22 @@ function rate(s: LiveState, c: LiveCtx, pid: string, set: number, f: Felt): Live
   if (!x || !row?.done) return s
   const from = row.felt && s.unrated ? s.unrated : rows
   const felt = row.felt === f ? undefined : f
-  const sets = { ...s.sets, [pid]: rows.map((r, k) => {
-    if (k === set) return { ...r, felt }
-    if (closed(r)) return r
-    return felt ? moved(x, from[k], felt === 'easy' ? 1 : -1, num(row.kg) ?? 0) : from[k]
-  }) }
-  let out: LiveState = { ...s, sets, unrated: felt ? from : null }
-  // The rest a hard set added goes with it (not the one for reps that fell short).
-  if (row.felt === 'hard' && out.rest?.added && !out.rest.short) {
-    out = { ...out, rest: { until: out.rest.until - out.rest.added * 1000, total: out.rest.total - out.rest.added } }
-  }
-  return answered(felt === 'hard' ? restLonger(out) : out, c)
+  const out = { ...s, sets: { ...s.sets, [pid]: withFelt(x, rows, from, set, felt) }, unrated: felt ? from : null }
+  return answered(hardSetRest(out, c), c)
+}
+
+/** The reps of the set just done, put right in the rest after it: the sets still to do and
+ *  the rest follow as if it had been logged so. (`editSet`, a watch's fix, only changes the
+ *  set: a watch alone logs the next ones as it showed them.) */
+function fixReps(s: LiveState, c: LiveCtx, v: string): LiveState {
+  const x = s.after && c.list.find((q) => q.id === s.after?.pid)
+  if (!s.after || !x) return s
+  const { pid, set } = s.after
+  const out = editSet(s, c, pid, set, 'reps', v)
+  const rows = out.sets[pid]
+  const { felt } = rows[set]
+  const from = (felt && s.unrated ? s.unrated : rows).map((r, k) => (k > set && !closed(r) ? { ...r, ...carriedReps(x, rows[set]) } : r))
+  return hardSetRest({ ...out, sets: { ...out.sets, [pid]: withFelt(x, rows, from, set, felt) }, unrated: felt ? from : null }, c)
 }
 
 /** How the sets logged for an exercise felt (the heaviest ones): what they said of the whole
@@ -438,8 +463,7 @@ export function feltAs(rows: SetRow[], said?: Feel): Feel | undefined {
 /** How a first-guess weight felt: the sets still to do move a step, and a weight that was
  *  too heavy gets a longer rest before the next set (once). */
 function fit(s: LiveState, c: LiveCtx, pid: string, f: Fit): LiveState {
-  let out = answered({ ...s, weight: { ...s.weight, [pid]: f } }, c)
-  if (f === 'heavy' && out.after?.pid === pid) out = restLonger(out)
+  const out = answered(hardSetRest({ ...s, weight: { ...s.weight, [pid]: f } }, c), c)
   const x = c.list.find((q) => q.id === pid)
   if (f === 'right' || !x) return out
   const first = num(s.sets[pid]?.[0]?.kg ?? '') ?? 0
@@ -471,7 +495,7 @@ function tick(s: LiveState, c: LiveCtx, asking: boolean): LiveState {
 
 /** Every action, by name: what the phone's buttons and a watch's taps both call. */
 export const actions = {
-  done: tapDone, skip, skipReason, leaveRest, moveRest, finish, resume, edit, editSet, bump,
+  done: tapDone, skip, skipReason, leaveRest, moveRest, finish, resume, edit, editSet, fixReps, bump,
   doneLighter, skipLighter, nextWarm, feel, fit, rate, goTo, startTimed, tick, pause,
 }
 export type LiveAction = keyof typeof actions

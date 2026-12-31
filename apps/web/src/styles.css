@@ -1733,6 +1733,8 @@ h1, h2, h3 { text-wrap: balance; }
 /* The warm-up: one move at a time, a smaller ring on the usual background */
 .live-screen.warm .live-body { align-items: center; text-align: center; gap: 4px; }
 .live-fig.small .fig svg { max-height: 20vh; }
+/* The other side of a one-sided exercise: the figure does it on that one too. */
+.live-fig.other-side .fig svg { transform: scaleX(-1); }
 .live-body.live-paused { justify-content: center; }
 .live-paused-title { font-size: 1.75rem; margin-bottom: 20px; }
 .live-paused .live-next-label { margin-top: 20px; }

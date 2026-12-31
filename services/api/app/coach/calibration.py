@@ -107,7 +107,6 @@ def calibrate(
                 if new is None:
                     continue
                 p.exercise_id, p.display_name = new.id, new.name
-                p.per_side = new.unilateral
                 p.easier, p.harder = planner.ladder_options(new, catalog, equipment, ok)
                 set_why(p.why, rule.trace(way, kind="progression", done=a.reps or 0,
                                           old=done.display_name))

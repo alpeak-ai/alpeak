@@ -173,7 +173,7 @@ def _prescribe(ex: Exercise, hold: int) -> Prescription:
         rep_low=None, rep_high=None, work_seconds=hold,
         intensity_type=IntensityType.none, intensity_value=None, tempo=None,
         rest_seconds=int(RULE["rest_seconds"]), rest_after_seconds=int(RULE["rest_seconds"]),
-        progression=ProgressionRule.none, per_side=ex.unilateral,
+        progression=ProgressionRule.none,
         why=[RULE.trace("exercise", kind="mobility", hold=hold)],
     )
 

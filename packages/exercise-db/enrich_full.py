@@ -6,7 +6,8 @@ Reads `full_exercises.json` (produced by `fetch_full.py`) and writes
 enriched with the fields we add on top of free-exercise-db:
 
   * `movement_pattern` — squat | hinge | horizontal_push | ... (what the Planner selects by)
-  * `unilateral`       — one side at a time (doubled across both sides)
+  * `unilateral`       — its reps or seconds are for each side (doubled across both sides)
+  * `alternates`       — `unilateral`, but the sides take turns rep by rep (a walking lunge)
   * `garmin_category`  — Garmin's top-level exercise_category enum (for push)
 
 `garmin_exercise_name` is intentionally left null: the Garmin adapter fuzzy-matches the
@@ -258,9 +259,9 @@ GARMIN_NAME_RULES: list[tuple[str, str]] = [
 GARMIN_NAME_RULES_C = [(re.compile(p), c) for p, c in GARMIN_NAME_RULES]
 
 UNILATERAL_RE = re.compile(
-    r"\b(single-?arm|one-?arm|single-?leg|one-?leg|single arm|one arm|single leg|"
-    r"one leg|unilateral|bulgarian|split squat|lunge|step-?up|step up|"
-    r"pistol|suitcase|concentration)\b"
+    r"\b(single-?arm|one-?arm|single-?leg|one-?leg(ged)?|single arm|one arm|single leg|"
+    r"one leg|unilateral|bulgarian|split squat|lunges?|step-?ups?|step ups?|"
+    r"pistol|suitcase)\b"
 )
 
 
@@ -288,10 +289,6 @@ def _garmin_category(name: str, pattern: str) -> str:
     return GARMIN_BY_PATTERN.get(pattern, "total_body")
 
 
-def _unilateral(name: str) -> bool:
-    return bool(UNILATERAL_RE.search(name.lower()))
-
-
 def _transform(raw: dict) -> dict | None:
     if raw.get("category") in DROP_CATEGORIES:
         return None
@@ -313,7 +310,6 @@ def _transform(raw: dict) -> dict | None:
         "level": raw.get("level"),
         "category": raw.get("category") or "strength",
         "movement_pattern": pattern,
-        "unilateral": _unilateral(name),
         "garmin_category": _garmin_category(name, pattern),
         "garmin_exercise_name": None,
         "instructions": [],
@@ -410,6 +406,42 @@ def one_implement(rec: dict) -> bool:
     return bool(_ONE.search(" ".join(steps)))
 
 
+#: One side, then the other, though the how-to doesn't say "do all reps, then switch".
+ONE_SIDE_FIRST = {
+    "bent_press", "isometric_neck_exercise_sides", "kettlebell_turkish_get_up_squat_style",
+    "pallof_press_with_rotation", "prone_manual_hamstring", "seated_band_hamstring_curl", "spell_caster",
+    "standing_olympic_plate_hand_squeeze", "standing_towel_triceps_extension", "tandem_stance",
+    "tricep_dumbbell_kickback",
+}
+#: The sides take turns rep by rep: "10 reps" is for each arm or leg, but there is no moment
+#: to switch, so a set done for time is that long in all.
+ALTERNATES = {
+    "walking_lunge", "reverse_lunge", "barbell_walking_lunge", "bodyweight_walking_lunge",
+    "dumbbell_lunges", "dumbbell_rear_lunge", "elevated_back_lunge", "lunge_pass_through",
+    "lunge_sprint", "lunge_and_reach", "barbell_step_ups", "dumbbell_step_ups",
+    "step_up_with_knee_raise", "single_leg_butt_kick",
+    "alternate_hammer_curl", "alternate_incline_dumbbell_curl", "alternating_cable_shoulder_press",
+    "alternating_deltoid_raise", "alternating_floor_press", "alternating_hang_clean",
+    "alternating_kettlebell_press", "alternating_kettlebell_row", "alternating_renegade_row",
+    "cross_body_hammer_curl", "double_kettlebell_alternating_hang_clean",
+    "dumbbell_alternate_bicep_curl", "kettlebell_seesaw_press", "see_saw_press_alternating_side_press",
+    "standing_alternating_dumbbell_press",
+}
+#: Named or tagged like one-sided work, but both arms do it together.
+BOTH_TOGETHER = {"seated_close_grip_concentration_barbell_curl"}
+_THEN_SWITCH = re.compile(r"\b(do all reps|hold|hold for the time set), then switch\b", re.I)
+
+
+def unilateral(rec: dict) -> bool:
+    """Its reps or seconds are for each side: our own how-to says to do them all, then
+    switch, or its name or the lists above say so."""
+    if rec["id"] in BOTH_TOGETHER:
+        return False
+    return bool(rec.get("unilateral") or rec["id"] in ONE_SIDE_FIRST | ALTERNATES
+                or UNILATERAL_RE.search(rec["name"].lower())
+                or _THEN_SWITCH.search(" ".join(rec.get("instructions") or [])))
+
+
 #: Bodyweight exercises people also do holding or wearing a weight (a plate, a dumbbell, a
 #: belt), and those done with a plate that the source lists as bodyweight: the workout
 #: screen offers "Add weight" on them. Easier versions, balance, bands and holds are left out.
@@ -484,6 +516,8 @@ def finish(rec: dict) -> dict:
     rec["mistake"] = MISTAKES.get(rec["id"])
     rec["grip"] = GRIPS.get(rec["id"])
     rec["seated"] = is_seated(rec)
+    rec["unilateral"] = unilateral(rec)
+    rec["alternates"] = rec["id"] in ALTERNATES
     rec["one_implement"] = one_implement(rec)
     rec["can_add_weight"] = can_add_weight(rec)
     rec["name"] = RENAMES.get(rec["id"]) or plain_name(rec["name"])
@@ -550,6 +584,9 @@ if __name__ == "__main__":
         kit_only()
     elif "--one-implement" in sys.argv:
         one_field_only("one_implement", one_implement)
+    elif "--sides" in sys.argv:
+        one_field_only("unilateral", unilateral)
+        one_field_only("alternates", lambda r: r["id"] in ALTERNATES)
     elif "--can-add-weight" in sys.argv:
         one_field_only("can_add_weight", can_add_weight)
     elif "--same-as" in sys.argv:

@@ -90,7 +90,7 @@ def test_every_exercise_is_in_the_catalog_and_every_reference_is_known():
         assert set(m.gentle) <= m.moves | {"shoulder", "neck", "low_back"}, i
         assert not set(m.gentle) & m.hard, f"{i} is hard on what it is gentle for"
         assert m.sides == ex.unilateral or i in (
-            "tandem_stance", "sit_tall", "bed_roll", "sock_on"), i
+            "sit_tall", "bed_roll", "sock_on"), i
     sets = (EVERYDAY, SUPPLE)
     named = {i for p in PICKS.values() for i in (*p.ladder, *p.loosen, *p.strengthen)}
     named |= {i for ids in (*(x for s in sets for x in s.soothe.values()), *BONES_LADDERS.values()) for i in ids}

@@ -2309,7 +2309,9 @@ msgstr "Dumbbells"
 msgid "Dumbbells only"
 msgstr "Dumbbells only"
 
+#: src/components/LiveWorkout.tsx
 #: src/lib/plan.ts
+#: src/lib/watchLink.ts
 msgid "each side"
 msgstr "each side"
 
@@ -2380,6 +2382,7 @@ msgid "effort {v} out of 10"
 msgstr "effort {v} out of 10"
 
 #: src/components/RoutinePlayer.tsx
+#: src/lib/liveWorkout.ts
 msgid "Either side first"
 msgstr "Either side first"
 
@@ -2605,6 +2608,10 @@ msgstr "Finished after {elapsed}"
 #: src/components/AdminInsights.tsx
 msgid "Finished the questions"
 msgstr "Finished the questions"
+
+#: src/lib/liveWorkout.ts
+msgid "First side"
+msgstr "First side"
 
 #: src/components/Admin.tsx
 msgid "First week check-in"
@@ -4912,6 +4919,7 @@ msgid "Other goals"
 msgstr "Other goals"
 
 #: src/components/RoutinePlayer.tsx
+#: src/lib/liveWorkout.ts
 msgid "Other side"
 msgstr "Other side"
 
@@ -6115,6 +6123,7 @@ msgstr "Start day"
 msgid "Start next set"
 msgstr "Start next set"
 
+#: src/components/LiveWorkout.tsx
 #: src/components/RoutinePlayer.tsx
 msgid "Start now"
 msgstr "Start now"
@@ -6284,6 +6293,10 @@ msgstr "Swap exercise"
 #: src/components/NoveltyCard.tsx
 msgid "Swap it"
 msgstr "Swap it"
+
+#: src/components/LiveWorkout.tsx
+msgid "Switch sides now"
+msgstr "Switch sides now"
 
 #: src/components/Plan.tsx
 #: src/components/Today.tsx

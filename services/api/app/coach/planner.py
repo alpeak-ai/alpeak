@@ -482,7 +482,6 @@ def _prescribe(
         intensity_value=intensity_value,
         tempo=params.tempo if not static else None,
         progression=ProgressionRule.double_progression,
-        per_side=ex.unilateral,
         notes=notes,
     )
     presc.why = dose_why(presc, params.band, isolation=small)

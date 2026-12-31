@@ -4,7 +4,7 @@ import type { Page } from '@playwright/test'
 import { API_URL } from './env'
 import { expect, onboard, onWorkoutDay, tab, test, skipLighter, startWorkout } from './fixtures'
 
-type Rx = { id: string; display_name: string; sets: number; work_seconds?: number | null; steady_cardio?: boolean }
+type Rx = { id: string; display_name: string; sets: number; work_seconds?: number | null; switch_sides?: boolean; steady_cardio?: boolean }
 type Day = { id: string; date: string; prescriptions: Rx[] }
 type PlanShape = { id: string; blocks: { weeks: { sessions: Day[] }[] }[] }
 
@@ -16,22 +16,24 @@ const inWorkout = (d: Day) => {
 }
 
 /** Onboarded with cardio, on the plan's first day with timed work, in the live workout on
- *  that timed exercise (not started). */
-async function openTimed(page: Page) {
-  await onboard(page, {
+ *  that timed exercise (not started). `sides`: one done on each side in turn, for someone of
+ *  60 or over (stretches end their workouts). */
+async function openTimed(page: Page, sides = false) {
+  await onboard(page, sides
+    ? { about: async (flow) => { await flow.getByRole('radio', { name: /60/ }).first().click() } }
     // The third goal (fitness, fat loss) puts cardio in the workouts.
-    goal: async (flow) => { await flow.getByRole('radio').nth(2).click() },
-  })
+    : { goal: async (flow) => { await flow.getByRole('radio').nth(2).click() } })
+  const fits = (p: Rx) => !!p.work_seconds && !!p.switch_sides === sides
   // The plan's first workout with a hold, on its day.
   const plans = await (await page.request.get(`${API_URL}/plans`)).json() as PlanShape[]
   const day = plans[0].blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions))
     .sort((a, b) => a.date.localeCompare(b.date))
-    .find((x) => inWorkout(x).some((p) => p.work_seconds))
+    .find((x) => inWorkout(x).some(fits))
   expect(day, 'a plan with cardio has timed work').toBeTruthy()
   await onWorkoutDay(page, plans[0], day!.date)
   // Timed work done in more than one set, so its rest and next set show (else any).
   const list = inWorkout(day!)
-  const timedAt = list.map((p, k) => (p.work_seconds ? k : -1)).filter((k) => k >= 0)
+  const timedAt = list.map((p, k) => (fits(p) ? k : -1)).filter((k) => k >= 0)
   const i = timedAt.find((k) => list[k].sets > 1) ?? timedAt[0]
   const several = list[i].sets > 1
   const secs = list[i].work_seconds!
@@ -71,6 +73,52 @@ test('a timed set counts down after a get-ready, and its rest starts by itself',
   await page.clock.fastForward(5000)
   await live.getByRole('button', { name: 'Done', exact: true }).click()
   await expect(timer).toHaveCount(0)
+})
+
+test('a timed set on a one-sided exercise counts down each side, with time to switch', async ({ page }) => {
+  await page.addInitScript(listenToTones)
+  const { live, secs } = await openTimed(page, true)
+  await expect(live.getByText('seconds each side')).toBeVisible()
+  await live.getByRole('button', { name: 'Start', exact: true }).click()
+  const timer = live.getByTestId('live-work')
+  const side = live.getByTestId('live-side')
+  await expect(side).toHaveText('Either side first')
+  await page.clock.runFor(3500)
+  await expect(timer).not.toContainText('Get ready')
+  await expect(side).toHaveText('First side')
+  // The first side's time is up: not the end of the set, but time to switch, then as long again.
+  await page.clock.fastForward((secs - 3) * 1000)
+  await page.clock.runFor(3500)
+  await expect(side).toHaveText('Other side')
+  await expect(timer).toContainText('Get ready')
+  await expect.poll(async () => (await tones(page)).slice(-2)).toEqual([880, 1320])
+  await page.clock.runFor(5000)
+  await expect(timer).not.toContainText('Get ready')
+  expect(seconds(await timer.textContent())).toBeGreaterThan(secs - 5)
+  // Paused on the other side, it goes on there.
+  await page.getByTestId('live-pause').click()
+  await page.clock.fastForward(60_000)
+  await page.getByTestId('live-paused').getByRole('button', { name: 'Resume' }).click()
+  await expect(side).toHaveText('Other side')
+  await page.clock.fastForward(secs * 1000)
+  await expect(timer).toHaveCount(0)
+})
+
+test('a side stopped early goes on to the other, and the set counts what each side did', async ({ page }) => {
+  const { live, secs } = await openTimed(page, true)
+  await live.getByRole('button', { name: 'Start', exact: true }).click()
+  await page.clock.fastForward(3000 + 10_000)
+  await live.getByRole('button', { name: 'Switch sides now' }).click()
+  await expect(live.getByTestId('live-side')).toHaveText('Other side')
+  // Ready before the five seconds are up.
+  await live.getByRole('button', { name: 'Start now' }).click()
+  await page.clock.fastForward(20_000)
+  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await expect(live.getByTestId('live-work')).toHaveCount(0)
+  const logged = await page.evaluate(() => JSON.parse(localStorage.getItem('alpeak.liveWorkout')!) as { sets: Record<string, { reps: string; done: boolean }[]> })
+  const [done] = Object.values(logged.sets).flat().filter((r) => r.done)
+  expect(Number(done.reps)).toBeGreaterThanOrEqual(15)
+  expect(Number(done.reps)).toBeLessThan(Math.min(secs, 19))
 })
 
 /** Every tone the app starts, by pitch (the real Web Audio graph still plays it). */

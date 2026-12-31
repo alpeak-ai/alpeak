@@ -47,7 +47,11 @@ class Exercise(Base):
 
     # ---- enrichment (added by us) ----
     movement_pattern: MovementPattern | None = None
+    # Its reps or seconds are for each side (one arm or leg, then the other).
     unilateral: bool = False
+    # Unilateral, but the sides take turns rep by rep (a walking lunge): there is no moment to
+    # switch, so a set done for time lasts that long in all.
+    alternates: bool = False
     # Kit it takes beyond its equipment kind ("pull-up bar", "sled", "box"): the catalog
     # offers it only to athletes who have that kit (ExerciseCatalog.fits).
     needs: list[str] = Field(default_factory=list)

@@ -60,6 +60,8 @@ export function AdminUseCard() {
   if (!use) return <div className="card skeleton" style={{ height: 120 }} />
   // New features' own counts ("feature:<id>") show with the feature (Admin > Features).
   const totals = use.totals.filter((r) => !r.name.startsWith('feature:'))
+  const visits = (use.came_from ?? []).filter((r) => r.opened || r.answered || r.saw_week)
+  const members = (use.came_from ?? []).filter((r) => r.joined > 0)
   const rows: [string, string][] = [
     [t`Joined (7 / 30 days)`, `${use.joined_7d} / ${use.joined_30d}`],
     [t`Have a plan`, share(use.with_plan, use.members)],
@@ -114,13 +116,32 @@ export function AdminUseCard() {
           </tbody>
         </table>
       )}
-      {(use.came_from?.length ?? 0) > 0 && (
+      {visits.length > 0 && (
         <>
-          <h4><Trans>Where members come from</Trans></h4>
-          <table className="admin-use-table" data-testid="admin-came-from">
-            <thead><tr><th /><th className="num"><Trans>Joined</Trans></th><th className="num"><Trans>Have a plan</Trans></th><th className="num"><Trans>Paying</Trans></th></tr></thead>
+          <h4><Trans>Where visitors from links stop (all time)</Trans></h4>
+          <table className="admin-use-table" data-testid="admin-link-steps">
+            <thead><tr><th /><th className="num"><Trans>Opened the app</Trans></th><th className="num"><Trans>Finished the setup questions</Trans></th><th className="num"><Trans>Saw their first week</Trans></th><th className="num"><Trans context="how many people">Joined</Trans></th></tr></thead>
             <tbody>
-              {use.came_from!.map((r) => (
+              {visits.map((r) => (
+                <tr key={r.ref}>
+                  <td className="nowrap">{r.ref}</td>
+                  <td className="num">{r.opened}</td>
+                  <td className="num">{r.answered}</td>
+                  <td className="num">{r.saw_week}</td>
+                  <td className="num">{r.joined}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
+      {members.length > 0 && (
+        <>
+          <h4><Trans>Where members come from (all time)</Trans></h4>
+          <table className="admin-use-table" data-testid="admin-came-from">
+            <thead><tr><th /><th className="num"><Trans context="how many people">Joined</Trans></th><th className="num"><Trans>Have a plan</Trans></th><th className="num"><Trans>Paying</Trans></th></tr></thead>
+            <tbody>
+              {members.map((r) => (
                 <tr key={`${r.ref ?? ''}|${r.platform}`}>
                   <td>{r.ref ?? t`No link code`} · {PLATFORM_NAMES[r.platform] ? _(PLATFORM_NAMES[r.platform]) : r.platform}</td>
                   <td className="num">{r.joined}</td>

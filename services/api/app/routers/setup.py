@@ -11,8 +11,10 @@ device until then and sends them as a normal `form` tap afterwards).
   with the first week the model picks (app/coach/first_week.py). The app keeps it on the
   device and sends it with the answers after sign-in, so it is the week they get.
 * GET /setup/exercises/{id} — public: how to do one of its exercises.
+* POST /setup/step — public: a visitor who followed a link with a code (an ad) got this
+  far, added to that link's total for the day (app.coach.came_from). Always 204.
 
-None stores anything or reads any account: the answers are applied to a throwaway user in
+None stores anything about anyone or reads any account: the answers are applied to a throwaway user in
 a throwaway in-memory store, the same code the signed-in `form` tap runs
 (app/coach/onboarding.py), so the preview says what the real build will. Only
 /setup/first-week calls a model.
@@ -30,12 +32,20 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field, field_validator
 
 from app import clock, features
-from app.coach import daily_routine, first_week, onboarding, plan_service, routine_programme
+from app.coach import (
+    came_from,
+    daily_routine,
+    first_week,
+    onboarding,
+    plan_service,
+    routine_programme,
+)
 from app.coach.consent import CURRENT_VERSION, GUEST
 from app.coach.first_week import FirstWeek
 from app.coach.onboarding import Question, Recap
 from app.coach.schemas import ExerciseHowTo
 from app.coach.turn_limits import TurnRefusedError
+from app.container import get_container
 from app.data.exercise_db import get_catalog
 from app.data.repository import InMemoryRepository
 from app.entitlements import Entitlement as E
@@ -105,6 +115,8 @@ WEEKS_PER_CLIENT = 60
 WEEKS_WINDOW_S = 3600.0
 # Weeks the model picks cost money: the answers changed a few times, no more.
 PICKED_PER_CLIENT = 6
+# Steps counted: a phone network can put many visitors behind one address.
+STEPS_PER_CLIENT = 120
 _weeks_lock = threading.Lock()
 _weeks: dict[str, deque[float]] = {}
 
@@ -186,6 +198,17 @@ def setup_preview_route(req: PreviewIn, request: Request) -> PreviewOut:
             # screen shows it without the days (as when the week limit is reached).
             logger.exception("Setup preview: the first week failed to build")
     return out
+
+
+class StepIn(BaseModel):
+    ref: str = Field(max_length=64)
+    step: str = Field(max_length=16)
+
+
+@router.post("/setup/step", status_code=204)
+def setup_step_route(req: StepIn, request: Request) -> None:
+    if _may_build(f"step {client_address(request)}", time.monotonic(), STEPS_PER_CLIENT):
+        came_from.count_step(get_container().repo, req.ref, req.step)
 
 
 @router.post("/setup/first-week", response_model=PreviewOut)

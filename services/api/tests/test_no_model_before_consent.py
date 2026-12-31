@@ -48,6 +48,8 @@ PUBLIC_ROUTES = {
     # The one that calls a model, once they agree (test_the_first_week_waits_for_their_ok).
     ("POST", "/setup/first-week"),
     ("GET", "/setup/exercises/{exercise_id}"),
+    # A visitor from an ad got this far: a total per link and day (no model, nobody named).
+    ("POST", "/setup/step"),
     ("POST", "/waitlist"),
     # Give Alpeak: prices, and starting a gift's checkout (stores nothing; no model).
     ("GET", "/gifts/config"),

@@ -2607,6 +2607,10 @@ msgstr "Completa la configurazione"
 msgid "Finished after {elapsed}"
 msgstr "Finito dopo {elapsed}"
 
+#: src/components/AdminInsights.tsx
+msgid "Finished the setup questions"
+msgstr "Domande iniziali completate"
+
 #: src/components/Admin.tsx
 msgid "First week check-in"
 msgstr "Check-in prima settimana"
@@ -3521,9 +3525,13 @@ msgid "Italian"
 msgstr "Italiano"
 
 #: src/components/Admin.tsx
-#: src/components/AdminInsights.tsx
 msgid "Joined"
 msgstr "Iscrizione"
+
+#: src/components/AdminInsights.tsx
+msgctxt "how many people"
+msgid "Joined"
+msgstr "Iscritti"
 
 #: src/components/AdminInsights.tsx
 msgid "Joined (7 / 30 days)"
@@ -4830,6 +4838,10 @@ msgstr "aperta nei tuoi giorni di allenamento"
 msgid "Open Play Console"
 msgstr ""
 
+#: src/components/AdminInsights.tsx
+msgid "Opened the app"
+msgstr "App aperta"
+
 #: src/components/Integrations.tsx
 msgid "Opening {target}…"
 msgstr "Apertura di {target}…"
@@ -5567,6 +5579,10 @@ msgstr "Salvato. Scrivi per cambiarlo."
 #: src/components/Today.tsx
 msgid "Saving…"
 msgstr "Salvataggio…"
+
+#: src/components/AdminInsights.tsx
+msgid "Saw their first week"
+msgstr "Prima settimana vista"
 
 #: src/components/ProfileCards.tsx
 msgid "Say what you can do"
@@ -7326,8 +7342,12 @@ msgid "Where does it hurt?"
 msgstr "Dove ti fa male?"
 
 #: src/components/AdminInsights.tsx
-msgid "Where members come from"
-msgstr "Da dove arrivano i membri"
+msgid "Where members come from (all time)"
+msgstr "Da dove arrivano i membri (in totale)"
+
+#: src/components/AdminInsights.tsx
+msgid "Where visitors from links stop (all time)"
+msgstr "Dove si fermano i visitatori dei link (in totale)"
 
 #: src/components/BodySpots.tsx
 msgid "Where you feel it"

@@ -710,6 +710,14 @@ export async function giveConsent(version: string): Promise<ConsentStatus> {
   }))
 }
 
+/** POST /setup/step: a visitor from a link with a code got this far. A total per link and
+ *  day, nothing about who (cameFrom.ts). */
+export async function postSetupStep(ref: string, step: string): Promise<void> {
+  await apiFetch(`${API_URL}/setup/step`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref, step }),
+  })
+}
+
 /** POST /me/came-from: the link code this new member followed, and the app they joined in. */
 export async function postCameFrom(ref: string | null, platform: string): Promise<void> {
   await apiFetch(`${API_URL}/me/came-from`, {
@@ -1352,7 +1360,11 @@ export type AdminUse = {
   by_joining_week?: { week: string; joined: number; trained: (number | null)[]; lately: number }[]
   /** Where members came from: the link code (null: none) and the app they joined in.
    *  Missing from older servers. */
-  came_from?: { ref: string | null; platform: string; joined: number; with_plan: number; paying: number }[]
+  came_from?: {
+    ref: string | null; platform: string; joined: number; with_plan: number; paying: number
+    /** Visits before joining. Missing from older servers. */
+    opened?: number; answered?: number; saw_week?: number
+  }[]
 }
 
 export async function getAdminUse(): Promise<AdminUse> {

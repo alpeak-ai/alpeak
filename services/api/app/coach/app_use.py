@@ -265,13 +265,17 @@ def numbers(repo: Repository, now: datetime | None = None) -> Numbers:
 
 
 def totals(repo: Repository, now: datetime | None = None) -> list[tuple[str, int, int]]:
-    """Each counted name with its last-7-days and last-30-days totals, busiest first."""
+    """Each part of the app with its last-7-days and last-30-days totals, busiest first."""
+    from app.coach import came_from
+
     day = (now or clock.now()).astimezone(UTC).date()
     since7 = (day - timedelta(days=6)).isoformat()
     since30 = (day - timedelta(days=29)).isoformat()
     week: dict[str, int] = {}
     month: dict[str, int] = {}
     for c in repo.list_use_counts(since30):
+        if came_from.is_link_count(c.name):
+            continue  # shown with where people come from
         month[c.name] = month.get(c.name, 0) + c.count
         if c.day >= since7:
             week[c.name] = week.get(c.name, 0) + c.count

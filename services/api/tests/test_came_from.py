@@ -99,7 +99,7 @@ def test_members_send_it_and_the_admin_sees_totals(client, issuer):
     _trained(repo, _user_id(repo, "bob"), done=1, joined_days_ago=1)
 
     rows = client.get("/admin/use", headers=_owner(issuer)).json()["came_from"]
-    assert rows == [
+    assert [{k: v for k, v in r.items() if k not in came_from.STEPS} for r in rows] == [
         {"ref": None, "platform": "web", "joined": 1, "with_plan": 0, "paying": 0},
         {"ref": "ig-a", "platform": "ios", "joined": 1, "with_plan": 0, "paying": 0},
         {"ref": "ig-a", "platform": "web", "joined": 1, "with_plan": 1, "paying": 0},
@@ -109,6 +109,48 @@ def test_members_send_it_and_the_admin_sees_totals(client, issuer):
     assert client.delete("/me", headers=ann).status_code == 200
     rows = client.get("/admin/use", headers=_owner(issuer)).json()["came_from"]
     assert [r["platform"] for r in rows if r["ref"] == "ig-a"] == ["web"]
+
+
+def test_steps_before_joining_are_totals_per_link(client, issuer):
+    """Visitors of an ad are counted without an account: opened, answered, saw their week.
+    Only totals per link and day are kept, apart from the parts of the app."""
+    from app.container import get_container
+    from app.routers.setup import reset_week_limit
+
+    reset_week_limit()
+    for ref, step in (("ig-fr-a", "opened"), ("IG-FR-A", "opened"), ("ig-fr-a", "answered"),
+                      ("ig-fr-a", "saw_week"), ("ig-en-c", "opened"),
+                      # Not counted: an unknown step, no plain code, a friend's invite.
+                      ("ig-fr-a", "paid"), ("<b>", "opened"), ("i-abc", "opened")):
+        assert client.post("/setup/step", json={"ref": ref, "step": step}).status_code == 204
+    repo = get_container().repo
+    assert {(c.name, c.count) for c in repo.list_use_counts("")} == {
+        ("link:ig-fr-a:opened", 2), ("link:ig-fr-a:answered", 1),
+        ("link:ig-fr-a:saw_week", 1), ("link:ig-en-c:opened", 1)}
+    ann = _member(client, issuer, "ann")
+    client.post("/me/came-from", json={"ref": "ig-fr-a", "platform": "web"}, headers=ann)
+    use = client.get("/admin/use", headers=_owner(issuer)).json()
+    assert [(r["ref"], r["opened"], r["answered"], r["saw_week"], r["joined"])
+            for r in use["came_from"]] == [("ig-fr-a", 2, 1, 1, 1), ("ig-en-c", 1, 0, 0, 0)]
+    assert not [t for t in use["totals"] if t["name"].startswith("link:")]
+
+
+def test_made_up_codes_cannot_fill_the_table(client):
+    from app.container import get_container
+    from app.routers import setup
+
+    repo = InMemoryRepository()
+    for i in range(came_from.CODES_A_DAY + 5):
+        came_from.count_step(repo, f"x{i}", "opened", NOW)
+    assert len(repo.list_use_counts("")) == came_from.CODES_A_DAY
+    assert came_from.count_step(repo, "x0", "opened", NOW)  # a known one still counts
+    assert came_from.count_step(repo, "new", "opened", NOW + timedelta(days=1))
+
+    setup.reset_week_limit()
+    for _ in range(setup.STEPS_PER_CLIENT + 5):
+        client.post("/setup/step", json={"ref": "ig-a", "step": "opened"})
+    assert [c.count for c in get_container().repo.list_use_counts("")] == [setup.STEPS_PER_CLIENT]
+    setup.reset_week_limit()
 
 
 def test_store_reviewers_and_test_sign_ins_are_not_members(issuer):

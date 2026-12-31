@@ -3130,8 +3130,8 @@ msgid "How do you like it?"
 msgstr "Wie gefällt es dir?"
 
 #: src/components/AdminInsights.tsx
-msgid "How far visitors from links get (all time)"
-msgstr "Wie weit Besucher über Links kommen (insgesamt)"
+msgid "How far visitors from each ad get (all time)"
+msgstr "Wie weit Besucher über jede Anzeige kommen (insgesamt)"
 
 #: src/components/EventCards.tsx
 msgid "How hard"

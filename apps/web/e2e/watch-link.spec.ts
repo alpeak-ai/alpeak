@@ -4,7 +4,7 @@
 import { API_URL } from './env'
 import { expect, onboard, test, workoutToday, type Page } from './fixtures'
 
-type Screen = { scr: string; pair?: string[][]; on: string; paused?: number; off?: number; un?: { scr: string; on: string }; name?: string; kg?: number; last?: string; end?: number; go?: number; ask?: { act: string; args: unknown[][]; kg?: number[] } }
+type Screen = { scr: string; pair?: string[][]; on: string; paused?: number; off?: number; un?: { scr: string; on: string }; name?: string; big?: string; kg?: number; last?: string; end?: number; go?: number; ask?: { act: string; args: unknown[][]; kg?: number[] } }
 type View = Screen & { k: string; w: string; t0: number; got?: number; l?: object; fig?: { ex: string }; path?: { after: string; tail: boolean; items: (Partial<Screen> & { scr: string; x?: string[] })[] }; more?: boolean }
 type Press = { a: string; args?: unknown[]; on: string; id?: number; t?: number }
 type Watch = { sent: View[]; starts: boolean[]; failNext: number; press: (p: Press[]) => void; say: (m: object) => void }
@@ -81,17 +81,18 @@ function screensOf(all: View[]): Screen[] {
   return path
 }
 
-/** Through the warm-up and its lighter sets from the watch, to the first working set. */
+/** Through the warm-up and its lighter sets from the watch, to the first working set (a
+ *  timed one starts by itself). */
 async function toFirstSet(page: Page): Promise<View> {
   await page.getByRole('button', { name: 'Start workout' }).click()
   await expect.poll(async () => (await lastView(page))?.scr).toBeTruthy()
-  for (let i = 0; i < 20 && (await lastView(page))?.scr !== 'set'; i++) {
+  for (let i = 0; i < 20 && !['set', 'work'].includes((await lastView(page))?.scr ?? ''); i++) {
     const v = (await lastView(page))!
     await press(page, v.scr === 'warm' ? 'nextWarm' : v.scr === 'lighter' ? 'skipLighter' : 'leaveRest', v.on)
     await expect.poll(async () => { const w = (await lastView(page))!; return `${w.scr} ${w.on}` }).not.toBe(`${v.scr} ${v.on}`)
   }
   const set = (await lastView(page))!
-  expect(set.scr).toBe('set')
+  expect(['set', 'work']).toContain(set.scr)
   return set
 }
 
@@ -357,6 +358,29 @@ test('a weight changed and Done right after it, in one message: both count, with
   await pressAll(page, [{ a: 'done', on: set.on, id: 99 }])
   expect(await answer(page, count + 1)).toMatchObject({ on: after.on, scr: 'rest', got: 99 })
 })
+
+for (const timed of [false, true]) {
+  test(`the watch adds a weight to a Russian twist ${timed ? 'for time' : 'for reps'}, and takes it off again`, async ({ page }) => {
+    // Every exercise of the plan is a Russian twist.
+    await page.route('**/plans', async (route) => {
+      const plans = await (await route.fetch()).json()
+      for (const p of plans.flatMap((x: any) => x.blocks.flatMap((b: any) => b.weeks.flatMap((w: any) => w.sessions.flatMap((s: any) => s.prescriptions))))) {
+        Object.assign(p, { exercise_id: 'russian_twist', display_name: 'Russian Twist', can_add_weight: true, needs_weight: false, start_kg: null, guess_kg: null, load_per: null },
+          timed ? { rep_low: null, rep_high: null, work_seconds: 30 } : { rep_low: 12, rep_high: 15, work_seconds: null })
+      }
+      await route.fulfill({ json: plans })
+    })
+    await page.reload()
+    const set = await toFirstSet(page)
+    expect(set).toMatchObject({ opt: 0, step: 2.5 })
+    // Watch apps from before it know a timed set by its having no `kg`.
+    expect(set.kg).toBeUndefined()
+    await pressAll(page, [{ a: 'edit', args: ['kg', '10.0'], on: set.on, id: 50 }])
+    await expect.poll(async () => await lastView(page)).toMatchObject(timed ? { opt: 10, small: '10 kg', big: '30 s' } : { kg: 10, big: '10 kg' })
+    await pressAll(page, [{ a: 'edit', args: ['kg', '0.0'], on: set.on, id: 51 }])
+    await expect.poll(async () => await lastView(page)).toMatchObject({ opt: 0, big: set.big })
+  })
+}
 
 test('with the phone locked (its timers stopped), presses still get their answer', async ({ page }) => {
   const set = await toFirstSet(page)

@@ -11,10 +11,10 @@ import { saveLiveWorkout } from '../healthSave'
 import { savedRun } from '../lib/routine'
 import { SKIP_REASONS, skipReasonLabel, useAfterSkips } from '../lib/skips'
 import type { ExerciseHowTo } from '../types'
-import { afterWorkout, allSessions, isOpen, isRoutine, isoDay, fmtWork, focusLabel, isTimed, lastLoadFor, liftCue, repsLabel } from '../lib/plan'
+import { afterWorkout, allSessions, isOpen, isRoutine, isoDay, focusLabel, isTimed, lastLoadFor, liftCue, repsLabel } from '../lib/plan'
 import { errMsg, patchSession, saveLog } from '../lib/sessionOps'
 import { useBack } from '../lib/back'
-import { useWeightBox, weightStep } from '../lib/weights'
+import { guessLabel, setWords, useWeightBox, weightStep } from '../lib/weights'
 import { oddEntry } from '../lib/oddEntry'
 import { Figure, FigureThumb } from '../figure/Figure'
 import { CHEER } from '../figure/cheer'
@@ -65,12 +65,6 @@ interface Saved extends Partial<Omit<LiveState, 'endedAt' | 'startedAt' | 'sets'
 
 /** A timed set this long or longer is counted in minutes (a few minutes on the bike). */
 const LONG_SECONDS = 120
-
-/** A set in words: "14 kg × 12", "12 reps", or a time for a timed set. */
-function setWords(r: Pick<SetRow, 'kg' | 'reps' | 'range'>, timed: boolean): string {
-  if (timed) return fmtWork(num(r.reps) ?? 0)
-  return r.kg ? t`${formatNumber(num(r.kg) ?? 0)} kg × ${repsText(r)}` : t`${repsText(r)} reps`
-}
 
 // Also read by src/liveUpdate.ts: the app never switches to a new release mid-workout.
 const KEY = 'alpeak.liveWorkout'
@@ -718,7 +712,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
             const now_ = x.id === p.id
             const state = rs.every(closed) ? (nDone ? 'done' : 'skipped') : now_ ? 'now' : nDone || nSkipped ? 'part' : 'todo'
             const first = rs[0]
-            const plan_ = isTimed(x) ? t`${rs.length} × ${first?.reps ?? '—'} s`
+            const plan_ = isTimed(x) ? `${t`${rs.length} × ${first?.reps ?? '—'} s`}${first?.kg ? ` · ${guessLabel(num(first.kg) ?? 0)}` : ''}`
               : first?.kg ? t`${rs.length} × ${repsText(first)} · ${formatNumber(num(first.kg) ?? 0)} kg` : t`${rs.length} × ${first ? repsText(first) : '—'}`
             const total = rs.length
             return (
@@ -1258,6 +1252,16 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
     setOdd(null)
     run('done')
   }
+  const kgStepper = showKg && (
+    <div className="live-stepper">
+      <label htmlFor="live-kg">{p.load_per && !p.one_implement ? t`kg each` : t`kg`}</label>
+      <div>
+        <button onClick={() => bump('kg', -weightStep(p, num(row.kg) ?? 0))} aria-label={t`Less weight`}>−</button>
+        <input id="live-kg" inputMode="decimal" value={typedNumber(row.kg)} placeholder="—" onChange={(e) => edit('kg', e.target.value)} />
+        <button onClick={() => bump('kg', weightStep(p, num(row.kg) ?? 0))} aria-label={t`More weight`}>+</button>
+      </div>
+    </div>
+  )
   const howToLink = <button className={`live-link${newLook ? ' live-howto' : ''}`} onClick={() => setHowTo(p)}>{t`How to`}</button>
   const fewest = Math.max(1, (p.rep_low ?? 1) - 2)
   const repsAsk = row.range && askReps === setId && (
@@ -1296,7 +1300,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
         <button className="live-pill" onClick={() => run('finish')}>{t`Finish`}</button>
       </div>
       {dots}
-      <div className="live-body" key={`${p.id}-${cur.set}`}>
+      <div className={`live-body${timed && work && (showKg || box.canAdd) ? ' weighing' : ''}`} key={`${p.id}-${cur.set}`}>
         {movement && <button className="live-fig" onClick={() => setHowTo(p)} aria-label={t`How to do ${p.display_name}`}><Figure id={p.exercise_id} movement={movement} bare /></button>}
         <h1 className="live-name">
           <button className="live-name-pick" onClick={() => (isAdded ? setMoreFor(p.id) : setPicking(p.id))} aria-label={t`${p.display_name}, change exercise`} data-testid="live-exercise-name">
@@ -1332,16 +1336,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
           )
         })() : (
         <div className={`live-steppers${showKg ? '' : ' one'}`}>
-          {showKg && (
-            <div className="live-stepper">
-              <label htmlFor="live-kg">{p.load_per && !p.one_implement ? t`kg each` : t`kg`}</label>
-              <div>
-                <button onClick={() => bump('kg', -weightStep(p, num(row.kg) ?? 0))} aria-label={t`Less weight`}>−</button>
-                <input id="live-kg" inputMode="decimal" value={typedNumber(row.kg)} placeholder="—" onChange={(e) => edit('kg', e.target.value)} />
-                <button onClick={() => bump('kg', weightStep(p, num(row.kg) ?? 0))} aria-label={t`More weight`}>+</button>
-              </div>
-            </div>
-          )}
+          {kgStepper}
           {inMinutes ? (
             <div className="live-stepper">
               <label htmlFor="live-reps">{t`minutes`}</label>
@@ -1363,6 +1358,8 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
           )}
         </div>
         )}
+        {/* A timed set often starts by itself, so its weight can also be set while it runs. */}
+        {timed && work && kgStepper && <div className="live-steppers one running">{kgStepper}</div>}
         {box.canAdd && <button className="live-link center" onClick={box.open}>{t`Add weight`}</button>}
         {rows.length > 1 && (
           <ol className="live-done-sets" data-testid="live-done-sets" aria-label={t`Sets`}>

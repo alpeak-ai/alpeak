@@ -7,8 +7,8 @@ import { featureOn } from './features'
 import { fmtWork, isTimed } from './plan'
 import { SKIP_REASONS, skipReasonLabel } from './skips'
 import { loopLength, poseAt, solve, type Joint, type Movement, type Part } from '../figure/skeleton'
-import { fitStep } from './weights'
-import { apply, closed, HARD_SET_REST, lighterNow, num, pairToFetch, position, repsText, type LiveAction, type LiveCtx, type LiveState, type SetRow } from './liveWorkout'
+import { fitStep, setWords, weightOptional } from './weights'
+import { apply, closed, HARD_SET_REST, lighterNow, num, pairToFetch, position, repsText, type LiveAction, type LiveCtx, type LiveState } from './liveWorkout'
 
 /** A watch that shows the live workout and sends its button presses back, so the workout can
  *  be followed and moved on from the wrist with the phone in a bag. Brand-neutral: the store
@@ -80,6 +80,9 @@ export interface WatchView {
   small?: string
   /** The weight on screen as a number, and one step up or down (the phone's own steps). */
   kg?: number
+  /** Instead of `kg`, the weight of a timed set, or 0 where one can be added (watch apps from
+   *  before it take `kg` as a set of reps). */
+  opt?: number
   step?: number
   reps?: string
   /** Rest: what was just done (and which set it was, with its reps, for Up/Down to fix them),
@@ -147,7 +150,10 @@ export function playPresses(s: LiveState, c: Omit<LiveCtx, 'now'>, presses: Watc
     if (!ANYWHERE.has(x.a) && x.on !== here && !(x.a === 'done' && here.startsWith(`${x.on}:`))) continue
     if (x.a === 'leaveRest' && !s.rest) continue
     if (x.a === 'startTimed' && (s.work || s.rest)) continue
-    s = (apply as (s: LiveState, c: LiveCtx, k: LiveAction, ...a: unknown[]) => LiveState)(s, { ...c, now: Math.min(x.t * 1000, now) }, x.a, ...(x.args ?? []))
+    // A weight that is optional, counted down to 0 on the watch: none.
+    const p = x.a === 'edit' ? position(s, { ...c, now: 0 }).p : undefined
+    const args = p && weightOptional(p) && x.args?.[0] === 'kg' && Number(x.args[1]) === 0 ? ['kg', ''] : x.args ?? []
+    s = (apply as (s: LiveState, c: LiveCtx, k: LiveAction, ...a: unknown[]) => LiveState)(s, { ...c, now: Math.min(x.t * 1000, now) }, x.a, ...args)
   }
   return s
 }
@@ -171,8 +177,6 @@ export function watchView(s: LiveState, c: Omit<LiveCtx, 'now'>, w: string, weig
   const rows = s.sets[p.id] ?? []
   const kg = num(row.kg)
   const timed = isTimed(p)
-  const what = (r: SetRow) => timed ? fmtWork(num(r.reps) ?? 0)
-    : r.kg ? t`${formatNumber(num(r.kg) ?? 0)} kg × ${repsText(r)}` : t`${repsText(r)} reps`
   if (s.easy) return { ...base, scr: 'easy', name: t`Easy to finish`, end: s.easy.until, tot: s.easy.total, small: t`${p.display_name}, at an easy pace` }
   const light = lighterNow(s, { ...c, now: 0 })
   if (s.rest) {
@@ -192,13 +196,13 @@ export function watchView(s: LiveState, c: Omit<LiveCtx, 'now'>, w: string, weig
     const lastRow = just && s.after ? justRows[s.after.set] : undefined
     return {
       ...base, scr: 'rest', name: p.display_name, ex: p.exercise_id, end: s.rest.until, tot: s.rest.total,
-      last: lastRow?.done ? what(lastRow) : undefined,
+      last: lastRow?.done && just ? setWords(lastRow, isTimed(just)) : undefined,
       fix: lastRow?.done && just && s.after && !isTimed(just) ? { pid: just.id, set: s.after.set, reps: num(lastRow.reps) ?? 0 } : undefined,
       nextLabel: just && just.id !== p.id ? t`Next exercise` : t`Next set`,
       newEx: !!just && just.id !== p.id,
       next: just && just.id !== p.id ? p.display_name : t`Set ${cur.set + 1} of ${rows.length}`,
       reps: light || timed ? undefined : row.reps,
-      nextWhat: light ? t`${formatNumber(light.kg)} kg × ${light.reps}` : what(row),
+      nextWhat: light ? t`${formatNumber(light.kg)} kg × ${light.reps}` : setWords(row, timed),
       pair, ask,
     }
   }
@@ -207,12 +211,13 @@ export function watchView(s: LiveState, c: Omit<LiveCtx, 'now'>, w: string, weig
     ? { q: t`Why skip ${whyOf.display_name}?`, opts: SKIP_REASONS.map(skipReasonLabel), act: 'skipReason' as const, args: SKIP_REASONS.map((w: SkipReason) => [whyOf.id, w]) }
     : undefined
   if (light) return { ...base, scr: 'lighter', name: p.display_name, ex: p.exercise_id, big: t`${formatNumber(light.kg)} kg × ${light.reps}` }
+  const opt = timed ? kg ?? (weightOptional(p) ? 0 : undefined) : row.kg === '' && weightOptional(p) ? 0 : undefined
   return {
     ...base, scr: timed && s.work ? 'work' : 'set', name: p.display_name, ex: p.exercise_id,
     line: t`Set ${cur.set + 1} of ${rows.length}`,
     big: timed ? fmtWork(num(row.reps) ?? 0) : kg != null && row.kg !== '' ? `${formatNumber(kg)} kg` : t`${repsText(row)} reps`,
-    small: !timed && row.kg !== '' ? t`${repsText(row)} reps` : undefined,
-    kg: !timed && kg != null ? kg : undefined, step: !timed && kg != null ? weightStepOf(p, kg) : undefined, reps: timed ? undefined : row.reps,
+    small: timed ? (kg ? `${formatNumber(kg)} kg` : undefined) : row.kg !== '' ? t`${repsText(row)} reps` : undefined,
+    kg: !timed && kg != null ? kg : undefined, opt, step: kg != null || opt != null ? weightStepOf(p, kg ?? 0) : undefined, reps: timed ? undefined : row.reps,
     end: s.work?.until, go: s.work?.start, tot: timed ? num(row.reps) ?? undefined : undefined,
     ask: why,
   }

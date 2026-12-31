@@ -27,6 +27,33 @@ def test_the_weight_is_offered_and_stays_optional():
         assert not _p(exercise_id).can_add_weight, exercise_id
 
 
+def test_timed_sets_take_a_weight_too():
+    def timed(exercise_id: str) -> Prescription:
+        return _p(exercise_id).model_copy(update={"rep_low": None, "rep_high": None, "work_seconds": 40})
+
+    for exercise_id in ("russian_twist", "kettlebell_swing"):
+        p = timed(exercise_id)
+        assert p.can_add_weight and not p.needs_weight, exercise_id
+    assert timed("russian_twist").cue == "Keep moving for 40 s"
+    assert timed("plank").cue == "Hold steady for 40 s"
+    for exercise_id in ("plank", "rowing_machine"):
+        assert not timed(exercise_id).can_add_weight, exercise_id
+
+
+def test_another_exercise_picked_takes_its_weight_from_the_slot():
+    def picked(exercise_id: str, slot: Prescription):
+        plan = Plan(user_id="u", title="p", blocks=[Block(name="b", goal="get fit", weeks=[Week(index=0, sessions=[
+            Session(id="s1", date=date(2026, 12, 7), focus="core", prescriptions=[slot])])])])
+        o = _option(get_catalog().get(exercise_id), plan, "s1", slot)
+        return o.weighted, o.can_add_weight
+
+    reps = _p("push_up")
+    timed = reps.model_copy(update={"rep_low": None, "rep_high": None, "work_seconds": 40})
+    # (asked for a weight, offered one)
+    assert [picked(e, reps) for e in ("goblet_squat", "russian_twist", "plank")] == [(True, False), (False, True), (False, False)]
+    assert [picked(e, timed) for e in ("goblet_squat", "russian_twist", "rowing_machine")] == [(False, True), (False, True), (False, False)]
+
+
 def test_only_bodyweight_exercises_offer_it():
     offered = [e for e in get_catalog().everything() if e.can_add_weight]
     assert offered and all(is_bodyweight(_p(e.id)) for e in offered)

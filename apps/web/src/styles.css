@@ -2178,6 +2178,7 @@ canvas.fig-thumb { display: block; width: 100%; height: 100%; }
 .live-screen.look .live-fig.small { height: clamp(130px, 28dvh, 260px); }
 /* Turning it isn't pressing it. */
 .live-screen.look .live-fig:active { opacity: 1; }
+.live-screen.look .live-fig .fig { height: 100%; }
 .live-screen.look .live-fig .fig svg:not(.fig-turn) { height: 100%; max-height: none; }
 .live-screen.look:not(.warm) .live-fig { order: -2; }
 .live-screen.look:not(.warm) .live-setno { order: -1; margin: 8px 0 2px; text-transform: none; letter-spacing: 0; font-size: 1rem; color: var(--fg); }
@@ -2191,6 +2192,16 @@ canvas.fig-thumb { display: block; width: 100%; height: 100%; }
 .live-screen.look .live-stepper label { grid-column: 1 / -1; font-weight: 500; margin-bottom: 8px; }
 .live-screen.look .live-stepper button { order: 1; width: 54px; height: 54px; border-radius: 50%; justify-self: end; }
 .live-screen.look .live-stepper button:last-child { justify-self: start; }
+/* A timed set's weight while it counts down: one line under the clock ("− 10 kg +"), which a
+   smaller figure keeps in sight. */
+.live-screen .live-steppers.running .live-stepper { display: flex; flex-direction: row; justify-content: center; align-items: center; gap: 10px; }
+.live-steppers.running .live-stepper > div { display: contents; }
+.live-screen .live-steppers.running .live-stepper button { flex: none; order: 0; width: 48px; height: 48px; border-radius: 50%; }
+.live-screen .live-steppers.running .live-stepper input { flex: none; order: 1; width: 84px; font-size: 1.875rem; }
+.live-screen .live-steppers.running .live-stepper label { order: 2; margin: 0; }
+.live-screen .live-steppers.running .live-stepper button:last-child { order: 3; }
+.live-screen.look .live-body.weighing .live-fig { height: clamp(110px, 20dvh, 190px); }
+.live-body.weighing .live-link.center { margin-top: 8px; }
 .live-screen.look .live-foot .live-cta, .live-screen.look .live-skip { border-radius: 30px; }
 .live-next-fig:has(canvas) { background: var(--studio-flat); }
 

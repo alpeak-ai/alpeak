@@ -19,7 +19,6 @@ from app.coach.start_loads import first_guess, loadable, stamp_guesses
 from app.data.exercise_db import get_catalog
 from app.data.repository import InMemoryRepository
 from app.models import Actual, ExperienceLevel, IntensityType, Prescription, UserModel
-from app.models.effort import cue
 
 from .scenarios.personas import PERSONAS
 
@@ -205,7 +204,7 @@ def test_every_exercise_for_every_person_is_plausible():
             # A trained man under 60 never gets a token weight on a multi-joint machine, cable
             # or barbell lift (the 6 kg lat pulldown).
             if (user.sex == "male" and (user.age or 30) < 60 and ex.mechanic == "compound"
-                    and not ex.unilateral and not ex.weight_per_side and ex.equipment in ("machine", "cable", "barbell")
+                    and not ex.unilateral and ex.equipment in ("machine", "cable", "barbell")
                     and user.experience_level in (ExperienceLevel.intermediate,
                                                   ExperienceLevel.advanced)
                     and (ex.movement_pattern is None or ex.movement_pattern.value
@@ -240,17 +239,3 @@ def test_a_stamped_plan_keeps_the_guess_on_each_prescription():
     for s in plan.all_sessions():
         for p in s.prescriptions:
             assert p.guess_kg == p.first_guess_kg
-
-
-def test_a_weight_on_each_side_starts_at_about_half_the_shared_stack():
-    """On a dual pulley row each arm pulls its own stack: the same number is twice the work
-    of a seated cable row, so the guess is about half, and it says it's per side."""
-    shared, side = _guess("seated_cable_row", sex="male"), _guess("dual_pulley_row", sex="male")
-    assert abs(side - shared / 2) <= 2.5
-    plan = _plan()
-    rx = _rx("dual_pulley_row")
-    plan.all_sessions()[0].prescriptions[0] = rx
-    stamp_guesses(plan, _user())
-    assert cue(rx).startswith(f"Try {rx.guess_kg:g} kg per side · ")
-    rx.start_kg = 20
-    assert cue(rx).startswith("Start at 20 kg per side · ")

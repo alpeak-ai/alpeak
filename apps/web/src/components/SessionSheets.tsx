@@ -21,7 +21,6 @@ import { SwapSheet } from './SwapSheet'
 import { WarmUpRow, WarmUpSheet, lighterLine } from './WarmUp'
 import { useFeature } from '../lib/features'
 import { Icon } from './ui/Icon'
-import { kgUnit } from '../lib/weights'
 import { FigureThumb } from '../figure/Figure'
 import type { Movement } from '../figure/skeleton'
 import { plural, t } from '@lingui/core/macro'
@@ -269,7 +268,7 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
                         {meta.length > 0 && <span className="wo-meta num">{meta.join(' · ')}</span>}
                         {p.notes && <span className="wo-meta">{p.notes}</span>}
                       </span>
-                      {kg != null && <span className="wo-kg num"><b>{p.start_kg == null && '~'}{formatNumber(kg)}</b> {kgUnit(p)}</span>}
+                      {kg != null && <span className="wo-kg num"><b>{p.start_kg == null && '~'}{formatNumber(kg)}</b> {p.load_per && !p.one_implement ? t`kg each` : t`kg`}</span>}
                       {!swappable && <Icon name="chevron" size={16} className="wo-chev" />}
                     </button>
                     {/* Swapping is right on the row, where people look for it. */}

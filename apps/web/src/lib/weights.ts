@@ -7,21 +7,13 @@ import { isTimed } from './plan'
 
 /** Where a swap option would start ("14 kg per dumbbell", "a 14 kg dumbbell", "67.5 kg"):
  *  its first guess, said the way the weight is picked up (`one`: a single implement). */
-export function guessLabel(kg: number, per?: Prescription['load_per'], one?: boolean): string {
+export function guessLabel(kg: number, per?: 'dumbbell' | 'kettlebell' | null, one?: boolean): string {
   const n = formatNumber(kg)
   if (one && per === 'dumbbell') return t`a ${n} kg dumbbell`
   if (one && per === 'kettlebell') return t`a ${n} kg kettlebell`
   if (per === 'dumbbell') return t`${n} kg per dumbbell`
   if (per === 'kettlebell') return t`${n} kg per kettlebell`
-  if (per === 'side') return t`${n} kg per side`
   return t`${n} kg`
-}
-
-/** The unit next to a weight where there's little room: "kg each" for a pair, "kg per side"
- *  when each arm pulls its own stack, else "kg". */
-export function kgUnit(p: Pick<Prescription, 'load_per' | 'one_implement'>): string {
-  if (p.load_per === 'side') return t`kg per side`
-  return p.load_per && !p.one_implement ? t`kg each` : t`kg`
 }
 
 /** One step up or down on the weight, as the equipment comes: the next kettlebell size,

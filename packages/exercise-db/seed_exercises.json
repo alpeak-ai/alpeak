@@ -794,7 +794,6 @@
 "category": "strength",
 "movement_pattern": "horizontal_pull",
 "unilateral": false,
-"weight_per_side": true,
 "garmin_category": "row",
 "garmin_exercise_name": null,
 "instructions": [

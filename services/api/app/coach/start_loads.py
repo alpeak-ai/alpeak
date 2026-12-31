@@ -311,7 +311,7 @@ def guess_e1rm(ex, user=None) -> float | None:
     lower = _lower(ex, kind)
     factor = float(eq["lower"] if lower and kind != "isolation_lower" and "lower" in eq
                    else eq["factor"])
-    if (ex.unilateral or ex.weight_per_side) and not eq.get("per_implement"):
+    if ex.unilateral and not eq.get("per_implement"):
         factor *= float(then["one_side"])
     sex = getattr(user, "sex", None) if user is not None else None
     sex = sex if sex in ("male", "female") else "unknown"

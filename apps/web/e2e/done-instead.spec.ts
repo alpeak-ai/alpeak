@@ -128,27 +128,3 @@ test('a Russian twist with a weight: added in one tap, saved, and filled in next
   await twist('log-exercise-name')
   await expect(page.getByRole('textbox', { name: 'Russian Twist kg' })).toHaveValue('8')
 })
-
-test('a machine where each arm pulls its own stack: the weight is per side', async ({ page }) => {
-  await onboard(page)
-  const plans = (await (await page.request.get(`${API_URL}/plans`)).json()) as PlanShape[]
-  const first = sessionsOf(plans[0])[0]
-  await page.clock.install({ time: new Date(`${first.date}T09:00:00+01:00`) })
-  await page.clock.resume()
-  await page.reload()
-  await tab(page, 'Today').click()
-  await startWorkout(page)
-  const live = page.getByTestId('live-workout')
-  await live.getByTestId('live-exercise-name').click()
-  const sheet = page.getByRole('dialog', { name: 'Which exercise did you do?' })
-  await sheet.getByTestId('done-instead-search').fill('dual pulley')
-  await sheet.getByRole('button', { name: 'Dual Pulley Row', exact: true }).click()
-  await expect(live.getByRole('heading', { level: 1 })).toHaveText('Dual Pulley Row')
-  const kg = live.getByRole('textbox', { name: 'kg per side', exact: true })
-  await kg.fill('20')
-  await setDone(page)
-  await page.getByRole('button', { name: 'Finish' }).click()
-  await page.getByTestId('live-summary').getByRole('button', { name: 'Save workout' }).click()
-  await expect.poll(async () => (await doneSlots(page)).find((p) => p.exercise_id === 'dual_pulley_row')?.actuals)
-    .toEqual([expect.objectContaining({ weight_kg: 20 })])
-})

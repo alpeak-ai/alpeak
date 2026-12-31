@@ -4276,7 +4276,7 @@
     "mistake": "Prendre de l’élan pour balancer les jambes au lieu de contrôler."
   },
   "leverage_chest_press": {
-    "name": "Développé poitrine à la machine à levier",
+    "name": "Développé pectoraux à la machine à disques",
     "steps": [
       "Assieds-toi dans la machine, poignées à hauteur de poitrine.",
       "Pousse-les vers l’avant.",
@@ -4286,7 +4286,7 @@
     "mistake": "Laisser les épaules partir vers l’avant en fin de poussée."
   },
   "leverage_deadlift": {
-    "name": "Soulevé de terre à la machine à levier",
+    "name": "Soulevé de terre à la machine",
     "steps": [
       "Place-toi dans la machine en tenant les poignées.",
       "Redresse-toi complètement.",
@@ -4296,7 +4296,7 @@
     "mistake": "Tirer avec les bras pliés au lieu de les garder tendus."
   },
   "leverage_decline_chest_press": {
-    "name": "Développé décliné à la machine à levier",
+    "name": "Développé décliné à la machine",
     "steps": [
       "Assieds-toi dans la machine, poignées à hauteur du bas de la poitrine.",
       "Pousse-les vers le bas et l’avant.",
@@ -4306,7 +4306,7 @@
     "mistake": "Écarter les coudes à l’horizontale sur les côtés."
   },
   "leverage_high_row": {
-    "name": "Tirage haut à la machine à levier",
+    "name": "Tirage haut à la machine",
     "steps": [
       "Assieds-toi dans la machine en tenant les poignées hautes.",
       "Tire-les vers le bas et l’arrière.",
@@ -4316,7 +4316,7 @@
     "mistake": "Hausser les épaules en tirant les poignées vers le bas."
   },
   "leverage_incline_chest_press": {
-    "name": "Développé incliné à la machine à levier",
+    "name": "Développé incliné à la machine",
     "steps": [
       "Assieds-toi dans la machine, poignées à hauteur du haut de la poitrine.",
       "Pousse-les vers le haut et l’avant.",
@@ -4326,7 +4326,7 @@
     "mistake": "Régler le siège trop bas, poignées au-dessus des épaules au départ."
   },
   "leverage_iso_row": {
-    "name": "Rowing à la machine à levier",
+    "name": "Rowing à la machine à disques",
     "steps": [
       "Assieds-toi dans la machine en tenant les poignées.",
       "Tire-les vers l’arrière, le long du corps.",
@@ -4336,7 +4336,7 @@
     "mistake": "Se pencher en arrière pour finir le tirage au lieu de rester contre l’appui."
   },
   "leverage_shoulder_press": {
-    "name": "Développé épaules à la machine à levier",
+    "name": "Développé épaules à la machine à disques",
     "steps": [
       "Assieds-toi dans la machine, poignées à hauteur d’épaules.",
       "Pousse-les vers le haut.",
@@ -4346,7 +4346,7 @@
     "mistake": "S’arrêter avant d’avoir tendu les bras en haut."
   },
   "leverage_shrug": {
-    "name": "Haussement d’épaules à la machine à levier",
+    "name": "Haussement d’épaules à la machine",
     "steps": [
       "Place-toi dans la machine en tenant les poignées.",
       "Monte les épaules vers les oreilles.",
@@ -4596,7 +4596,7 @@
     "mistake": "Descendre trop vite au lieu de contrôler la descente."
   },
   "lying_t_bar_row": {
-    "name": "Rowing T-bar allongé",
+    "name": "Rowing T-bar poitrine en appui",
     "steps": [
       "Allonge-toi sur le ventre sur le coussin de la machine et saisis les poignées.",
       "Tire-les vers la poitrine.",

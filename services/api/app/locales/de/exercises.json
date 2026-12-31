@@ -4627,7 +4627,7 @@
     "mistake": "Die Beine mit Schwung bewegen, statt langsam."
   },
   "leverage_chest_press": {
-    "name": "Brustpresse an der Hebelmaschine",
+    "name": "Brustpresse mit Hantelscheiben",
     "steps": [
       "Setz dich in die Maschine, die Griffe auf Brusthöhe.",
       "Drück sie nach vorn.",
@@ -4637,7 +4637,7 @@
     "mistake": "Die Schultern am Ende des Drückens nach vorn rollen lassen."
   },
   "leverage_deadlift": {
-    "name": "Kreuzheben an der Hebelmaschine",
+    "name": "Kreuzheben an der Maschine",
     "steps": [
       "Stell dich in die Maschine und halt die Griffe.",
       "Richte dich ganz auf.",
@@ -4647,7 +4647,7 @@
     "mistake": "Mit gebeugten Armen ziehen, statt sie lang zu lassen."
   },
   "leverage_decline_chest_press": {
-    "name": "Negativ-Brustpresse an der Hebelmaschine",
+    "name": "Negativ-Brustpresse an der Maschine",
     "steps": [
       "Setz dich in die Maschine, die Griffe auf Höhe der unteren Brust.",
       "Drück sie nach unten vorn.",
@@ -4657,7 +4657,7 @@
     "mistake": "Die Ellbogen ganz zur Seite abspreizen."
   },
   "leverage_high_row": {
-    "name": "Hohes Rudern an der Hebelmaschine",
+    "name": "Hohes Rudern an der Maschine",
     "steps": [
       "Setz dich in die Maschine und halt die hohen Griffe.",
       "Zieh sie nach unten hinten.",
@@ -4667,7 +4667,7 @@
     "mistake": "Beim Runterziehen die Schultern hochziehen."
   },
   "leverage_incline_chest_press": {
-    "name": "Schräge Brustpresse an der Hebelmaschine",
+    "name": "Schräge Brustpresse an der Maschine",
     "steps": [
       "Setz dich in die Maschine, die Griffe auf Höhe der oberen Brust.",
       "Drück sie nach oben vorn.",
@@ -4677,7 +4677,7 @@
     "mistake": "Den Sitz so tief stellen, dass die Griffe über den Schultern starten."
   },
   "leverage_iso_row": {
-    "name": "Rudern an der Hebelmaschine",
+    "name": "Rudern an der Maschine mit Hantelscheiben",
     "steps": [
       "Setz dich in die Maschine und halt die Griffe.",
       "Zieh sie zu den Seiten.",
@@ -4687,7 +4687,7 @@
     "mistake": "Zum Ende nach hinten lehnen, statt am Polster zu bleiben."
   },
   "leverage_shoulder_press": {
-    "name": "Schulterpresse an der Hebelmaschine",
+    "name": "Schulterpresse mit Hantelscheiben",
     "steps": [
       "Setz dich in die Maschine, die Griffe auf Schulterhöhe.",
       "Drück sie hoch.",
@@ -4697,7 +4697,7 @@
     "mistake": "Oben zu früh stoppen, statt die Arme ganz zu strecken."
   },
   "leverage_shrug": {
-    "name": "Shrugs an der Hebelmaschine",
+    "name": "Shrugs an der Maschine",
     "steps": [
       "Stell dich in die Maschine und halt die Griffe.",
       "Zieh die Schultern Richtung Ohren.",
@@ -4967,7 +4967,7 @@
     "mistake": "Die Ellbogen beim Absenken nach außen gehen lassen."
   },
   "machine_bench_press": {
-    "name": "Brustpresse an der Maschine",
+    "name": "Bankdrücken an der Maschine",
     "steps": [
       "Setz oder leg dich in die Maschine, die Griffe auf Brusthöhe.",
       "Drück sie weg, bis die Arme gestreckt sind.",
@@ -7357,7 +7357,7 @@
     "mistake": "Den hinteren Fuß fest stehen lassen, sodass sich das Knie verdreht."
   },
   "standing_calf_raises": {
-    "name": "Wadenheben im Stehen",
+    "name": "Wadenheben im Stehen an der Maschine",
     "steps": [
       "Stell dich in die Maschine, die Polster auf den Schultern.",
       "Heb die Fersen.",

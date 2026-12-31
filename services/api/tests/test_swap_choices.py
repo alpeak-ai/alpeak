@@ -29,7 +29,7 @@ def test_a_dumbbell_row_offers_other_equipment():
     picks = _options("one_arm_dumbbell_row", user, 4)
     assert len(picks) == 4
     assert len({p.equipment for p in picks}) == 4, [p.name for p in picks]
-    assert {"cable", "body only"} <= {p.equipment for p in picks}
+    assert {"cable", "machine"} <= {p.equipment for p in picks}
 
 
 def test_dumbbells_only_still_gets_dumbbell_rows():

@@ -1,3 +1,4 @@
+import { isTimed } from './plan'
 import { t } from '@lingui/core/macro'
 import { followDoneInstead, followTaste, undoChange, type DoneOption } from '../api'
 import { useStore } from '../store'
@@ -28,7 +29,7 @@ export function asDone(p: Prescription, instead: Instead | undefined): Prescript
     load_per: instead.load_per ?? null,
     one_implement: instead.one_implement ?? false,
     cue: instead.cue ?? null,
-    needs_weight: instead.weighted !== false,
+    needs_weight: instead.weighted !== false && !isTimed(p),
     can_add_weight: instead.can_add_weight ?? false,
     start_kg: null,
     guess_kg: instead.guess_kg ?? null,

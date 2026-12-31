@@ -3,6 +3,7 @@ import { parseDecimal } from '../i18n'
 import type { LighterSet, Plan, Prescription, Session, SkipReason, WarmUpStep } from '../types'
 import { isTimed, lastActual, lastLoadFor, loadToLift, repRange, repsToDo, switchesSides } from './plan'
 import { fitStep } from './weights'
+import { toHaveReady } from './equipment'
 
 /** The workout in progress as one state, and the named actions that move it on. The live
  *  screen's buttons call these actions, and so can any other remote (a watch), so the
@@ -87,6 +88,8 @@ export interface LiveCtx {
   isGuess: (x: Prescription) => boolean
   /** Asks how a weight or an exercise felt (a setting). */
   asks: boolean
+  /** Says what two exercises done back to back take before them (a switch). */
+  readies: boolean
   now: number
 }
 
@@ -176,9 +179,9 @@ export function firstSets(p: Prescription, prev: number | null): SetRow[] {
 }
 
 /** What the actions read for a session: its exercises in the order done, and what is known of them. */
-export function ctxFor(plan: Plan | null, session: Session, list: Prescription[], asks: boolean): Omit<LiveCtx, 'now'> {
+export function ctxFor(plan: Plan | null, session: Session, list: Prescription[], asks: boolean, readies: boolean): Omit<LiveCtx, 'now'> {
   return {
-    list, asks, warmSteps: session.warm_up?.steps ?? [], lighterSets: session.lighter_sets ?? {},
+    list, asks, readies, warmSteps: session.warm_up?.steps ?? [], lighterSets: session.lighter_sets ?? {},
     isGuess: (x) => !!plan && !isTimed(x) && x.guess_kg != null && x.start_kg == null && !lastActual(x)
       && lastLoadFor(plan, x.display_name, session.date) == null,
   }
@@ -212,6 +215,18 @@ export function lighterNow(s: LiveState, c: LiveCtx): LighterSet | null {
   const done = s.lighter[p.id] ?? 0
   const list = c.lighterSets[p.id] ?? []
   return done >= 0 && done < list.length ? list[done] : null
+}
+
+/** The exercise on screen is done back to back with another and neither has begun: what each
+ *  takes, to fetch now, as there is no time between the two. */
+export function pairToFetch(s: LiveState, c: LiveCtx): { p: Prescription; takes: string[] }[] | null {
+  const { p } = position(s, c)
+  const partner = p && partnerOf(c.list, p.id)
+  if (!c.readies || !partner) return null
+  const pair = [p, partner].map((x) => ({ p: x, rows: s.sets[x.id] ?? [] }))
+  if (pair.some(({ rows }) => !rows.length || rows.some(closed))) return null
+  const out = pair.map(({ p: x, rows }, i) => ({ p: x, takes: toHaveReady(x, (i === 0 ? lighterNow(s, c)?.kg : null) ?? num(rows[0].kg)) }))
+  return out.some((x) => x.takes.length) ? out : null
 }
 
 /** A timed set's countdown, from now: right away, or after a short get-ready. */

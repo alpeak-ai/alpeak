@@ -39,8 +39,7 @@ import { WorkoutRows } from './WorkoutRows'
 import { hasWatchLink, playPresses, screensAhead, useWatchLink, watchFollows, watchOver, watchView } from '../lib/watchLink'
 import { workoutPhone, type LockRest } from '../lib/workoutPhone'
 import { useFeature } from '../lib/features'
-import { toHaveReady } from '../lib/equipment'
-import { LEFT, apply, clockNow, closed, ctxFor, elapsedMs, feltAs, firstSets, lighterNow as lighterSetNow, nextOpen, num, onFirstSide, partnerOf, position, repsText, sideWords, startOf, withLater, withNew, type Feel, type Felt, type ArgsOf, type LiveAction, type LiveCtx, type LiveState, type SetRow, type Step } from '../lib/liveWorkout'
+import { LEFT, apply, clockNow, closed, ctxFor, elapsedMs, feltAs, firstSets, lighterNow as lighterSetNow, nextOpen, num, onFirstSide, pairToFetch, partnerOf, position, repsText, sideWords, startOf, withLater, withNew, type Feel, type Felt, type ArgsOf, type LiveAction, type LiveCtx, type LiveState, type SetRow, type Step } from '../lib/liveWorkout'
 
 /** The workout as kept on this device: all of its state but the summary (reopened, it goes on
  *  from the last set), and what this screen keeps around it. */
@@ -272,7 +271,8 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
   const [afterDone, setAfterDone] = useState<Record<string, boolean>>(() => resumed?.afterDone ?? {})
   const asks = useAsks()
   const ctx = useRef<Omit<LiveCtx, 'now'>>(null!)
-  ctx.current = ctxFor(plan, session, list, asks)
+  const pairEquipment = useFeature('pair_equipment')
+  ctx.current = ctxFor(plan, session, list, asks, pairEquipment)
   const { isGuess } = ctx.current
   const { cur } = position(live, { ...ctx.current, now: 0 })
   /** One named action on the workout, at the time of the tap. */
@@ -306,7 +306,6 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
   const moment = before.current ? climbMoment(before.current, session.id) : null
   const newLook = useFeature('new_look')
   const rateSets = useFeature('rate_sets')
-  const pairEquipment = useFeature('pair_equipment')
   const weightBox = useWeightBox()
   const [busy, setBusy] = useState(false)
   const [howTo, setHowTo] = useState<Prescription | null>(null)
@@ -320,7 +319,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
   const [sure, setSure] = useState<string[]>([])
   const [figures, setFigures] = useState<Record<string, Movement> | null>(null)
   /** A watch follows the workout, and can run it alone: its presses come back here. */
-  const watch = useMemo(() => watchView(live, ctx.current, planned.id, weightStep), [live, list, asks]) // eslint-disable-line react-hooks/exhaustive-deps
+  const watch = useMemo(() => watchView(live, ctx.current, planned.id, weightStep), [live, list, asks, pairEquipment]) // eslint-disable-line react-hooks/exhaustive-deps
   const watchGot = useRef(resumed?.watchGot)
   const liveNow = useRef(live)
   liveNow.current = live
@@ -551,25 +550,18 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
   const lighterDone = lighter[p.id] ?? 0
   const lighterNow = cur.set === 0 && !closed(row) && lighterDone >= 0 && lighterDone < lighterSets.length
     ? lighterSets[lighterDone] : null
-  /** Two exercises back to back are up and neither has begun: what both take is said now,
-   *  while there is time to fetch it (there is none between the two). */
-  const ready = (() => {
-    const theirRows = partner && sets[partner.id]
-    if (!pairEquipment || !partner || !theirRows?.length || [...rows, ...theirRows].some(closed)) return null
-    const mine = toHaveReady(p, lighterNow?.kg ?? num(row.kg))
-    const theirs = toHaveReady(partner, num(theirRows[0].kg))
-    return mine || theirs ? { mine, theirs } : null
-  })()
+  /** Before two exercises done back to back: what each takes. */
+  const [ready, then] = pairToFetch(live, { ...ctx.current, now }) ?? []
   /** The other exercise of the pair and what it takes, under the one that comes next. */
-  const thenPartner = ready && partner && (
+  const thenPartner = then && (
     <div className="live-next" data-testid="live-next-partner">
       <span className="live-next-text">
         <span className="live-next-label">{t`Then straight into`}</span>
-        <b>{partner.display_name}</b>
-        <span className="num">{t`Set ${1} of ${sets[partner.id].length}`} · {setWords(sets[partner.id][0], partner)}</span>
-        {ready.theirs && <span className="num">{ready.theirs}</span>}
+        <b>{then.p.display_name}</b>
+        <span className="num">{t`Set ${1} of ${sets[then.p.id].length}`} · {setWords(sets[then.p.id][0], then.p)}</span>
+        {then.takes.length > 0 && <span className="num">{then.takes.join(' · ')}</span>}
       </span>
-      {nextFig(partner)}
+      {nextFig(then.p)}
     </div>
   )
 
@@ -877,7 +869,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
             <span className="live-next-text">
               <span className="live-next-label">{t`Next`}</span>
               <b>{upcoming ? upcoming.name : list[0]?.display_name}</b>
-              {!upcoming && ready?.mine && <span className="num">{ready.mine}</span>}
+              {!upcoming && !!ready?.takes.length && <span className="num">{ready.takes.join(' · ')}</span>}
             </span>
           </div>
           {!upcoming && thenPartner}
@@ -1197,7 +1189,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
               <span className="live-next-label">{justDone && justDone.id !== p.id ? t`Next exercise` : t`Next set`}</span>
               <b>{p.display_name}</b>
               <span className="num">{lighterNow ? warmUpSetNo(lighterN, lighterSets.length) : t`Set ${cur.set + 1} of ${rows.length}`} · {nextWords}</span>
-              {ready?.mine && <span className="num">{ready.mine}</span>}
+              {!!ready?.takes.length && <span className="num">{ready.takes.join(' · ')}</span>}
               {hint && !ready && <span className="live-next-hint" data-testid="live-next-hint">{t`Tap to see how`}</span>}
             </span>
             {nextFig(p) ?? <Icon name="chevron" size={18} />}

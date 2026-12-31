@@ -70,6 +70,7 @@ const COMING = 7
 /** The coming workouts, ready for a watch (only for someone who uses one). */
 function useComing(plan: Plan | null, idle: boolean) {
   const asks = useAsks()
+  const readies = useFeature('pair_equipment')
   const [known, setKnown] = useState(() => readWatch() != null)
   const on = idle && (known || readWatch()) && hasWatchLink()
   const sessions = useMemo(() => on && plan ? allSessions(plan).filter((s) => isOpen(s) && !isRoutine(s) && s.date > addDays(isoDay(), -7)).slice(0, COMING) : [], [on, plan])
@@ -87,7 +88,7 @@ function useComing(plan: Plan | null, idle: boolean) {
   // All of it or nothing: a watch lets go of what isn't in it.
   const coming = useMemo(() => !on || !plan ? { parts: {} } : wanted || (sessions.length > 0 && !figures) ? null : watchPlan(sessions.map((s) => {
     const { main } = afterWorkout(s)
-    return { w: s.id, d: s.date, day: fmtDay(s.date), name: focusLabel(s.focus), start: startOf(plan, s, main, 0), ctx: ctxFor(plan, s, main, asks) }
-  }), weightStep, figures, tips), [on, wanted, sessions, plan, asks, figures, tips])
+    return { w: s.id, d: s.date, day: fmtDay(s.date), name: focusLabel(s.focus), start: startOf(plan, s, main, 0), ctx: ctxFor(plan, s, main, asks, readies) }
+  }), weightStep, figures, tips), [on, wanted, sessions, plan, asks, readies, figures, tips])
   return { coming, onWatch: () => setKnown(true) }
 }

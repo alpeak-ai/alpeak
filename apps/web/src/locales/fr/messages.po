@@ -810,6 +810,14 @@ msgid "0 reps in reserve"
 msgstr "0 répétition en réserve"
 
 #: src/lib/equipment.ts
+msgid "1 × {n} kg dumbbell"
+msgstr "1 haltère de {n} kg"
+
+#: src/lib/equipment.ts
+msgid "1 × {n} kg kettlebell"
+msgstr "1 kettlebell de {n} kg"
+
+#: src/lib/equipment.ts
 msgid "1 dumbbell"
 msgstr "1 haltère"
 
@@ -6698,6 +6706,7 @@ msgid "Their week"
 msgstr "Leur semaine"
 
 #: src/components/LiveWorkout.tsx
+#: src/lib/watchLink.ts
 msgid "Then straight into"
 msgstr "Puis enchaîne avec"
 

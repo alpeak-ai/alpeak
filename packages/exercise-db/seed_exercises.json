@@ -476,6 +476,7 @@
 "grip": null,
 "can_add_weight": false,
 "same_as": [
+"Machine Chest Press, Plate-Loaded",
 "Leverage Chest Press"
 ]
 },
@@ -9135,7 +9136,7 @@
 },
 {
 "id": "butterfly",
-"name": "Butterfly",
+"name": "Pec Deck",
 "primary_muscles": [
 "chest"
 ],
@@ -9161,7 +9162,11 @@
 "one_implement": false,
 "grip": null,
 "can_add_weight": false,
-"same_as": []
+"same_as": [],
+"also_called": [
+"Butterfly",
+"Machine Chest Fly"
+]
 },
 {
 "id": "cable_chest_press",
@@ -9883,7 +9888,7 @@
 },
 {
 "id": "calf_machine_shoulder_shrug",
-"name": "Calf-Machine Shoulder Shrug",
+"name": "Calf Machine Shrug",
 "primary_muscles": [
 "traps"
 ],
@@ -9909,7 +9914,10 @@
 "one_implement": false,
 "grip": null,
 "can_add_weight": false,
-"same_as": []
+"same_as": [],
+"also_called": [
+"Calf-Machine Shoulder Shrug"
+]
 },
 {
 "id": "calf_press",
@@ -9943,7 +9951,7 @@
 },
 {
 "id": "calf_press_on_the_leg_press_machine",
-"name": "Calf Press On The Leg Press Machine",
+"name": "Calf Press on the Leg Press",
 "primary_muscles": [
 "calves"
 ],
@@ -9969,7 +9977,10 @@
 "one_implement": false,
 "grip": null,
 "can_add_weight": false,
-"same_as": []
+"same_as": [],
+"also_called": [
+"Calf Press On The Leg Press Machine"
+]
 },
 {
 "id": "calf_raise_on_a_dumbbell",
@@ -10245,7 +10256,7 @@
 },
 {
 "id": "chair_squat",
-"name": "Chair Squat",
+"name": "Machine Squat",
 "primary_muscles": [
 "quadriceps"
 ],
@@ -10275,7 +10286,10 @@
 "one_implement": false,
 "grip": null,
 "can_add_weight": false,
-"same_as": []
+"same_as": [],
+"also_called": [
+"Chair Squat"
+]
 },
 {
 "id": "chest_push_from_3_point_stance",
@@ -17747,7 +17761,7 @@
 },
 {
 "id": "leverage_chest_press",
-"name": "Leverage Chest Press",
+"name": "Machine Chest Press, Plate-Loaded",
 "primary_muscles": [
 "chest"
 ],
@@ -17778,11 +17792,14 @@
 "can_add_weight": false,
 "same_as": [
 "Machine Chest Press"
+],
+"also_called": [
+"Leverage Chest Press"
 ]
 },
 {
 "id": "leverage_deadlift",
-"name": "Leverage Deadlift",
+"name": "Machine Deadlift",
 "primary_muscles": [
 "quadriceps"
 ],
@@ -17811,11 +17828,14 @@
 "one_implement": false,
 "grip": null,
 "can_add_weight": false,
-"same_as": []
+"same_as": [],
+"also_called": [
+"Leverage Deadlift"
+]
 },
 {
 "id": "leverage_decline_chest_press",
-"name": "Leverage Decline Chest Press",
+"name": "Machine Decline Chest Press",
 "primary_muscles": [
 "chest"
 ],
@@ -17846,11 +17866,14 @@
 "one_implement": false,
 "grip": null,
 "can_add_weight": false,
-"same_as": []
+"same_as": [],
+"also_called": [
+"Leverage Decline Chest Press"
+]
 },
 {
 "id": "leverage_high_row",
-"name": "Leverage High Row",
+"name": "Machine High Row",
 "primary_muscles": [
 "middle back"
 ],
@@ -17878,11 +17901,14 @@
 "one_implement": false,
 "grip": null,
 "can_add_weight": false,
-"same_as": []
+"same_as": [],
+"also_called": [
+"Leverage High Row"
+]
 },
 {
 "id": "leverage_incline_chest_press",
-"name": "Leverage Incline Chest Press",
+"name": "Machine Incline Chest Press",
 "primary_muscles": [
 "chest"
 ],
@@ -17913,11 +17939,14 @@
 "one_implement": false,
 "grip": null,
 "can_add_weight": false,
-"same_as": []
+"same_as": [],
+"also_called": [
+"Leverage Incline Chest Press"
+]
 },
 {
 "id": "leverage_iso_row",
-"name": "Leverage Iso Row",
+"name": "Machine Row, Plate-Loaded",
 "primary_muscles": [
 "lats"
 ],
@@ -17946,11 +17975,14 @@
 "one_implement": false,
 "grip": null,
 "can_add_weight": false,
-"same_as": []
+"same_as": [],
+"also_called": [
+"Leverage Iso Row"
+]
 },
 {
 "id": "leverage_shoulder_press",
-"name": "Leverage Shoulder Press",
+"name": "Machine Shoulder Press, Plate-Loaded",
 "primary_muscles": [
 "shoulders"
 ],
@@ -17979,12 +18011,16 @@
 "grip": null,
 "can_add_weight": false,
 "same_as": [
+"Machine Shoulder Press",
 "Machine Shoulder, Military Press"
+],
+"also_called": [
+"Leverage Shoulder Press"
 ]
 },
 {
 "id": "leverage_shrug",
-"name": "Leverage Shrug",
+"name": "Machine Shrug",
 "primary_muscles": [
 "traps"
 ],
@@ -18012,7 +18048,10 @@
 "one_implement": false,
 "grip": null,
 "can_add_weight": false,
-"same_as": []
+"same_as": [],
+"also_called": [
+"Leverage Shrug"
+]
 },
 {
 "id": "linear_3_part_start_technique",
@@ -18798,7 +18837,7 @@
 },
 {
 "id": "lying_t_bar_row",
-"name": "Lying T-Bar Row",
+"name": "Chest-Supported T-Bar Row",
 "primary_muscles": [
 "middle back"
 ],
@@ -18827,7 +18866,10 @@
 "one_implement": false,
 "grip": null,
 "can_add_weight": false,
-"same_as": []
+"same_as": [],
+"also_called": [
+"Lying T-Bar Row"
+]
 },
 {
 "id": "lying_triceps_press",
@@ -18962,7 +19004,7 @@
 },
 {
 "id": "machine_shoulder_military_press",
-"name": "Machine Shoulder, Military Press",
+"name": "Machine Shoulder Press",
 "primary_muscles": [
 "shoulders"
 ],
@@ -18991,7 +19033,11 @@
 "grip": null,
 "can_add_weight": false,
 "same_as": [
+"Machine Shoulder Press, Plate-Loaded",
 "Leverage Shoulder Press"
+],
+"also_called": [
+"Machine Shoulder, Military Press"
 ]
 },
 {
@@ -22646,7 +22692,7 @@
 },
 {
 "id": "reverse_machine_flyes",
-"name": "Reverse Machine Flyes",
+"name": "Machine Reverse Fly",
 "primary_muscles": [
 "shoulders"
 ],
@@ -22672,7 +22718,12 @@
 "one_implement": false,
 "grip": null,
 "can_add_weight": false,
-"same_as": []
+"same_as": [],
+"also_called": [
+"Reverse Machine Flyes",
+"Reverse Pec Deck",
+"Rear Delt Fly Machine"
+]
 },
 {
 "id": "reverse_plate_curls",
@@ -25549,7 +25600,7 @@
 },
 {
 "id": "smith_machine_overhead_shoulder_press",
-"name": "Smith Machine Overhead Shoulder Press",
+"name": "Smith Machine Shoulder Press",
 "primary_muscles": [
 "shoulders"
 ],
@@ -25577,7 +25628,10 @@
 "one_implement": false,
 "grip": "over_away",
 "can_add_weight": false,
-"same_as": []
+"same_as": [],
+"also_called": [
+"Smith Machine Overhead Shoulder Press"
+]
 },
 {
 "id": "smith_machine_pistol_squat",
@@ -25747,7 +25801,7 @@
 },
 {
 "id": "smith_single_leg_split_squat",
-"name": "Smith Single-Leg Split Squat",
+"name": "Smith Machine Split Squat",
 "primary_muscles": [
 "quadriceps"
 ],
@@ -25777,7 +25831,10 @@
 "one_implement": false,
 "grip": null,
 "can_add_weight": false,
-"same_as": []
+"same_as": [],
+"also_called": [
+"Smith Single-Leg Split Squat"
+]
 },
 {
 "id": "snatch",
@@ -26876,7 +26933,7 @@
 },
 {
 "id": "standing_calf_raises",
-"name": "Standing Calf Raises",
+"name": "Machine Standing Calf Raise",
 "primary_muscles": [
 "calves"
 ],
@@ -26902,7 +26959,10 @@
 "one_implement": false,
 "grip": null,
 "can_add_weight": false,
-"same_as": []
+"same_as": [],
+"also_called": [
+"Standing Calf Raises"
+]
 },
 {
 "id": "standing_concentration_curl",
@@ -28533,7 +28593,7 @@
 },
 {
 "id": "thigh_abductor",
-"name": "Thigh Abductor",
+"name": "Hip Abduction Machine",
 "primary_muscles": [
 "abductors"
 ],
@@ -28561,11 +28621,16 @@
 "one_implement": false,
 "grip": null,
 "can_add_weight": false,
-"same_as": []
+"same_as": [],
+"also_called": [
+"Thigh Abductor",
+"Hip Abductor Machine",
+"Outer Thigh Machine"
+]
 },
 {
 "id": "thigh_adductor",
-"name": "Thigh Adductor",
+"name": "Hip Adduction Machine",
 "primary_muscles": [
 "adductors"
 ],
@@ -28594,7 +28659,12 @@
 "one_implement": false,
 "grip": null,
 "can_add_weight": false,
-"same_as": []
+"same_as": [],
+"also_called": [
+"Thigh Adductor",
+"Hip Adductor Machine",
+"Inner Thigh Machine"
+]
 },
 {
 "id": "tire_flip",

@@ -82,8 +82,10 @@ def swaps(repo: Repository, catalog: ExerciseCatalog, plan: Plan, today: date, *
         """`week`: the other exercises of that week; `before`: the ones that come first."""
         if drop is not None:
             return liked_in(options) or (options[0] if options else None)
+        gear = rules.preferred_equipment
         if ruled_out(ex):
-            return options[0] if options else None
+            # With the equipment they prefer when there is one, or the next rework moves it again.
+            return next((c for c in options if c.equipment in gear), options[0] if options else None)
         looks = {planner.looks_like(c) for c in week}
         look = planner.looks_like(ex)
         if rules.appetite == "high" and not (strength and ex.mechanic == "compound") \
@@ -98,7 +100,6 @@ def swaps(repo: Repository, catalog: ExerciseCatalog, plan: Plan, today: date, *
         liked = liked_in([c for c in options if c.id not in there])
         if liked is not None:
             return liked
-        gear = rules.preferred_equipment
         if gear and ex.equipment not in gear and ex.equipment != _BODY and not any(
                 c.equipment in gear and planner.looks_like(c)[0] == look[0] for c in week):
             return next((c for c in options if c.equipment in gear), None)

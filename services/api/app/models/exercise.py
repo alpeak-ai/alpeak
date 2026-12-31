@@ -66,6 +66,9 @@ class Exercise(Base):
     # Other names the catalog has this very exercise under ("Dumbbell Incline Row" is the
     # chest-supported row): a dislike of one covers them all.
     same_as: list[str] = Field(default_factory=list)
+    # What the app called it before a rename, and what else gyms call it ("Butterfly" for the
+    # pec deck): the search finds it by them, and what was saved under them still counts.
+    also_called: list[str] = Field(default_factory=list)
 
     # ---- Garmin enum mapping (two-level); None → degrade to <category>_unknown on push ----
     garmin_category: str | None = None

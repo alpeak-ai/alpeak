@@ -332,6 +332,54 @@ def _transform(raw: dict) -> dict | None:
 RENAMES: dict[str, str] = {
     "hyperextensions_with_no_hyperextension_bench": "Partner-Held Back Extension",
     "hyperextensions_back_extensions": "Back Extension on a Bench",
+    # Machines, as gyms and other fitness apps call them ("Leverage" means nothing there).
+    # "Plate-Loaded" only where the same machine also comes with a weight stack.
+    "machine_shoulder_military_press": "Machine Shoulder Press",
+    "leverage_shoulder_press": "Machine Shoulder Press, Plate-Loaded",
+    "smith_machine_overhead_shoulder_press": "Smith Machine Shoulder Press",
+    "leverage_chest_press": "Machine Chest Press, Plate-Loaded",
+    "leverage_incline_chest_press": "Machine Incline Chest Press",
+    "leverage_decline_chest_press": "Machine Decline Chest Press",
+    "butterfly": "Pec Deck",
+    "reverse_machine_flyes": "Machine Reverse Fly",
+    "leverage_iso_row": "Machine Row, Plate-Loaded",
+    "leverage_high_row": "Machine High Row",
+    "lying_t_bar_row": "Chest-Supported T-Bar Row",
+    "leverage_shrug": "Machine Shrug",
+    "calf_machine_shoulder_shrug": "Calf Machine Shrug",
+    "leverage_deadlift": "Machine Deadlift",
+    "chair_squat": "Machine Squat",
+    "smith_single_leg_split_squat": "Smith Machine Split Squat",
+    "thigh_abductor": "Hip Abduction Machine",
+    "thigh_adductor": "Hip Adduction Machine",
+    "standing_calf_raises": "Machine Standing Calf Raise",
+    "calf_press_on_the_leg_press_machine": "Calf Press on the Leg Press",
+}
+
+#: Other names for one exercise: what the app called it before a rename (saved workouts,
+#: weights and likes are kept under the name of the day, so a renamed exercise must list
+#: its old name here) and what else gyms call it. The search finds it by them.
+ALSO_CALLED: dict[str, tuple[str, ...]] = {
+    "machine_shoulder_military_press": ("Machine Shoulder, Military Press",),
+    "leverage_shoulder_press": ("Leverage Shoulder Press",),
+    "smith_machine_overhead_shoulder_press": ("Smith Machine Overhead Shoulder Press",),
+    "leverage_chest_press": ("Leverage Chest Press",),
+    "leverage_incline_chest_press": ("Leverage Incline Chest Press",),
+    "leverage_decline_chest_press": ("Leverage Decline Chest Press",),
+    "butterfly": ("Butterfly", "Machine Chest Fly"),
+    "reverse_machine_flyes": ("Reverse Machine Flyes", "Reverse Pec Deck", "Rear Delt Fly Machine"),
+    "leverage_iso_row": ("Leverage Iso Row",),
+    "leverage_high_row": ("Leverage High Row",),
+    "lying_t_bar_row": ("Lying T-Bar Row",),
+    "leverage_shrug": ("Leverage Shrug",),
+    "calf_machine_shoulder_shrug": ("Calf-Machine Shoulder Shrug",),
+    "leverage_deadlift": ("Leverage Deadlift",),
+    "chair_squat": ("Chair Squat",),
+    "smith_single_leg_split_squat": ("Smith Single-Leg Split Squat",),
+    "thigh_abductor": ("Thigh Abductor", "Hip Abductor Machine", "Outer Thigh Machine"),
+    "thigh_adductor": ("Thigh Adductor", "Hip Adductor Machine", "Inner Thigh Machine"),
+    "standing_calf_raises": ("Standing Calf Raises",),
+    "calf_press_on_the_leg_press_machine": ("Calf Press On The Leg Press Machine",),
 }
 _ODD = re.compile(r"\s+-\s+|\s*\(|/")
 
@@ -468,8 +516,8 @@ SAME_EXERCISE: tuple[tuple[str, ...], ...] = (
 def with_other_names(recs: list[dict]) -> list[dict]:
     """The finished catalog with, on each exercise of a `SAME_EXERCISE` group, the names of
     the others in it."""
-    names = {r["id"]: r["name"] for r in recs}
-    same = {i: [names[o] for o in group if o != i] for group in SAME_EXERCISE for i in group}
+    names = {r["id"]: [r["name"], *ALSO_CALLED.get(r["id"], ())] for r in recs}
+    same = {i: [n for o in group if o != i for n in names[o]] for group in SAME_EXERCISE for i in group}
     return [{**r, "same_as": same.get(r["id"], [])} for r in recs]
 
 
@@ -487,6 +535,8 @@ def finish(rec: dict) -> dict:
     rec["one_implement"] = one_implement(rec)
     rec["can_add_weight"] = can_add_weight(rec)
     rec["name"] = RENAMES.get(rec["id"]) or plain_name(rec["name"])
+    if rec["id"] in ALSO_CALLED:
+        rec["also_called"] = list(ALSO_CALLED[rec["id"]])
     return rec
 
 
@@ -536,6 +586,16 @@ def kit_only() -> None:
     print(f"Wrote {OUT.name}: kit on {sum(1 for r in out if r['needs'])} of {len(out)}")
 
 
+def names_only() -> None:
+    """Refresh the names (RENAMES, ALSO_CALLED) on the built catalog, leaving the rest."""
+    out = [{**{k: v for k, v in r.items() if k != "also_called"},
+            "name": RENAMES.get(r["id"]) or r["name"],
+            **({"also_called": list(ALSO_CALLED[r["id"]])} if r["id"] in ALSO_CALLED else {})}
+           for r in json.loads(OUT.read_text())]
+    OUT.write_text(json.dumps(with_other_names(out), indent=0, ensure_ascii=False))
+    print(f"Wrote {OUT.name}: {len(RENAMES)} names of our own, other names on {len(ALSO_CALLED)}")
+
+
 def one_field_only(field: str, value: Callable[[dict], object]) -> None:
     """Refresh one field of our own on the built catalog, leaving the rest as it is."""
     out = [{**r, field: value(r)} for r in json.loads(OUT.read_text())]
@@ -552,6 +612,8 @@ if __name__ == "__main__":
         one_field_only("one_implement", one_implement)
     elif "--can-add-weight" in sys.argv:
         one_field_only("can_add_weight", can_add_weight)
+    elif "--names" in sys.argv:
+        names_only()
     elif "--same-as" in sys.argv:
         built = {r["id"]: r["same_as"] for r in with_other_names(json.loads(OUT.read_text()))}
         one_field_only("same_as", lambda r: built[r["id"]])

@@ -211,7 +211,7 @@ FEATURES: tuple[Feature, ...] = (
         i18n.N_("Equipment for back-to-back exercises"),
         i18n.N_("Before two exercises done back to back, the live workout shows the equipment both of them take, with the weights, while there is still time to fetch it."),
         default="admins",
-        works=Works(web="next", ios="next", android="next"),
+        works=Works(web="2.20.0", ios="2.20.0", android="2.20.0"),
     ),
 )
 

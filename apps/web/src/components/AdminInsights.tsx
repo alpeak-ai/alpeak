@@ -118,9 +118,9 @@ export function AdminUseCard() {
       )}
       {visits.length > 0 && (
         <>
-          <h4><Trans>Where visitors from links stop (all time)</Trans></h4>
+          <h4><Trans>How far visitors from links get (all time)</Trans></h4>
           <table className="admin-use-table" data-testid="admin-link-steps">
-            <thead><tr><th /><th className="num"><Trans>Opened the app</Trans></th><th className="num"><Trans>Finished the setup questions</Trans></th><th className="num"><Trans>Saw their first week</Trans></th><th className="num"><Trans context="how many people">Joined</Trans></th></tr></thead>
+            <thead><tr><th /><th className="num"><Trans>Opened the app</Trans></th><th className="num"><Trans>Finished the questions</Trans></th><th className="num"><Trans>Saw their week</Trans></th><th className="num"><Trans context="how many people">Joined</Trans></th></tr></thead>
             <tbody>
               {visits.map((r) => (
                 <tr key={r.ref}>
@@ -143,7 +143,8 @@ export function AdminUseCard() {
             <tbody>
               {members.map((r) => (
                 <tr key={`${r.ref ?? ''}|${r.platform}`}>
-                  <td>{r.ref ?? t`No link code`} · {PLATFORM_NAMES[r.platform] ? _(PLATFORM_NAMES[r.platform]) : r.platform}</td>
+                  {/* A link opens the website: only a phone app is worth saying. */}
+                  <td>{r.ref && r.platform === 'web' ? r.ref : `${r.ref ?? t`No link code`} · ${PLATFORM_NAMES[r.platform] ? _(PLATFORM_NAMES[r.platform]) : r.platform}`}</td>
                   <td className="num">{r.joined}</td>
                   <td className="num">{r.with_plan}</td>
                   <td className="num">{r.paying}</td>

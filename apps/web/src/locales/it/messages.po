@@ -2608,8 +2608,8 @@ msgid "Finished after {elapsed}"
 msgstr "Finito dopo {elapsed}"
 
 #: src/components/AdminInsights.tsx
-msgid "Finished the setup questions"
-msgstr "Domande iniziali completate"
+msgid "Finished the questions"
+msgstr "Domande finite"
 
 #: src/components/Admin.tsx
 msgid "First week check-in"
@@ -3128,6 +3128,10 @@ msgstr "Come ti trovi con Alpeak finora?"
 #: src/components/Feedback.tsx
 msgid "How do you like it?"
 msgstr "Ti piace?"
+
+#: src/components/AdminInsights.tsx
+msgid "How far visitors from links get (all time)"
+msgstr "Fin dove arrivano i visitatori dei link (in totale)"
 
 #: src/components/EventCards.tsx
 msgid "How hard"
@@ -5581,8 +5585,8 @@ msgid "Saving…"
 msgstr "Salvataggio…"
 
 #: src/components/AdminInsights.tsx
-msgid "Saw their first week"
-msgstr "Prima settimana vista"
+msgid "Saw their week"
+msgstr "Settimana vista"
 
 #: src/components/ProfileCards.tsx
 msgid "Say what you can do"
@@ -7344,10 +7348,6 @@ msgstr "Dove ti fa male?"
 #: src/components/AdminInsights.tsx
 msgid "Where members come from (all time)"
 msgstr "Da dove arrivano i membri (in totale)"
-
-#: src/components/AdminInsights.tsx
-msgid "Where visitors from links stop (all time)"
-msgstr "Dove si fermano i visitatori dei link (in totale)"
 
 #: src/components/BodySpots.tsx
 msgid "Where you feel it"

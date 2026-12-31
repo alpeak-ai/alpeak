@@ -84,10 +84,10 @@ HOW_TO: dict[str, tuple[list[str], str]] = {
         "Lock your arms out overhead, then lower it to your shoulders.",
     ], "Squeeze your glutes so your lower back doesn't arch."),
     "dumbbell_shoulder_press": ([
-        "Sit or stand holding a dumbbell in each hand at shoulder height, palms forward.",
+        "Sit holding a dumbbell in each hand at shoulder height, palms forward.",
         "Press the dumbbells up until your arms are straight overhead.",
         "Lower them slowly back to shoulder height.",
-    ], "Keep your ribs down and your back against the pad if seated."),
+    ], "Keep your ribs down and your back against the pad."),
     "lateral_raise": ([
         "Stand holding a light dumbbell in each hand at your sides.",
         "With a slight bend in your elbows, raise your arms out to the side up to shoulder height.",

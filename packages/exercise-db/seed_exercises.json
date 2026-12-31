@@ -560,12 +560,12 @@
 "garmin_category": "shoulder_press",
 "garmin_exercise_name": null,
 "instructions": [
-"Sit or stand holding a dumbbell in each hand at shoulder height, palms forward.",
+"Sit holding a dumbbell in each hand at shoulder height, palms forward.",
 "Press the dumbbells up until your arms are straight overhead.",
 "Lower them slowly back to shoulder height."
 ],
 "needs": [],
-"cue": "Keep your ribs down and your back against the pad if seated.",
+"cue": "Keep your ribs down and your back against the pad.",
 "mistake": "Cutting the reps short instead of lowering to shoulder height.",
 "seated": true,
 "one_implement": false,

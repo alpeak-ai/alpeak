@@ -300,11 +300,11 @@
   "dumbbell_shoulder_press": {
     "name": "Développé épaules aux haltères assis",
     "steps": [
-      "Assis ou debout, un haltère dans chaque main à hauteur d’épaules, paumes vers l’avant.",
+      "Assis, un haltère dans chaque main à hauteur d’épaules, paumes vers l’avant.",
       "Pousse les haltères jusqu’à ce que les bras soient tendus au-dessus de la tête.",
       "Redescends-les lentement à hauteur d’épaules."
     ],
-    "cue": "Garde les côtes basses et le dos contre le dossier si tu es assis.",
+    "cue": "Garde les côtes basses et le dos contre le dossier.",
     "mistake": "Raccourcir le mouvement au lieu de redescendre à hauteur d’épaules."
   },
   "lateral_raise": {

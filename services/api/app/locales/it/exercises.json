@@ -161,11 +161,11 @@
   "dumbbell_shoulder_press": {
     "name": "Lento seduto con manubri",
     "steps": [
-      "Da seduti o in piedi, tieni un manubrio per mano all’altezza delle spalle, palmi in avanti.",
+      "Da seduti, tieni un manubrio per mano all’altezza delle spalle, palmi in avanti.",
       "Spingi i manubri in alto finché le braccia non sono tese sopra la testa.",
       "Riabbassali piano all’altezza delle spalle."
     ],
-    "cue": "Costole basse e schiena contro lo schienale se ti alleni da seduti.",
+    "cue": "Costole basse e schiena contro lo schienale.",
     "mistake": "Accorciare le ripetizioni invece di scendere all’altezza delle spalle."
   },
   "lateral_raise": {

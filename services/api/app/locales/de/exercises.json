@@ -161,11 +161,11 @@
   "dumbbell_shoulder_press": {
     "name": "Schulterdrücken mit Kurzhanteln im Sitzen",
     "steps": [
-      "Setz oder stell dich hin, in jeder Hand eine Kurzhantel auf Schulterhöhe, Handflächen nach vorn.",
+      "Setz dich hin, in jeder Hand eine Kurzhantel auf Schulterhöhe, Handflächen nach vorn.",
       "Drück die Kurzhanteln hoch, bis die Arme über dem Kopf gestreckt sind.",
       "Senk sie langsam zurück auf Schulterhöhe."
     ],
-    "cue": "Rippen unten lassen, im Sitzen den Rücken am Polster.",
+    "cue": "Rippen unten lassen, den Rücken am Polster.",
     "mistake": "Die Wiederholungen abkürzen, statt bis auf Schulterhöhe abzusenken."
   },
   "lateral_raise": {

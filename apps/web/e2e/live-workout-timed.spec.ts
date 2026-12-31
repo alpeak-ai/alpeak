@@ -135,6 +135,28 @@ const listenToTones = () => {
 const tones = async (page: Page) => (await page.evaluate(() => (window as unknown as { heard: number[] }).heard))
   .filter((f) => f !== 1760 && f !== 2640)
 
+test('a Russian twist for time with a weight: added while it counts down, carried on, and saved', async ({ page }) => {
+  const { live } = await openTimed(page)
+  await live.getByTestId('live-exercise-name').click()
+  const sheet = page.getByRole('dialog', { name: 'Which exercise did you do?' })
+  await sheet.getByTestId('done-instead-search').fill('russian twist')
+  await sheet.getByRole('button', { name: 'Russian Twist', exact: true }).click()
+  await expect(live.getByRole('heading', { level: 1 })).toHaveText('Russian Twist')
+  await live.getByRole('button', { name: 'Start', exact: true }).click()
+  await expect(live.getByTestId('live-work')).toBeVisible()
+  await live.getByRole('button', { name: 'Add weight' }).click()
+  await live.getByRole('textbox', { name: 'kg', exact: true }).fill('10')
+  await page.clock.fastForward(8000)
+  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  await page.getByRole('button', { name: 'Finish' }).click()
+  await page.getByTestId('live-summary').getByRole('button', { name: 'Save workout' }).click()
+  await expect.poll(async () => {
+    const plans = await (await page.request.get(`${API_URL}/plans`)).json() as { blocks: { weeks: { sessions: { prescriptions: { exercise_id: string; actuals: object[] }[] }[] }[] }[] }[]
+    return plans[0].blocks.flatMap((b) => b.weeks.flatMap((w) => w.sessions.flatMap((s) => s.prescriptions)))
+      .find((p) => p.exercise_id === 'russian_twist' && p.actuals.length)?.actuals
+  }).toEqual([expect.objectContaining({ weight_kg: 10, reps: null, duration_seconds: expect.any(Number) })])
+})
+
 test('timed sets sound: 3-2-1 then go after the get-ready, 3-2-1 then a different stop at the end', async ({ page }) => {
   await page.addInitScript(listenToTones)
   const { live, secs } = await openTimed(page)

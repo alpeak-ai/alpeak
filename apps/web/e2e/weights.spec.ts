@@ -27,7 +27,7 @@ test('the first workout gives every exercise a weight or a cue, never "RIR"', as
   // apps say it), then its own weight.
   await expect(sheet.getByTestId('wo-scheme').first()).toHaveText(/^\d+ sets? · \d+(–\d+)? reps?( · \d–\d reps in reserve)?$/)
   await expect(sheet.getByTestId('wo-scheme').filter({ hasText: /reps in reserve$/ }).first()).toBeVisible()
-  const cue = /^(Try (a )?\d+(\.\d+)? kg|Start with a|Pick a weight|Start at|Bodyweight|Hold steady|Easy pace|Hard for)/
+  const cue = /^(Try (a )?\d+(\.\d+)? kg|Start with a|Pick a weight|Start at|Bodyweight|Hold steady|Keep moving|Easy pace|Hard for)/
   for (let i = 0; i < n; i++) {
     const own = exercises.nth(i).locator('.wo-cue')
     if (await own.count()) await expect(own).toHaveText(cue)

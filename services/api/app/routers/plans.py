@@ -219,22 +219,22 @@ def _option(e, plan: Plan, session_id: str, slot=None, user=None) -> SwapOption:
     from app import i18n_content
     from app.coach import start_loads
     from app.models import Prescription
-    from app.models.effort import is_bodyweight
 
-    as_slot = Prescription(exercise_id=e.id, display_name=e.name)
+    # With no slot to fill, a set of reps (one with none would read as timed).
+    as_slot = Prescription(exercise_id=e.id, display_name=e.name, rep_low=1, rep_high=1)
     guess = cue = None
     session = plan.find_session(session_id)
     if slot is not None and session is not None:
-        sized = Prescription(exercise_id=e.id, display_name=e.name, sets=slot.sets,
-                             rep_low=slot.rep_low, rep_high=slot.rep_high,
-                             work_seconds=slot.work_seconds,
-                             intensity_type=slot.intensity_type,
-                             intensity_value=slot.intensity_value)
-        guess = sized.first_guess_kg = start_loads.weight_to_try(
-            sized, user, start_loads.last_lifted(plan), session.date)
-        cue = sized.cue
+        as_slot = Prescription(exercise_id=e.id, display_name=e.name, sets=slot.sets,
+                               rep_low=slot.rep_low, rep_high=slot.rep_high,
+                               work_seconds=slot.work_seconds,
+                               intensity_type=slot.intensity_type,
+                               intensity_value=slot.intensity_value)
+        guess = as_slot.first_guess_kg = start_loads.weight_to_try(
+            as_slot, user, start_loads.last_lifted(plan), session.date)
+        cue = as_slot.cue
     return SwapOption(exercise_id=e.id, display_name=i18n_content.exercise_name(e.id, e.name),
-                      load_per=as_slot.load_per, one_implement=as_slot.one_implement, weighted=not is_bodyweight(as_slot),
+                      load_per=as_slot.load_per, one_implement=as_slot.one_implement, weighted=as_slot.needs_weight,
                       can_add_weight=as_slot.can_add_weight, guess_kg=guess, cue=cue, needs_station=as_slot.needs_station,
                       equipment=as_slot.equipment)
 

@@ -216,14 +216,15 @@ msgstr "{0} : +{kg} kg depuis le {since}."
 msgid "{0} kg"
 msgstr "{0} kg"
 
+#. placeholder {0}: formatNumber(kg)
 #. placeholder {0}: formatNumber(light.kg)
 #. placeholder {0}: formatNumber(lighterNow.kg)
-#. placeholder {0}: formatNumber(nextLighter.kg)
 #. placeholder {1}: light.reps
 #. placeholder {1}: lighterNow.reps
 #. placeholder {1}: nextLighter.reps
 #: src/components/LiveWorkout.tsx
 #: src/lib/watchLink.ts
+#: src/lib/weights.ts
 msgid "{0} kg × {1}"
 msgstr "{0} kg × {1}"
 
@@ -281,11 +282,11 @@ msgstr "{0} sur 5"
 
 #. placeholder {0}: info.reps
 #. placeholder {0}: l.display_name
-#. placeholder {0}: repsText(r)
+#. placeholder {0}: r.range ?? r.reps
 #: src/components/KnownWeights.tsx
-#: src/components/LiveWorkout.tsx
 #: src/components/ProfileCards.tsx
 #: src/lib/watchLink.ts
+#: src/lib/weights.ts
 msgid "{0} reps"
 msgstr "{0} répétitions"
 
@@ -2366,6 +2367,7 @@ msgstr "Haltères uniquement"
 #: src/components/LiveWorkout.tsx
 #: src/lib/plan.ts
 #: src/lib/watchLink.ts
+#: src/lib/weights.ts
 msgid "each side"
 msgstr "par côté"
 

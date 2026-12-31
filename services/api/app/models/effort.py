@@ -100,6 +100,14 @@ def hard_effort(p: Prescription) -> bool:
     return p.intensity_type == IntensityType.rpe and is_timed(p) and is_cardio(p)
 
 
+def _is_hold(p: Prescription) -> bool:
+    """Held still (a plank), not repeated (a Russian twist); an unknown exercise counts as held."""
+    from app.data.exercise_db import get_catalog  # lazy: the catalog imports the models
+
+    ex = get_catalog().get(p.exercise_id)
+    return ex is None or ex.force == "static"
+
+
 def is_bodyweight(p: Prescription) -> bool:
     return _equipment(p.exercise_id) in BODYWEIGHT
 
@@ -160,7 +168,7 @@ def cue(p: Prescription) -> str:
     """What to lift, one line per exercise: 'Start at 42.5 kg · 2–3 reps in reserve',
     'Try 10 kg per dumbbell · 2–3 reps in reserve' (a first guess), 'Pick a
     weight you could lift 2 to 3 more times than the reps shown', 'Bodyweight ·
-    2–3 reps in reserve', 'Hold steady for 30 s'."""
+    2–3 reps in reserve', 'Hold steady for 30 s', 'Keep moving for 30 s'."""
     from app.models.plan import HOLD_SECONDS, is_timed
 
     effort = effort_words(p)
@@ -185,6 +193,9 @@ def cue(p: Prescription) -> str:
     if is_timed(p):
         time = _secs(p.work_seconds or HOLD_SECONDS)
         if is_bodyweight(p) or p.start_kg is None:
+            if is_bodyweight(p) and not _is_hold(p):
+                return (_("Keep moving for {time} each side", time=time) if p.per_side
+                        else _("Keep moving for {time}", time=time))
             if is_bodyweight(p):
                 return (_("Hold steady for {time} each side", time=time) if p.switch_sides
                         else _("Hold steady for {time}", time=time))

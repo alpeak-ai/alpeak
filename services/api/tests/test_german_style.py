@@ -81,7 +81,7 @@ SAME_IN_GERMAN = {
     w.lower() for w in (
         "Admin", "Cardio", "Sport", "Chat", "Code", "Coach", "Workout", "Workouts", "App",
         "Feedback", "Status", "Stress", "Motivation", "Start", "Name", "Pause", "Minuten",
-        "Pilates", "Yoga", "Burpees", "Dips", "Plank", "Kettlebell", "Kettlebells", "Hip Thrust",
+        "Pilates", "Yoga", "Burpees", "Dips", "Plank", "Kettlebell", "Box", "Kettlebells", "Hip Thrust",
         "Face Pull", "Push Press", "Pistol Squat", "Nordic Curl", "Bizeps", "Trizeps", "bpm",
         "min", "Version {running}", "tempo {0}", "Tempo {0}", "Training", "Sources", "Stretching",
         "Qi Gong", "Mobility", "Alpeak", "OK", "E-Mail", "Check-ins", "Coach offline", "Details",

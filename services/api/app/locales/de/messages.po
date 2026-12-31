@@ -4225,6 +4225,14 @@ msgstr "Gewicht bei Übungen mit dem eigenen Körpergewicht"
 msgid "On bodyweight exercises often done with a weight (Russian twist, pull-up, push-up), “Add weight” opens a weight box. The weight is kept for next time."
 msgstr "Bei Körpergewichtsübungen, die oft mit Gewicht gemacht werden (Russian Twist, Klimmzug, Liegestütz), öffnet „Gewicht hinzufügen“ ein Feld dafür. Beim nächsten Mal steht das Gewicht schon da."
 
+#: app/features.py
+msgid "Equipment for back-to-back exercises"
+msgstr "Ausrüstung für Übungen im Wechsel"
+
+#: app/features.py
+msgid "Before two exercises done back to back, the live workout shows the equipment both of them take, with the weights, while there is still time to fetch it."
+msgstr "Vor zwei Übungen im Wechsel zeigt das laufende Workout Ausrüstung und Gewichte für beide, solange noch Zeit ist, alles zu holen."
+
 #: app/i18n.py
 msgctxt "list"
 msgid "{items} and {last}"
@@ -5209,6 +5217,14 @@ msgstr "Halte dein Workout an"
 #: app/news.py
 msgid "Interrupted mid-workout? Pause it, and your rest picks up right where it stopped."
 msgstr "Mitten im Workout unterbrochen? Halte es an, und deine Pause läuft genau dort weiter, wo sie aufgehört hat."
+
+#: app/news.py
+msgid "Two exercises back to back? Get set first"
+msgstr "Zwei Übungen im Wechsel? Leg dir alles zurecht"
+
+#: app/news.py
+msgid "Your workout now shows the equipment and weights for both while you rest, so you can go straight from one to the other."
+msgstr "In der Pause siehst du jetzt Ausrüstung und Gewichte für beide Übungen. So wechselst du direkt von einer zur anderen."
 
 #: app/news.py
 msgid "I'd like a few stretches at the end of my workouts."

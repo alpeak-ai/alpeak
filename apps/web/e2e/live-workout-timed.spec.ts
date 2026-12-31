@@ -108,7 +108,7 @@ test('a side stopped early goes on to the other, and the set counts what each si
   const { live, secs } = await openTimed(page, true)
   await live.getByRole('button', { name: 'Start', exact: true }).click()
   await page.clock.fastForward(3000 + 10_000)
-  await live.getByRole('button', { name: 'Switch sides now' }).click()
+  await live.getByRole('button', { name: 'Skip to the other side' }).click()
   await expect(live.getByTestId('live-side')).toHaveText('Other side')
   // Ready before the five seconds are up.
   await live.getByRole('button', { name: 'Start now' }).click()

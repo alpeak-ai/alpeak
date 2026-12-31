@@ -489,6 +489,7 @@
 "grip": null,
 "can_add_weight": false,
 "same_as": [
+"Machine Chest Press, Plate-Loaded",
 "Leverage Chest Press"
 ],
 "alternates": false
@@ -576,12 +577,12 @@
 "garmin_category": "shoulder_press",
 "garmin_exercise_name": null,
 "instructions": [
-"Sit or stand holding a dumbbell in each hand at shoulder height, palms forward.",
+"Sit holding a dumbbell in each hand at shoulder height, palms forward.",
 "Press the dumbbells up until your arms are straight overhead.",
 "Lower them slowly back to shoulder height."
 ],
 "needs": [],
-"cue": "Keep your ribs down and your back against the pad if seated.",
+"cue": "Keep your ribs down and your back against the pad.",
 "mistake": "Cutting the reps short instead of lowering to shoulder height.",
 "seated": true,
 "one_implement": false,
@@ -832,6 +833,10 @@
 "one_implement": false,
 "can_add_weight": false,
 "same_as": [],
+"also_called": [
+"Dual Cable Row",
+"Double Pulley Row"
+],
 "alternates": false
 },
 {
@@ -1505,6 +1510,7 @@
 "id": "side_plank",
 "name": "Side Plank",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [
@@ -6208,6 +6214,7 @@
 "id": "advanced_kettlebell_windmill",
 "name": "Advanced Kettlebell Windmill",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [
@@ -7930,6 +7937,7 @@
 "id": "barbell_side_bend",
 "name": "Barbell Side Bend",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [
@@ -9447,7 +9455,7 @@
 },
 {
 "id": "butterfly",
-"name": "Butterfly",
+"name": "Pec Deck",
 "primary_muscles": [
 "chest"
 ],
@@ -9474,6 +9482,10 @@
 "grip": null,
 "can_add_weight": false,
 "same_as": [],
+"also_called": [
+"Butterfly",
+"Machine Chest Fly"
+],
 "alternates": false
 },
 {
@@ -10219,7 +10231,7 @@
 },
 {
 "id": "calf_machine_shoulder_shrug",
-"name": "Calf-Machine Shoulder Shrug",
+"name": "Calf Machine Shrug",
 "primary_muscles": [
 "traps"
 ],
@@ -10246,6 +10258,9 @@
 "grip": null,
 "can_add_weight": false,
 "same_as": [],
+"also_called": [
+"Calf-Machine Shoulder Shrug"
+],
 "alternates": false
 },
 {
@@ -10281,7 +10296,7 @@
 },
 {
 "id": "calf_press_on_the_leg_press_machine",
-"name": "Calf Press On The Leg Press Machine",
+"name": "Calf Press on the Leg Press",
 "primary_muscles": [
 "calves"
 ],
@@ -10308,6 +10323,9 @@
 "grip": null,
 "can_add_weight": false,
 "same_as": [],
+"also_called": [
+"Calf Press On The Leg Press Machine"
+],
 "alternates": false
 },
 {
@@ -10592,7 +10610,7 @@
 },
 {
 "id": "chair_squat",
-"name": "Chair Squat",
+"name": "Machine Squat",
 "primary_muscles": [
 "quadriceps"
 ],
@@ -10623,6 +10641,9 @@
 "grip": null,
 "can_add_weight": false,
 "same_as": [],
+"also_called": [
+"Chair Squat"
+],
 "alternates": false
 },
 {
@@ -11775,9 +11796,9 @@
 "garmin_category": "shoulder_press",
 "garmin_exercise_name": null,
 "instructions": [
-"Stand holding light dumbbells with your upper arms out to the sides and elbows bent.",
-"Rotate your forearms up until they point to the ceiling.",
-"Press overhead, then reverse the motion."
+"Stand holding light dumbbells, upper arms out to the sides, elbows bent and hands hanging down.",
+"Keep your elbows still and turn your forearms up until they point to the ceiling.",
+"Press overhead until your arms are straight, then go back down the same way."
 ],
 "cue": "Use light weights.",
 "mistake": "Letting the elbows drop below shoulder height while rotating.",
@@ -12109,6 +12130,7 @@
 "id": "decline_oblique_crunch",
 "name": "Decline Oblique Crunch",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [],
@@ -12609,6 +12631,7 @@
 "id": "double_kettlebell_windmill",
 "name": "Double Kettlebell Windmill",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [
@@ -13560,6 +13583,7 @@
 "id": "dumbbell_side_bend",
 "name": "Dumbbell Side Bend",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [],
@@ -13573,9 +13597,9 @@
 "garmin_category": "core",
 "garmin_exercise_name": null,
 "instructions": [
-"Stand holding a dumbbell in one hand.",
-"Bend to that side, letting the dumbbell slide down your leg.",
-"Come back up. Do all reps, then switch."
+"Stand holding a dumbbell in one hand, the other hand on your hip.",
+"Bend to that side as far as is comfortable, letting the dumbbell slide down your leg.",
+"Come back up. Do all reps, then switch sides."
 ],
 "cue": "Bend straight sideways.",
 "mistake": "Holding a dumbbell in each hand, which cancels out the work.",
@@ -17588,6 +17612,7 @@
 "id": "kettlebell_windmill",
 "name": "Kettlebell Windmill",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [
@@ -18316,7 +18341,7 @@
 },
 {
 "id": "leverage_chest_press",
-"name": "Leverage Chest Press",
+"name": "Machine Chest Press, Plate-Loaded",
 "primary_muscles": [
 "chest"
 ],
@@ -18348,11 +18373,14 @@
 "same_as": [
 "Machine Chest Press"
 ],
+"also_called": [
+"Leverage Chest Press"
+],
 "alternates": false
 },
 {
 "id": "leverage_deadlift",
-"name": "Leverage Deadlift",
+"name": "Machine Deadlift",
 "primary_muscles": [
 "quadriceps"
 ],
@@ -18382,11 +18410,14 @@
 "grip": null,
 "can_add_weight": false,
 "same_as": [],
+"also_called": [
+"Leverage Deadlift"
+],
 "alternates": false
 },
 {
 "id": "leverage_decline_chest_press",
-"name": "Leverage Decline Chest Press",
+"name": "Machine Decline Chest Press",
 "primary_muscles": [
 "chest"
 ],
@@ -18418,11 +18449,14 @@
 "grip": null,
 "can_add_weight": false,
 "same_as": [],
+"also_called": [
+"Leverage Decline Chest Press"
+],
 "alternates": false
 },
 {
 "id": "leverage_high_row",
-"name": "Leverage High Row",
+"name": "Machine High Row",
 "primary_muscles": [
 "middle back"
 ],
@@ -18451,11 +18485,14 @@
 "grip": null,
 "can_add_weight": false,
 "same_as": [],
+"also_called": [
+"Leverage High Row"
+],
 "alternates": false
 },
 {
 "id": "leverage_incline_chest_press",
-"name": "Leverage Incline Chest Press",
+"name": "Machine Incline Chest Press",
 "primary_muscles": [
 "chest"
 ],
@@ -18487,11 +18524,14 @@
 "grip": null,
 "can_add_weight": false,
 "same_as": [],
+"also_called": [
+"Leverage Incline Chest Press"
+],
 "alternates": false
 },
 {
 "id": "leverage_iso_row",
-"name": "Leverage Iso Row",
+"name": "Machine Row, Plate-Loaded",
 "primary_muscles": [
 "lats"
 ],
@@ -18521,11 +18561,14 @@
 "grip": null,
 "can_add_weight": false,
 "same_as": [],
+"also_called": [
+"Leverage Iso Row"
+],
 "alternates": false
 },
 {
 "id": "leverage_shoulder_press",
-"name": "Leverage Shoulder Press",
+"name": "Machine Shoulder Press, Plate-Loaded",
 "primary_muscles": [
 "shoulders"
 ],
@@ -18554,13 +18597,17 @@
 "grip": null,
 "can_add_weight": false,
 "same_as": [
+"Machine Shoulder Press",
 "Machine Shoulder, Military Press"
+],
+"also_called": [
+"Leverage Shoulder Press"
 ],
 "alternates": false
 },
 {
 "id": "leverage_shrug",
-"name": "Leverage Shrug",
+"name": "Machine Shrug",
 "primary_muscles": [
 "traps"
 ],
@@ -18589,6 +18636,9 @@
 "grip": null,
 "can_add_weight": false,
 "same_as": [],
+"also_called": [
+"Leverage Shrug"
+],
 "alternates": false
 },
 {
@@ -19399,7 +19449,7 @@
 },
 {
 "id": "lying_t_bar_row",
-"name": "Lying T-Bar Row",
+"name": "Chest-Supported T-Bar Row",
 "primary_muscles": [
 "middle back"
 ],
@@ -19429,6 +19479,9 @@
 "grip": null,
 "can_add_weight": false,
 "same_as": [],
+"also_called": [
+"Lying T-Bar Row"
+],
 "alternates": false
 },
 {
@@ -19568,7 +19621,7 @@
 },
 {
 "id": "machine_shoulder_military_press",
-"name": "Machine Shoulder, Military Press",
+"name": "Machine Shoulder Press",
 "primary_muscles": [
 "shoulders"
 ],
@@ -19597,7 +19650,11 @@
 "grip": null,
 "can_add_weight": false,
 "same_as": [
+"Machine Shoulder Press, Plate-Loaded",
 "Leverage Shoulder Press"
+],
+"also_called": [
+"Machine Shoulder, Military Press"
 ],
 "alternates": false
 },
@@ -20131,6 +20188,7 @@
 "id": "oblique_crunches",
 "name": "Oblique Crunches",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [],
@@ -20162,6 +20220,7 @@
 "id": "oblique_crunches_on_the_floor",
 "name": "Oblique Crunches, On The Floor",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [],
@@ -20296,6 +20355,7 @@
 "id": "one_arm_high_pulley_cable_side_bends",
 "name": "One-Arm High-Pulley Cable Side Bends",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [],
@@ -23361,7 +23421,7 @@
 },
 {
 "id": "reverse_machine_flyes",
-"name": "Reverse Machine Flyes",
+"name": "Machine Reverse Fly",
 "primary_muscles": [
 "shoulders"
 ],
@@ -23388,6 +23448,11 @@
 "grip": null,
 "can_add_weight": false,
 "same_as": [],
+"also_called": [
+"Reverse Machine Flyes",
+"Reverse Pec Deck",
+"Rear Delt Fly Machine"
+],
 "alternates": false
 },
 {
@@ -24930,6 +24995,7 @@
 "id": "side_bridge",
 "name": "Side Bridge",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [
@@ -24999,6 +25065,7 @@
 "id": "side_jackknife",
 "name": "Side Jackknife",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [],
@@ -26352,7 +26419,7 @@
 },
 {
 "id": "smith_machine_overhead_shoulder_press",
-"name": "Smith Machine Overhead Shoulder Press",
+"name": "Smith Machine Shoulder Press",
 "primary_muscles": [
 "shoulders"
 ],
@@ -26381,6 +26448,9 @@
 "grip": "over_away",
 "can_add_weight": false,
 "same_as": [],
+"also_called": [
+"Smith Machine Overhead Shoulder Press"
+],
 "alternates": false
 },
 {
@@ -26556,7 +26626,7 @@
 },
 {
 "id": "smith_single_leg_split_squat",
-"name": "Smith Single-Leg Split Squat",
+"name": "Smith Machine Split Squat",
 "primary_muscles": [
 "quadriceps"
 ],
@@ -26587,6 +26657,9 @@
 "grip": null,
 "can_add_weight": false,
 "same_as": [],
+"also_called": [
+"Smith Single-Leg Split Squat"
+],
 "alternates": false
 },
 {
@@ -27718,7 +27791,7 @@
 },
 {
 "id": "standing_calf_raises",
-"name": "Standing Calf Raises",
+"name": "Machine Standing Calf Raise",
 "primary_muscles": [
 "calves"
 ],
@@ -27745,6 +27818,9 @@
 "grip": null,
 "can_add_weight": false,
 "same_as": [],
+"also_called": [
+"Standing Calf Raises"
+],
 "alternates": false
 },
 {
@@ -29425,7 +29501,7 @@
 },
 {
 "id": "thigh_abductor",
-"name": "Thigh Abductor",
+"name": "Hip Abduction Machine",
 "primary_muscles": [
 "abductors"
 ],
@@ -29454,11 +29530,16 @@
 "grip": null,
 "can_add_weight": false,
 "same_as": [],
+"also_called": [
+"Thigh Abductor",
+"Hip Abductor Machine",
+"Outer Thigh Machine"
+],
 "alternates": false
 },
 {
 "id": "thigh_adductor",
-"name": "Thigh Adductor",
+"name": "Hip Adduction Machine",
 "primary_muscles": [
 "adductors"
 ],
@@ -29488,6 +29569,11 @@
 "grip": null,
 "can_add_weight": false,
 "same_as": [],
+"also_called": [
+"Thigh Adductor",
+"Hip Adductor Machine",
+"Inner Thigh Machine"
+],
 "alternates": false
 },
 {
@@ -30181,6 +30267,7 @@
 "id": "weighted_ball_side_bend",
 "name": "Weighted Ball Side Bend",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [],

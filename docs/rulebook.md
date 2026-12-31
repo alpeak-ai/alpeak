@@ -1,4 +1,4 @@
-# Rule book v1.13.0
+# Rule book v1.13.1
 
 Generated from `services/api/app/rulebook/` by `uv run python -m app.rulebook.docs`; edit the JSON, not this page. DESIGN.md §10 explains the model.
 

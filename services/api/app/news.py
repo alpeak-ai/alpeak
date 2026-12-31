@@ -314,6 +314,13 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
         i18n.N_("Got it"),
         switch="pause_workout",
     ),
+    Announcement(
+        "pair_equipment",
+        i18n.N_("Two exercises back to back? Get set first"),
+        i18n.N_("Your workout now shows the equipment and weights for both while you rest, so you can go straight from one to the other."),
+        i18n.N_("Got it"),
+        switch="pair_equipment",
+    ),
 )
 
 

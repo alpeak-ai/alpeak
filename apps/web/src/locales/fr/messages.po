@@ -808,9 +808,17 @@ msgstr "$/mois"
 msgid "0 reps in reserve"
 msgstr "0 répétition en réserve"
 
+#: src/lib/equipment.ts
+msgid "1 dumbbell"
+msgstr "1 haltère"
+
 #: src/components/Admin.tsx
 msgid "1 invitation email didn't go out. Try again in a moment."
 msgstr "1 e-mail d’invitation n’est pas parti. Réessaie dans un instant."
+
+#: src/lib/equipment.ts
+msgid "1 kettlebell"
+msgstr "1 kettlebell"
 
 #: src/components/Admin.tsx
 msgid "1 person let in"
@@ -827,6 +835,22 @@ msgstr "15 secondes de moins"
 #: src/components/LiveWorkout.tsx
 msgid "15 seconds more"
 msgstr "15 secondes de plus"
+
+#: src/lib/equipment.ts
+msgid "2 × {n} kg dumbbells"
+msgstr "2 haltères de {n} kg"
+
+#: src/lib/equipment.ts
+msgid "2 × {n} kg kettlebells"
+msgstr "2 kettlebells de {n} kg"
+
+#: src/lib/equipment.ts
+msgid "2 dumbbells"
+msgstr "2 haltères"
+
+#: src/lib/equipment.ts
+msgid "2 kettlebells"
+msgstr "2 kettlebells"
 
 #: src/components/AdminInsights.tsx
 msgid "30 days"
@@ -911,6 +935,10 @@ msgstr "Une nouvelle version d’Alpeak est sur Google Play"
 #: src/components/Today.tsx
 msgid "A new version of Alpeak is on the App Store"
 msgstr "Une nouvelle version d’Alpeak est sur l’App Store"
+
+#: src/lib/equipment.ts
+msgid "Ab wheel"
+msgstr "Roue abdominale"
 
 #: src/lib/muscles.ts
 msgid "abductors"
@@ -1332,6 +1360,10 @@ msgctxt "body part"
 msgid "Back"
 msgstr "Dos"
 
+#: src/lib/equipment.ts
+msgid "Back extension bench"
+msgstr "Banc à lombaires"
+
 #: src/components/Walks.tsx
 msgid "Back on your plan"
 msgstr "De retour dans ton entraînement"
@@ -1406,8 +1438,13 @@ msgid "Balanced"
 msgstr "Équilibré"
 
 #: src/components/ProfileCards.tsx
+#: src/lib/equipment.ts
 msgid "Barbell"
 msgstr "Barre"
+
+#: src/lib/equipment.ts
+msgid "Barbell, {n} kg in total"
+msgstr "Barre, {n} kg au total"
 
 #: src/components/ProfileCards.tsx
 #: src/lib/traits.ts
@@ -1440,6 +1477,7 @@ msgstr "En retard"
 
 #: src/components/EventCards.tsx
 #: src/components/ProfileCards.tsx
+#: src/lib/equipment.ts
 msgid "Bench"
 msgstr "Banc"
 
@@ -1490,6 +1528,10 @@ msgstr "En bas"
 #: src/components/EventCards.tsx
 msgid "Bouldering, football, a long ride…"
 msgstr "Escalade, football, une longue sortie vélo…"
+
+#: src/lib/equipment.ts
+msgid "Box"
+msgstr "Box"
 
 #: src/components/ProfileCards.tsx
 #: src/lib/traits.ts
@@ -1574,6 +1616,10 @@ msgstr "Acheter"
 msgid "By the week they joined: how many did a workout in their 1st, 2nd, 4th, 8th and 12th week (the 1st is their first 7 days), and in the last 7 days. A dash means not all of them have got that far yet."
 msgstr "Par semaine d’inscription : combien ont fait une séance pendant leur 1re, 2e, 4e, 8e et 12e semaine (la 1re, ce sont leurs 7 premiers jours), et ces 7 derniers jours. Un tiret signifie que certains n’en sont pas encore là."
 
+#: src/lib/equipment.ts
+msgid "Cable machine"
+msgstr "Poulie"
+
 #: src/components/EventCards.tsx
 #: src/components/ProfileCards.tsx
 msgid "Cables"
@@ -1630,6 +1676,10 @@ msgstr "Plafonds enregistrés"
 #: src/lib/plan.ts
 msgid "Cardio"
 msgstr "Cardio"
+
+#: src/lib/equipment.ts
+msgid "Chair"
+msgstr "Chaise"
 
 #. placeholder {0}: it.label
 #: src/components/Coach.tsx
@@ -2197,6 +2247,10 @@ msgstr "{name}, ça t’a plu ?"
 msgid "Did you like it?"
 msgstr "Ça t’a plu ?"
 
+#: src/lib/equipment.ts
+msgid "Dip bars"
+msgstr "Barres à dips"
+
 #: src/components/LiveWorkout.tsx
 msgid "Discard this workout"
 msgstr "Ne pas enregistrer la séance"
@@ -2484,6 +2538,10 @@ msgstr "Tout ce que tu as fait reste ici. Avec un abonnement, ton coach s’en s
 msgid "Evidence"
 msgstr "Sources"
 
+#: src/lib/equipment.ts
+msgid "Exercise ball"
+msgstr "Ballon de gym"
+
 #: src/components/ProfileCards.tsx
 msgid "Exercise or movement"
 msgstr "Exercice ou mouvement"
@@ -2518,6 +2576,10 @@ msgstr "Expérience"
 #: src/components/WhySheet.tsx
 msgid "Expert consensus"
 msgstr "Consensus d’experts"
+
+#: src/lib/equipment.ts
+msgid "EZ bar"
+msgstr "Barre EZ"
 
 #. placeholder {0}: when(e.at)
 #: src/components/Admin.tsx
@@ -3947,6 +4009,10 @@ msgctxt "check-in scale end"
 msgid "Low"
 msgstr "À plat"
 
+#: src/lib/equipment.ts
+msgid "Low bar"
+msgstr "Barre basse"
+
 #: src/components/WhySheet.tsx
 msgid "low certainty"
 msgstr "certitude faible"
@@ -3971,6 +4037,10 @@ msgstr "Bas du corps"
 #: src/components/ProfileCards.tsx
 msgid "Lunchtime"
 msgstr "Midi"
+
+#: src/lib/equipment.ts
+msgid "Machine"
+msgstr "Machine"
 
 #: src/components/EventCards.tsx
 #: src/components/ProfileCards.tsx
@@ -4032,6 +4102,10 @@ msgstr "Marquer comme non faite"
 #: src/components/TravelGyms.tsx
 msgid "Matching addresses"
 msgstr "Adresses proposées"
+
+#: src/lib/equipment.ts
+msgid "Medicine ball"
+msgstr "Médecine-ball"
 
 #: src/components/Admin.tsx
 #: src/components/Membership.tsx
@@ -5229,6 +5303,7 @@ msgid "Pull"
 msgstr "Tirage"
 
 #: src/components/ProfileCards.tsx
+#: src/lib/equipment.ts
 msgid "Pull-up bar"
 msgstr "Barre de traction"
 
@@ -5401,6 +5476,10 @@ msgstr "Refaire ton entraînement ?"
 msgid "Resetting…"
 msgstr "Un instant…"
 
+#: src/lib/equipment.ts
+msgid "Resistance band"
+msgstr "Bande élastique"
+
 #: src/components/EventCards.tsx
 #: src/components/ProfileCards.tsx
 msgid "Resistance bands"
@@ -5477,6 +5556,10 @@ msgstr "Faire le bilan de mes progrès"
 #: src/lib/watchLink.ts
 msgid "Right"
 msgstr "Bon"
+
+#: src/lib/equipment.ts
+msgid "Rings or straps"
+msgstr "Anneaux ou sangles"
 
 #: src/components/Admin.tsx
 msgid "Role"
@@ -5749,6 +5832,7 @@ msgstr "Envoyé, avec des problèmes"
 msgid "Server"
 msgstr "Serveur"
 
+#. placeholder {0}: 1
 #. placeholder {0}: cur.set + 1
 #. placeholder {1}: (sets[nextUp!.id] ?? []).length
 #. placeholder {1}: (sets[nextUp.id] ?? []).length
@@ -5971,6 +6055,10 @@ msgid "Skip this walk"
 msgstr "Sauter cette marche"
 
 #: src/components/LiveWorkout.tsx
+msgid "Skip to the other side"
+msgstr "Passer à l’autre côté"
+
+#: src/components/LiveWorkout.tsx
 msgid "Skip warm-up"
 msgstr "Passer l’échauffement"
 
@@ -6013,6 +6101,10 @@ msgstr "Sommeil et récupération"
 #: src/components/Integrations.tsx
 msgid "Slept badly? Today's workout gets lighter. Long run the day before? So does your next leg workout."
 msgstr "Mal dormi ? Ta séance du jour sera plus légère. Longue sortie la veille ? Ta prochaine séance de jambes aussi."
+
+#: src/lib/equipment.ts
+msgid "Sliders"
+msgstr "Disques de glisse"
 
 #: src/components/ProfileCards.tsx
 msgid "slipping lately"
@@ -6126,7 +6218,7 @@ msgstr "Série suivante"
 #: src/components/LiveWorkout.tsx
 #: src/components/RoutinePlayer.tsx
 msgid "Start now"
-msgstr "Démarrer"
+msgstr "Commencer tout de suite"
 
 #: src/components/You.tsx
 msgid "Start over"
@@ -6293,10 +6385,6 @@ msgstr "Remplacer l’exercice"
 #: src/components/NoveltyCard.tsx
 msgid "Swap it"
 msgstr "Le remplacer"
-
-#: src/components/LiveWorkout.tsx
-msgid "Switch sides now"
-msgstr "Changer de côté"
 
 #: src/components/Plan.tsx
 #: src/components/Today.tsx
@@ -6606,6 +6694,10 @@ msgstr "Son prénom"
 #: src/components/AdminInsights.tsx
 msgid "Their week"
 msgstr "Leur semaine"
+
+#: src/components/LiveWorkout.tsx
+msgid "Then straight into"
+msgstr "Puis enchaîne avec"
 
 #: src/components/GiftPage.tsx
 msgid "They get an email with a code on that day. Their months start when they open it, after their free trial."
@@ -7201,6 +7293,10 @@ msgstr "Poids en kg"
 #: src/components/SetupFlow.tsx
 msgid "Weight in lb"
 msgstr "Poids en lb"
+
+#: src/lib/equipment.ts
+msgid "Weight plate"
+msgstr "Disque"
 
 #: src/components/Admin.tsx
 msgid "Welcome"

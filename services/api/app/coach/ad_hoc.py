@@ -27,7 +27,7 @@ from typing import TYPE_CHECKING
 
 from app import i18n
 from app.coach import planner, rest
-from app.data.exercise_db import ExerciseCatalog
+from app.data.exercise_db import ExerciseCatalog, current_name
 from app.models import (
     Actual,
     Exercise,
@@ -493,7 +493,7 @@ def resolve_exercise(catalog: ExerciseCatalog, name: str) -> Exercise | None:
     """Best catalog match for a free-text exercise name ("lat pulldowns", "DB chest
     press"): an exact name wins; otherwise token overlap (plurals folded), with any
     equipment the athlete named required to match. None when nothing is close enough."""
-    wanted = name.strip().lower()
+    wanted = current_name(name.strip()).lower()
     if not wanted:
         return None
     for ex in catalog.all():
@@ -501,7 +501,7 @@ def resolve_exercise(catalog: ExerciseCatalog, name: str) -> Exercise | None:
             return ex
     q = set(_tokens(wanted))
     q_equipment = {_EQUIPMENT_WORDS[t] for t in q if t in _EQUIPMENT_WORDS}
-    best: tuple[float, int, int, str] | None = None
+    best: tuple[float, int, int, int, str] | None = None
     best_ex: Exercise | None = None
     for ex in catalog.all():
         if ex.category not in ("strength", "powerlifting", "olympic weightlifting"):
@@ -511,7 +511,8 @@ def resolve_exercise(catalog: ExerciseCatalog, name: str) -> Exercise | None:
         if overlap == 0 or not _equipment_ok(q_equipment, ex):
             continue
         score = overlap / len(q | n)
-        key = (-score, planner._selection_rank(ex), len(ex.name), ex.name)
+        # As close by name: the well-known one ("row machine" is the seated row).
+        key = (-score, planner._selection_rank(ex), planner.staple_rank(ex), len(ex.name), ex.name)
         if best is None or key < best:
             best, best_ex = key, ex
     if best is None or -best[0] < 0.5:

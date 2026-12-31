@@ -107,20 +107,27 @@ export const clockNow = (s: Pick<LiveState, 'endedAt' | 'pausedAt'>, now: number
 /** How long the workout has lasted, the time paused left out. */
 export const elapsedMs = (s: Pick<LiveState, 'startedAt' | 'endedAt' | 'pausedAt' | 'pausedMs'>, now: number) => clockNow(s, now) - s.startedAt - s.pausedMs
 
+/** The exercises as they are done: one on its own, or two done back to back together. */
+function groupsOf(list: Prescription[]): Prescription[][] {
+  const out: Prescription[][] = []
+  for (let i = 0; i < list.length; i++) {
+    const p = list[i]
+    if (p.superset_group && list[i + 1]?.superset_group === p.superset_group) { out.push([p, list[i + 1]]); i++ } else out.push([p])
+  }
+  return out
+}
+
+/** The exercise done back to back with this one, set by set (they alternate). */
+export const partnerOf = (list: Prescription[], pid: string): Prescription | undefined =>
+  groupsOf(list).find((g) => g.some((x) => x.id === pid))?.find((x) => x.id !== pid)
+
 /** The sets in the order they are done: each exercise's sets in a row, and exercises done
  *  back to back alternate set by set (A1, B1, A2, B2…). */
 export function stepsOf(list: Prescription[], sets: Record<string, SetRow[]>): Step[] {
   const out: Step[] = []
-  for (let i = 0; i < list.length; i++) {
-    const p = list[i]
-    const pair = p.superset_group && list[i + 1]?.superset_group === p.superset_group ? [p, list[i + 1]] : null
-    if (pair) {
-      const rounds = Math.max(...pair.map((x) => sets[x.id]?.length ?? x.sets))
-      for (let r = 0; r < rounds; r++) for (const x of pair) if (r < (sets[x.id]?.length ?? x.sets)) out.push({ pid: x.id, set: r })
-      i++
-    } else {
-      for (let r = 0; r < (sets[p.id]?.length ?? p.sets); r++) out.push({ pid: p.id, set: r })
-    }
+  for (const group of groupsOf(list)) {
+    const rounds = Math.max(...group.map((x) => sets[x.id]?.length ?? x.sets))
+    for (let r = 0; r < rounds; r++) for (const x of group) if (r < (sets[x.id]?.length ?? x.sets)) out.push({ pid: x.id, set: r })
   }
   return out
 }
@@ -138,11 +145,7 @@ export function nextOpen(list: Prescription[], s: Record<string, SetRow[]>, from
  *  ("Do it later", or added along the way). Two done back to back move together. */
 export function withLater(list: Prescription[], later: string[]): Prescription[] {
   if (!later.length) return list
-  const groups: Prescription[][] = []
-  for (let i = 0; i < list.length; i++) {
-    const p = list[i]
-    if (p.superset_group && list[i + 1]?.superset_group === p.superset_group) { groups.push([p, list[i + 1]]); i++ } else groups.push([p])
-  }
+  const groups = groupsOf(list)
   const rank = (g: Prescription[]) => Math.max(...g.map((x) => later.indexOf(x.id)))
   return [...groups.filter((g) => rank(g) < 0), ...groups.filter((g) => rank(g) >= 0).sort((a, b) => rank(a) - rank(b))].flat()
 }

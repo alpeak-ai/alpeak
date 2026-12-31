@@ -94,7 +94,7 @@ LEI = re.compile(r"(?<=[a-zàèéìòù,] )(Lei|Suo|Sua|Suoi|Sue|La ringraziamo)
 SAME_IN_ITALIAN = {
     w.lower() for w in (
         "Admin", "Cardio", "Sport", "Chat", "Coach", "App", "Feedback", "Stress", "Email",
-        "Pilates", "Yoga", "Burpee", "Plank", "Kettlebell", "Squat", "Hip thrust", "Face pull",
+        "Pilates", "Yoga", "Burpee", "Plank", "Kettlebell", "1 kettlebell", "Box", "Squat", "Hip thrust", "Face pull",
         "Push press", "Pistol squat", "Nordic curl", "bpm", "min", "Version {running}",
         "tempo {0}", "Tempo {0}", "Stretching", "Qi Gong", "Alpeak", "OK", "Open source",
         "Trekking", "Boulder", "Mountain bike", "Padel", "Tennis", "Golf", "Hyrox", "CrossFit",

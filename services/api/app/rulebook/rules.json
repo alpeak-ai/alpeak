@@ -1,6 +1,6 @@
 {
   "_comment": "Programming rule book (DESIGN.md §10). Each rule: an id with a version, a condition (`when`), an output (`then`, inside `range` when the evidence gives one), plain coaching text (`why`) for the decision trace, and the mechanism claims behind it. basis: evidence | consensus | convention (coaching practice, no study behind it) | preference (the athlete's call) | safety (code invariants, locked). status reference = seeded for the coach and later roadmap PRs, not read by the planner yet.",
-  "version": "1.13.0",
+  "version": "1.13.1",
   "rules": [
     {
       "id": "goal.bands.v1",
@@ -1353,7 +1353,7 @@
           "vertical_push": [
             "overhead_press",
             "dumbbell_shoulder_press",
-            "leverage_shoulder_press",
+            "machine_shoulder_military_press",
             "standing_dumbbell_press",
             "shoulder_press_with_bands"
           ]
@@ -1535,7 +1535,7 @@
           "vertical_push": [
             "dumbbell_shoulder_press",
             "cable_shoulder_press",
-            "leverage_shoulder_press"
+            "machine_shoulder_military_press"
           ]
         }
       },

@@ -39,7 +39,8 @@ import { WorkoutRows } from './WorkoutRows'
 import { hasWatchLink, playPresses, screensAhead, useWatchLink, watchFollows, watchOver, watchView } from '../lib/watchLink'
 import { workoutPhone, type LockRest } from '../lib/workoutPhone'
 import { useFeature } from '../lib/features'
-import { LEFT, apply, clockNow, closed, ctxFor, elapsedMs, feltAs, firstSets, lighterNow as lighterSetNow, nextOpen, num, onFirstSide, position, repsText, sideWords, startOf, withLater, withNew, type Feel, type Felt, type ArgsOf, type LiveAction, type LiveCtx, type LiveState, type SetRow, type Step } from '../lib/liveWorkout'
+import { toHaveReady } from '../lib/equipment'
+import { LEFT, apply, clockNow, closed, ctxFor, elapsedMs, feltAs, firstSets, lighterNow as lighterSetNow, nextOpen, num, onFirstSide, partnerOf, position, repsText, sideWords, startOf, withLater, withNew, type Feel, type Felt, type ArgsOf, type LiveAction, type LiveCtx, type LiveState, type SetRow, type Step } from '../lib/liveWorkout'
 
 /** The workout as kept on this device: all of its state but the summary (reopened, it goes on
  *  from the last set), and what this screen keeps around it. */
@@ -311,6 +312,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
   const moment = before.current ? climbMoment(before.current, session.id) : null
   const newLook = useFeature('new_look')
   const rateSets = useFeature('rate_sets')
+  const pairEquipment = useFeature('pair_equipment')
   const weightBox = useWeightBox()
   const [busy, setBusy] = useState(false)
   const [howTo, setHowTo] = useState<Prescription | null>(null)
@@ -515,7 +517,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
   }
   const takenWas = taken ? planned.prescriptions.find((q) => q.id === taken) : undefined
   if (takenWas && plan) {
-    const partner = list.find((q) => q.id !== takenWas.id && !!takenWas.superset_group && q.superset_group === takenWas.superset_group)
+    const partner = partnerOf(list, takenWas.id)
     const canLater = list.some((q) => q.id !== takenWas.id && q.id !== partner?.id && (sets[q.id] ?? []).some((r) => !closed(r)))
     overlay = <TakenSheet planId={plan.id} session={planned} presc={takenWas} cached={swaps[takenWas.id]}
       shown={byId.get(takenWas.id)?.exercise_id ?? takenWas.exercise_id} canLater={canLater}
@@ -546,13 +548,36 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
    *  "Bodyweight" is for a set with no weight added. */
   const cue = !timed && ((cur.set > 0 && p.effort) || (p.can_add_weight && showKg)) ? p.effort : liftCue(p)
   const exIndex = list.indexOf(p)
-  /** The exercise done back to back with this one, set by set (they alternate). */
-  const partner = p.superset_group ? list.find((x) => x.id !== p.id && x.superset_group === p.superset_group) : undefined
+  /** The small figure on a card of what comes next. */
+  const nextFig = (x: Prescription) => figures?.[x.exercise_id]
+    && <span className="live-next-fig" aria-hidden="true">{newLook ? <FigureThumb id={x.exercise_id} movement={figures[x.exercise_id]} /> : <Figure movement={figures[x.exercise_id]} bare />}</span>
+  const partner = partnerOf(list, p.id)
   /** The lighter set to do now, before this lift's first working set (never logged). */
   const lighterSets = session.lighter_sets?.[p.id] ?? []
   const lighterDone = lighter[p.id] ?? 0
   const lighterNow = cur.set === 0 && !closed(row) && lighterDone >= 0 && lighterDone < lighterSets.length
     ? lighterSets[lighterDone] : null
+  /** Two exercises back to back are up and neither has begun: what both take is said now,
+   *  while there is time to fetch it (there is none between the two). */
+  const ready = (() => {
+    const theirRows = partner && sets[partner.id]
+    if (!pairEquipment || !partner || !theirRows?.length || [...rows, ...theirRows].some(closed)) return null
+    const mine = toHaveReady(p, lighterNow?.kg ?? num(row.kg))
+    const theirs = toHaveReady(partner, num(theirRows[0].kg))
+    return mine || theirs ? { mine, theirs } : null
+  })()
+  /** The other exercise of the pair and what it takes, under the one that comes next. */
+  const thenPartner = ready && partner && (
+    <div className="live-next" data-testid="live-next-partner">
+      <span className="live-next-text">
+        <span className="live-next-label">{t`Then straight into`}</span>
+        <b>{partner.display_name}</b>
+        <span className="num">{t`Set ${1} of ${sets[partner.id].length}`} · {setWords(sets[partner.id][0], partner)}</span>
+        {ready.theirs && <span className="num">{ready.theirs}</span>}
+      </span>
+      {nextFig(partner)}
+    </div>
+  )
 
   const edit = (f: 'kg' | 'reps', v: string) => { if (f === 'kg') box.open(); run('edit', f, v) }
   const bump = (f: 'kg' | 'reps', by: number) => { if (f === 'kg') box.open(); run('bump', f, by) }
@@ -858,8 +883,10 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
             <span className="live-next-text">
               <span className="live-next-label">{t`Next`}</span>
               <b>{upcoming ? upcoming.name : list[0]?.display_name}</b>
+              {!upcoming && ready?.mine && <span className="num">{ready.mine}</span>}
             </span>
           </div>
+          {!upcoming && thenPartner}
         </div>
         <div className="live-foot">
           <button className="live-cta" onClick={() => run('nextWarm')}>{upcoming ? t`Next` : t`Start workout`}</button>
@@ -1113,7 +1140,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
           {chat}
           <button className="live-pill" onClick={() => run('finish')}>{t`Finish`}</button>
         </div>
-        <div className={`live-body live-rest-body${fixable ? ' fixing' : ''}`}>
+        <div className={`live-body live-rest-body${fixable ? ' fixing' : ''}${ready ? ' pair' : ''}`}>
           {fixable && savedRow && <FixReps key={`${after?.pid}:${after?.set}`} reps={savedRow.reps} onFix={(v) => run('fixReps', v)} />}
           {askFit && justDone && (
             <section className="live-ask" aria-label={t`How was that weight?`} data-testid="live-fit">
@@ -1161,7 +1188,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
               <button onClick={() => run('moveRest', 15)} aria-label={t`15 seconds more`}>+15 s</button>
             </div>
           )}
-          {line && (
+          {line && !ready && (
             <p className="live-rest-coach" data-testid="live-coach">
               <span className="live-rest-coach-ic" aria-hidden="true"><Icon name="coach" size={14} /></span>
               <span>{line}</span>
@@ -1176,12 +1203,12 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
               <span className="live-next-label">{justDone && justDone.id !== p.id ? t`Next exercise` : t`Next set`}</span>
               <b>{p.display_name}</b>
               <span className="num">{lighterNow ? warmUpSetNo(lighterN, lighterSets.length) : t`Set ${cur.set + 1} of ${rows.length}`} · {nextWords}</span>
-              {hint && <span className="live-next-hint" data-testid="live-next-hint">{t`Tap to see how`}</span>}
+              {ready?.mine && <span className="num">{ready.mine}</span>}
+              {hint && !ready && <span className="live-next-hint" data-testid="live-next-hint">{t`Tap to see how`}</span>}
             </span>
-            {figures?.[p.exercise_id]
-              ? <span className="live-next-fig" aria-hidden="true">{newLook ? <FigureThumb id={p.exercise_id} movement={figures[p.exercise_id]} /> : <Figure movement={figures[p.exercise_id]} bare />}</span>
-              : <Icon name="chevron" size={18} />}
+            {nextFig(p) ?? <Icon name="chevron" size={18} />}
           </button>
+          {thenPartner}
         </div>
         <div className="live-foot">
           <button className="live-cta light" onClick={() => run('leaveRest')}>{t`Start next set`}</button>
@@ -1380,7 +1407,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
           {!running && <button className="live-skip" onClick={() => run('skip')}>{t`Skip set`}</button>}
           {timed && !work
             ? <button className="live-cta" onClick={() => run('startTimed')} disabled={!(num(row.reps) ?? 0)}>{t`Start`}</button>
-            : <button className="live-cta" onClick={tapDone}>{running && now < work.start ? t`Start now` : onFirstSide(live, p) ? t`Switch sides now` : t({ context: 'live set button', message: 'Done' })}</button>}
+            : <button className="live-cta" onClick={tapDone}>{running && now < work.start ? t`Start now` : onFirstSide(live, p) ? t`Skip to the other side` : t({ context: 'live set button', message: 'Done' })}</button>}
         </div>}
       </div>
     </div>

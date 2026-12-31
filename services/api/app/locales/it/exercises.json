@@ -161,11 +161,11 @@
   "dumbbell_shoulder_press": {
     "name": "Lento seduto con manubri",
     "steps": [
-      "Da seduti o in piedi, tieni un manubrio per mano all’altezza delle spalle, palmi in avanti.",
+      "Da seduti, tieni un manubrio per mano all’altezza delle spalle, palmi in avanti.",
       "Spingi i manubri in alto finché le braccia non sono tese sopra la testa.",
       "Riabbassali piano all’altezza delle spalle."
     ],
-    "cue": "Costole basse e schiena contro lo schienale se ti alleni da seduti.",
+    "cue": "Costole basse e schiena contro lo schienale.",
     "mistake": "Accorciare le ripetizioni invece di scendere all’altezza delle spalle."
   },
   "lateral_raise": {
@@ -2739,9 +2739,9 @@
   "cuban_press": {
     "name": "Cuban press",
     "steps": [
-      "In piedi con manubri leggeri, parte alta delle braccia aperta ai lati e gomiti piegati.",
-      "Ruota gli avambracci verso l’alto finché non puntano al soffitto.",
-      "Spingi sopra la testa, poi fai il movimento al contrario."
+      "In piedi con manubri leggeri, parte alta delle braccia aperta ai lati, gomiti piegati e mani verso il basso.",
+      "Tieni fermi i gomiti e ruota gli avambracci verso l’alto finché non puntano al soffitto.",
+      "Spingi sopra la testa fino a tendere le braccia, poi torna giù per la stessa strada."
     ],
     "cue": "Usa pesi leggeri.",
     "mistake": "Lasciar scendere i gomiti sotto le spalle durante la rotazione."
@@ -3259,9 +3259,9 @@
   "dumbbell_side_bend": {
     "name": "Piegamenti laterali con manubrio",
     "steps": [
-      "In piedi con un manubrio in una mano.",
-      "Piegati da quel lato, lasciando scivolare il manubrio lungo la gamba.",
-      "Torna su. Fai tutte le ripetizioni, poi cambia."
+      "In piedi con un manubrio in una mano, l’altra mano sul fianco.",
+      "Piegati da quel lato fin dove ti è comodo, lasciando scivolare il manubrio lungo la gamba.",
+      "Torna su. Fai tutte le ripetizioni, poi cambia lato."
     ],
     "cue": "Piegati solo di lato.",
     "mistake": "Tenere un manubrio per mano, che annulla il lavoro."
@@ -4627,7 +4627,7 @@
     "mistake": "Usare lo slancio per far oscillare le gambe invece di muoversi piano."
   },
   "leverage_chest_press": {
-    "name": "Chest press a leva",
+    "name": "Chest press alla macchina a dischi",
     "steps": [
       "Siediti alla macchina con le maniglie all’altezza del petto.",
       "Spingile in avanti.",
@@ -4637,7 +4637,7 @@
     "mistake": "Lasciare che le spalle ruotino in avanti alla fine della spinta."
   },
   "leverage_deadlift": {
-    "name": "Stacco alla macchina a leva",
+    "name": "Stacco alla macchina",
     "steps": [
       "In piedi nella macchina tenendo le maniglie.",
       "Alzati del tutto.",
@@ -4647,7 +4647,7 @@
     "mistake": "Tirare con le braccia piegate invece di tenerle distese."
   },
   "leverage_decline_chest_press": {
-    "name": "Chest press declinata a leva",
+    "name": "Chest press declinata alla macchina",
     "steps": [
       "Siediti alla macchina con le maniglie all’altezza della parte bassa del petto.",
       "Spingile in basso e in avanti.",
@@ -4657,7 +4657,7 @@
     "mistake": "Aprire completamente i gomiti ai lati."
   },
   "leverage_high_row": {
-    "name": "High row a leva",
+    "name": "High row alla macchina",
     "steps": [
       "Siediti alla macchina tenendo le maniglie alte.",
       "Tirale in basso e indietro.",
@@ -4667,7 +4667,7 @@
     "mistake": "Alzare le spalle mentre tiri giù le maniglie."
   },
   "leverage_incline_chest_press": {
-    "name": "Chest press inclinata a leva",
+    "name": "Chest press inclinata alla macchina",
     "steps": [
       "Siediti alla macchina con le maniglie all’altezza della parte alta del petto.",
       "Spingile in alto e in avanti.",
@@ -4677,7 +4677,7 @@
     "mistake": "Regolare il sedile troppo basso, così le maniglie partono sopra le spalle."
   },
   "leverage_iso_row": {
-    "name": "Rematore a leva",
+    "name": "Rematore alla macchina a dischi",
     "steps": [
       "Siediti alla macchina tenendo le maniglie.",
       "Tirale indietro verso i fianchi.",
@@ -4687,7 +4687,7 @@
     "mistake": "Inclinarsi indietro per finire la tirata invece di restare sul cuscino."
   },
   "leverage_shoulder_press": {
-    "name": "Shoulder press a leva",
+    "name": "Shoulder press alla macchina a dischi",
     "steps": [
       "Siediti alla macchina tenendo le maniglie all’altezza delle spalle.",
       "Spingile in alto.",
@@ -4697,7 +4697,7 @@
     "mistake": "Fermarsi prima in alto invece di distendere del tutto le braccia."
   },
   "leverage_shrug": {
-    "name": "Scrollate alla macchina a leva",
+    "name": "Scrollate alla macchina",
     "steps": [
       "In piedi nella macchina tenendo le maniglie.",
       "Solleva le spalle verso le orecchie.",

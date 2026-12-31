@@ -227,14 +227,10 @@ class Screen:
 
 
 def resolve_name(catalog: ExerciseCatalog, name: str) -> Exercise | None:
-    """Catalog exercise for a name the coach wrote: exact first, then the same fuzzy match
-    used for logged workouts ("DB lateral raise")."""
+    """Catalog exercise for a name the coach wrote, matched as for logged workouts
+    ("DB lateral raise")."""
     from app.coach import ad_hoc
 
-    wanted = name.strip().lower()
-    for ex in catalog.all():
-        if ex.name.lower() == wanted:
-            return ex
     return ad_hoc.resolve_exercise(catalog, name)
 
 
@@ -349,6 +345,11 @@ _EQUIPMENT_RANK = {
 }
 
 
+def usual_rank(ex: Exercise) -> tuple[int, int]:
+    """Plain strength work before jumps and strongman, common gym equipment first."""
+    return planner._selection_rank(ex), _EQUIPMENT_RANK.get(ex.equipment or "", 2)
+
+
 def find_exercises(
     catalog: ExerciseCatalog,
     screen: Screen,
@@ -397,8 +398,7 @@ def find_exercises(
         liked = planner._preference_rank(ex, screen.constraints.preferred)
         gap = max(0, screen.constraints.verdict(ex).gap)
         out.append(((
-            gap, liked, not liked_gear, planner._selection_rank(ex),
-            _EQUIPMENT_RANK.get(ex.equipment or "", 2), index,
+            gap, liked, not liked_gear, *usual_rank(ex), index,
         ), ex))
     out.sort(key=lambda t: t[0])
     return [

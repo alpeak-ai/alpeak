@@ -37,7 +37,10 @@ from app.coach import (
     capability,
     coach_notes,
     confirm_questions,
+    planner,
     programme_jobs,
+    safety,
+    session_edit,
     structured_profile,
 )
 from app.coach.profile import ProfileService
@@ -160,23 +163,34 @@ def search_exercises(
     limit: int = Query(default=12, ge=1, le=50),
     _: str = Depends(get_user_id),
 ) -> list[ExerciseSuggestion]:
-    """Catalog exercises whose name holds every word of `q` (singular-insensitive: "bench
-    presses" finds "Barbell Bench Press"), names starting with the query first."""
-    words = structured_profile.exercise_phrase(q).split()
+    """Catalog exercises whose name, or another name gyms use for them, holds every word of
+    `q` (accents and plurals aside), what most people do first: an exact name, then the
+    well-known exercises (selection.staples_first.v1), then the rest, gym equipment before
+    bodyweight and bands, short names first."""
+    query = structured_profile.exercise_phrase(safety.fold(q))
+    words = query.split()
     if not words:
         return []
-    hits: list[tuple[int, int, str, ExerciseSuggestion]] = []
+    hits: list[tuple[tuple, ExerciseSuggestion]] = []
     for ex in get_container().catalog.all():
         # Found by its name in the reader's language or in English; shown in theirs.
         shown = i18n_content.exercise_name(ex.id, ex.name)
-        for candidate in dict.fromkeys((shown, ex.name)):
-            name = structured_profile.exercise_phrase(candidate)
-            if all(w in name for w in words):
-                hits.append((0 if name.startswith(words[0]) else 1, len(shown), shown,
-                             ExerciseSuggestion(id=ex.id, name=shown, equipment=ex.equipment)))
-                break
-    hits.sort(key=lambda h: h[:3])
-    return [h[3] for h in hits[: max(1, min(limit, 50))]]
+        names = [structured_profile.exercise_phrase(safety.fold(n))
+                 for n in (shown, ex.name, *ex.also_called)]
+        found = [n for n in names if all(w in n for w in words)]
+        if not found:
+            continue
+        # "row" is a word of "Seated Cable Row", only letters of "Narrow Stance Squat".
+        inside = not any(all(f" {w}" in f" {n}" for w in words) for n in found)
+        hits.append(((query not in names, inside, planner.staple_rank(ex),
+                      *session_edit.usual_rank(ex), len(shown), shown),
+                     ExerciseSuggestion(id=ex.id, name=shown, equipment=ex.equipment)))
+    hits.sort(key=lambda h: h[0])
+    # Two entries for one exercise can share a name in some languages: the first is enough.
+    unique: dict[str, ExerciseSuggestion] = {}
+    for _, hit in hits:
+        unique.setdefault(hit.name, hit)
+    return list(unique.values())[:limit]
 
 
 @router.get("/exercises/{exercise_id}", response_model=ExerciseHowTo)

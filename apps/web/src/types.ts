@@ -74,6 +74,8 @@ export interface Prescription {
   can_add_weight?: boolean
   /** Done at a spot others may be using (machine, cable, barbell rack or bench). */
   needs_station?: boolean
+  /** What to have at hand before starting it ("dumbbell", "bench"); lib/equipment.ts says it. */
+  equipment?: string[]
   superset_group: string | null
   notes: string | null
   tempo: string | null

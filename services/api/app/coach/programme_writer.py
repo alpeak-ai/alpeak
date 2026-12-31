@@ -1315,7 +1315,7 @@ def _focus(b: _Brief, prescriptions: list[Prescription]) -> str:
     """The workout's name, from what its strength work mainly trains."""
     trained = {m for p in prescriptions if (ex := b.catalog.get(p.exercise_id)) is not None
                and ex.category not in ("cardio", "mobility")
-               for m in ex.primary_muscles if m != "abdominals"}
+               for m in ex.primary_muscles if m not in ("abdominals", "obliques")}
     if trained and trained <= planner._UPPER_MUSCLES:
         return "upper_body"
     return "lower_body" if trained and trained <= planner._LOWER_MUSCLES else "full_body"

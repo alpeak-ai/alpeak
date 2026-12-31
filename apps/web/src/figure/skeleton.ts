@@ -67,7 +67,7 @@ export type Joint =
 
 export type Body = Record<Joint, Pt>
 
-export type Part = 'neck' | 'thighs' | 'shins' | 'torso' | 'upperArms' | 'forearms'
+export type Part = 'neck' | 'thighs' | 'shins' | 'waist' | 'torso' | 'upperArms' | 'forearms'
 
 export type Prop =
   /** Held in a hand (a ball: medicine ball, stone, sandbag). A stick, a rolled towel and a jar take both. */
@@ -184,17 +184,29 @@ function limb(base: Pt, l: Limb, l1: number, l2: number): { mid: Pt; end: Pt; sh
 }
 
 /** Joint positions for one pose. `short` is how far any reaching limb falls short. */
+/** How far a spine bends sideways, in degrees: past that the hips tilt too. */
+const MOST_BEND = 24
+/** Front view: how far the trunk leans from in line with both legs, less than half each way. */
+function sideBend(p: Pose): number {
+  const [n, f] = [p.legN, p.legF].map((leg) => limb(p.hip, leg, LEN.thigh, LEN.shin).end)
+  const off = [n, f, lerpPt(n, f, 0.5)].map((foot) => ((p.torso - angleOf(foot, p.hip) + 540) % 360) - 180)
+  const least = off.every((x) => x > 0) ? Math.min(...off) : off.every((x) => x < 0) ? Math.max(...off) : 0
+  return 0.9 * Math.max(-MOST_BEND, Math.min(MOST_BEND, least))
+}
+
 export function solve(p: Pose, view: 'side' | 'front' = 'side'): { body: Body; short: number } {
   const neck = add(p.hip, p.torso, LEN.torso * (p.torsoS ?? 1))
   const head = add(neck, p.head ?? p.torso, LEN.neck + LEN.head)
-  // Front view: hips and shoulders sit side by side, square to the torso.
-  const side = (pt: Pt, half: number, s: 1 | -1): Pt => (view === 'front' ? add(pt, p.torso + 90 * s, half) : pt)
-  const hipN = side(p.hip, HIP_HALF, -1)
-  const hipF = side(p.hip, HIP_HALF, 1)
+  // Front view: hips and shoulders sit side by side. Bent sideways, the spine curves: the hips
+  // stay square to the legs under them and the chest tilts further than the line between.
+  const bend = view === 'front' ? sideBend(p) : 0
+  const side = (pt: Pt, half: number, s: 1 | -1, tilt: number): Pt => (view === 'front' ? add(pt, p.torso + tilt + 90 * s, half) : pt)
+  const hipN = side(p.hip, HIP_HALF, -1, -bend)
+  const hipF = side(p.hip, HIP_HALF, 1, -bend)
   const [lift, ahead] = p.shoulders ?? [0, 0]
   const girdle = add(add(neck, p.torso, lift), p.torso + 90, view === 'front' ? 0 : ahead)
-  const shoulderN = side(girdle, SHOULDER_HALF, -1)
-  const shoulderF = side(girdle, SHOULDER_HALF, 1)
+  const shoulderN = side(girdle, SHOULDER_HALF, -1, bend)
+  const shoulderF = side(girdle, SHOULDER_HALF, 1, bend)
   const ln = limb(hipN, p.legN, LEN.thigh, LEN.shin)
   const lf = limb(hipF, p.legF, LEN.thigh, LEN.shin)
   const an = limb(shoulderN, p.armN, LEN.upper, LEN.fore)

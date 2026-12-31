@@ -50,7 +50,7 @@ _MUSCLE_WORDS: dict[str, tuple[str, ...]] = {
     "biceps": ("biceps",), "arms": ("biceps", "triceps", "forearms"),
     "forearms": ("forearms",), "grip": ("forearms",), "fingers": ("forearms",),
     "triceps": ("triceps",), "shoulders": ("shoulders",), "chest": ("chest",),
-    "core": ("abdominals",), "abs": ("abdominals",), "abdominals": ("abdominals",),
+    "core": ("abdominals", "obliques"), "abs": ("abdominals",), "abdominals": ("abdominals",),
     "lower back": ("lower back",),
 }
 

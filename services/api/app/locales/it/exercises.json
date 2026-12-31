@@ -161,11 +161,11 @@
   "dumbbell_shoulder_press": {
     "name": "Lento seduto con manubri",
     "steps": [
-      "Da seduti o in piedi, tieni un manubrio per mano all’altezza delle spalle, palmi in avanti.",
+      "Da seduti, tieni un manubrio per mano all’altezza delle spalle, palmi in avanti.",
       "Spingi i manubri in alto finché le braccia non sono tese sopra la testa.",
       "Riabbassali piano all’altezza delle spalle."
     ],
-    "cue": "Costole basse e schiena contro lo schienale se ti alleni da seduti.",
+    "cue": "Costole basse e schiena contro lo schienale.",
     "mistake": "Accorciare le ripetizioni invece di scendere all’altezza delle spalle."
   },
   "lateral_raise": {
@@ -2739,9 +2739,9 @@
   "cuban_press": {
     "name": "Cuban press",
     "steps": [
-      "In piedi con manubri leggeri, parte alta delle braccia aperta ai lati e gomiti piegati.",
-      "Ruota gli avambracci verso l’alto finché non puntano al soffitto.",
-      "Spingi sopra la testa, poi fai il movimento al contrario."
+      "In piedi con manubri leggeri, parte alta delle braccia aperta ai lati, gomiti piegati e mani verso il basso.",
+      "Tieni fermi i gomiti e ruota gli avambracci verso l’alto finché non puntano al soffitto.",
+      "Spingi sopra la testa fino a tendere le braccia, poi torna giù per la stessa strada."
     ],
     "cue": "Usa pesi leggeri.",
     "mistake": "Lasciar scendere i gomiti sotto le spalle durante la rotazione."
@@ -3259,9 +3259,9 @@
   "dumbbell_side_bend": {
     "name": "Piegamenti laterali con manubrio",
     "steps": [
-      "In piedi con un manubrio in una mano.",
-      "Piegati da quel lato, lasciando scivolare il manubrio lungo la gamba.",
-      "Torna su. Fai tutte le ripetizioni, poi cambia."
+      "In piedi con un manubrio in una mano, l’altra mano sul fianco.",
+      "Piegati da quel lato fin dove ti è comodo, lasciando scivolare il manubrio lungo la gamba.",
+      "Torna su. Fai tutte le ripetizioni, poi cambia lato."
     ],
     "cue": "Piegati solo di lato.",
     "mistake": "Tenere un manubrio per mano, che annulla il lavoro."

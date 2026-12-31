@@ -822,7 +822,7 @@ _UPPER_MUSCLES = frozenset({
 })
 _LOWER_MUSCLES = frozenset({
     "quadriceps", "hamstrings", "glutes", "calves", "lower back", "abductors", "adductors",
-    "abdominals",
+    "abdominals", "obliques",
 })
 _UPPER_PATTERNS: list[MovementPattern] = [MP(p) for p in _ORDER["upper"]]
 _LOWER_PATTERNS: list[MovementPattern] = [MP(p) for p in _ORDER["lower"]]

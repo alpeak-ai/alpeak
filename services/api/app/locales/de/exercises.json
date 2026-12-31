@@ -161,11 +161,11 @@
   "dumbbell_shoulder_press": {
     "name": "Schulterdrücken mit Kurzhanteln im Sitzen",
     "steps": [
-      "Setz oder stell dich hin, in jeder Hand eine Kurzhantel auf Schulterhöhe, Handflächen nach vorn.",
+      "Setz dich hin, in jeder Hand eine Kurzhantel auf Schulterhöhe, Handflächen nach vorn.",
       "Drück die Kurzhanteln hoch, bis die Arme über dem Kopf gestreckt sind.",
       "Senk sie langsam zurück auf Schulterhöhe."
     ],
-    "cue": "Rippen unten lassen, im Sitzen den Rücken am Polster.",
+    "cue": "Rippen unten lassen, den Rücken am Polster.",
     "mistake": "Die Wiederholungen abkürzen, statt bis auf Schulterhöhe abzusenken."
   },
   "lateral_raise": {
@@ -2739,9 +2739,9 @@
   "cuban_press": {
     "name": "Cuban Press",
     "steps": [
-      "Steh mit leichten Kurzhanteln, die Oberarme seitlich, Ellbogen gebeugt.",
-      "Dreh die Unterarme nach oben, bis sie zur Decke zeigen.",
-      "Drück über den Kopf, dann die Bewegung umkehren."
+      "Steh mit leichten Kurzhanteln, die Oberarme seitlich, Ellbogen gebeugt, Hände nach unten.",
+      "Halt die Ellbogen ruhig und dreh die Unterarme nach oben, bis sie zur Decke zeigen.",
+      "Drück über den Kopf, bis die Arme gestreckt sind, dann auf demselben Weg zurück."
     ],
     "cue": "Leichte Gewichte.",
     "mistake": "Beim Drehen die Ellbogen unter Schulterhöhe sinken lassen."
@@ -3259,9 +3259,9 @@
   "dumbbell_side_bend": {
     "name": "Seitbeuge mit Kurzhantel",
     "steps": [
-      "Steh mit einer Kurzhantel in einer Hand.",
-      "Neig dich zu dieser Seite, die Kurzhantel gleitet am Bein entlang.",
-      "Komm wieder hoch. Alle Wiederholungen, dann wechseln."
+      "Steh mit einer Kurzhantel in einer Hand, die andere Hand an der Hüfte.",
+      "Neig dich zu dieser Seite, so weit es angenehm ist, die Kurzhantel gleitet am Bein entlang.",
+      "Komm wieder hoch. Alle Wiederholungen, dann Seite wechseln."
     ],
     "cue": "Gerade zur Seite neigen.",
     "mistake": "In jeder Hand eine Kurzhantel halten, das hebt die Arbeit auf."

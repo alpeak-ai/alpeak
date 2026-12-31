@@ -826,9 +826,9 @@ HOW_TO_MORE: dict[str, tuple[list[str], str | None]] = {
         "Lower slowly.",
     ], "Breathe out as you come up."),
     "cuban_press": ([
-        "Stand holding light dumbbells with your upper arms out to the sides and elbows bent.",
-        "Rotate your forearms up until they point to the ceiling.",
-        "Press overhead, then reverse the motion.",
+        "Stand holding light dumbbells, upper arms out to the sides, elbows bent and hands hanging down.",
+        "Keep your elbows still and turn your forearms up until they point to the ceiling.",
+        "Press overhead until your arms are straight, then go back down the same way.",
     ], "Use light weights."),
     "deadlift_with_bands": ([
         "Set up a deadlift with bands attached to the bar.",
@@ -1086,9 +1086,9 @@ HOW_TO_MORE: dict[str, tuple[list[str], str | None]] = {
         "Lower them slowly.",
     ], "Straight up and down, no rolling."),
     "dumbbell_side_bend": ([
-        "Stand holding a dumbbell in one hand.",
-        "Bend to that side, letting the dumbbell slide down your leg.",
-        "Come back up. Do all reps, then switch.",
+        "Stand holding a dumbbell in one hand, the other hand on your hip.",
+        "Bend to that side as far as is comfortable, letting the dumbbell slide down your leg.",
+        "Come back up. Do all reps, then switch sides.",
     ], "Bend straight sideways."),
     "dumbbell_squat": ([
         "Stand holding a dumbbell in each hand at your sides.",

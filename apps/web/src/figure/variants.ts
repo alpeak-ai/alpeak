@@ -382,6 +382,12 @@ function legPressCalf(): Movement {
   }
 }
 
+/** Pressed overhead standing. */
+const standingPress = (kind: Held | null = 'dumbbell'): Movement => ({
+  box: TALL, work: ['upperArms'], planted: ['ankleN'], props: kind ? one(kind) : [], move: [1.0, 1.3], hold: [0.4, 0.3],
+  frames: [P({ ...STAND, arms: R(131, 31, 1) }), P({ ...STAND, arms: R(121, -36, 1) })],
+})
+
 // ---------- Presses on a bench ----------
 
 /** Lying on a bench tilted `tilt` degrees (head up when positive, down when negative). */
@@ -419,9 +425,17 @@ function benchPress(tilt: number, kind: Held): Movement {
     ],
   }
 }
+/** Lying back on an incline, straight arms pull a bar from overhead down to the thighs. */
+function inclinePushdown(): Movement {
+  const b = onBench(30), at = (a: number) => P({ hip: b.hip, torso: b.torso, legs: b.legs, arms: rel(b.torso, a, a - 4) })
+  return {
+    box: TALL, work: ['torso', 'upperArms'], planted: ['ankleN'], props: [{ kind: 'post', x: 16, top: 0 }, { kind: 'cable', from: [20, 8], hand: 'N' }, ...b.props, ...one('handle')],
+    move: [1.2, 1.4], hold: [0.3, 0.4], frames: [at(30), at(150)],
+  }
+}
 /** Pullover: arms from over the chest to behind the head. */
-function pullover(kind: Held, bent: boolean): Movement {
-  const b = onBench(0)
+function pullover(kind: Held, bent: boolean, tilt = 0): Movement {
+  const b = onBench(tilt)
   const fold = bent ? 30 : 4
   return {
     box: MID,
@@ -430,7 +444,7 @@ function pullover(kind: Held, bent: boolean): Movement {
     props: [...b.props, ...one(kind)],
     move: [1.4, 1.2], hold: [0.3, 0.4],
     frames: [
-      P({ hip: b.hip, torso: b.torso, legs: b.legs, arms: rel(b.torso, 88, 88 - fold) }),
+      P({ hip: b.hip, torso: b.torso, legs: b.legs, arms: rel(b.torso, 88 - tilt, 88 - tilt - fold) }),
       P({ hip: b.hip, torso: b.torso, legs: b.legs, arms: rel(b.torso, 8, 8 - fold) }),
     ],
   }
@@ -638,6 +652,11 @@ function straightArmPulldown(): Movement {
 
 // ---------- Shoulders ----------
 
+/** Sitting on the floor, one arm presses while the other hand rests on the thigh. */
+function floorSeatedPress(): Movement {
+  const at = (x: number, y: number) => P({ hip: [95, 171], torso: 0, legs: A(90, 90), foot: 10, armN: R(x, y, 1), armF: R(118, 160, 1) })
+  return { work: ['upperArms'], props: one('kettlebell'), move: [1.0, 1.3], hold: [0.4, 0.3], frames: [at(107, 113), at(97, 47)] }
+}
 /** Seated overhead press, back against a pad. */
 function seatedPress(props: Prop[], pad = true): Movement {
   return {
@@ -663,17 +682,18 @@ function frontRaise(props: Prop[], overhead = false): Movement {
   }
 }
 /** Side bend (front view): the torso tips to one side and back. */
-function sideBend(props: Prop[], arms: 'down' | 'back' = 'down'): Movement {
-  const pose = (t: number) => P({
-    hip: [130, 90.6], torso: t, legN: R(119, G), legF: R(141, G),
-    armN: arms === 'back' ? A(t + 300, t + 60) : A(180, 180), armF: arms === 'back' ? A(t + 60, t + 300) : A(t + 150, t + 30),
-  })
+function sideBend(hold: 'dumbbell' | 'barbell' | 'cable'): Movement {
+  const pose = (t: number) => {
+    const at = (u: number, v: number): Pt => T(FRONT_STAND.hip, t, u, v)
+    const onHip = R(...at(3, 17), -1)
+    const [armN, armF] = hold === 'barbell' ? [OUT(A(t + 200, t + 345)), OUT(A(t + 160, t + 15))] : hold === 'cable' ? [A(t * 1.5 - 8, t * 1.5 - 4), onHip] : [A(188, 184), onHip]
+    return P({ ...FRONT_STAND, torso: t, armN, armF })
+  }
   return {
-    view: 'front',
-    work: ['torso'],
-    props,
-    move: [1.0, 1.0], hold: [0.3, 0.3],
-    frames: [pose(0), pose(-22)],
+    view: 'front', box: hold === 'cable' ? TALL : undefined, work: ['waist'],
+    props: hold === 'cable' ? [{ kind: 'post', x: 36, top: -26 }, { kind: 'cable', from: [40, -20], hand: 'N' }, ...one('handle')] : one(hold),
+    move: hold === 'barbell' ? [1.2, 1.2, 1.2, 1.2] : [1.2, 1.2], hold: hold === 'barbell' ? [0.2, 0.3, 0.2, 0.3] : [0.3, 0.3],
+    frames: hold === 'barbell' ? [pose(0), pose(-22), pose(0), pose(22)] : [pose(0), pose(hold === 'cable' ? 22 : -22)],
   }
 }
 
@@ -810,7 +830,7 @@ function crunch(armsUp = false, props: Prop[] = []): Movement {
   const arms = (t: number) => armsUp ? rel(t, 4, 4) : rel(t, 150, 120)
   return {
     box: LOW,
-    work: ['torso'],
+    work: ['waist'],
     planted: ['ankleN'],
     props,
     move: [0.9, 1.1], hold: [0.3, 0.4],
@@ -824,7 +844,7 @@ function crunch(armsUp = false, props: Prop[] = []): Movement {
 function sitUp(props: Prop[] = [], arms: (t: number) => Limb = (t) => rel(t, 150, 120)): Movement {
   return {
     box: MID,
-    work: ['torso'],
+    work: ['waist'],
     planted: ['ankleN'],
     props,
     move: [1.2, 1.2], hold: [0.3, 0.3],
@@ -838,7 +858,7 @@ function sitUp(props: Prop[] = [], arms: (t: number) => Limb = (t) => rel(t, 150
 function rollout(): Movement {
   return {
     box: LOW,
-    work: ['torso'],
+    work: ['waist'],
     planted: ['kneeN'],
     props: one('barbell'),
     ...sweep((s) => {
@@ -848,9 +868,16 @@ function rollout(): Movement {
   }
 }
 /** Seated knee tuck on the edge of a bench. */
-function kneeTuck(): Movement {
+function kneeTuck(on: 'bench' | 'floor' = 'bench'): Movement {
+  if (on === 'floor') {
+    const hip: Pt = [100, 171], arms = R(58, 176, 1)
+    return {
+      box: LOW, work: ['waist', 'thighs'], move: [0.9, 1.1], hold: [0.3, 0.3],
+      frames: [P({ hip, torso: -30, legs: A(82, 86), foot: 20, arms }), P({ hip, torso: -12, legs: A(28, 142), foot: 110, arms })],
+    }
+  }
   return {
-    work: ['torso', 'thighs'],
+    work: ['waist', 'thighs'],
     props: [CHAIR],
     move: [0.9, 1.1], hold: [0.3, 0.3],
     frames: [
@@ -863,7 +890,7 @@ function kneeTuck(): Movement {
 function slam(): Movement {
   return {
     box: TALL,
-    work: ['torso', 'upperArms'],
+    work: ['waist', 'upperArms'],
     props: one('ball'),
     planted: ['ankleN'],
     move: [0.35, 0.8], hold: [0.1, 0.3],
@@ -878,7 +905,7 @@ function slam(): Movement {
 function standingCableCrunch(): Movement {
   return {
     box: [-10, -16, 280, 216],
-    work: ['torso'],
+    work: ['waist'],
     planted: ['ankleN'],
     props: [{ kind: 'post', x: 26, top: -10 }, { kind: 'cable', from: [30, 0], hand: 'N' }],
     move: [1.0, 1.2], hold: [0.3, 0.4],
@@ -909,6 +936,32 @@ function standingKickback(props: Prop[]): Movement {
       P({ hip: [118, 89], torso: 6, legN: R(X, G), legF: A(180, 180), arms: R(164, 84, 1) }),
       P({ hip: [118, 89], torso: 14, legN: R(X, G), legF: A(212, 212), footF: 120, arms: R(164, 84, 1) }),
     ],
+  }
+}
+
+/** Lying on one side, seen from the front: the top elbow and the hip come towards each other. */
+function sideCrunch(legs: Limb, up: Limb = legs): Movement {
+  const at = (torso: number, leg: Limb) => {
+    const hip: Pt = [130, 160], [x, y] = T(hip, torso, 68, 9)
+    return P({ hip, torso, legs: leg, armN: A(torso - 5, torso + 130), armF: OUT(R(x, y, 1)) })
+  }
+  return { view: 'front', box: MID, work: ['waist'], move: [1.0, 1.2], hold: [0.3, 0.4], frames: [at(270, legs), at(296, up)] }
+}
+/** Lying sideways over a ball, a weight at the chest: the upper body lifts sideways. */
+function ballSideBend(): Movement {
+  const at = (torso: number) => {
+    const hip: Pt = [120, 116], hand = T(hip, torso, 38, 0)
+    return P({ hip, torso, legN: A(122, 122), legF: A(132, 132), armN: R(hand[0], hand[1], 1), armF: R(hand[0], hand[1], -1) })
+  }
+  return { view: 'front', work: ['waist'], props: [{ kind: 'wheel', at: [108, 153], r: 26 }, ...one('dumbbell')], move: [1.0, 1.2], hold: [0.3, 0.4], frames: [at(256), at(300)] }
+}
+/** On one side against an incline: the top arm goes up to point at the ceiling. */
+function sideIncline(): Movement {
+  const hip: Pt = [150, 118], torso = 298, pad = (u: number) => T(hip, torso, u, -20)
+  return {
+    view: 'front', box: [0, 0, 260, 196], work: ['upperArms'],
+    props: [{ kind: 'pad', from: pad(-6), to: pad(76) }, { kind: 'post', x: pad(44)[0], top: pad(44)[1] }, { kind: 'dumbbell', hand: 'F' }],
+    ...sweep((s) => P({ hip, torso, legN: A(118, 118), legF: A(118, 118), armN: rel(torso, -5, 130), armF: A(96 - 96 * s, 96 - 96 * s) }), 3, 1.1, 1.2),
   }
 }
 
@@ -965,7 +1018,7 @@ const LEANING = P({ hip: FLOOR_SEAT, torso: 328, head: 340, legs: R(158, G), arm
  *  hands go over an arc. */
 function twist(side: Pose, by: number, o: Partial<Movement> = {}, middle = side): Movement {
   return {
-    work: ['torso'], move: [0.8, 0.8, 0.8, 0.8], hold: [0, 0.3, 0, 0.3], smooth: true, ghost: 1,
+    work: ['waist'], move: [0.8, 0.8, 0.8, 0.8], hold: [0, 0.3, 0, 0.3], smooth: true, ghost: 1,
     frames: [middle, side, middle, side], turns: { chest: [0, by, 0, -by] }, ...o,
   }
 }
@@ -976,7 +1029,7 @@ const sideCable = (x: number, y: number): Prop[] => [
 function pallofPress(turn = 0): Movement {
   const near = P({ ...STAND, arms: R(135, 50, 1) }), out = P({ ...STAND, arms: R(186, 48, 1) })
   return {
-    work: ['torso'], planted: ['ankleN', 'toeN'], props: sideCable(X, 48), ghost: 1,
+    work: ['waist'], planted: ['ankleN', 'toeN'], props: sideCable(X, 48), ghost: 1,
     ...(turn ? { frames: [near, out, out, out], move: [1, 0.9, 0.9, 1.1], hold: [0.3, 0.2, 0.4, 0.2], turns: { chest: [0, 0, turn, 0] } }
       : { frames: [near, out], move: [1.1, 1.2], hold: [0.4, 1.2] }),
   }
@@ -991,30 +1044,19 @@ function clam(): Movement {
   }
 }
 
-// ---------- Chops and swings (front view: the hands travel from side to side) ----------
+// ---------- Chops and swings (the hands travel from side to side) ----------
 
-/** Hands together, travelling between two points: a chop, a lift. `body` sets the
- *  stance (standing or kneeling). */
-type Stance = { hip: Pt; torso?: number; legN: Limb; legF: Limb }
-function handsTo(a: Pt, b: Pt, body: Stance, props: Prop[] = [], work: Movement['work'] = ['torso'], bulge: Pt = [0, 0]): Movement {
-  // `bulge`: how far the path curves away from a straight line at its middle.
-  const at = (s: number): Pt => [a[0] + (b[0] - a[0]) * s + bulge[0] * Math.sin(Math.PI * s), a[1] + (b[1] - a[1]) * s + bulge[1] * Math.sin(Math.PI * s)]
-  return {
-    view: 'front',
-    box: Math.min(a[1], b[1]) < 20 ? TALL : undefined,
-    work,
-    props,
-    ...sweep((s) => {
-      const p = at(s)
-      return P({ hip: body.hip, torso: body.torso ?? 0, legN: body.legN, legF: body.legF, armN: R(p[0], p[1], 1), armF: R(p[0], p[1], -1) })
-    }, 8, 1.0, 1.0),
-  }
-}
 const STANDING_WIDE = { hip: [130, 90] as Pt, legN: R(114, G), legF: R(146, G) }
-const KNEELING_FRONT = { hip: [130, 124] as Pt, legN: { a: [184, 180], s: [1, 0.2] } as Limb, legF: { a: [176, 180], s: [1, 0.2] } as Limb }
-const chop = (props: Prop[] = [], body: Stance = STANDING_WIDE, up = false) => {
-  const hi: Pt = [182, body.hip[1] - 66], lo: Pt = [106, body.hip[1] + 4]
-  return handsTo(up ? lo : hi, up ? hi : lo, body, props, ['torso'], [-18, 22])
+/** Both hands on a cable from the side, from high on that side to low on the other (or `up`),
+ *  the arms long and the chest turning with them. */
+function chop(up = false, kneel = false): Movement {
+  const body = kneel ? { hip: fromKnee([X, 176], 180), torso: 4, legs: R(76, G, -1), foot: 270 } : { ...STAND, torso: 4 }
+  const down = body.hip[1] - 88, high = P({ ...body, arms: R(174, 10 + down, 1) }), low = P({ ...body, arms: R(152, 92 + down, 1) })
+  return {
+    work: ['waist'], box: TALL, planted: ['ankleN'],
+    props: sideCable(X, up ? 160 : 4), move: [1.1, 1.3], hold: [0.3, 0.4],
+    frames: up ? [low, high] : [high, low], turns: { chest: [-40, 40] },
+  }
 }
 /** Arc overhead from one side to the other with straight arms (pirate ships, halo-free swings). */
 function arcOverhead(props: Prop[]): Movement {
@@ -1024,9 +1066,10 @@ function arcOverhead(props: Prop[]): Movement {
     work: ['upperArms', 'torso'],
     props,
     ...sweep((s) => {
-      const a = rad(-60 + 120 * s)
-      const p: Pt = [130 + Math.sin(a) * 58, 36 - Math.cos(a) * 58]
-      return P({ ...STANDING_WIDE, torso: 0, armN: R(p[0], p[1], 1), armF: R(p[0], p[1], -1) })
+      // The trunk bends along with the arms.
+      const a = rad(-60 + 120 * s), torso = -20 + 40 * s, [x, y] = T(STANDING_WIDE.hip, torso, 54, 0)
+      const p: Pt = [x + Math.sin(a) * 56, y - Math.cos(a) * 56]
+      return P({ ...STANDING_WIDE, torso, armN: R(p[0], p[1], 1), armF: R(p[0], p[1], -1) })
     }, 4, 1.0, 1.0),
   }
 }
@@ -1036,13 +1079,13 @@ function windmill(props: Prop[]): Movement {
   return {
     view: 'front',
     box: TALL,
-    work: ['torso'],
+    work: ['waist'],
     planted: ['ankleN', 'ankleF'],
     props,
     move: [1.6, 1.3], hold: [0.4, 0.4],
     frames: [
-      P({ hip: [130, 90.6], torso: 0, legN: R(108, G), legF: R(152, G), armN: R(114, 104, 1), armF: A(0, 0) }),
-      P({ hip: [140, 96], torso: -70, legN: R(108, G), legF: R(152, G), armN: R(107, 148, 1), armF: A(10, 4) }),
+      P({ hip: [130, 88.4], torso: 0, legN: R(108, G, -1), legF: R(152, G), armN: A(188, 184), armF: A(0, 0) }),
+      P({ hip: [140, 93.5], torso: -64, legN: R(108, G, -1), legF: R(152, G), armN: A(186, 184), armF: A(4, 2) }),
     ],
   }
 }
@@ -1052,7 +1095,7 @@ function windmill(props: Prop[]): Movement {
 /** Seated crunch machine (or on a ball with a cable): curl the chest down toward the hips. */
 function seatedCrunch(props: Prop[] = [CHAIR]): Movement {
   return {
-    work: ['torso'],
+    work: ['waist'],
     props,
     move: [1.0, 1.2], hold: [0.3, 0.4],
     frames: [
@@ -1075,7 +1118,7 @@ function crunchHandsHead(props: Prop[] = []): Movement {
 function heelTouch(): Movement {
   return {
     box: LOW,
-    work: ['torso'],
+    work: ['waist'],
     planted: ['ankleN'],
     move: [0.7, 0.7], hold: [0.2, 0.2],
     frames: [
@@ -1088,7 +1131,7 @@ function heelTouch(): Movement {
 function cocoon(): Movement {
   return {
     box: MID,
-    work: ['torso'],
+    work: ['waist'],
     move: [1.0, 1.2], hold: [0.3, 0.3],
     frames: [
       P({ hip: LIE, torso: 270, legs: A(90, 90), arms: A(270, 270) }),
@@ -1096,12 +1139,21 @@ function cocoon(): Movement {
     ],
   }
 }
+/** Head at the top of a sloped bench, holding on behind it: knees and hips come up. */
+function declineReverseCrunch(): Movement {
+  const b = onBench(20), hands = T(b.hip, b.torso, 88, 2)
+  const at = (hip: Pt, torso: number, thigh: number, shin: number) => P({ hip, torso, legs: A(thigh, shin), arms: OUT(R(...hands, 1)) })
+  return {
+    box: [0, 20, 260, 176], work: ['waist'], props: b.props.filter((p) => p.kind !== 'bench'), move: [1.1, 1.3], hold: [0.3, 0.4],
+    frames: [at(b.hip, b.torso, 60, 150), at(T(b.hip, b.torso, 6, 12), b.torso - 12, -10, 85)],
+  }
+}
 /** Crunch on a decline bench, feet hooked at the top. */
 function declineCrunch(): Movement {
   const b = onBench(-18)
   return {
     box: MID,
-    work: ['torso'],
+    work: ['waist'],
     props: b.props,
     move: [1.0, 1.2], hold: [0.3, 0.3],
     frames: [
@@ -1114,7 +1166,7 @@ function declineCrunch(): Movement {
 function legsUpLift(): Movement {
   return {
     box: MID,
-    work: ['torso'],
+    work: ['waist'],
     move: [0.8, 1.1], hold: [0.2, 0.4],
     frames: [
       P({ hip: LIE, torso: 270, legs: A(4, 4), foot: 90, arms: A(90, 90) }),
@@ -1128,13 +1180,13 @@ function forearmPlank(to: 'hips' | 'hands'): Movement {
   const toP = to === 'hips'
     ? P({ hip: [110, 110], torso: 115, legs: R(40, 166), foot: 165, arms: R(215, 174, 1) })
     : P({ ...straight([40, 166], 68), foot: 165, arms: R(173, G, 1) })
-  return { box: LOW, work: ['torso'], planted: ['toeN'], move: [1.0, 1.0], hold: [0.3, 0.3], frames: [low, toP] }
+  return { box: LOW, work: ['waist'], planted: ['toeN'], move: [1.0, 1.0], hold: [0.3, 0.3], frames: [low, toP] }
 }
 /** In a push-up position with the shins on a ball or in straps: knees pull in to the chest. */
 function pullIn(props: Prop[]): Movement {
   return {
     box: LOW,
-    work: ['torso'],
+    work: ['waist'],
     planted: ['handN'],
     props,
     move: [0.9, 1.1], hold: [0.3, 0.3],
@@ -1232,18 +1284,20 @@ function bradford(): Movement {
 /** Front-view press combo: upright row, turn the forearms up, then press overhead. */
 function cubanPress(): Movement {
   const legs = { legN: A(184, 180), legF: A(176, 180) }
-  const pose = (n: Limb, f: Limb) => P({ hip: [130, 88], torso: 0, ...legs, armN: n, armF: f })
+  // The forearms come round in front as the upper arms turn: hanging (1), up (-1).
+  const pose = (upper: number, fore: number, up: 1 | -1) => P({
+    hip: [130, 88], torso: 0, ...legs,
+    armN: { a: [360 - upper, 180 - fore], s: [1, up] }, armF: { a: [upper, 180 + fore], s: [1, up] },
+  })
+  const hang = pose(88, 0, 1), turned = pose(88, 0, -1), press = pose(30, 10, -1)
   return {
     view: 'front',
     box: TALL,
     work: ['upperArms'],
     props: both('dumbbell'),
-    move: [0.9, 0.9, 0.9], hold: [0.3, 0.2, 0.4],
-    frames: [
-      pose(A(272, 180), A(88, 180)),
-      pose(A(272, 360), A(88, 0)),
-      pose(A(330, 350), A(30, 10)),
-    ],
+    move: [1.1, 0.9, 0.9, 1.1], hold: [0.3, 0.2, 0.4, 0.2],
+    frames: [hang, turned, press, turned],
+    ghost: 2,
   }
 }
 /** Front view, arms out to the sides at shoulder height: forearms curl in toward the head. */
@@ -1377,7 +1431,7 @@ function jammer(props: Prop[] = one('barbell')): Movement {
 function sitUpPress(): Movement {
   return {
     box: MID,
-    work: ['torso', 'upperArms'],
+    work: ['waist', 'upperArms'],
     planted: ['ankleN'],
     props: one('handle'),
     move: [1.2, 0.6, 0.6, 1.2], hold: [0.3, 0, 0.3, 0],
@@ -1414,7 +1468,7 @@ function sissySquat(): Movement {
 function kneesUpOnBars(): Movement {
   return {
     box: [-10, -30, 280, 214],
-    work: ['torso'],
+    work: ['waist'],
     planted: ['handN'],
     props: [{ kind: 'pad', from: [100, 75], to: [176, 75] }, { kind: 'post', x: 168, top: 75 }],
     move: [0.9, 1.1], hold: [0.3, 0.4],
@@ -1496,7 +1550,7 @@ function pushUpToSidePlank(): Movement {
   const top = P({ ...straight([46, 166], 66), foot: 165, arms: R(177, G, 1) })
   return {
     box: [0, 40, 260, 154],
-    work: ['torso', 'upperArms'],
+    work: ['waist', 'upperArms'],
     planted: ['toeN', 'handN'],
     move: [1.0, 1.0, 1.0, 1.0], hold: [0.2, 0.2, 0.2, 0.5],
     ghost: null,
@@ -1673,14 +1727,18 @@ const bellOverhead = (how: 'press' | 'jerk' | 'split', props: Prop[] = one('kett
 function bellCleanJerk(split: boolean): Movement {
   return then(bellUp('rack'), bellOverhead(split ? 'split' : 'jerk'))
 }
-/** Halo (front view): the kettlebell circles round the head, elbows bent; optionally
+/** Halo: the kettlebell circles round the head, elbows bent; optionally
  *  pressed overhead at the end. */
-function halo(press = false): Movement {
-  const legs = { legN: A(184, 180), legF: A(176, 180) }
-  const at = (x: number, y: number) => P({ hip: [130, 88], torso: 0, ...legs, armN: R(x - 2, y, 1), armF: R(x + 2, y, -1) })
-  const frames = [at(92, 6), at(130, -12), at(168, 6), at(130, 14)]
-  if (press) frames.push(at(130, -34))
-  return { view: 'front', box: TALL, work: ['upperArms', 'torso'], props: one('kettlebell'), move: frames.map(() => 0.5), hold: frames.map(() => 0), ...(press ? {} : { smooth: true as const }), ghost: null, frames }
+function halo(press = false): Pair {
+  // Round the head: in front of the face, past one ear, behind, past the other.
+  const spots: [number, number, number][] = [[24, 130, 26], [2, 100, 16], [-20, 130, 14], [2, 160, 16]]
+  if (press) spots.push([24, 130, 26], [2, 130, -30])
+  const step = { move: spots.map(() => 0.6), hold: spots.map((_, i) => (press && i === 5 ? 0.3 : 0)), ...(press ? {} : { smooth: true as const }), ghost: null }
+  const props = one('kettlebell'), work: Movement['work'] = ['upperArms', 'torso']
+  return [
+    { box: TALL, work, props, ...step, frames: spots.map(([x, , y]) => P({ ...STAND, arms: OUT(R(X - 1 + x, y, 1)) })) },
+    { view: 'front', box: TALL, work, props, ...step, frames: spots.map(([, x, y]) => P({ ...FRONT_STAND, torso: 0, armN: R(x - 3, y, 1), armF: R(x + 3, y, -1) })) },
+  ]
 }
 /** Turkish get-up: from lying with the bell pointing at the ceiling, to sitting, a kneeling
  *  lunge and standing, then back down the same way. */
@@ -1822,10 +1880,17 @@ function kneelingArms(): Movement {
 // ---------- Throws ----------
 
 /** Ball at the chest pushed straight out (chest pass, push), or straight up lying down. */
-function chestPush(o: { lying?: boolean; stance?: boolean } = {}): Movement {
+function chestPush(o: { lying?: boolean; stance?: boolean; kneel?: boolean } = {}): Movement {
   if (o.lying) {
     const body = { hip: [140, 171] as Pt, torso: 270, legs: R(176, G, -1) }
     return { box: MID, work: ['torso', 'upperArms'], props: one('ball'), move: [0.4, 0.8], hold: [0.3, 0.3], frames: [P({ ...body, arms: R(100, 140, 1) }), P({ ...body, arms: R(92, 104, 1) })] }
+  }
+  if (o.kneel) {
+    const at = (thigh: number, torso: number, u: number, v: number) => {
+      const hip = fromKnee([100, 176], thigh)
+      return P({ hip, torso, legs: R(54, G, -1), foot: 270, arms: RB(hip, torso, u, v) })
+    }
+    return { work: ['torso', 'upperArms'], props: one('ball'), move: [0.5, 0.8], hold: [0.5, 0.5], frames: [at(180, 4, 44, 24), at(200, 26, 52, 66)] }
   }
   const body = o.stance ? { hip: [100, 120] as Pt, torso: 50, legN: R(118, G), legF: R(70, 166), footF: 140 } : { hip: [X - 1, 92] as Pt, torso: 6, legN: R(130, G), legF: R(104, G) }
   return {
@@ -1841,7 +1906,7 @@ function ballThrow(how: 'overhead' | 'scoop' | 'backward' | 'lyingOverhead' | 'o
   if (how === 'lyingOverhead' || how === 'oneArmLying') {
     const body = { hip: [140, 171] as Pt, torso: 270, legs: R(176, G, -1) }
     return {
-      box: MID, work: ['torso', 'upperArms'], props: one('ball'), move: [0.5, 0.4], hold: [0.3, 0.3],
+      box: MID, work: ['waist', 'upperArms'], props: one('ball'), move: [0.5, 0.4], hold: [0.3, 0.3],
       frames: [P({ ...body, armN: A(282, 282), armF: how === 'oneArmLying' ? A(80, 80) : A(282, 282) }), P({ ...body, armN: A(390, 390), armF: how === 'oneArmLying' ? A(80, 80) : A(390, 390) })],
     }
   }
@@ -1974,11 +2039,11 @@ function lyingFly(tilt: number, props: Prop[], oneArm = false): Pair {
 const twisted = ([side, above]: Pair): Pair => [{ ...side, palms: side.frames.map((_, i) => (i ? 'fly' : 'under')) }, above]
 /** Bent over (or lying face down): the arms rise from hanging to out at the sides. From
  *  above, head the same way as in the side view. */
-function bentFly(body: { hip: Pt; torso: number; legs: Limb }, props: Prop[], o: { oneArm?: boolean; bench?: Prop } = {}): Pair {
+function bentFly(body: { hip: Pt; torso: number; legs: Limb }, props: Prop[], o: { oneArm?: boolean; bench?: Prop[] } = {}): Pair {
   const side = sideArc(body, 180, (e) => sinD(e), o.oneArm)
   const above = fly({ upper: [0, 0], fore: [0, 0] }, { upper: [-74, 0], fore: [-80, 0] }, { hip: [130, 100], ...LEGS_AWAY })
   return [
-    { work: ['upperArms', 'torso'], props: [...(o.bench ? [o.bench] : []), ...props], ...side, ghost: 0 },
+    { work: ['upperArms', 'torso'], props: [...(o.bench ?? []), ...props], ...side, ghost: 0 },
     { view: 'front', turn: 90, box: [0, 10, 260, 180], work: ['upperArms', 'torso'], props, ...above, ...(o.oneArm ? keepFarArm(above) : {}) },
   ]
 }
@@ -2004,9 +2069,12 @@ function aroundTheWorld(): Pair {
 const BENT = { hip: [100, 104] as Pt, torso: 78, legs: R(112, G) }
 const SEATED_BENT = { hip: SEAT, torso: 70, ...SEAT_FEET }
 const FACE_DOWN = { hip: [110, 98] as Pt, torso: 90, legs: A(270, 270), foot: 180 }
-const FACE_DOWN_BENCH: Prop = { kind: 'bench', x: 60, y: 105, w: 140 }
+const FACE_DOWN_BENCH: Prop[] = [{ kind: 'bench', x: 60, y: 105, w: 140 }]
+const FACE_DOWN_INCLINE: Prop[] = [{ kind: 'pad', from: [100, 133], to: [146, 96] }, { kind: 'post', x: 118, top: 118 }]
 /** Exercises that get a second angle, main figure first. */
 const PAIRS: Record<string, Pair> = {
+  kettlebell_halo: halo(),
+  kettlebell_halo_with_overhead_extension: halo(true),
   dumbbell_flyes: lyingFly(0, both('dumbbell')),
   incline_dumbbell_flyes: lyingFly(30, both('dumbbell')),
   incline_dumbbell_flyes_with_a_twist: twisted(lyingFly(30, both('dumbbell'))),
@@ -2018,8 +2086,8 @@ const PAIRS: Record<string, Pair> = {
   reverse_flyes: bentFly(BENT, both('dumbbell')),
   reverse_flyes_with_external_rotation: bentFly(BENT, both('dumbbell')),
   bent_over_dumbbell_rear_delt_raise_with_head_on_bench: bentFly(BENT, both('dumbbell')),
-  seated_bent_over_rear_delt_raise: bentFly(SEATED_BENT, both('dumbbell'), { bench: CHAIR }),
-  dumbbell_lying_rear_lateral_raise: bentFly(FACE_DOWN, both('dumbbell'), { bench: FACE_DOWN_BENCH }),
+  seated_bent_over_rear_delt_raise: bentFly(SEATED_BENT, both('dumbbell'), { bench: [CHAIR] }),
+  dumbbell_lying_rear_lateral_raise: bentFly({ hip: [95, 121], torso: 50, legs: R(70, G) }, both('dumbbell'), { bench: FACE_DOWN_INCLINE }),
   lying_rear_delt_raise: bentFly(FACE_DOWN, both('dumbbell'), { bench: FACE_DOWN_BENCH }),
   bent_over_low_pulley_side_lateral: bentFly(BENT, one('handle'), { oneArm: true }),
   band_pull_apart: pullApart(),
@@ -2055,7 +2123,7 @@ export const VARIANTS: Record<string, Movement> = {
   front_squat_clean_grip: frontSquat(),
   front_barbell_squat_to_a_bench: frontSquat(one('barbell'), { box: true, depth: 'parallel' }),
   zercher_squats: squat({ arms: (t) => rel(t, 150, 20), props: one('barbell'), lean: 22, depth: 'full' }),
-  front_squats_with_two_kettlebells: frontSquat(one('kettlebell')),
+  front_squats_with_two_kettlebells: frontSquat(one('kettlebell'), { arms: (t) => rel(t, 165, 22) }),
   frankenstein_squat: squat({ arms: ARMS_FORWARD, props: [], lean: 22, depth: 'full' }),
   bodyweight_squat: handsSquat(ARMS_FORWARD),
   squats_with_bands: handsSquat(DUMBBELLS_DOWN),
@@ -2184,7 +2252,7 @@ export const VARIANTS: Record<string, Movement> = {
   pallof_press_with_rotation: pallofPress(50),
   russian_twist: twist(LEANING, 50),
   plate_twist: twist(LEANING, 50, { props: one('handle') }),
-  cable_russian_twists: { work: ['torso'], props: [CHAIR, ...sideCable(SEAT[0], 78)], move: [1.1, 1.3], hold: [0.3, 0.5], ghost: null, frames: [0, 1].map(() => P({ hip: SEAT, torso: 0, ...SEAT_FEET, arms: R(160, 78, 1) })), turns: { chest: [0, 55] } },
+  cable_russian_twists: { work: ['waist'], props: [CHAIR, ...sideCable(SEAT[0], 78)], move: [1.1, 1.3], hold: [0.3, 0.5], ghost: null, frames: [0, 1].map(() => P({ hip: SEAT, torso: 0, ...SEAT_FEET, arms: R(160, 78, 1) })), turns: { chest: [0, 55] } },
   seated_barbell_twist: twist(P({ hip: SEAT, torso: 0, ...SEAT_FEET, arms: BACK_BAR(0) }), 40, { props: [CHAIR, ...one('barbell')], move: [1.1, 1.1, 1.1, 1.1] }),
   medicine_ball_full_twist: twist(P({ ...STAND, arms: R(158, 62, 1) }), 75, { props: one('ball') }),
   landmine_180_s: twist(P({ ...STAND, arms: R(152, 84, 1) }), 55, { props: one('barbell') }, P({ ...STAND, arms: R(168, 24, 1) })),
@@ -2274,19 +2342,19 @@ export const VARIANTS: Record<string, Movement> = {
   standing_military_press: like('overhead_press'),
   seated_barbell_military_press: seatedPress(one('barbell')),
   smith_machine_overhead_shoulder_press: seatedPress(one('barbell')),
-  standing_dumbbell_press: like('dumbbell_shoulder_press'),
-  standing_alternating_dumbbell_press: like('dumbbell_shoulder_press'),
-  standing_palms_in_dumbbell_press: like('dumbbell_shoulder_press'),
-  standing_palm_in_one_arm_dumbbell_press: like('dumbbell_shoulder_press'),
-  dumbbell_one_arm_shoulder_press: like('dumbbell_shoulder_press'),
-  see_saw_press_alternating_side_press: like('dumbbell_shoulder_press'),
+  standing_dumbbell_press: standingPress(),
+  standing_alternating_dumbbell_press: standingPress(),
+  standing_palms_in_dumbbell_press: standingPress(),
+  standing_palm_in_one_arm_dumbbell_press: standingPress(),
+  dumbbell_one_arm_shoulder_press: standingPress(),
+  see_saw_press_alternating_side_press: standingPress(),
   arnold_dumbbell_press: { ...seatedPress(one('dumbbell')), palms: ['under', 'over'] },
-  alternating_kettlebell_press: holding('dumbbell_shoulder_press', 'kettlebell'),
-  two_arm_kettlebell_military_press: holding('dumbbell_shoulder_press', 'kettlebell'),
-  kettlebell_seesaw_press: holding('dumbbell_shoulder_press', 'kettlebell'),
-  kettlebell_arnold_press: { ...holding('dumbbell_shoulder_press', 'kettlebell'), palms: ['under', 'over'] },
+  alternating_kettlebell_press: standingPress('kettlebell'),
+  two_arm_kettlebell_military_press: standingPress('kettlebell'),
+  kettlebell_seesaw_press: standingPress('kettlebell'),
+  kettlebell_arnold_press: { ...standingPress('kettlebell'), palms: ['under', 'over'] },
   seated_dumbbell_press: seatedPress(one('dumbbell')),
-  kettlebell_seated_press: seatedPress(one('kettlebell'), false),
+  kettlebell_seated_press: floorSeatedPress(),
   machine_shoulder_military_press: seatedPress(one('handle')),
   leverage_shoulder_press: seatedPress(one('handle')),
   seated_cable_shoulder_press: seatedPress(one('handle')),
@@ -2349,7 +2417,7 @@ export const VARIANTS: Record<string, Movement> = {
   alternate_incline_dumbbell_curl: inclineCurl(one('dumbbell')),
   incline_hammer_curls: inclineCurl(one('dumbbell')),
   incline_inner_biceps_curl: inclineCurl(one('dumbbell')),
-  barbell_curls_lying_against_an_incline: inclineCurl(one('barbell')),
+  barbell_curls_lying_against_an_incline: spiderCurl(one('barbell')),
   preacher_curl: preacherCurl(one('barbell')),
   reverse_barbell_preacher_curls: preacherCurl(one('barbell')),
   one_arm_dumbbell_preacher_curl: preacherCurl(one('dumbbell')),
@@ -2411,12 +2479,12 @@ export const VARIANTS: Record<string, Movement> = {
   air_bike: like('bicycle_crunch'),
   elbow_to_knee: like('bicycle_crunch'),
   side_bridge: like('side_plank'),
-  leg_pull_in: kneeTuck(),
+  leg_pull_in: like('lying_leg_raise', { box: LOW, pose: (p, i) => (i ? { ...p, legN: A(-35, 80), legF: A(-35, 80), footN: 80, footF: 80 } : p) }),
   flat_bench_leg_pull_in: kneeTuck(),
   seated_flat_bench_leg_pull_in: kneeTuck(),
-  seated_leg_tucks: kneeTuck(),
-  dumbbell_side_bend: sideBend(one('dumbbell')),
-  weighted_ball_side_bend: sideBend([]),
+  seated_leg_tucks: kneeTuck('floor'),
+  dumbbell_side_bend: sideBend('dumbbell'),
+  weighted_ball_side_bend: ballSideBend(),
   one_arm_medicine_ball_slam: slam(),
   overhead_slam: slam(),
   glute_kickback: quadrupedKickback(),
@@ -2443,9 +2511,9 @@ export const VARIANTS: Record<string, Movement> = {
   bent_over_one_arm_long_bar_row: row('handle'),
   dumbbell_one_arm_upright_row: oneArmUprightRow(one('dumbbell')),
   smith_machine_one_arm_upright_row: oneArmUprightRow([]),
-  alternating_cable_shoulder_press: holding('dumbbell_shoulder_press', 'handle'),
-  cable_shoulder_press: holding('dumbbell_shoulder_press', 'handle'),
-  shoulder_press_with_bands: holding('dumbbell_shoulder_press', null),
+  alternating_cable_shoulder_press: standingPress('handle'),
+  cable_shoulder_press: standingPress('handle'),
+  shoulder_press_with_bands: standingPress(null),
   seated_side_lateral_raise: seatedLateral(both('dumbbell')),
   cable_seated_lateral_raise: seatedLateral([]),
   chair_squat: handsSquat(ARMS_FORWARD, [], { box: true }),
@@ -2475,7 +2543,7 @@ export const VARIANTS: Record<string, Movement> = {
   external_rotation: sideLying((s) => ({ a: [90, 0], s: [1, 0.15 + 0.85 * s] }), [{ kind: 'dumbbell', hand: 'F' }]),
   dumbbell_lying_one_arm_rear_lateral_raise: sideLying((s) => A(70 - 70 * s, 70 - 70 * s), [{ kind: 'dumbbell', hand: 'F' }], true),
   lying_one_arm_lateral_raise: sideLying((s) => A(70 - 70 * s, 70 - 70 * s), [{ kind: 'dumbbell', hand: 'F' }]),
-  one_arm_incline_lateral_raise: sideLying((s) => A(70 - 70 * s, 70 - 70 * s), [{ kind: 'dumbbell', hand: 'F' }], true),
+  one_arm_incline_lateral_raise: sideIncline(),
   // Shrugs
   barbell_shrug: shrug(),
   barbell_shrug_behind_the_back: shrug(),
@@ -2486,18 +2554,18 @@ export const VARIANTS: Record<string, Movement> = {
   calf_machine_shoulder_shrug: shrug([]),
   middle_back_shrug: { ...proneRaise(both('dumbbell')), work: ['torso'], frames: [0, 1].map((i) => P({ hip: [95, 121], torso: 50, shoulders: [0, i ? -5 : 3], legs: R(70, G), arms: A(176, 176) })) },
   // Twists, chops, side bends
-  standing_cable_lift: chop(one('handle'), STANDING_WIDE, true),
-  standing_cable_wood_chop: chop(one('handle')),
-  cable_judo_flip: chop([], KNEELING_FRONT),
+  standing_cable_lift: chop(true),
+  standing_cable_wood_chop: chop(),
+  cable_judo_flip: chop(false, true),
   kneeling_cable_crunch_with_alternating_oblique_twists: like('cable_crunch'),
-  barbell_side_bend: sideBend([], 'back'),
-  one_arm_high_pulley_cable_side_bends: sideBend(one('handle')),
+  barbell_side_bend: sideBend('barbell'),
+  one_arm_high_pulley_cable_side_bends: sideBend('cable'),
   bosu_ball_cable_crunch_with_side_bends: seatedCrunch([{ kind: 'wheel', at: [92, 140], r: 18 }]),
   kettlebell_pirate_ships: arcOverhead(one('kettlebell')),
-  kettlebell_windmill: windmill(one('kettlebell')),
-  advanced_kettlebell_windmill: windmill(one('kettlebell')),
+  kettlebell_windmill: windmill([{ kind: 'kettlebell', hand: 'F' }]),
+  advanced_kettlebell_windmill: windmill([{ kind: 'kettlebell', hand: 'F' }]),
   double_kettlebell_windmill: windmill(both('kettlebell')),
-  bent_press: windmill(one('kettlebell')),
+  bent_press: windmill([{ kind: 'kettlebell', hand: 'F' }]),
   // Core
   ab_crunch_machine: seatedCrunch(),
   alternate_heel_touchers: heelTouch(),
@@ -2505,7 +2573,7 @@ export const VARIANTS: Record<string, Movement> = {
   oblique_crunches: crunchHandsHead(),
   decline_crunch: declineCrunch(),
   decline_oblique_crunch: declineCrunch(),
-  decline_reverse_crunch: like('reverse_crunch'),
+  decline_reverse_crunch: declineReverseCrunch(),
   cable_reverse_crunch: like('reverse_crunch'),
   crunch_legs_on_exercise_ball: { ...crunch(), planted: [], props: [{ kind: 'wheel', at: [196, 160], r: 20 }], frames: crunch().frames.map((p) => ({ ...p, legN: A(60, 96), legF: A(60, 96), footN: 30, footF: 30 })) },
   exercise_ball_crunch: { ...crunch(), box: MID, props: [{ kind: 'wheel', at: [134, 160], r: 20 }], frames: [270, 310].map((t) => P({ hip: [140, 142], torso: t, legs: R(196, G), arms: OUT(rel(t, 40, 170)) })) },
@@ -2515,15 +2583,15 @@ export const VARIANTS: Record<string, Movement> = {
   body_up: forearmPlank('hands'),
   exercise_ball_pull_in: pullIn([]),
   suspended_reverse_crunch: pullIn([]),
-  oblique_crunches_on_the_floor: crunchHandsHead(),
-  side_jackknife: crunchHandsHead(),
+  oblique_crunches_on_the_floor: sideCrunch({ a: [90, 110], s: [0.3, 0.6] }),
+  side_jackknife: sideCrunch(A(90, 90), A(68, 68)),
   otis_up: sitUpPress(),
   press_sit_up: sitUpPress(),
   barbell_ab_rollout: rollout(),
   barbell_rollout_from_bench: rollout(),
   suspended_fallout: rollout(),
   downward_facing_balance: still(P({ ...straight([40, 140], 78), foot: 160, arms: R(168, G, 1) }), { box: LOW, work: ['torso'], props: [{ kind: 'wheel', at: [40, 158], r: 20 }] }),
-  gorilla_chin_crunch: like('pull_up', { work: ['torso', 'upperArms'], pose: (p, i) => ({ ...p, legN: i ? A(70, 170) : A(186, 225), legF: i ? A(70, 170) : A(186, 225) }) }),
+  gorilla_chin_crunch: like('pull_up', { work: ['waist', 'upperArms'], pose: (p, i) => ({ ...p, legN: i ? A(70, 170) : A(186, 225), legF: i ? A(70, 170) : A(186, 225) }) }),
   knee_hip_raise_on_parallel_bars: kneesUpOnBars(),
   isometric_wipers: like('plank'),
   spider_crawl: crawl(),
@@ -2548,8 +2616,8 @@ export const VARIANTS: Record<string, Movement> = {
   tate_press: skullCrusher(0, 'dumbbell'),
   extended_range_one_arm_kettlebell_floor_press: floorPress('kettlebell'),
   leg_over_floor_press: floorPress('kettlebell'),
-  wide_grip_decline_barbell_pullover: pullover('barbell', false),
-  cable_incline_pushdown: { ...pullover('handle', false), props: [{ kind: 'post', x: 30, top: 60 }, { kind: 'cable', from: [34, 70], hand: 'N' }, ...onBench(0).props, ...one('handle')], frames: [...pullover('handle', false).frames].reverse() },
+  wide_grip_decline_barbell_pullover: pullover('barbell', false, -18),
+  cable_incline_pushdown: inclinePushdown(),
   handstand_push_ups: handstandPushUp(),
   pike_push_up: pikePushUp(),
   feet_elevated_pike_hold: pikeHold(),
@@ -2680,8 +2748,6 @@ export const VARIANTS: Record<string, Movement> = {
   one_arm_kettlebell_para_press: bellOverhead('press'),
   one_arm_kettlebell_military_press_to_the_side: bellOverhead('press'),
   one_arm_kettlebell_clean_and_jerk: bellCleanJerk(false),
-  kettlebell_halo: halo(),
-  kettlebell_halo_with_overhead_extension: halo(true),
   kettlebell_turkish_get_up_lunge_style: getUp(),
   kettlebell_turkish_get_up_squat_style: getUp(),
   // Jumps and hops
@@ -2731,8 +2797,8 @@ export const VARIANTS: Record<string, Movement> = {
   return_push_from_stance: chestPush(),
   heavy_bag_thrust: chestPush(),
   chest_push_from_3_point_stance: chestPush({ stance: true }),
-  chest_push_multiple_response: chestPush(),
-  chest_push_single_response: chestPush(),
+  chest_push_multiple_response: chestPush({ kneel: true }),
+  chest_push_single_response: chestPush({ kneel: true }),
   chest_push_with_run_release: chestPush({ stance: true }),
   supine_chest_throw: chestPush({ lying: true }),
   standing_two_arm_overhead_throw: ballThrow('overhead'),
@@ -2785,11 +2851,11 @@ function frontOf<T>(id: string, each: T[], at: (v: T) => Omit<Parameters<typeof 
 export const SECOND_ANGLE: Record<string, Movement> = {
   ...Object.fromEntries(Object.entries(PAIRS).map(([id, [, second]]) => [id, second])),
   dumbbell_shoulder_press: {
-    view: 'front', box: TALL, work: ['upperArms'], props: both('dumbbell'),
+    view: 'front', box: MOVEMENTS.dumbbell_shoulder_press.box, work: ['upperArms'], props: [{ kind: 'box', x: 112, y: 132, w: 36 }, ...both('dumbbell')],
     move: MOVEMENTS.dumbbell_shoulder_press.move, hold: MOVEMENTS.dumbbell_shoulder_press.hold,
     frames: [
-      P({ ...FRONT_STAND, torso: 0, armN: A(225, 345), armF: A(135, 15) }),
-      P({ ...FRONT_STAND, torso: 0, armN: A(345, 355), armF: A(15, 5) }),
+      P({ ...FRONT_SEAT, torso: 0, armN: A(225, 345), armF: A(135, 15) }),
+      P({ ...FRONT_SEAT, torso: 0, armN: A(345, 355), armF: A(15, 5) }),
     ],
   },
   pull_up: frontOf('pull_up', [82, 36], (y) => ({ armN: R(100, -40, -1), armF: R(160, -40, 1), legN: { a: [184, 180], s: [1, 0.6] } as Limb, legF: { a: [176, 180], s: [1, 0.6] } as Limb, hip: [130, y] }), [{ kind: 'pad', from: [76, -40], to: [184, -40] }]),

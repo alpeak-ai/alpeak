@@ -176,7 +176,7 @@ function crawl(): Movement {
     legF: R(...feet[n ? 0 : 1]), legN: R(...feet[n ? 1 : 0]), foot: 130,
   })
   const pair = (n: boolean) => [step(n, [[151, G], [123, G]], [[70, 168], [42, 168]]), step(n, [[137, G], [137, 162]], [[56, 168], [56, 160]])]
-  return { work: ['torso', 'thighs'], frames: [...pair(true), ...pair(false)], move: [0.45, 0.45, 0.45, 0.45], hold: [0, 0, 0, 0], travel: [14, 14, 14, 14], ghost: null }
+  return { work: ['waist', 'thighs'], frames: [...pair(true), ...pair(false)], move: [0.45, 0.45, 0.45, 0.45], hold: [0, 0, 0, 0], travel: [14, 14, 14, 14], ghost: null }
 }
 /** Standing with feet at x; optionally one foot lifted to a point. */
 function standAt(x: number, arms: Limb, lift?: { leg: 'N' | 'F'; to: Pt }): Pose {
@@ -368,14 +368,14 @@ export const MOVEMENTS: Record<string, Movement> = {
     ],
   },
   dumbbell_shoulder_press: {
-    box: TALL,
+    box: [-10, -20, 280, 216],
     work: ['upperArms'],
     planted: ['ankleN'],
-    props: [{ kind: 'dumbbell', hand: 'N' }],
+    props: [CHAIR, { kind: 'pad', from: [76, 128], to: [72, 70] }, { kind: 'dumbbell', hand: 'N' }],
     move: [1.0, 1.3], hold: [0.4, 0.3],
     frames: [
-      P({ ...STAND, arms: R(131, 31, 1) }),
-      P({ ...STAND, arms: R(121, -36, 1) }),
+      P({ hip: SEAT, torso: 0, ...SEAT_FEET, arms: R(107, 66, 1) }),
+      P({ hip: SEAT, torso: 0, ...SEAT_FEET, arms: R(97, 0, 1) }),
     ],
   },
   lateral_raise: {
@@ -501,12 +501,12 @@ export const MOVEMENTS: Record<string, Movement> = {
   },
   plank: {
     box: LOW,
-    work: ['torso'],
+    work: ['waist'],
     frames: [P({ ...straight([40, 166], 80.4), foot: 165, arms: A(180, 90) })],
   },
   hanging_leg_raise: {
     box: TALL,
-    work: ['torso', 'thighs'],
+    work: ['waist', 'thighs'],
     planted: ['handN'],
     props: [{ kind: 'bar', at: [122, -40] }],
     move: [1.1, 1.3], hold: [0.3, 0.4],
@@ -517,7 +517,7 @@ export const MOVEMENTS: Record<string, Movement> = {
   },
   cable_crunch: {
     box: MID,
-    work: ['torso'],
+    work: ['waist'],
     props: [{ kind: 'post', x: 238, top: 6 }, { kind: 'cable', from: [236, 18], hand: 'N' }],
     move: [1.1, 1.3], hold: [0.3, 0.4],
     frames: [
@@ -565,7 +565,7 @@ export const MOVEMENTS: Record<string, Movement> = {
   },
   dead_bug: {
     box: LOW,
-    work: ['torso'],
+    work: ['waist'],
     move: [1.2, 1.0, 1.2, 1.0], hold: [0.3, 0.4, 0.3, 0.4],
     ghost: null,
     frames: [
@@ -577,7 +577,7 @@ export const MOVEMENTS: Record<string, Movement> = {
   },
   reverse_crunch: {
     box: LOW,
-    work: ['torso'],
+    work: ['waist'],
     move: [1.1, 1.3], hold: [0.3, 0.4],
     frames: [
       P({ hip: LIE, torso: 270, legs: A(30, 125), arms: A(90, 90) }),
@@ -586,7 +586,7 @@ export const MOVEMENTS: Record<string, Movement> = {
   },
   mountain_climbers: {
     box: LOW,
-    work: ['torso', 'thighs'],
+    work: ['waist', 'thighs'],
     planted: ['handN'],
     move: [0.35, 0.35], hold: [0.05, 0.05],
     ghost: null,
@@ -597,7 +597,7 @@ export const MOVEMENTS: Record<string, Movement> = {
   },
   flutter_kicks: {
     box: LOW,
-    work: ['torso', 'thighs'],
+    work: ['waist', 'thighs'],
     move: [0.35, 0.35], hold: [0.02, 0.02],
     ghost: null,
     frames: [
@@ -607,7 +607,7 @@ export const MOVEMENTS: Record<string, Movement> = {
   },
   lying_leg_raise: {
     box: MID,
-    work: ['torso', 'thighs'],
+    work: ['waist', 'thighs'],
     move: [1.2, 1.5], hold: [0.3, 0.4],
     frames: [
       P({ hip: LIE, torso: 270, legs: A(84, 84), foot: 10, arms: A(92, 92) }),
@@ -616,17 +616,17 @@ export const MOVEMENTS: Record<string, Movement> = {
   },
   side_plank: {
     box: MID,
-    work: ['torso'],
+    work: ['waist'],
     frames: [P({ ...straight([40, 168], 74), foot: 150, armN: A(180, 90), armF: A(0, 0) })],
   },
   hollow_body_hold: {
     box: LOW,
-    work: ['torso'],
+    work: ['waist'],
     frames: [P({ hip: LIE, torso: 288, legs: A(76, 76), foot: 60, arms: A(282, 282) })],
   },
   bicycle_crunch: {
     box: LOW,
-    work: ['torso'],
+    work: ['waist'],
     move: [0.7, 0.7], hold: [0.15, 0.15],
     ghost: null,
     frames: [
@@ -636,7 +636,7 @@ export const MOVEMENTS: Record<string, Movement> = {
   },
   v_up: {
     box: MID,
-    work: ['torso', 'thighs'],
+    work: ['waist', 'thighs'],
     move: [0.9, 1.3], hold: [0.3, 0.4],
     frames: [
       P({ hip: LIE, torso: 270, legs: A(88, 88), foot: 10, arms: A(276, 276) }),
@@ -750,7 +750,7 @@ export const MOVEMENTS: Record<string, Movement> = {
   },
   bird_dog: {
     box: LOW,
-    work: ['torso', 'thighs'],
+    work: ['waist', 'thighs'],
     move: [1.1, 1.0, 1.1, 1.0], hold: [0.3, 0.6, 0.3, 0.6],
     ghost: null,
     frames: [
@@ -789,7 +789,7 @@ export const MOVEMENTS: Record<string, Movement> = {
   },
   heel_slide: {
     box: LOW,
-    work: ['torso'],
+    work: ['waist'],
     move: [1.4, 1.2, 1.4, 1.2], hold: [0.3, 0.3, 0.3, 0.3],
     ghost: null,
     frames: [
@@ -1078,7 +1078,7 @@ export const MOVEMENTS: Record<string, Movement> = {
   standing_side_bend: {
     view: 'front',
     box: TALL,
-    work: ['torso'],
+    work: ['torso', 'waist'],
     move: [2.0, 2.0], hold: [0.6, 1.4],
     frames: [
       P({ hip: [130, 85], torso: 0, legN: A(186, 180), legF: A(174, 180), armN: A(-4, 2), armF: A(172, 176) }),
@@ -1088,7 +1088,7 @@ export const MOVEMENTS: Record<string, Movement> = {
   seated_side_bend: {
     view: 'front',
     box: TALL,
-    work: ['torso'],
+    work: ['torso', 'waist'],
     props: [{ kind: 'bench', x: 104, y: 132, w: 52 }],
     move: [2.0, 2.0], hold: [0.6, 1.4],
     frames: [
@@ -1128,7 +1128,7 @@ export const MOVEMENTS: Record<string, Movement> = {
   },
   belly_breathing: {
     box: MID,
-    work: ['torso'],
+    work: ['waist'],
     frames: [P({ hip: LIE, torso: 270, legs: R(178, G), arms: A(92, 92) })],
   },
   // Short hard efforts (cardio.hard_efforts.v1): low-impact moves first, jumping versions

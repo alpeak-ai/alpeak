@@ -1428,6 +1428,7 @@
 "id": "side_plank",
 "name": "Side Plank",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [
@@ -5988,6 +5989,7 @@
 "id": "advanced_kettlebell_windmill",
 "name": "Advanced Kettlebell Windmill",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [
@@ -7661,6 +7663,7 @@
 "id": "barbell_side_bend",
 "name": "Barbell Side Bend",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [
@@ -11719,6 +11722,7 @@
 "id": "decline_oblique_crunch",
 "name": "Decline Oblique Crunch",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [],
@@ -12205,6 +12209,7 @@
 "id": "double_kettlebell_windmill",
 "name": "Double Kettlebell Windmill",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [
@@ -13128,6 +13133,7 @@
 "id": "dumbbell_side_bend",
 "name": "Dumbbell Side Bend",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [],
@@ -17040,6 +17046,7 @@
 "id": "kettlebell_windmill",
 "name": "Kettlebell Windmill",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [
@@ -19509,6 +19516,7 @@
 "id": "oblique_crunches",
 "name": "Oblique Crunches",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [],
@@ -19539,6 +19547,7 @@
 "id": "oblique_crunches_on_the_floor",
 "name": "Oblique Crunches, On The Floor",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [],
@@ -19669,6 +19678,7 @@
 "id": "one_arm_high_pulley_cable_side_bends",
 "name": "One-Arm High-Pulley Cable Side Bends",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [],
@@ -24168,6 +24178,7 @@
 "id": "side_bridge",
 "name": "Side Bridge",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [
@@ -24235,6 +24246,7 @@
 "id": "side_jackknife",
 "name": "Side Jackknife",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [],
@@ -29267,6 +29279,7 @@
 "id": "weighted_ball_side_bend",
 "name": "Weighted Ball Side Bend",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [],

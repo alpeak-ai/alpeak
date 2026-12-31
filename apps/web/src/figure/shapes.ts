@@ -2,7 +2,8 @@
  *  does the melting), and the equipment around it. Made for this app from the joints alone;
  *  no outside models. */
 import { FLOOR, type Joint, type Prop, type Pt } from './skeleton'
-import { HAND, PLATE, SIDES, across, add, cross, dot, inside, len, mid, mul, sign, smooth, sub, unit, type Body3, type Lift, type V3 } from './lift'
+import { HAND, PLATE, SIDES, inside, sign, smooth, type Body3, type Lift } from './lift'
+import { across, add, cross, dot, len, mid, mul, sub, unit, type V3 } from './vec'
 
 /** Parts only melt into the ones they grow from (gl.ts JOINED): a hand resting on a thigh
  *  stays a hand on a thigh. */
@@ -75,16 +76,22 @@ export function handParts(b: Body3): Parts {
 }
 
 export function bodyParts(b: Body3, l: Lift): Parts {
-  const { j, up, front, right } = b
+  const { j, up, front, right, low } = b
   const p = new Builder()
   const work = l.movement.work
   const K = work.includes('neck') ? 1 : 0, T = work.includes('torso') ? 1 : 0, L = work.includes('thighs') ? 1 : 0, S = work.includes('shins') ? 1 : 0
-  const U = work.includes('upperArms') ? 1 : 0, W = work.includes('forearms') ? 1 : 0
+  const V = work.includes('waist') ? 1 : 0, U = work.includes('upperArms') ? 1 : 0, W = work.includes('forearms') ? 1 : 0
   const tall = len(sub(j.neck, j.hip)) / 54
-  const at = (u: number, f = 0, r = 0): V3 => add(add(add(j.hip, up, u * tall), front, f), right, r)
+  // Up the spine, which curves from the pelvis to the ribs when the body bends sideways.
+  const spine = (u: number): V3 => unit(mid(low, up, smooth(4, 40, u)))
+  const at = (u: number, f = 0, r = 0): V3 => {
+    const k = u / 54, way = spine(u)
+    const on = add(mid(j.hip, j.neck, k), sub(low, up), 27 * tall * k * (1 - k))
+    return add(add(on, front, f), cross(front, way), r)
+  }
   const t = SEG.torso
   // The hips stay with the legs when the chest turns.
-  const beside = l.movement.turns?.chest ? unit(sub(j.hipN, j.hipF)) : right, ahead = l.movement.turns?.chest ? cross(up, beside) : front
+  const beside = unit(sub(j.hipN, j.hipF)), ahead = cross(low, beside)
 
   const nod = unit(sub(j.head, j.neck))
   const face = unit(across(b.face, nod))
@@ -106,15 +113,15 @@ export function bodyParts(b: Body3, l: Lift): Parts {
   const legs = unit(mid(limbs[0].legDown, limbs[1].legDown))
   const bent = Math.max(0, dot(legs, ahead)), fold = smooth(0, 1, bent)
   const turn = 0.45 * Math.atan2(bent, Math.max(-dot(legs, up), 0.2))
-  const pUp = add(mul(up, Math.cos(turn)), ahead, -Math.sin(turn))
-  const pFront = add(mul(ahead, Math.cos(turn)), up, Math.sin(turn))
+  const pUp = add(mul(low, Math.cos(turn)), ahead, -Math.sin(turn))
+  const pFront = add(mul(ahead, Math.cos(turn)), low, Math.sin(turn))
   const pelvis = (u: number, f = 0, r = 0): V3 => add(add(add(j.hip, pUp, u), pFront, f), beside, r)
 
   // The big parts.
   p.egg(t, pelvis(4, -0.3), pUp, pFront, [10, 7.8, 12.6], 6)
-  p.egg(t, at(9, -1 - 2.2 * fold), up, front, [10, 7, 10.6], 7, T * 0.35)
-  p.egg(t, at(18, 0.3), up, front, [14, 7.2, 10.8], 7, T * 0.7)
-  p.egg(t, at(36, -0.2), up, front, [15.5, 8.8, 12.8], 7, T)
+  p.egg(t, at(9, -1 - 2.2 * fold), spine(9), front, [10, 7, 10.6], 7, Math.max(T * 0.35, V))
+  p.egg(t, at(18, 0.3), spine(18), front, [14, 7.2, 10.8], 7, Math.max(T * 0.7, V))
+  p.egg(t, at(36, -0.2), spine(36), front, [15.5, 8.8, 12.8], 7, Math.max(T, V * 0.3))
   p.cone(t, at(47.5, -1, -11), at(47.5, -1, 11), 5.2, 5.2, 6, T)
   p.cone(t, add(j.neck, up, -3), head(-6, -1.4), 5.6, 4.9, 4, K)
   p.egg(t, head(2.4, -0.6), nod, face, [9.6, 9.8, 7.9], 3)

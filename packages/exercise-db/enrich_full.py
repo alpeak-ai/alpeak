@@ -118,6 +118,12 @@ FORCE_FIX = {
     # Every other hip abduction lift is filed as a pull.
     "thigh_abductor": "pull",
 }
+#: Bends and turns that the sides of the waist do most of; the source calls them all "abdominals".
+OBLIQUES_IDS = frozenset({
+    "dumbbell_side_bend", "barbell_side_bend", "one_arm_high_pulley_cable_side_bends", "weighted_ball_side_bend",
+    "side_plank", "side_bridge", "side_jackknife", "oblique_crunches", "oblique_crunches_on_the_floor",
+    "decline_oblique_crunch", "kettlebell_windmill", "advanced_kettlebell_windmill", "double_kettlebell_windmill",
+})
 #: Resistance-band moves free-exercise-db files under "bands" (mapped to "cable" for the
 #: gym). A band is home kit (2026-11-28: a home athlete with a band couldn't get one), so
 #: band-only moves are body weight plus the "bands" kit, and a gym still has them all.
@@ -137,6 +143,8 @@ def with_kit(rec: dict) -> dict:
     rec = dict(rec)
     rec["equipment"] = EQUIPMENT_FIX.get(rec["id"], rec["equipment"])
     rec["force"] = FORCE_FIX.get(rec["id"], rec.get("force"))
+    if rec["id"] in OBLIQUES_IDS:
+        rec["primary_muscles"] = ["obliques", "abdominals"]
     if rec["equipment"] == "cable" and _BAND.search(rec["name"].lower()):
         rec["equipment"] = "body only"
     rec["needs"] = kit_needs(rec) if rec["equipment"] == "body only" else \

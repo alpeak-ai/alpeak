@@ -53,7 +53,7 @@ AREAS: dict[str, tuple[str, ...]] = {
     "chest": ("chest",),
     "shoulders": ("shoulders",),
     "arms": ("biceps", "triceps", "forearms"),
-    "core": ("abdominals",),
+    "core": ("abdominals", "obliques"),
 }
 _AREA_OF = {m: area for area, muscles in AREAS.items() for m in muscles}
 

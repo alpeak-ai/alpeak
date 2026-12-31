@@ -6,7 +6,8 @@ import type { APIRequestContext, Locator } from '@playwright/test'
 
 import { API_URL } from './env'
 import { expect, onboard, skipLighter, startWorkout, tab, test, workoutToday, type Page } from './fixtures'
-import { HAND, add, bodyAt, len, lift, samples, sub, type V3 } from '../src/figure/lift'
+import { HAND, bodyAt, lift, samples } from '../src/figure/lift'
+import { add, len, sub, type V3 } from '../src/figure/vec'
 import { camera, scene } from '../src/figure/scene'
 import { FIGURES, SECOND_ANGLE } from '../src/figure/variants'
 

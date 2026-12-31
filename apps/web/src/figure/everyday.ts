@@ -282,7 +282,7 @@ export const EVERYDAY: Record<string, Movement> = {
     props: [{ kind: 'bench', x: -20, y: 132, w: 132 }],
   },
   bed_roll: {
-    box: MID, work: ['torso'], props: [{ kind: 'bench', x: 10, y: 132, w: 148 }], move: [1.6, 1.6], hold: [0.5, 0.7],
+    box: MID, work: ['waist'], props: [{ kind: 'bench', x: 10, y: 132, w: 148 }], move: [1.6, 1.6], hold: [0.5, 0.7],
     frames: [
       P({ hip: [110, 124], torso: 278, legs: R(152, 128), arms: R(88, 112, 1) }),
       P({ hip: [118, 124], torso: 356, legs: R(162, G), arms: R(108, 129, 1) }),

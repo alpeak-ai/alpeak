@@ -560,12 +560,12 @@
 "garmin_category": "shoulder_press",
 "garmin_exercise_name": null,
 "instructions": [
-"Sit or stand holding a dumbbell in each hand at shoulder height, palms forward.",
+"Sit holding a dumbbell in each hand at shoulder height, palms forward.",
 "Press the dumbbells up until your arms are straight overhead.",
 "Lower them slowly back to shoulder height."
 ],
 "needs": [],
-"cue": "Keep your ribs down and your back against the pad if seated.",
+"cue": "Keep your ribs down and your back against the pad.",
 "mistake": "Cutting the reps short instead of lowering to shoulder height.",
 "seated": true,
 "one_implement": false,
@@ -1461,6 +1461,7 @@
 "id": "side_plank",
 "name": "Side Plank",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [
@@ -6021,6 +6022,7 @@
 "id": "advanced_kettlebell_windmill",
 "name": "Advanced Kettlebell Windmill",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [
@@ -7694,6 +7696,7 @@
 "id": "barbell_side_bend",
 "name": "Barbell Side Bend",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [
@@ -11428,9 +11431,9 @@
 "garmin_category": "shoulder_press",
 "garmin_exercise_name": null,
 "instructions": [
-"Stand holding light dumbbells with your upper arms out to the sides and elbows bent.",
-"Rotate your forearms up until they point to the ceiling.",
-"Press overhead, then reverse the motion."
+"Stand holding light dumbbells, upper arms out to the sides, elbows bent and hands hanging down.",
+"Keep your elbows still and turn your forearms up until they point to the ceiling.",
+"Press overhead until your arms are straight, then go back down the same way."
 ],
 "cue": "Use light weights.",
 "mistake": "Letting the elbows drop below shoulder height while rotating.",
@@ -11752,6 +11755,7 @@
 "id": "decline_oblique_crunch",
 "name": "Decline Oblique Crunch",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [],
@@ -12238,6 +12242,7 @@
 "id": "double_kettlebell_windmill",
 "name": "Double Kettlebell Windmill",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [
@@ -13161,6 +13166,7 @@
 "id": "dumbbell_side_bend",
 "name": "Dumbbell Side Bend",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [],
@@ -13174,9 +13180,9 @@
 "garmin_category": "core",
 "garmin_exercise_name": null,
 "instructions": [
-"Stand holding a dumbbell in one hand.",
-"Bend to that side, letting the dumbbell slide down your leg.",
-"Come back up. Do all reps, then switch."
+"Stand holding a dumbbell in one hand, the other hand on your hip.",
+"Bend to that side as far as is comfortable, letting the dumbbell slide down your leg.",
+"Come back up. Do all reps, then switch sides."
 ],
 "cue": "Bend straight sideways.",
 "mistake": "Holding a dumbbell in each hand, which cancels out the work.",
@@ -17073,6 +17079,7 @@
 "id": "kettlebell_windmill",
 "name": "Kettlebell Windmill",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [
@@ -19542,6 +19549,7 @@
 "id": "oblique_crunches",
 "name": "Oblique Crunches",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [],
@@ -19572,6 +19580,7 @@
 "id": "oblique_crunches_on_the_floor",
 "name": "Oblique Crunches, On The Floor",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [],
@@ -19702,6 +19711,7 @@
 "id": "one_arm_high_pulley_cable_side_bends",
 "name": "One-Arm High-Pulley Cable Side Bends",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [],
@@ -24201,6 +24211,7 @@
 "id": "side_bridge",
 "name": "Side Bridge",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [
@@ -24268,6 +24279,7 @@
 "id": "side_jackknife",
 "name": "Side Jackknife",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [],
@@ -29300,6 +29312,7 @@
 "id": "weighted_ball_side_bend",
 "name": "Weighted Ball Side Bend",
 "primary_muscles": [
+"obliques",
 "abdominals"
 ],
 "secondary_muscles": [],

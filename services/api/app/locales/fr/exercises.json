@@ -310,11 +310,11 @@
   "dumbbell_shoulder_press": {
     "name": "Développé épaules aux haltères assis",
     "steps": [
-      "Assis ou debout, un haltère dans chaque main à hauteur d’épaules, paumes vers l’avant.",
+      "Assis, un haltère dans chaque main à hauteur d’épaules, paumes vers l’avant.",
       "Pousse les haltères jusqu’à ce que les bras soient tendus au-dessus de la tête.",
       "Redescends-les lentement à hauteur d’épaules."
     ],
-    "cue": "Garde les côtes basses et le dos contre le dossier si tu es assis.",
+    "cue": "Garde les côtes basses et le dos contre le dossier.",
     "mistake": "Raccourcir le mouvement au lieu de redescendre à hauteur d’épaules."
   },
   "lateral_raise": {
@@ -2408,9 +2408,9 @@
   "cuban_press": {
     "name": "Développé cubain",
     "steps": [
-      "Debout, tiens des haltères légers, haut des bras écarté sur les côtés et coudes fléchis.",
-      "Tourne les avant-bras vers le haut jusqu’à ce qu’ils pointent vers le plafond.",
-      "Pousse au-dessus de la tête, puis refais le mouvement en sens inverse."
+      "Debout, des haltères légers dans les mains, bras écartés à hauteur d’épaules, coudes fléchis et mains vers le bas.",
+      "Sans bouger les coudes, tourne les avant-bras vers le haut jusqu’à ce qu’ils pointent vers le plafond.",
+      "Pousse au-dessus de la tête, bras tendus, puis redescends par le même chemin."
     ],
     "cue": "Prends des poids légers.",
     "mistake": "Laisser les coudes descendre sous la hauteur des épaules pendant la rotation."
@@ -2918,9 +2918,9 @@
   "dumbbell_side_bend": {
     "name": "Flexion latérale à l’haltère",
     "steps": [
-      "Debout, tiens un haltère d’une main.",
-      "Penche-toi de ce côté en laissant l’haltère glisser le long de la jambe.",
-      "Remonte. Fais toutes les répétitions, puis change."
+      "Debout, un haltère dans une main, l’autre main sur la hanche.",
+      "Penche-toi de ce côté aussi loin que c’est confortable, en laissant l’haltère glisser le long de la jambe.",
+      "Remonte. Fais toutes les répétitions, puis change de côté."
     ],
     "cue": "Penche-toi bien sur le côté.",
     "mistake": "Tenir un haltère dans chaque main, ce qui annule le travail."

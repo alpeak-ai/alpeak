@@ -5,19 +5,9 @@
  *  y and z; a movement with a second angle gives all three. What a single view can't say
  *  (how far apart the hands are, how wide the elbows go) comes from what is held and the
  *  usual way to do it. Every limb is then bent to its real length, so nothing stretches. */
-import { FLOOR, LEN, loopLength, playhead, poseAt, solve, type Body, type Joint, type Movement, type Palm, type Pose, type Pt } from './skeleton'
-
-export type V3 = [number, number, number]
-export const add = (a: V3, b: V3, s = 1): V3 => [a[0] + b[0] * s, a[1] + b[1] * s, a[2] + b[2] * s]
-export const sub = (a: V3, b: V3): V3 => add(a, b, -1)
-export const mul = (a: V3, s: number): V3 => [a[0] * s, a[1] * s, a[2] * s]
-export const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-export const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
-export const len = (a: V3) => Math.hypot(a[0], a[1], a[2])
-export const unit = (a: V3): V3 => mul(a, 1 / (len(a) || 1))
-export const mid = (a: V3, b: V3, t = 0.5): V3 => add(mul(a, 1 - t), b, t)
-/** What is left of `a` once its part along the unit vector `n` is taken away. */
-export const across = (a: V3, n: V3): V3 => add(a, n, -dot(a, n))
+import { FLOOR, LEN, angleOf, loopLength, playhead, poseAt, solve, type Body, type Joint, type Movement, type Palm, type Pose, type Pt } from './skeleton'
+import { elbowPath, elbowTowards, type Arm } from './joints'
+import { across, add, cross, dot, len, mid, mul, spin, sub, unit, type V3 } from './vec'
 
 export type Side = 'N' | 'F'
 export const SIDES: readonly Side[] = ['N', 'F']
@@ -29,6 +19,9 @@ export interface Body3 {
   up: V3
   front: V3
   right: V3
+  /** Up the pelvis. The chest tilts further when the body bends sideways: the spine curves
+   *  from this to `up`. */
+  low: V3
   /** Which way each thumb points: along what the hand holds. */
   thumb: Record<Side, V3>
   /** Which way each hand points: on from the forearm, unless the wrist is bent. */
@@ -42,7 +35,7 @@ export interface Body3 {
   /** How far a jar's lid is turned, in radians. */
   lid: number
 }
-type Limbs = Pick<Body3, 'j' | 'up' | 'front' | 'right'>
+type Limbs = Pick<Body3, 'j' | 'up' | 'front' | 'right' | 'low'>
 
 /** From the wrist to the middle of what the hand holds. */
 export const HAND = 5
@@ -80,6 +73,9 @@ export interface Lift {
   bar: 'across' | 'along' | 'behind' | 'ahead' | null
   /** What a flat drawing leaves out or can't tell apart. */
   extra: 'trap bar' | 'ab wheel' | 'big ball' | 'dip bars' | 'bike' | null
+  /** Where each elbow goes through the loop, from its shoulder (ahead, up and to the right of
+   *  the body), when an arm can't bend the way the flat drawing has it. */
+  elbows?: Partial<Record<Side, V3[]>>
   /** Lying or propped on one side: the chest faces the viewer, not the floor. */
   onSide: boolean
   /** A dumbbell or kettlebell in each hand. */
@@ -90,6 +86,8 @@ export interface Lift {
   palms: Record<Side, Palm> | null
   /** The long bar of a pulldown machine. */
   longBar: boolean
+  /** Empty or not, this hand stays at the hip all through. A hand that only swings past isn't on it. */
+  onHips: Record<Side, boolean>
   /** Hanging from a bar, feet off the floor. */
   hangs: boolean
 }
@@ -177,7 +175,13 @@ export function lift(id: string, movement: Movement, second?: Movement): Lift {
     return dot(at, up) > 40 && dot(at, [-up[1], up[0], 0]) < 2
   })
   const extra: Lift['extra'] = id === 'stationary_bike' ? 'bike' : id === 'trap_bar_deadlift' ? 'trap bar' : id === 'ab_roller' ? 'ab wheel' : /ball|downward_facing_balance/.test(id) ? 'big ball' : /dip|parallel_bars/.test(id) && !/bench|machine/.test(id) ? 'dip bars' : null
-  return {
+  const onHips = (s: Side) => !onBar && !oneInTwo && flat.every((b) => {
+    const hand = b[`hand${s}`], up = angleOf(b.hip, b.neck) * Math.PI / 180, x = hand[0] - b.hip[0], y = b.hip[1] - hand[1]
+    const u = x * Math.sin(up) + y * Math.cos(up)
+    return u > -4 && u < 44 && Math.abs(x * Math.cos(up) - y * Math.sin(up)) < 9
+  })
+  const l: Lift = {
+    onHips: { N: onHips('N'), F: onHips('F') },
     movement, second, legsTogether, oneInTwo, onBar, backBar, grip, flare, stance, oneArm,
     together: together && !oneArm,
     bar: !barbell || id === 'ab_roller' ? null : /jefferson|side_deadlift/.test(id) ? 'along' : /long_bar|(^|_)t_bar_/.test(id) ? 'behind' : /jammer|landmine/.test(id) ? 'ahead' : 'across',
@@ -189,7 +193,15 @@ export function lift(id: string, movement: Movement, second?: Movement): Lift {
     hangs: hanging && flat.every((b) => Math.max(b.ankleN[1], b.ankleF[1]) < FLOOR - 6),
     onSide: /^side_(plank|bridge|lying_clam)$/.test(id),
   }
+  const seconds = loopLength(movement), n = Math.max(1, Math.round(seconds * 30))
+  const times = Array.from({ length: n }, (_, i) => (seconds * i) / n), limbs = times.map((t) => limbsAt(l, t))
+  l.elbows = Object.fromEntries(SIDES.map((s) => [s, elbowPath(limbs.map((b) => armOf(b, s)))
+    ?.map((v, i): V3 => [dot(v, limbs[i].front), dot(v, limbs[i].up), dot(v, limbs[i].right)])]))
+  return l
 }
+
+export const armOf = ({ j, up, front, right }: Limbs, s: Side): Arm =>
+  ({ shoulder: j[`shoulder${s}`], elbow: j[`elbow${s}`], hand: j[`hand${s}`], frame: { up, front, out: mul(right, sign(s)) } })
 
 /** Two-joint reach in space, the middle joint pushed toward `pole`. */
 function bend(base: V3, to: V3, l1: number, l2: number, pole: V3): { middle: V3; end: V3 } {
@@ -206,16 +218,26 @@ function bend(base: V3, to: V3, l1: number, l2: number, pole: V3): { middle: V3;
 
 const depth = (l: Pose['armN'], i: 0 | 1, full: number) => ('a' in l && l.s ? full * Math.sqrt(Math.max(0, 1 - l.s[i] ** 2)) : 0)
 
+/** The joints as they are drawn, `t` seconds into the loop. */
+function limbsAt(l: Lift, t: number): Limbs {
+  const front = l.movement.view === 'front', pose = poseAt(l.movement, t), b = solve(pose, front ? 'front' : 'side').body
+  return front ? fromFront(l, pose, b) : fromSide(l, pose, b, l.second ? solve(poseAt(l.second, t), 'front').body : null)
+}
+
 /** The body `t` seconds into the loop. */
 export function bodyAt(l: Lift, t: number): Body3 {
-  const m = l.movement
-  const front = m.view === 'front'
-  const pose = poseAt(m, t)
-  const b = solve(pose, front ? 'front' : 'side').body
-  const other = l.second ? solve(poseAt(l.second, t), 'front').body : null
+  const m = l.movement, total = loopLength(m)
   const { i, k } = playhead(m, t), n = m.frames.length, bends = m.wrists
   const now = (by?: number[]) => (by ? by[i] + (by[(i + 1) % n] - by[i]) * k : 0)
-  const still = front ? fromFront(l, pose, b) : fromSide(l, pose, b, other)
+  const still = limbsAt(l, t)
+  for (const s of SIDES) {
+    // Between the two nearest moments worked out.
+    const path = l.elbows?.[s]
+    if (!path) continue
+    const at = total ? ((((t % total) + total) % total) / total) * path.length : 0, n = Math.floor(at)
+    const [f, u, r] = mid(path[n % path.length], path[(n + 1) % path.length], at - n)
+    still.j[`elbow${s}`] = elbowTowards(armOf(still, s), add(add(mul(still.front, f), still.up, u), still.right, r))
+  }
   const chest = now(m.turns?.chest) * Math.PI / 180
   const body = chest ? turned(still, chest) : still
   const out: Body3 = { ...body, thumb: { N: thumb(l, t, body, 'N'), F: thumb(l, t, body, 'F') }, hand: { N: fore(body, 'N'), F: fore(body, 'F') }, face: spin(body.front, body.up, now(m.turns?.head) * Math.PI / 180), grasp: now(m.grasp), share: (i + k) / n, lid: now(m.turns?.lid) * Math.PI / 180 }
@@ -255,21 +277,17 @@ function steer({ j, hand, front, right }: Body3, by: number) {
 }
 const fore = ({ j }: Limbs, s: Side) => unit(sub(j[`hand${s}`], j[`elbow${s}`]))
 
-/** `v` turned about the unit vector `axis`, to the body's right. */
-const spin = (v: V3, axis: V3, by: number): V3 =>
-  by ? add(add(mul(v, Math.cos(by)), cross(v, axis), Math.sin(by)), axis, dot(axis, v) * (1 - Math.cos(by))) : v
-
 /** The chest turned over still hips: shoulders and arms go round, the legs stay. */
-function turned({ j, up, front, right }: Limbs, by: number): Limbs {
+function turned({ j, up, front, right, low }: Limbs, by: number): Limbs {
   const about = (p: V3) => add(j.hip, spin(sub(p, j.hip), up, by))
   const at = { ...j, neck: about(j.neck), head: about(j.head) }
   for (const s of SIDES) for (const k of ['shoulder', 'elbow', 'hand'] as const) at[`${k}${s}`] = about(j[`${k}${s}`])
-  return { j: at, up, front: spin(front, up, by), right: spin(right, up, by) }
+  return { j: at, up, front: spin(front, up, by), right: spin(right, up, by), low }
 }
 
 /** Which way a thumb points: along the bar or handle, square to the forearm. */
-function thumb(l: Lift, t: number, { j, up, front, right }: Limbs, s: Side): V3 {
-  const g = sign(s), reach = fore({ j, up, front, right }, s)
+function thumb(l: Lift, t: number, body: Limbs, s: Side): V3 {
+  const { up, front, right } = body, g = sign(s), reach = fore(body, s)
   const at = (p: Palm): V3 => unit(
     p === 'down' || p === 'open' ? cross(mul(reach, g), p === 'open' ? front : mul(up, -1))
     : p === 'neutral' ? cross(right, reach)
@@ -288,13 +306,6 @@ function thumb(l: Lift, t: number, { j, up, front, right }: Limbs, s: Side): V3 
   return unit(across(add(mul(front, 1 - turned), right, -g * turned + 0.02), reach))
 }
 
-function frame(hip: V3, neck: V3, front: boolean): Pick<Body3, 'up' | 'front' | 'right'> {
-  const up = unit(sub(neck, hip))
-  return front
-    ? { up, front: [1, 0, 0], right: cross([1, 0, 0], up) }
-    : { up, front: [up[1], -up[0], 0], right: [0, 0, 1] }
-}
-
 function fromSide(l: Lift, pose: Pose, b: Body, other: Body | null): Limbs {
   const wide = (k: Joint) => (other ? MIDDLE - other[k][0] : null)
   // How far below the shoulder's height a hand this wide can still hold on: the arm goes out
@@ -305,7 +316,7 @@ function fromSide(l: Lift, pose: Pose, b: Body, other: Body | null): Limbs {
   const at = (p: Pt, z: number): V3 => [p[0] - MIDDLE, FLOOR - p[1] + rise, z]
   const j = {} as Record<Joint, V3>
   j.hip = at(b.hip, 0); j.neck = at(b.neck, 0); j.head = at(b.head, 0)
-  const f = frame(j.hip, j.neck, false)
+  const trunk = unit(sub(j.neck, j.hip)), f: Omit<Limbs, 'j'> = { up: trunk, front: [trunk[1], -trunk[0], 0], right: [0, 0, 1], low: trunk }
   if (l.onSide) return onSide(j, b, f.up)
   const [lifted, ahead] = pose.shoulders ?? [0, 0]
   for (const s of SIDES) {
@@ -330,7 +341,7 @@ function fromSide(l: Lift, pose: Pose, b: Body, other: Body | null): Limbs {
     }
     const u = dot(sub(flatHand, j.hip), f.up), v = dot(sub(flatHand, j.hip), f.front)
     const behindHead = arm.out && u > 52 && u < 74 && v < 6 && !l.onBar
-    const onHips = !l.onBar && !l.oneInTwo && u > -4 && u < 44 && Math.abs(v) < 9
+    const onHips = l.onHips[s]
     let z = wide(`hand${s}`)
     if (z === null) {
       const reach = Math.sqrt(Math.max(0, ARM ** 2 - (flatHand[0] - sh[0]) ** 2 - (flatHand[1] - sh[1]) ** 2))
@@ -395,7 +406,7 @@ function onSide(j: Record<Joint, V3>, b: Body, up: V3): Limbs {
       j[`elbow${s}`] = [sh[0] + 2, 4, sh[2]]; j[`hand${s}`] = add(j[`elbow${s}`], front, LEN.fore)
     }
   }
-  return { j, up, front, right }
+  return { j, up, front, right, low: up }
 }
 
 function fromFront(l: Lift, pose: Pose, b: Body): Limbs {
@@ -409,11 +420,13 @@ function fromFront(l: Lift, pose: Pose, b: Body): Limbs {
   const sat = legsDrawn && b.hip[1] > 150
   j.hip = at(b.hip, back); j.neck = at(b.neck, back * 0.4); j.head = at(b.head, back * 0.4 + 1)
   if (sat) for (const k of ['hip', 'neck', 'head'] as const) j[k] = add(j[k], [0, 1, 0], -11)
-  const f = frame(j.hip, j.neck, true)
+  const upFrom = (n: Pt, f: Pt) => unit([0, f[0] - n[0], n[1] - f[1]]), front: V3 = [1, 0, 0]
+  const up = upFrom(b.shoulderN, b.shoulderF), f = { up, front, right: cross(front, up), low: upFrom(b.hipN, b.hipF) }
   const [lifted, ahead] = pose.shoulders ?? [0, 0]
+  const level = cross(f.front, f.low)
   for (const s of SIDES) {
     const g = sign(s)
-    j[`hip${s}`] = add(j.hip, f.right, HIP * g)
+    j[`hip${s}`] = add(j.hip, level, HIP * g)
     const sh = (j[`shoulder${s}`] = add(add(add(j.neck, f.up, lifted - 3.5), f.front, ahead), f.right, SHOULDER * g))
     const leg = pose[`leg${s}`]
     const hip = j[`hip${s}`]
@@ -436,17 +449,19 @@ function fromFront(l: Lift, pose: Pose, b: Body): Limbs {
 
     const arm = pose[`arm${s}`]
     const ex = sh[0] + depth(arm, 0, LEN.upper)
-    const elbow = at(b[`elbow${s}`], ex)
-    const hand = at(b[`hand${s}`], ex + depth(arm, 1, LEN.fore))
+    // Drawn by its angles, an arm hangs from where the shoulder really is, as straight as drawn.
+    const drop: V3 = 'a' in arm ? sub([0, sh[1], sh[2]], at(b[`shoulder${s}`], 0)) : [0, 0, 0]
+    const elbow = add(at(b[`elbow${s}`], ex), drop)
+    const hand = add(at(b[`hand${s}`], ex + depth(arm, 1, LEN.fore)), drop)
     // Hands and elbows in front of the body, never inside it.
     const clear = (p: V3, room: number): V3 => {
-      const q = sub(p, j.hip), u = dot(q, f.up), z = dot(q, f.right)
+      const q = sub(p, j.hip), low = dot(q, f.up) < 27, u = dot(q, low ? f.low : f.up), z = dot(q, low ? level : f.right)
       if (u < -8 || u > 80) return p
       const half = u > 54 ? 9 : 15
       const need = Math.abs(z) >= half ? 0 : Math.sqrt(1 - (z / half) ** 2) * (u > 54 ? 10 : 9.5) + room
       return [Math.max(p[0], j.hip[0] + need), p[1], p[2]]
     }
-    const to = sat ? add(j[`ankle${s}`], [2, 5, 0]) : clear(hand, 5)
+    const to = sat ? add(j[`ankle${s}`], [2, 5, 0]) : arm.out && l.onBar ? add(hand, f.front, -8.5) : clear(hand, 5)
     // A weight in each hand: side by side in front of the chest, never through each other.
     if (l.pair && Math.abs(to[2]) < 13 && Math.abs(b.handN[1] - b.handF[1]) < 8) to[2] = 13 * g
     const r = bend(sh, to, LEN.upper, LEN.fore, add(sub(elbow, mid(sh, to, 0.48)), [1, 0, 0], 0.5))

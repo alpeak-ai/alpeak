@@ -369,6 +369,7 @@ ALSO_CALLED: dict[str, tuple[str, ...]] = {
     "butterfly": ("Butterfly", "Machine Chest Fly"),
     "reverse_machine_flyes": ("Reverse Machine Flyes", "Reverse Pec Deck", "Rear Delt Fly Machine"),
     "leverage_iso_row": ("Leverage Iso Row",),
+    "dual_pulley_row": ("Dual Cable Row", "Double Pulley Row"),
     "leverage_high_row": ("Leverage High Row",),
     "lying_t_bar_row": ("Lying T-Bar Row",),
     "leverage_shrug": ("Leverage Shrug",),

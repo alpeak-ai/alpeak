@@ -809,7 +809,11 @@
 "seated": false,
 "one_implement": false,
 "can_add_weight": false,
-"same_as": []
+"same_as": [],
+"also_called": [
+"Dual Cable Row",
+"Double Pulley Row"
+]
 },
 {
 "id": "pull_up",

@@ -2373,7 +2373,10 @@ msgstr "Manubri"
 msgid "Dumbbells only"
 msgstr "Solo manubri"
 
+#: src/components/LiveWorkout.tsx
 #: src/lib/plan.ts
+#: src/lib/watchLink.ts
+#: src/lib/weights.ts
 msgid "each side"
 msgstr "per lato"
 
@@ -2444,8 +2447,9 @@ msgid "effort {v} out of 10"
 msgstr "sforzo {v} su 10"
 
 #: src/components/RoutinePlayer.tsx
+#: src/lib/liveWorkout.ts
 msgid "Either side first"
-msgstr "Prima un lato, quello che vuoi"
+msgstr "Prima un lato"
 
 #: src/components/SetupFlow.tsx
 msgid "Elbow"
@@ -2677,6 +2681,10 @@ msgstr "Finito dopo {elapsed}"
 #: src/components/AdminInsights.tsx
 msgid "Finished the questions"
 msgstr "Domande finite"
+
+#: src/lib/liveWorkout.ts
+msgid "First side"
+msgstr "Primo lato"
 
 #: src/components/Admin.tsx
 msgid "First week check-in"
@@ -4996,6 +5004,7 @@ msgid "Other goals"
 msgstr "Altri obiettivi"
 
 #: src/components/RoutinePlayer.tsx
+#: src/lib/liveWorkout.ts
 msgid "Other side"
 msgstr "Altro lato"
 
@@ -6057,6 +6066,10 @@ msgid "Skip this walk"
 msgstr "Salta questa camminata"
 
 #: src/components/LiveWorkout.tsx
+msgid "Skip to the other side"
+msgstr "Passa all’altro lato"
+
+#: src/components/LiveWorkout.tsx
 msgid "Skip warm-up"
 msgstr "Salta il riscaldamento"
 
@@ -6213,6 +6226,7 @@ msgstr "Giorno di inizio"
 msgid "Start next set"
 msgstr "Inizia la prossima serie"
 
+#: src/components/LiveWorkout.tsx
 #: src/components/RoutinePlayer.tsx
 msgid "Start now"
 msgstr "Parti ora"

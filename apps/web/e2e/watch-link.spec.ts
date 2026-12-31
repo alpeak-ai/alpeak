@@ -4,7 +4,7 @@
 import { API_URL } from './env'
 import { expect, onboard, test, workoutToday, type Page } from './fixtures'
 
-type Screen = { scr: string; pair?: string[][]; on: string; paused?: number; off?: number; un?: { scr: string; on: string }; name?: string; big?: string; kg?: number; last?: string; end?: number; go?: number; ask?: { act: string; args: unknown[][]; kg?: number[] } }
+type Screen = { scr: string; pair?: string[][]; on: string; paused?: number; off?: number; un?: { scr: string; on: string }; name?: string; big?: string; side?: string; nextWhat?: string; kg?: number; last?: string; end?: number; go?: number; ask?: { act: string; args: unknown[][]; kg?: number[] } }
 type View = Screen & { k: string; w: string; t0: number; got?: number; l?: object; fig?: { ex: string }; path?: { after: string; tail: boolean; items: (Partial<Screen> & { scr: string; x?: string[] })[] }; more?: boolean }
 type Press = { a: string; args?: unknown[]; on: string; id?: number; t?: number }
 type Watch = { sent: View[]; starts: boolean[]; failNext: number; press: (p: Press[]) => void; say: (m: object) => void }
@@ -96,9 +96,11 @@ async function toFirstSet(page: Page): Promise<View> {
   return set
 }
 
-test.beforeEach(async ({ page }) => {
+/** Someone of 60 or over: stretches held on each side end their workouts. */
+const SIXTY = '@sixty'
+test.beforeEach(async ({ page }, { tags }) => {
   await standInWatch(page)
-  await onboard(page)
+  await onboard(page, tags.includes(SIXTY) ? { about: async (flow) => { await flow.getByRole('radio', { name: /60/ }).first().click() } } : {})
   await workoutToday(page)
   await page.reload()
 })
@@ -222,6 +224,30 @@ async function coming(page: Page) {
   await expect.poll(async () => (await heard(page)).plan?.length ?? 0, { timeout: 15_000 }).toBeGreaterThan(0)
   return await heard(page) as Required<Coming>
 }
+
+test('a timed set on each side is two countdowns on the watch, and its Done for one side leaves the other', { tag: SIXTY }, async ({ page }) => {
+  const screens = screensOf(await startWithAll(page))
+  const i = screens.findIndex((v) => v.scr === 'work' && v.side)
+  const [rest, first, second] = screens.slice(i - 1)
+  expect(rest).toMatchObject({ scr: 'rest', on: first.on, nextWhat: expect.stringMatching(/ s each side$/) })
+  expect(first).toMatchObject({ scr: 'work', side: 'First side', go: 3000 })
+  expect(second).toMatchObject({ scr: 'work', on: `${first.on}:side2`, side: 'Other side', go: 5000, name: first.name })
+  expect(second.end! - second.go!).toBe(first.end! - first.go!)
+
+  await page.getByRole('button', { name: 'Skip warm-up' }).click()
+  await page.getByRole('group', { name: 'Exercises' }).getByRole('button', { name: first.name }).click()
+  await expect.poll(async () => await lastView(page)).toMatchObject({ scr: 'set', on: first.on, side: 'each side' })
+  await press(page, 'startTimed', first.on)
+  await page.waitForTimeout(5000)
+  await press(page, 'done', first.on)
+  await expect(page.getByTestId('live-side')).toHaveText('Other side')
+  await expect.poll(async () => (await lastView(page))?.on).toBe(second.on)
+  // The same Done again (the first side's) isn't for this one.
+  const count = (await views(page)).length
+  await press(page, 'done', first.on)
+  await answer(page, count)
+  await expect(page.getByTestId('live-side')).toHaveText('Other side')
+})
 
 test('the coming workouts are on the watch before they start: the same screens the live one has', async ({ page }) => {
   const { plan, figs } = await coming(page)

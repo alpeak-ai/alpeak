@@ -58,8 +58,7 @@ def read(sent: LiveWorkoutIn | None, plan: Plan, catalog: ExerciseCatalog) -> Li
             extra.append(_line(name, x))
             added.append(Prescription(
                 exercise_id=ex.id, display_name=name, sets=x.sets, rep_low=x.rep_low,
-                rep_high=x.rep_high, work_seconds=x.work_seconds, rest_seconds=x.rest_seconds,
-                per_side=x.per_side))
+                rep_high=x.rep_high, work_seconds=x.work_seconds, rest_seconds=x.rest_seconds))
     if not lines and not extra:
         return None
     note = (

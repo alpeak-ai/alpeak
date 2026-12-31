@@ -209,7 +209,7 @@ def add_on_top(session: Session, ex: Exercise, actuals: list[Actual]) -> Prescri
         rep_low=first.reps if first else None, rep_high=first.reps if first else None,
         work_seconds=first.duration_seconds if first else None,
         intensity_type=IntensityType.none, progression=ProgressionRule.none,
-        per_side=ex.unilateral, added_in_log=True,
+        added_in_log=True,
     )
     session.prescriptions.append(presc)
     return presc

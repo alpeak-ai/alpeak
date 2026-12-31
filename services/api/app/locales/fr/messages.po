@@ -4900,7 +4900,7 @@ msgstr "Essaie {kg} kg par kettlebell"
 
 #: app/models/effort.py
 msgid "Start at {kg} kg for {time} each side"
-msgstr "Commence à {kg} kg pendant {time} de chaque côté"
+msgstr "Commence à {kg} kg pendant {time} par côté"
 
 #: app/models/effort.py
 msgid "Start at {kg} kg for {time}"
@@ -4924,7 +4924,7 @@ msgstr "Commence à {kg} kg par kettlebell"
 
 #: app/models/effort.py
 msgid "Pick a weight you can keep moving for {time} each side"
-msgstr "Choisis un poids que tu peux porter pendant {time} de chaque côté"
+msgstr "Choisis un poids que tu peux porter pendant {time} par côté"
 
 #: app/models/effort.py
 msgid "Pick a weight you can keep moving for {time}"
@@ -4940,7 +4940,7 @@ msgstr "Enchaîne les mouvements pendant {time}"
 
 #: app/models/effort.py
 msgid "Hold steady for {time} each side"
-msgstr "Tiens la position {time} de chaque côté"
+msgstr "Tiens la position {time} par côté"
 
 #: app/models/effort.py
 msgid "Hold steady for {time}"

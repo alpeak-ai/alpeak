@@ -128,6 +128,14 @@ def one_implement(exercise_id: str) -> bool:
     return ex is not None and ex.one_implement and ex.equipment in PER_IMPLEMENT
 
 
+def sides_take_turns(exercise_id: str) -> bool:
+    """Whether `exercise_id` changes side at every rep (a walking lunge). Unknown ids: no."""
+    from app.data.exercise_db import get_catalog  # lazy: the catalog imports these models
+
+    ex = get_catalog().get(exercise_id)
+    return ex is not None and ex.alternates
+
+
 def can_add_weight(exercise_id: str) -> bool:
     """Whether `exercise_id` is bodyweight work people also do with a weight (Russian twist,
     pull-up). Unknown ids: no."""
@@ -171,7 +179,7 @@ class Prescription(Base):
     rep_low: int | None = None
     rep_high: int | None = None
     # Timed work: each set (each interval of a circuit) lasts this many seconds and ends on
-    # time instead of on reps (a 60 s plank, 1 min of leg raises). Per side when per_side.
+    # time instead of on reps (a 60 s plank, 1 min of leg raises). Per side when `switch_sides`.
     # None with no rep range is a default-length hold (HOLD_SECONDS).
     work_seconds: int | None = None
     intensity_type: IntensityType = IntensityType.rir
@@ -256,6 +264,25 @@ class Prescription(Base):
                 data = {**data, "start_kg": float(m.group(1)), "start_from": "measured",
                         "notes": rest or None}
         return data
+
+    @model_validator(mode="after")
+    def _sides(self) -> Prescription:
+        """`per_side` is the exercise's own (the daily routine sets it for its moves): it
+        follows any change of exercise, and plans stored before the catalog knew one is
+        one-sided (a dumbbell side bend) say so too."""
+        from app.data.exercise_db import get_catalog  # lazy: the catalog imports these models
+
+        ex = get_catalog().get(self.exercise_id)
+        if ex is not None and not ex.routine_only:
+            object.__setattr__(self, "per_side", ex.unilateral)  # a plain one would come back here
+        return self
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def switch_sides(self) -> bool:
+        """A set done for time on one side, then as long on the other: the live workout counts
+        down each. Not when the sides take turns (a walking lunge): that time is for both."""
+        return self.per_side and is_timed(self) and not sides_take_turns(self.exercise_id)
 
     @computed_field  # type: ignore[prop-decorator]
     @property
@@ -551,7 +578,7 @@ def set_seconds(p: Prescription) -> int:
         lo = p.rep_low or p.rep_high or 0
         hi = p.rep_high or lo
         work = SECONDS_PER_REP * ((lo + hi + 1) // 2)
-    return work * (2 if p.per_side else 1)
+    return work * (2 if (p.switch_sides if is_timed(p) else p.per_side) else 1)
 
 
 def groups(prescriptions: list[Prescription]) -> list[list[Prescription]]:

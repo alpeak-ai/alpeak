@@ -654,7 +654,7 @@ msgstr "la {newer} est prête, rouvre Alpeak pour l’avoir"
 
 #: src/components/routineItem.ts
 msgid "{one} each side"
-msgstr "{one} de chaque côté"
+msgstr "{one} par côté"
 
 #: src/components/Today.tsx
 msgid "{pendingLogs, plural, one {# workout waiting to sync} other {# workouts waiting to sync}}"
@@ -731,7 +731,7 @@ msgstr "{store} a refusé la version {version}. La raison est dans {console_}."
 
 #: src/components/WarmUp.tsx
 msgid "{time}, both sides"
-msgstr "{time}, de chaque côté"
+msgstr "{time} par côté"
 
 #: src/components/ProfileCards.tsx
 msgid "{title}: hardest you can do"
@@ -2372,9 +2372,12 @@ msgstr "Haltères"
 msgid "Dumbbells only"
 msgstr "Haltères uniquement"
 
+#: src/components/LiveWorkout.tsx
 #: src/lib/plan.ts
+#: src/lib/watchLink.ts
+#: src/lib/weights.ts
 msgid "each side"
-msgstr "de chaque côté"
+msgstr "par côté"
 
 #: src/components/SetupFlow.tsx
 msgid "Each time"
@@ -2443,8 +2446,9 @@ msgid "effort {v} out of 10"
 msgstr "effort {v} sur 10"
 
 #: src/components/RoutinePlayer.tsx
+#: src/lib/liveWorkout.ts
 msgid "Either side first"
-msgstr "Le côté que tu veux d’abord"
+msgstr "Un côté d’abord"
 
 #: src/components/SetupFlow.tsx
 msgid "Elbow"
@@ -2676,6 +2680,10 @@ msgstr "Terminé après {elapsed}"
 #: src/components/AdminInsights.tsx
 msgid "Finished the questions"
 msgstr "Ont fini les questions"
+
+#: src/lib/liveWorkout.ts
+msgid "First side"
+msgstr "Premier côté"
 
 #: src/components/Admin.tsx
 msgid "First week check-in"
@@ -4995,6 +5003,7 @@ msgid "Other goals"
 msgstr "Autres objectifs"
 
 #: src/components/RoutinePlayer.tsx
+#: src/lib/liveWorkout.ts
 msgid "Other side"
 msgstr "L’autre côté"
 
@@ -5463,7 +5472,7 @@ msgstr "Répétitions faites"
 
 #: src/lib/plan.ts
 msgid "reps each side"
-msgstr "rép. de chaque côté"
+msgstr "rép. par côté"
 
 #: src/components/You.tsx
 msgid "Reset plan"
@@ -5700,7 +5709,7 @@ msgstr "secondes"
 
 #: src/lib/plan.ts
 msgid "seconds each side"
-msgstr "secondes de chaque côté"
+msgstr "secondes par côté"
 
 #: src/store.tsx
 msgid "See"
@@ -6056,6 +6065,10 @@ msgid "Skip this walk"
 msgstr "Sauter cette marche"
 
 #: src/components/LiveWorkout.tsx
+msgid "Skip to the other side"
+msgstr "Passer à l’autre côté"
+
+#: src/components/LiveWorkout.tsx
 msgid "Skip warm-up"
 msgstr "Passer l’échauffement"
 
@@ -6212,9 +6225,10 @@ msgstr "Jour de départ"
 msgid "Start next set"
 msgstr "Série suivante"
 
+#: src/components/LiveWorkout.tsx
 #: src/components/RoutinePlayer.tsx
 msgid "Start now"
-msgstr "Démarrer"
+msgstr "Commencer tout de suite"
 
 #: src/components/You.tsx
 msgid "Start over"

@@ -4,7 +4,7 @@ import { formatNumber, parseDecimal } from '../i18n'
 import type { Prescription } from '../types'
 import { featureOn, useFeature } from './features'
 import type { SetRow } from './liveWorkout'
-import { fmtWork } from './plan'
+import { fmtWork, isTimed, switchesSides } from './plan'
 
 /** Where a swap option would start ("14 kg per dumbbell", "a 14 kg dumbbell", "67.5 kg"):
  *  its first guess, said the way the weight is picked up (`one`: a single implement). */
@@ -33,10 +33,10 @@ export function fitStep(p: Prescription, kg: number): number {
   return Math.max(step, Math.round((kg * 0.1) / step) * step)
 }
 
-/** A set in words: "14 kg × 12", "12 reps"; a timed one "30 s", or "30 s · 10 kg". */
-export function setWords(r: Pick<SetRow, 'kg' | 'reps' | 'range'>, timed: boolean): string {
+/** A set in words: "14 kg × 12", "12 reps"; a timed one "30 s", or "30 s each side · 10 kg". */
+export function setWords(r: Pick<SetRow, 'kg' | 'reps' | 'range'>, p: Prescription): string {
   const kg = parseDecimal(r.kg) || 0
-  if (timed) return `${fmtWork(parseDecimal(r.reps) || 0)}${kg ? ` · ${guessLabel(kg)}` : ''}`
+  if (isTimed(p)) return `${fmtWork(parseDecimal(r.reps) || 0)}${switchesSides(p) ? ` ${t`each side`}` : ''}${kg ? ` · ${guessLabel(kg)}` : ''}`
   return r.kg ? t`${formatNumber(kg)} kg × ${r.range ?? r.reps}` : t`${r.range ?? r.reps} reps`
 }
 

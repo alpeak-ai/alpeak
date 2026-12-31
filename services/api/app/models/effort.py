@@ -197,12 +197,12 @@ def cue(p: Prescription) -> str:
                 return (_("Keep moving for {time} each side", time=time) if p.per_side
                         else _("Keep moving for {time}", time=time))
             if is_bodyweight(p):
-                return (_("Hold steady for {time} each side", time=time) if p.per_side
+                return (_("Hold steady for {time} each side", time=time) if p.switch_sides
                         else _("Hold steady for {time}", time=time))
-            return (_("Pick a weight you can keep moving for {time} each side", time=time) if p.per_side
+            return (_("Pick a weight you can keep moving for {time} each side", time=time) if p.switch_sides
                     else _("Pick a weight you can keep moving for {time}", time=time))
         kg = p.start_kg
-        return (_("Start at {kg} kg for {time} each side", kg=kg, time=time) if p.per_side
+        return (_("Start at {kg} kg for {time} each side", kg=kg, time=time) if p.switch_sides
                 else _("Start at {kg} kg for {time}", kg=kg, time=time))
     if p.start_kg is not None:
         start = _weight(p, p.start_kg, known=True)

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from enum import Enum
 
 from pydantic import Field
@@ -73,3 +74,17 @@ class Exercise(Base):
     # ---- Garmin enum mapping (two-level); None → degrade to <category>_unknown on push ----
     garmin_category: str | None = None
     garmin_exercise_name: str | None = None
+
+    @property
+    def to_have_ready(self) -> list[str]:
+        """The equipment to have at hand before starting: its kind, what it needs on top, and
+        the bench, box, chair or plate its first step sets up with. Empty: none."""
+        kind = "ez bar" if self.equipment == "barbell" and "EZ" in self.name else self.equipment
+        out = [k for k in (kind, *self.needs) if k and k != "body only"]
+        first = self.instructions[0] if self.instructions else ""
+        seats = [k for k in ("bench", "box", "chair") if re.search(rf"\b{k}\b", first)]
+        if seats and not any("bench" in n or n == "box" for n in self.needs):
+            out.append(seats[0])  # "facing a box or bench": either will do
+        if re.search(r"\bholding (?:a|two) weight plates?\b", first) and "weight plate" not in out:
+            out.append("weight plate")
+        return out

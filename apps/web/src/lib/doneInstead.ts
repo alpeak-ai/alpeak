@@ -33,6 +33,7 @@ export function asDone(p: Prescription, instead: Instead | undefined): Prescript
     start_kg: null,
     guess_kg: instead.guess_kg ?? null,
     needs_station: instead.needs_station ?? false,
+    equipment: instead.equipment,
     easier: null,
     harder: null,
     planned_exercise_id: back ? null : planned.exercise_id,

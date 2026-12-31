@@ -64,7 +64,7 @@ export interface Prescription {
   intensity_value?: number | null
   per_side: boolean
   /** "dumbbell" / "kettlebell": weights on it are for ONE implement, not the pair; null = whole load. */
-  load_per?: 'dumbbell' | 'kettlebell' | null
+  load_per?: 'dumbbell' | 'kettlebell' | 'side' | null
   /** Done with ONE dumbbell or kettlebell (goblet squat, one-arm row): "a 14 kg dumbbell". */
   one_implement?: boolean
   /** Bodyweight work also done with a weight (Russian twist, pull-up): "Add weight" is offered. */
@@ -113,7 +113,7 @@ export interface Prescription {
 export interface KnownWeight {
   exercise_id: string
   display_name: string
-  load_per?: 'dumbbell' | 'kettlebell' | null
+  load_per?: 'dumbbell' | 'kettlebell' | 'side' | null
   one_implement?: boolean
   weight_kg: number | null
   reps: number | null

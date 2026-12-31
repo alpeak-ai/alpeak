@@ -60,6 +60,9 @@ class Exercise(Base):
     # Done with a single dumbbell or kettlebell (goblet squat, one-arm row, swing): its
     # weight is that one implement's ("a 14 kg dumbbell", not "14 kg per dumbbell").
     one_implement: bool = False
+    # Each arm pulls its own stack (dual pulley row): its weight is one side's, "20 kg per
+    # side", so it never reads as the same number on a machine both arms share.
+    weight_per_side: bool = False
     # Bodyweight, but also done holding or wearing a weight (Russian twist, pull-up): the
     # workout and log screens offer "Add weight".
     can_add_weight: bool = False

@@ -577,6 +577,10 @@ msgstr "{n} kg par haltère"
 msgid "{n} kg per kettlebell"
 msgstr "{n} kg par kettlebell"
 
+#: src/lib/weights.ts
+msgid "{n} kg per side"
+msgstr "{n} kg par côté"
+
 #: src/components/ProfileCards.tsx
 #: src/components/Routine.tsx
 msgid "{n} min"
@@ -3589,15 +3593,13 @@ msgid "Key point:"
 msgstr "Point clé :"
 
 #: src/components/ComingNext.tsx
-#: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
-#: src/components/SessionSheets.tsx
+#: src/lib/weights.ts
 msgid "kg"
 msgstr "kg"
 
 #: src/components/ComingNext.tsx
-#: src/components/LiveWorkout.tsx
-#: src/components/SessionSheets.tsx
+#: src/lib/weights.ts
 msgid "kg each"
 msgstr "kg chacun"
 
@@ -3610,6 +3612,11 @@ msgstr "kg par haltère"
 #: src/components/LogReview.tsx
 msgid "kg per kettlebell"
 msgstr "kg par kettlebell"
+
+#: src/components/KnownWeights.tsx
+#: src/lib/weights.ts
+msgid "kg per side"
+msgstr "kg par côté"
 
 #: src/components/EventCards.tsx
 msgid "Kind of event"

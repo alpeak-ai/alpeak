@@ -2240,6 +2240,10 @@ export const VARIANTS: Record<string, Movement> = {
   lying_cambered_barbell_row: holding('chest_supported_db_row', 'barbell'),
   incline_bench_pull: holding('chest_supported_db_row', 'barbell'),
   seated_cable_rows: like('seated_cable_row'),
+  dual_pulley_row: like('seated_cable_row', { props: [
+    { kind: 'box', x: 62, y: 151, w: 50 }, { kind: 'pad', from: [178, 126], to: [178, 162] }, { kind: 'post', x: 232, top: 96 },
+    { kind: 'cable', from: [230, 106], hand: 'N' }, { kind: 'cable', from: [230, 106], hand: 'F' }, ...both('handle'),
+  ] }),
   seated_one_arm_cable_pulley_rows: like('seated_cable_row'),
   elevated_cable_rows: like('seated_cable_row'),
   leverage_iso_row: like('seated_machine_row'),

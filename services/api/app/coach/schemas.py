@@ -194,7 +194,7 @@ class UsageSummaryOut(BaseModel):
 WEIGHT_KG_HELP = (
     "kg. Dumbbell / kettlebell lifts: the weight of ONE dumbbell or kettlebell, not the "
     "pair's total (2 x 20 kg dumbbells -> 20). Barbell: bar plus plates. Machine/cable: "
-    "the stack setting."
+    "the stack setting, one side's when each arm pulls its own (dual pulley row)."
 )
 
 

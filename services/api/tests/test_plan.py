@@ -564,6 +564,8 @@ def test_load_per_names_the_implement_a_weight_counts():
     assert rx("dumbbell_bench_press").load_per == "dumbbell"
     assert rx("goblet_squat").load_per == "dumbbell"
     assert rx("barbell_bench_press_medium_grip").load_per is None
+    assert rx("seated_cable_row").load_per is None
+    assert rx("dual_pulley_row").load_per == "side"  # each arm pulls its own stack
     assert rx("not_in_the_catalog").load_per is None
     kb = next(e.id for e in get_catalog().all() if e.equipment == "kettlebell")
     assert rx(kb).load_per == "kettlebell"

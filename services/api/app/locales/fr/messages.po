@@ -4851,6 +4851,10 @@ msgid "Start at {kg} kg"
 msgstr "Commence à {kg} kg"
 
 #: app/models/effort.py
+msgid "Try {kg} kg per side"
+msgstr "Essaie {kg} kg par côté"
+
+#: app/models/effort.py
 msgid "Try {kg} kg, bar included"
 msgstr "Essaie {kg} kg, barre comprise"
 
@@ -4869,6 +4873,10 @@ msgstr "Allure facile pendant {time} : tu peux encore parler"
 #: app/models/effort.py
 msgid "Pick a weight you can manage for the reps shown, and no more"
 msgstr "Choisis un poids avec lequel tu peux faire les répétitions indiquées, pas plus"
+
+#: app/models/effort.py
+msgid "Start at {kg} kg per side"
+msgstr "Commence à {kg} kg par côté"
 
 #: app/models/effort.py
 msgid "Start at {kg} kg, bar included"

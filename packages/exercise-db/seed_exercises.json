@@ -778,6 +778,40 @@
 "same_as": []
 },
 {
+"id": "dual_pulley_row",
+"name": "Dual Pulley Row",
+"primary_muscles": [
+"middle back",
+"lats"
+],
+"secondary_muscles": [
+"biceps"
+],
+"equipment": "cable",
+"mechanic": "compound",
+"force": "pull",
+"level": "beginner",
+"category": "strength",
+"movement_pattern": "horizontal_pull",
+"unilateral": false,
+"weight_per_side": true,
+"garmin_category": "row",
+"garmin_exercise_name": null,
+"instructions": [
+"Sit facing the two pulleys with your feet braced, a handle in each hand and your arms straight.",
+"Pull both handles to your sides together, squeezing your shoulder blades.",
+"Let your arms straighten slowly."
+],
+"needs": [],
+"cue": "Pull as hard with one arm as with the other.",
+"mistake": "Turning towards your stronger side to finish the pull.",
+"grip": "palms_together",
+"seated": false,
+"one_implement": false,
+"can_add_weight": false,
+"same_as": []
+},
+{
 "id": "pull_up",
 "name": "Pull-Up",
 "primary_muscles": [

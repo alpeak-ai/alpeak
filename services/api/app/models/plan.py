@@ -129,12 +129,14 @@ def can_add_weight(exercise_id: str) -> bool:
 
 
 def load_per(exercise_id: str) -> str | None:
-    """The implement a weight on `exercise_id` is per ("dumbbell" / "kettlebell"), or None
-    when it is the whole load. Unknown ids (free-text ad hoc names) count as whole loads."""
+    """What a weight on `exercise_id` is per ("dumbbell" / "kettlebell", or "side" when each
+    arm pulls its own stack), or None when it is the whole load. Unknown ids (free-text ad hoc names) count as whole loads."""
     from app.data.exercise_db import get_catalog  # lazy: the catalog imports these models
 
     ex = get_catalog().get(exercise_id)
-    return ex.equipment if ex is not None and ex.equipment in PER_IMPLEMENT else None
+    if ex is None:
+        return None
+    return "side" if ex.weight_per_side else ex.equipment if ex.equipment in PER_IMPLEMENT else None
 
 
 _OLD_START = re.compile(r"^Start ~([\d.]+) kg \(from your measured e1RM\)(?:; )?(.*)$", re.DOTALL)
@@ -309,7 +311,7 @@ class Prescription(Base):
     def load_per(self) -> str | None:
         """What a logged or forecast weight on this exercise counts: "dumbbell" or
         "kettlebell" = the weight of ONE implement (2 x 20 kg dumbbells -> 20 kg), never the
-        pair's total; None = the whole load (barbell, machine, cable, bodyweight). Every
+        pair's total; "side" = one side's stack; None = the whole load (barbell, machine, cable, bodyweight). Every
         weight in the app is compared only within its own exercise, so the convention just
         has to be the same each time; Garmin keeps whatever number is typed on the watch."""
         return load_per(self.exercise_id)

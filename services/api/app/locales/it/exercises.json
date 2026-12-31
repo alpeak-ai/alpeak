@@ -188,6 +188,16 @@
     "cue": "Schiena piatta e ferma: si muovono solo le braccia.",
     "mistake": "Tenere il busto troppo dritto, così diventa un’alzata delle spalle."
   },
+  "dual_pulley_row": {
+    "name": "Pulley basso a due cavi",
+    "steps": [
+      "Siediti davanti ai due cavi con i piedi ben puntati, una maniglia per mano e le braccia tese.",
+      "Tira insieme le due maniglie verso i fianchi, stringendo le scapole.",
+      "Lascia distendere piano le braccia."
+    ],
+    "cue": "Tira con la stessa forza con tutte e due le braccia.",
+    "mistake": "Ruotare il busto verso il lato più forte per finire la tirata."
+  },
   "seated_cable_row": {
     "name": "Pulley basso",
     "steps": [

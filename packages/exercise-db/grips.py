@@ -145,7 +145,7 @@ _BY_GRIP: dict[str, str] = {
         lateral_raise lateral_raise_with_bands seated_side_lateral_raise side_lateral_raise
     """,
     "palms_together": """
-        cable_fly seated_cable_row face_pull alternate_hammer_curl
+        cable_fly seated_cable_row dual_pulley_row face_pull alternate_hammer_curl
         bent_over_dumbbell_rear_delt_raise_with_head_on_bench
         bent_over_two_dumbbell_row_with_palms_in cable_crossover
         cable_hammer_curls_rope_attachment cable_rear_delt_fly

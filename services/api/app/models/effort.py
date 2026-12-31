@@ -144,6 +144,8 @@ def _weight(p: Prescription, kg: float, *, known: bool) -> str:
             return _("Start with a {kg} kg dumbbell", kg=kg) if one else _("Start at {kg} kg per dumbbell", kg=kg)
         if per == "kettlebell":
             return _("Start with a {kg} kg kettlebell", kg=kg) if one else _("Start at {kg} kg per kettlebell", kg=kg)
+        if per == "side":
+            return _("Start at {kg} kg per side", kg=kg)
         if equipment_of(p.exercise_id) == "barbell":
             return _("Start at {kg} kg, bar included", kg=kg)
         return _("Start at {kg} kg", kg=kg)
@@ -151,6 +153,8 @@ def _weight(p: Prescription, kg: float, *, known: bool) -> str:
         return _("Try a {kg} kg dumbbell", kg=kg) if one else _("Try {kg} kg per dumbbell", kg=kg)
     if per == "kettlebell":
         return _("Try a {kg} kg kettlebell", kg=kg) if one else _("Try {kg} kg per kettlebell", kg=kg)
+    if per == "side":
+        return _("Try {kg} kg per side", kg=kg)
     if equipment_of(p.exercise_id) == "barbell":
         return _("Try {kg} kg, bar included", kg=kg)
     return _("Try {kg} kg", kg=kg)

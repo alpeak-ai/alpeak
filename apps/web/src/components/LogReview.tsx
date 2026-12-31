@@ -5,7 +5,7 @@ import type { ActualEntry, Prescription, Session, SkipReason } from '../types'
 import { fmtDay, focusLabel, isTimed, lastActual, lastLoadFor, loadToLift, repsLabel, repsToDo, scheme } from '../lib/plan'
 import { errMsg, patchSession, saveLog } from '../lib/sessionOps'
 import { SKIP_REASONS, skipReasonLabel, useAfterSkips } from '../lib/skips'
-import { useWeightBox, weightStep } from '../lib/weights'
+import { kgUnit, useWeightBox, weightStep } from '../lib/weights'
 import { oddEntry } from '../lib/oddEntry'
 import { formatNumber, parseDecimal, typedNumber } from '../i18n'
 import { Figure } from '../figure/Figure'
@@ -220,7 +220,7 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
             <div className={`live-steppers log${showKg ? '' : ' two'}`}>
               {stepper('sets', t`sets`, 1)}
               {stepper('reps', repsLabel(p), timed ? 5 : 1)}
-              {showKg && stepper('kg', p.one_implement ? t`kg` : p.load_per === 'dumbbell' ? t`kg per dumbbell` : p.load_per === 'kettlebell' ? t`kg per kettlebell` : t`kg`, weightStep(p, num(row.kg) ?? 0))}
+              {showKg && stepper('kg', p.one_implement ? t`kg` : p.load_per === 'dumbbell' ? t`kg per dumbbell` : p.load_per === 'kettlebell' ? t`kg per kettlebell` : kgUnit(p), weightStep(p, num(row.kg) ?? 0))}
             </div>
             {box.canAdd && <button className="live-link center" onClick={box.open}>{t`Add weight`}</button>}
             <section className="live-ask log" aria-label={t`How did ${p.display_name} feel?`} data-testid="log-feel">

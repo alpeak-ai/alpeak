@@ -14,7 +14,7 @@ import type { ExerciseHowTo } from '../types'
 import { afterWorkout, allSessions, isOpen, isRoutine, isoDay, fmtWork, focusLabel, isTimed, lastLoadFor, liftCue, repsLabel } from '../lib/plan'
 import { errMsg, patchSession, saveLog } from '../lib/sessionOps'
 import { useBack } from '../lib/back'
-import { useWeightBox, weightStep } from '../lib/weights'
+import { kgUnit, useWeightBox, weightStep } from '../lib/weights'
 import { oddEntry } from '../lib/oddEntry'
 import { Figure, FigureThumb } from '../figure/Figure'
 import { CHEER } from '../figure/cheer'
@@ -1329,7 +1329,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
         <div className={`live-steppers${showKg ? '' : ' one'}`}>
           {showKg && (
             <div className="live-stepper">
-              <label htmlFor="live-kg">{p.load_per && !p.one_implement ? t`kg each` : t`kg`}</label>
+              <label htmlFor="live-kg">{kgUnit(p)}</label>
               <div>
                 <button onClick={() => bump('kg', -weightStep(p, num(row.kg) ?? 0))} aria-label={t`Less weight`}>−</button>
                 <input id="live-kg" inputMode="decimal" value={typedNumber(row.kg)} placeholder="—" onChange={(e) => edit('kg', e.target.value)} />

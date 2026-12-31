@@ -685,8 +685,8 @@ function frontRaise(props: Prop[], overhead = false): Movement {
 function sideBend(hold: 'dumbbell' | 'barbell' | 'cable'): Movement {
   const pose = (t: number) => {
     const at = (u: number, v: number): Pt => T(FRONT_STAND.hip, t, u, v)
-    const onHip = R(...at(3, 17), -1)
-    const [armN, armF] = hold === 'barbell' ? [OUT(A(t + 200, t + 345)), OUT(A(t + 160, t + 15))] : hold === 'cable' ? [A(t * 1.5 - 8, t * 1.5 - 4), onHip] : [A(188, 184), onHip]
+    const onHip = R(...at(9, 20), -1)
+    const [armN, armF] = hold === 'barbell' ? [OUT(A(t + 200, t + 345)), OUT(A(t + 160, t + 15))] : hold === 'cable' ? [A(t * 1.5 - 8, t * 1.5 - 4), onHip] : [A(186 + t / 2, 184 + t / 2), onHip]
     return P({ ...FRONT_STAND, torso: t, armN, armF })
   }
   return {
@@ -1289,7 +1289,7 @@ function cubanPress(): Movement {
     hip: [130, 88], torso: 0, ...legs,
     armN: { a: [360 - upper, 180 - fore], s: [1, up] }, armF: { a: [upper, 180 + fore], s: [1, up] },
   })
-  const hang = pose(88, 0, 1), turned = pose(88, 0, -1), press = pose(30, 10, -1)
+  const hang = pose(88, 0, 1), turned = pose(88, 0, -1), press = pose(16, 10, -1)
   return {
     view: 'front',
     box: TALL,

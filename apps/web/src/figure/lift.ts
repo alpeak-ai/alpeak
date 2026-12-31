@@ -447,11 +447,13 @@ function fromFront(l: Lift, pose: Pose, b: Body): Limbs {
 
     const arm = pose[`arm${s}`]
     const ex = sh[0] + depth(arm, 0, LEN.upper)
-    const elbow = at(b[`elbow${s}`], ex)
-    const hand = at(b[`hand${s}`], ex + depth(arm, 1, LEN.fore))
+    // Drawn by its angles, an arm hangs from where the shoulder really is, as straight as drawn.
+    const drop: V3 = 'a' in arm ? sub([0, sh[1], sh[2]], at(b[`shoulder${s}`], 0)) : [0, 0, 0]
+    const elbow = add(at(b[`elbow${s}`], ex), drop)
+    const hand = add(at(b[`hand${s}`], ex + depth(arm, 1, LEN.fore)), drop)
     // Hands and elbows in front of the body, never inside it.
     const clear = (p: V3, room: number): V3 => {
-      const q = sub(p, j.hip), u = dot(q, f.up), z = dot(q, f.right)
+      const q = sub(p, j.hip), low = dot(q, f.up) < 27, u = dot(q, low ? f.low : f.up), z = dot(q, low ? level : f.right)
       if (u < -8 || u > 80) return p
       const half = u > 54 ? 9 : 15
       const need = Math.abs(z) >= half ? 0 : Math.sqrt(1 - (z / half) ** 2) * (u > 54 ? 10 : 9.5) + room

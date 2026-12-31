@@ -721,10 +721,6 @@ msgstr "{sets, plural, one {# Satz} other {# Sätze}}"
 msgid "{sets, plural, one {now # set} other {now # sets}}"
 msgstr "{sets, plural, one {jetzt # Satz} other {jetzt # Sätze}}"
 
-#: src/components/LiveWorkout.tsx
-msgid "{short, plural, one {# rep short of the plan, so {added} s more rest.} other {# reps short of the plan, so {added} s more rest.}}"
-msgstr "{short, plural, one {# Wiederholung weniger als geplant, also {added} s mehr Pause.} other {# Wiederholungen weniger als geplant, also {added} s mehr Pause.}}"
-
 #: src/components/SwapSheet.tsx
 msgid "{spot}: these go easy on it, for this workout only."
 msgstr "{spot}: Diese Übungen schonen die Stelle, nur für dieses Workout."
@@ -5378,6 +5374,10 @@ msgstr "Wdh."
 msgid "Reps"
 msgstr "Wdh."
 
+#: src/components/LiveWorkout.tsx
+msgid "Reps done"
+msgstr "Geschaffte Wiederholungen"
+
 #: src/lib/plan.ts
 msgid "reps each side"
 msgstr "Wdh. pro Seite"
@@ -6552,6 +6552,11 @@ msgstr "Mit 30 passen andere Bewegungen als mit 70."
 #: src/components/RoutinePlayer.tsx
 msgid "The next one will be gentler."
 msgstr "Die nächste wird sanfter."
+
+#. placeholder {0}: justDone.rep_low
+#: src/components/LiveWorkout.tsx
+msgid "The plan was at least {0} reps, so {added} s more rest."
+msgstr "Geplant waren mindestens {0} Wiederholungen, darum {added} s mehr Pause."
 
 #: src/components/RoutinePlayer.tsx
 msgctxt "how the body feels after"

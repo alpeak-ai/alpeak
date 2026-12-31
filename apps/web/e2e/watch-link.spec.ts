@@ -4,7 +4,7 @@
 import { API_URL } from './env'
 import { expect, onboard, test, workoutToday, type Page } from './fixtures'
 
-type Screen = { scr: string; on: string; paused?: number; off?: number; un?: { scr: string; on: string }; name?: string; kg?: number; last?: string; end?: number; go?: number; ask?: { act: string; args: unknown[][]; kg?: number[] } }
+type Screen = { scr: string; pair?: string[][]; on: string; paused?: number; off?: number; un?: { scr: string; on: string }; name?: string; kg?: number; last?: string; end?: number; go?: number; ask?: { act: string; args: unknown[][]; kg?: number[] } }
 type View = Screen & { k: string; w: string; t0: number; got?: number; l?: object; fig?: { ex: string }; path?: { after: string; tail: boolean; items: (Partial<Screen> & { scr: string; x?: string[] })[] }; more?: boolean }
 type Press = { a: string; args?: unknown[]; on: string; id?: number; t?: number }
 type Watch = { sent: View[]; starts: boolean[]; failNext: number; press: (p: Press[]) => void; say: (m: object) => void }
@@ -103,6 +103,8 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('the watch is sent the whole workout as it starts, and its presses move the phone on', async ({ page }) => {
+  await page.request.put(`${API_URL}/debug/features/pair_equipment`, { data: { mode: 'on' } })
+  await page.reload()
   const all = await startWithAll(page)
   // The words of the watch's own screens come once, and each exercise's figure once.
   expect(all.filter((m) => m.l)).toHaveLength(1)
@@ -127,6 +129,12 @@ test('the watch is sent the whole workout as it starts, and its presses move the
     const pid = (args[0] as string[])[0]
     expect(kg?.[1]).toBe(path.find((v) => v.scr === 'set' && v.on.startsWith(`${pid}:`) && v.kg != null)?.kg)
   }
+
+  // The rest before two exercises back to back says what each takes, the next one first.
+  const pairs = path.flatMap((v) => (v.pair ? [v.pair] : []))
+  expect(pairs.length).toBeGreaterThan(0)
+  for (const p of pairs) expect(p.map((x) => x[0])).toEqual(['Next exercise', 'Then straight into'])
+  expect(pairs.flat().some((x) => x.length > 2)).toBe(true)
 
   // LAP on the watch: the phone follows, on the screen the watch already had as next.
   const first = all.at(-1)!

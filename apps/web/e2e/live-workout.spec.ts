@@ -315,6 +315,27 @@ test('a rest asking how an exercise felt waits for the answer, then moves on by 
   await expect(live.getByText(/^Set 1 of/)).toBeVisible()
 })
 
+test('the app closed and opened again in a rest asks the same question, and still waits for it', async ({ page }) => {
+  await startWorkout(page)
+  const total = Number((await page.getByTestId('live-workout').getByText(/^Set 1 of \d+/).textContent())!.match(/of (\d+)/)![1])
+  for (let n = 1; n < total; n++) {
+    await setDone(page)
+    await nextSet(page)
+  }
+  await setDone(page)
+  const rest = page.getByTestId('live-rest')
+  const feel = rest.getByTestId('live-feel')
+  await expect(feel).toBeVisible()
+  await page.reload()
+  await page.getByRole('button', { name: /^(Resume|Back to) workout$/ }).click()
+  await expect(feel).toBeVisible()
+  await page.clock.fastForward(10 * 60_000)
+  await expect(rest.getByRole('timer')).toContainText('Go')
+  await feel.getByRole('radio', { name: 'Too hard' }).click()
+  await page.clock.fastForward(2000)
+  await expect(rest).toHaveCount(0)
+})
+
 test('during a rest, what comes next opens its how-to, and the rest carries on after', async ({ page }) => {
   await startWorkout(page)
   const live = page.getByTestId('live-workout')
@@ -686,9 +707,45 @@ test('a set that falls short of the reps gets a longer rest, and says so', async
   // Two reps short of the plan's lowest: more rest.
   await repsBox(live).fill(String(rx.rep_low! - 2))
   await setDone(page)
-  await expect(rest.getByTestId('live-coach')).toHaveText('2 reps short of the plan, so 60 s more rest.')
+  await expect(rest.getByTestId('live-coach')).toHaveText(`The plan was at least ${rx.rep_low} reps, so 60 s more rest.`)
   // One hard set isn't the new target: the next set keeps the plan's reps.
   await expect(rest.getByTestId('live-next')).not.toContainText(`× ${rx.rep_low! - 2}`)
+})
+
+test('the reps really done are put right in the rest: the rest and the next set follow, and the log', async ({ page }) => {
+  const { live, rx } = await weightedLift(page, 3)
+  test.skip(!rx.rep_low || rx.rep_low < 3, 'no rep target to fall short of')
+  await setDone(page)
+  const rest = page.getByTestId('live-rest')
+  const reps = rest.getByRole('textbox', { name: 'Reps done' })
+  const [fewer, more] = [rest.getByRole('button', { name: 'Fewer reps' }), rest.getByRole('button', { name: 'More reps' })]
+  const coach = rest.getByTestId('live-coach')
+  const did = Number(await reps.inputValue())
+  // One more than was logged: the next set asks for as many.
+  await more.click() // once the screen has slid in
+  const box = await more.boundingBox()
+  await expect(rest.getByTestId('live-saved')).toContainText(`× ${did + 1}`)
+  await expect(rest.getByTestId('live-next')).toContainText(`× ${did + 1}`)
+  // Short of the plan's lowest: a longer rest, and the next set stays as it was.
+  await reps.fill(String(rx.rep_low! - 2))
+  await expect(coach).toHaveText(`The plan was at least ${rx.rep_low} reps, so 60 s more rest.`)
+  await expect(rest.getByTestId('live-next')).toContainText(`× ${did + 1}`)
+  // The buttons stay under the thumb while the rest of the screen changes.
+  expect(await more.boundingBox()).toEqual(box)
+  // Back in the plan's range: the usual rest again.
+  await reps.fill(String(rx.rep_low!))
+  await expect(rest).not.toContainText('The plan was')
+  // An emptied box leaves the set as it was.
+  await reps.fill('')
+  await expect(rest.getByTestId('live-saved')).toContainText(`× ${rx.rep_low}`)
+  await fewer.click()
+  await expect(reps).toHaveValue(String(rx.rep_low! - 1))
+  await page.getByRole('button', { name: 'Start next set' }).click()
+  await expect(live).toBeVisible()
+  await page.getByRole('button', { name: 'Finish' }).click()
+  const saved = page.waitForRequest((r) => r.method() === 'POST' && /\/log/.test(r.url()))
+  await page.getByTestId('live-summary').getByRole('button', { name: 'Save workout' }).click()
+  expect((await saved).postDataJSON().entries).toContainEqual(expect.objectContaining({ sets: 1, reps: rx.rep_low! - 1 }))
 })
 
 test('the weight filled in is the one the coach says to start with, not last time’s', async ({ page }) => {

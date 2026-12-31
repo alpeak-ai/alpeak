@@ -720,10 +720,6 @@ msgstr "{sets, plural, one {# set} other {# sets}}"
 msgid "{sets, plural, one {now # set} other {now # sets}}"
 msgstr "{sets, plural, one {now # set} other {now # sets}}"
 
-#: src/components/LiveWorkout.tsx
-msgid "{short, plural, one {# rep short of the plan, so {added} s more rest.} other {# reps short of the plan, so {added} s more rest.}}"
-msgstr "{short, plural, one {# rep short of the plan, so {added} s more rest.} other {# reps short of the plan, so {added} s more rest.}}"
-
 #: src/components/SwapSheet.tsx
 msgid "{spot}: these go easy on it, for this workout only."
 msgstr "{spot}: these go easy on it, for this workout only."
@@ -5377,6 +5373,10 @@ msgstr "reps"
 msgid "Reps"
 msgstr "Reps"
 
+#: src/components/LiveWorkout.tsx
+msgid "Reps done"
+msgstr "Reps done"
+
 #: src/lib/plan.ts
 msgid "reps each side"
 msgstr "reps each side"
@@ -6551,6 +6551,11 @@ msgstr "The moves that help aren't the same at 30 and at 70."
 #: src/components/RoutinePlayer.tsx
 msgid "The next one will be gentler."
 msgstr "The next one will be gentler."
+
+#. placeholder {0}: justDone.rep_low
+#: src/components/LiveWorkout.tsx
+msgid "The plan was at least {0} reps, so {added} s more rest."
+msgstr "The plan was at least {0} reps, so {added} s more rest."
 
 #: src/components/RoutinePlayer.tsx
 msgctxt "how the body feels after"

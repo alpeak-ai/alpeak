@@ -36,7 +36,7 @@ test('short hard efforts at the end: easy minutes, then the summary', async ({ p
     for (const p of list) {
       sets[p.id] = Array.from({ length: p.sets }, (_, i) => ({ kg: '', reps: String(p.work_seconds ?? 10), done: !(p.id === lastId && i === p.sets - 1) }))
     }
-    localStorage.setItem('alpeak.liveWorkout', JSON.stringify({ ...s, sets, step: { pid: lastId, set: sets[lastId].length - 1 }, restUntil: null, work: null, warm: 'done' }))
+    localStorage.setItem('alpeak.liveWorkout', JSON.stringify({ ...s, sets, step: { pid: lastId, set: sets[lastId].length - 1 }, rest: null, after: null, work: null, warm: 'done' }))
   }, { list, lastId: last.id })
   await page.reload()
   await page.getByRole('button', { name: 'Back to workout', exact: true }).first().click()

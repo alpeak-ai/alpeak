@@ -333,9 +333,13 @@ class Prescription(Base):
     @computed_field  # type: ignore[prop-decorator]
     @property
     def can_add_weight(self) -> bool:
-        """Bodyweight work also done with a weight: the screens offer "Add weight", and the
-        weight stays optional (never asked for, never guessed)."""
-        return can_add_weight(self.exercise_id)
+        """Bodyweight work also done with a weight, and a weighted exercise done for time (a
+        kettlebell swing in a circuit): the screens offer "Add weight", and the weight stays
+        optional (never asked for, never guessed)."""
+        from app.models.effort import is_bodyweight, is_cardio
+
+        return can_add_weight(self.exercise_id) or (
+            is_timed(self) and not is_bodyweight(self) and not is_cardio(self))
 
     @computed_field  # type: ignore[prop-decorator]
     @property

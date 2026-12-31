@@ -4931,6 +4931,14 @@ msgid "Pick a weight you can keep moving for {time}"
 msgstr "Wähl ein Gewicht, mit dem du {time} in Bewegung bleiben kannst"
 
 #: app/models/effort.py
+msgid "Keep moving for {time} each side"
+msgstr "{time} pro Seite in Bewegung bleiben"
+
+#: app/models/effort.py
+msgid "Keep moving for {time}"
+msgstr "{time} in Bewegung bleiben"
+
+#: app/models/effort.py
 msgid "Hold steady for {time} each side"
 msgstr "{time} pro Seite stabil halten"
 

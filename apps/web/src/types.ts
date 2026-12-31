@@ -67,7 +67,8 @@ export interface Prescription {
   load_per?: 'dumbbell' | 'kettlebell' | null
   /** Done with ONE dumbbell or kettlebell (goblet squat, one-arm row): "a 14 kg dumbbell". */
   one_implement?: boolean
-  /** Bodyweight work also done with a weight (Russian twist, pull-up): "Add weight" is offered. */
+  /** Its weight is optional (a Russian twist, a pull-up, a weighted exercise done for time):
+   *  "Add weight" is offered. */
   can_add_weight?: boolean
   /** Done at a spot others may be using (machine, cable, barbell rack or bench). */
   needs_station?: boolean

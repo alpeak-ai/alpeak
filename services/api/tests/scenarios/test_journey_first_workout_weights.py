@@ -95,7 +95,7 @@ def test_a_new_athletes_first_workout_says_what_to_lift_on_every_exercise(scenar
         assert p["start_kg"] is None  # nothing measured, nothing declared
         timed = p["work_seconds"] is not None or (p["rep_low"] is None and p["rep_high"] is None)
         if timed:
-            assert p["cue"].startswith(("Hold steady", "Pick a weight you can keep moving"))
+            assert p["cue"].startswith(("Hold steady", "Keep moving", "Pick a weight you can keep moving"))
         elif ex.equipment in (None, "body only"):
             assert p["cue"].startswith("Bodyweight")
             assert not p["needs_weight"]

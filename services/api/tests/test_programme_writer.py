@@ -161,7 +161,7 @@ def _programme(*days, later=None) -> WrittenProgramme:
 def _glutes(day="Friday"):
     return [("Monday", [_e("Barbell Hip Thrust", 5), _e("Goblet Squat"), _e("Lat Pulldown"),
                         _e("Dead Bug", 2)]),
-            ("Wednesday", [_e("Romanian Deadlift"), _e("Thigh Abductor", low=12, high=15),
+            ("Wednesday", [_e("Romanian Deadlift"), _e("Hip Abduction Machine", low=12, high=15),
                            _e("Dumbbell Bench Press"), _e("Seated Cable Row", 2)]),
             (day, [_e("Barbell Hip Thrust", 5), _e("Leg Press"), _e("Plank", seconds=40),
                    _e("Incline Dumbbell Press", 2)])]

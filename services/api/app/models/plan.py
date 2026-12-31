@@ -101,6 +101,15 @@ def needs_station(exercise_id: str) -> bool:
     return ex is not None and ex.equipment in SHARED_STATION
 
 
+def to_have_ready(exercise_id: str) -> list[str]:
+    """The equipment to have at hand before starting `exercise_id` (Exercise.to_have_ready).
+    Unknown ids: none."""
+    from app.data.exercise_db import get_catalog  # lazy: the catalog imports these models
+
+    ex = get_catalog().get(exercise_id)
+    return ex.to_have_ready if ex is not None else []
+
+
 def equipment_of(exercise_id: str) -> str | None:
     """The catalog's equipment kind for `exercise_id` ("barbell", "dumbbell", …); None for
     an unknown id."""
@@ -338,6 +347,13 @@ class Prescription(Base):
         """Done at a spot others may be using (machine, cable, barbell rack or bench): the
         live workout offers "Taken?" on these only."""
         return needs_station(self.exercise_id)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def equipment(self) -> list[str]:
+        """What to have at hand before starting it ("dumbbell", "bench"): the live workout
+        says it for both exercises before two done back to back."""
+        return to_have_ready(self.exercise_id)
 
 
 class WarmUpStyle(Base):

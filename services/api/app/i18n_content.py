@@ -130,8 +130,11 @@ def exercise(exercise_id: str | None) -> dict[str, Any]:
 
 
 def exercise_name(exercise_id: str | None, saved: str) -> str:
-    """An exercise's name in the current language, else the name it was saved with."""
-    return exercise(exercise_id).get("name") or saved
+    """An exercise's name in the current language, else the name it was saved with (today's,
+    when the exercise was renamed since)."""
+    from app.data.exercise_db import current_name
+
+    return exercise(exercise_id).get("name") or current_name(saved)
 
 
 #: The equipment a name spells out, which nobody says aloud, per language.

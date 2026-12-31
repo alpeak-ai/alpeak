@@ -724,7 +724,8 @@ class ProfileService:
                 if k not in inputs.never_equipment
             ]
 
-        for t in usable:
+        # Newest last: an exercise renamed since has a measure under each name, read as one.
+        for t in sorted(usable, key=lambda t: t.last_seen):
             if t.key.startswith("e1rm:") and t.status == TraitStatus.active and t.is_numeric():
                 inputs.e1rm_estimates[t.key] = t.numeric_value() or 0.0
             elif t.key == "acwr" and t.is_numeric():
@@ -803,10 +804,11 @@ def _merge_known_weights(inputs: PlanningInputs, traits: list[ProfileTrait]) -> 
         given = start_loads.known_value(t.value)
         if given is None:
             continue
-        name = t.key[len(start_loads.KNOWN_PREFIX):]
+        name = start_loads.norm(t.key[len(start_loads.KNOWN_PREFIX):])
         key = f"e1rm:{name}"
-        newer = next((m for k, m in measured.items()
-                      if start_loads.norm(k.split(":", 1)[-1]) == name), None)
+        newer = max((m for k, m in measured.items()
+                     if start_loads.norm(k.split(":", 1)[-1]) == name),
+                    key=lambda m: m.last_seen, default=None)
         if newer is not None and newer.last_seen > t.last_seen:
             continue
         inputs.e1rm_estimates = {k: v for k, v in inputs.e1rm_estimates.items()

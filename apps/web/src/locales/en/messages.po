@@ -809,9 +809,17 @@ msgstr "$/mo"
 msgid "0 reps in reserve"
 msgstr "0 reps in reserve"
 
+#: src/lib/equipment.ts
+msgid "1 dumbbell"
+msgstr "1 dumbbell"
+
 #: src/components/Admin.tsx
 msgid "1 invitation email didn't go out. Try again in a moment."
 msgstr "1 invitation email didn't go out. Try again in a moment."
+
+#: src/lib/equipment.ts
+msgid "1 kettlebell"
+msgstr "1 kettlebell"
 
 #: src/components/Admin.tsx
 msgid "1 person let in"
@@ -828,6 +836,22 @@ msgstr "15 seconds less"
 #: src/components/LiveWorkout.tsx
 msgid "15 seconds more"
 msgstr "15 seconds more"
+
+#: src/lib/equipment.ts
+msgid "2 × {n} kg dumbbells"
+msgstr "2 × {n} kg dumbbells"
+
+#: src/lib/equipment.ts
+msgid "2 × {n} kg kettlebells"
+msgstr "2 × {n} kg kettlebells"
+
+#: src/lib/equipment.ts
+msgid "2 dumbbells"
+msgstr "2 dumbbells"
+
+#: src/lib/equipment.ts
+msgid "2 kettlebells"
+msgstr "2 kettlebells"
 
 #: src/components/AdminInsights.tsx
 msgid "30 days"
@@ -912,6 +936,10 @@ msgstr "A new version of Alpeak is on Google Play"
 #: src/components/Today.tsx
 msgid "A new version of Alpeak is on the App Store"
 msgstr "A new version of Alpeak is on the App Store"
+
+#: src/lib/equipment.ts
+msgid "Ab wheel"
+msgstr "Ab wheel"
 
 #: src/lib/muscles.ts
 msgid "abductors"
@@ -1333,6 +1361,10 @@ msgctxt "body part"
 msgid "Back"
 msgstr "Back"
 
+#: src/lib/equipment.ts
+msgid "Back extension bench"
+msgstr "Back extension bench"
+
 #: src/components/Walks.tsx
 msgid "Back on your plan"
 msgstr "Back on your plan"
@@ -1407,8 +1439,13 @@ msgid "Balanced"
 msgstr "Balanced"
 
 #: src/components/ProfileCards.tsx
+#: src/lib/equipment.ts
 msgid "Barbell"
 msgstr "Barbell"
+
+#: src/lib/equipment.ts
+msgid "Barbell, {n} kg in total"
+msgstr "Barbell, {n} kg in total"
 
 #: src/components/ProfileCards.tsx
 #: src/lib/traits.ts
@@ -1441,6 +1478,7 @@ msgstr "Behind"
 
 #: src/components/EventCards.tsx
 #: src/components/ProfileCards.tsx
+#: src/lib/equipment.ts
 msgid "Bench"
 msgstr "Bench"
 
@@ -1491,6 +1529,10 @@ msgstr "Bottom"
 #: src/components/EventCards.tsx
 msgid "Bouldering, football, a long ride…"
 msgstr "Bouldering, football, a long ride…"
+
+#: src/lib/equipment.ts
+msgid "Box"
+msgstr "Box"
 
 #: src/components/ProfileCards.tsx
 #: src/lib/traits.ts
@@ -1575,6 +1617,10 @@ msgstr "Buy"
 msgid "By the week they joined: how many did a workout in their 1st, 2nd, 4th, 8th and 12th week (the 1st is their first 7 days), and in the last 7 days. A dash means not all of them have got that far yet."
 msgstr "By the week they joined: how many did a workout in their 1st, 2nd, 4th, 8th and 12th week (the 1st is their first 7 days), and in the last 7 days. A dash means not all of them have got that far yet."
 
+#: src/lib/equipment.ts
+msgid "Cable machine"
+msgstr "Cable machine"
+
 #: src/components/EventCards.tsx
 #: src/components/ProfileCards.tsx
 msgid "Cables"
@@ -1631,6 +1677,10 @@ msgstr "Caps saved"
 #: src/lib/plan.ts
 msgid "Cardio"
 msgstr "Cardio"
+
+#: src/lib/equipment.ts
+msgid "Chair"
+msgstr "Chair"
 
 #. placeholder {0}: it.label
 #: src/components/Coach.tsx
@@ -2198,6 +2248,10 @@ msgstr "Did you like {name}?"
 msgid "Did you like it?"
 msgstr "Did you like it?"
 
+#: src/lib/equipment.ts
+msgid "Dip bars"
+msgstr "Dip bars"
+
 #: src/components/LiveWorkout.tsx
 msgid "Discard this workout"
 msgstr "Discard this workout"
@@ -2482,6 +2536,10 @@ msgstr "Everything you did stays here. With a membership, your coach builds your
 msgid "Evidence"
 msgstr "Evidence"
 
+#: src/lib/equipment.ts
+msgid "Exercise ball"
+msgstr "Exercise ball"
+
 #: src/components/ProfileCards.tsx
 msgid "Exercise or movement"
 msgstr "Exercise or movement"
@@ -2516,6 +2574,10 @@ msgstr "Experience"
 #: src/components/WhySheet.tsx
 msgid "Expert consensus"
 msgstr "Expert consensus"
+
+#: src/lib/equipment.ts
+msgid "EZ bar"
+msgstr "EZ bar"
 
 #. placeholder {0}: when(e.at)
 #: src/components/Admin.tsx
@@ -3941,6 +4003,10 @@ msgctxt "check-in scale end"
 msgid "Low"
 msgstr "Low"
 
+#: src/lib/equipment.ts
+msgid "Low bar"
+msgstr "Low bar"
+
 #: src/components/WhySheet.tsx
 msgid "low certainty"
 msgstr "low certainty"
@@ -3965,6 +4031,10 @@ msgstr "Lower body"
 #: src/components/ProfileCards.tsx
 msgid "Lunchtime"
 msgstr "Lunchtime"
+
+#: src/lib/equipment.ts
+msgid "Machine"
+msgstr "Machine"
 
 #: src/components/EventCards.tsx
 #: src/components/ProfileCards.tsx
@@ -4026,6 +4096,10 @@ msgstr "Mark as not done"
 #: src/components/TravelGyms.tsx
 msgid "Matching addresses"
 msgstr "Matching addresses"
+
+#: src/lib/equipment.ts
+msgid "Medicine ball"
+msgstr "Medicine ball"
 
 #: src/components/Admin.tsx
 #: src/components/Membership.tsx
@@ -5222,6 +5296,7 @@ msgid "Pull"
 msgstr "Pull"
 
 #: src/components/ProfileCards.tsx
+#: src/lib/equipment.ts
 msgid "Pull-up bar"
 msgstr "Pull-up bar"
 
@@ -5394,6 +5469,10 @@ msgstr "Reset your plan?"
 msgid "Resetting…"
 msgstr "Resetting…"
 
+#: src/lib/equipment.ts
+msgid "Resistance band"
+msgstr "Resistance band"
+
 #: src/components/EventCards.tsx
 #: src/components/ProfileCards.tsx
 msgid "Resistance bands"
@@ -5470,6 +5549,10 @@ msgstr "Review my progress"
 #: src/lib/watchLink.ts
 msgid "Right"
 msgstr "Right"
+
+#: src/lib/equipment.ts
+msgid "Rings or straps"
+msgstr "Rings or straps"
 
 #: src/components/Admin.tsx
 msgid "Role"
@@ -5742,6 +5825,7 @@ msgstr "Sent, with issues"
 msgid "Server"
 msgstr "Server"
 
+#. placeholder {0}: 1
 #. placeholder {0}: cur.set + 1
 #. placeholder {1}: (sets[nextUp!.id] ?? []).length
 #. placeholder {1}: (sets[nextUp.id] ?? []).length
@@ -6006,6 +6090,10 @@ msgstr "Sleep & recovery"
 #: src/components/Integrations.tsx
 msgid "Slept badly? Today's workout gets lighter. Long run the day before? So does your next leg workout."
 msgstr "Slept badly? Today's workout gets lighter. Long run the day before? So does your next leg workout."
+
+#: src/lib/equipment.ts
+msgid "Sliders"
+msgstr "Sliders"
 
 #: src/components/ProfileCards.tsx
 msgid "slipping lately"
@@ -6594,6 +6682,10 @@ msgstr "Their name"
 #: src/components/AdminInsights.tsx
 msgid "Their week"
 msgstr "Their week"
+
+#: src/components/LiveWorkout.tsx
+msgid "Then straight into"
+msgstr "Then straight into"
 
 #: src/components/GiftPage.tsx
 msgid "They get an email with a code on that day. Their months start when they open it, after their free trial."
@@ -7189,6 +7281,10 @@ msgstr "Weight in kg"
 #: src/components/SetupFlow.tsx
 msgid "Weight in lb"
 msgstr "Weight in lb"
+
+#: src/lib/equipment.ts
+msgid "Weight plate"
+msgstr "Weight plate"
 
 #: src/components/Admin.tsx
 msgid "Welcome"

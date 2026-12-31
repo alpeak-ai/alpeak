@@ -1,7 +1,8 @@
 /** One movement ready to draw in 3D: the body at any moment, and where the camera stands so
  *  the whole movement stays in the picture however it is turned. */
 import { FLOOR, loopLength, frameTime, restTime, travelled, type Movement } from './skeleton'
-import { HAND, SIDES, add, bodyAt, cross, lift, mid, mul, samples, sub, unit, type Lift, type V3 } from './lift'
+import { HAND, SIDES, bodyAt, lift, samples, type Lift } from './lift'
+import { add, cross, mid, mul, sub, unit, type V3 } from './vec'
 import { bodyParts, handParts, things } from './shapes'
 import type { Renderer, View } from './gl'
 

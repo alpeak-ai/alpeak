@@ -115,6 +115,7 @@ class ExtractionContext:
         
         Looks for observations where payload["type"] == "set".
         """
+        from app.data.exercise_db import current_name
         from app.data.observation import superseded_set_ids
 
         sets = []
@@ -123,9 +124,10 @@ class ExtractionContext:
             if obs.kind == ObservationKind.activity and obs.external_id not in replaced:
                 payload = obs.payload
                 if payload.get("type") == "set":
+                    name = payload.get("exercise_name")
                     set_data = ExtractedSet(
                         user_id=obs.user_id,
-                        exercise_name=payload.get("exercise_name"),
+                        exercise_name=current_name(name) if name else name,
                         sets=1,  # Each observation represents one set
                         reps=payload.get("reps"),
                         weight_kg=payload.get("weight_kg"),

@@ -6,13 +6,15 @@ import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 
 import { problems } from '../src/figure/check'
-import { bodyAt, len, lift, samples, sub } from '../src/figure/lift'
+import { between, strain } from '../src/figure/joints'
+import { armOf, bodyAt, lift, samples, SIDES, type Body3 } from '../src/figure/lift'
+import { across, dot, len, sub, unit, type V3 } from '../src/figure/vec'
 import { MOVEMENTS } from '../src/figure/movements'
 import { loopLength, type Palm } from '../src/figure/skeleton'
 import { FIGURES, NO_FIGURE, SECOND_ANGLE, VARIANTS } from '../src/figure/variants'
 
 const curated = JSON.parse(readFileSync(new URL('../../../packages/exercise-db/curated_exercises.json', import.meta.url), 'utf8')) as { id: string }[]
-const catalog = JSON.parse(readFileSync(new URL('../../../packages/exercise-db/seed_exercises.json', import.meta.url), 'utf8')) as { id: string; category: string; instructions: string[]; grip: string | null }[]
+const catalog = JSON.parse(readFileSync(new URL('../../../packages/exercise-db/seed_exercises.json', import.meta.url), 'utf8')) as { id: string; name: string; category: string; primary_muscles: string[]; instructions: string[]; grip: string | null }[]
 const known = new Set(catalog.map((e) => e.id))
 
 test('every figure moves like a body can', () => {
@@ -101,9 +103,64 @@ test('the figure holds on the way the how-to says, and a bar never goes without 
   expect(found).toEqual({})
 })
 
-test('an exercise done sitting is drawn sitting', () => {
-  const found = catalog.filter((e) => e.id in FIGURES && /^Sit\b(?! or| down)/.test(e.instructions[0]) && FIGURES[e.id].frames.every((f) => f.hip[1] < 100))
+test('a figure sits, kneels or lies the way its exercise says', () => {
+  const found: Record<string, string> = {}
+  for (const { id, name, instructions } of catalog.filter((e) => e.id in FIGURES)) {
+    const l = lift(id, FIGURES[id], SECOND_ANGLE[id]), bodies = samples(FIGURES[id], 10).map((t) => bodyAt(l, t))
+    const first = instructions[0], says = `${name}. ${first}`
+    const down = /face down|\bprone\b|\b(lie|lying) (forward )?on your (stomach|front|chest)/i.test(says)
+    // [what it says, whether the body ever does it, what that is called]
+    const poses: [boolean, (b: Body3) => boolean, string][] = [
+      [/^Sit\b(?! or| down)|^(?!.*\bstand).*\bseated\b/i.test(first) || /\bseated\b|\bsitting\b/i.test(name), ({ j }) => j.hip[1] < 65, 'sitting'],
+      [/\bkneel(?! behind)|\bon (one|both|your) knees?\b/i.test(says) && !/\bor (kneel|stand)|on your knees/i.test(says), ({ j }) => Math.min(j.kneeN[1], j.kneeF[1]) < 12, 'kneeling'],
+      [down, ({ front }) => front[1] < -0.3, 'face down'],
+      [!down && /\b(lie|lying) (back )?on your back|\bsupine\b/i.test(says), ({ front }) => front[1] > 0.3, 'on the back'],
+      [/\b(lie|lying) (back )?on (a|the) (flat |decline |incline )?bench/i.test(says), ({ front }) => Math.abs(front[1]) > 0.3, 'lying'],
+      [/on (your|one) side\b|side[- ]lying/i.test(says), ({ right }) => Math.abs(right[1]) > 0.5, 'on one side'],
+      [/\bdecline\b/i.test(says) && !/^sit\b|head at the top/i.test(first), ({ up }) => up[1] < -0.05, 'head down'],
+    ]
+    const missing = poses.filter(([asked, does]) => asked && !bodies.some(does)).map(([, , what]) => what)
+    if (missing.length) found[id] = missing.join(', ')
+  }
+  expect(found).toEqual({})
+})
+
+test('an exercise for the stomach or the sides of the waist colours the waist, not the chest', () => {
+  const found = catalog.filter((e) => e.id in FIGURES && e.primary_muscles.some((m) => m === 'abdominals' || m === 'obliques') && FIGURES[e.id].work.includes('torso'))
   expect(found.map((e) => e.id)).toEqual([])
+})
+
+test('bending sideways, the waist bends and the hips stay over the legs', () => {
+  for (const id of ['dumbbell_side_bend', 'barbell_side_bend', 'one_arm_high_pulley_cable_side_bends']) {
+    const l = lift(id, FIGURES[id]), bodies = samples(FIGURES[id], 10).map((t) => bodyAt(l, t))
+    expect(Math.max(...bodies.map((b) => between(b.up, b.low))), id).toBeGreaterThan(20)
+    expect(Math.max(...bodies.map(({ j }) => Math.abs(j.hipN[1] - j.hipF[1]))), id).toBeLessThan(3)
+  }
+})
+
+test('shoulders and elbows only go where a real arm can', () => {
+  const found: Record<string, string[]> = {}
+  for (const [id, m] of Object.entries(FIGURES)) {
+    const l = lift(id, m, SECOND_ANGLE[id]), step = 1 / 30, n = Math.max(1, Math.round(loopLength(m) / step))
+    for (const s of SIDES) {
+      const at = Array.from({ length: n + 1 }, (_, i) => {
+        const b = bodyAt(l, i * step), arm = armOf(b, s), upper = sub(arm.elbow, arm.shoulder), fore = sub(arm.hand, arm.elbow)
+        const fold = across(fore, unit(upper))
+        return { strain: strain(arm), elbow: upper, bent: between(upper, fore), fold: [dot(fold, b.front), dot(fold, b.up), dot(fold, b.right)] as V3 }
+      })
+      // A fast lift may brush past the limit for a moment, never stay there.
+      const held = Math.max(...at.map((_, i) => Math.min(...at.slice(i, i + 4).map((a) => a.strain))))
+      const fastest = Math.max(...at.slice(1).map((a, i) => len(sub(a.elbow, at[i].elbow)) / step))
+      // Straightening, an elbow bends again the way it was bent.
+      const turns = at.flatMap((a, i) => {
+        const before = at[i - 1], after = at.slice(i, i + 6).find((x) => x.bent > 25)
+        return before?.bent > 25 && a.bent <= 25 && after ? [between(before.fold, after.fold)] : []
+      })
+      const wrong = [held > 20 && `turned ${held.toFixed(0)} degrees too far`, fastest > 1100 && `the elbow jumps (${fastest.toFixed(0)} a second)`, Math.max(0, ...turns) > 60 && 'the elbow folds the other way'].filter((w) => w !== false)
+      if (wrong.length) found[`${id} ${s}`] = wrong
+    }
+  }
+  expect(found).toEqual({})
 })
 
 test('a wide grip is wider than the usual one, and the hands stay where they are on the bar', () => {

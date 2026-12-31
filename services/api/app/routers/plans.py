@@ -180,6 +180,8 @@ class SwapOption(BaseModel):
     cue: str | None = None
     # Done at a shared station (machine, cable, barbell): "Taken?" stays on offer for it.
     needs_station: bool = False
+    # What to have at hand before starting it ("dumbbell", "bench").
+    equipment: list[str] = []
 
 
 class SwapOptionsOut(BaseModel):
@@ -233,7 +235,8 @@ def _option(e, plan: Plan, session_id: str, slot=None, user=None) -> SwapOption:
         cue = as_slot.cue
     return SwapOption(exercise_id=e.id, display_name=i18n_content.exercise_name(e.id, e.name),
                       load_per=as_slot.load_per, one_implement=as_slot.one_implement, weighted=as_slot.needs_weight,
-                      can_add_weight=as_slot.can_add_weight, guess_kg=guess, cue=cue, needs_station=as_slot.needs_station)
+                      can_add_weight=as_slot.can_add_weight, guess_kg=guess, cue=cue, needs_station=as_slot.needs_station,
+                      equipment=as_slot.equipment)
 
 
 @router.get(_SWAP_PATH, response_model=SwapOptionsOut)

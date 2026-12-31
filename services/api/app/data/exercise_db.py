@@ -4,6 +4,7 @@ Planner needs: by id, by movement pattern, and filtered by available equipment."
 from __future__ import annotations
 
 import json
+import re
 from functools import lru_cache
 from pathlib import Path
 
@@ -104,3 +105,19 @@ class ExerciseCatalog:
 @lru_cache(maxsize=1)
 def get_catalog() -> ExerciseCatalog:
     return ExerciseCatalog.load()
+
+
+def _key(name: str) -> str:
+    return " ".join(re.findall(r"[a-z0-9]+", name.lower()))
+
+
+@lru_cache(maxsize=1)
+def _names_by_other_name() -> dict[str, str]:
+    return {_key(other): e.name for e in get_catalog().everything() for other in e.also_called}
+
+
+def current_name(name: str) -> str:
+    """The catalog's name for an exercise saved under another one: what the app called it
+    before a rename ("Leverage Shoulder Press", or its key "leverage_shoulder_press"). Any
+    other name comes back as it is."""
+    return _names_by_other_name().get(_key(name), name)

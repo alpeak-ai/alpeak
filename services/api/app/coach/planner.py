@@ -18,7 +18,7 @@ from functools import cache, lru_cache
 from app import clock, i18n, rulebook
 from app.coach import capability, hard_efforts, mobility, novelty, plan_length, rest, safety
 from app.coach.plan_brief import FOCUS_PICKS, SEATED_NOTE, PlanBrief
-from app.data.exercise_db import ExerciseCatalog, fits
+from app.data.exercise_db import ExerciseCatalog, current_name, fits
 from app.models import (
     Block,
     Discipline,
@@ -285,6 +285,18 @@ def looks_like(ex: Exercise) -> tuple[str, str]:
 
 def _selection_rank(ex: Exercise) -> int:
     return _CATEGORY_RANK.get(ex.category, int(_STAPLES["default_rank"]))
+
+
+#: Exercise id -> its place among the well-known ones for its movement or muscle.
+_STAPLE_PLACE = {i: n for ids in [*(g for groups in _FILL.values() for g in groups),
+                                  *_STAPLES["picks"].values()] for n, i in enumerate(ids)}
+
+
+def staple_rank(ex: Exercise) -> int:
+    """How well known `ex` is (selection.staples_first.v1, time.exercise_count.v1), 0
+    first; the exercises on neither list, and the versions with bands, come after all that are."""
+    last = len(_STAPLE_PLACE)
+    return last if "bands" in ex.needs else _STAPLE_PLACE.get(ex.id, last)
 
 
 def _next_monday(today: date) -> date:
@@ -742,7 +754,7 @@ class _Constraints:
         """Why the athlete's never-list rules `ex` out, or None."""
         if ex.equipment and ex.equipment in self.never_equipment:
             return f"uses {ex.equipment}, which the athlete never wants to use"
-        hit = next((m for n in (ex.name, *ex.same_as) if (m := never_match(n, self.never_names))),
+        hit = next((m for n in (ex.name, *ex.also_called, *ex.same_as) if (m := never_match(n, self.never_names))),
                    None) if self.never_names else None
         return f"the athlete never wants to do {hit}" if hit else None
 
@@ -794,7 +806,7 @@ class _Constraints:
         """The dislike that covers `ex`, or None: its name, another name of the same exercise
         ("Dumbbell Incline Row" is the chest-supported row), or a version of it ("Cable
         Crunch" covers the seated one), unless they like that version."""
-        names = [n.lower() for n in (ex.name, *ex.same_as)]
+        names = [n.lower() for n in (ex.name, *ex.also_called, *ex.same_as)]
         likes = _norm(ex.name) in self.preferred
         for a in self.avoid_names:
             if a and (any(a in n for n in names) or (not likes and any(
@@ -822,7 +834,7 @@ _UPPER_MUSCLES = frozenset({
 })
 _LOWER_MUSCLES = frozenset({
     "quadriceps", "hamstrings", "glutes", "calves", "lower back", "abductors", "adductors",
-    "abdominals",
+    "abdominals", "obliques",
 })
 _UPPER_PATTERNS: list[MovementPattern] = [MP(p) for p in _ORDER["upper"]]
 _LOWER_PATTERNS: list[MovementPattern] = [MP(p) for p in _ORDER["lower"]]
@@ -855,6 +867,8 @@ _PROFILE_PATTERN = {MP.squat: "squat", MP.hinge: "hinge", MP.horizontal_push: "p
 
 
 def _norm(name: str) -> str:
+    """An exercise name as a key; one from before a rename gives today's key."""
+    name = current_name(name)
     return "".join(ch if ch.isalnum() else "_" for ch in name.lower()).strip("_").replace("__", "_")
 
 
@@ -2046,7 +2060,7 @@ def alternatives_for(ex: Exercise, catalog: ExerciseCatalog, user: UserModel,
     exercise for. Distinct lifts only (no renamed copy of one already listed), one per kind
     of equipment before a second of any kind.
     `same_lift`: the same lift with other equipment (Dumbbell Bench Press for Barbell Bench
-    Press) is allowed and comes first, for a swap made for the equipment, not for variety."""
+    Press) comes first, for a swap made for the equipment, not for variety."""
     if ex.movement_pattern is None:
         return []
     constraints = _constraints_for(user, inputs, history)
@@ -2082,13 +2096,12 @@ def alternatives_for(ex: Exercise, catalog: ExerciseCatalog, user: UserModel,
                                            c.equipment not in constraints.preferred_equipment,
                                            c.equipment != ex.equipment,
                                            -len(shared & set(c.primary_muscles)),
-                                           _selection_rank(c)))
+                                           _selection_rank(c), staple_rank(c)))
 
     out: list[Exercise] = []
 
     def fits(c: Exercise) -> bool:
-        return c not in out and (same_lift or _a_variation(c, ex)) \
-            and all(_a_variation(c, o) for o in out)
+        return c not in out and not any(_a_copy(c, o) for o in (ex, *out))
 
     # A real choice: one lift per kind of equipment first, so a
     # dumbbell row offers a cable, machine or bodyweight row, not three more dumbbell rows;
@@ -2119,6 +2132,12 @@ def _a_variation(c: Exercise, old: Exercise) -> bool:
     """`c` trains the pattern differently, not the same lift under another catalog name
     ("Barbell Full Squat" is the back squat; "Barbell Hack Squat" is a variation)."""
     return bool(_words(c.name) - _words(old.name) - _SAME_LIFT_WORDS)
+
+
+def _a_copy(c: Exercise, old: Exercise) -> bool:
+    """`c` is `old` again under another name. The same lift with other equipment isn't: the
+    machine shoulder press is what someone looks for when the dumbbells are taken."""
+    return c.name in old.same_as or (c.equipment == old.equipment and not _a_variation(c, old))
 
 
 def novelty_entries(weeks: list[Week]) -> list[NewExercise]:

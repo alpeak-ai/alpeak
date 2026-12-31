@@ -1715,6 +1715,18 @@ h1, h2, h3 { text-wrap: balance; }
   .live-rest-body.fixing .live-adjust { width: 100%; justify-content: space-between; margin-top: -53px; }
   .live-rest-body.fixing .live-timer-text b { font-size: 2rem; }
 }
+/* Two exercises to fetch things for: the ring gives them the room, so both are in view, the
+   seconds to add or take off on either side of it. */
+.live-rest-body.pair { gap: 9px; }
+.live-rest-body.pair .live-timer { width: 156px; height: 156px; }
+.live-rest-body.pair .live-timer-text b { font-size: 2rem; }
+.live-rest-body.pair .live-adjust { width: 100%; justify-content: space-between; margin-top: -53px; }
+@media (max-height: 700px) {
+  .live-rest-body.pair .live-timer { width: 112px; height: 112px; }
+  .live-rest-body.pair .live-timer-text b { font-size: 1.625rem; }
+  .live-rest-body.pair :is(.live-timer-label, .live-timer-saved) { display: none; }
+  .live-rest-body.pair .live-next { padding-block: 8px; }
+}
 .live-timer svg { width: 100%; height: 100%; transform: rotate(-90deg); }
 .live-timer circle { fill: none; stroke-width: 10; }
 .live-timer .track { stroke: color-mix(in srgb, var(--accent-fg) 18%, transparent); }

@@ -3,7 +3,7 @@ import { t } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
 import { Trans } from '@lingui/react/macro'
 import { firstWeek, getSetupQuestions, previewSetup } from '../api'
-import { countStep } from '../cameFrom'
+import { countStep, promisedMinutes } from '../cameFrom'
 import { readPendingAgreement, readPendingSetup, savePendingAgreement, savePendingSetup, clearPendingAgreement } from '../pendingSetup'
 import { newLookForAll } from '../auth'
 import { PRIVACY, PrivacyNotice } from './Consent'
@@ -84,7 +84,10 @@ export function GuestSetup({ onSignIn }: { onSignIn: () => void }) {
   // Opened again after a reload: the flow starts from what was answered.
   const flowQuestions = useMemo(() => (questions ?? []).map((q) => {
     const had = pending?.answers[q.step]
-    return had && q.step !== 'body' ? { ...q, preselected: had } : q
+    if (had) return q.step !== 'body' ? { ...q, preselected: had } : q
+    // The length an ad promised comes picked; they can change it like any answer.
+    const minutes = q.step === 'session_minutes' ? promisedMinutes() : null
+    return minutes && q.choices.some((c) => c.value === minutes) ? { ...q, preselected: [minutes] } : q
   }), [questions, pending])
 
   const done = (a: SetupAnswers) => {

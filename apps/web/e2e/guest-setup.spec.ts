@@ -148,6 +148,24 @@ test('how far a visitor from an ad gets is counted once a visit, and nobody else
   expect(steps).toEqual(all)
 })
 
+test('the workout length an ad promised comes picked, and can be changed', async ({ page }) => {
+  await asNewcomer(page)
+  await page.goto('/?ref=ig-fr-a&minutes=20')
+  await page.getByRole('button', { name: 'Get started' }).click()
+  await fillSetupFlow(page, {
+    week: async (flow) => {
+      const minutes = (n: number) => flow.getByRole('radio', { name: `${n} min`, exact: true })
+      await expect(minutes(20)).toBeChecked()
+      await minutes(45).click()
+      await expect(minutes(20)).not.toBeChecked()
+      await minutes(20).click()
+    },
+  })
+  const built = page.waitForRequest((r) => r.url().endsWith('/setup/first-week'))
+  await agree(page)
+  expect((await built).postDataJSON().answers.session_minutes).toEqual(['20'])
+})
+
 test('someone who signed in here before gets the sign-in screen, with setup one tap away', async ({ page }) => {
   await asNewcomer(page)
   await page.addInitScript(() => localStorage.setItem('coach.signed-in-before', '1'))

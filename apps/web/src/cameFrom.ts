@@ -14,17 +14,27 @@ import { readPendingSetup } from './pendingSetup'
 const KEY = 'alpeak.ref'
 const INVITE = 'i-'
 const STEPS = 'alpeak.ref.steps'
+const MINUTES = 'alpeak.ref.minutes'
 const REF = /^[a-z0-9][a-z0-9_-]{0,31}$/
 
-/** At start: remember the link's code for this visit. */
+/** At start: remember the link's code for this visit, and the workout length an ad
+ *  promised (`minutes=20`), which setup then starts with. */
 export function noteRef(search: string = window.location.search): void {
-  const ref = new URLSearchParams(search).get('ref')?.trim().toLowerCase()
+  const params = new URLSearchParams(search)
+  const minutes = params.get('minutes')
+  try { if (minutes && /^\d{2}$/.test(minutes)) sessionStorage.setItem(MINUTES, minutes) } catch { /* nothing picked for them */ }
+  const ref = params.get('ref')?.trim().toLowerCase()
   if (!ref || !REF.test(ref)) return
   try { (ref.startsWith(INVITE) ? localStorage : sessionStorage).setItem(KEY, ref) } catch { /* private mode: not counted */ }
 }
 
 function storedRef(): string | null {
   try { return localStorage.getItem(KEY) ?? sessionStorage.getItem(KEY) } catch { return null }
+}
+
+/** The workout length the link they followed promised, if any. */
+export function promisedMinutes(): string | null {
+  try { return sessionStorage.getItem(MINUTES) } catch { return null }
 }
 
 /** The friend's invite this person opened, if any. */

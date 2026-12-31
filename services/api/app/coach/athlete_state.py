@@ -505,10 +505,14 @@ def session_day(s: Session) -> date:
 
 def _did(actuals) -> str:
     """'3 sets: 8, 8, 6 reps @60 kg, RPE 9' from the Actuals of one prescription, with the
-    sets skipped and why ('1 set, skipped 2 (pain)')."""
+    sets skipped and why ('1 set, skipped 2 (pain)'). Sets logged by hand count instead of
+    the watch's (manual wins)."""
+    actuals = [a for a in actuals if a.source != "garmin" and a.sets is not None] or actuals
     sets = sum(a.sets if a.sets is not None else 1 for a in actuals)
-    reps = [str(a.reps) for a in actuals if a.reps is not None]
-    weights = sorted({a.weight_kg for a in actuals if a.weight_kg})
+    # Sets all the same are said once ("3 sets: 10 reps").
+    done = [x for a in actuals for x in (a.each_set or a.every_set()[:1])]
+    reps = [str(x.reps) for x in done if x.reps is not None]
+    weights = sorted({x.weight_kg for x in done if x.weight_kg})
     rpes = [a.rpe for a in actuals if a.rpe is not None]
     text = f"{sets} set{'s' if sets != 1 else ''}"
     if reps:

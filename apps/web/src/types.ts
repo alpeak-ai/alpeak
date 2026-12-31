@@ -1,3 +1,10 @@
+/** One set of a logged exercise, when its sets weren't all the same. */
+export interface SetDone {
+  reps?: number | null
+  weight_kg?: number | null
+  duration_seconds?: number | null
+}
+
 export interface Actual {
   sets: number | null
   reps: number | null
@@ -14,6 +21,8 @@ export interface Actual {
   liked?: boolean | null
   performed_at: string | null
   source: string
+  /** Every set in order, when they weren't all the same (reps and weight_kg: the heaviest's). */
+  each_set?: SetDone[] | null
 }
 
 /** One step of the plan's decision trace: the rule that fired, what it decided (`kind`)
@@ -529,6 +538,7 @@ export interface ActualEntry {
   weight_kg?: number | null
   rpe?: number | null
   duration_seconds?: number | null
+  each_set?: SetDone[] | null
   /** Sets of it skipped in the live workout (sets 0: the whole exercise), and why. */
   skipped_sets?: number | null
   skip_reason?: SkipReason | null

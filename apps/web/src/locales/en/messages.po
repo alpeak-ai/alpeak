@@ -233,6 +233,7 @@ msgstr "{0} kg × {1}"
 msgid "{0} kg × {reps}"
 msgstr "{0} kg × {reps}"
 
+#. placeholder {0}: formatNumber(num(oddSet.now.kg) ?? 0)
 #. placeholder {0}: formatNumber(num(row.kg) ?? 0)
 #. placeholder {1}: formatNumber(num(s0.kg) ?? 0)
 #. placeholder {1}: formatNumber(was.kg ?? 0)
@@ -290,6 +291,7 @@ msgstr "{0} out of 5"
 msgid "{0} reps"
 msgstr "{0} reps"
 
+#. placeholder {0}: oddSet.now.reps
 #. placeholder {0}: row.reps
 #. placeholder {1}: s0.reps
 #. placeholder {1}: was.reps ?? 0
@@ -1013,6 +1015,10 @@ msgstr "Add “{typed}”"
 msgid "Add a photo of your workout"
 msgstr "Add a photo of your workout"
 
+#: src/components/LogReview.tsx
+msgid "Add a set"
+msgstr "Add a set"
+
 #: src/components/EventCards.tsx
 msgid "Add an event"
 msgstr "Add an event"
@@ -1672,6 +1678,7 @@ msgid "Can't train"
 msgstr "Can't train"
 
 #: src/components/Activities.tsx
+#: src/components/LiveWorkout.tsx
 #: src/components/SessionSheets.tsx
 #: src/components/Today.tsx
 #: src/components/You.tsx
@@ -1707,6 +1714,10 @@ msgstr "Change or cancel in Google Play"
 #: src/components/Membership.tsx
 msgid "Change or cancel in the App Store"
 msgstr "Change or cancel in the App Store"
+
+#: src/components/LiveWorkout.tsx
+msgid "Change set {setNo}"
+msgstr "Change set {setNo}"
 
 #: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
@@ -2423,6 +2434,10 @@ msgstr "Easy pace"
 #: src/lib/watchLink.ts
 msgid "Easy to finish"
 msgstr "Easy to finish"
+
+#: src/components/LogReview.tsx
+msgid "Edit each set"
+msgstr "Edit each set"
 
 #: src/components/Plan.tsx
 #: src/components/SessionSheets.tsx
@@ -5409,6 +5424,10 @@ msgstr "Remove every week"
 msgid "Remove photo"
 msgstr "Remove photo"
 
+#: src/components/LogReview.tsx
+msgid "Remove set {n}"
+msgstr "Remove set {n}"
+
 #. placeholder {0}: shownSites.length
 #: src/components/Admin.tsx
 msgid "Remove the {0} shown"
@@ -5598,6 +5617,7 @@ msgid "Said they are under 18: no coaching"
 msgstr "Said they are under 18: no coaching"
 
 #: src/components/Coach.tsx
+#: src/components/LiveWorkout.tsx
 #: src/components/LogReview.tsx
 #: src/components/ProfileCards.tsx
 #: src/components/Today.tsx
@@ -5842,6 +5862,10 @@ msgstr "Server"
 #: src/lib/watchLink.ts
 msgid "Set {0} of {1}"
 msgstr "Set {0} of {1}"
+
+#: src/components/LogReview.tsx
+msgid "Set {n}"
+msgstr "Set {n}"
 
 #: src/components/LiveWorkout.tsx
 msgid "Set {n} skipped"

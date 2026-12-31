@@ -95,8 +95,8 @@ def log_session(
 
     `entries` maps prescription_id → Actual. Each referenced prescription must exist in the
     session. Logging a session marks it `done` by default (the common case: you log it when
-    you've finished it). Appends rather than replaces, so re-logging adds another performed
-    record (history is kept; the latest is what the adaptation loop reads).
+    you've finished it). An exercise logged again with its sets is a correction: it replaces
+    what was logged by hand before, on the day that says. A watch's records stay.
 
     `done_instead` maps prescription_id → the exercise really done in that slot, when it
     wasn't the planned one (the log screen's "did another exercise"): see `name_done`.
@@ -125,9 +125,13 @@ def log_session(
 
     when = performed_at_for(session)
     for presc_id, actual in entries.items():
+        presc = by_id[presc_id]
+        before = [a for a in presc.actuals if a.source != "garmin"]
         if actual.performed_at is None:
-            actual.performed_at = when
-        by_id[presc_id].actuals.append(actual)
+            actual.performed_at = before[0].performed_at or when if before else when
+        if actual.sets is not None:
+            presc.actuals = [a for a in presc.actuals if a.source == "garmin"]
+        presc.actuals.append(actual)
 
     if warm_up is not None:
         session.warm_up_done = warm_up == "done"
@@ -315,6 +319,18 @@ def delete_manual_log(plan: Plan, session_id: str) -> Session | None:
         session.status = SessionStatus.planned
     bump(plan)
     return session
+
+
+def record_evidence(repo, user_id: str, session: Session, entries: dict[str, Actual],
+                    local_start: datetime | None = None) -> None:
+    """The sets just logged as profile evidence, in place of what an earlier log of the same
+    exercises had left (as `log_session` does in the plan)."""
+    from app.data.observation import session_log_to_observations
+
+    for presc_id, actual in entries.items():
+        if actual.sets is not None:
+            repo.delete_observations(user_id, "manual", f"manual:{session.id}:{presc_id}:")
+    repo.add_observations(session_log_to_observations(user_id, session, entries, local_start))
 
 
 def forget_session_evidence(repo, user_id: str, session_id: str) -> int:

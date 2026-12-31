@@ -6,6 +6,7 @@ import { fmtDay, focusLabel, isTimed, lastActual, lastLoadFor, loadToLift, repsL
 import { errMsg, patchSession, saveLog } from '../lib/sessionOps'
 import { SKIP_REASONS, skipReasonLabel, useAfterSkips } from '../lib/skips'
 import { useWeightBox, weightStep } from '../lib/weights'
+import { loggedSets, setsLogged, type SetRow } from '../lib/liveWorkout'
 import { oddEntry } from '../lib/oddEntry'
 import { formatNumber, parseDecimal, typedNumber } from '../i18n'
 import { Figure } from '../figure/Figure'
@@ -24,13 +25,18 @@ const LEFT: Record<Feel, number> = { easy: 4, right: 2, hard: 0 }
 const feelOf = (rpe: number | null | undefined): Feel | null =>
   rpe == null ? null : 10 - rpe >= 3.5 ? 'easy' : 10 - rpe <= 0.5 ? 'hard' : 'right'
 
+type OneSet = Pick<SetRow, 'kg' | 'reps'>
 /** One exercise as reviewed: the numbers done (filled in as planned, or as the watch or an
- *  earlier log has them), how it felt, or skipped and why. */
-type Row = { sets: string; reps: string; kg: string; feel: Feel | null; rpe: number | null; liked: boolean | null; skipped: boolean; why: SkipReason | null; instead?: Instead }
+ *  earlier log has them), the same for every set or `each` set's own, how it felt, or
+ *  skipped and why. */
+type Row = { sets: string; reps: string; kg: string; each: OneSet[] | null; feel: Feel | null; rpe: number | null; liked: boolean | null; skipped: boolean; why: SkipReason | null; instead?: Instead }
+
+/** As many sets as the server takes for one exercise is far more than anyone does. */
+const MOST_SETS = 20
 
 /** A workout logged after the fact, one exercise at a time like the live workout: each
  *  screen is filled in, so a workout done as planned is Next, Next, Save (or Save at once);
- *  any number can change, how it felt is one tap, and an exercise not done is "Skipped it"
+ *  any number can change (for all the sets, or set by set), how it felt is one tap, and an exercise not done is "Skipped it"
  *  with why, which the coach acts on the same way as in the live workout. Another exercise
  *  done in its place is one tap on its name; liked it or not is one more (optional) tap. Also how a workout the watch recorded gets how
  *  it felt. */
@@ -50,8 +56,10 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
     const a = lastActual(p)
     const prev = plan ? lastLoadFor(plan, p.display_name, session.date) : null
     const skippedWhole = a?.sets === 0 && !!a?.skipped_sets
+    const logged = setsLogged(p)
     return [p.id, {
-      sets: String(skippedWhole ? p.sets : a?.sets ?? p.sets),
+      sets: String(logged.length || p.sets),
+      each: logged.length && loggedSets(logged, isTimed(p)).each_set ? logged : null,
       // a timed exercise logs seconds per set in the same column
       reps: String(isTimed(p) ? (a?.duration_seconds ?? p.work_seconds ?? '') : (a?.reps ?? repsToDo(p, prev) ?? '')),
       // As the live workout fills it in, so the two ways to log a workout agree.
@@ -88,7 +96,13 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
     const as = asDone(planned, x)
     const prev = lastLoadFor(plan, as.display_name, session.date)
     const kg = String(loadToLift(as, prev) ?? '')
-    set({ instead: x.exercise_id === planned.exercise_id && !planned.planned_exercise_id ? undefined : x, kg })
+    set({ instead: x.exercise_id === planned.exercise_id && !planned.planned_exercise_id ? undefined : x, kg, each: row.each?.map((r) => ({ ...r, kg })) ?? null })
+  }
+  /** Each set on its own row, from the numbers filled in for all of them. */
+  const splitSets = () => set({ each: Array.from({ length: Math.min(MOST_SETS, Math.max(1, Math.round(num(row.sets) ?? 1))) }, () => ({ kg: row.kg, reps: row.reps })) })
+  const setOne = (i: number, f: keyof OneSet, v: string) => {
+    if (f === 'kg') box.open()
+    set({ each: row.each!.map((r, k) => (k === i ? { ...r, [f]: v.replace(/[^\d.,]/g, '') } : r)) })
   }
   const num = (v: string) => (v.trim() === '' ? null : parseDecimal(v))
   const bump = (f: 'sets' | 'reps' | 'kg', by: number) => {
@@ -96,17 +110,24 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
     if (f === 'kg') box.open()
     set({ [f]: n ? String(n) : '' })
   }
-  const box = weightBox(p, row.kg)
+  const box = weightBox(p, row.each?.find((r) => r.kg !== '')?.kg ?? row.kg)
   const showKg = box.shown
-  const sureKey = (x: Prescription) => `${x.id} ${rows[x.id].kg} ${rows[x.id].reps}`
-  /** Which number of this exercise looks mistyped, against what it started from (a first
+  /** An exercise's sets as rows: one for all of them, or each its own. */
+  const setsOf = (r: Row): OneSet[] => r.each ?? [r]
+  const sureKey = (x: Prescription) => `${x.id} ${setsOf(rows[x.id]).map((r) => `${r.kg} ${r.reps}`).join(' ')}`
+  /** Which number of this exercise (and of which set) looks mistyped, against what it started from (a first
    *  guess at the weight isn't something they did, so only its reps count). */
+  const startOf = (x: Prescription, i: number): OneSet => startRows[x.id].each?.[i] ?? startRows[x.id]
   const oddOf = (x: Prescription, sureNow = sure) => {
     const r = rows[x.id]
     if (r.skipped || r.instead || isTimed(x) || sureNow.includes(sureKey(x))) return null
     const guessed = lastActual(x)?.weight_kg == null && lastLoadFor(plan, x.display_name, session.date) == null && x.start_kg == null
-    const s0 = startRows[x.id]
-    return oddEntry({ kg: num(r.kg), reps: num(r.reps) }, { kg: guessed ? null : num(s0.kg), reps: num(s0.reps) })
+    for (const [i, now] of setsOf(r).entries()) {
+      const s0 = startOf(x, i)
+      const what = oddEntry({ kg: num(now.kg), reps: num(now.reps) }, { kg: guessed ? null : num(s0.kg), reps: num(s0.reps) })
+      if (what) return { what, i, now, s0 }
+    }
+    return null
   }
   /** Next or Save, unless a number looks mistyped: then that exercise asks first. */
   function go(then: 'next' | 'save', sureNow = sure) {
@@ -121,10 +142,11 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
     if (then === 'next') setAt(at + 1)
     else void save()
   }
-  const askOdd = odd?.pid === planned.id ? oddOf(planned) : null
-  const weightNow = formatNumber(num(row.kg) ?? 0)
-  const repsNow = row.reps
-  const s0 = startRows[planned.id]
+  const oddSet = odd?.pid === planned.id ? oddOf(planned) : null
+  const askOdd = oddSet?.what
+  const weightNow = formatNumber(num(oddSet?.now.kg ?? '') ?? 0)
+  const repsNow = oddSet?.now.reps ?? ''
+  const s0 = oddSet?.s0
 
   function entryOf(x: Prescription): ActualEntry {
     const r = rows[x.id]
@@ -135,9 +157,8 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
     const rpe = r.feel ? (feelOf(r.rpe) === r.feel ? r.rpe : 10 - LEFT[r.feel]) : null
     return {
       prescription_id: x.id,
-      sets: num(r.sets),
-      ...(isTimed(x) ? { reps: null, duration_seconds: num(r.reps) } : { reps: num(r.reps) }),
-      weight_kg: num(r.kg),
+      ...loggedSets(setsOf(r), isTimed(x)),
+      ...(r.each ? {} : { sets: num(r.sets) }),
       rpe,
       ...instead,
       ...liked,
@@ -168,6 +189,7 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
   }
 
   const movement = figures?.[p.exercise_id]
+  const kgLabel = p.one_implement ? t`kg` : p.load_per === 'dumbbell' ? t`kg per dumbbell` : p.load_per === 'kettlebell' ? t`kg per kettlebell` : t`kg`
   const stepper = (f: 'sets' | 'reps' | 'kg', label: string, by: number) => (
     <div className="live-stepper">
       <label htmlFor={`log-${f}`}>{label}</label>
@@ -217,11 +239,36 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
           </section>
         ) : (
           <>
-            <div className={`live-steppers log${showKg ? '' : ' two'}`}>
-              {stepper('sets', t`sets`, 1)}
-              {stepper('reps', repsLabel(p), timed ? 5 : 1)}
-              {showKg && stepper('kg', p.one_implement ? t`kg` : p.load_per === 'dumbbell' ? t`kg per dumbbell` : p.load_per === 'kettlebell' ? t`kg per kettlebell` : t`kg`, weightStep(p, num(row.kg) ?? 0))}
-            </div>
+            {row.each ? (
+              <div className="log-sets" data-testid="log-each-set">
+                <div className={`log-set head${showKg ? '' : ' no-kg'}`} aria-hidden="true">
+                  <span /><span>{repsLabel(p)}</span>{showKg && <span>{kgLabel}</span>}
+                </div>
+                {row.each.map((r, i) => {
+                  const n = i + 1
+                  return (
+                    <div key={i} className={`log-set${showKg ? '' : ' no-kg'}`} role="group" aria-label={t`Set ${n}`}>
+                      <span>{t`Set ${n}`}</span>
+                      <input id={`log-reps-${i}`} inputMode="decimal" value={typedNumber(r.reps)} placeholder="—" aria-label={timed ? t`seconds` : t`reps`}
+                        onFocus={(e) => e.target.select()} onChange={(e) => setOne(i, 'reps', e.target.value)} />
+                      {showKg && <input id={`log-kg-${i}`} inputMode="decimal" value={typedNumber(r.kg)} placeholder="—" aria-label="kg"
+                        onFocus={(e) => e.target.select()} onChange={(e) => setOne(i, 'kg', e.target.value)} />}
+                      {row.each!.length > 1 && <button aria-label={t`Remove set ${n}`} onClick={() => set({ each: row.each!.filter((_, k) => k !== i) })}><Icon name="close" size={16} /></button>}
+                    </div>
+                  )
+                })}
+                {row.each.length < MOST_SETS && <button className="live-link center" onClick={() => set({ each: [...row.each!, row.each![row.each!.length - 1]] })}>{t`Add a set`}</button>}
+              </div>
+            ) : (
+              <>
+                <div className={`live-steppers log${showKg ? '' : ' two'}`}>
+                  {stepper('sets', t`sets`, 1)}
+                  {stepper('reps', repsLabel(p), timed ? 5 : 1)}
+                  {showKg && stepper('kg', kgLabel, weightStep(p, num(row.kg) ?? 0))}
+                </div>
+                {(num(row.sets) ?? 0) > 1 && <button className="live-link center" onClick={splitSets}>{t`Edit each set`}</button>}
+              </>
+            )}
             {box.canAdd && <button className="live-link center" onClick={box.open}>{t`Add weight`}</button>}
             <section className="live-ask log" aria-label={t`How did ${p.display_name} feel?`} data-testid="log-feel">
               <h2 aria-hidden="true">{t`How did it feel?`}</h2>
@@ -242,14 +289,14 @@ export function LogSheet({ session, onClose }: { session: Session; onClose: () =
         </button>
       </div>
       <div className="live-foot">
-        {askOdd && odd && (
+        {oddSet && s0 && odd && (
           <section className="live-why" aria-label={t`Check the number`} data-testid="log-odd">
             <h2>{askOdd === 'kg'
-              ? t`${formatNumber(num(row.kg) ?? 0)} kg instead of ${formatNumber(num(s0.kg) ?? 0)} kg, is that right?`
-              : t`${row.reps} reps instead of ${s0.reps}, is that right?`}</h2>
+              ? t`${formatNumber(num(oddSet.now.kg) ?? 0)} kg instead of ${formatNumber(num(s0.kg) ?? 0)} kg, is that right?`
+              : t`${oddSet.now.reps} reps instead of ${s0.reps}, is that right?`}</h2>
             <div className="live-why-row">
               <button onClick={() => { const now = [...sure, sureKey(planned)]; setSure(now); go(odd.then, now) }}>{askOdd === 'kg' ? t`Yes, log ${weightNow} kg` : t`Yes, log ${repsNow} reps`}</button>
-              <button onClick={() => { setOdd(null); document.getElementById(`log-${askOdd}`)?.focus() }}>{askOdd === 'kg' ? t`Change the weight` : t`Change the reps`}</button>
+              <button onClick={() => { setOdd(null); document.getElementById(row.each ? `log-${askOdd}-${oddSet.i}` : `log-${askOdd}`)?.focus() }}>{askOdd === 'kg' ? t`Change the weight` : t`Change the reps`}</button>
             </div>
           </section>
         )}

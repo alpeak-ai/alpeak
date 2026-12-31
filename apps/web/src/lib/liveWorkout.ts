@@ -1,5 +1,5 @@
 import { parseDecimal } from '../i18n'
-import type { LighterSet, Plan, Prescription, Session, SkipReason, WarmUpStep } from '../types'
+import type { ActualEntry, LighterSet, Plan, Prescription, Session, SkipReason, WarmUpStep } from '../types'
 import { isTimed, lastActual, lastLoadFor, loadToLift, repRange, repsToDo } from './plan'
 import { fitStep } from './weights'
 import { toHaveReady } from './equipment'
@@ -72,6 +72,8 @@ export interface LiveState {
   /** The exercise's sets as they were before its last set was rated: a rating changed or
    *  taken back starts from them. */
   unrated: SetRow[] | null
+  /** The set on screen as it was when they went back to it: what Cancel puts back. */
+  was: SetRow | null
   /** Why an exercise's sets were skipped, when they said. */
   skipWhy: Record<string, SkipReason>
 }
@@ -174,6 +176,23 @@ export function firstSets(p: Prescription, prev: number | null): SetRow[] {
   return Array.from({ length: Math.max(1, p.sets) }, () => ({ kg: kg != null ? String(kg) : '', reps: reps != null ? String(reps) : '', ...range, done: false }))
 }
 
+/** The sets done of an exercise as they are saved: how many, the heaviest one's numbers, and
+ *  each set's own when they weren't all the same. */
+export function loggedSets(rows: Pick<SetRow, 'kg' | 'reps'>[], timed: boolean): Pick<ActualEntry, 'sets' | 'reps' | 'weight_kg' | 'duration_seconds' | 'each_set'> {
+  const each = rows.map((r) => ({ ...(timed ? { reps: null, duration_seconds: num(r.reps) } : { reps: num(r.reps) }), weight_kg: num(r.kg) }))
+  const top = each.reduce((a, b) => ((b.weight_kg ?? 0) > (a.weight_kg ?? 0) ? b : a))
+  const same = rows.every((r) => num(r.kg) === num(rows[0].kg) && num(r.reps) === num(rows[0].reps))
+  return { sets: rows.length, ...top, ...(same ? {} : { each_set: each }) }
+}
+
+/** The sets logged for an exercise, one by one: by hand, else as the watch recorded them. */
+export function setsLogged(p: Prescription): Pick<SetRow, 'kg' | 'reps'>[] {
+  const a = lastActual(p)
+  if (!a || a.sets === 0) return []
+  const sets = a.each_set ?? (a.source === 'garmin' ? p.actuals.filter((x) => x.source === 'garmin') : Array.from({ length: a.sets ?? p.sets }, () => a))
+  return sets.map((x) => ({ kg: String(x.weight_kg ?? ''), reps: String((isTimed(p) ? x.duration_seconds : x.reps) ?? '') }))
+}
+
 /** What the actions read for a session: its exercises in the order done, and what is known of them. */
 export function ctxFor(plan: Plan | null, session: Session, list: Prescription[], asks: boolean, readies: boolean): Omit<LiveCtx, 'now'> {
   return {
@@ -190,7 +209,7 @@ export function startOf(plan: Plan | null, session: Session, list: Prescription[
     startedAt, endedAt: null, pausedAt: null, pausedMs: 0, step: { pid: list[0]?.id ?? '', set: 0 }, rest: null, after: null, work: null, easy: null,
     sets: Object.fromEntries(list.map((p) => [p.id, firstSets(p, plan ? lastLoadFor(plan, p.display_name, session.date) : null)])),
     warm: warm.length ? 0 : 'done', warmUntil: warm.length ? startedAt + warm[0].seconds * 1000 : null,
-    lighter: {}, askWhy: null, feel: {}, weight: {}, unrated: null, skipWhy: {},
+    lighter: {}, askWhy: null, feel: {}, weight: {}, unrated: null, was: null, skipWhy: {},
   }
 }
 
@@ -290,6 +309,7 @@ function done(s: LiveState, c: LiveCtx, at?: number, seconds?: number): LiveStat
   const { cur, p, row } = position(s, c)
   if (!cur || !p || !row) return s
   const rows = s.sets[p.id]
+  if (row.done && !s.work) return fixed(s, c, cur)
   // This set is done; its numbers carry to the sets of this exercise still to do.
   const thisRow = seconds != null ? { ...row, reps: String(seconds) } : row
   const sets = { ...s.sets, [p.id]: rows.map((r, k) => (k === cur.set ? { ...thisRow, range: undefined, done: true, skipped: false } : k > cur.set && !closed(r) ? { ...r, kg: row.kg, ...carriedReps(p, row) } : r)) }
@@ -311,6 +331,20 @@ function done(s: LiveState, c: LiveCtx, at?: number, seconds?: number): LiveStat
   if (secs > 0 || asks) return hardSetRest({ ...out, after: cur, rest: { until: (at ?? c.now) + secs * 1000, total: Math.max(1, secs) } }, c)
   // No rest (the next exercise of a circuit): a timed one starts after a get-ready.
   return startWork(out, c, to, true)
+}
+
+/** Back from a set done earlier, its numbers put right: on to the next set still to do. The
+ *  other sets keep theirs, and there is nothing to rest from. */
+function fixed(s: LiveState, c: LiveCtx, at: Step): LiveState {
+  const to = nextOpen(c.list, s.sets, at)
+  return to ? { ...s, work: null, was: null, step: to } : finish({ ...s, was: null }, c)
+}
+
+/** Back from a set done earlier, left as it was. */
+function cancelFix(s: LiveState, c: LiveCtx): LiveState {
+  const { pid, set } = s.step
+  const { was } = s
+  return was ? fixed({ ...s, sets: { ...s.sets, [pid]: s.sets[pid].map((r, k) => (k === set ? was : r)) } }, c, s.step) : s
 }
 
 /** The Done button: a set done; a timed set stopped early counts the seconds really done,
@@ -489,9 +523,15 @@ function fit(s: LiveState, c: LiveCtx, pid: string, f: Fit): LiveState {
 }
 
 /** Jump to an exercise: its first set still to do. */
-function goTo(s: LiveState, _c: LiveCtx, pid: string): LiveState {
+function goTo(s: LiveState, c: LiveCtx, pid: string): LiveState {
   const set = (s.sets[pid] ?? []).findIndex((r) => !closed(r))
-  return { ...s, rest: null, after: null, work: null, step: { pid, set: Math.max(0, set) } }
+  return goToSet(s, c, pid, Math.max(0, set))
+}
+
+/** Back to one set of an exercise, done or skipped, to put it right. */
+function goToSet(s: LiveState, _c: LiveCtx, pid: string, set: number): LiveState {
+  const row = s.sets[pid]?.[set]
+  return { ...s, rest: null, after: null, work: null, was: row?.done ? row : null, step: { pid, set } }
 }
 
 /** Start the timed set on screen (after a get-ready). */
@@ -514,7 +554,7 @@ function tick(s: LiveState, c: LiveCtx, asking: boolean): LiveState {
 /** Every action, by name: what the phone's buttons and a watch's taps both call. */
 export const actions = {
   done: tapDone, skip, skipReason, leaveRest, moveRest, finish, resume, edit, editSet, fixReps, bump,
-  doneLighter, skipLighter, nextWarm, feel, fit, rate, goTo, startTimed, tick, pause,
+  doneLighter, skipLighter, nextWarm, feel, fit, rate, goTo, goToSet, cancelFix, startTimed, tick, pause,
 }
 export type LiveAction = keyof typeof actions
 export type ArgsOf<K extends LiveAction> = (typeof actions)[K] extends (s: LiveState, c: LiveCtx, ...a: infer A) => LiveState ? A : never

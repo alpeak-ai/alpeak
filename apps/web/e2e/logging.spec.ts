@@ -132,3 +132,48 @@ test('a number that looks mistyped asks before the log moves on or saves', async
   await expect(review).toHaveCount(0)
   await expect.poll(() => doneCount(page)).toBe(1)
 })
+
+test('sets that were not all the same: each has its own reps and weight, kept and changed later', async ({ page }) => {
+  await openFirstSession(page)
+  await page.getByRole('button', { name: /^(Log|Already did it\? Log it)$/ }).first().click()
+  const review = page.getByTestId('log-review')
+  const kg = await review.getByRole('textbox', { name: / kg$/ }).inputValue()
+  await review.getByRole('button', { name: 'Edit each set' }).click()
+  const set = (n: number) => review.getByRole('group', { name: `Set ${n}`, exact: true })
+  const planned = await review.getByTestId('log-each-set').getByRole('group').count()
+  // Filled in from the numbers for all of them.
+  await expect(set(2).getByRole('textbox', { name: 'kg' })).toHaveValue(kg)
+  await set(1).getByRole('textbox', { name: 'reps' }).fill('9')
+  await set(1).getByRole('textbox', { name: 'kg' }).fill('12.5')
+  await set(2).getByRole('textbox', { name: 'reps' }).fill('7')
+  await set(2).getByRole('textbox', { name: 'kg' }).fill('14')
+  await review.getByRole('button', { name: 'Add a set' }).click()
+  await expect(set(planned + 1)).toBeVisible()
+  for (let n = planned + 1; n > 2; n--) await review.getByRole('button', { name: `Remove set ${n}` }).click()
+  await review.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(review).toHaveCount(0)
+
+  // Gone back to: the same sets, to change one of them.
+  const reopen = async () => {
+    await page.reload()
+    await openFirstSession(page)
+    await page.getByRole('button', { name: 'Workout actions' }).first().click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Edit log' }).click()
+  }
+  await reopen()
+  await expect(set(3)).toHaveCount(0)
+  await expect(set(1).getByRole('textbox', { name: 'reps' })).toHaveValue('9')
+  await expect(set(1).getByRole('textbox', { name: 'kg' })).toHaveValue('12.5')
+  await expect(set(2).getByRole('textbox', { name: 'reps' })).toHaveValue('7')
+  await set(2).getByRole('textbox', { name: 'reps' }).fill('6')
+  await review.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(review).toHaveCount(0)
+  await reopen()
+  await expect(set(1).getByRole('textbox', { name: 'reps' })).toHaveValue('9')
+  await expect(set(2).getByRole('textbox', { name: 'reps' })).toHaveValue('6')
+  // A number far off asks about that set.
+  await set(2).getByRole('textbox', { name: 'reps' }).fill('60')
+  await review.getByRole('button', { name: 'Save', exact: true }).click()
+  await review.getByTestId('log-odd').getByRole('button', { name: 'Change the reps' }).click()
+  await expect(set(2).getByRole('textbox', { name: 'reps' })).toBeFocused()
+})

@@ -39,7 +39,7 @@ import { WorkoutRows } from './WorkoutRows'
 import { hasWatchLink, playPresses, screensAhead, useWatchLink, watchFollows, watchOver, watchView } from '../lib/watchLink'
 import { workoutPhone, type LockRest } from '../lib/workoutPhone'
 import { useFeature } from '../lib/features'
-import { LEFT, apply, clockNow, closed, ctxFor, elapsedMs, feltAs, firstSets, lighterNow as lighterSetNow, nextOpen, num, pairToFetch, partnerOf, position, repsText, startOf, withLater, withNew, type Feel, type Felt, type ArgsOf, type LiveAction, type LiveCtx, type LiveState, type SetRow, type Step } from '../lib/liveWorkout'
+import { LEFT, apply, clockNow, closed, ctxFor, elapsedMs, feltAs, firstSets, lighterNow as lighterSetNow, loggedSets, nextOpen, num, pairToFetch, partnerOf, position, repsText, startOf, withLater, withNew, type Feel, type Felt, type ArgsOf, type LiveAction, type LiveCtx, type LiveState, type SetRow, type Step } from '../lib/liveWorkout'
 
 /** The workout as kept on this device: all of its state but the summary (reopened, it goes on
  *  from the last set), and what this screen keeps around it. */
@@ -267,7 +267,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
     const kept = Object.fromEntries(Object.keys(start).filter((k) => k in resumed).map((k) => [k, resumed[k as keyof Saved]]))
     return { ...start, ...kept, step: resumed.step?.pid ? resumed.step : nextOpen(list, resumed.sets) ?? start.step }
   })
-  const { startedAt, endedAt, pausedAt, pausedMs, sets, rest, after, work, easy, warm, warmUntil, lighter, askWhy, feel, weight, unrated, skipWhy } = live
+  const { startedAt, endedAt, pausedAt, pausedMs, sets, rest, after, work, easy, warm, warmUntil, lighter, askWhy, feel, weight, unrated, was: asItWas, skipWhy } = live
   const [afterDone, setAfterDone] = useState<Record<string, boolean>>(() => resumed?.afterDone ?? {})
   const asks = useAsks()
   const ctx = useRef<Omit<LiveCtx, 'now'>>(null!)
@@ -620,10 +620,10 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
     return [...list].reverse().find((x) => (sets[x.id] ?? []).some((r) => r.done))
   }
 
-  /** What is saved: per exercise, the sets done and the heaviest one's reps and weight. */
+  /** What is saved: per exercise, the sets done (loggedSets). */
   function entriesOf(): ActualEntry[] {
     const addedIds = new Set(added.map((x) => x.id))
-    return list.flatMap((x) => {
+    return list.flatMap((x): ActualEntry[] => {
       const doneRows = (sets[x.id] ?? []).filter((r) => r.done)
       // An added exercise not done after all is simply not saved.
       if (addedIds.has(x.id) && !doneRows.length) return []
@@ -633,14 +633,10 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
         ...(addedIds.has(x.id) ? { added: true, exercise_id: x.exercise_id } : {}),
         ...(liked[x.id] != null ? { liked: liked[x.id] } : {}) }
       if (!doneRows.length) return skipped ? [{ prescription_id: x.id, sets: 0, ...skips }] : []
-      const top = doneRows.reduce((a, b) => ((num(b.kg) ?? 0) > (num(a.kg) ?? 0) ? b : a))
-      const reps = num(top.reps)
       const f = feltAs(sets[x.id], feel[x.id])
       return [{
         prescription_id: x.id,
-        sets: doneRows.length,
-        ...(isTimed(x) ? { reps: null, duration_seconds: reps } : { reps }),
-        weight_kg: num(top.kg),
+        ...loggedSets(doneRows, isTimed(x)),
         // Skipped for being too hard counts as hard, unless they said how it felt.
         rpe: f ? 10 - LEFT[f] : why === 'too_hard' ? 10 - LEFT.hard : null,
         ...skips,
@@ -1231,6 +1227,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
   const openHere = rows.filter((r) => !closed(r)).length
   const whyOf = askWhy && !skipWhy[askWhy] ? byId.get(askWhy) : undefined
   const running = timed && !!work
+  const setNo = cur.set + 1
   /** What this set was expected to be: the set before it today, else what the workout
    *  started from (last time, the coach's weight; a first guess isn't something they did). */
   const expected = () => {
@@ -1308,12 +1305,13 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
           </button>
         </h1>
         {p.planned_display_name && <p className="live-instead">{t`Instead of ${p.planned_display_name}`}</p>}
-        <p className="live-cue">{cue}{!newLook && <>{cue ? ' · ' : ''}{howToLink}</>}
-          {!running && p.needs_station && <> · <button className="live-link" data-testid="live-taken" onClick={() => (isAdded ? setMoreFor(p.id) : setTaken(p.id))}>{t`Equipment taken?`}</button></>}</p>
+        {!row.done && <p className="live-cue">{cue}{!newLook && <>{cue ? ' · ' : ''}{howToLink}</>}
+          {!running && p.needs_station && <> · <button className="live-link" data-testid="live-taken" onClick={() => (isAdded ? setMoreFor(p.id) : setTaken(p.id))}>{t`Equipment taken?`}</button></>}</p>}
         <p className="live-setno">
-          {t`Set ${cur.set + 1} of ${rows.length}`}
-          {partner ? ` · ${t`back to back with ${partner.display_name}`}` : ''}
-          {openHere > 1 && !running && <> · <button className="live-link" onClick={() => run('skip', true)}>{t`Skip exercise`}</button></>}
+          {/* Back on a set already done: it is put right, not done again. */}
+          {row.done ? t`Change set ${setNo}` : t`Set ${cur.set + 1} of ${rows.length}`}
+          {partner && !row.done ? ` · ${t`back to back with ${partner.display_name}`}` : ''}
+          {openHere > 1 && !running && !row.done && <> · <button className="live-link" onClick={() => run('skip', true)}>{t`Skip exercise`}</button></>}
           {newLook && howToLink}
         </p>
         {timed && work ? (() => {
@@ -1366,11 +1364,13 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
             {rows.map((r, k) => {
               if (k === cur.set) return null
               const n = k + 1
-              if (closed(r) && !r.done) return <li key={k} className="skipped">{t`Set ${n} skipped`}</li>
+              // A set behind them can be put right: tap it.
+              const back = (words: ReactNode) => <button onClick={() => run('goToSet', p.id, k)}>{words}<Icon name="pencil" size={13} /></button>
+              if (closed(r) && !r.done) return <li key={k} className="skipped">{back(t`Set ${n} skipped`)}</li>
               // A set after this one takes its weight (as Done carries it), so it says so already.
-              const what = setWords(k > cur.set && !closed(r) ? { ...r, kg: row.kg } : r, timed)
+              const what = setWords(k > cur.set && !closed(r) && !row.done ? { ...r, kg: row.kg } : r, timed)
               return r.done
-                ? <li key={k} className="done"><Icon name="check" size={13} /> {t`Set ${n}: ${what}`}</li>
+                ? <li key={k} className="done">{back(<><Icon name="check" size={13} /> {t`Set ${n}: ${what}`}</>)}</li>
                 : <li key={k} className="todo">{t`Set ${n}: ${what}`}</li>
             })}
           </ol>
@@ -1392,10 +1392,11 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
           </section>
         )}
         {!repsAsk && <div className="live-foot-row">
-          {!running && <button className="live-skip" onClick={() => run('skip')}>{t`Skip set`}</button>}
-          {timed && !work
+          {!running && !closed(row) && <button className="live-skip" onClick={() => run('skip')}>{t`Skip set`}</button>}
+          {row.done && asItWas && <button className="live-skip" onClick={() => run('cancelFix')}>{t`Cancel`}</button>}
+          {timed && !work && !row.done
             ? <button className="live-cta" onClick={() => run('startTimed')} disabled={!(num(row.reps) ?? 0)}>{t`Start`}</button>
-            : <button className="live-cta" onClick={tapDone}>{t({ context: 'live set button', message: 'Done' })}</button>}
+            : <button className="live-cta" onClick={tapDone}>{row.done ? t`Save` : t({ context: 'live set button', message: 'Done' })}</button>}
         </div>}
       </div>
     </div>

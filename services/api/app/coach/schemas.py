@@ -231,6 +231,14 @@ class ActualIn(BaseModel):
     source: str = "manual"  # "manual" | "garmin"
 
 
+class SetDoneIn(BaseModel):
+    """One set of an exercise, when its sets weren't all the same."""
+
+    reps: LoggedReps = None
+    weight_kg: LoggedWeight = None
+    duration_seconds: LoggedSeconds = None
+
+
 class LoggedActualIn(ActualIn):
     """One exercise as the app logs it: also the exercise really done in the slot, when it
     wasn't the planned one ("did the barbell version instead"). The slot takes its name
@@ -243,6 +251,9 @@ class LoggedActualIn(ActualIn):
     #: Done on top of the plan (the live workout's "Add an exercise"): `prescription_id` is
     #: the app's own key for it and `exercise_id` the exercise; it joins the workout.
     added: bool = False
+    #: Each set's own numbers, in order, when they differed; `reps` and `weight_kg` are then
+    #: the heaviest one's.
+    each_set: list[SetDoneIn] | None = Field(default=None, max_length=MAX_LOG_SETS)
 
 
 class LogSessionRequest(BaseModel):

@@ -1670,6 +1670,9 @@ h1, h2, h3 { text-wrap: balance; }
 /* Skip: there, but a step back from Done (a sweaty thumb aims at the big one) */
 .live-skip { flex: none; min-width: 96px; padding: 0 14px; white-space: nowrap; height: 60px; border-radius: 18px; background: var(--surface-2); color: var(--muted); font-size: 1.0938rem; font-weight: 600; }
 .live-done-sets .skipped { color: var(--muted); }
+/* A set behind them, tapped to put it right: a full thumb's height, the list no looser. */
+.live-done-sets li button { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 12px; margin: -6px 0; color: inherit; font: inherit; }
+.live-done-sets li button .icon:last-child { color: var(--muted); margin-left: 4px; }
 .live-why { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
 .live-why h2 { font-size: 1.0625rem; font-weight: 700; margin: 0; }
 .live-why-row { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -1954,6 +1957,15 @@ h1, h2, h3 { text-wrap: balance; }
 /* Sets and reps side by side, the weight under them across the width */
 .live-steppers.log > :nth-child(3) { grid-column: 1 / -1; }
 .live-steppers.log .live-stepper input { font-size: 1.875rem; }
+/* Each set on its own row: its reps and its weight */
+.log-sets { display: flex; flex-direction: column; gap: 8px; }
+.log-set { display: grid; grid-template-columns: 4.25rem 1fr 1fr 44px; align-items: center; gap: 8px; font-weight: 600; }
+.log-set.no-kg { grid-template-columns: 4.25rem 1fr 44px; }
+.log-set.head { font-size: 0.875rem; color: var(--muted); text-align: center; align-items: end; }
+.log-set input { min-width: 0; width: 100%; height: 48px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--fg); text-align: center; font-family: var(--font-display); font-size: 1.375rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.log-set input:focus { outline: 2px solid var(--accent-strong); }
+.log-set button { width: 44px; height: 44px; display: grid; place-items: center; color: var(--muted); }
+.log-sets .live-link.center, .live-steppers.log + .live-link.center { margin-top: 6px; }
 .live-ask.log { margin-top: 18px; }
 /* Liked it or not: one quiet line under how it felt. */
 .live-like { display: flex; align-items: center; gap: 8px; margin-top: 4px; }

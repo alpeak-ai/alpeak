@@ -25,11 +25,10 @@ from app.coach.schemas import (
     SessionStatusRequest,
 )
 from app.container import get_container
-from app.data.observation import session_log_to_observations
 from app.data.repository import PlanNotFoundError, PlanVersionConflict
 from app.entitlements import Entitlement as E
 from app.entitlements import free, member
-from app.models import Actual, Plan, Session, SessionStatus, utcnow
+from app.models import Actual, Plan, Session, SessionStatus, SetDone, utcnow
 
 # Free unless a route says otherwise (app.entitlements).
 router = APIRouter(dependencies=[free(E.logging)])
@@ -62,9 +61,7 @@ def _feed_profile_from_log(c, user_id: str, session: Session, entries: dict[str,
     if mobility.is_mobility(session):
         return
     try:
-        obs = session_log_to_observations(user_id, session, entries, local_start)
-        if obs:
-            c.repo.add_observations(obs)
+        log_service.record_evidence(c.repo, user_id, session, entries, local_start)
         from app.coach.profile import ProfileService
 
         ProfileService(c.repo).build_profile(user_id)
@@ -107,7 +104,7 @@ def log_session(
     user_id: str = Depends(get_user_id),
 ) -> Session:
     """Attach performed sets/reps/weight/RPE to a session's exercises and (by default) mark
-    it done. Re-logging appends; history is kept. The write is version-checked
+    it done. Logging an exercise again replaces what was logged for it before. The write is version-checked
     (compare-and-set) so it can't clobber a concurrent chat/scheduler write."""
     c = get_container()
     _load_owned_plan(c, plan_id, user_id)
@@ -118,6 +115,7 @@ def log_session(
             duration_seconds=e.duration_seconds, source=e.source,
             skipped_sets=e.skipped_sets or None, skip_reason=e.skip_reason,
             liked=e.liked,
+            each_set=[SetDone(**x.model_dump()) for x in e.each_set] if e.each_set else None,
         )
         for e in req.entries
     }

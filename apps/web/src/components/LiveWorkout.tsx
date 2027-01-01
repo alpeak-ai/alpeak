@@ -872,7 +872,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
         </div>
         <div className="live-foot">
           <button className="live-cta" onClick={() => run('nextWarm')}>{upcoming ? t`Next` : t`Start workout`}</button>
-          <button className="flow-link small center" onClick={() => run('nextWarm', true)}>{t`Skip warm-up`}</button>
+          <button className="live-skip" onClick={() => run('nextWarm', true)}>{t`Skip warm-up`}</button>
         </div>
       </div>
     )
@@ -1219,7 +1219,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
         </div>
         <div className="live-foot">
           <button className="live-cta" onClick={() => run('doneLighter')}>{t({ context: 'live set button', message: 'Done' })}</button>
-          <button className="flow-link small center" onClick={() => run('skipLighter')}>{lighterSets.length === 1 ? t`Skip warm-up set` : t`Skip warm-up sets`}</button>
+          <button className="live-skip" onClick={() => run('skipLighter')}>{lighterSets.length === 1 ? t`Skip warm-up set` : t`Skip warm-up sets`}</button>
         </div>
       </div>
     )

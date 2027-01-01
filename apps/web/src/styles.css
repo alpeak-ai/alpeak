@@ -1760,7 +1760,8 @@ h1, h2, h3 { text-wrap: balance; }
 .live-screen.warm .live-timer .bar { stroke: var(--accent); }
 .live-screen.warm .live-timer-text b { font-size: 2.5rem; }
 .live-screen.warm .live-next { background: var(--surface); border: 1px solid var(--line); color: var(--fg); }
-.live-screen.warm .live-foot, [data-testid="live-lighter"] .live-foot { gap: 6px; }
+.live-screen.warm .live-foot, [data-testid="live-lighter"] .live-foot { gap: 10px; }
+.live-foot > .live-skip { height: 48px; }
 .live-lighter { font-family: var(--font-display); font-size: 2.5rem; font-weight: 700; margin: 0; font-variant-numeric: tabular-nums; }
 .live-adjust { display: flex; gap: 10px; }
 .live-adjust button { height: 44px; padding: 0 18px; border-radius: 22px; background: color-mix(in srgb, var(--accent-fg) 16%, transparent); color: inherit; font-weight: 600; }

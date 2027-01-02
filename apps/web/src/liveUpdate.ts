@@ -6,7 +6,7 @@
  *  API, /app-updates/, scripts/app-update.mjs) and switches to it without anyone having to
  *  force-close the app: at once when the app opens and the bundle is already on the phone,
  *  on coming back after a while away, or else the next time the app goes to the
- *  background. Never in the middle of a workout, or while the app waits for the sign-in
+ *  background. Meanwhile Today and Settings offer to restart on it (UpdateReady). Never in the middle of a workout, or while the app waits for the sign-in
  *  sheet or a permission screen to send it back (holdSwitch). A bundle that doesn't start
  *  (no `notifyAppReady` within 10 s) is dropped and the previous one comes back by itself
  *  (@capgo/capacitor-updater, capacitor.config.ts). Offline, nothing changes: the bundle in
@@ -19,12 +19,15 @@
  *  installed, the app keeps its own until the store update brings the new shell; once the
  *  store says it has it, Today says a new version is ready (onStoreUpdate). When a
  *  release can't keep older store apps working, latest.json names the oldest one that still
- *  works (`oldestApp`) and older apps ask to be updated from the store (UpdateRequired). */
+ *  works (`oldestApp`) and older apps ask to be updated from the store (UpdateRequired).
+ *
+ *  On the website the same card comes up once the server has a newer web app than the page
+ *  that is open (/version.json). */
 import { AppUpdate, AppUpdateAvailability } from '@capawesome/capacitor-app-update'
 import { App } from '@capacitor/app'
 import { Browser } from '@capacitor/browser'
 import { CapacitorUpdater } from '@capgo/capacitor-updater'
-import { decide, onPhone, readManifest } from './lib/appUpdate'
+import { compareVersions, decide, onPhone, readManifest } from './lib/appUpdate'
 import { isNative, nativePlatform } from './native'
 
 /** The shell the built-in bundle was built with, kept when it runs: a downloaded bundle
@@ -59,15 +62,20 @@ export function onUpdateRequired(listener: Listener): () => void {
   return () => listeners.delete(listener)
 }
 
-/** A newer bundle on this phone, switched to the next time the app is reopened. */
-let ready: string | null = null
-const readyListeners = new Set<(version: string | null) => void>()
+/** A newer release is a restart away: already on this phone, or live on the website. */
+let ready = false
+const readyListeners = new Set<(ready: boolean) => void>()
 
-/** The newer release this phone already has, waiting for the app to be reopened. */
-export function onUpdateReady(listener: (version: string | null) => void): () => void {
+export function onUpdateReady(listener: (ready: boolean) => void): () => void {
   readyListeners.add(listener)
   listener(ready)
-  return () => readyListeners.delete(listener)
+  return () => { readyListeners.delete(listener) }
+}
+
+/** `version` can be restarted on. A rollback to an older one is nothing to announce. */
+function setReady(version: string): void {
+  ready = compareVersions(version, __APP_VERSION__) > 0
+  readyListeners.forEach((l) => l(ready))
 }
 
 /** The store page with a newer app (store-newer), once the store has it. `build`: Google
@@ -133,6 +141,33 @@ async function switchLater(id: string): Promise<void> {
   queued = id
 }
 
+/** Restart on the newer release, when the person asks for it (onUpdateReady). The page is
+ *  gone once it works; it throws when it doesn't. */
+export async function restart(): Promise<void> {
+  if (isNative) {
+    const id = queued ?? waiting
+    if (!id) throw new Error('no update on this phone')
+    await CapacitorUpdater.set({ id })
+    return
+  }
+  // The service worker serves the release it has: let it fetch the new one first, or the
+  // reload would bring the old one back.
+  const sw = await navigator.serviceWorker?.getRegistration()
+  await sw?.update()
+  const next = sw?.installing ?? sw?.waiting
+  if (next) {
+    await new Promise<void>((resolve, reject) => {
+      const look = () => {
+        if (next.state === 'activated') resolve()
+        else if (next.state === 'redundant') reject(new Error('the new release did not install'))
+      }
+      next.addEventListener('statechange', look)
+      look()
+    })
+  }
+  window.location.reload()
+}
+
 /** Keep the bundle in use while the app is away for something it waits on (the sign-in
  *  sheet, a system permission screen); call the returned function once that is over (done
  *  or given up). Every flow that leaves the app and waits to be sent back goes through
@@ -186,8 +221,7 @@ async function check(): Promise<void> {
     if (had && Date.now() - openedAt < AT_OPEN_MS && await switchNow(had.id)) return
     const bundle = had ?? await CapacitorUpdater.download({ url: d.url, version: m.version, checksum: m.sha256 })
     await switchLater(bundle.id)
-    ready = m.version
-    readyListeners.forEach((l) => l(ready))
+    setReady(m.version)
   } catch {
     // Offline, or the server has no bundles (a self-hosted server without them): keep
     // the bundle in use and try again later.
@@ -196,10 +230,25 @@ async function check(): Promise<void> {
   }
 }
 
+/** The website: is a newer web app live than the page that is open? */
+async function checkWeb(): Promise<void> {
+  lastCheck = Date.now()
+  try {
+    const res = await fetch('/version.json', { cache: 'no-store' })
+    if (res.ok) setReady((await res.json() as { version: string }).version)
+  } catch { /* offline, or the dev server: look again later */ }
+}
+
 /** Once the first screen is up: confirm this bundle works, then look for a newer one now
- *  and on coming back to the app. Does nothing on the website. */
+ *  and on coming back to the app. */
 export async function startLiveUpdates(): Promise<void> {
-  if (!isNative) return
+  if (!isNative) {
+    void checkWeb()
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && Date.now() - lastCheck >= CHECK_EVERY_MS) void checkWeb()
+    })
+    return
+  }
   try {
     await CapacitorUpdater.notifyAppReady()
     const { bundle } = await CapacitorUpdater.current()

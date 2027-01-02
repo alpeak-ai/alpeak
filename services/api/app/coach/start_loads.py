@@ -24,7 +24,8 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from datetime import date
-from typing import Any
+from statistics import median
+from typing import Any, NamedTuple
 
 from app import clock, i18n
 from app.i18n import N_
@@ -264,13 +265,20 @@ def planning_for(user: Any) -> Iterator[None]:
 _LOWER_MUSCLES = {"quadriceps", "hamstrings", "glutes", "calves", "adductors", "abductors"}
 #: Small single-joint upper-body work: raises for the shoulders, wrists, neck.
 _SMALL_MUSCLES = {"shoulders", "forearms", "neck"}
+#: Half press, half elbow extension: the extension limits the weight.
+_PART_EXTENSION = {"jm_press", "decline_close_grip_bench_to_skull_crusher"}
 
 
 def _kind(ex) -> str:
     """The rule's kind of lift: the movement pattern for multi-joint lifts, else which body
-    part a single-joint lift works (load.first_guess.v2)."""
+    part a single-joint lift works (load.first_guess.v2). A press led by the triceps (close
+    grip, floor press) is filed under pattern `isolation`, the muscle it is picked for, but
+    it is lifted like a press, not like a curl."""
     pattern = ex.movement_pattern.value if ex.movement_pattern else "other"
     muscles = set(ex.primary_muscles)
+    if (ex.mechanic == "compound" and pattern == "isolation" and "triceps" in muscles
+            and "chest" in ex.secondary_muscles and ex.id not in _PART_EXTENSION):
+        return "triceps_press"
     if ex.mechanic == "isolation" or pattern in ("isolation", "other"):
         if pattern in ("core", "rotation"):
             return "core"
@@ -357,10 +365,12 @@ def snap(kg: float, equipment: str | None, kind: str = "compound", *,
     return float(out)
 
 
-def first_guess(presc: Prescription, user=None) -> float | None:
+def first_guess(presc: Prescription, user=None,
+                strength: dict[str, float] | None = None) -> float | None:
     """A first guess at the weight for a lift with nothing known yet: no history, no weight
     given, nothing logged (load.first_guess.v2). The estimated best single for this athlete
-    (`guess_e1rm`) at the prescription's reps and reps in reserve, a little under it, in a
+    (`guess_e1rm`), moved by how strong they are on similar lifts (`strength`, from
+    `known_strength`), at the prescription's reps and reps in reserve, a little under it, in a
     weight the equipment comes in. None when the lift has a starting weight already, takes
     no chosen load (timed, bodyweight) or the catalog doesn't know it. Shown as a guess,
     never stored as a starting weight: the first set corrects it, and the logged sets set
@@ -379,11 +389,44 @@ def first_guess(presc: Prescription, user=None) -> float | None:
     if e1rm is None:
         return None
     then = rulebook.get().rule("load.first_guess.v2").then
+    e1rm *= (strength or {}).get(_family(ex, then), 1.0)
     reps_to_failure = (presc.rep_low or 0) + (presc.intensity_value or 0)
     kg = e1rm / (1 + reps_to_failure / 30) * float(then["under_by"])
     cap = getattr(user, "dumbbell_max_kg", None) if ex.equipment in ("dumbbell", "kettlebell") else None
     return snap(kg, ex.equipment, "isolation" if ex.mechanic == "isolation" else "compound",
                 cap=float(cap) if cap else None)
+
+
+def _family(ex, then: dict) -> str:
+    """The kind of lift whose known weights say something about `ex`: its own, or the one it
+    is a version of (a close-grip press is a press)."""
+    kind = _kind(ex)
+    return then["similar"]["counts_as"].get(kind, kind)
+
+
+def known_strength(plan: Plan, user) -> dict[str, float]:
+    """kind of lift -> how this athlete's known weights in the plan compare with the first
+    guess for the same exercises (1.5 = half as strong again as guessed), the middle one when
+    there are several (load.first_guess.v2 `similar`): someone pressing 24 kg dumbbells on an
+    incline doesn't start a close-grip press from their body weight and level alone."""
+    from app import rulebook
+    from app.data.exercise_db import get_catalog
+
+    then = rulebook.get().rule("load.first_guess.v2").then
+    similar = then["similar"]
+    latest: dict[str, Prescription] = {}
+    for s in sorted(plan.all_sessions(), key=lambda s: s.date):
+        latest.update({p.exercise_id: p for p in s.prescriptions if p.start_kg and loadable(p)})
+    ratios: dict[str, list[float]] = {}
+    for p in latest.values():
+        ex = get_catalog().get(p.exercise_id)
+        if ex is None or ex.equipment in similar["not_from"] or _family(ex, then) not in similar["kinds"]:
+            continue
+        guess = guess_e1rm(ex, user)
+        if guess:
+            known = (p.start_kg or 0) * (1 + ((p.rep_low or 0) + (p.intensity_value or 0)) / 30)
+            ratios.setdefault(_family(ex, then), []).append(known / guess)
+    return {kind: min(max(median(r), similar["min"]), similar["max"]) for kind, r in ratios.items()}
 
 
 def last_lifted(plan: Plan) -> dict[str, list[tuple[date, float]]]:
@@ -396,26 +439,36 @@ def last_lifted(plan: Plan) -> dict[str, list[tuple[date, float]]]:
     return out
 
 
-def weight_to_try(presc: Prescription, user, lifted: dict[str, list[tuple[date, float]]],
-                  day: date) -> float | None:
+class Known(NamedTuple):
+    """What a plan already says about the weights its athlete uses."""
+
+    lifted: dict[str, list[tuple[date, float]]]
+    strength: dict[str, float]
+
+
+def known_weights(plan: Plan, user) -> Known:
+    return Known(last_lifted(plan), known_strength(plan, user))
+
+
+def weight_to_try(presc: Prescription, user, known: Known, day: date) -> float | None:
     """The weight to try for a lift with no starting weight, on `day`: what they lifted last
     time in this plan (`last_lifted`), else a first guess. The app fills in the same weight
     (loadToLift in apps/web/src/lib/plan.ts), so what it says and what it fills in agree."""
-    guess = first_guess(presc, user)
+    guess = first_guess(presc, user, known.strength)
     if presc.start_kg is not None or not loadable(presc):
         return guess
-    before = [x for x in lifted.get(presc.display_name, ()) if x[0] < day]
+    before = [x for x in known.lifted.get(presc.display_name, ()) if x[0] < day]
     return max(before, key=lambda x: x[0])[1] if before else guess
 
 
 def stamp_guesses(plan: Plan, user) -> Plan:
     """Work out the weight to try for every prescription with no starting weight, for this
-    athlete (what they lifted last, else a first guess from their body weight, sex, level,
-    age; `user` None = the rule's defaults) and keep it on the prescription, where
-    `Prescription.guess_kg` reads it. Called whenever a plan is built, read or saved, so
-    it follows the log and the profile. Returns the plan."""
-    lifted = last_lifted(plan)
+    athlete (what they lifted last, else a first guess from their body weight, sex, level, age
+    and known weights on similar lifts; `user` None = the rule's defaults) and keep it on the
+    prescription, where `Prescription.guess_kg` reads it. Called whenever a plan is built,
+    read or saved, so it follows the log and the profile. Returns the plan."""
+    known = known_weights(plan, user)
     for s in plan.all_sessions():
         for p in s.prescriptions:
-            p.first_guess_kg = weight_to_try(p, user, lifted, s.date)
+            p.first_guess_kg = weight_to_try(p, user, known, s.date)
     return plan

@@ -452,7 +452,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     prefetchMembership()
     getChatMessages(CHAT_PAGE)
       .then((history) => {
-        setMessages(toMsgs(history))
+        // A message sent before this came stays.
+        setMessages((cur) => mergeLatest(cur, toMsgs(history)))
         setHasOlder(history.length >= CHAT_PAGE)
       })
       .catch(() => {})

@@ -6594,7 +6594,7 @@
 "lats"
 ],
 "equipment": "kettlebell",
-"mechanic": "isolation",
+"mechanic": "compound",
 "force": "pull",
 "level": "intermediate",
 "category": "strength",
@@ -15978,7 +15978,7 @@
 "shoulders"
 ],
 "equipment": "barbell",
-"mechanic": "isolation",
+"mechanic": "compound",
 "force": "pull",
 "level": "beginner",
 "category": "strength",
@@ -19039,7 +19039,7 @@
 "traps"
 ],
 "equipment": "barbell",
-"mechanic": "isolation",
+"mechanic": "compound",
 "force": "pull",
 "level": "beginner",
 "category": "strength",

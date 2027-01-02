@@ -119,6 +119,9 @@ FORCE_FIX = {
     # Every other hip abduction lift is filed as a pull.
     "thigh_abductor": "pull",
 }
+#: Rows the source calls single-joint: the elbow and the shoulder both move.
+MECHANIC_FIX = dict.fromkeys(
+    ("incline_bench_pull", "lying_cambered_barbell_row", "alternating_kettlebell_row"), "compound")
 #: Bends and turns that the sides of the waist do most of; the source calls them all "abdominals".
 OBLIQUES_IDS = frozenset({
     "dumbbell_side_bend", "barbell_side_bend", "one_arm_high_pulley_cable_side_bends", "weighted_ball_side_bend",
@@ -144,6 +147,7 @@ def with_kit(rec: dict) -> dict:
     rec = dict(rec)
     rec["equipment"] = EQUIPMENT_FIX.get(rec["id"], rec["equipment"])
     rec["force"] = FORCE_FIX.get(rec["id"], rec.get("force"))
+    rec["mechanic"] = MECHANIC_FIX.get(rec["id"], rec.get("mechanic"))
     if rec["id"] in OBLIQUES_IDS:
         rec["primary_muscles"] = ["obliques", "abdominals"]
     if rec["equipment"] == "cable" and _BAND.search(rec["name"].lower()):

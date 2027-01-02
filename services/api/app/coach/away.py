@@ -177,4 +177,3 @@ def adapt_session(session, catalog: ExerciseCatalog, equipment: list[str], user,
     if not changed or not out:
         return None
     return out
-

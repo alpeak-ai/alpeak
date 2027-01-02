@@ -1052,7 +1052,8 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
    *  set just done: it fell short, or beat last time (once per exercise). */
   function coachLine(justDone: Prescription | undefined, last: Step | null): string | null {
     if (rest?.added && justDone?.rep_low) {
-      return t`The plan was at least ${justDone.rep_low} reps, so ${rest.added} s more rest.`
+      const added = rest.added
+      return t`The plan was at least ${justDone.rep_low} reps, so ${added} s more rest.`
     }
     if (justDone && last) {
       const kg = num(sets[justDone.id]?.[last.set]?.kg ?? '')

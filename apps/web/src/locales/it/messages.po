@@ -6643,10 +6643,9 @@ msgid "The next one will be gentler."
 msgstr "La prossima sarà più leggera."
 
 #. placeholder {0}: justDone.rep_low
-#. placeholder {1}: rest.added
 #: src/components/LiveWorkout.tsx
-msgid "The plan was at least {0} reps, so {1} s more rest."
-msgstr ""
+msgid "The plan was at least {0} reps, so {added} s more rest."
+msgstr "Erano previste almeno {0} ripetizioni, quindi {added} s di recupero in più."
 
 #: src/components/RoutinePlayer.tsx
 msgctxt "how the body feels after"

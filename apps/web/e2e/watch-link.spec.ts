@@ -4,7 +4,7 @@
 import { API_URL } from './env'
 import { expect, onboard, test, workoutToday, type Page } from './fixtures'
 
-type Screen = { scr: string; pair?: string[][]; on: string; paused?: number; off?: number; un?: { scr: string; on: string }; name?: string; big?: string; side?: string; nextWhat?: string; kg?: number; last?: string; end?: number; go?: number; ask?: { act: string; args: unknown[][]; kg?: number[] } }
+type Screen = { scr: string; pair?: string[][]; on: string; paused?: number; off?: number; un?: { scr: string; on: string }; name?: string; big?: string; side?: string; nextWhat?: string; kg?: number; last?: string; end?: number; go?: number; ask?: { act: string; args: unknown[][] } }
 type View = Screen & { k: string; w: string; t0: number; got?: number; l?: object; fig?: { ex: string }; path?: { after: string; tail: boolean; items: (Partial<Screen> & { scr: string; x?: string[] })[] }; more?: boolean }
 type Press = { a: string; args?: unknown[]; on: string; id?: number; t?: number }
 type Watch = { sent: View[]; starts: boolean[]; failNext: number; press: (p: Press[]) => void; say: (m: object) => void }
@@ -124,14 +124,12 @@ test('the watch is sent the whole workout as it starts, and its presses move the
   expect(new Set(path.map((v) => `${v.scr} ${v.on}`)).size).toBe(path.length)
   for (const v of path.filter((v) => v.scr === 'rest')) expect(v.end).toBeLessThan(10 * 60_000)
 
-  // "How was that weight?" gives the exercise it asks about its own weight, also when another
-  // one comes next (back to back).
-  const fits = path.flatMap((v) => (v.ask?.act === 'fit' ? [v.ask] : []))
-  expect(fits.length).toBeGreaterThan(0)
-  for (const { args, kg } of fits) {
-    const pid = (args[0] as string[])[0]
-    expect(kg?.[1]).toBe(path.find((v) => v.scr === 'set' && v.on.startsWith(`${pid}:`) && v.kg != null)?.kg)
-  }
+  // A rest asks something after an exercise's last set only, and always the same: how it felt.
+  const asks = path.filter((v) => v.scr === 'rest' && v.ask).map((v) => v.ask!)
+  expect(asks.length).toBeGreaterThan(0)
+  expect(asks.every((a) => a.act === 'feel')).toBe(true)
+  const about = asks.map((a) => (a.args[0] as string[])[0])
+  expect(new Set(about).size).toBe(about.length)
 
   // The rest before two exercises back to back says what each takes, the next one first.
   const pairs = path.flatMap((v) => (v.pair ? [v.pair] : []))

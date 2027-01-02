@@ -26,13 +26,6 @@ export function weightStep(p: Prescription, kg: number): number {
   return 2.5
 }
 
-/** How far a "too light" or "too heavy" first set moves the sets after it: about a tenth
- *  of the weight, in whole steps, at least one step. */
-export function fitStep(p: Prescription, kg: number): number {
-  const step = weightStep(p, kg)
-  return Math.max(step, Math.round((kg * 0.1) / step) * step)
-}
-
 /** A set in words: "14 kg × 12", "12 reps each side"; a timed one "30 s", or "30 s each side · 10 kg". */
 export function setWords(r: Pick<SetRow, 'kg' | 'reps' | 'range'>, p: Prescription): string {
   const kg = parseDecimal(r.kg) || 0

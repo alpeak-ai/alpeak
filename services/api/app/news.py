@@ -250,13 +250,6 @@ ANNOUNCEMENTS: tuple[Announcement, ...] = (
         switch="progress_moment",
     ),
     Announcement(
-        "rate_sets",
-        i18n.N_("Set too easy or too hard? Say so"),
-        i18n.N_("Tap it while you rest: your next sets adjust right away, and so do your next workouts."),
-        i18n.N_("Got it"),
-        switch="rate_sets",
-    ),
-    Announcement(
         "add_weight",
         i18n.N_("Weighted pull-ups, push-ups, twists"),
         i18n.N_("You can now add a weight to bodyweight exercises, and your next workout remembers it."),

@@ -907,3 +907,21 @@ test('a set done earlier can be put right: tap it, change it, and carry on where
   expect(done.actuals[0].sets).toBe(2)
   expect(done.actuals[0].each_set.map((x) => [x.weight_kg, x.reps])).toEqual([[18, 12], [22, 8]])
 })
+
+test('reps done on each side say so wherever a set is written', async ({ page }) => {
+  await page.route('**/plans', async (route) => {
+    const plans = await (await route.fetch()).json()
+    for (const s of plans.flatMap((x: any) => x.blocks.flatMap((b: any) => b.weeks.flatMap((w: any) => w.sessions)))) {
+      if (s.prescriptions[0]) Object.assign(s.prescriptions[0], { exercise_id: 'dumbbell_rear_lunge', display_name: 'Dumbbell Rear Lunge', per_side: true, switch_sides: false, rep_low: 10, rep_high: 12, work_seconds: null, sets: 3, start_kg: 14, guess_kg: null, superset_group: null })
+    }
+    await route.fulfill({ json: plans })
+  })
+  await page.reload()
+  await startWorkout(page)
+  const live = page.getByTestId('live-workout')
+  await expect(live.getByText('Set 2: 14 kg × 10–12 each side')).toBeVisible()
+  await live.getByRole('button', { name: 'Done', exact: true }).click()
+  const ask = live.getByRole('region', { name: 'How many reps each side?' })
+  await ask.getByRole('button', { name: '11', exact: true }).click()
+  await expect(page.getByTestId('live-rest').getByTestId('live-next')).toContainText('× 11 each side')
+})

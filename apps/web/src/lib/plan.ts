@@ -244,9 +244,14 @@ export function scheme(p: Prescription): string {
   return `${plural(p.sets, { one: '# set', other: '# sets' })} · ${oneSet(p)}`
 }
 
+/** " each side" after the reps or seconds of an exercise whose number is for each side (a lunge:
+ *  that many on each leg), wherever a set is written; nothing for the others. */
+export const eachSide = (p: Prescription): string =>
+  (isTimed(p) ? switchesSides(p) : p.per_side) ? ` ${t`each side`}` : ''
+
 /** What one set is: "6–12 reps", "30 s each side". */
 export function oneSet(p: Prescription): string {
-  const side = (isTimed(p) ? switchesSides(p) : p.per_side) ? ' ' + t`each side` : ''
+  const side = eachSide(p)
   if (p.work_seconds != null) return `${fmtWork(p.work_seconds)}${side}`
   if (!p.rep_low) return `${t`hold`}${side}`
   const range = repRange(p)

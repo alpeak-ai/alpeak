@@ -169,16 +169,10 @@ msgstr "{0} · {1} · niente allenamento"
 
 #. placeholder {0}: rs.length
 #. placeholder {1}: first ? repsText(first) : '—'
+#. placeholder {1}: repsText(first)
 #: src/components/LiveWorkout.tsx
 msgid "{0} × {1}"
 msgstr "{0} × {1}"
-
-#. placeholder {0}: rs.length
-#. placeholder {1}: repsText(first)
-#. placeholder {2}: formatNumber(num(first.kg) ?? 0)
-#: src/components/LiveWorkout.tsx
-msgid "{0} × {1} · {2} kg"
-msgstr "{0} × {1} · {2} kg"
 
 #. placeholder {0}: rs.length
 #. placeholder {1}: first?.reps ?? '—'
@@ -302,6 +296,7 @@ msgid "{0} reps instead of {1}, is that right?"
 msgstr "{0} ripetizioni invece di {1}, giusto?"
 
 #. placeholder {0}: s.seconds
+#. placeholder {0}: s.seconds / 2
 #: src/components/WarmUp.tsx
 msgid "{0} s"
 msgstr "{0} s"
@@ -652,6 +647,7 @@ msgid "{nDone} of {total} sets done"
 msgstr "{nDone} serie su {total} fatte"
 
 #: src/components/routineItem.ts
+#: src/components/WarmUp.tsx
 msgid "{one} each side"
 msgstr "{one} per lato"
 
@@ -727,10 +723,6 @@ msgstr "{spot}: questi esercizi risparmiano la zona, solo per questo allenamento
 #: src/components/AdminVersions.tsx
 msgid "{store} refused {version}. The reason is in {console_}."
 msgstr ""
-
-#: src/components/WarmUp.tsx
-msgid "{time}, both sides"
-msgstr "{time}, per lato"
 
 #: src/components/ProfileCards.tsx
 msgid "{title}: hardest you can do"
@@ -2384,10 +2376,7 @@ msgstr "Manubri"
 msgid "Dumbbells only"
 msgstr "Solo manubri"
 
-#: src/components/LiveWorkout.tsx
 #: src/lib/plan.ts
-#: src/lib/watchLink.ts
-#: src/lib/weights.ts
 msgid "each side"
 msgstr "per lato"
 
@@ -3260,6 +3249,10 @@ msgstr "Quante di fila riesci a farne? (facoltativo)"
 #: src/components/Walks.tsx
 msgid "How many minutes did you walk?"
 msgstr "Quanti minuti hai camminato?"
+
+#: src/components/LiveWorkout.tsx
+msgid "How many reps each side?"
+msgstr "Quante ripetizioni per lato?"
 
 #: src/components/LiveWorkout.tsx
 msgid "How many reps?"

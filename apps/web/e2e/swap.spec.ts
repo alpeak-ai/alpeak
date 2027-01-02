@@ -28,6 +28,8 @@ test('an exercise that isn\'t for you is swapped from its row', async ({ page })
   // Back on the workout, with the new exercise in it.
   await expect(page.getByRole('dialog').getByRole('button', { name: `How to do ${pick}` })).toBeVisible()
   await expect(page.getByRole('dialog').getByRole('button', { name: `How to do ${name}` })).toHaveCount(0)
+  // The workout is the new one: what it replaced isn't listed in it.
+  await expect(page.getByRole('dialog').getByText(/^Changed$|instead of|In place of/)).toHaveCount(0)
 })
 
 test('"It hurts" asks where, and swaps it for something that spares it', async ({ page }) => {

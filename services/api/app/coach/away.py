@@ -131,8 +131,7 @@ MAX_HOST_SETS = 4
 
 
 def adapt_session(session, catalog: ExerciseCatalog, equipment: list[str], user, inputs,
-                  history: novelty.History, *, rationale: str
-                  ) -> list[Prescription] | None:
+                  history: novelty.History) -> list[Prescription] | None:
     """The session's exercises for `equipment`, or None when every one already fits."""
     taken = {p.exercise_id for p in session.prescriptions}
     away_user = user.model_copy(update={"equipment": list(equipment)})
@@ -170,7 +169,7 @@ def adapt_session(session, catalog: ExerciseCatalog, equipment: list[str], user,
             continue
         taken.add(new.id)
         q = p.model_copy(deep=True, update={
-            "exercise_id": new.id, "display_name": new.name, "notes": rationale,
+            "exercise_id": new.id, "display_name": new.name, "notes": None,
             "start_kg": None, "start_from": None, "easier": None, "harder": None,
             "actuals": [], "replaced_actuals": [], "stands_for": dict(p.stands_for) or {p.exercise_id: p.sets},
         })
@@ -179,17 +178,3 @@ def adapt_session(session, catalog: ExerciseCatalog, equipment: list[str], user,
         return None
     return out
 
-
-def kit_words(equipment: list[str]) -> str:
-    """'with no equipment' / 'with dumbbells' / 'at a gym': how the kit reads after
-    a verb."""
-    have = set(equipment)
-    if have == {BODY_ONLY}:
-        return i18n._("with no equipment")
-    if have == set(KITS["full_gym"]):
-        return i18n._("at a gym")
-    if have == set(KITS["dumbbells"]):
-        return i18n._("with dumbbells")
-    if have == set(KITS["bands"]):
-        return i18n._("with resistance bands")
-    return i18n._("with what you'll have")

@@ -30,7 +30,7 @@ def test_no_away_kit_leaves_a_workout_unbalanced():
             after = plan.model_copy(deep=True)
             for s in after.all_sessions():
                 new = away.adapt_session(s, CATALOG, list(gear), persona.intake, None,
-                                         novelty.History(), rationale="away")
+                                         novelty.History())
                 if new:
                     s.prescriptions = new
                     swept += 1

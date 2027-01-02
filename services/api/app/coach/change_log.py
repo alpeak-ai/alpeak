@@ -3,8 +3,7 @@ the app makes says it is done and what it did, with Undo).
 
 `describe` compares a workout before and after a change and keeps the facts
 (`ChangeItem`); `lines` writes them in the reader's language. `mark` puts them on the
-changed workouts of a plan, so the workout itself shows what changed, and the card that
-made the change can list the same lines."""
+changed workouts of a plan, for the card that made the change to list."""
 
 from __future__ import annotations
 

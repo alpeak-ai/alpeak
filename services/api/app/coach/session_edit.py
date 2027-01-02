@@ -89,7 +89,9 @@ class ExerciseSpec(BaseModel):
         description="same letter on adjacent exercises does them back to back as one "
         "round: two = superset, three or more = circuit; `sets` is the number of rounds",
     )
-    notes: str | None = Field(default=None, description="a short cue for the athlete")
+    notes: str | None = Field(default=None, description="a short cue on how "
+                              "to do the exercise; never why it is there or what it "
+                              "replaces")
 
     @model_validator(mode="before")
     @classmethod

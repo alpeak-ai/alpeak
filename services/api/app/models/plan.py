@@ -6,7 +6,14 @@ from datetime import datetime
 from enum import Enum
 from typing import Any, Literal
 
-from pydantic import Field, SerializationInfo, computed_field, field_serializer, model_validator
+from pydantic import (
+    Field,
+    SerializationInfo,
+    computed_field,
+    field_serializer,
+    field_validator,
+    model_validator,
+)
 
 from app import i18n_content
 
@@ -172,6 +179,8 @@ def load_per(exercise_id: str) -> str | None:
 
 
 _OLD_START = re.compile(r"^Start ~([\d.]+) kg \(from your measured e1RM\)(?:; )?(.*)$", re.DOTALL)
+#: What a swap used to leave in the notes, in the language it was made in.
+_OLD_SWAP = re.compile(r"^(In place of|À la place de|Statt|Al posto di) ")
 
 
 class ExerciseOption(Base):
@@ -281,6 +290,13 @@ class Prescription(Base):
                 data = {**data, "start_kg": float(m.group(1)), "start_from": "measured",
                         "notes": rest or None}
         return data
+
+    @field_validator("notes")
+    @classmethod
+    def _no_swap_in_notes(cls, notes: str | None) -> str | None:
+        """Plans stored while a swap still wrote "In place of ..." here: leave it out (the
+        trace has it)."""
+        return None if notes and _OLD_SWAP.match(notes) else notes
 
     @model_validator(mode="after")
     def _sides(self) -> Prescription:
@@ -471,7 +487,7 @@ class ChangeItem(Base):
 
 class SessionChange(Base):
     """What the last change of this workout did (app/coach/change_log.py): the app says
-    every change it makes, on the card that made it and on the workout itself."""
+    every change it makes, on the card that made it."""
 
     items: list[ChangeItem] = Field(default_factory=list)
     at: datetime = Field(default_factory=utcnow)
@@ -529,8 +545,8 @@ class Session(Base):
     #: The live workout's warm-up: done (True) or skipped (False); None when not known.
     #: Its lighter sets are never logged.
     warm_up_done: bool | None = None
-    #: What the last plan change did to this workout (None: as built). Shown on the
-    #: workout so a change is never silent.
+    #: What the last plan change did to this workout (None: as built): the card that made
+    #: the change lists it, and the Plan reads a moved day or a trip from it.
     change: SessionChange | None = None
     # The programme's own day and exercises, kept the first time the week writer
     # (app/coach/week_writer.py) places this workout: it always writes from these.

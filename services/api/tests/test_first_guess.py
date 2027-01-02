@@ -15,7 +15,8 @@ from itertools import product
 import pytest
 
 from app.coach.planner import generate_plan
-from app.coach.start_loads import first_guess, loadable, stamp_guesses
+from app.coach.safety import _TRICEPS_PRESSES
+from app.coach.start_loads import _PART_EXTENSION, first_guess, loadable, stamp_guesses
 from app.data.exercise_db import get_catalog
 from app.data.repository import InMemoryRepository
 from app.models import Actual, ExperienceLevel, IntensityType, Prescription, UserModel
@@ -101,6 +102,64 @@ def test_other_anchor_lifts_fit_the_person():
     assert 50 <= _guess("barbell_full_squat", 5, 2, sex="male", body_mass_kg=80,
                         experience_level=ExperienceLevel.intermediate) <= 95
     assert 50 <= _guess("leg_press", sex="male", body_mass_kg=80) <= 130
+
+
+def test_a_press_led_by_the_triceps_is_guessed_as_a_press():
+    """The bug: 10 kg on a close-grip dumbbell press, as for a curl, next to 24 kg on the
+    incline press. A little under the usual press on the same equipment, never near half."""
+    usual = {"dumbbell": "dumbbell_bench_press", "barbell": "barbell_bench_press_medium_grip"}
+    who = {"sex": "male", "body_mass_kg": 80, "experience_level": ExperienceLevel.advanced}
+    checked = 0
+    for ex_id in _TRICEPS_PRESSES - _PART_EXTENSION:
+        ex = get_catalog().get(ex_id)
+        assert ex is not None
+        if ex.equipment in usual and not ex.unilateral:
+            press = _guess(usual[ex.equipment], **who)
+            assert 0.8 * press <= _guess(ex_id, **who) <= press, ex_id
+            checked += 1
+    assert checked >= 6
+
+
+def test_every_row_is_guessed_as_a_row():
+    for ex in get_catalog().all():
+        if "row" in ex.name.lower().split() and ex.equipment in GUESSED and ex.primary_muscles:
+            assert ex.mechanic == "compound", ex.id
+
+
+def _with_incline(kg: float, *others: str):
+    """A plan whose only known weight is the incline dumbbell press, and `others` with none."""
+    plan = _plan()
+    session = plan.all_sessions()[0]
+    incline = _rx("incline_dumbbell_press")
+    incline.start_kg = kg
+    session.prescriptions = [incline, *(_rx(i) for i in others)]
+    for s in plan.all_sessions()[1:]:
+        s.prescriptions = []
+    return plan, session.prescriptions[1:]
+
+
+def test_a_known_weight_on_a_similar_lift_moves_the_guess():
+    """Someone who said "beginner" but presses 24 kg dumbbells starts a close-grip press near
+    that, and a lighter presser lower; a lift of another kind stays as it was."""
+    user = _user(sex="male", body_mass_kg=80)
+    got = {}
+    for kg in (8, 24):
+        plan, (close, curl, row) = _with_incline(
+            kg, "close_grip_dumbbell_press", "dumbbell_bicep_curl", "bent_over_two_dumbbell_row")
+        stamp_guesses(plan, user)
+        got[kg] = close.guess_kg
+        assert curl.guess_kg == first_guess(curl, user)
+        assert row.guess_kg == first_guess(row, user)
+    assert got[8] <= 8 and 18 <= got[24] <= 24
+    assert got[8] < (_guess("close_grip_dumbbell_press", sex="male", body_mass_kg=80)) < got[24]
+
+
+def test_an_odd_known_weight_moves_the_guess_only_so_far():
+    user = _user(sex="male", body_mass_kg=80)
+    plan, (close,) = _with_incline(90, "close_grip_dumbbell_press")
+    stamp_guesses(plan, user)
+    alone = first_guess(close, user)
+    assert alone and close.guess_kg and close.guess_kg <= 2 * alone + 2
 
 
 def test_the_guess_follows_the_profile_through_the_store():

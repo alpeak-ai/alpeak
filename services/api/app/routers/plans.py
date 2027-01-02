@@ -231,7 +231,7 @@ def _option(e, plan: Plan, session_id: str, slot=None, user=None) -> SwapOption:
                                intensity_type=slot.intensity_type,
                                intensity_value=slot.intensity_value)
         guess = as_slot.first_guess_kg = start_loads.weight_to_try(
-            as_slot, user, start_loads.last_lifted(plan), session.date)
+            as_slot, user, start_loads.known_weights(plan, user), session.date)
         cue = as_slot.cue
     return SwapOption(exercise_id=e.id, display_name=i18n_content.exercise_name(e.id, e.name),
                       load_per=as_slot.load_per, one_implement=as_slot.one_implement, weighted=as_slot.needs_weight,

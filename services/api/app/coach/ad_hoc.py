@@ -664,7 +664,7 @@ def more_after(
     else:
         picks = query
     params = planner.params_for(goal)
-    lifted = start_loads.last_lifted(plan)
+    known = start_loads.known_weights(plan, user)
     out: list[Prescription] = []
     for ex in picks:
         presc = planner._prescribe(ex, params, is_deload=False, power=False)
@@ -672,7 +672,7 @@ def more_after(
         if load:
             planner.set_start(presc, ex, load, constraints)
         else:
-            presc.first_guess_kg = start_loads.weight_to_try(presc, user, lifted, session.date)
+            presc.first_guess_kg = start_loads.weight_to_try(presc, user, known, session.date)
         out.append(presc)
     # Rests as in any workout: worked out on the exercises together.
     rest.assign_rests(Session(date=session.date, focus=session.focus, prescriptions=out),

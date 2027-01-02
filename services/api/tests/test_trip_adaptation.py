@@ -55,7 +55,7 @@ def test_an_away_stand_in_is_real_training_never_a_stretch(kit, days):
     from app.models.diff import DiffOp, DiffOpType, PlanDiff
     for s in plan.all_sessions():
         new = away.adapt_session(s, catalog, away.equipment_for(kit), user, PlanningInputs(),
-                                 history, rationale="away")
+                                 history)
         if new:
             # Alpeak's own change follows its own rules: the plan checks take it.
             after = adaptation.apply_diff(plan, PlanDiff(ops=[DiffOp(

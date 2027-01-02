@@ -85,6 +85,17 @@ def test_a_plan_stored_with_the_old_start_note_reads_into_the_field():
     assert p.cue.startswith("Start at 117.5 kg")
 
 
+def test_a_plan_stored_with_a_swap_in_its_notes_drops_it():
+    def note(text):
+        return Prescription.model_validate({
+            "exercise_id": "barbell_back_squat", "display_name": "Barbell Back Squat",
+            "notes": text}).notes
+
+    assert note("À la place de Développé au sol à un bras au kettlebell, amplitude complète.") is None
+    assert note("In place of Goblet Squat, for this workout.") is None
+    assert note("Keep your elbows in") == "Keep your elbows in"
+
+
 def test_change_cards_say_effort_in_plain_words():
     before = [_p(id="a")]
     after = [_p(id="a", intensity_value=3.0)]

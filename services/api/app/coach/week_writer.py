@@ -724,9 +724,7 @@ def _ops(plan: Plan, pool: dict[str, Session], placed: dict[str, date | None],
         version = None
         if e is not None and e.equipment is not None:
             version = away.adapt_session(probe, catalog, list(e.equipment), ctx.user,
-                                         ctx.inputs, ctx.history,
-                                         rationale=i18n._("Away, {kit}.",
-                                                          kit=away.kit_words(list(e.equipment))))
+                                         ctx.inputs, ctx.history)
         elif e is not None and e.max_minutes:
             version = days.fit_minutes(probe, e.max_minutes, catalog)
         want = version if version is not None else probe.prescriptions

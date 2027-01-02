@@ -88,7 +88,7 @@ def test_a_workout_away_works_with_what_is_there(client, kit, allowed, kept):
     inputs = ProfileService(c.repo).get_planning_inputs(plan.user_id)
     s = plan.all_sessions()[0]
     new = away.adapt_session(s, c.catalog, away.equipment_for(kit), user, inputs,
-                             novelty.history_for([], user, c.catalog), rationale="away")
+                             novelty.history_for([], user, c.catalog))
     assert new
     used = {c.catalog.get(p.exercise_id).equipment for p in new}
     assert used <= allowed and (kept is None or kept in used)
@@ -118,7 +118,7 @@ def test_an_exercise_takes_over_sets_only_up_to_four():
     for s in plan.all_sessions()[:3]:
         for kit in ("nothing", "bands", "dumbbells", ["dumbbells", "bench"]):
             new = away.adapt_session(s, catalog, away.equipment_for(kit), user, None,
-                                     novelty.history_for([], user, catalog), rationale="away")
+                                     novelty.history_for([], user, catalog))
             hosts += [p for p in new or [] if len(p.stands_for) > 1]
     assert hosts, "a trip workout where one exercise takes over another's sets"
     assert all(p.sets <= 4 for p in hosts)

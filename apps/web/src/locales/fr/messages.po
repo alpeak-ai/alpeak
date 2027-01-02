@@ -1733,10 +1733,6 @@ msgstr "Corriger le poids"
 msgid "Change them"
 msgstr "Changer"
 
-#: src/components/SessionSheets.tsx
-msgid "Changed"
-msgstr "Modifiée"
-
 #: src/components/WhySheet.tsx
 msgid "Changed since"
 msgstr "Modifié depuis"

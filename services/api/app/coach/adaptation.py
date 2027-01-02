@@ -158,8 +158,8 @@ def apply_diff(plan: Plan, diff: PlanDiff, catalog: ExerciseCatalog | None = Non
                 presc.display_name = op.new_display_name or presc.display_name
                 if session is not None:
                     swapped.add(session.id)
-                if op.rationale:
-                    presc.notes = op.rationale
+                # The note was about the old exercise; why it changed is in the trace.
+                presc.notes = None
         elif op.op == DiffOpType.adjust_sets and presc and op.sets_delta:
             presc.sets = max(MIN_SETS, presc.sets + op.sets_delta)
             if diff.loop_type == LoopType.medium:

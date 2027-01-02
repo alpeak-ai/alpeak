@@ -1734,10 +1734,6 @@ msgstr "Gewicht ändern"
 msgid "Change them"
 msgstr "Ändern"
 
-#: src/components/SessionSheets.tsx
-msgid "Changed"
-msgstr "Geändert"
-
 #: src/components/WhySheet.tsx
 msgid "Changed since"
 msgstr "Geändert seit"

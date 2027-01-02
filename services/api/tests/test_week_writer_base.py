@@ -86,8 +86,7 @@ def test_moving_a_trip_workout_to_a_gym_day_gives_its_gym_version_and_leaves_the
                 if x["id"] in pool and today.isoformat() <= x["date"] <= sunday.isoformat():
                     session = next(y for y in plan.all_sessions() if y.id == x["id"])
                     new = away.adapt_session(session, c.catalog, [away.BODY_ONLY], user,
-                                             inputs, novelty.history_for([], user, c.catalog),
-                                             rationale="Away")
+                                             inputs, novelty.history_for([], user, c.catalog))
                     if new:
                         kept[x["id"]] = x["prescriptions"]
                         x["prescriptions"] = [p.model_dump(mode="json") for p in new]

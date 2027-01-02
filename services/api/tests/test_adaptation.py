@@ -240,6 +240,7 @@ class TestApplyDiff:
                     prescription_id=presc_id,
                     new_exercise_id="barbell_bench_press",
                     new_display_name="Barbell Bench Press",
+                    rationale="In place of Goblet Squat.",
                 )
             ],
             scope="session",
@@ -250,6 +251,8 @@ class TestApplyDiff:
         
         session = result.blocks[0].weeks[0].sessions[0]
         assert session.prescriptions[0].exercise_id == "barbell_bench_press"
+        # The reason is in the trace, never in the exercise\'s own note.
+        assert session.prescriptions[0].notes is None
 
     def test_apply_diff_adjust_sets(self, simple_plan: Plan):
         """Applying an adjust sets diff should change the set count."""

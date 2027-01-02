@@ -285,26 +285,6 @@ msgid "An exercise in this change isn't one the app knows."
 msgstr "Eine Übung in dieser Änderung kennt die App nicht."
 
 #: app/coach/away.py
-msgid "with what you'll have"
-msgstr "mit dem, was du dabeihast"
-
-#: app/coach/away.py
-msgid "with no equipment"
-msgstr "ohne Ausrüstung"
-
-#: app/coach/away.py
-msgid "at a gym"
-msgstr "im Fitnessstudio"
-
-#: app/coach/away.py
-msgid "with dumbbells"
-msgstr "mit Kurzhanteln"
-
-#: app/coach/away.py
-msgid "with resistance bands"
-msgstr "mit Widerstandsbändern"
-
-#: app/coach/away.py
 #: app/coach/onboarding.py
 msgid "A full gym"
 msgstr "Ein komplettes Fitnessstudio"
@@ -4044,10 +4024,6 @@ msgstr "Deine Woche passt so, wie sie ist."
 #: app/coach/week_writer.py
 msgid "Fitted around your days."
 msgstr "Um deine Tage herum geplant."
-
-#: app/coach/week_writer.py
-msgid "Away, {kit}."
-msgstr "Unterwegs, {kit}."
 
 #: app/coach/welcome_back.py
 msgid "Your plan continues on {day} and now ends on {end}."

@@ -1694,14 +1694,22 @@ h1, h2, h3 { text-wrap: balance; }
 :root[data-theme='dark'] .live-screen.rest .live-cta.light { background: var(--accent); color: var(--bg); }
 :root[data-theme='dark'] .live-screen.rest.go .live-cta.light { background: var(--ok); color: var(--bg); }
 .live-rest-body { align-items: center; justify-content: safe center; gap: 16px; text-align: center; }
-/* From the top while the reps can be put right: a line that comes or goes below never moves
-   the buttons under the thumb. */
+/* From the top while the set just done can be put right: a line that comes or goes below
+   never moves the buttons under the thumb. */
 .live-rest-body.fixing { justify-content: flex-start; padding-top: 12px; }
-.live-fix { width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 6px; }
-.live-fix label { flex: 1; font-size: 1.0938rem; font-weight: 700; text-align: left; }
-.live-fix button { flex: none; width: 46px; height: 46px; border-radius: 50%; background: color-mix(in srgb, var(--accent-fg) 16%, transparent); color: inherit; font-size: 1.375rem; font-weight: 600; }
-.live-fix input { width: 56px; border: 0; background: none; color: inherit; text-align: center; font-family: var(--font-display); font-size: 1.75rem; font-weight: 700; font-variant-numeric: tabular-nums; padding: 0; }
-.live-fix input:focus { outline: 2px solid currentColor; border-radius: 8px; }
+.live-rest-body.fixing .live-timer { width: 176px; height: 176px; }
+/* The same boxes as on the set's own screen, one line high: − the number + */
+.live-fix { width: 100%; display: flex; flex-direction: column; gap: 6px; }
+.live-fix h2 { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; font-size: 1.0938rem; font-weight: 700; }
+.live-screen .live-fix .live-steppers { margin: 0; gap: 12px; }
+.live-fix .live-steppers:not(.one) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.live-screen .live-fix .live-stepper { display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; border: 0; padding: 0; }
+.live-screen .live-fix .live-stepper > div { display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 0; width: 100%; }
+.live-screen .live-fix .live-stepper label { order: 0; margin: 0; color: inherit; opacity: 0.85; }
+.live-screen .live-fix .live-stepper button { flex: none; order: 0; width: 42px; height: 42px; border-radius: 50%; background: color-mix(in srgb, var(--accent-fg) 16%, transparent); color: inherit; }
+.live-screen .live-fix .live-stepper input { flex: 0 1 84px; order: 0; width: 84px; font-size: min(1.625rem, 6.6vw); color: inherit; }
+.live-screen .live-fix .live-stepper input:focus { outline-color: currentColor; }
+.live-screen .live-fix .live-link { color: inherit; }
 .live-timer { position: relative; width: 210px; height: 210px; }
 /* A short phone: a smaller clock, so the next set stays in view. */
 @media (max-height: 700px) {
@@ -1710,21 +1718,24 @@ h1, h2, h3 { text-wrap: balance; }
   .live-rest-body .live-timer-text b { font-size: 2.5rem; }
   .live-rest-body.fixing { gap: 9px; padding-top: 4px; }
   .live-rest-body.fixing .live-timer { width: 156px; height: 156px; }
-  .live-rest-body.fixing .live-saved { font-size: 0.8125rem; }
-  /* Beside the foot of the clock, not under it: what comes next stays in sight. */
-  .live-rest-body.fixing .live-adjust { width: 100%; justify-content: space-between; margin-top: -53px; }
   .live-rest-body.fixing .live-timer-text b { font-size: 2rem; }
 }
-/* Two exercises to fetch things for: the ring gives them the room, so both are in view, the
-   seconds to add or take off on either side of it. */
+/* The question after the last set takes its room from the clock. */
+@media (max-height: 820px) {
+  .live-rest-body.fixing.asks { gap: 9px; }
+  .live-rest-body.fixing.asks .live-timer { width: 124px; height: 124px; }
+  .live-rest-body.fixing.asks .live-timer-text b { font-size: 1.75rem; }
+}
+/* Beside the foot of the clock, not under it: what comes next stays in sight. */
+.live-rest-body:is(.fixing, .pair) .live-adjust { width: 100%; justify-content: space-between; margin-top: -60px; }
+/* Two exercises to fetch things for: the ring gives them the room, so both are in view. */
 .live-rest-body.pair { gap: 9px; }
 .live-rest-body.pair .live-timer { width: 156px; height: 156px; }
 .live-rest-body.pair .live-timer-text b { font-size: 2rem; }
-.live-rest-body.pair .live-adjust { width: 100%; justify-content: space-between; margin-top: -53px; }
 @media (max-height: 700px) {
   .live-rest-body.pair .live-timer { width: 112px; height: 112px; }
   .live-rest-body.pair .live-timer-text b { font-size: 1.625rem; }
-  .live-rest-body.pair :is(.live-timer-label, .live-timer-saved) { display: none; }
+  .live-rest-body.pair .live-timer-label { display: none; }
   .live-rest-body.pair .live-next { padding-block: 8px; }
 }
 .live-timer svg { width: 100%; height: 100%; transform: rotate(-90deg); }
@@ -1733,9 +1744,6 @@ h1, h2, h3 { text-wrap: balance; }
 .live-timer .bar { stroke: var(--accent-fg); stroke-linecap: round; transition: stroke-dashoffset 0.25s linear; }
 .live-timer-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .live-timer-label { font-size: 1.0625rem; font-weight: 600; opacity: 0.85; }
-.live-timer-saved { max-width: 74%; margin-top: 4px; font-size: 0.9375rem; font-weight: 600; text-align: center; text-wrap: balance; opacity: 0.85; font-variant-numeric: tabular-nums; }
-/* Not the ring's own svg rule (full size, turned a quarter). */
-.live-timer .live-timer-saved svg { width: 13px; height: 13px; transform: none; vertical-align: -1px; }
 .live-timer-text b { font-family: var(--font-display); font-size: 3.5rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.05; }
 /* A timed set counting down on its own screen */
 .live-timer.work { align-self: center; margin: 4px 0; }

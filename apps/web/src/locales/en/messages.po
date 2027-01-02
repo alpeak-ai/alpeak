@@ -338,25 +338,9 @@ msgstr "{0}% used"
 msgid "{a} after the last set"
 msgstr "{a} after the last set"
 
-#: src/components/LiveWorkout.tsx
-msgid "{added} s more rest"
-msgstr "{added} s more rest"
-
 #: src/components/Walks.tsx
 msgid "{aim} min"
 msgstr "{aim} min"
-
-#: src/components/LiveWorkout.tsx
-msgid "{amount} less from your next set"
-msgstr "{amount} less from your next set"
-
-#: src/components/LiveWorkout.tsx
-msgid "{amount} less, {added} s more rest"
-msgstr "{amount} less, {added} s more rest"
-
-#: src/components/LiveWorkout.tsx
-msgid "{amount} more from your next set"
-msgstr "{amount} more from your next set"
 
 #: src/components/Today.tsx
 msgid "{answered} of {total} answered"
@@ -567,7 +551,6 @@ msgstr "{n} days a week: upper-body and lower-body days, so each gets a rest in 
 msgid "{n} days a week: whole-body workouts, so every muscle gets work each time."
 msgstr "{n} days a week: whole-body workouts, so every muscle gets work each time."
 
-#: src/components/LiveWorkout.tsx
 #: src/lib/weights.ts
 msgid "{n} kg"
 msgstr "{n} kg"
@@ -584,14 +567,6 @@ msgstr "{n} kg per kettlebell"
 #: src/components/Routine.tsx
 msgid "{n} min"
 msgstr "{n} min"
-
-#: src/components/LiveWorkout.tsx
-msgid "{n} reps"
-msgstr "{n} reps"
-
-#: src/components/LiveWorkout.tsx
-msgid "{n} s"
-msgstr "{n} s"
 
 #: src/lib/plan.ts
 msgid "{n}–{m} reps in reserve"
@@ -914,10 +889,6 @@ msgstr "A full gym: every exercise is on the table."
 #: src/components/WhySheet.tsx
 msgid "A hard limit the plan never crosses, whatever else changes."
 msgstr "A hard limit the plan never crosses, whatever else changes."
-
-#: src/components/LiveWorkout.tsx
-msgid "A heavy weight, so {added} s more rest."
-msgstr "A heavy weight, so {added} s more rest."
 
 #: src/components/SummitSheet.tsx
 msgid "A lighter week, so your body can catch up."
@@ -3313,15 +3284,6 @@ msgstr "How to do it"
 msgid "How to split the week"
 msgstr "How to split the week"
 
-#: src/components/LiveWorkout.tsx
-msgid "How was that set?"
-msgstr "How was that set?"
-
-#: src/components/LiveWorkout.tsx
-#: src/lib/watchLink.ts
-msgid "How was that weight?"
-msgstr "How was that weight?"
-
 #: src/components/AdminInsights.tsx
 msgid "How-tos opened"
 msgstr "How-tos opened"
@@ -5485,10 +5447,6 @@ msgstr "reps"
 msgid "Reps"
 msgstr "Reps"
 
-#: src/components/LiveWorkout.tsx
-msgid "Reps done"
-msgstr "Reps done"
-
 #: src/lib/plan.ts
 msgid "reps each side"
 msgstr "reps each side"
@@ -5588,11 +5546,6 @@ msgstr "Returning"
 #: src/components/Plan.tsx
 msgid "Review my progress"
 msgstr "Review my progress"
-
-#: src/components/LiveWorkout.tsx
-#: src/lib/watchLink.ts
-msgid "Right"
-msgstr "Right"
 
 #: src/lib/equipment.ts
 msgid "Rings or straps"
@@ -6696,9 +6649,10 @@ msgid "The next one will be gentler."
 msgstr "The next one will be gentler."
 
 #. placeholder {0}: justDone.rep_low
+#. placeholder {1}: rest.added
 #: src/components/LiveWorkout.tsx
-msgid "The plan was at least {0} reps, so {added} s more rest."
-msgstr "The plan was at least {0} reps, so {added} s more rest."
+msgid "The plan was at least {0} reps, so {1} s more rest."
+msgstr "The plan was at least {0} reps, so {1} s more rest."
 
 #: src/components/RoutinePlayer.tsx
 msgctxt "how the body feels after"
@@ -6873,16 +6827,6 @@ msgstr "Too hard"
 #: src/components/SessionSheets.tsx
 msgid "Too hard? Try {0}"
 msgstr "Too hard? Try {0}"
-
-#: src/components/LiveWorkout.tsx
-#: src/lib/watchLink.ts
-msgid "Too heavy"
-msgstr "Too heavy"
-
-#: src/components/LiveWorkout.tsx
-#: src/lib/watchLink.ts
-msgid "Too light"
-msgstr "Too light"
 
 #: src/components/LoginPage.tsx
 msgid "Too many tries. Ask for a new code."
@@ -7418,6 +7362,11 @@ msgstr "What would make it better?"
 #: src/components/ProfileCards.tsx
 msgid "What you can do"
 msgstr "What you can do"
+
+#. placeholder {0}: after.set + 1
+#: src/components/LiveWorkout.tsx
+msgid "What you did in set {0}"
+msgstr "What you did in set {0}"
 
 #: src/lib/traits.ts
 msgid "What you do"

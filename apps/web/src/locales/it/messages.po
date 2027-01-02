@@ -339,25 +339,9 @@ msgstr "{0}% usato"
 msgid "{a} after the last set"
 msgstr "{a} dopo l’ultima serie"
 
-#: src/components/LiveWorkout.tsx
-msgid "{added} s more rest"
-msgstr "{added} s di recupero in più"
-
 #: src/components/Walks.tsx
 msgid "{aim} min"
 msgstr "{aim} min"
-
-#: src/components/LiveWorkout.tsx
-msgid "{amount} less from your next set"
-msgstr "{amount} in meno dalla prossima serie"
-
-#: src/components/LiveWorkout.tsx
-msgid "{amount} less, {added} s more rest"
-msgstr "{amount} in meno, {added} s di recupero in più"
-
-#: src/components/LiveWorkout.tsx
-msgid "{amount} more from your next set"
-msgstr "{amount} in più dalla prossima serie"
 
 #: src/components/Today.tsx
 msgid "{answered} of {total} answered"
@@ -568,7 +552,6 @@ msgstr "{n} giorni a settimana: giorni per la parte alta e per la parte bassa, c
 msgid "{n} days a week: whole-body workouts, so every muscle gets work each time."
 msgstr "{n} giorni a settimana: allenamenti per tutto il corpo, così ogni muscolo lavora ogni volta."
 
-#: src/components/LiveWorkout.tsx
 #: src/lib/weights.ts
 msgid "{n} kg"
 msgstr "{n} kg"
@@ -585,14 +568,6 @@ msgstr "{n} kg per kettlebell"
 #: src/components/Routine.tsx
 msgid "{n} min"
 msgstr "{n} min"
-
-#: src/components/LiveWorkout.tsx
-msgid "{n} reps"
-msgstr "{n} ripetizioni"
-
-#: src/components/LiveWorkout.tsx
-msgid "{n} s"
-msgstr "{n} s"
 
 #: src/lib/plan.ts
 msgid "{n}–{m} reps in reserve"
@@ -915,10 +890,6 @@ msgstr "Una palestra completa: si può fare ogni esercizio."
 #: src/components/WhySheet.tsx
 msgid "A hard limit the plan never crosses, whatever else changes."
 msgstr "Un limite che il programma non supera mai, qualunque altra cosa cambi."
-
-#: src/components/LiveWorkout.tsx
-msgid "A heavy weight, so {added} s more rest."
-msgstr "Un peso pesante, quindi {added} s di recupero in più."
 
 #: src/components/SummitSheet.tsx
 msgid "A lighter week, so your body can catch up."
@@ -3314,15 +3285,6 @@ msgstr "Come si fa"
 msgid "How to split the week"
 msgstr "Come dividere la settimana"
 
-#: src/components/LiveWorkout.tsx
-msgid "How was that set?"
-msgstr "Com’era la serie?"
-
-#: src/components/LiveWorkout.tsx
-#: src/lib/watchLink.ts
-msgid "How was that weight?"
-msgstr "Com’era il peso?"
-
 #: src/components/AdminInsights.tsx
 msgid "How-tos opened"
 msgstr "Spiegazioni aperte"
@@ -5486,10 +5448,6 @@ msgstr "rip."
 msgid "Reps"
 msgstr "Ripetizioni"
 
-#: src/components/LiveWorkout.tsx
-msgid "Reps done"
-msgstr "Ripetizioni fatte"
-
 #: src/lib/plan.ts
 msgid "reps each side"
 msgstr "rip. per lato"
@@ -5589,11 +5547,6 @@ msgstr "In ripresa"
 #: src/components/Plan.tsx
 msgid "Review my progress"
 msgstr "Come sto andando?"
-
-#: src/components/LiveWorkout.tsx
-#: src/lib/watchLink.ts
-msgid "Right"
-msgstr "Giusto"
 
 #: src/lib/equipment.ts
 msgid "Rings or straps"
@@ -6697,9 +6650,10 @@ msgid "The next one will be gentler."
 msgstr "La prossima sarà più leggera."
 
 #. placeholder {0}: justDone.rep_low
+#. placeholder {1}: rest.added
 #: src/components/LiveWorkout.tsx
-msgid "The plan was at least {0} reps, so {added} s more rest."
-msgstr "Erano previste almeno {0} ripetizioni, quindi {added} s di recupero in più."
+msgid "The plan was at least {0} reps, so {1} s more rest."
+msgstr ""
 
 #: src/components/RoutinePlayer.tsx
 msgctxt "how the body feels after"
@@ -6874,16 +6828,6 @@ msgstr "Troppo difficile"
 #: src/components/SessionSheets.tsx
 msgid "Too hard? Try {0}"
 msgstr "Troppo difficile? Prova {0}"
-
-#: src/components/LiveWorkout.tsx
-#: src/lib/watchLink.ts
-msgid "Too heavy"
-msgstr "Troppo pesante"
-
-#: src/components/LiveWorkout.tsx
-#: src/lib/watchLink.ts
-msgid "Too light"
-msgstr "Troppo leggero"
 
 #: src/components/LoginPage.tsx
 msgid "Too many tries. Ask for a new code."
@@ -7419,6 +7363,11 @@ msgstr "Cosa la renderebbe migliore?"
 #: src/components/ProfileCards.tsx
 msgid "What you can do"
 msgstr "Cosa riesci a fare"
+
+#. placeholder {0}: after.set + 1
+#: src/components/LiveWorkout.tsx
+msgid "What you did in set {0}"
+msgstr "Cosa hai fatto nella serie {0}"
 
 #: src/lib/traits.ts
 msgid "What you do"

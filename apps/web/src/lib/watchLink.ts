@@ -7,8 +7,8 @@ import { featureOn } from './features'
 import { fmtWork, isTimed, switchesSides } from './plan'
 import { SKIP_REASONS, skipReasonLabel } from './skips'
 import { loopLength, poseAt, solve, type Joint, type Movement, type Part } from '../figure/skeleton'
-import { fitStep, setWords, weightOptional } from './weights'
-import { apply, closed, HARD_SET_REST, lighterNow, num, pairToFetch, position, repsText, sideWords, type LiveAction, type LiveCtx, type LiveState } from './liveWorkout'
+import { setWords, weightOptional } from './weights'
+import { apply, closed, lighterNow, num, pairToFetch, position, repsText, sideWords, type LiveAction, type LiveCtx, type LiveState } from './liveWorkout'
 
 /** A watch that shows the live workout and sends its button presses back, so the workout can
  *  be followed and moved on from the wrist with the phone in a bag. Brand-neutral: the store
@@ -98,9 +98,8 @@ export interface WatchView {
   nextWhat?: string
   /** Before two exercises done back to back: each one's heading, name and what it takes, to fetch now. */
   pair?: string[][]
-  /** A question over the screen, its choices, the action each one runs, the weight each gives
-   *  the next sets, and the seconds each adds to the rest. */
-  ask?: { q: string; opts: string[]; act: LiveAction; args: unknown[][]; kg?: number[]; rest?: number[] }
+  /** A question over the screen, its choices and the action each one runs. */
+  ask?: { q: string; opts: string[]; act: LiveAction; args: unknown[][] }
   /** Share of the sets behind them, 0 to 1. */
   prog: number
 }
@@ -116,10 +115,10 @@ type FromWatch = { k: 'hello' | 'more'; id: number; want?: string; v?: string } 
 type WatchPresses = { k: 'a'; id: number; w: string; t0: number; p: WatchPress[] }
 
 const FROM_WATCH = new Set<LiveAction>(['done', 'skip', 'leaveRest', 'nextWarm', 'doneLighter', 'skipLighter', 'startTimed',
-  'finish', 'edit', 'editSet', 'fit', 'feel', 'skipReason', 'pause', 'resume'])
+  'finish', 'edit', 'editSet', 'feel', 'skipReason', 'pause', 'resume'])
 /** Presses that name what they change themselves, or end or pause the workout: they mean the same
  *  whenever they arrive. The others only count on the screen they were made on. */
-const ANYWHERE = new Set<LiveAction>(['finish', 'editSet', 'fit', 'feel', 'skipReason', 'pause', 'resume'])
+const ANYWHERE = new Set<LiveAction>(['finish', 'editSet', 'feel', 'skipReason', 'pause', 'resume'])
 
 /** The words the watch shows on its own screens (its menu, the finish question), once per
  *  connection. */
@@ -187,17 +186,10 @@ export function watchView(s: LiveState, c: Omit<LiveCtx, 'now'>, w: string, weig
   if (s.rest) {
     const just = s.after ? c.list.find((x) => x.id === s.after?.pid) : undefined
     const justRows = just ? s.sets[just.id] ?? [] : []
-    const askFit = c.asks && !!just && s.after?.set === 0 && c.isGuess(just) && !s.weight[just.id] && justRows.some((r) => !closed(r))
-    // The weight its next set has (the set up next may be another exercise's, back to back).
-    const justKg = num(justRows.find((r) => !closed(r))?.kg ?? '')
     const askFeel = c.asks && !!just && justRows.every(closed) && justRows.some((r) => r.done) && !s.feel[just.id]
-    const ask = askFit && just
-      ? { q: t`How was that weight?`, opts: [t`Too light`, t`Right`, t`Too heavy`], act: 'fit' as const, args: ['light', 'right', 'heavy'].map((f) => [just.id, f]),
-          kg: justKg != null ? [1, 0, -1].map((by) => Math.max(0, justKg + by * fitStep(just, num(justRows[0].kg) ?? 0))) : undefined,
-          rest: [0, 0, s.rest.added ? 0 : HARD_SET_REST] }
-      : askFeel && just
-        ? { q: t`How did ${just.display_name} feel?`, opts: [t`Too easy`, t`About right`, t`Too hard`], act: 'feel' as const, args: ['easy', 'right', 'hard'].map((f) => [just.id, f]) }
-        : undefined
+    const ask = askFeel && just
+      ? { q: t`How did ${just.display_name} feel?`, opts: [t`Too easy`, t`About right`, t`Too hard`], act: 'feel' as const, args: ['easy', 'right', 'hard'].map((f) => [just.id, f]) }
+      : undefined
     const lastRow = just && s.after ? justRows[s.after.set] : undefined
     return {
       ...base, scr: 'rest', name: p.display_name, ex: p.exercise_id, end: s.rest.until, tot: s.rest.total,

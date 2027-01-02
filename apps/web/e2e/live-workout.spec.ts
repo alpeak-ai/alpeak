@@ -28,12 +28,10 @@ test.beforeEach(async ({ page }) => {
   first = await onFirstWorkoutDay(page)
 })
 
-/** On the rest screen: answer the weight question if it's asked, then go to the next set. */
+/** On the rest screen: go to the next set. */
 async function nextSet(page: Page) {
   const rest = page.getByTestId('live-rest')
   if (!(await rest.isVisible())) return
-  const fit = rest.getByTestId('live-fit')
-  if (await fit.isVisible()) await fit.getByRole('button', { name: 'Right', exact: true }).click()
   await rest.getByRole('button', { name: 'Start next set' }).click()
 }
 
@@ -63,7 +61,7 @@ test('a workout runs one set at a time: Done, rest with what is next, how it fel
   await expect(rest).toBeVisible()
   await expect(rest.getByTestId('live-next')).toContainText(`${name}Set 2 of ${total} · `)
   // The set just done is said back under the clock, so it's clear it took.
-  await expect(rest.getByTestId('live-saved')).toHaveText(/\d+ (kg × \d+|reps)|\d/)
+  await expect(rest.getByTestId('live-fix').getByRole('heading')).toHaveText('What you did in set 1')
   await expect(rest.getByTestId('live-next')).toContainText('Next set')
   // The coach's one line before the second set: where this exercise should be felt.
   const tip = await (await howTo).json() as { feel: string | null }
@@ -140,7 +138,7 @@ test('ended before any set: no praise, and it says why there is nothing to save'
   await expect(summary.getByRole('button', { name: 'Save workout' })).toBeDisabled()
 })
 
-test('a weight changed during an exercise stays for its next sets, whatever the weight question says', async ({ page }) => {
+test('a weight changed during an exercise stays for its next sets', async ({ page }) => {
   // Thib, 2026-12-08: "when I adjust on the live screen, the next set resets".
   await startWorkout(page)
   const live = page.getByTestId('live-workout')
@@ -151,8 +149,6 @@ test('a weight changed during an exercise stays for its next sets, whatever the 
   const changed = await kg.inputValue()
   expect(Number(changed)).toBeGreaterThan(start)
   await setDone(page)
-  const fit = page.getByTestId('live-fit')
-  if (await fit.isVisible()) await fit.getByRole('button', { name: 'Right', exact: true }).click()
   await expect(page.getByTestId('live-next')).toContainText(`${changed} kg`)
   await page.getByRole('button', { name: 'Start next set' }).click()
   await expect(kg).toHaveValue(changed)
@@ -161,77 +157,6 @@ test('a weight changed during an exercise stays for its next sets, whatever the 
   await setDone(page)
   await page.getByRole('button', { name: 'Start next set' }).click()
   await expect(kg).toHaveValue('31')
-})
-
-test('a first-guess weight asks how it was after the first set, and moves the sets after', async ({ page }) => {
-  const i = first.prescriptions.findIndex((p) => p.guess_kg != null && p.start_kg == null && !p.work_seconds)
-  test.skip(i < 0, 'no first-guess weight in this workout')
-  await startWorkout(page)
-  const live = page.getByTestId('live-workout')
-  await live.getByRole('group', { name: 'Exercises' }).getByRole('button').nth(i).click()
-  await skipLighter(page)
-  await expect(live.getByRole('heading', { level: 1 })).toHaveText(first.prescriptions[i].display_name)
-  const kg = live.getByRole('textbox', { name: /^kg/ })
-  const start = Number(await kg.inputValue())
-  await setDone(page)
-  const fit = page.getByTestId('live-fit')
-  await expect(fit.getByRole('heading', { name: 'How was that weight?' })).toBeVisible()
-  await fit.getByRole('button', { name: 'Too light' }).click()
-  await expect(page.getByTestId('live-next')).not.toContainText(`${start} kg`)
-  await page.getByRole('button', { name: 'Start next set' }).click()
-  expect(Number(await kg.inputValue())).toBeGreaterThan(start)
-  // The first set's weight to try is past: the line keeps to the effort.
-  await expect(live.locator('.live-cue')).not.toContainText('kg')
-})
-
-test('any set can be called too easy or too hard in its rest: the next sets move, tapped again they come back', async ({ page }) => {
-  const i = first.prescriptions.findIndex((p) => (p.guess_kg ?? p.start_kg ?? 0) >= 20 && !p.work_seconds)
-  test.skip(i < 0, 'no weight of 20 kg or more in this workout')
-  await startWorkout(page)
-  const live = page.getByTestId('live-workout')
-  await live.getByRole('group', { name: 'Exercises' }).getByRole('button').nth(i).click()
-  await skipLighter(page)
-  await setDone(page)
-  // The first set of a guessed weight has its own question: this one is for the sets after it.
-  await nextSet(page)
-  const kg = live.getByRole('textbox', { name: /^kg/ })
-  const start = Number(await kg.inputValue())
-  await setDone(page)
-  const rate = page.getByTestId('live-rate')
-  const [easy, hard] = [rate.getByRole('button', { name: 'Too easy' }), rate.getByRole('button', { name: 'Too hard' })]
-  const line = rate.getByRole('heading')
-  const next = page.getByTestId('live-next')
-  await easy.click()
-  await expect(easy).toHaveAttribute('aria-pressed', 'true')
-  await expect(line).toHaveText(/kg more from your next set$/)
-  await expect(next).not.toContainText(`${start} kg`)
-  await hard.click()
-  await expect(easy).toHaveAttribute('aria-pressed', 'false')
-  await expect(line).toHaveText(/kg less, 30 s more rest$/)
-  await hard.click()
-  await expect(next).toContainText(`${start} kg`)
-  await hard.click()
-  // It never holds the rest, and what they said is saved with the workout.
-  await page.getByRole('button', { name: 'Start next set' }).click()
-  expect(Number(await kg.inputValue())).toBeLessThan(start)
-  await setDone(page)
-  await page.getByTestId('live-rest').getByRole('button', { name: 'Finish' }).click()
-  const saved = page.waitForRequest((r) => r.method() === 'POST' && /\/log/.test(r.url()))
-  const summary = page.getByTestId('live-summary')
-  await expect(summary).toContainText(`${first.prescriptions[i].display_name} felt hard`)
-  await summary.getByRole('button', { name: 'Save workout' }).click()
-  const entry = (await saved).postDataJSON().entries.find((e: { sets: number }) => e.sets === 3)
-  expect(entry).toMatchObject({ weight_kg: start, rpe: 10 })
-})
-
-test('a set left unrated moves on by itself when the rest is over', async ({ page }) => {
-  await startWorkout(page)
-  await setDone(page)
-  await nextSet(page)
-  await setDone(page)
-  await expect(page.getByTestId('live-rate')).toBeVisible()
-  await page.clock.fastForward(10 * 60_000)
-  await expect(page.getByTestId('live-rest')).toHaveCount(0)
 })
 
 test('the weight moves in small steps, even on a heavy bar, machine or cable', async ({ page }) => {
@@ -282,9 +207,7 @@ test('the rest timer counts down, can be changed, ticks, and moves on by itself'
   expect(await left()).toBeGreaterThan(before + 10)
   await rest.getByRole('button', { name: '15 seconds less' }).click()
   expect(await left()).toBeLessThan(before + 5)
-  // Any question about the set answered, time's up: the next set is on screen, no tap.
-  const fit = rest.getByTestId('live-fit')
-  if (await fit.isVisible()) await fit.getByRole('button', { name: 'Right', exact: true }).click()
+  // Time's up: the next set is on screen, no tap.
   await page.clock.fastForward((await left()) * 1000 + 1500)
   await expect(page.getByTestId('live-workout').getByText(/^Set 2 of/)).toBeVisible()
   await expect(rest).toHaveCount(0)
@@ -351,8 +274,6 @@ test('during a rest, what comes next opens its how-to, and the rest carries on a
   await page.clock.fastForward(10 * 60_000)
   await expect(sheet.getByTestId('how-to')).toBeVisible()
   await sheet.getByRole('button', { name: 'Close' }).click()
-  const fit = rest.getByTestId('live-fit')
-  if (await fit.isVisible()) await fit.getByRole('button', { name: 'Right', exact: true }).click()
   await page.clock.fastForward(2000)
   await expect(live.getByText(/^Set 2 of/)).toBeVisible()
   await setDone(page)
@@ -525,9 +446,7 @@ test('exercises done back to back say so, and the switch to the other one is pla
   await expect(live.getByText(`back to back with ${b}`)).toBeVisible()
   await setDone(page)
   const rest = page.getByTestId('live-rest')
-  const fit = rest.getByTestId('live-fit')
   if (await rest.isVisible()) {
-    if (await fit.isVisible()) await fit.getByRole('button', { name: 'Right', exact: true }).click()
     await expect(rest.getByTestId('live-next')).toContainText('Next exercise')
     await expect(rest.getByTestId('live-next')).toContainText(b)
     await rest.getByRole('button', { name: 'Start next set' }).click()
@@ -601,8 +520,6 @@ test('the coach opens over the workout, and back is the same set', async ({ page
   await expect(live.getByTestId('live-chat')).toHaveClass(/nudge/)
   await setDone(page)
   const rest = page.getByTestId('live-rest')
-  const fit = rest.getByTestId('live-fit')
-  if (await fit.isVisible()) await fit.getByRole('button', { name: 'Right', exact: true }).click()
   await rest.getByRole('button', { name: 'Talk to your coach' }).click()
   const box = page.getByRole('textbox', { name: 'Message' })
   await expect(box).toBeVisible()
@@ -717,14 +634,14 @@ test('the reps really done are put right in the rest: the rest and the next set 
   test.skip(!rx.rep_low || rx.rep_low < 3, 'no rep target to fall short of')
   await setDone(page)
   const rest = page.getByTestId('live-rest')
-  const reps = rest.getByRole('textbox', { name: 'Reps done' })
+  const reps = rest.getByRole('textbox', { name: /^reps/ })
   const [fewer, more] = [rest.getByRole('button', { name: 'Fewer reps' }), rest.getByRole('button', { name: 'More reps' })]
   const coach = rest.getByTestId('live-coach')
   const did = Number(await reps.inputValue())
   // One more than was logged: the next set asks for as many.
   await more.click() // once the screen has slid in
   const box = await more.boundingBox()
-  await expect(rest.getByTestId('live-saved')).toContainText(`× ${did + 1}`)
+  await expect(reps).toHaveValue(String(did + 1))
   await expect(rest.getByTestId('live-next')).toContainText(`× ${did + 1}`)
   // Short of the plan's lowest: a longer rest, and the next set stays as it was.
   await reps.fill(String(rx.rep_low! - 2))
@@ -737,7 +654,8 @@ test('the reps really done are put right in the rest: the rest and the next set 
   await expect(rest).not.toContainText('The plan was')
   // An emptied box leaves the set as it was.
   await reps.fill('')
-  await expect(rest.getByTestId('live-saved')).toContainText(`× ${rx.rep_low}`)
+  await reps.blur()
+  await expect(reps).toHaveValue(String(rx.rep_low))
   await fewer.click()
   await expect(reps).toHaveValue(String(rx.rep_low! - 1))
   await page.getByRole('button', { name: 'Start next set' }).click()
@@ -746,6 +664,39 @@ test('the reps really done are put right in the rest: the rest and the next set 
   const saved = page.waitForRequest((r) => r.method() === 'POST' && /\/log/.test(r.url()))
   await page.getByTestId('live-summary').getByRole('button', { name: 'Save workout' }).click()
   expect((await saved).postDataJSON().entries).toContainEqual(expect.objectContaining({ sets: 1, reps: rx.rep_low! - 1 }))
+})
+
+test('every rest has the weight and reps of the set just done; only an exercise\'s last one asks how it felt', async ({ page }) => {
+  // Thib, 2027-01-02: "sometimes I get rep but not weight, sometimes I get did I like it".
+  const { live } = await weightedLift(page, 2)
+  const total = Number((await live.getByText(/^Set 1 of \d+/).textContent())!.match(/of (\d+)/)![1])
+  const rest = page.getByTestId('live-rest')
+  const [kg, reps] = [rest.getByRole('textbox', { name: /^kg/ }), rest.getByRole('textbox', { name: /^reps/ })]
+  for (let n = 1; n <= total; n++) {
+    await setDone(page)
+    await expect(rest.getByTestId('live-fix').getByRole('heading')).toHaveText(`What you did in set ${n}`)
+    await expect(kg).toBeVisible()
+    await expect(reps).toBeVisible()
+    await expect(rest.getByTestId('live-feel')).toHaveCount(n === total ? 1 : 0)
+    await expect(rest.getByRole('button', { name: /Too (easy|hard|light|heavy)/ })).toHaveCount(0)
+    await expect(rest.getByRole('radio', { name: 'About right' })).toHaveCount(n === total ? 1 : 0)
+    if (n === total) break
+    if (n > 1) { await nextSet(page); continue }
+    // The weight really lifted: the sets left follow it.
+    await kg.fill('31')
+    await expect(rest.getByTestId('live-next')).toContainText('31 kg')
+    await rest.getByRole('button', { name: 'More weight' }).click()
+    await expect(rest.getByTestId('live-next')).not.toContainText('31 kg')
+    await rest.getByRole('button', { name: 'Less weight' }).click()
+    await nextSet(page)
+    await expect(live.getByRole('textbox', { name: /^kg/ })).toHaveValue('31')
+  }
+  await kg.fill('33')
+  await rest.getByRole('button', { name: 'Finish' }).click()
+  const saved = page.waitForRequest((r) => r.method() === 'POST' && /\/log/.test(r.url()))
+  await page.getByTestId('live-summary').getByRole('button', { name: 'Save workout' }).click()
+  const entry = (await saved).postDataJSON().entries.find((e: { weight_kg?: number }) => e.weight_kg === 33)
+  expect(entry.each_set.map((r: { weight_kg: number }) => r.weight_kg)).toEqual([...Array(total - 1).fill(31), 33])
 })
 
 test('the weight filled in is the one the coach says to start with, not last time’s', async ({ page }) => {
@@ -795,7 +746,7 @@ test('a set with a range of reps asks how many were done, and the next one start
   await expect(reps).toBeFocused()
   await live.getByRole('button', { name: 'Done', exact: true }).click()
   await ask.getByRole('button', { name: String(low + 1), exact: true }).click()
-  await expect(page.getByTestId('live-saved')).toContainText(String(low + 1))
+  await expect(repsBox(page.getByTestId('live-rest'))).toHaveValue(String(low + 1))
   await nextSet(page)
   // The number is on screen now, so Done saves what it shows.
   await expect(reps).toHaveValue(String(low + 1))
@@ -807,12 +758,10 @@ test('the questions about how sets felt can be turned off, from the workout or S
   await startWorkout(page)
   await setDone(page)
   const rest = page.getByTestId('live-rest')
-  await expect(rest.getByTestId('live-fit')).toBeVisible()
   await rest.getByRole('button', { name: 'Whole workout' }).click()
   await page.getByRole('switch', { name: 'Questions after sets' }).click()
   await page.keyboard.press('Escape')
   await expect(rest).toBeVisible()
-  await expect(rest.getByTestId('live-fit')).toHaveCount(0)
 
   // To the next exercise, and on the summary: nothing asked.
   while (!/Next exercise/.test((await rest.getByTestId('live-next').textContent())!)) {

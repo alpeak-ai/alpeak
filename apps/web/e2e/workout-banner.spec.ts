@@ -31,9 +31,6 @@ test('the banner shows the exercise, then the rest counting down, and the workou
   await expect(live).toBeVisible()
   await expect(banner(page)).toHaveCount(0)
   await setDone(page)
-  // Any question about the weight is answered, so the rest can move on by itself.
-  const fit = page.getByTestId('live-fit')
-  if (await fit.isVisible()) await fit.getByRole('button', { name: 'Right', exact: true }).click()
   await tuck(page)
   await expect(banner(page)).toContainText(new RegExp(`Rest, then${name} · Set 2 of \\d+`))
   const left = await banner(page).getByRole('timer').innerText()
@@ -79,14 +76,19 @@ test('a workout paused and tucked away says so, and its countdown stands still',
 
 test('a rest that asks something waits for the answer, tucked away too', async ({ page }) => {
   await startWorkout(page)
+  const feel = page.getByTestId('live-feel')
+  const total = Number((await page.getByTestId('live-workout').getByText(/^Set 1 of \d+/).textContent())!.match(/of (\d+)/)![1])
+  for (let n = 1; n < total; n++) {
+    await setDone(page)
+    await page.getByRole('button', { name: 'Start next set' }).click()
+  }
   await setDone(page)
-  const fit = page.getByTestId('live-fit')
-  await expect(fit).toBeVisible()
+  await expect(feel).toBeVisible()
   await tuck(page)
   await page.clock.fastForward(10 * 60_000)
-  await expect(banner(page)).toContainText(/Set 2 of/)
+  await expect(banner(page)).toContainText(/Set 1 of/)
   await banner(page).click()
-  await expect(fit).toBeVisible()
+  await expect(feel).toBeVisible()
 })
 
 test('the app closed mid-workout: the banner is back as it opens, until the workout is over', async ({ page }) => {

@@ -94,6 +94,25 @@ test('a message that fails to send stays in the thread and goes again on a tap',
   await expect(notSent).toHaveCount(0)
 })
 
+test('a message sent before the earlier ones have loaded stays in the thread', async ({ page }) => {
+  await onboard(page)
+  await coachShowsUp(page)
+  await page.route(`${API_URL}/chat`, (route) => (
+    route.request().method() === 'POST' ? route.abort('internetdisconnected') : route.continue()))
+  let arrive = () => {}
+  const slow = new Promise<void>((done) => { arrive = done })
+  await page.route(/\/chat\/messages/, async (route) => { await slow; await route.continue() })
+  await page.goto('/coach')
+  await page.getByLabel('Message').fill('Can we make Saturday shorter?')
+  await page.getByRole('button', { name: 'Send' }).click()
+  await expect(page.getByTestId('message-not-sent')).toBeVisible()
+  const loaded = page.waitForResponse(/\/chat\/messages/)
+  arrive()
+  await (await loaded).finished()
+  await expect(page.locator('.msg.assistant').first()).toBeVisible()
+  await expect(page.getByTestId('message-not-sent')).toHaveText('Not sent. Tap to try again.')
+})
+
 test('what they were typing is still in the box after a reload', async ({ page }) => {
   await onboard(page)
   await coachShowsUp(page)

@@ -9,12 +9,13 @@ import { HowToSheet } from './HowToSheet'
 import { Sheet } from './ui/Sheet'
 import { Icon } from './ui/Icon'
 
-/** How long one warm-up step lasts: "3 min" for cardio, "40 s" for a move, both sides
- *  when it is one-sided. */
+/** How long one warm-up step lasts: "3 min" for cardio, "40 s" for a move, "20 s each
+ *  side" when it is one-sided (`seconds` is for both). */
 export function stepTime(s: WarmUpStep): string {
-  const time = s.seconds >= 120 && s.seconds % 60 === 0 ? t`${s.seconds / 60} min`
+  const one = t`${s.seconds / 2} s`
+  if (s.per_side) return t`${one} each side`
+  return s.seconds >= 120 && s.seconds % 60 === 0 ? t`${s.seconds / 60} min`
     : s.seconds >= 90 ? t`${Math.round(s.seconds / 60)} min` : t`${s.seconds} s`
-  return s.per_side ? t`${time}, both sides` : time
 }
 
 /** The warm-up's steps in one line, for the workout list: "Stationary Bike, Leg Swings, Arm Circles". */

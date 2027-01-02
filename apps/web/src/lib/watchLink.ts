@@ -4,7 +4,7 @@ import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor
 import { formatNumber } from '../i18n'
 import type { ExerciseHowTo, Prescription, SkipReason } from '../types'
 import { featureOn } from './features'
-import { fmtWork, isTimed, switchesSides } from './plan'
+import { fmtWork, isTimed, eachSide } from './plan'
 import { SKIP_REASONS, skipReasonLabel } from './skips'
 import { loopLength, poseAt, solve, type Joint, type Movement, type Part } from '../figure/skeleton'
 import { setWords, weightOptional } from './weights'
@@ -199,7 +199,8 @@ export function watchView(s: LiveState, c: Omit<LiveCtx, 'now'>, w: string, weig
       newEx: !!just && just.id !== p.id,
       next: just && just.id !== p.id ? p.display_name : t`Set ${cur.set + 1} of ${rows.length}`,
       reps: light || timed ? undefined : row.reps,
-      nextWhat: light ? t`${formatNumber(light.kg)} kg × ${light.reps}` : setWords(row, p),
+      side: eachSide(p).trim() || undefined,
+      nextWhat: light ? `${t`${formatNumber(light.kg)} kg × ${light.reps}`}${eachSide(p)}` : setWords(row, p),
       pair, ask,
     }
   }
@@ -207,8 +208,8 @@ export function watchView(s: LiveState, c: Omit<LiveCtx, 'now'>, w: string, weig
   const why = whyOf
     ? { q: t`Why skip ${whyOf.display_name}?`, opts: SKIP_REASONS.map(skipReasonLabel), act: 'skipReason' as const, args: SKIP_REASONS.map((w: SkipReason) => [whyOf.id, w]) }
     : undefined
-  if (light) return { ...base, scr: 'lighter', name: p.display_name, ex: p.exercise_id, big: t`${formatNumber(light.kg)} kg × ${light.reps}` }
-  const side = switchesSides(p) ? t`each side` : undefined
+  const side = eachSide(p).trim() || undefined
+  if (light) return { ...base, scr: 'lighter', name: p.display_name, ex: p.exercise_id, side, big: t`${formatNumber(light.kg)} kg × ${light.reps}` }
   const opt = timed ? kg ?? (weightOptional(p) ? 0 : undefined) : row.kg === '' && weightOptional(p) ? 0 : undefined
   return {
     ...base, scr: timed && s.work ? 'work' : 'set', name: p.display_name, ex: p.exercise_id,

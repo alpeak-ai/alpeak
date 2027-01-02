@@ -5,6 +5,7 @@ import { useLifeActions } from './LifeCard'
 import type { Activity, Prescription, Session } from '../types'
 import { formatNumber } from '../i18n'
 import {
+  eachSide,
   actualRestBetweenSets, actualScheme, lastActual, afterWorkout, exerciseBlocks, findSession, isMobility, isRoutine, fmtDay, fmtRest, fmtWork, focusLabel, isoDay, lastLoadFor,
   liftCue, oneSet, scheme, steadyTime,
 } from '../lib/plan'
@@ -228,7 +229,7 @@ export function WorkoutSheet({ session: given, onClose, onLog, onStart }: { sess
                 const kg = look && session.status !== 'done' ? p.start_kg ?? p.guess_kg : null
                 const cue = kg == null && !isRoutine(session) ? ownCue(p) : null
                 const lighter = session.status !== 'done' ? session.lighter_sets?.[p.id] : undefined
-                const lighterSets = lighter?.length ? lighterLine(lighter) : null
+                const lighterSets = lighter?.length ? `${lighterLine(lighter)}${eachSide(p)}` : null
                 // On its own line: next to the rest, the rest read as the one between warm-up sets.
                 const warmUpSets = lighterSets ? (lighter?.length === 1 ? t`Warm-up set: ${lighterSets}` : t`Warm-up sets: ${lighterSets}`) : null
                 const meta = [

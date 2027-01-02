@@ -1,4 +1,5 @@
 /** Today: the week at a glance, tappable days, the next workout and the check-in. */
+import type { Page } from '@playwright/test'
 import { expect, onboard, tab, test } from './fixtures'
 import { API_URL, appNow } from './env'
 
@@ -173,30 +174,91 @@ test('"Make the coach yours" leads the first day, then waits under the week', as
   expect(await above()).toBe(false)
 })
 
-test('an app the store has a newer version of says so, with its release notes', async ({ page }) => {
-  // The phone shell as the app sees it (Capacitor's bridge), on a release for newer native
-  // parts; `store` is what Google Play answers.
-  const store = { updateAvailability: 1, availableVersionCode: '1' }
-  await page.exposeFunction('askStore', () => store)
+/** The phone shell as the app sees it (Capacitor's bridge). `answer` is what a native call
+ *  gives back (undefined: an empty answer); the calls made are kept in `window.nativeCalls`. */
+async function phoneShell(page: Page, answer: (method: string) => unknown) {
+  await page.exposeFunction('nativeAnswer', answer)
   await page.addInitScript(() => {
     localStorage.setItem('alpeak.nativeShell', 'shell-a')
     const w = window as unknown as Record<string, unknown>
+    const calls: string[] = []
+    w.nativeCalls = calls
     const promise = (name: string) => ({ name, rtype: 'promise' })
     w.CapacitorCustomPlatform = { name: 'android' }
     w.Capacitor = {
       PluginHeaders: [
         { name: 'App', methods: [{ name: 'addListener', rtype: 'callback' }, promise('getInfo')] },
         { name: 'AppUpdate', methods: ['getAppUpdateInfo', 'openAppStore'].map(promise) },
-        { name: 'CapacitorUpdater', methods: ['notifyAppReady', 'current', 'cancelDelay'].map(promise) },
+        { name: 'CapacitorUpdater', methods: ['notifyAppReady', 'current', 'cancelDelay', 'list', 'download', 'next', 'set'].map(promise) },
       ],
       nativeCallback: (_plugin: string, _method: string, o: { eventName: string }) => o.eventName,
-      nativePromise: async (_plugin: string, method: string) => {
-        if (method === 'getAppUpdateInfo') return (w.askStore as () => Promise<unknown>)()
-        if (method === 'openAppStore') w.storeOpened = true
-        return method === 'getInfo' ? { version: '1.0.0' } : method === 'current' ? { bundle: { id: 'downloaded' } } : {}
+      nativePromise: async (_plugin: string, method: string, o?: { id?: string }) => {
+        calls.push(o?.id ? `${method} ${o.id}` : method)
+        if (method === 'getInfo') return { version: '1.0.0' }
+        if (method === 'current') return { bundle: { id: 'downloaded' } }
+        return await (w.nativeAnswer as (m: string) => Promise<unknown>)(method) ?? {}
       },
     }
   })
+}
+const nativeCalls = (page: Page) => page.evaluate(() => (window as unknown as { nativeCalls: string[] }).nativeCalls)
+
+test('a new version already on the phone offers a restart, which switches to it', async ({ page }) => {
+  let starts = false
+  await phoneShell(page, (method) => {
+    if (method === 'list') return { bundles: [] }
+    if (method === 'download') return { id: 'new-bundle', version: '999.0.0' }
+    if (method === 'set' && !starts) throw new Error('no such bundle')
+    return undefined
+  })
+  await page.route('**/app-updates/latest.json', (r) => r.fulfill({
+    json: { version: '999.0.0', zip: '999.0.0.zip', sha256: 'f'.repeat(64), shell: 'shell-a', oldestApp: null, stores: {} },
+  }))
+  await page.reload()
+  const update = page.getByTestId('update-ready')
+  await expect(update).toContainText('A new version of Alpeak is ready')
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/ready-today.png` })
+
+  // Not while a workout is going, also tucked away.
+  await page.getByRole('button', { name: 'Start workout' }).click()
+  await expect(page.locator('.live-screen')).toBeVisible()
+  await expect(update).toHaveCount(0)
+  await page.evaluate(() => localStorage.removeItem('alpeak.liveWorkout'))
+  await page.reload()
+
+  // Put away on Today for the day; Settings keeps it.
+  await update.getByRole('button', { name: 'Dismiss' }).click()
+  await expect(update).toHaveCount(0)
+  await tab(page, 'Settings').click()
+  await expect(update).toBeVisible()
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/ready-settings.png` })
+
+  // It doesn't start: says what to do, and can be tried again.
+  await update.getByRole('button', { name: 'Restart' }).click()
+  await expect(page.getByText("Alpeak couldn't restart. Close it and open it again.")).toBeVisible()
+  starts = true
+  await update.getByRole('button', { name: 'Restart' }).click()
+  await expect.poll(async () => (await nativeCalls(page)).filter((c) => c === 'set new-bundle').length).toBe(2)
+})
+
+test('a page left open through a release offers a restart, which loads the new one', async ({ page }) => {
+  await page.route('**/version.json', (r) => r.fulfill({ json: { version: '999.0.0' } }))
+  await page.reload()
+  await tab(page, 'Settings').click()
+  const update = page.getByTestId('update-ready')
+  await expect(update).toContainText('A new version of Alpeak is ready')
+  await page.unroute('**/version.json')
+  const loaded = page.waitForEvent('load')
+  await update.getByRole('button', { name: 'Restart' }).click()
+  await loaded
+  await expect(page.locator('.version')).toBeVisible()
+  await expect(update).toHaveCount(0)
+})
+
+test('an app the store has a newer version of says so, with its release notes', async ({ page }) => {
+  // A release for newer native parts; `store` is what Google Play answers.
+  const store = { updateAvailability: 1, availableVersionCode: '1' }
+  await phoneShell(page, (method) => (method === 'getAppUpdateInfo' ? store : undefined))
   await page.route('**/app-updates/latest.json', (r) => r.fulfill({
     json: {
       version: '999.0.0', zip: '999.0.0.zip', sha256: 'f'.repeat(64), shell: 'shell-b', oldestApp: null,
@@ -233,7 +295,7 @@ test('an app the store has a newer version of says so, with its release notes', 
     await page.reload()
   }
   await update.getByRole('button', { name: 'Update' }).click()
-  await expect.poll(() => page.evaluate(() => (window as unknown as { storeOpened?: boolean }).storeOpened)).toBe(true)
+  await expect.poll(() => nativeCalls(page)).toContain('openAppStore')
 
   // Put away for the day, back the next.
   await update.getByRole('button', { name: 'Dismiss' }).click()

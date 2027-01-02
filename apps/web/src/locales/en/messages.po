@@ -650,10 +650,6 @@ msgstr "{name}'s account is deleted"
 msgid "{nDone} of {total} sets done"
 msgstr "{nDone} of {total} sets done"
 
-#: src/components/You.tsx
-msgid "{newer} is ready, reopen Alpeak to get it"
-msgstr "{newer} is ready, reopen Alpeak to get it"
-
 #: src/components/routineItem.ts
 msgid "{one} each side"
 msgstr "{one} each side"
@@ -947,6 +943,10 @@ msgstr "A new version of Alpeak is on Google Play"
 msgid "A new version of Alpeak is on the App Store"
 msgstr "A new version of Alpeak is on the App Store"
 
+#: src/components/UpdateReady.tsx
+msgid "A new version of Alpeak is ready"
+msgstr "A new version of Alpeak is ready"
+
 #: src/lib/equipment.ts
 msgid "Ab wheel"
 msgstr "Ab wheel"
@@ -1179,6 +1179,10 @@ msgstr "All your data is deleted: your plan, logged workouts, profile and chat w
 #: src/components/CalendarAsk.tsx
 msgid "Allow"
 msgstr "Allow"
+
+#: src/components/UpdateReady.tsx
+msgid "Alpeak couldn't restart. Close it and open it again."
+msgstr "Alpeak couldn't restart. Close it and open it again."
 
 #: src/components/UpdatingNotice.tsx
 msgid "Alpeak is updating. Back in a moment."
@@ -5547,6 +5551,14 @@ msgstr "Rest up. Your workouts are on hold until you feel better. With a fever o
 #: src/components/LiveWorkout.tsx
 msgid "Rest, then"
 msgstr "Rest, then"
+
+#: src/components/UpdateReady.tsx
+msgid "Restart"
+msgstr "Restart"
+
+#: src/components/UpdateReady.tsx
+msgid "Restarting…"
+msgstr "Restarting…"
 
 #: src/components/ProfileCards.tsx
 #: src/lib/traits.ts

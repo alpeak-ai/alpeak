@@ -14,6 +14,7 @@ import { Peak } from './Peak'
 import { BodySpots } from './BodySpots'
 import { useMembership } from './Membership'
 import { syncQueue } from '../offlineQueue'
+import { UpdateReady, useUpdateReady } from './UpdateReady'
 import { onStoreUpdate, openStore, type StoreUpdate } from '../liveUpdate'
 import { isNative, nativePlatform } from '../native'
 import { useStore } from '../store'
@@ -946,8 +947,8 @@ function Readiness({ onEased }: { onEased: (e: Eased) => void }) {
   )
 }
 
-/** The day (YYYY-MM-DD) they last put away the line about a newer store app, on this phone. */
-const STORE_LATER_KEY = 'alpeak.storeUpdateLater'
+/** The day (YYYY-MM-DD) they last put away the line about a newer version, on this phone. */
+const UPDATE_LATER_KEY = 'alpeak.storeUpdateLater'
 
 /** A one-line banner only when something is wrong: logs waiting to sync, a failed sync,
  *  or a member's coaching running out. Questions live in Profile (first outside tester,
@@ -969,7 +970,14 @@ function Attention() {
     if (storeBuild && nativePlatform) getStoreNotes(nativePlatform, storeBuild).then(setStoreNotes).catch(() => {})
   }, [storeBuild])
   // The cross puts it away until the app is opened on another day.
-  const [storeLater, setStoreLater] = useState(() => { try { return localStorage.getItem(STORE_LATER_KEY) } catch { return null } })
+  const [updateLater, setUpdateLater] = useState(() => { try { return localStorage.getItem(UPDATE_LATER_KEY) } catch { return null } })
+  const updateReady = useUpdateReady()
+  const dismissUpdate = (
+    <button className="icon-btn" aria-label={t`Dismiss`} onClick={() => {
+      setUpdateLater(isoDay())
+      try { localStorage.setItem(UPDATE_LATER_KEY, isoDay()) } catch { /* storage blocked: away until the next start */ }
+    }}><Icon name="close" size={18} /></button>
+  )
   const items: ReactElement[] = []
 
   if (pendingLogs > 0) {
@@ -1028,18 +1036,18 @@ function Attention() {
     )
   }
   // A newer store app (other native parts): this one keeps working, the store has the update.
-  if (storeUpdate && storeLater !== isoDay()) {
+  if (storeUpdate && updateLater !== isoDay()) {
     items.push(
       <div className="need" key="store-update" data-testid="store-update">
         <span className="grow"><span className="need-title">{nativePlatform === 'ios' ? t`A new version of Alpeak is on the App Store` : t`A new version of Alpeak is on Google Play`}</span></span>
         <button className="btn small" onClick={() => { void openStore(storeUpdate.url) }}><Trans>Update</Trans></button>
-        <button className="icon-btn" aria-label={t`Dismiss`} onClick={() => {
-          setStoreLater(isoDay())
-          try { localStorage.setItem(STORE_LATER_KEY, isoDay()) } catch { /* storage blocked: away until the next start */ }
-        }}><Icon name="close" size={18} /></button>
+        {dismissUpdate}
         {storeNotes && <span className="need-sub notes"><Trans>What’s new:</Trans>{`\n${storeNotes}`}</span>}
       </div>,
     )
+  }
+  if (updateReady && updateLater !== isoDay()) {
+    items.push(<div className="need" key="update-ready" data-testid="update-ready"><UpdateReady />{dismissUpdate}</div>)
   }
   if (items.length === 0) return null
   return <section className="card attention" data-testid="attention" aria-label={t`Needs attention`}><div className="needs">{items}</div></section>

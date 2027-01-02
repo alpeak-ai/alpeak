@@ -651,10 +651,6 @@ msgstr "Account di {name} eliminato"
 msgid "{nDone} of {total} sets done"
 msgstr "{nDone} serie su {total} fatte"
 
-#: src/components/You.tsx
-msgid "{newer} is ready, reopen Alpeak to get it"
-msgstr "{newer} è pronta: riapri Alpeak per averla"
-
 #: src/components/routineItem.ts
 msgid "{one} each side"
 msgstr "{one} per lato"
@@ -948,6 +944,10 @@ msgstr "Una nuova versione di Alpeak è su Google Play"
 msgid "A new version of Alpeak is on the App Store"
 msgstr "Una nuova versione di Alpeak è sull’App Store"
 
+#: src/components/UpdateReady.tsx
+msgid "A new version of Alpeak is ready"
+msgstr "È pronta una nuova versione di Alpeak"
+
 #: src/lib/equipment.ts
 msgid "Ab wheel"
 msgstr "Ruota per addominali"
@@ -1180,6 +1180,10 @@ msgstr "Tutti i tuoi dati sono stati eliminati: il programma, gli allenamenti se
 #: src/components/CalendarAsk.tsx
 msgid "Allow"
 msgstr "Consenti"
+
+#: src/components/UpdateReady.tsx
+msgid "Alpeak couldn't restart. Close it and open it again."
+msgstr "Alpeak non è riuscita a riavviarsi. Chiudi l’app e riaprila."
 
 #: src/components/UpdatingNotice.tsx
 msgid "Alpeak is updating. Back in a moment."
@@ -5548,6 +5552,14 @@ msgstr "Riposati. I tuoi allenamenti sono in pausa finché non stai meglio. Con 
 #: src/components/LiveWorkout.tsx
 msgid "Rest, then"
 msgstr "Recupero, poi"
+
+#: src/components/UpdateReady.tsx
+msgid "Restart"
+msgstr "Riavvia"
+
+#: src/components/UpdateReady.tsx
+msgid "Restarting…"
+msgstr "Riavvio…"
 
 #: src/components/ProfileCards.tsx
 #: src/lib/traits.ts

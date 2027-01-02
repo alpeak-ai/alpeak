@@ -60,9 +60,7 @@ import { PrivacyNotice } from './Consent'
 import { t } from '@lingui/core/macro'
 import { FeedbackSheet } from './Feedback'
 import { WhatsNewSheet } from './WhatsNew'
-import { isNative } from '../native'
-import { compareVersions } from '../lib/appUpdate'
-import { onUpdateReady } from '../liveUpdate'
+import { UpdateReady, useUpdateReady } from './UpdateReady'
 
 /** Parse a typed value: a number, a comma-separated list ("barbell, dumbbells"), else text. */
 function parseValue(text: string): unknown {
@@ -272,7 +270,9 @@ type SettingsSheet = 'integrations' | 'calendar' | 'restart' | 'reset-plan' | 'd
 
 /** Settings, its own tab: what people change rarely, most-used first. */
 export function Settings() {
-  const { health, plan, startTour, offline, toast, section, openSettings } = useStore()
+  const { plan, startTour, offline, toast, section, openSettings } = useStore()
+  const updateReady = useUpdateReady()
+  const running = __APP_VERSION__
   const [sheet, setSheet] = useState<SettingsSheet | null>(null)
   // Read by the people who run Alpeak (Admin); a server run for oneself has nobody to tell.
   const canTell = signInEnabled() || !!testMemberId()
@@ -318,6 +318,8 @@ export function Settings() {
       <header className="screen-head">
         <h1><Trans>Settings</Trans></h1>
       </header>
+
+      {updateReady && <section className="card attention" data-testid="update-ready"><div className="needs"><div className="need"><UpdateReady /></div></div></section>}
 
       {/* A few short groups instead of one long list. A group with nothing to show here
           (no payments, no sign-in, ...) is hidden by CSS (.settings-group:has(:empty)). */}
@@ -425,7 +427,8 @@ export function Settings() {
         </section>
       )}
 
-      <VersionLine server={health?.version ?? null} />
+      {/* Which Alpeak this is, so anyone can say when something goes wrong. */}
+      <p className="version"><Trans>Version {running}</Trans></p>
 
       {sheet === 'integrations' && <IntegrationsSheet onClose={() => setSheet(null)} onMembership={() => setSheet('membership')} />}
       {sheet === 'calendar' && calendar && (
@@ -447,24 +450,6 @@ export function Settings() {
 }
 
 /** One Settings group: a short heading over its own card of rows. */
-/** The quiet line at the bottom of Settings: which Alpeak this is, so anyone can tell (and
- *  say, when something goes wrong). A newer release is named only once reopening brings
- *  it: in the phone app, once it's downloaded (liveUpdate.ts); on the website, once the
- *  server runs it. An older server (mid-deploy) is nothing to act on. */
-function VersionLine({ server }: { server: string | null }) {
-  const [ready, setReady] = useState<string | null>(null)
-  useEffect(() => (isNative ? onUpdateReady(setReady) : undefined), [])
-  const running = __APP_VERSION__
-  const out = isNative ? ready : server
-  const newer = out && compareVersions(out, running) > 0 ? out : null
-  return (
-    <p className="version">
-      <Trans>Version {running}</Trans>
-      {newer && <span className="version-skew"> · <Trans>{newer} is ready, reopen Alpeak to get it</Trans></span>}
-    </p>
-  )
-}
-
 function SettingsGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="settings-group">

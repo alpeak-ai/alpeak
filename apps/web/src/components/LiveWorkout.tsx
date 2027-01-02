@@ -11,7 +11,7 @@ import { saveLiveWorkout } from '../healthSave'
 import { savedRun } from '../lib/routine'
 import { SKIP_REASONS, skipReasonLabel, useAfterSkips } from '../lib/skips'
 import type { ExerciseHowTo } from '../types'
-import { afterWorkout, allSessions, isOpen, isRoutine, isoDay, focusLabel, isTimed, lastLoadFor, liftCue, repsLabel, switchesSides } from '../lib/plan'
+import { afterWorkout, allSessions, isOpen, isRoutine, isoDay, focusLabel, isTimed, lastLoadFor, liftCue, repsLabel, eachSide, switchesSides } from '../lib/plan'
 import { errMsg, patchSession, saveLog } from '../lib/sessionOps'
 import { useBack } from '../lib/back'
 import { guessLabel, setWords, useWeightBox, weightStep } from '../lib/weights'
@@ -708,8 +708,8 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
             const now_ = x.id === p.id
             const state = rs.every(closed) ? (nDone ? 'done' : 'skipped') : now_ ? 'now' : nDone || nSkipped ? 'part' : 'todo'
             const first = rs[0]
-            const plan_ = isTimed(x) ? `${t`${rs.length} × ${first?.reps ?? '—'} s`}${switchesSides(x) ? ` ${t`each side`}` : ''}${first?.kg ? ` · ${guessLabel(num(first.kg) ?? 0)}` : ''}`
-              : first?.kg ? t`${rs.length} × ${repsText(first)} · ${formatNumber(num(first.kg) ?? 0)} kg` : t`${rs.length} × ${first ? repsText(first) : '—'}`
+            const plan_ = isTimed(x) ? `${t`${rs.length} × ${first?.reps ?? '—'} s`}${eachSide(x)}${first?.kg ? ` · ${guessLabel(num(first.kg) ?? 0)}` : ''}`
+              : first?.kg ? `${t`${rs.length} × ${repsText(first)}`}${eachSide(x)} · ${guessLabel(num(first.kg) ?? 0)}` : `${t`${rs.length} × ${first ? repsText(first) : '—'}`}${eachSide(x)}`
             const total = rs.length
             return (
               <li key={x.id} className={state}>
@@ -820,7 +820,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
           {!ws && !easy && (
             <p className="live-cue num">
               {lighterNow ? warmUpSetNo(lighterDone + 1, lighterSets.length) : t`Set ${cur.set + 1} of ${rows.length}`}
-              {' · '}{lighterNow ? t`${formatNumber(lighterNow.kg)} kg × ${lighterNow.reps}` : setWords(row, p)}
+              {' · '}{lighterNow ? `${t`${formatNumber(lighterNow.kg)} kg × ${lighterNow.reps}`}${eachSide(p)}` : setWords(row, p)}
             </p>
           )}
         </div>
@@ -1103,7 +1103,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
       && !(after.set === 0 && weight[justDone.id])
     const nRow = rows[cur.set]
     const nextWords = lighterNow
-      ? t`${formatNumber(lighterNow.kg)} kg × ${lighterNow.reps}`
+      ? `${t`${formatNumber(lighterNow.kg)} kg × ${lighterNow.reps}`}${eachSide(p)}`
       : setWords(nRow, p)
     const lighterN = lighterDone + 1
     const R = 92
@@ -1215,7 +1215,7 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
           {movement && <button className="live-fig" onClick={() => setHowTo(p)} aria-label={t`How to do ${p.display_name}`}><Figure id={p.exercise_id} movement={movement} bare /></button>}
           <h1 className="live-name">{p.display_name}</h1>
           <p className="live-setno">{warmUpSetNo(n, lighterSets.length)}</p>
-          <p className="live-lighter num" data-testid="live-lighter-load">{t`${formatNumber(lighterNow.kg)} kg × ${lighterNow.reps}`}</p>
+          <p className="live-lighter num" data-testid="live-lighter-load">{`${t`${formatNumber(lighterNow.kg)} kg × ${lighterNow.reps}`}${eachSide(p)}`}</p>
         </div>
         <div className="live-foot">
           <button className="live-cta" onClick={() => run('doneLighter')}>{t({ context: 'live set button', message: 'Done' })}</button>
@@ -1261,9 +1261,10 @@ export function LiveWorkout({ session: planned, onClose, hidden = false, banner 
   )
   const howToLink = <button className={`live-link${newLook ? ' live-howto' : ''}`} onClick={() => setHowTo(p)}>{t`How to`}</button>
   const fewest = Math.max(1, (p.rep_low ?? 1) - 2)
+  const howMany = p.per_side ? t`How many reps each side?` : t`How many reps?`
   const repsAsk = row.range && askReps === setId && (
-    <section className="live-why" aria-label={t`How many reps?`} data-testid="live-how-many">
-      <h2>{t`How many reps?`}</h2>
+    <section className="live-why" aria-label={howMany} data-testid="live-how-many">
+      <h2>{howMany}</h2>
       <div className="live-why-row reps">
         {Array.from({ length: (p.rep_high ?? fewest) + 3 - fewest }, (_, i) => fewest + i).map((n) => (
           <button key={n} onClick={() => { edit('reps', String(n)); run('done') }}>{n}</button>
